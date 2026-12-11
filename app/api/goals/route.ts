@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import { validClientId, clientIdentity, indexClientIds } from "@/lib/scoped-client-id";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/require-auth";
 import { ApiRouteError, readJsonBody, withApiHandler } from "@/lib/api-route";
@@ -32,7 +34,16 @@ export const GET = withApiHandler(async () => {
     orderBy: { createdAt: "asc" },
   });
 
-  const goals = records.map(dbRecordToGoal);
+  const byId = new Map(records.map(record => [record.id, clientIdentity(record)]));
+  const goals = records.map(record => ({
+    ...dbRecordToGoal({ ...record, assignments: record.assignments.filter(a => a.userId === userId) }),
+    id: clientIdentity(record),
+    parentGoalId: record.parentGoalId ? byId.get(record.parentGoalId) : undefined,
+    milestones: record.milestones.length ? record.milestones.slice().sort((a, b) => a.sortOrder - b.sortOrder).map(m => ({
+      id: clientIdentity(m), label: m.label, markerAmount: m.markerAmount ?? undefined,
+      completedDate: m.completedAt?.toISOString().slice(0, 10), completedAt: m.completedAt?.toISOString(),
+    })) : undefined,
+  }));
   return NextResponse.json({ goals });
 }, { label: "api/goals GET" });
 
@@ -53,9 +64,9 @@ export const PUT = withApiHandler(async (request: Request) => {
     throw new ApiRouteError("Invalid payload", 400);
   }
 
-  if (goals.some((goal) => !goal || typeof goal.id !== "string" || !goal.id.trim()
+  if (goals.some((goal) => !goal || !validClientId(goal.id) || (goal.parentGoalId != null && !validClientId(goal.parentGoalId))
     || (goal.milestones !== undefined && (!Array.isArray(goal.milestones)
-      || goal.milestones.some((milestone) => !milestone || typeof milestone.id !== "string" || !milestone.id.trim()))))) {
+      || goal.milestones.some((milestone) => !milestone || !validClientId(milestone.id)))))) {
     throw new ApiRouteError("Invalid goal or milestone identifier", 400);
   }
 
@@ -64,50 +75,33 @@ export const PUT = withApiHandler(async (request: Request) => {
     throw new ApiRouteError("Duplicate goal identifier", 400);
   }
 
-  // Reject conflicting ownership before any snapshot writes, including deletions.
-  const foreignGoal = await db.goal.findFirst({
-    where: { id: { in: [...incomingIds] }, userId: { not: userId } },
-    select: { id: true },
-  });
-  if (foreignGoal) throw new ApiRouteError("Goal identifier conflict", 409);
-
   for (const goal of goals) {
-    const milestoneIds = (goal.milestones ?? []).map((milestone) => milestone.id);
-    if (new Set(milestoneIds).size !== milestoneIds.length) {
-      throw new ApiRouteError("Duplicate milestone identifier", 400);
-    }
-    if (milestoneIds.length > 0 && await db.goalMilestone.findFirst({
-      where: { id: { in: milestoneIds }, goalId: { not: goal.id } },
-      select: { id: true },
-    })) {
-      throw new ApiRouteError("Milestone identifier conflict", 409);
-    }
-    if (goal.parentGoalId && await db.goal.findFirst({
-      where: { id: goal.parentGoalId, userId: { not: userId } },
-      select: { id: true },
-    })) {
-      throw new ApiRouteError("Parent goal identifier conflict", 409);
+    const ids = (goal.milestones ?? []).map(m => m.id);
+    if (new Set(ids).size !== ids.length) throw new ApiRouteError("Duplicate milestone identifier", 400);
+    if (goal.parentGoalId && (!incomingIds.has(goal.parentGoalId) || goal.parentGoalId === goal.id)) {
+      throw new ApiRouteError("Invalid parent goal", 409);
     }
   }
 
-  // Process each goal in its own short transaction to avoid long-lived lock timeouts
-  for (const goal of goals) {
-    const data = goalToDbCreate(goal, userId);
-
-    await db.$transaction(async (tx) => {
-      // Enforce ownership at the write boundary too; preflight checks alone
-      // cannot protect against a concurrent request claiming the same ID.
-      if (data.parentGoalId && !(await tx.goal.findFirst({
-        where: { id: data.parentGoalId, userId },
-        select: { id: true },
-      }))) {
-        throw new ApiRouteError("Invalid parent goal", 409);
-      }
+  // Serialize snapshots for one account, and use only identities from that account.
+  // New rows get server-generated primary keys; old rows retain theirs.
+  await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+    const existing = indexClientIds(await tx.goal.findMany({
+      where: { userId }, select: { id: true, clientId: true },
+    }));
+    const dbIds = new Map(goals.map(g => [g.id, existing.get(g.id)?.id ?? randomUUID()]));
+    for (const clientGoal of goals) {
+      const goal = { ...clientGoal, id: dbIds.get(clientGoal.id)!, parentGoalId: undefined };
+      const data = { ...goalToDbCreate(goal, userId), clientId: clientGoal.id };
       await tx.goal.upsert({
         where: { id: goal.id, userId },
         create: data,
         update: {
+          clientId: clientGoal.id,
           title: data.title,
+          description: data.description,
+          emoji: data.emoji,
           cadence: data.cadence,
           status: data.status,
           measure: data.measure,
@@ -153,12 +147,15 @@ export const PUT = withApiHandler(async (request: Request) => {
 
       // ── Milestones ───────────────────────────────────────────────────────
       if (goal.milestones && goal.milestones.length > 0) {
+        const oldMilestones = indexClientIds(await tx.goalMilestone.findMany({ where: { goalId: goal.id }, select: { id: true, clientId: true } }));
         for (const [sortOrder, milestone] of goal.milestones.entries()) {
+          const milestoneDbId = oldMilestones.get(milestone.id)?.id ?? randomUUID();
           const completedAt = milestone.completedAt ? new Date(milestone.completedAt) : null;
           await tx.goalMilestone.upsert({
-            where: { id: milestone.id, goalId: goal.id },
+            where: { id: milestoneDbId, goalId: goal.id },
             create: {
-              id: milestone.id,
+              id: milestoneDbId,
+              clientId: milestone.id,
               goalId: goal.id,
               label: milestone.label,
               markerAmount: milestone.markerAmount ?? null,
@@ -166,6 +163,7 @@ export const PUT = withApiHandler(async (request: Request) => {
               completedAt,
             },
             update: {
+              clientId: milestone.id,
               label: milestone.label,
               markerAmount: milestone.markerAmount ?? null,
               sortOrder,
@@ -175,15 +173,18 @@ export const PUT = withApiHandler(async (request: Request) => {
           });
         }
       }
-    }, { maxWait: 5_000, timeout: 15_000 });
-  }
-
-  // Never delete omitted goals before the incoming writes have succeeded.
-  // Full snapshot conflicts still require a revision-aware sync protocol.
-  await db.goal.updateMany({
-    where: { userId, deletedAt: null, id: { notIn: [...incomingIds] } },
-    data: { deletedAt: new Date() },
-  });
+    }
+    // Parent links are written only after all referenced rows exist.
+    for (const goal of goals) {
+      await tx.goal.update({ where: { id: dbIds.get(goal.id)!, userId }, data: {
+        parentGoalId: goal.parentGoalId ? dbIds.get(goal.parentGoalId)! : null,
+      } });
+    }
+    await tx.goal.updateMany({
+      where: { userId, deletedAt: null, id: { notIn: [...dbIds.values()] } },
+      data: { deletedAt: new Date() },
+    });
+  }, { maxWait: 10_000, timeout: 30_000 });
 
   return NextResponse.json({ ok: true });
 }, { label: "api/goals PUT" });
