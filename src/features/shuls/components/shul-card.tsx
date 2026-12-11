@@ -177,7 +177,7 @@ export function ShulCard({
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-1.5">
             {isFav && <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" aria-hidden="true" />}
-            <p className={cn("truncate text-[13.5px] font-extrabold leading-5", expanded ? "text-brand" : "text-slate-800")}>
+            <p className={cn("break-words text-sm font-extrabold leading-5 md:truncate md:text-[13.5px]", expanded ? "text-brand" : "text-slate-800")}>
               {group.shulName}
             </p>
           </div>
@@ -203,7 +203,7 @@ export function ShulCard({
               <span className="truncate">{NUSACH_LABELS[group.nusach] ?? group.nusach}</span>
             </p>
           ) : (
-            <p className="mt-0.5 truncate text-[11.5px] leading-4 text-slate-400">
+            <p className="mt-0.5 break-words text-xs leading-4 md:truncate md:text-[11.5px] text-slate-400">
               No {getPrayerLabel(activePrayer)} times {dateLabel}
               <span className="ml-1.5">/ {formatDistance(group.distanceMiles)}</span>
             </p>

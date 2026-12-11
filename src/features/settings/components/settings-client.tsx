@@ -62,7 +62,7 @@ export function SettingsClient({
 
       {tab === "Account" && <AccountTab user={user} storageScope={storageScope} />}
       {tab === "My Judaism" && (
-        <Card className="max-w-2xl border-line/70 p-5 shadow-soft">
+        <Card className="min-w-0 max-w-2xl border-line/70 p-3 shadow-soft md:p-5">
           <div className="flex items-center justify-between border-b border-line/60 pb-2">
             <div>
               <h3 className="text-sm font-bold text-text">My Judaism</h3>
@@ -76,7 +76,7 @@ export function SettingsClient({
         </Card>
       )}
       {tab === "Calendar" && (
-        <Card className="max-w-2xl border-line/70 p-5 shadow-soft">
+        <Card className="min-w-0 max-w-2xl border-line/70 p-3 shadow-soft md:p-5">
           <CalendarPreferencesEditor
             preferences={preferences}
             onPreferenceChange={updatePreference}
@@ -88,7 +88,7 @@ export function SettingsClient({
         </Card>
       )}
       {tab === "Goals" && (
-        <Card className="max-w-2xl border-line/70 p-5 shadow-soft">
+        <Card className="min-w-0 max-w-2xl border-line/70 p-3 shadow-soft md:p-5">
           <div className="flex items-center justify-between border-b border-line/60 pb-2">
             <div>
               <h3 className="text-sm font-bold text-text">Goals Settings</h3>
@@ -105,7 +105,7 @@ export function SettingsClient({
         <SecurityTab userEmail={user.email} hasGoogleAccount={hasGoogleAccount} hasPassword={hasPassword} />
       )}
       {tab === "Other" && (
-        <Card className="max-w-2xl border-line/70 p-5 shadow-soft">
+        <Card className="min-w-0 max-w-2xl border-line/70 p-3 shadow-soft md:p-5">
           <p className="py-6 text-center text-sm text-text-subtle">More settings coming soon.</p>
         </Card>
       )}

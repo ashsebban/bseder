@@ -201,11 +201,11 @@ export function SmartBar({
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <div className="inline-flex h-9 items-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
+          <div className="inline-flex h-11 items-center overflow-hidden md:h-9 rounded-lg border border-slate-200 bg-slate-50">
             <button
               type="button"
               onClick={onPrevDate}
-              className="flex h-full w-9 items-center justify-center text-slate-400 transition hover:bg-white hover:text-slate-600"
+              className="flex h-full w-11 items-center md:w-9 justify-center text-slate-400 transition hover:bg-white hover:text-slate-600"
               aria-label="Previous day"
               title="Previous day"
             >
@@ -217,7 +217,7 @@ export function SmartBar({
             <button
               type="button"
               onClick={onNextDate}
-              className="flex h-full w-9 items-center justify-center text-slate-400 transition hover:bg-white hover:text-slate-600"
+              className="flex h-full w-11 items-center md:w-9 justify-center text-slate-400 transition hover:bg-white hover:text-slate-600"
               aria-label="Next day"
               title="Next day"
             >
@@ -451,7 +451,7 @@ function FilterMenuButton({
         onClick={onClick}
         aria-expanded={open}
         className={cn(
-          "inline-flex h-9 min-w-0 items-center gap-1.5 rounded-lg border px-3 text-[12px] font-bold transition",
+          "inline-flex h-11 min-w-0 items-center md:h-9 gap-1.5 rounded-lg border px-3 text-[12px] font-bold transition",
           open
             ? "border-brand/30 bg-brand/[0.06] text-slate-800"
             : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:bg-white",
@@ -464,8 +464,8 @@ function FilterMenuButton({
       {open && (
         <div
           className={cn(
-            "absolute top-[calc(100%+0.5rem)] z-[1200] w-56 rounded-lg border border-slate-200 bg-white p-2 shadow-xl",
-            align === "right" ? "right-0" : "left-0",
+            "fixed inset-x-3 bottom-3 z-[1200] max-h-[65dvh] overflow-y-auto md:absolute md:inset-x-auto md:bottom-auto md:top-[calc(100%+0.5rem)] md:w-56 rounded-lg border border-slate-200 bg-white p-2 shadow-xl",
+            align === "right" ? "md:right-0" : "md:left-0",
           )}
         >
           {children}
