@@ -84,6 +84,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
       if (linked && linked.userId !== existingUser?.id) return false;
       let dbUserId = existingUser?.id;
 
+      if (!existingUser && (process.env.BETA_INVITE_ONLY === "true" || process.env.BETA_INVITE_CODE)) return false;
       if (!existingUser) {
         const createdUser = await db.user.create({
           data: {

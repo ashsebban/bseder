@@ -19,6 +19,7 @@ export async function signUpWithEmail(
   displayName: string,
   email: string,
   password: string,
+  inviteCode?: string,
 ): Promise<{ error?: string }> {
   if (!isValidEmailInput(email) || typeof displayName !== "string" || !displayName.trim() || displayName.length > 100) {
     return { error: "All fields are required." };
@@ -29,6 +30,13 @@ export async function signUpWithEmail(
   const normalizedEmail = normalizeEmail(email);
 
   if (!(await consumeAuthAttempt("signup", normalizedEmail))) return { error: "Unable to create an account right now. Please try again later." };
+  const expectedInvite = process.env.BETA_INVITE_CODE;
+  if (process.env.BETA_INVITE_ONLY === "true" || expectedInvite) {
+    const supplied = typeof inviteCode === "string" && inviteCode.length <= 256 ? inviteCode : "";
+    if (!expectedInvite || !crypto.timingSafeEqual(crypto.createHash("sha256").update(supplied).digest(), crypto.createHash("sha256").update(expectedInvite).digest())) {
+      return { error: "A valid beta invitation code is required." };
+    }
+  }
   await releaseDeletedEmailIfNeeded(normalizedEmail);
   const existing = await findActiveUserByEmail(normalizedEmail);
   if (existing) {

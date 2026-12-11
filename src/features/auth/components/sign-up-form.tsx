@@ -12,6 +12,7 @@ export function SignUpForm() {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -34,7 +35,7 @@ export function SignUpForm() {
     setLoading(true);
     setError(null);
 
-    const result = await signUpWithEmail(displayName, email, password);
+    const result = await signUpWithEmail(displayName, email, password, inviteCode);
     if (result.error) {
       setError(result.error);
       setLoading(false);
@@ -107,7 +108,7 @@ export function SignUpForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={8}
+              minLength={12}
               className={cn(inputClass, "pr-11")}
             />
             <button
@@ -141,6 +142,8 @@ export function SignUpForm() {
             </div>
           )}
         </div>
+
+        <input type="password" placeholder="Beta invitation code (if required)" value={inviteCode} onChange={e => setInviteCode(e.target.value)} autoComplete="off" className={inputClass} />
 
         {error && (
           <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{error}</p>
