@@ -7,7 +7,10 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { isValidPasswordInput, isValidEmailInput } from "@/lib/auth-security";
 import { db } from "@/lib/db";
+import { consumeAuthAttempt } from "@/lib/auth-rate-limit";
+import { canRecoverWithGoogle } from "@/lib/google-recovery";
 import {
   findActiveUserByEmail,
   findActiveUserById,
@@ -18,7 +21,7 @@ import {
 export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   providers: [
     // ── Google OAuth ───────────────────────────────────────────────────────
-    Google({
+    ...(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET ? [Google({
       clientId: process.env.AUTH_GOOGLE_ID!,
       clientSecret: process.env.AUTH_GOOGLE_SECRET!,
       profile(profile) {
@@ -29,7 +32,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
           image: profile.picture,
         };
       },
-    }),
+    })] : []),
 
     // ── Email + Password ───────────────────────────────────────────────────
     Credentials({
@@ -38,8 +41,9 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) return null;
-        const email = normalizeEmail(credentials.email as string);
+        if (!isValidEmailInput(credentials?.email) || !isValidPasswordInput(credentials?.password, false)) return null;
+        const email = normalizeEmail(credentials.email);
+        if (!(await consumeAuthAttempt("login", email))) return null;
 
         const user = await findActiveUserByEmail(email);
 
@@ -67,16 +71,35 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   },
 
   callbacks: {
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
       if (account?.provider !== "google") return true;
-      if (!user.email) return false;
+      if (!user.email || profile?.email_verified !== true || !account.providerAccountId) return false;
       const email = normalizeEmail(user.email);
 
       await releaseDeletedEmailIfNeeded(email);
 
       const existingUser = await findActiveUserByEmail(email);
+      const linked = await db.account.findUnique({ where: { provider_providerAccountId: { provider: "google", providerAccountId: account.providerAccountId } } });
+      // Never transfer an already-linked Google identity or match a different email by DB collation.
+      if (linked && linked.userId !== existingUser?.id) return false;
+      if (existingUser && normalizeEmail(existingUser.email) !== email) return false;
+      if (existingUser && !linked) {
+        // Recovery requires an explicit deployment-owner allowlist and an authoritative Google email.
+        if (!canRecoverWithGoogle(existingUser.email, process.env.BETA_GOOGLE_RECOVERY_EMAIL, profile)) return false;
+        return db.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT id FROM users WHERE id = ${existingUser.id} FOR UPDATE`;
+          const active = await tx.user.findFirst({ where: { id: existingUser.id, deletedAt: null }, select: { email: true } });
+          if (!active || !canRecoverWithGoogle(active.email, process.env.BETA_GOOGLE_RECOVERY_EMAIL, profile)) return false;
+          const prior = await tx.account.findFirst({ where: { userId: existingUser.id, provider: "google" }, select: { providerAccountId: true } });
+          if (prior) return prior.providerAccountId === account.providerAccountId;
+          await tx.account.create({ data: { userId: existingUser.id, type: account.type, provider: "google", providerAccountId: account.providerAccountId } });
+          await tx.adminEvent.create({ data: { type: "signin", userId: existingUser.id, details: "Owner-authorized Google recovery link" } });
+          return true;
+        });
+      }
       let dbUserId = existingUser?.id;
 
+      if (!existingUser && (process.env.BETA_INVITE_ONLY === "true" || process.env.BETA_INVITE_CODE)) return false;
       if (!existingUser) {
         const createdUser = await db.user.create({
           data: {
@@ -131,7 +154,6 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
             session_state: typeof account.session_state === "string" ? account.session_state : undefined,
           },
           update: {
-            userId: dbUserId,
             type: account.type,
             refresh_token: account.refresh_token ?? undefined,
             access_token: account.access_token ?? undefined,

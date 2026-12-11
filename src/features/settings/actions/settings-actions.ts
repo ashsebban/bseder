@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { isValidPasswordInput } from "@/lib/auth-security";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { findActiveUserById, tombstoneDeletedUser } from "@/lib/active-user";
@@ -29,7 +30,7 @@ export async function changePassword(
 ): Promise<{ error?: string }> {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not authenticated." };
-  if (newPassword.length < 8) return { error: "Password must be at least 8 characters." };
+  if (!isValidPasswordInput(newPassword)) return { error: "Use at least 12 characters and at most 72 UTF-8 bytes." };
 
   const user = await findActiveUserById(session.user.id);
   if (!user) return { error: "Account not found." };
@@ -40,7 +41,7 @@ export async function changePassword(
     return {};
   }
 
-  if (!currentPassword) return { error: "Enter your current password." };
+  if (!isValidPasswordInput(currentPassword, false)) return { error: "Enter your current password." };
 
   const valid = await bcrypt.compare(currentPassword, user.passwordHash);
   if (!valid) return { error: "Current password is incorrect." };

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CalendarDays, Target, MapPin, Settings } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
@@ -43,9 +44,17 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
     ...(session?.user?.isAdmin ? [{ href: "/admin", base: "/admin", label: "Admin" }] : []),
   ];
 
+  const mobileLinks = [
+    { href: calendarHref, base: "/planner", label: "Calendar", Icon: CalendarDays },
+    { href: "/goals", base: "/goals", label: "Goals", Icon: Target },
+    { href: "/shuls", base: "/shuls", label: "Shuls", Icon: MapPin },
+    { href: "/settings", base: "/settings", label: "Settings", Icon: Settings },
+  ];
+
   return (
-    <nav className="sticky top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm">
-      <div className={cn("mx-auto flex items-center gap-6 px-6 py-3 md:px-8", maxWidthClassName)}>
+    <>
+    <nav aria-label="Main navigation" className="sticky top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm">
+      <div className={cn("mx-auto flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 md:flex-nowrap md:gap-6 md:px-8 md:py-3", maxWidthClassName)}>
         {/* Logo */}
         <div className="flex items-center gap-2.5">
           <BesederLogo className="h-6 w-6" />
@@ -53,15 +62,16 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
         </div>
 
         {/* Nav links */}
-        <div className="flex items-center gap-1">
+        <div className="hidden min-w-0 items-center gap-1 md:flex">
           {navLinks.map(({ href, base, label }) => {
             const active = pathname === base || pathname.startsWith(base + "/");
             return (
               <Link
                 key={base}
                 href={href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+                  "flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-lg px-2 py-2 text-center text-sm font-medium transition-colors md:min-h-0 md:flex-none md:px-3 md:py-1.5",
                   active
                     ? "bg-brand/10 text-brand"
                     : "text-text-muted hover:bg-surface-muted hover:text-text",
@@ -79,8 +89,19 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
         <div className="flex-1" />
 
         {/* User avatar + dropdown */}
+        {session?.user?.isAdmin && <Link href="/admin" className="text-xs font-semibold text-brand md:hidden">Admin</Link>}
         <UserMenu />
       </div>
     </nav>
+    <nav aria-label="Mobile navigation" className="beseder-mobile-nav fixed inset-x-0 bottom-0 z-[39] grid grid-cols-4 border-t border-line bg-white px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-3px_20px_rgba(20,31,58,0.06)] md:hidden">
+      {mobileLinks.map(({ href, base, label, Icon }) => {
+        const active = pathname === base || pathname.startsWith(base + "/");
+        return <Link key={base} href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-semibold transition-colors", active ? "bg-brand-soft text-brand" : "text-text-muted")}>
+          <Icon className="h-5 w-5" aria-hidden="true" />
+          <span>{label}</span>
+        </Link>;
+      })}
+    </nav>
+    </>
   );
 }

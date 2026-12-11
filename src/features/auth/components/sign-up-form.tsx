@@ -8,10 +8,11 @@ import { Button } from "@/components/ui/button";
 import { signUpWithEmail } from "@/features/auth/actions/auth-actions";
 import { cn } from "@/lib/cn";
 
-export function SignUpForm() {
+export function SignUpForm({ googleEnabled = false }: { googleEnabled?: boolean } = {}) {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -34,7 +35,7 @@ export function SignUpForm() {
     setLoading(true);
     setError(null);
 
-    const result = await signUpWithEmail(displayName, email, password);
+    const result = await signUpWithEmail(displayName, email, password, inviteCode);
     if (result.error) {
       setError(result.error);
       setLoading(false);
@@ -63,7 +64,7 @@ export function SignUpForm() {
       <h1 className="mb-1 text-2xl font-bold text-text">Create account</h1>
       <p className="mb-6 text-sm text-text-muted">Start keeping everything B&apos;Seder.</p>
 
-      {/* Google */}
+      {googleEnabled && <>
       <Button
         variant="secondary"
         className="mb-4 w-full gap-3"
@@ -80,6 +81,7 @@ export function SignUpForm() {
         <div className="h-px flex-1 bg-line/60" />
       </div>
 
+      </>}
       <form onSubmit={handleSubmit} className="space-y-3">
         <input
           type="text"
@@ -103,11 +105,11 @@ export function SignUpForm() {
           <div className="relative">
             <input
               type={showPassword ? "text" : "password"}
-              placeholder="Password (min. 8 characters)"
+              placeholder="Password (min. 12 characters)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={8}
+              minLength={12}
               className={cn(inputClass, "pr-11")}
             />
             <button
@@ -141,6 +143,8 @@ export function SignUpForm() {
             </div>
           )}
         </div>
+
+        <input type="password" placeholder="Beta invitation code (if required)" value={inviteCode} onChange={e => setInviteCode(e.target.value)} autoComplete="off" className={inputClass} />
 
         {error && (
           <p className="rounded-xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{error}</p>

@@ -5,7 +5,7 @@ import { siteConfig } from "@/config/site";
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <PageShell>
-      <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
+      <div className="flex min-h-[100dvh] flex-col items-center justify-center px-3 py-6 sm:px-4 sm:py-12">
         {/* Logo */}
         <div className="mb-8 flex flex-col items-center gap-2">
           <StarOfDavid className="h-10 w-10 text-brand" />

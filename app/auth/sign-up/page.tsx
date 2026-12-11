@@ -8,5 +8,5 @@ export default async function SignUpPage() {
     redirect(currentUser.user.onboardingComplete ? "/planner" : "/onboarding");
   }
 
-  return <SignUpForm />;
+  return <SignUpForm googleEnabled={Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET && process.env.BETA_INVITE_ONLY !== "true" && !process.env.BETA_INVITE_CODE)} />;
 }

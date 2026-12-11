@@ -169,7 +169,7 @@ export function OccurrenceItem({
       rootProps={draggable ? { ...listeners, ...attributes } : undefined}
       style={dragStyle}
       className={cn(
-        "select-none touch-none",
+        "select-none touch-pan-y md:touch-none",
         (enableDrag || (allIds && onReorderGoals)) && "cursor-grab active:cursor-grabbing",
         activeDrag
           ? "opacity-40 bg-brand/[0.05] shadow-sm ring-1 ring-brand/15"
@@ -217,12 +217,12 @@ export function OccurrenceItem({
                 : undefined}
               className={cn(
                 "font-semibold leading-tight transition-colors",
-                density === "compact" ? "text-[12.5px]" : "text-[13.5px]",
+                density === "compact" ? "text-sm xl:text-[12.5px]" : "text-sm md:text-[13.5px]",
                 goalStatusTitleClass(status),
               )}
               inputClassName={cn(
                 "font-semibold",
-                density === "compact" ? "text-[12.5px]" : "text-[13.5px]",
+                density === "compact" ? "text-sm xl:text-[12.5px]" : "text-sm md:text-[13.5px]",
               )}
             />
             {backlogEntries.length > 0 && density !== "compact" && (
@@ -238,7 +238,7 @@ export function OccurrenceItem({
           </div>
           {subtitle ? (
             <p className={cn(
-              "mt-0.5 truncate",
+              "mt-0.5 break-words md:truncate",
               density === "compact" ? "text-[10px] leading-tight" : "text-[11px]",
               goalStatusSubtitleClass(status),
             )}>
@@ -262,9 +262,9 @@ export function OccurrenceItem({
             onClick={(e) => { if (onRemove && !goal.lockInDays) { e.stopPropagation(); onRemove(); } }}
             onPointerDown={(e) => e.stopPropagation()}
             className={cn(
-              "rounded-full p-0.5 transition",
+              "flex h-9 w-9 items-center justify-center rounded-full p-0.5 transition md:h-auto md:w-auto",
               onRemove && !goal.lockInDays
-                ? "text-slate-300 opacity-0 hover:text-red-400 group-hover:opacity-100"
+                ? "text-slate-500 opacity-100 hover:text-red-400 md:text-slate-300 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
                 : "invisible pointer-events-none",
             )}
           >

@@ -30,8 +30,9 @@ export function UserMenu() {
       {/* Avatar button */}
       <button
         onClick={() => setOpen((o) => !o)}
-        className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+        className="flex h-11 w-11 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
         aria-label="User menu"
+        aria-expanded={open}
       >
         <Avatar
           name={displayName}
@@ -54,7 +55,7 @@ export function UserMenu() {
             <Link
               href="/settings"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-text-muted hover:bg-brand-soft hover:text-brand"
+              className="flex items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-text-muted hover:bg-brand-soft hover:text-brand"
             >
               <Settings className="h-4 w-4" />
               Settings
@@ -62,7 +63,7 @@ export function UserMenu() {
 
             <button
               onClick={() => signOut({ callbackUrl: "/auth/sign-in" })}
-              className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-text-muted hover:bg-red-50 hover:text-red-600"
+              className="flex w-full items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-text-muted hover:bg-red-50 hover:text-red-600"
             >
               <LogOut className="h-4 w-4" />
               Sign out

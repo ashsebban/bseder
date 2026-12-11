@@ -32,7 +32,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
   return (
     <PageShell>
       <AppNav />
-      <PageContainer className="space-y-6 pb-16">
+      <PageContainer className="flex flex-col gap-4 pb-16 md:gap-6">
 
         {/* Page header */}
         <div>
@@ -41,7 +41,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
         </div>
 
         {/* Stat bar — 4 quick-glance metrics */}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="order-2 grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 md:order-none xl:grid-cols-4" aria-label="Goal statistics">
           <ActiveGoalsWidget storageScope={currentUser.user.id} />
           <BestStreakWidget storageScope={currentUser.user.id} />
           <ThisWeekWidget storageScope={currentUser.user.id} />
@@ -49,10 +49,12 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
         </div>
 
         {/* Main goals list — full width, stays the hero */}
-        <GoalsWorkspace storageScope={currentUser.user.id} initialOpenCadence={initialOpenCadence} />
+        <div className="order-1 min-w-0 md:order-none">
+          <GoalsWorkspace storageScope={currentUser.user.id} initialOpenCadence={initialOpenCadence} />
+        </div>
 
         {/* Second tier — focused operational widgets */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="order-3 grid min-w-0 grid-cols-1 gap-4 md:order-none md:grid-cols-2 xl:grid-cols-4">
           <ActiveStreaksWidget storageScope={currentUser.user.id} />
           <TodaysFocusWidget storageScope={currentUser.user.id} />
           <CatchUpWidget storageScope={currentUser.user.id} />
@@ -60,7 +62,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
         </div>
 
         {/* Third tier — 2 columns */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="order-3 grid min-w-0 grid-cols-1 gap-4 md:order-none md:grid-cols-2">
           <WidgetShell
             title="Activity Heatmap"
             description="Calendar heatmap showing goal completion density over the past 90 days"
@@ -74,7 +76,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
         </div>
 
         {/* Full-width encouragement / insights */}
-        <EncouragementWidget />
+        <div className="order-3 min-w-0 md:order-none"><EncouragementWidget /></div>
 
       </PageContainer>
     </PageShell>

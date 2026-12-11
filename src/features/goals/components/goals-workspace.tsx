@@ -301,11 +301,11 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
 
   return (
     <>
-      <Card className="p-5 md:p-6">
+      <Card className="min-w-0 p-3 md:p-6">
         {/* Card header row */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <h2 className="text-xl font-bold tracking-tight text-text">Goals by timeframe</h2>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <Button variant="secondary" size="sm" onClick={() => setPacksDrawerOpen(true)}>
               Browse Goals
             </Button>
@@ -326,8 +326,8 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
                 onClick={() => setActiveFilter(option.value)}
                 className={
                   active
-                    ? "rounded-full border border-brand/40 bg-brand-soft px-4 py-1.5 text-sm font-semibold text-brand"
-                    : "rounded-full border border-line px-4 py-1.5 text-sm font-semibold text-text-muted transition hover:border-brand/30 hover:text-text"
+                    ? "rounded-full border border-brand/40 bg-brand-soft min-h-11 px-3 py-2 text-sm font-semibold md:min-h-0 md:px-4 md:py-1.5 text-brand"
+                    : "rounded-full border border-line min-h-11 px-3 py-2 text-sm font-semibold md:min-h-0 md:px-4 md:py-1.5 text-text-muted transition hover:border-brand/30 hover:text-text"
                 }
               >
                 {option.label}
@@ -528,7 +528,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
               <h4 className="mb-3 text-sm font-semibold text-orange-700">Ended ({killedGoals.length})</h4>
               <div className="space-y-2">
                 {killedGoals.map((goal) => (
-                  <div key={goal.id} className="flex items-center justify-between gap-3 rounded-xl border border-orange-100 bg-white px-3 py-2.5 shadow-soft">
+                  <div key={goal.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-100 bg-white px-3 py-2.5 shadow-soft">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-text">{goal.title}</p>
                       <p className="text-xs text-text-subtle">Streak ended</p>

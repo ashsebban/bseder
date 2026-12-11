@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { randomUUID } from "node:crypto";
+import { validClientId, clientIdentity, indexClientIds } from "@/lib/scoped-client-id";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/require-auth";
@@ -90,10 +92,10 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
     const a = item as Partial<Assignment>;
 
     // Skip generated virtual assignments — they have no id or have "virtual:" prefix
-    if (typeof a.id !== "string" || a.id.length === 0) continue;
+    if (!validClientId(a.id)) throw new ApiRouteError("Invalid assignment identifier", 400);
     if (a.id.startsWith("virtual:") || a.id.startsWith("generated:")) continue;
-    if (typeof a.goalId !== "string" || a.goalId.length === 0) continue;
-    if (!isIsoDate(a.date)) continue;
+    if (!validClientId(a.goalId) || !isIsoDate(a.date)) throw new ApiRouteError("Invalid assignment", 400);
+    if (byId.has(a.id)) throw new ApiRouteError("Duplicate assignment identifier", 400);
 
     const completed = a.completed === true;
 
@@ -124,11 +126,12 @@ export const GET = withApiHandler(async () => {
   const userId = currentUser.id;
 
   const records = await db.assignment.findMany({
-    where: { userId, deletedAt: null, ...PERSISTED_ASSIGNMENT_WHERE },
+    where: { userId, deletedAt: null, goal: { userId, deletedAt: null }, ...PERSISTED_ASSIGNMENT_WHERE },
+    include: { goal: { select: { id: true, clientId: true } } },
     orderBy: { date: "asc" },
   });
 
-  const assignments = records.map(dbRecordToDayAssignment);
+  const assignments = records.map(record => ({ ...dbRecordToDayAssignment(record), id: clientIdentity(record), goalId: clientIdentity(record.goal) }));
 
   return NextResponse.json({ assignments });
 }, { label: "api/assignments GET" });
@@ -152,96 +155,50 @@ export const PUT = withApiHandler(async (request: Request) => {
 
   const assignments = normalizeAssignments(rawAssignments)
     .sort((a, b) => a.id.localeCompare(b.id));
-  const incomingIds = new Set(assignments.map((a) => a.id));
-
   const syncAssignments = () => db.$transaction(async (tx) => {
-    // Soft-delete assignments no longer in the client snapshot
-    await tx.assignment.updateMany({
-      where: {
-        userId,
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+    const ownGoals = indexClientIds(await tx.goal.findMany({
+      where: { userId, deletedAt: null }, select: { id: true, clientId: true },
+    }));
+    const existing = indexClientIds(await tx.assignment.findMany({
+      where: { userId }, select: { id: true, clientId: true, goalId: true },
+    }));
+    const incomingDbIds: string[] = [];
+    for (const a of assignments) {
+      const goal = ownGoals.get(a.goalId);
+      if (!goal) throw new ApiRouteError("Unknown goal in assignment snapshot", 409);
+      const old = existing.get(a.id);
+      if (old && old.goalId !== goal.id) throw new ApiRouteError("Assignment goal conflict", 409);
+      const id = old?.id ?? randomUUID();
+      const values = {
+        clientId: a.id,
+        date: isoToUtcDate(a.date),
+        occurrenceDate: a.occurrenceDate ? isoToUtcDate(a.occurrenceDate) : null,
+        periodKey: a.periodKey,
+        targetAmount: a.targetAmount,
+        scheduledTime: a.scheduledTime,
+        durationMins: a.durationMins,
+        completed: a.completed,
+        completedAt: a.completed && a.completedAt ? isoAndHHMMToUtcDateTime(a.date, a.completedAt) : null,
+        status: a.status,
+        materializedReason: a.materializedReason,
+        originalDate: a.originalDate ? isoToUtcDate(a.originalDate) : null,
+        note: a.note,
         deletedAt: null,
-        ...PERSISTED_ASSIGNMENT_WHERE,
-        id: { notIn: [...incomingIds] },
-      },
+      };
+      await tx.assignment.upsert({
+        where: { id, userId, goalId: goal.id },
+        create: { id, userId, goalId: goal.id, ...values },
+        update: values,
+      });
+      incomingDbIds.push(id);
+    }
+    // Any failed write rolls the entire snapshot back; never silently discard rows.
+    await tx.assignment.updateMany({
+      where: { userId, deletedAt: null, ...PERSISTED_ASSIGNMENT_WHERE, id: { notIn: incomingDbIds } },
       data: { deletedAt: new Date() },
     });
-
-    for (const a of assignments) {
-      try {
-        const existing = await tx.assignment.findUnique({
-          where: { id: a.id },
-          select: { id: true, userId: true },
-        });
-
-        if (!existing) {
-          // Verify the goal exists before creating the assignment
-          const goalExists = await tx.goal.findFirst({
-            where: { id: a.goalId, userId, deletedAt: null },
-            select: { id: true },
-          });
-          if (!goalExists) {
-            console.warn(
-              `[api/assignments PUT] skipping ${a.id}: goal ${a.goalId} not found for user ${userId}`,
-            );
-            continue;
-          }
-
-          await tx.assignment.create({
-            data: {
-              id: a.id,
-              goalId: a.goalId,
-              userId,
-              date: isoToUtcDate(a.date),
-              occurrenceDate: a.occurrenceDate ? isoToUtcDate(a.occurrenceDate) : null,
-              periodKey: a.periodKey,
-              targetAmount: a.targetAmount,
-              scheduledTime: a.scheduledTime,
-              durationMins: a.durationMins,
-              completed: a.completed,
-              completedAt: a.completed && a.completedAt
-                ? isoAndHHMMToUtcDateTime(a.date, a.completedAt)
-                : null,
-              status: a.status,
-              materializedReason: a.materializedReason,
-              originalDate: a.originalDate ? isoToUtcDate(a.originalDate) : null,
-              note: a.note,
-            },
-          });
-        } else {
-          if (existing.userId !== userId) {
-            console.warn(
-              `[api/assignments PUT] skipping ${a.id}: ownership mismatch for user ${userId}`,
-            );
-            continue;
-          }
-
-          await tx.assignment.update({
-            where: { id: a.id },
-            data: {
-              date: isoToUtcDate(a.date),
-              occurrenceDate: a.occurrenceDate ? isoToUtcDate(a.occurrenceDate) : null,
-              periodKey: a.periodKey,
-              targetAmount: a.targetAmount,
-              scheduledTime: a.scheduledTime,
-              durationMins: a.durationMins,
-              completed: a.completed,
-              completedAt: a.completed && a.completedAt
-                ? isoAndHHMMToUtcDateTime(a.date, a.completedAt)
-                : null,
-              status: a.status,
-              materializedReason: a.materializedReason,
-              originalDate: a.originalDate ? isoToUtcDate(a.originalDate) : null,
-              note: a.note,
-              deletedAt: null,
-            },
-          });
-        }
-      } catch (rowErr) {
-        if (isRetryableTransactionError(rowErr)) throw rowErr;
-        console.warn(`[api/assignments PUT] skipping ${a.id} after DB error`, rowErr);
-      }
-    }
-  }, { maxWait: 10_000, timeout: 20_000 });
+  }, { maxWait: 10_000, timeout: 30_000 });
 
   for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
     try {

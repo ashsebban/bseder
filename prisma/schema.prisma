@@ -185,6 +185,7 @@ model HebcalDayCache {
 // Completions, partial progress, and scheduling live in Assignment rows.
 model Goal {
   id           String    @id @default(uuid()) @db.Char(36)
+  clientId     String?   @db.VarChar(191)
   userId       String    @db.Char(36)
   parentGoalId String?   @db.Char(36)
 
@@ -262,6 +263,7 @@ model Goal {
   asProject     ProjectFeeder[]     @relation("ProjectGoal")
   asFeeder      ProjectFeeder[]     @relation("FeederGoal")
 
+  @@unique([userId, clientId])
   @@index([userId, cadence, deletedAt])
   @@index([userId, status])
   @@index([presetId])
@@ -295,6 +297,7 @@ model GoalExclusion {
 // ─── Goal Milestones ──────────────────────────────────────────────────────────
 model GoalMilestone {
   id           String    @id @default(uuid()) @db.Char(36)
+  clientId     String?   @db.VarChar(191)
   goalId       String    @db.Char(36)
   label        String    @db.VarChar(500)
   markerAmount Int?
@@ -306,6 +309,7 @@ model GoalMilestone {
 
   goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
 
+  @@unique([goalId, clientId])
   @@index([goalId])
   @@map("goal_milestones")
 }
@@ -365,6 +369,7 @@ model GoalStatusHistory {
 //   ensures there is never more than one row per (goal, day).
 model Assignment {
   id     String @id @default(uuid()) @db.Char(36)
+  clientId String? @db.VarChar(191)
   goalId String @db.Char(36)
   userId String @db.Char(36)
 
@@ -414,6 +419,7 @@ model Assignment {
   goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([userId, clientId])
   @@unique([goalId, date])
   @@index([userId, date])
   @@index([userId, hebrewYear, hebrewMonth, hebrewDay])
@@ -511,4 +517,14 @@ model AdminEvent {
   @@index([createdAt])
   @@index([type])
   @@map("admin_events")
+}
+
+// Short-lived, pseudonymous authentication attempt counters.
+model AuthRateBucket {
+  bucketKey String   @id @map("bucket_key") @db.Char(64)
+  attempts  Int      @default(0)
+  expiresAt DateTime @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("auth_rate_buckets")
 }

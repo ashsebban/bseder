@@ -11,7 +11,7 @@ export default async function SignInPage() {
 
   return (
     <Suspense>
-      <SignInForm />
+      <SignInForm googleEnabled={Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET)} resetEnabled={Boolean(process.env.RESEND_API_KEY && process.env.NEXTAUTH_URL)} />
     </Suspense>
   );
 }

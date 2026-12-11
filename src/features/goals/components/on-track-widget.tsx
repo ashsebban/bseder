@@ -104,7 +104,7 @@ function TrackBar({ summary }: { summary: OnTrackSummary }) {
 
   return (
     <div
-      className="flex h-2 overflow-hidden rounded-full bg-slate-100"
+      className="flex h-2 shrink-0 overflow-hidden rounded-full bg-slate-100"
       title={`${summary.onTrack} on pace · ${summary.attention} watch · ${summary.offTrack} off track`}
     >
       {onTrackPct > 0 ? <div className="bg-emerald-500" style={{ width: `${onTrackPct}%` }} /> : null}
@@ -130,7 +130,7 @@ function CountChip({
       title={title}
       className={cn("inline-flex min-w-0 items-center rounded-full px-2 py-0.5 text-[9.5px] font-bold", className)}
     >
-      <span className="truncate">{value} {label}</span>
+      <span className="break-words">{value} {label}</span>
     </span>
   );
 }
@@ -189,7 +189,7 @@ export function OnTrackWidget({ storageScope }: { storageScope: string }) {
   const offTrackItems = summary.items.filter((item) => item.status === "off-track");
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+    <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white shadow-sm">
       <div className="border-b border-slate-100 px-5 py-4">
         <p className="text-[13px] font-semibold text-slate-700">On Track</p>
       </div>
@@ -199,22 +199,22 @@ export function OnTrackWidget({ storageScope }: { storageScope: string }) {
       ) : summary.total === 0 ? (
         <EmptyState message="No live goals yet" />
       ) : (
-        <div className="flex h-24 flex-col justify-between px-5 py-3">
+        <div className="flex min-h-24 flex-col justify-between gap-2 px-4 py-3 xl:px-5">
           <div className="flex items-start justify-between gap-4">
-            <div className="flex items-end gap-1.5">
+            <div className="flex flex-wrap items-end gap-1.5">
               <p className="text-3xl font-black leading-none tracking-tight text-slate-900">{summary.onTrack}</p>
               <p className="pb-0.5 text-[11px] font-bold text-slate-400">/{summary.total}</p>
               <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">on pace</p>
             </div>
             <div className="min-w-0 text-right">
-              <p className={cn("truncate text-[12px] font-bold", healthClass(summary))}>{healthLabel(summary)}</p>
-              <p className="mt-0.5 truncate text-[10px] font-semibold text-slate-400">{percent}% pace score</p>
+              <p className={cn("break-words text-[12px] font-bold", healthClass(summary))}>{healthLabel(summary)}</p>
+              <p className="mt-0.5 break-words text-[10px] font-semibold text-slate-400">{percent}% pace score</p>
             </div>
           </div>
 
           <TrackBar summary={summary} />
 
-          <div className="flex min-w-0 gap-1.5 overflow-hidden">
+          <div className="flex min-w-0 flex-wrap gap-1.5">
             <CountChip
               value={summary.onTrack}
               label="on pace"

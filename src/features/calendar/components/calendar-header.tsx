@@ -189,28 +189,30 @@ export function CalendarHeader({
   }
 
   return (
-    <header className={cn("overflow-hidden rounded-3xl border border-line bg-gradient-to-br px-4 py-3 shadow-soft transition-colors md:px-5", ambient.headerClass)}>
-      <div className="grid gap-x-4 gap-y-2.5 lg:grid-cols-[minmax(0,1fr)_auto]">
+    <header className={cn("overflow-hidden relative min-w-0 border-b border-line px-1 py-2 transition-colors md:rounded-3xl md:border md:bg-gradient-to-br md:px-5 md:py-3 md:shadow-soft", ambient.headerClass)}>
+      <div className="grid min-w-0 gap-x-4 gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 lg:row-start-1">
-          <h1 className="min-w-0 truncate text-2xl font-extrabold leading-tight text-text">
-            {title}
-          </h1>
+          <h1 className="hidden min-w-0 break-words text-2xl font-extrabold leading-tight text-text md:block">{title}</h1>
+          <label className="relative flex min-h-11 min-w-0 items-center gap-1.5 text-lg font-bold leading-tight text-text md:hidden">
+            <span>{title}</span><CalendarDays className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+            <input aria-label={jumpLabel} type={jumpInputType} value={jumpValue} onChange={(event) => handleJumpChange(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+          </label>
           {hebrewYear && (
-            <span className="shrink-0 text-sm font-semibold text-text-muted">{hebrewYear}</span>
+            <span className="hidden shrink-0 text-sm font-semibold text-text-muted md:inline">{hebrewYear}</span>
           )}
 
-          <div className="flex items-center gap-1 rounded-full border border-line bg-white/70 p-1 shadow-soft">
-            <Button variant="ghost" size="sm" className="h-8 w-8 rounded-full px-0" onClick={onPrev} aria-label="Previous">
+          <div className="ml-auto flex items-center gap-0 rounded-xl md:ml-0 md:gap-1 md:rounded-full md:border md:border-line md:bg-white/70 md:p-1 md:shadow-soft">
+            <Button variant="ghost" size="sm" className="h-10 w-9 rounded-full px-0 md:h-8 md:w-8" onClick={onPrev} aria-label="Previous">
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="sm" className="h-8 rounded-full px-2.5 text-[13px]" onClick={onToday}>Today</Button>
-            <Button variant="ghost" size="sm" className="h-8 w-8 rounded-full px-0" onClick={onNext} aria-label="Next">
+            <Button variant="ghost" size="sm" className="h-10 rounded-full px-2 text-[13px] md:h-8 md:px-2.5" onClick={onToday}>Today</Button>
+            <Button variant="ghost" size="sm" className="h-10 w-9 rounded-full px-0 md:h-8 md:w-8" onClick={onNext} aria-label="Next">
               <ChevronRight className="h-4 w-4" />
             </Button>
             <button
               type="button"
               onClick={openJumpPicker}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-text-muted transition hover:bg-brand-soft/50 hover:text-text"
+              className="hidden items-center justify-center rounded-full md:inline-flex md:h-8 md:w-8 text-text-muted transition hover:bg-brand-soft/50 hover:text-text"
               aria-label={jumpLabel}
               title={jumpLabel}
             >
@@ -223,7 +225,7 @@ export function CalendarHeader({
           <Link
             href={locationHref}
             className={cn(
-              "group inline-flex max-w-full items-center gap-2 text-lg font-bold leading-tight transition md:text-xl",
+              "group inline-flex max-w-full items-center gap-1.5 text-sm font-semibold leading-tight transition md:gap-2 md:text-xl md:font-bold",
               locationLabel ? "text-text hover:text-brand" : "text-brand",
             )}
             aria-label="Change calendar location"
@@ -240,18 +242,18 @@ export function CalendarHeader({
           ) : null}
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-center gap-3 lg:row-start-2 lg:self-center">
-          <SegmentedTabs value={view} onValueChange={onViewChange} options={[...options]} size="sm" />
+        <div className="flex min-w-0 flex-wrap items-center gap-2 lg:row-start-2 lg:self-center">
+          <SegmentedTabs value={view} onValueChange={onViewChange} options={[...options]} size="sm" className="grid w-full grid-cols-3 md:inline-flex md:w-auto" />
           {subtitle ? (
             <p className="min-w-0 text-sm text-text-muted">{subtitle}</p>
           ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 lg:row-start-2 lg:justify-end lg:self-center">
-          <div className={cn("inline-flex h-9 max-w-full items-center gap-2 rounded-full border px-3 text-[12px] font-bold shadow-soft", ambient.chipClass)}>
+          <div className={cn("inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold md:rounded-full md:px-3 md:shadow-soft", ambient.chipClass)}>
             <AmbientIcon className={cn("h-4 w-4", ambient.iconClass)} />
             {zmanContext?.nextLabel ? (
-              <span className="min-w-0 truncate">{zmanContext.nextLabel}</span>
+              <span className="min-w-0 whitespace-normal">{zmanContext.nextLabel}</span>
             ) : (
               <span>{ambient.label}</span>
             )}
@@ -265,7 +267,7 @@ export function CalendarHeader({
         type={jumpInputType}
         value={jumpValue}
         onChange={(event) => handleJumpChange(event.target.value)}
-        className="pointer-events-none absolute h-0 w-0 opacity-0"
+        className="pointer-events-none absolute hidden h-0 w-0 opacity-0 md:block"
         tabIndex={-1}
         aria-hidden="true"
       />

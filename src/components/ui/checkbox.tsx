@@ -6,9 +6,9 @@ import { cn } from "@/lib/cn";
 type CheckboxSize = "xs" | "sm" | "md";
 
 const sizeClasses: Record<CheckboxSize, { box: string; icon: string }> = {
-  xs: { box: "h-3 w-3", icon: "h-2 w-2" },
-  sm: { box: "h-4 w-4", icon: "h-2.5 w-2.5" },
-  md: { box: "h-5 w-5", icon: "h-3 w-3" },
+  xs: { box: "h-7 w-7 md:h-3 md:w-3", icon: "h-2 w-2" },
+  sm: { box: "h-8 w-8 xl:h-4 xl:w-4", icon: "h-2.5 w-2.5" },
+  md: { box: "h-9 w-9 md:h-5 md:w-5", icon: "h-3 w-3" },
 };
 
 export interface CheckboxProps {
