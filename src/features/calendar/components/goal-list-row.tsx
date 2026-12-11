@@ -16,14 +16,14 @@ const DENSITY_CLASSES: Record<
   }
 > = {
   compact: {
-    root: "group flex w-full items-center gap-1 rounded-lg px-1 py-0.5 transition",
+    root: "group flex w-full min-w-0 items-center gap-2 rounded-lg px-1 py-2 transition xl:gap-1 xl:py-0.5",
     leading: "flex h-4 w-2.5 shrink-0 items-center justify-center",
     checkbox: "flex shrink-0 items-center justify-center",
     content: "min-w-0 flex-1",
     trailing: "flex shrink-0 items-center justify-center",
   },
   comfortable: {
-    root: "group flex w-full items-center gap-3 rounded-xl px-2 py-1.5 transition",
+    root: "group flex w-full min-w-0 items-center gap-2 rounded-xl px-2 py-2 transition md:gap-3 md:py-1.5",
     leading: "flex h-5 w-3 shrink-0 items-center justify-center",
     checkbox: "flex shrink-0 items-center justify-center",
     content: "min-w-0 flex-1",
@@ -157,7 +157,7 @@ export function EditableGoalTitle({
     return (
       <span className={cn("block min-w-0", className)}>
         <span className="flex min-w-0 items-baseline">
-          <span className="min-w-0 truncate">{title}</span>
+          <span className="min-w-0 whitespace-normal break-words md:truncate">{title}</span>
           {suffix ? <span className="shrink-0">{suffix}</span> : null}
         </span>
       </span>
@@ -193,7 +193,7 @@ export function EditableGoalTitle({
       )}
     >
       <span className="flex min-w-0 items-baseline">
-        <span className="min-w-0 truncate">{title}</span>
+        <span className="min-w-0 whitespace-normal break-words md:truncate">{title}</span>
         {suffix ? <span className="shrink-0">{suffix}</span> : null}
       </span>
     </button>

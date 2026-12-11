@@ -41,17 +41,17 @@ export function Modal({ open, onClose, title, description, children, footer, pan
       <div
         role="dialog"
         aria-modal="true"
-        className="fixed inset-0 z-[70] flex items-center justify-center p-4"
+        className="fixed inset-0 z-[70] flex items-end justify-center p-2 sm:items-center sm:p-4"
       >
         <div
           className={cn(
             "flex w-full max-w-sm flex-col overflow-hidden rounded-3xl bg-surface shadow-panel",
-            "max-h-[90vh]",
+            "max-h-[calc(100dvh-1rem)] sm:max-h-[90vh]",
             panelClassName,
           )}
         >
           {/* Header */}
-          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line/50 px-6 pt-5 pb-4">
+          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line/50 px-4 pt-4 pb-3 sm:px-6 sm:pt-5 sm:pb-4">
             <div>
               <h2 className="text-lg font-bold tracking-tight text-text">{title}</h2>
               {description ? (
@@ -61,7 +61,7 @@ export function Modal({ open, onClose, title, description, children, footer, pan
             <button
               type="button"
               onClick={onClose}
-              className="mt-0.5 shrink-0 rounded-xl p-1.5 text-text-muted transition hover:bg-surface-muted hover:text-text"
+              className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-text-muted transition hover:bg-surface-muted hover:text-text"
               aria-label="Close"
             >
               <X className="h-5 w-5" />
@@ -69,13 +69,13 @@ export function Modal({ open, onClose, title, description, children, footer, pan
           </div>
 
           {/* Body */}
-          <div className={cn("min-h-0 flex-1", bodyClassName ?? "overflow-y-auto px-6 py-5")}>
+          <div className={cn("min-h-0 flex-1", bodyClassName ?? "overflow-y-auto overscroll-contain px-4 py-4 sm:px-6 sm:py-5")}>
             {children}
           </div>
 
           {/* Footer */}
           {footer ? (
-            <div className="shrink-0 border-t border-line/50 px-6 py-4">
+            <div className="shrink-0 border-t border-line/50 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-4">
               {footer}
             </div>
           ) : null}

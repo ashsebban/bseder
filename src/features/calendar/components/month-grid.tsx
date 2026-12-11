@@ -28,7 +28,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
         {weekdayLabels.map((weekday) => (
           <div
             key={weekday}
-            className="py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400"
+            className="py-1 text-[10px] font-bold uppercase tracking-normal text-slate-400 md:tracking-[0.18em]"
           >
             {weekday}
           </div>
@@ -36,7 +36,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
       </div>
 
       {/* Day grid */}
-      <div className="grid grid-cols-7 gap-2.5">
+      <div className="grid min-w-0 grid-cols-7 gap-1 md:gap-2.5">
         {days.map((day) => {
           const showMeta = showOutsideMonthDays || day.inCurrentPeriod;
           const meta = day.metadata;
@@ -57,7 +57,9 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
             <button
               key={day.iso}
               type="button"
+              aria-label={[day.date.toLocaleDateString("en-US", { dateStyle: "full" }), meta?.hebrewDateLabel, eventLabel, ...timeSlots.map(slot => `${slot.label} ${slot.time}`)].filter(Boolean).join(", ")}
               onClick={() => {
+                if (window.matchMedia("(pointer: coarse)").matches) { onSelectDate(day.date); return; }
                 if (clickTimerRef.current) {
                   clearTimeout(clickTimerRef.current);
                   clickTimerRef.current = null;
@@ -70,7 +72,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                 }
               }}
               className={cn(
-                "group flex min-h-[7.5rem] flex-col rounded-xl border p-3 text-left transition-all duration-150",
+                "group flex min-h-[3.8rem] min-w-0 flex-col items-center rounded-lg border p-1 text-left md:min-h-[7.5rem] md:items-stretch md:rounded-xl md:p-3 transition-all duration-150",
                 // Default in-period
                 !day.isSelected && day.inCurrentPeriod &&
                   "border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-brand/30 hover:shadow-[0_3px_10px_rgba(0,0,0,0.08)]",
@@ -85,12 +87,12 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
               )}
             >
               {/* ── Top row: day number + time pills ── */}
-              <div className="flex items-start justify-between gap-1">
+              <div className="flex w-full min-w-0 flex-col items-center justify-between gap-0.5 md:flex-row md:items-start md:gap-1">
                 {/* Day number + Hebrew date stacked */}
                 <div>
                   <div
                     className={cn(
-                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[1.3rem] font-black leading-none",
+                      "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm md:h-8 md:w-8 md:text-[1.3rem] font-black leading-none",
                       day.isToday && day.inCurrentPeriod
                         ? "bg-brand text-white"
                         : day.inCurrentPeriod
@@ -102,21 +104,21 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                     {day.dayNumber}
                   </div>
                   {showMeta && meta?.hebrewDateLabel && (
-                    <p className="mt-1 whitespace-nowrap text-[10px] font-semibold leading-none text-slate-400">
+                    <p className="mt-1 text-center text-[9px] font-semibold leading-tight text-slate-500 md:whitespace-nowrap md:text-left md:text-[10px] md:leading-none">
                       {meta.hebrewDateLabel}
                     </p>
                   )}
                 </div>
 
                 {/* Time pills — stacked, compact */}
-                <CalendarMetaPills pills={timeSlots} density="compact" orientation="vertical" align="end" />
+                <CalendarMetaPills pills={timeSlots} density="compact" orientation="vertical" align="end" className="hidden md:flex" />
               </div>
 
               {/* ── Event label: holiday primary, parsha secondary ── */}
               {eventLabel && (
                 <p
                   className={cn(
-                    "mt-2 truncate text-[11px] leading-tight",
+                    "mt-1 hidden truncate text-[11px] leading-tight md:mt-2 md:block",
                     isParsha ? "text-brand/70 font-medium" : "text-slate-700 font-semibold",
                   )}
                 >
@@ -124,14 +126,15 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                 </p>
               )}
               {!isParsha && meta?.parsha && showMeta && (
-                <p className="truncate text-[10px] font-medium leading-tight text-brand/60 mt-0.5">
+                <p className="mt-0.5 hidden truncate text-[10px] font-medium leading-tight text-brand/60 md:block">
                   {meta.parsha}
                 </p>
               )}
 
+              {(eventLabel || timeSlots.length > 0) && <span className="mt-1 h-1.5 w-1.5 rounded-full bg-brand md:hidden" aria-hidden="true" />}
               {/* ── Progress bar — thin, anchored to bottom ── */}
               {hasProgress && (
-                <div className="mt-auto pt-2.5">
+                <div className="mt-auto w-full pt-1 md:pt-2.5">
                   <SegmentedProgressBar
                     segments={
                       allDone
