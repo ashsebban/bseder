@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { signUpWithEmail } from "@/features/auth/actions/auth-actions";
 import { cn } from "@/lib/cn";
 
-export function SignUpForm() {
+export function SignUpForm({ googleEnabled = false }: { googleEnabled?: boolean } = {}) {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -64,7 +64,7 @@ export function SignUpForm() {
       <h1 className="mb-1 text-2xl font-bold text-text">Create account</h1>
       <p className="mb-6 text-sm text-text-muted">Start keeping everything B&apos;Seder.</p>
 
-      {/* Google */}
+      {googleEnabled && <>
       <Button
         variant="secondary"
         className="mb-4 w-full gap-3"
@@ -81,6 +81,7 @@ export function SignUpForm() {
         <div className="h-px flex-1 bg-line/60" />
       </div>
 
+      </>}
       <form onSubmit={handleSubmit} className="space-y-3">
         <input
           type="text"

@@ -10,6 +10,7 @@ import bcrypt from "bcryptjs";
 import { isValidPasswordInput, isValidEmailInput } from "@/lib/auth-security";
 import { db } from "@/lib/db";
 import { consumeAuthAttempt } from "@/lib/auth-rate-limit";
+import { canRecoverWithGoogle } from "@/lib/google-recovery";
 import {
   findActiveUserByEmail,
   findActiveUserById,
@@ -79,9 +80,23 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
 
       const existingUser = await findActiveUserByEmail(email);
       const linked = await db.account.findUnique({ where: { provider_providerAccountId: { provider: "google", providerAccountId: account.providerAccountId } } });
-      // Never link an existing account merely because an OAuth email matches.
-      if (existingUser && linked?.userId !== existingUser.id) return false;
+      // Never transfer an already-linked Google identity or match a different email by DB collation.
       if (linked && linked.userId !== existingUser?.id) return false;
+      if (existingUser && normalizeEmail(existingUser.email) !== email) return false;
+      if (existingUser && !linked) {
+        // Recovery requires an explicit deployment-owner allowlist and an authoritative Google email.
+        if (!canRecoverWithGoogle(existingUser.email, process.env.BETA_GOOGLE_RECOVERY_EMAIL, profile)) return false;
+        return db.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT id FROM users WHERE id = ${existingUser.id} FOR UPDATE`;
+          const active = await tx.user.findFirst({ where: { id: existingUser.id, deletedAt: null }, select: { email: true } });
+          if (!active || !canRecoverWithGoogle(active.email, process.env.BETA_GOOGLE_RECOVERY_EMAIL, profile)) return false;
+          const prior = await tx.account.findFirst({ where: { userId: existingUser.id, provider: "google" }, select: { providerAccountId: true } });
+          if (prior) return prior.providerAccountId === account.providerAccountId;
+          await tx.account.create({ data: { userId: existingUser.id, type: account.type, provider: "google", providerAccountId: account.providerAccountId } });
+          await tx.adminEvent.create({ data: { type: "signin", userId: existingUser.id, details: "Owner-authorized Google recovery link" } });
+          return true;
+        });
+      }
       let dbUserId = existingUser?.id;
 
       if (!existingUser && (process.env.BETA_INVITE_ONLY === "true" || process.env.BETA_INVITE_CODE)) return false;
