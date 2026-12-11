@@ -7,6 +7,7 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { isValidPasswordInput, isValidEmailInput } from "@/lib/auth-security";
 import { db } from "@/lib/db";
 import {
   findActiveUserByEmail,
@@ -18,7 +19,7 @@ import {
 export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   providers: [
     // ── Google OAuth ───────────────────────────────────────────────────────
-    Google({
+    ...(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET ? [Google({
       clientId: process.env.AUTH_GOOGLE_ID!,
       clientSecret: process.env.AUTH_GOOGLE_SECRET!,
       profile(profile) {
@@ -29,7 +30,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
           image: profile.picture,
         };
       },
-    }),
+    })] : []),
 
     // ── Email + Password ───────────────────────────────────────────────────
     Credentials({
@@ -38,8 +39,8 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) return null;
-        const email = normalizeEmail(credentials.email as string);
+        if (!isValidEmailInput(credentials?.email) || !isValidPasswordInput(credentials?.password, false)) return null;
+        const email = normalizeEmail(credentials.email);
 
         const user = await findActiveUserByEmail(email);
 
@@ -67,14 +68,18 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   },
 
   callbacks: {
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
       if (account?.provider !== "google") return true;
-      if (!user.email) return false;
+      if (!user.email || profile?.email_verified !== true || !account.providerAccountId) return false;
       const email = normalizeEmail(user.email);
 
       await releaseDeletedEmailIfNeeded(email);
 
       const existingUser = await findActiveUserByEmail(email);
+      const linked = await db.account.findUnique({ where: { provider_providerAccountId: { provider: "google", providerAccountId: account.providerAccountId } } });
+      // Never link an existing account merely because an OAuth email matches.
+      if (existingUser && linked?.userId !== existingUser.id) return false;
+      if (linked && linked.userId !== existingUser?.id) return false;
       let dbUserId = existingUser?.id;
 
       if (!existingUser) {
@@ -131,7 +136,6 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
             session_state: typeof account.session_state === "string" ? account.session_state : undefined,
           },
           update: {
-            userId: dbUserId,
             type: account.type,
             refresh_token: account.refresh_token ?? undefined,
             access_token: account.access_token ?? undefined,
