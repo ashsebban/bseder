@@ -57,7 +57,7 @@ export function ResetPasswordForm() {
         <div className="relative">
           <input
             type={showPassword ? "text" : "password"}
-            placeholder="New password (min. 8 characters)"
+            placeholder="New password (min. 12 characters)"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required

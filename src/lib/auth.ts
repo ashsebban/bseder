@@ -9,6 +9,7 @@ import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { isValidPasswordInput, isValidEmailInput } from "@/lib/auth-security";
 import { db } from "@/lib/db";
+import { consumeAuthAttempt } from "@/lib/auth-rate-limit";
 import {
   findActiveUserByEmail,
   findActiveUserById,
@@ -41,6 +42,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
       async authorize(credentials) {
         if (!isValidEmailInput(credentials?.email) || !isValidPasswordInput(credentials?.password, false)) return null;
         const email = normalizeEmail(credentials.email);
+        if (!(await consumeAuthAttempt("login", email))) return null;
 
         const user = await findActiveUserByEmail(email);
 

@@ -512,3 +512,13 @@ model AdminEvent {
   @@index([type])
   @@map("admin_events")
 }
+
+// Short-lived, pseudonymous authentication attempt counters.
+model AuthRateBucket {
+  bucketKey String   @id @map("bucket_key") @db.Char(64)
+  attempts  Int      @default(0)
+  expiresAt DateTime @map("expires_at")
+
+  @@index([expiresAt])
+  @@map("auth_rate_buckets")
+}

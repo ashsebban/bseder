@@ -19,8 +19,7 @@ jobs:
       - name: Resolve patched versions without executing package scripts
         run: |
           cp package-lock.json /tmp/original-lock.json
-          npm pkg set 'overrides.next.postcss=8.5.34'
-          npm install --package-lock-only --ignore-scripts
+          npm install --package-lock-only --ignore-scripts --save-exact next@16.5.1
       - name: Report candidate dependency changes for review
         run: |
           node <<'NODE'

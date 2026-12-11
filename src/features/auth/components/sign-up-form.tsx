@@ -103,7 +103,7 @@ export function SignUpForm() {
           <div className="relative">
             <input
               type={showPassword ? "text" : "password"}
-              placeholder="Password (min. 8 characters)"
+              placeholder="Password (min. 12 characters)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required

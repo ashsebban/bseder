@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { isValidPasswordInput, isValidEmailInput, hashResetToken } from "@/lib/auth-security";
 import { db } from "@/lib/db";
+import { consumeAuthAttempt } from "@/lib/auth-rate-limit";
 import { sendPasswordResetEmail } from "@/lib/mail";
 import {
   findActiveUserByEmail,
@@ -27,6 +28,7 @@ export async function signUpWithEmail(
   }
   const normalizedEmail = normalizeEmail(email);
 
+  if (!(await consumeAuthAttempt("signup", normalizedEmail))) return { error: "Unable to create an account right now. Please try again later." };
   await releaseDeletedEmailIfNeeded(normalizedEmail);
   const existing = await findActiveUserByEmail(normalizedEmail);
   if (existing) {
@@ -63,6 +65,7 @@ export async function requestPasswordReset(
   if (!isValidEmailInput(email) || !process.env.RESEND_API_KEY || !process.env.NEXTAUTH_URL) return {};
   // Always return success even if email not found — prevents email enumeration
   const normalizedEmail = normalizeEmail(email);
+  if (!(await consumeAuthAttempt("resetRequest", normalizedEmail))) return {};
   const user = await findActiveUserByEmail(normalizedEmail);
   if (!user) return {};
 
@@ -95,6 +98,7 @@ export async function resetPassword(
   if (!isValidEmailInput(email) || typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return { error: "Invalid or expired reset link." };
   const normalizedEmail = normalizeEmail(email);
   if (!isValidPasswordInput(newPassword)) return { error: "Use at least 12 characters and at most 72 UTF-8 bytes." };
+  if (!(await consumeAuthAttempt("resetSubmit", normalizedEmail))) return { error: "Unable to reset password right now. Please try again later." };
   const tokenHash = hashResetToken(token);
 
   const record = await db.verificationToken.findFirst({
