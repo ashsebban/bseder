@@ -499,17 +499,6 @@ export function CalendarWorkspace({
     return computeDayZmanim(today, location, preferences.timeFormat);
   }, [today, preferences.locationKey, preferences.customLocation, preferences.timeFormat]);
 
-  // When weekStartsOn changes in week view, snap selectedDate to the new week start
-  // so the displayed week aligns with the change instead of shifting to a prior week.
-  useEffect(() => {
-    if (calendar.view !== "week") return;
-    const snapped = startOfWeek(calendar.selectedDate, preferences.weekStartsOn);
-    if (toIsoDate(snapped) !== toIsoDate(calendar.selectedDate)) {
-      calendar.setSelectedDate(snapped);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [preferences.weekStartsOn]);
-
   const handleDragStart = useCallback((event: DragStartEvent) => {
     setActiveGoalId(event.active.id as string);
   }, []);
@@ -712,22 +701,12 @@ export function CalendarWorkspace({
       <CalendarHeader
         view={calendar.view}
         onViewChange={(v) => {
-          if (calendar.view === "week" && v === "day") {
-            const todayIsoStr = toIsoDate(today);
-            const weekContainsToday = week.days.some((d) => d.iso === todayIsoStr);
-            calendar.setDateAndView(weekContainsToday ? today : week.days[0]!.date, "day");
-            return;
-          }
           calendar.setView(v);
         }}
         onPrev={calendar.goToPrevious}
         onNext={calendar.goToNext}
         onToday={calendar.jumpToToday}
         onJumpToDate={(date) => {
-          if (calendar.view === "week") {
-            calendar.setSelectedDate(startOfWeek(date, preferences.weekStartsOn));
-            return;
-          }
           calendar.setSelectedDate(date);
         }}
         title={title.title}
@@ -807,6 +786,7 @@ export function CalendarWorkspace({
                   goalOrder={goalOrder}
                   onReorderGoals={reorderGoals}
                   todayZmanim={todayZmanim ?? undefined}
+                  onSelectDate={calendar.setSelectedDate}
                   onDoubleClickDate={(d) => { calendar.setDateAndView(d, "day"); }}
                   onRenameGoal={renameGoal}
                   missedBehavior={preferences.missedBehavior}
