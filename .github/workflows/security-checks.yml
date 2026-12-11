@@ -2,7 +2,7 @@ name: Security and build checks
 on:
   pull_request:
   push:
-    branches: [main, fix/ownership-and-sync-safety]
+    branches: [main]
 permissions:
   contents: read
 jobs:
@@ -21,7 +21,9 @@ jobs:
       - run: npx --no-install prisma generate
       - run: npm run typecheck
       - run: npm run test:unit
-      - run: npm run build
+      - name: Production build
+        if: ${{ !cancelled() }}
+        run: npm run build
       - name: Dependency audit
         if: ${{ !cancelled() }}
         run: npm audit --omit=dev --audit-level=high
