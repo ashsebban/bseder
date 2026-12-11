@@ -744,7 +744,7 @@ export function CalendarWorkspace({
               type="button"
               onClick={() => { const next = !trayOpen; setTrayOpen(next); localStorage.setItem("goal-tray-open", String(next)); }}
               className={cn(
-                "inline-flex h-11 items-center gap-2 rounded-full md:h-9 border px-3 text-[12px] font-bold shadow-soft transition-colors",
+                "inline-flex h-10 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-colors md:h-9 md:rounded-full md:shadow-soft",
                 trayOpen
                   ? "border-brand bg-brand text-white hover:bg-brand-strong"
                   : "border-line bg-white/80 text-text-muted hover:border-brand/30 hover:bg-white hover:text-brand",
@@ -753,7 +753,7 @@ export function CalendarWorkspace({
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1"/>
               </svg>
-              Goals
+              Goal library
               {goalLibraryCount > 0 && (
                 <span className={cn("rounded-full px-1.5 py-px text-[10px] font-bold", trayOpen ? "bg-white/20 text-white" : "bg-brand-soft text-brand")}>
                   {goalLibraryCount}
@@ -765,7 +765,7 @@ export function CalendarWorkspace({
       />
 
       <div className={cn(
-        "min-w-0 rounded-2xl bg-slate-100 p-1.5 md:rounded-3xl md:p-3",
+        "min-w-0 md:rounded-3xl md:bg-slate-100 md:p-3",
         activeGoalId ? "overflow-visible" : "overflow-hidden",
       )}>
         <DndContext
@@ -781,8 +781,8 @@ export function CalendarWorkspace({
           <div className="flex min-w-0 flex-col gap-2 xl:flex-row">
             {/* Calendar content — always fills remaining space */}
             <div className={cn(
-              "min-w-0 flex-1 rounded-2xl border border-slate-200/80 bg-white shadow-sm",
-              calendar.view === "day" ? "p-2 md:p-4" : calendar.view === "week" ? "p-2 md:p-4" : "p-1.5 md:p-5",
+              "min-w-0 flex-1 md:rounded-2xl md:border md:border-slate-200/80 md:bg-white md:shadow-sm",
+              calendar.view === "day" ? "md:p-4" : calendar.view === "week" ? "md:p-4" : "rounded-xl border border-line bg-white p-1 md:p-5",
             )}>
               {calendar.view === "month" ? (
                 <MonthGrid

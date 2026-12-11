@@ -784,13 +784,13 @@ function DayChecklist({
   return (
     <div className="flex flex-col rounded-2xl border border-slate-200/80 bg-white shadow-sm">
       {/* Day header */}
-      <div className="border-b border-slate-100 px-5 py-4">
-        <div className="flex items-start justify-between gap-3">
+      <div className="border-b border-slate-100 px-3 py-3 md:px-5 md:py-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 md:flex-nowrap">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">
               {relativeLabel}
             </p>
-            <h2 className="mt-0.5 text-[1.75rem] font-black leading-none tracking-tight text-slate-900">
+            <h2 className="mt-0.5 text-xl font-bold leading-tight tracking-tight text-slate-900 md:text-[1.75rem] md:font-black md:leading-none">
               {date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
             </h2>
             {metadata?.hebrewDateLabel && (
@@ -877,7 +877,7 @@ function DayChecklist({
       </div>
 
       {/* Footer */}
-      <div className="border-t border-slate-100 px-5 py-3">
+      <div className="border-t border-slate-100 px-3 py-3 md:px-5">
         <div className="flex items-center justify-between gap-3">
           <CompletionCount completedCount={completedCount} totalCount={totalCount} />
 

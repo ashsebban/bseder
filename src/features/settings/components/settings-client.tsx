@@ -58,6 +58,7 @@ export function SettingsClient({
         value={tab}
         onValueChange={(t) => setTab(t as Tab)}
         options={TABS.map((t) => ({ label: t, value: t }))}
+        className="grid w-full grid-cols-3 md:inline-flex md:w-auto"
       />
 
       {tab === "Account" && <AccountTab user={user} storageScope={storageScope} />}

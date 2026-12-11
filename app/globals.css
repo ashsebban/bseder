@@ -76,3 +76,9 @@ select {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Reserve space for the phone's persistent navigation, without clipping overlays. */
+@media (max-width: 767px) {
+  body:has(.beseder-mobile-nav) { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+  html { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+}

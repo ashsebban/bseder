@@ -321,7 +321,7 @@ function DayColumn({
         onDoubleClickDate(day.date);
       }}
       className={cn(
-        "flex min-w-0 flex-col rounded-[1.2rem] border xl:min-h-[22rem] transition-all duration-200",
+        "flex min-w-0 flex-col rounded-xl border transition-all duration-200 xl:min-h-[22rem] xl:rounded-[1.2rem]",
         day.isToday
           ? "border-brand/30 bg-white shadow-[0_2px_14px_rgba(0,0,0,0.07)]"
           : "border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]",
@@ -330,7 +330,7 @@ function DayColumn({
     >
       {/* Header */}
       <div className="border-b border-slate-100 p-3">
-        <button type="button" onClick={() => onDoubleClickDate(day.date)} className="mb-1 flex min-h-11 w-full items-center justify-between text-left text-xs font-bold uppercase tracking-wide text-slate-500 xl:hidden"><span>{day.date.toLocaleDateString("en-US", { weekday: "long" })}</span><span className="text-[11px] normal-case tracking-normal text-brand">Open day →</span></button>
+        <button type="button" onClick={() => onDoubleClickDate(day.date)} className="mb-1 flex min-h-11 w-full items-center justify-between text-left text-sm font-semibold text-slate-700 xl:hidden"><span>{day.date.toLocaleDateString("en-US", { weekday: "long" })}</span><span className="text-[11px] normal-case tracking-normal text-brand">Open day →</span></button>
         <p className="mb-2 hidden text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 xl:block">
           {weekdayLabel}
         </p>
@@ -447,6 +447,10 @@ export function WeekGrid({
   missedBehavior,
 }: WeekGridProps) {
   const backlogToday = todayIso();
+  const [selectedIso, setSelectedIso] = useState<string | null>(null);
+  const [showFullWeek, setShowFullWeek] = useState(false);
+  const activeIso = week.days.some(day => day.iso === selectedIso) ? selectedIso : (week.days.find(day => day.isToday) ?? week.days[0])?.iso;
+  const showAll = showFullWeek || planMode;
   const backlogEntriesByGoal = useMemo(
     () => new Map(goals.map((goal) => [goal.id, getDailyBacklogEntries(goal, new Date())])),
     [goals, backlogToday],
@@ -454,6 +458,14 @@ export function WeekGrid({
 
   return (
     <div className="min-w-0">
+      <div className="mb-3 rounded-xl border border-line bg-white p-1.5 md:hidden">
+        <div className="grid grid-cols-7 gap-0.5" aria-label="Select a day">
+          {week.days.map(day => <button key={day.iso} type="button" onClick={() => { setSelectedIso(day.iso); setShowFullWeek(false); }} aria-pressed={activeIso === day.iso} aria-label={day.date.toLocaleDateString("en-US", { dateStyle: "full" })} className={cn("flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium", activeIso === day.iso ? "bg-brand text-white" : day.isToday ? "bg-brand-soft text-brand" : "text-text-muted")}>
+            <span>{day.date.toLocaleDateString("en-US", { weekday: "short" })}</span><span className="text-base font-bold">{day.dayNumber}</span>
+          </button>)}
+        </div>
+        {!planMode && <button type="button" onClick={() => setShowFullWeek(value => !value)} aria-expanded={showFullWeek} className="mt-1 flex min-h-11 w-full items-center justify-center rounded-lg text-xs font-semibold text-brand">{showFullWeek ? "Show selected day" : "See entire week"}</button>}
+      </div>
       <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 xl:gap-1.5">
         {week.days.map((day) => {
           const occurrences = sortGoalOccurrences(
@@ -466,8 +478,8 @@ export function WeekGrid({
           );
 
           return (
+            <div key={day.iso} className={cn("min-w-0 md:contents", !showAll && activeIso !== day.iso && "hidden")}>
             <DayColumn
-              key={day.iso}
               day={day}
               goals={goals}
               onToggleDate={onToggleDate}
@@ -483,6 +495,7 @@ export function WeekGrid({
               backlogEntriesByGoal={backlogEntriesByGoal}
               missedBehavior={missedBehavior}
             />
+            </div>
           );
         })}
       </div>
