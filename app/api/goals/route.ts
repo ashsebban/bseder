@@ -53,22 +53,58 @@ export const PUT = withApiHandler(async (request: Request) => {
     throw new ApiRouteError("Invalid payload", 400);
   }
 
-  const incomingIds = new Set(goals.map((g) => g.id));
+  if (goals.some((goal) => !goal || typeof goal.id !== "string" || !goal.id.trim()
+    || (goal.milestones !== undefined && (!Array.isArray(goal.milestones)
+      || goal.milestones.some((milestone) => !milestone || typeof milestone.id !== "string" || !milestone.id.trim()))))) {
+    throw new ApiRouteError("Invalid goal or milestone identifier", 400);
+  }
 
-  // Soft-delete goals no longer in the incoming list (outside the per-goal loop)
-  await db.goal.updateMany({
-    where: { userId, deletedAt: null, id: { notIn: [...incomingIds] } },
-    data: { deletedAt: new Date() },
+  const incomingIds = new Set(goals.map((g) => g.id));
+  if (incomingIds.size !== goals.length) {
+    throw new ApiRouteError("Duplicate goal identifier", 400);
+  }
+
+  // Reject conflicting ownership before any snapshot writes, including deletions.
+  const foreignGoal = await db.goal.findFirst({
+    where: { id: { in: [...incomingIds] }, userId: { not: userId } },
+    select: { id: true },
   });
+  if (foreignGoal) throw new ApiRouteError("Goal identifier conflict", 409);
+
+  for (const goal of goals) {
+    const milestoneIds = (goal.milestones ?? []).map((milestone) => milestone.id);
+    if (new Set(milestoneIds).size !== milestoneIds.length) {
+      throw new ApiRouteError("Duplicate milestone identifier", 400);
+    }
+    if (milestoneIds.length > 0 && await db.goalMilestone.findFirst({
+      where: { id: { in: milestoneIds }, goalId: { not: goal.id } },
+      select: { id: true },
+    })) {
+      throw new ApiRouteError("Milestone identifier conflict", 409);
+    }
+    if (goal.parentGoalId && await db.goal.findFirst({
+      where: { id: goal.parentGoalId, userId: { not: userId } },
+      select: { id: true },
+    })) {
+      throw new ApiRouteError("Parent goal identifier conflict", 409);
+    }
+  }
 
   // Process each goal in its own short transaction to avoid long-lived lock timeouts
   for (const goal of goals) {
     const data = goalToDbCreate(goal, userId);
 
     await db.$transaction(async (tx) => {
-      // Upsert the goal — no findUnique round-trip needed
+      // Enforce ownership at the write boundary too; preflight checks alone
+      // cannot protect against a concurrent request claiming the same ID.
+      if (data.parentGoalId && !(await tx.goal.findFirst({
+        where: { id: data.parentGoalId, userId },
+        select: { id: true },
+      }))) {
+        throw new ApiRouteError("Invalid parent goal", 409);
+      }
       await tx.goal.upsert({
-        where: { id: goal.id },
+        where: { id: goal.id, userId },
         create: data,
         update: {
           title: data.title,
@@ -120,7 +156,7 @@ export const PUT = withApiHandler(async (request: Request) => {
         for (const [sortOrder, milestone] of goal.milestones.entries()) {
           const completedAt = milestone.completedAt ? new Date(milestone.completedAt) : null;
           await tx.goalMilestone.upsert({
-            where: { id: milestone.id },
+            where: { id: milestone.id, goalId: goal.id },
             create: {
               id: milestone.id,
               goalId: goal.id,
@@ -141,6 +177,13 @@ export const PUT = withApiHandler(async (request: Request) => {
       }
     }, { maxWait: 5_000, timeout: 15_000 });
   }
+
+  // Never delete omitted goals before the incoming writes have succeeded.
+  // Full snapshot conflicts still require a revision-aware sync protocol.
+  await db.goal.updateMany({
+    where: { userId, deletedAt: null, id: { notIn: [...incomingIds] } },
+    data: { deletedAt: new Date() },
+  });
 
   return NextResponse.json({ ok: true });
 }, { label: "api/goals PUT" });

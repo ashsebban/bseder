@@ -14,13 +14,15 @@ import {
   type DayAssignment,
 } from "@/features/planner/lib/day-assignment-store";
 import { fetchApi, isAbortError } from "@/lib/api-client";
+import { isCompleteSyncSnapshot } from "@/lib/sync-hydration";
 import type { Goal } from "@/features/goals/types/goal";
 
 export function useGoalsSync(storageScope: string) {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [dayAssignments, setDayAssignments] = useState<DayAssignment[]>([]);
   const [storageLoaded, setStorageLoaded] = useState(false);
-  const [serverHydrated, setServerHydrated] = useState(false);
+  const [hydratedScope, setHydratedScope] = useState<string | null>(null);
+  const serverHydrated = Boolean(storageScope) && hydratedScope === storageScope;
 
   const goalsSaveControllerRef = useRef<AbortController | null>(null);
   const assignmentsSaveControllerRef = useRef<AbortController | null>(null);
@@ -42,13 +44,13 @@ export function useGoalsSync(storageScope: string) {
       setGoals([]);
       setDayAssignments([]);
       setStorageLoaded(false);
-      setServerHydrated(false);
+      setHydratedScope(null);
       return;
     }
     setGoals(loadGoals(storageScope));
     setDayAssignments(loadDayAssignments(storageScope));
     setStorageLoaded(true);
-    setServerHydrated(false);
+    setHydratedScope(null);
   }, [storageScope]);
 
   // Persist goals whenever they change (after initial load)
@@ -96,7 +98,7 @@ export function useGoalsSync(storageScope: string) {
 
       if (cancelled) return;
 
-      if (goalsResult.status === "fulfilled" && Array.isArray(goalsResult.value.goals)) {
+      if (goalsResult.status === "fulfilled" && Array.isArray(goalsResult.value?.goals)) {
         const serverGoals = goalsResult.value.goals;
         setGoals((current) => {
           const serverMap = new Map(serverGoals.map((g) => [g.id, g]));
@@ -116,7 +118,7 @@ export function useGoalsSync(storageScope: string) {
         console.error("[goals-workspace] fetch goals failed:", goalsResult.reason);
       }
 
-      if (assignmentsResult.status === "fulfilled" && Array.isArray(assignmentsResult.value.assignments)) {
+      if (assignmentsResult.status === "fulfilled" && Array.isArray(assignmentsResult.value?.assignments)) {
         const serverAssignments = assignmentsResult.value.assignments;
         setDayAssignments((current) => {
           const serverIds = new Set(serverAssignments.map((a) => a.id));
@@ -131,7 +133,12 @@ export function useGoalsSync(storageScope: string) {
         console.error("[goals-workspace] fetch assignments failed:", assignmentsResult.reason);
       }
 
-      setServerHydrated(true);
+      if (isCompleteSyncSnapshot(goalsResult, assignmentsResult)) {
+        setHydratedScope(storageScope);
+      } else {
+        // A failed or malformed GET must never enable destructive snapshot PUTs.
+        setHydratedScope(null);
+      }
     })();
 
     return () => {
@@ -141,7 +148,7 @@ export function useGoalsSync(storageScope: string) {
 
   // On goals change: debounced save to server
   useEffect(() => {
-    if (!storageLoaded) return;
+    if (!storageLoaded || !serverHydrated) return;
     const t = setTimeout(() => {
       goalsSaveControllerRef.current?.abort();
       const controller = new AbortController();
@@ -163,13 +170,13 @@ export function useGoalsSync(storageScope: string) {
         });
     }, 2000);
     return () => clearTimeout(t);
-  }, [goals, storageLoaded]);
+  }, [goals, storageLoaded, serverHydrated]);
 
   // Flush pending saves when the page is hidden or about to unload.
-  // Registered once — uses refs to always read current values, no serverHydrated guard.
+  // Registered once — use refs, and never flush an unverified snapshot.
   useEffect(() => {
     function flushGoals() {
-      if (!storageLoadedRef.current) return;
+      if (!storageLoadedRef.current || !serverHydratedRef.current) return;
       goalsSaveControllerRef.current?.abort();
       fetch("/api/goals", {
         method: "PUT",
@@ -192,7 +199,7 @@ export function useGoalsSync(storageScope: string) {
 
   // On assignments change: debounced save to server
   useEffect(() => {
-    if (!storageLoaded) return;
+    if (!storageLoaded || !serverHydrated) return;
     const t = setTimeout(() => {
       const persistableAssignments = getPersistableDayAssignments(dayAssignments);
       assignmentsSaveControllerRef.current?.abort();
@@ -215,7 +222,7 @@ export function useGoalsSync(storageScope: string) {
         });
     }, 2000);
     return () => clearTimeout(t);
-  }, [dayAssignments, storageLoaded]);
+  }, [dayAssignments, storageLoaded, serverHydrated]);
 
   useEffect(() => () => {
     goalsSaveControllerRef.current?.abort();
