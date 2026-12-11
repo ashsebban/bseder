@@ -129,7 +129,7 @@ function CadenceBar({ summary }: { summary: ActiveGoalsSummary }) {
   }
 
   return (
-    <div className="flex h-2 overflow-hidden rounded-full bg-slate-100">
+    <div className="flex h-2 shrink-0 overflow-hidden rounded-full bg-slate-100">
       {summary.cadenceBreakdown
         .filter((item) => item.count > 0)
         .map((item) => (
@@ -155,7 +155,7 @@ function CadenceChip({ item, total }: { item: ActiveGoalCadenceSummary; total: n
       )}
       title={`${formatCadenceCount(item)} · ${formatCadencePercent(item, total)} of live goals`}
     >
-      <span className="truncate">{formatCadenceCount(item)}</span>
+      <span className="break-words">{formatCadenceCount(item)}</span>
     </span>
   );
 }
@@ -174,7 +174,7 @@ function StatusChip({
       title={title}
       className={cn("inline-flex min-w-0 items-center rounded-full px-2 py-0.5 text-[9.5px] font-bold", className)}
     >
-      <span className="truncate">{label}</span>
+      <span className="break-words">{label}</span>
     </span>
   );
 }
@@ -193,7 +193,7 @@ export function ActiveGoalsWidget({ storageScope }: { storageScope: string }) {
   }, []);
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+    <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white shadow-sm">
       <div className="border-b border-slate-100 px-5 py-4">
         <p className="text-[13px] font-semibold text-slate-700">Active Goals</p>
       </div>
@@ -203,17 +203,17 @@ export function ActiveGoalsWidget({ storageScope }: { storageScope: string }) {
       ) : summary.active === 0 && summary.queued === 0 && summary.paused === 0 ? (
         <EmptyState message="No active goals yet" />
       ) : (
-        <div className="flex h-24 flex-col justify-between px-5 py-3">
+        <div className="flex min-h-24 flex-col justify-between gap-2 px-4 py-3 xl:px-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-end gap-1.5">
               <p className="text-3xl font-black leading-none tracking-tight text-slate-900">{summary.active}</p>
               <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">live</p>
             </div>
             <div className="min-w-0 text-right">
-              <p className="truncate text-[12px] font-bold text-slate-700">
+              <p className="break-words text-[12px] font-bold text-slate-700">
                 {primaryCadence ? formatCadenceCount(primaryCadence) : "No live goals"}
               </p>
-              <p className="mt-0.5 truncate text-[10px] font-semibold text-slate-400" title={statusLabel(summary)}>
+              <p className="mt-0.5 break-words text-[10px] font-semibold text-slate-400" title={statusLabel(summary)}>
                 {statusLabel(summary)}
               </p>
             </div>
@@ -221,11 +221,11 @@ export function ActiveGoalsWidget({ storageScope }: { storageScope: string }) {
 
           <CadenceBar summary={summary} />
 
-          <div className="flex min-w-0 gap-1.5 overflow-hidden">
+          <div className="flex min-w-0 flex-wrap gap-1.5">
             {topCadences.length > 0 ? (
               topCadences.map((item) => <CadenceChip key={item.cadence} item={item} total={summary.active} />)
             ) : (
-              <span className="truncate text-[10px] font-semibold text-slate-300">Nothing live today</span>
+              <span className="break-words text-[10px] font-semibold text-slate-300">Nothing live today</span>
             )}
             {summary.queued > 0 ? (
               <StatusChip
