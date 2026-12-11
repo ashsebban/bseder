@@ -19,15 +19,15 @@
     "clsx": "^2.1.1",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.511.0",
-    "mysql2": "^3.20.0",
-    "next": "^15.2.0",
-    "next-auth": "^5.0.0-beta.30",
+    "mysql2": "3.26.6",
+    "next": "15.5.29",
+    "next-auth": "5.0.0-beta.32",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-leaflet": "^5.0.0",
     "resend": "^6.10.0",
     "tailwind-merge": "^3.3.0",
-    "zod": "^3.24.2"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
