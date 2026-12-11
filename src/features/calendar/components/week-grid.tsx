@@ -321,7 +321,7 @@ function DayColumn({
         onDoubleClickDate(day.date);
       }}
       className={cn(
-        "flex min-h-[22rem] flex-col rounded-[1.2rem] border transition-all duration-200",
+        "flex min-w-0 flex-col rounded-[1.2rem] border xl:min-h-[22rem] transition-all duration-200",
         day.isToday
           ? "border-brand/30 bg-white shadow-[0_2px_14px_rgba(0,0,0,0.07)]"
           : "border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]",
@@ -330,10 +330,11 @@ function DayColumn({
     >
       {/* Header */}
       <div className="border-b border-slate-100 p-3">
-        <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+        <button type="button" onClick={() => onDoubleClickDate(day.date)} className="mb-1 flex min-h-11 w-full items-center justify-between text-left text-xs font-bold uppercase tracking-wide text-slate-500 xl:hidden"><span>{day.date.toLocaleDateString("en-US", { weekday: "long" })}</span><span className="text-[11px] normal-case tracking-normal text-brand">Open day →</span></button>
+        <p className="mb-2 hidden text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 xl:block">
           {weekdayLabel}
         </p>
-        <div className="flex items-start justify-between gap-1">
+        <div className="flex flex-wrap items-start justify-between gap-2 xl:flex-nowrap xl:gap-1">
           <div className="flex flex-col gap-1">
             <div
               className={cn(
@@ -352,13 +353,13 @@ function DayColumn({
           <CalendarMetaPills pills={pills} density="compact" orientation="vertical" align="end" className="pt-[1px]" />
         </div>
         {/* Fixed-height holiday zone — 1 line max, always reserves space so all columns align */}
-        <div className="mt-1.5 h-[14px] overflow-hidden">
+        <div className="mt-1.5 min-h-[14px] xl:h-[14px] xl:overflow-hidden">
           {meta?.holidays?.[0] ? (
-            <p className="truncate text-[10px] font-semibold leading-none text-slate-700">
+            <p className="break-words text-xs font-semibold leading-tight text-slate-700 xl:truncate xl:text-[10px] xl:leading-none">
               {meta.holidays[0]}
             </p>
           ) : meta?.parsha ? (
-            <p className="truncate text-[10px] font-medium leading-none text-brand/85">
+            <p className="break-words text-xs font-medium leading-tight text-brand/85 xl:truncate xl:text-[10px] xl:leading-none">
               {meta.parsha}
             </p>
           ) : null}
@@ -366,7 +367,7 @@ function DayColumn({
       </div>
 
       {/* Task list — this is the drop zone */}
-      <div className="flex flex-1 flex-col gap-px p-2">
+      <div className="flex flex-1 flex-col gap-1 p-2 xl:gap-px">
         {occurrences.map((item) => (
           <SortableWeekGoalItem
             key={item.id}
@@ -452,8 +453,8 @@ export function WeekGrid({
   );
 
   return (
-    <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:overflow-visible md:px-0">
-      <div className="grid min-w-[48rem] grid-cols-7 gap-1.5 md:gap-2">
+    <div className="min-w-0">
+      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 xl:gap-1.5">
         {week.days.map((day) => {
           const occurrences = sortGoalOccurrences(
             buildGoalOccurrencesForDate({

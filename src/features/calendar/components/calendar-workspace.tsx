@@ -708,7 +708,7 @@ export function CalendarWorkspace({
   }).length;
 
   return (
-    <div className={isMonthView ? "space-y-5" : "space-y-8"}>
+    <div className={isMonthView ? "min-w-0 space-y-3 md:space-y-5" : "min-w-0 space-y-4 md:space-y-8"}>
       <CalendarHeader
         view={calendar.view}
         onViewChange={(v) => {
@@ -744,7 +744,7 @@ export function CalendarWorkspace({
               type="button"
               onClick={() => { const next = !trayOpen; setTrayOpen(next); localStorage.setItem("goal-tray-open", String(next)); }}
               className={cn(
-                "inline-flex h-9 items-center gap-2 rounded-full border px-3 text-[12px] font-bold shadow-soft transition-colors",
+                "inline-flex h-11 items-center gap-2 rounded-full md:h-9 border px-3 text-[12px] font-bold shadow-soft transition-colors",
                 trayOpen
                   ? "border-brand bg-brand text-white hover:bg-brand-strong"
                   : "border-line bg-white/80 text-text-muted hover:border-brand/30 hover:bg-white hover:text-brand",
@@ -765,7 +765,7 @@ export function CalendarWorkspace({
       />
 
       <div className={cn(
-        "rounded-3xl bg-slate-100 p-2.5 md:p-3",
+        "min-w-0 rounded-2xl bg-slate-100 p-1.5 md:rounded-3xl md:p-3",
         activeGoalId ? "overflow-visible" : "overflow-hidden",
       )}>
         <DndContext
@@ -778,11 +778,11 @@ export function CalendarWorkspace({
           onDragEnd={handleDragEnd}
           onDragCancel={() => setActiveGoalId(null)}
         >
-          <div className="flex gap-2">
+          <div className="flex min-w-0 flex-col gap-2 xl:flex-row">
             {/* Calendar content — always fills remaining space */}
             <div className={cn(
               "min-w-0 flex-1 rounded-2xl border border-slate-200/80 bg-white shadow-sm",
-              calendar.view === "day" ? "p-4" : calendar.view === "week" ? "p-3 md:p-4" : "p-4 md:p-5",
+              calendar.view === "day" ? "p-2 md:p-4" : calendar.view === "week" ? "p-2 md:p-4" : "p-1.5 md:p-5",
             )}>
               {calendar.view === "month" ? (
                 <MonthGrid
@@ -842,10 +842,10 @@ export function CalendarWorkspace({
 
             {/* Side drawer — slides in from the right */}
             <div className={cn(
-              "shrink-0 overflow-hidden transition-all duration-300 ease-in-out",
-              trayOpen ? "w-72" : "w-0",
+              "min-w-0 shrink-0 transition-all duration-300 ease-in-out xl:overflow-hidden",
+              trayOpen ? "order-first w-full xl:order-none xl:w-72" : "hidden xl:block xl:w-0",
             )}>
-              <div className="flex w-72 flex-col rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+              <div className="flex w-full flex-col rounded-2xl xl:w-72 border border-slate-200/80 bg-white shadow-sm">
                 <div className="flex items-center px-4 py-3">
                   <span className="flex min-w-0 flex-1 items-center gap-2 text-[13px] font-semibold text-slate-700">
                     Goal Library
@@ -863,7 +863,7 @@ export function CalendarWorkspace({
                     </svg>
                   </button>
                 </div>
-                <div className="overflow-y-auto border-t border-slate-100 px-4 pb-4 pt-3" style={{ maxHeight: "calc(100vh - 12rem)" }}>
+                <div className="max-h-[45dvh] overflow-y-auto overscroll-contain border-t border-slate-100 px-4 pb-4 pt-3 xl:max-h-[calc(100vh-12rem)]" >
                   <DrawerGoalTray
                     goals={goals}
                     dayAssignments={plannerDayAssignments}

@@ -45,7 +45,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
 
   return (
     <nav className="sticky top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm">
-      <div className={cn("mx-auto flex items-center gap-6 px-6 py-3 md:px-8", maxWidthClassName)}>
+      <div className={cn("mx-auto flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 md:flex-nowrap md:gap-6 md:px-8 md:py-3", maxWidthClassName)}>
         {/* Logo */}
         <div className="flex items-center gap-2.5">
           <BesederLogo className="h-6 w-6" />
@@ -53,15 +53,16 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
         </div>
 
         {/* Nav links */}
-        <div className="flex items-center gap-1">
+        <div className="order-3 flex w-full min-w-0 items-center gap-1 md:order-none md:w-auto">
           {navLinks.map(({ href, base, label }) => {
             const active = pathname === base || pathname.startsWith(base + "/");
             return (
               <Link
                 key={base}
                 href={href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
+                  "flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-lg px-2 py-2 text-center text-sm font-medium transition-colors md:min-h-0 md:flex-none md:px-3 md:py-1.5",
                   active
                     ? "bg-brand/10 text-brand"
                     : "text-text-muted hover:bg-surface-muted hover:text-text",

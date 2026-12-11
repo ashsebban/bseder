@@ -331,7 +331,7 @@ function EventBlock({
         type="button"
         onClick={(e) => { e.stopPropagation(); onUnschedule(assignment.id); }}
         onPointerDown={(e) => e.stopPropagation()}
-        className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+        className="shrink-0 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
       >
         <X className="h-3 w-3 text-slate-300 hover:text-red-400" strokeWidth={2.5} />
       </button>
@@ -505,7 +505,7 @@ function DayTimeline({
       {/* Scroll container — always clip x, scroll y */}
       <div
         ref={scrollRef}
-        className="relative h-[600px] overflow-y-auto overflow-x-hidden"
+        className="relative h-[min(55dvh,440px)] overflow-y-auto overflow-x-hidden md:h-[600px]"
       >
         <div className="relative" style={{ height: TOTAL_HEIGHT_PX }}>
           {scheduledAssignments.length === 0 && (
@@ -980,7 +980,7 @@ export function DayFocus({
 
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,27fr)_minmax(0,51fr)_minmax(0,22fr)]">
-      <div className="min-w-0">
+      <div className="order-2 min-w-0 xl:order-none">
         <DayTimeline
           assignments={assignedItems.map((i) => i.assignment)}
           goals={goals}
@@ -997,7 +997,7 @@ export function DayFocus({
           activeDragWindowBands={activeDragWindowBands}
         />
       </div>
-      <div className="min-w-0">
+      <div className="order-1 min-w-0 xl:order-none">
         <DayChecklist
           date={date}
           relativeLabel={relativeLabel}
@@ -1018,7 +1018,7 @@ export function DayFocus({
           missedBehavior={missedBehavior}
         />
       </div>
-      <div className="flex min-w-0 flex-col gap-4">
+      <div className="order-3 flex min-w-0 flex-col gap-4 xl:order-none">
         <DailyEncouragementCard date={date} />
         <DayScratchpad isoDate={isoDate} className="flex-1" />
       </div>

@@ -14,5 +14,5 @@ export function PageShell({ className, ...props }: React.HTMLAttributes<HTMLDivE
 }
 
 export function PageContainer({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mx-auto max-w-[1360px] px-6 py-6 md:px-8 md:py-8", className)} {...props} />;
+  return <div className={cn("mx-auto w-full min-w-0 max-w-[1360px] px-3 py-4 md:px-8 md:py-8", className)} {...props} />;
 }
