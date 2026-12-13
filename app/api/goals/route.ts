@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 import { validClientId, clientIdentity, indexClientIds } from "@/lib/scoped-client-id";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/require-auth";
@@ -23,6 +23,10 @@ const GOAL_INCLUDE = {
   assignments: { where: { completed: true, deletedAt: null as null } },
 } as const;
 
+function revisionOf(rows: { id: string; updatedAt: Date }[]): string {
+  return createHash("sha256").update(JSON.stringify(rows.map(r => [r.id, r.updatedAt.toISOString()]).sort((a,b) => a[0].localeCompare(b[0])))).digest("hex");
+}
+
 // ─── GET /api/goals ───────────────────────────────────────────────────────────
 export const GET = withApiHandler(async () => {
   const { user: currentUser } = await requireAuth();
@@ -44,7 +48,7 @@ export const GET = withApiHandler(async () => {
       completedDate: m.completedAt?.toISOString().slice(0, 10), completedAt: m.completedAt?.toISOString(),
     })) : undefined,
   }));
-  return NextResponse.json({ goals });
+  return NextResponse.json({ goals, revision: revisionOf(records) });
 }, { label: "api/goals GET" });
 
 // ─── PUT /api/goals ───────────────────────────────────────────────────────────
@@ -52,6 +56,7 @@ export const GET = withApiHandler(async () => {
 export const PUT = withApiHandler(async (request: Request) => {
   const { user: currentUser } = await requireAuth();
   const raw = await readJsonBody(request);
+  const expectedRevision = request.headers.get("X-Sync-Revision");
 
   const userId = currentUser.id;
   const goals: Goal[] | null = Array.isArray(raw)
@@ -99,8 +104,10 @@ export const PUT = withApiHandler(async (request: Request) => {
 
   // Serialize snapshots for one account, and use only identities from that account.
   // New rows get server-generated primary keys; old rows retain theirs.
-  await db.$transaction(async (tx) => {
+  const revision = await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+    const before = await tx.goal.findMany({ where: { userId, deletedAt: null }, select: { id: true, updatedAt: true } });
+    if (expectedRevision !== null && expectedRevision !== revisionOf(before)) throw new ApiRouteError("Sync conflict: server data changed", 409);
     const existing = indexClientIds(await tx.goal.findMany({
       where: { userId }, select: { id: true, clientId: true },
     }));
@@ -203,9 +210,10 @@ export const PUT = withApiHandler(async (request: Request) => {
       where: { userId, deletedAt: null, id: { notIn: [...dbIds.values()] } },
       data: { deletedAt: new Date() },
     });
+    return revisionOf(await tx.goal.findMany({ where: { userId, deletedAt: null }, select: { id: true, updatedAt: true } }));
   }, { maxWait: 10_000, timeout: 30_000 });
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, revision });
 }, { label: "api/goals PUT" });
 
 export const POST = PUT;
