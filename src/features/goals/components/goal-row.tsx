@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Trash2, Check, X, Plus, Ellipsis } from "lucide-react";
+import { Pencil, Trash2, Check, X, Plus, Ellipsis, Flame } from "lucide-react";
 import { TriColorProgressBar } from "@/features/goals/components/tri-color-progress-bar";
 import { KillStreakModal } from "@/components/ui/modal";
 import { DailyBacklogBadge } from "@/features/planner/components/daily-backlog-badge";
@@ -61,7 +61,7 @@ export function GoalRow({
   const detail = detailOverride ?? (() => {
     if (isDirectQuantified) return null;
     if (isBinaryGoal && goal.cadence !== "daily" && rollupProgress?.total) {
-      return `Ongoing • ${rollupProgress.done >= 1 ? "done" : "not done"}`;
+      return rollupProgress.done >= 1 ? `Completed this ${goal.cadence==="weekly"?"week":goal.cadence==="monthly"?"month":"period"}` : `Not completed this ${goal.cadence==="weekly"?"week":goal.cadence==="monthly"?"month":"period"}`;
     }
     return buildGoalDetailText(goal, detailReferenceDate);
   })();
@@ -143,15 +143,16 @@ export function GoalRow({
   })();
 
   return (
-    <div className="group py-1.5 md:py-2.5">
+    <div className="group py-1 md:py-2">
       <div className="md:hidden">
         <div className="flex min-w-0 items-center gap-1">
+          {isBinaryGoal&&onToggleDate ? <button type="button" aria-pressed={isDone} aria-label={(isDone?"Mark incomplete: ":"Mark done: ")+goal.title} onClick={()=>onToggleDate(todayIsoStr)} className="flex h-11 w-10 shrink-0 items-center justify-center"><span className={"flex h-5 w-5 items-center justify-center rounded-full border-2 "+(isDone?"border-success bg-success text-white":"border-slate-300")} >{isDone&&<Check className="h-3.5 w-3.5" strokeWidth={3}/>}</span></button> : null}
           <div className="min-w-0 flex-1">
-            {onEdit ? <button type="button" onClick={onEdit} className="block w-full min-h-9 text-left text-sm font-semibold text-text"><span className="break-words">{goal.title}</span></button> : <p className="break-words text-sm font-semibold text-text">{goal.title}</p>}
-            <div className="flex flex-wrap items-center gap-1.5 text-xs text-text-muted">{detail&&<span>{detail}</span>}{streak>0&&<span className="font-semibold text-orange-600">{streak}d streak</span>}</div>
+            {onEdit ? <button type="button" onClick={onEdit} className="block w-full text-left text-sm font-semibold leading-tight text-text"><span className="break-words">{goal.title}</span></button> : <p className="break-words text-sm font-semibold text-text">{goal.title}</p>}
+            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs leading-tight text-text-muted">{detail&&<span>{detail}</span>}{streak>0&&<span className="font-semibold text-orange-600">{streak}d streak</span>}</div>
             <DailyBacklogBadge goalTitle={goal.title} entries={dailyBacklogEntries} onResolveDate={onResolveBacklogDate}/>
           </div>
-          {isBinaryGoal&&onToggleDate ? <button type="button" aria-pressed={isDone} aria-label={(isDone?"Mark incomplete: ":"Mark done: ")+goal.title} onClick={()=>onToggleDate(todayIsoStr)} className="flex h-11 w-11 shrink-0 items-center justify-center"><span className={"flex h-5 w-5 items-center justify-center rounded-full border-2 "+(isDone?"border-success bg-success text-white":"border-slate-300")} >{isDone&&<Check className="h-3.5 w-3.5" strokeWidth={3}/>}</span></button> : onUpdateProgress&&!updatingProgress?<button type="button" onClick={()=>{setInputValue(String(goal.current??0));setUpdatingProgress(true);}} className="flex min-h-11 shrink-0 items-center gap-1 px-1 text-xs font-semibold text-brand"><Plus className="h-3.5 w-3.5"/>Log</button>:null}
+          {!isBinaryGoal&&onUpdateProgress&&!updatingProgress?<button type="button" onClick={()=>{setInputValue(String(goal.current??0));setUpdatingProgress(true);}} className="flex min-h-11 shrink-0 items-center gap-1 px-1 text-xs font-semibold text-brand"><Plus className="h-3.5 w-3.5"/>Log</button> : null}
           {showMenu&&(onEdit||onDelete)&&<button type="button" aria-label={"Actions for "+goal.title} aria-expanded={mobileMenu} onClick={()=>setMobileMenu(v=>!v)} className="flex h-11 w-9 shrink-0 items-center justify-center text-text-muted"><Ellipsis className="h-5 w-5"/></button>}
         </div>
         {(!isBinaryGoal || (rollupProgress && rollupProgress.total>1)) && <div className="mt-1 flex items-center gap-2"><div className="min-w-0 flex-1">{progressBar}</div><span className="text-xs font-semibold tabular-nums text-text-muted">{numericLabel??binaryRollupLabel}</span></div>}
@@ -162,10 +163,10 @@ export function GoalRow({
         {/* Content */}
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-wrap items-center gap-2 lg:flex-nowrap">
-            <span className="break-words font-semibold text-text lg:truncate">{goal.title}</span>
+            {onEdit?<button type="button" onClick={onEdit} className="min-w-0 break-words text-left font-semibold text-text hover:text-brand lg:truncate">{goal.title}</button>:<span className="break-words font-semibold text-text lg:truncate">{goal.title}</span>}
             {streak >= 1 ? (
               <span className="shrink-0 rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-600">
-                🔥 {streak}
+                <Flame className="inline h-3 w-3"/> {streak}
               </span>
             ) : null}
             <GoalOriginPill goal={goal} />
@@ -182,7 +183,7 @@ export function GoalRow({
 
         {/* Right side */}
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 lg:shrink-0 lg:grid-cols-[7rem_5.75rem_6.5rem_3.5rem] xl:grid-cols-[10rem_7rem_7rem_3.5rem] lg:gap-3">
-          <div className="min-w-0">{progressBar}</div>
+          <div className="min-w-0">{(!isBinaryGoal || (rollupProgress?.total ?? 0)>1) && progressBar}</div>
 
           {updatingProgress ? (
             <div className="col-span-2 flex min-w-0 justify-start lg:justify-end">

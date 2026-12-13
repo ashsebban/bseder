@@ -23,6 +23,7 @@ export interface WeeklyGoalsSummary {
   remaining: number;
   dueToday: number;
   completionRate: number;
+  days: { date: string; total: number; completed: number; missed: number }[];
 }
 
 function occurrenceKey(goalId: string, isoDate: string): string {
@@ -37,6 +38,7 @@ export function buildWeeklyGoalsSummary({
   goals,
   assignments,
   today,
+  weekOf = today,
   now = today,
   todayZmanim = null,
   weekStartsOn,
@@ -45,12 +47,13 @@ export function buildWeeklyGoalsSummary({
   goals: Goal[];
   assignments: DayAssignment[];
   today: Date;
+  weekOf?: Date;
   now?: Date;
   todayZmanim?: DayZmanim | null;
   weekStartsOn: 0 | 1;
   excludedByGoal?: Map<string, Set<string>>;
 }): WeeklyGoalsSummary {
-  const weekStart = startOfWeek(today, weekStartsOn);
+  const weekStart = startOfWeek(weekOf, weekStartsOn);
   const weekEndExclusive = addDays(weekStart, 7);
   const weekEnd = addDays(weekEndExclusive, -1);
   const weekStartIso = toIsoDate(weekStart);
@@ -147,5 +150,6 @@ export function buildWeeklyGoalsSummary({
     remaining,
     dueToday,
     completionRate: total > 0 ? completed / total : 0,
+    days: Array.from({length:7},(_,i)=>{const date=toIsoDate(addDays(weekStart,i));const day=occurrences.filter(o=>o.date===date);return {date,total:day.length,completed:day.filter(o=>o.completed).length,missed:day.filter(isMissedOccurrence).length};}),
   };
 }

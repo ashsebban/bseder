@@ -69,6 +69,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   const [activeFilter, setActiveFilter] = useState<ActiveFilter>("daily");
   const [mobileSection,setMobileSection] = useState<"goals"|"progress">("goals");
   const [mobileAll,setMobileAll] = useState(true);
+  const [collapsedGroups,setCollapsedGroups] = useState<Partial<Record<ActiveFilter,boolean>>>({});
   const [mobileCreate,setMobileCreate] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerCadence, setDrawerCadence] = useState<GoalCadence>("daily");
@@ -338,35 +339,35 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   }
   return (
     <>
-      <div className="mb-2 space-y-2 md:hidden">
+      <div className="mb-3 space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <div><h1 className="text-xl font-bold tracking-tight text-text">Goals</h1><p className="mt-0.5 text-xs text-text-muted">{storageLoaded ? mobileActive.length+" active goals" : "Loading your goals…"}</p></div>
-          <button type="button" onClick={()=>setPacksDrawerOpen(true)} className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-sm font-semibold text-brand"><Compass className="h-4 w-4"/> Discover</button>
+          <div><h1 className="text-xl font-bold tracking-tight text-text md:text-2xl">Goals</h1><p className="mt-0.5 text-xs text-text-muted">{storageLoaded ? mobileActive.length+" active goals" : "Loading your goals…"}</p></div>
+          <div className="flex items-center gap-2"><button type="button" onClick={()=>setPacksDrawerOpen(true)} className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-sm font-semibold text-brand"><Compass className="h-4 w-4"/> Discover</button>{mobileSection==="goals"&&<button type="button" onClick={openMobileCreate} className="hidden min-h-11 items-center gap-1.5 rounded-xl bg-brand px-3 text-sm font-semibold text-white md:flex"><Plus className="h-4 w-4"/> New goal</button>}</div>
         </div>
-        <div className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-white/60 p-1" aria-label="Goals view">
+        <div className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-white/60 p-1 md:max-w-md" aria-label="Goals view">
           {([{id:"goals",label:"My goals",Icon:Target},{id:"progress",label:"Progress",Icon:ChartNoAxesCombined}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-pressed={mobileSection===id} onClick={()=>setMobileSection(id)} className={cn("flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold",mobileSection===id?"bg-white text-brand shadow-sm":"text-text-muted")}><Icon className="h-4 w-4"/>{label}</button>)}
         </div>
       </div>
-      {mobileSection==="progress" && <div className="md:hidden"><MobileGoalsProgress goals={goals} assignments={dayAssignments} loaded={storageLoaded} preferences={preferences} storageScope={storageScope} /></div>}
-      <div className={cn("space-y-2 md:contents",mobileSection!=="goals"&&"hidden")}>
-      <div className="flex items-center justify-between gap-2 md:hidden">
-        <label className="flex min-w-0 flex-1 items-center gap-2 text-xs font-semibold text-text-muted">Timeframe
-          <select aria-label="Filter goals by timeframe" value={mobileAll?"all":activeFilter} onChange={e=>{if(e.target.value==="all")setMobileAll(true);else{setMobileAll(false);setActiveFilter(e.target.value as ActiveFilter);}}} className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-sm font-semibold text-text">
+      {mobileSection==="progress" && <div><MobileGoalsProgress goals={goals} assignments={dayAssignments} loaded={storageLoaded} preferences={preferences} storageScope={storageScope} onOpenGoal={id=>{const goal=goals.find(g=>g.id===id);if(goal)handleEdit(goal);}} /></div>}
+      {mobileSection==="goals" && <div className="space-y-2">
+      <div className="flex items-center justify-end gap-2">
+        <label className="flex min-w-0 items-center gap-2 text-xs font-semibold text-text-muted">Show
+          <select aria-label="Filter goals by timeframe" value={mobileAll?"all":activeFilter} onChange={e=>{if(e.target.value==="all")setMobileAll(true);else{setMobileAll(false);setActiveFilter(e.target.value as ActiveFilter);}}} className="min-h-11 min-w-0 rounded-lg border border-line bg-white px-2 text-xs font-semibold text-text md:text-sm">
             <option value="all">All goals</option>{mobileGroups.map(g=><option key={g.value} value={g.value}>{g.label} ({g.goals.length})</option>)}
           </select>
         </label>
       </div>
-      {mobileAll && <div className="space-y-2 md:hidden">
+      {mobileAll && <div className="space-y-2">
         {!storageLoaded ? <p className="rounded-xl border border-line bg-white p-4 text-sm text-text-muted">Loading your goals…</p> : mobileGroups.every(g=>g.goals.length===0) ? <div className="rounded-xl border border-line bg-white p-4"><h2 className="text-base font-semibold">Start with one goal</h2><p className="mt-1 text-sm text-text-muted">Create a commitment or discover a Jewish routine to add to your calendar.</p></div> : mobileGroups.filter(g=>g.goals.length>0).map(group=><section key={group.value} className="rounded-xl border border-line bg-white px-3 py-1">
-          <div className="flex items-center justify-between border-b border-line/60 py-2"><h2 className="text-sm font-bold text-text">{group.label}</h2><span className="text-xs text-text-muted">{group.goals.length}</span></div>
-          {group.value==="one-time"?<div className="py-2"><ProjectGoalsView directGoals={group.goals} goals={goals} handleUpdateProgress={handleUpdateProgress} handleUpdateMilestones={handleUpdateMilestones} handleSave={handleSave} handleEdit={handleEdit} handleDelete={handleDelete}/></div>:<div className="divide-y divide-line/60">{group.goals.map(renderMobileGoal)}</div>}
+          <button type="button" aria-expanded={!collapsedGroups[group.value]} onClick={()=>setCollapsedGroups(prev=>({...prev,[group.value]:!prev[group.value]}))} className="flex min-h-11 w-full items-center gap-2 text-left"><span className="flex-1 text-sm font-bold text-text">{group.label}</span><span className="text-xs text-text-muted">{group.goals.length} {group.goals.length===1?"goal":"goals"}</span><ChevronDown className={cn("h-4 w-4 text-text-muted",!collapsedGroups[group.value]&&"rotate-180")}/></button>
+          {!collapsedGroups[group.value]&&<div className="border-t border-line/60">{group.value==="one-time"?<div className="py-2"><ProjectGoalsView directGoals={group.goals} goals={goals} handleUpdateProgress={handleUpdateProgress} handleUpdateMilestones={handleUpdateMilestones} handleSave={handleSave} handleEdit={handleEdit} handleDelete={handleDelete}/></div>:<div className="divide-y divide-line/60">{group.goals.map(renderMobileGoal)}</div>}</div>}
         </section>)}
         {goals.some(g=>g.status==="killed")&&<p className="px-2 text-xs text-text-muted">Ended goals are available by choosing their timeframe.</p>}
       </div>}
-      <div className={cn(mobileAll?"hidden md:block":"block")}>
+      <div className={cn(mobileAll?"hidden":"block")}>
       <Card className="min-w-0 rounded-xl p-3 md:p-6">
         {/* Card header row */}
-        <div className="hidden flex-wrap items-start justify-between gap-4 md:flex">
+        <div className="hidden">
           <h2 className="text-xl font-bold tracking-tight text-text">Goals by timeframe</h2>
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <Button variant="secondary" size="sm" onClick={() => setPacksDrawerOpen(true)}>
@@ -379,7 +380,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
         </div>
 
         {/* Timeframe filter pills */}
-        <div className="mt-4 hidden flex-wrap gap-2 md:flex">
+        <div className="hidden">
           {CADENCE_OPTIONS.map((option) => {
             const active = option.value === activeFilter;
             return (
@@ -623,8 +624,8 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
         })()}
       </Card>
       </div>
-      </div>
-      {!drawerOpen&&!packsDrawerOpen&&<button type="button" aria-label="Create goal" onClick={openMobileCreate} className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-3 z-[41] flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-lg active:scale-95 md:hidden"><Plus className="h-7 w-7"/></button>}
+      </div>}
+      {mobileSection==="goals"&&!drawerOpen&&!packsDrawerOpen&&<button type="button" aria-label="Create goal" onClick={openMobileCreate} className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-3 z-[41] flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-lg active:scale-95 md:hidden"><Plus className="h-7 w-7"/></button>}
 
       {/* New / edit goal drawer */}
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title={drawerTitle}>
@@ -640,6 +641,9 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
 
       {/* Add goals modal */}
       <AddGoalsModal
+        browseOnly
+        title="Discover"
+        description="Build your Jewish routine"
         open={packsDrawerOpen}
         onClose={() => setPacksDrawerOpen(false)}
         goals={goals}

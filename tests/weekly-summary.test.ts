@@ -110,3 +110,9 @@ test("weekly summary respects moved assignments replacing preferred auto occurre
   assert.equal(summary.missed, 0);
   assert.equal(summary.remaining, 0);
 });
+
+test("past week uses actual current date when classifying misses and includes day totals",()=>{
+ const today=new Date(2026,3,15);
+ const summary=buildWeeklyGoalsSummary({goals:[makeGoal({completedDates:["2026-04-05"]})],assignments:[],today,weekOf:new Date(2026,3,8),weekStartsOn:0});
+ assert.equal(summary.total,7);assert.equal(summary.completed,1);assert.equal(summary.missed,6);assert.equal(summary.remaining,0);assert.equal(summary.days.length,7);assert.equal(summary.days[0].completed,1);
+});

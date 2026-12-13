@@ -230,6 +230,10 @@ function classifyPeriodGoal({
   }
 
   const timeElapsed = clamp01((now.getTime() - start.getTime()) / totalMs);
+  // Binary period goals can be completed at any point within their period.
+  if (goal.type === "binary") {
+    return timeElapsed >= 0.75 ? { goalId: goal.id, title: goal.title, status: "attention", reason: "period ends soon" } : { goalId: goal.id, title: goal.title, status: "on-track", reason: "not completed yet" };
+  }
   if (timeElapsed < 0.12) {
     return { goalId: goal.id, title: goal.title, status: "on-track", reason: "period just started" };
   }

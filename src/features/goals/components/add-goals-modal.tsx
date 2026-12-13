@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Check, ChevronLeft, ChevronRight, Pencil, Search, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Pencil, Search, X, BookOpen, Sun, CalendarDays, HeartHandshake, Target, Layers, Plus } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -28,6 +28,7 @@ interface AddGoalsModalProps {
   updatePreference: <K extends keyof CalendarPreferences>(key: K, value: CalendarPreferences[K]) => void;
   setGoals: (goals: Goal[]) => void;
   allowEditActiveGoals?: boolean;
+  browseOnly?: boolean;
   onDone?: () => void;
   title?: string;
   description?: string;
@@ -48,6 +49,7 @@ export function AddGoalsModal({
   updatePreference,
   setGoals,
   allowEditActiveGoals = true,
+  browseOnly = false,
   onDone,
   title = "Browse Goals",
   description = "Add prebuilt Jewish goals to your practice",
@@ -108,8 +110,8 @@ export function AddGoalsModal({
           g.tagline.toLowerCase().includes(q),
       );
     }
-    return result;
-  }, [selectedCategory, search]);
+    return browseOnly ? [...result].sort((a,b)=>Number(goals.some(g=>g.id===a.id))-Number(goals.some(g=>g.id===b.id))) : result;
+  }, [selectedCategory, search, browseOnly, goals]);
 
   function isBundleActive(bundle: Bundle): boolean {
     return bundle.goalIds.every((id) => isActive(id));
@@ -173,7 +175,7 @@ export function AddGoalsModal({
           ? undefined
           : description
       }
-      panelClassName="max-w-2xl w-full"
+      panelClassName={browseOnly?"max-w-3xl w-full rounded-2xl":"max-w-2xl w-full"}
       bodyClassName="overflow-hidden p-0 flex flex-col"
       footer={footer}
     >
@@ -207,6 +209,7 @@ export function AddGoalsModal({
                   onRemove={handleRemove}
                   onEdit={onEdit}
                   allowEdit={allowEditActiveGoals}
+                  browseOnly={browseOnly}
                 />
               ))}
             </div>
@@ -248,6 +251,7 @@ export function AddGoalsModal({
                 onRemove={handleRemove}
                 onEdit={onEdit}
                 allowEdit={allowEditActiveGoals}
+                  browseOnly={browseOnly}
                 searchPlaceholder={searchPlaceholder}
               />
             ) : (
@@ -278,6 +282,7 @@ function IndividualGoalsTab({
   onRemove,
   onEdit,
   allowEdit,
+  browseOnly,
   searchPlaceholder,
 }: {
   selectedCategory: string;
@@ -290,24 +295,26 @@ function IndividualGoalsTab({
   onRemove: (def: PrebuiltGoalDef) => void;
   onEdit: (goal: Goal) => void;
   allowEdit: boolean;
+  browseOnly: boolean;
   searchPlaceholder: string;
 }) {
   return (
-    <div className="flex flex-col gap-3 px-5 py-4">
+    <div className="flex flex-col gap-2 px-3 py-3 md:px-5">
       {/* Search */}
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-subtle" />
         <input
-          type="text"
+          type="search"
+          aria-label="Search goals"
           placeholder={searchPlaceholder}
           value={search}
           onChange={(e) => onSearch(e.target.value)}
-          className="w-full rounded-xl border border-line bg-surface-muted/50 py-2.5 pl-9 pr-3 text-sm text-text placeholder:text-text-subtle transition focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/10"
+          className="w-full rounded-xl border border-line bg-surface-muted/50 min-h-11 py-2 pl-9 pr-3 text-base md:text-sm text-text placeholder:text-text-subtle transition focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/10"
         />
       </div>
 
       {/* Category pills — horizontal scroll, no wrap */}
-      <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
+      {browseOnly ? <label className="flex items-center gap-2 text-xs font-semibold text-text-muted">Category<select value={selectedCategory} onChange={e=>onSelectCategory(e.target.value)} className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-white px-2 text-base md:text-sm">{["All",...PREBUILT_CATEGORY_ORDER].map(cat=><option key={cat}>{cat}</option>)}</select></label> : <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
         {["All", ...PREBUILT_CATEGORY_ORDER].map((cat) => (
           <button
             key={cat}
@@ -323,11 +330,11 @@ function IndividualGoalsTab({
             {cat}
           </button>
         ))}
-      </div>
+      </div>}
 
       {/* Goal list */}
       {filteredGoals.length > 0 ? (
-        <div className="flex flex-col gap-2">
+        <div className={browseOnly?"divide-y divide-line/60 rounded-xl border border-line bg-white px-2":"flex flex-col gap-2"}>
           {filteredGoals.map((def) => (
             <GoalCard
               key={def.id}
@@ -337,6 +344,7 @@ function IndividualGoalsTab({
               onRemove={onRemove}
               onEdit={onEdit}
               allowEdit={allowEdit}
+              browseOnly={browseOnly}
               showCategory={selectedCategory === "All" && !search.trim()}
             />
           ))}
@@ -371,7 +379,7 @@ function BundlesTab({
   onAddBundle: (bundle: Bundle) => void;
 }) {
   return (
-    <div className="flex flex-col gap-2.5 px-5 py-4">
+    <div className="flex flex-col gap-2 px-3 py-3 md:px-5">
       {BUNDLES.map((bundle) => {
         const allActive = isBundleActive(bundle);
         const activeCount = bundleActiveCount(bundle);
@@ -384,11 +392,11 @@ function BundlesTab({
         return (
           <div
             key={bundle.id}
-            className="flex items-start gap-3.5 rounded-2xl border border-line/60 bg-white p-4 transition hover:border-line hover:shadow-sm"
+            className="flex items-start gap-2 rounded-xl border border-line/60 bg-white p-3 transition hover:border-line hover:shadow-sm"
           >
             {/* Emoji icon */}
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-2xl">
-              {bundle.emoji}
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+              <Layers className="h-5 w-5"/>
             </div>
 
             {/* Content */}
@@ -406,7 +414,7 @@ function BundlesTab({
               </p>
 
               {/* Inline emoji preview */}
-              <div className="mt-2.5 flex items-center gap-1">
+              <div className="mt-2 hidden flex-wrap items-center gap-1 md:flex">
                 {previewDefs.map((def) => (
                   <span key={def.id} className="text-base leading-none" title={def.name}>
                     {def.emoji}
@@ -460,6 +468,7 @@ function GoalCard({
   onEdit,
   allowEdit = true,
   showCategory = false,
+  browseOnly = false,
 }: {
   def: PrebuiltGoalDef;
   activeGoal: Goal | undefined;
@@ -468,8 +477,11 @@ function GoalCard({
   onEdit: (goal: Goal) => void;
   allowEdit?: boolean;
   showCategory?: boolean;
+  browseOnly?: boolean;
 }) {
   const active = !!activeGoal;
+  const CategoryIcon = def.category==="Tefila"?Sun:def.category==="Learning"?BookOpen:def.category==="Jewish Calendar"||def.category==="Shabbos"?CalendarDays:def.category==="Tzedakah & Chesed"?HeartHandshake:Target;
+  if (browseOnly) return <div className="flex min-h-16 items-center gap-2 py-2 md:gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand"><CategoryIcon className="h-4 w-4" aria-hidden="true"/></span><div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{def.name}</p>{showCategory&&<p className="text-[11px] font-medium text-text-muted">{def.category}</p>}<p className="mt-0.5 break-words text-xs leading-snug text-text-muted">{def.tagline}</p></div>{active?<span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-success"><Check className="h-4 w-4"/>Added</span>:<button type="button" onClick={()=>onAdd(def)} aria-label={"Add "+def.name} className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand"><Plus className="h-4 w-4"/>Add</button>}</div>;
 
   return (
     <div
