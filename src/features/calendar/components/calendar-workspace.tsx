@@ -826,7 +826,7 @@ export function CalendarWorkspace({
               {calendar.view === "month" ? (
                 <MonthGrid
                   month={month}
-                  onSelectDate={(d) => { calendar.setSelectedDate(d); if(window.matchMedia("(min-width: 768px) and (pointer: fine)").matches)setSidePanelDate(d); }}
+                  onSelectDate={(d) => { calendar.setSelectedDate(d); setSidePanelDate(d); }}
                   onOpenDetails={setSidePanelDate}
                   onDoubleClickDate={(d) => { calendar.setDateAndView(d, "day"); }}
                   showOutsideMonthDays={preferences.showOutsideMonthDays}
