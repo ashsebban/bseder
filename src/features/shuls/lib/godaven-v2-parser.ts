@@ -67,7 +67,7 @@ export function parseGoDavenV2Response(
   allowMaarivWrap = true,
 ): MinyanOccurrence[] {
   return (data.shuls??[])
-    .filter((s) => s && s.location_point?.coordinates?.length === 2 && s.location_point.coordinates.every(Number.isFinite) && Math.abs(s.location_point.coordinates[0])<=180 && Math.abs(s.location_point.coordinates[1])<=90 && typeof s.name==="string" && typeof s.formatted_address==="string" && Number.isFinite(s.distance) && s.distance>=0 && typeof s.todays_time==="string" && /^(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?$/.test(s.todays_time))
+    .filter((s) => s && s.location_point?.coordinates?.length === 2 && s.location_point.coordinates.every(Number.isFinite) && Math.abs(s.location_point.coordinates[0])<=180 && Math.abs(s.location_point.coordinates[1])<=90 && typeof s.name==="string" && typeof s.formatted_address==="string" && Number.isFinite(s.distance) && s.distance>=0 && typeof s.todays_time==="string" && /^(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?$/.test(s.todays_time))
     .flatMap((s): MinyanOccurrence[] => {
       const [lng, lat] = s.location_point.coordinates;
       const prayer = mapPrayer(s.type);
