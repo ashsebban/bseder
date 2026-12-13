@@ -53,33 +53,6 @@ function fmt24to12(hhmm: string): string {
   return `${h12}:${(m ?? 0).toString().padStart(2, "0")} ${period}`;
 }
 
-function formatDistance(distance: number): string {
-  return distance < 0.1 ? "< 0.1 mi" : `${distance.toFixed(2)} mi`;
-}
-
-function formatUntil(minutes: number | undefined): string {
-  if (minutes === undefined) return "";
-  if (minutes <= 0) return "now";
-  if (minutes < 60) return `in ${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
-  return remainder === 0 ? `in ${hours}h` : `in ${hours}h ${remainder}m`;
-}
-
-function formatPrayer(prayer: Prayer | undefined): string {
-  if (prayer === "shacharit") return "Shacharit";
-  if (prayer === "mincha") return "Mincha";
-  if (prayer === "maariv") return "Maariv";
-  return "Tefila";
-}
-
-function titleCase(value: string): string {
-  return value
-    .split(" ")
-    .map((word) => (word ? word.charAt(0).toUpperCase() + word.slice(1) : word))
-    .join(" ");
-}
-
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => {
     switch (char) {
@@ -109,6 +82,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
   const markerMapRef = useRef<Map<string, any>>(new Map());
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const userMarkerRef = useRef<any>(null);
+  const locationHaloRef=useRef<import("leaflet").CircleMarker|null>(null);
   const lastFitKeyRef = useRef("");
   const [mapZoom,setMapZoom]=useState(15);
   const clusterMarkersRef=useRef<import("leaflet").Marker[]>([]);
@@ -136,9 +110,15 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
 
       const map = L.map(containerRef.current, { zoomSnap: 0.5,scrollWheelZoom:false }).setView([userLat, userLng], localMapZoom(distanceMi));
       mapRef.current = map;
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19, className:"beseder-map-tiles",
-      }).addTo(map);
+      const osmAttribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+      const addFallback=()=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:osmAttribution,maxZoom:19,className:"beseder-map-tiles"}).addTo(map);
+      const key=process.env.NEXT_PUBLIC_MAPTILER_KEY?.trim();
+      if(key){
+        const layer=L.tileLayer("https://api.maptiler.com/maps/base-v4-light/256/{z}/{x}/{y}.png?key="+encodeURIComponent(key),{attribution:'&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> '+osmAttribution,maxZoom:19}).addTo(map);
+        let failures=0;let fellBack=false;
+        layer.on("tileerror",()=>{if(!fellBack&&++failures>=3){fellBack=true;map.removeLayer(layer);addFallback();}});
+      }else addFallback();
+      locationHaloRef.current=L.circleMarker([userLat,userLng],{radius:22,stroke:false,fillColor:"#3569dc",fillOpacity:0.13,interactive:false}).addTo(map);
       userMarkerRef.current = L.circleMarker([userLat, userLng], {
         radius: 8, fillColor: "#3a6fed", color: "#fff", weight: 3, fillOpacity: 1,
       }).addTo(map).bindPopup(locationSource==="gps"?"Your location":"Search location");
@@ -153,6 +133,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
       markerMapRef.current.clear();
       clusterMarkersRef.current.forEach(marker=>marker.remove());
       clusterMarkersRef.current=[];
+      locationHaloRef.current?.remove();locationHaloRef.current=null;
       userMarkerRef.current?.remove();
       userMarkerRef.current = null;
       mapRef.current?.remove();
@@ -166,7 +147,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
   useEffect(()=>{const node=containerRef.current;if(!node||!mapReady)return;const observer=new ResizeObserver(()=>{if(node.clientWidth&&node.clientHeight)mapRef.current?.invalidateSize({pan:false});});observer.observe(node);return()=>observer.disconnect();},[mapReady]);
 
   // ── Rebuild pins when shul list changes ───────────────────────────────────────
-  // Does NOT run when selectedShulId changes — avoids zoom-out on click.
+  // Rebuild selected pin styling without fitting the whole search area.
   useEffect(() => {
     if (!mapReady || !mapRef.current) return;
     let cancelled = false;
@@ -175,6 +156,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
       const map = mapRef.current;
       if (cancelled || !map) return;
 
+      locationHaloRef.current?.setLatLng([userLat,userLng]);
       userMarkerRef.current?.setLatLng([userLat, userLng]);
       userMarkerRef.current?.setPopupContent(locationSource==="gps"?"Your location":"Search location");
       const locationKey=userLat.toFixed(5)+","+userLng.toFixed(5);
@@ -225,63 +207,9 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
           iconAnchor: [width / 2, size / 2],
         });
 
-        const displayTime = s.nextTime
-          ? (timeFormat === "12h" ? fmt24to12(s.nextTime) : s.nextTime)
-          : null;
-        const untilLabel = s.minutesUntil !== undefined && s.minutesUntil >= 0
-          ? formatUntil(s.minutesUntil)
-          : "";
-        const prayerLabel = formatPrayer(s.prayer);
-        const timeLabel = displayTime
-          ? `<div class="shul-popup-timeblock">
-              <div class="shul-popup-prayer">${escapeHtml(prayerLabel)}</div>
-              <div class="shul-popup-time-row">
-                <span class="shul-popup-time" style="color:${color}">${escapeHtml(displayTime)}</span>
-                ${untilLabel ? `<span class="shul-popup-until">${escapeHtml(untilLabel)}</span>` : ""}
-              </div>
-            </div>`
-          : `<div class="shul-popup-empty">${s.schedulePending?"Checking minyan times…":"No upcoming "+escapeHtml(prayerLabel)+" shown"}</div>`;
-        const phoneHref = s.phone ? s.phone.replace(/\D/g, "") : "";
-        const phoneLink = phoneHref
-          ? `<a href="tel:${phoneHref}" class="shul-popup-action shul-popup-action-ghost">Call</a>`
-          : "";
-        const rabbiLabel = s.rabbi
-          ? `<div class="shul-popup-rabbi">Rabbi ${escapeHtml(titleCase(s.rabbi))}</div>`
-          : "";
-        const directionsHref = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.address)}`;
-
-        const marker = L.marker([s.lat, s.lng], { icon, title:s.shulName, zIndexOffset:isSelected?500:0 })
-          .addTo(map)
-          .bindPopup(
-            `<div class="shul-popup-card">
-              <div class="shul-popup-title">${escapeHtml(s.shulName)}</div>
-              ${timeLabel}
-              <div class="shul-popup-meta">
-                <span>${escapeHtml(formatDistance(s.distanceMiles))}</span>
-                <span aria-hidden="true">&middot;</span>
-                <span>${escapeHtml(s.nusach)}</span>
-              </div>
-              <div class="shul-popup-address">${escapeHtml(s.address)}</div>
-              ${rabbiLabel}
-              <div class="shul-popup-actions">
-                <button type="button" data-shul-popup-select="${escapeHtml(s.shulId)}" class="shul-popup-action shul-popup-action-primary">Details</button>
-                <a href="${directionsHref}" target="_blank" rel="noreferrer" class="shul-popup-action shul-popup-action-secondary">Directions</a>
-                ${phoneLink}
-              </div>
-            </div>`,
-            { maxWidth: 320, minWidth: 270, offset: [0, -8], className: "shul-map-popup" },
-          );
-
-        marker.on("popupopen", () => {
-          const popup = marker.getPopup();
-          const root = popup?.getElement();
-          const button = root?.querySelector<HTMLButtonElement>("[data-shul-popup-select]");
-          button?.addEventListener("click", () => onSelectRef.current(s.shulId));
-        });
-
-        // Keep a visible name on the desktop map after rebuilding the selected marker.
-        if(isSelected&&window.innerWidth>=1024){const name=document.createElement("span");name.textContent=s.shulName;marker.bindTooltip(name,{permanent:true,direction:"top",offset:[0,-15],className:"beseder-selected-tooltip"});}
-        marker.on("click", () => {onSelectRef.current(s.shulId);if(window.innerWidth<1024)marker.closePopup();});
+        const marker=L.marker([s.lat,s.lng],{icon,title:s.shulName,alt:s.shulName,zIndexOffset:isSelected?500:0}).addTo(map);
+        if(isSelected){const name=document.createElement("span");name.textContent=s.shulName;marker.bindTooltip(name,{permanent:true,direction:"top",offset:[0,-15],className:"beseder-selected-tooltip"});}
+        marker.on("click",()=>onSelectRef.current(s.shulId));
         markerMapRef.current.set(s.shulId, marker);
       });
 
@@ -296,7 +224,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
 
   useEffect(()=>{
     const selected=shuls.find(s=>s.shulId===selectedShulId);
-    if(selected&&mapRef.current)mapRef.current.panTo([selected.lat,selected.lng],{animate:true});
+    if(selected&&mapRef.current){const map=mapRef.current;const point=map.project([selected.lat,selected.lng],map.getZoom());const offset=window.innerWidth<1024?Math.min(65,map.getSize().y*0.18):0;map.panTo(map.unproject([point.x,point.y+offset],map.getZoom()),{animate:true});}
   },[selectedShulId]);
   function recenter(){mapRef.current?.setView([userLat,userLng],localMapZoom(distanceMi),{animate:true});}
   function showArea(){if(!mapRef.current||!shuls.length)return;mapRef.current.fitBounds([[userLat,userLng],...shuls.map(s=>[s.lat,s.lng])],{padding:[35,35],maxZoom:15});}
@@ -305,171 +233,11 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
     <div className="relative h-full w-full" style={{isolation:"isolate"}}>
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossOrigin="" />
       <style>{`
-        .beseder-selected-tooltip { max-width: 220px; white-space: normal; font-weight: 600; color: #1e293b; border-radius: 6px; }
-        .beseder-map-tiles { filter: saturate(0.30) brightness(1.045) contrast(0.92); }
-        .shul-map-popup .leaflet-popup-content-wrapper {
-          border: 1px solid rgba(148, 163, 184, 0.28);
-          border-radius: 8px;
-          box-shadow: 0 18px 45px rgba(15, 23, 42, 0.18);
-          padding: 0;
-        }
-
-        .shul-map-popup .leaflet-popup-content {
-          margin: 0;
-          width: 270px !important;
-        }
-
-        .shul-map-popup .leaflet-popup-tip {
-          box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
-        }
-
-        .shul-map-popup .leaflet-popup-close-button {
-          color: #94a3b8;
-          font: 22px/28px system-ui, sans-serif;
-          height: 28px;
-          right: 8px;
-          top: 8px;
-          width: 28px;
-        }
-
-        .shul-map-popup .leaflet-popup-close-button:hover {
-          color: #475569;
-        }
-
-        .shul-popup-card {
-          color: #1e293b;
-          font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-          padding: 16px;
-        }
-
-        .shul-popup-title {
-          display: -webkit-box;
-          font-size: 15px;
-          font-weight: 800;
-          line-height: 1.2;
-          overflow: hidden;
-          padding-right: 22px;
-          -webkit-box-orient: vertical;
-          -webkit-line-clamp: 2;
-        }
-
-        .shul-popup-timeblock {
-          border-top: 1px solid rgba(226, 232, 240, 0.9);
-          margin-top: 11px;
-          padding-top: 10px;
-        }
-
-        .shul-popup-prayer {
-          color: #64748b;
-          font-size: 11px;
-          font-weight: 800;
-          letter-spacing: 0.12em;
-          line-height: 1;
-          text-transform: uppercase;
-        }
-
-        .shul-popup-time-row {
-          align-items: baseline;
-          display: flex;
-          flex-wrap: wrap;
-          gap: 6px;
-          margin-top: 4px;
-        }
-
-        .shul-popup-time {
-          font-size: 22px;
-          font-weight: 900;
-          letter-spacing: 0;
-          line-height: 1.05;
-        }
-
-        .shul-popup-until {
-          color: #64748b;
-          font-size: 13px;
-          font-weight: 800;
-        }
-
-        .shul-popup-empty {
-          border-top: 1px solid rgba(226, 232, 240, 0.9);
-          color: #64748b;
-          font-size: 12px;
-          font-weight: 700;
-          line-height: 1.35;
-          margin-top: 11px;
-          padding-top: 10px;
-        }
-
-        .shul-popup-meta {
-          align-items: center;
-          color: #94a3b8;
-          display: flex;
-          flex-wrap: wrap;
-          font-size: 12px;
-          font-weight: 800;
-          gap: 6px;
-          margin-top: 9px;
-        }
-
-        .shul-popup-address {
-          color: #64748b;
-          font-size: 12px;
-          font-weight: 600;
-          line-height: 1.35;
-          margin-top: 8px;
-        }
-
-        .shul-popup-rabbi {
-          color: #64748b;
-          font-size: 12px;
-          font-weight: 600;
-          line-height: 1.35;
-          margin-top: 3px;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-
-        .shul-popup-actions {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-          margin-top: 12px;
-        }
-
-        .shul-popup-action {
-          align-items: center;
-          appearance: none;
-          border-radius: 7px;
-          cursor: pointer;
-          display: inline-flex;
-          font-size: 12px;
-          font-weight: 800;
-          justify-content: center;
-          line-height: 1;
-          min-height: 32px;
-          padding: 0 11px;
-          text-decoration: none;
-        }
-
-        .shul-popup-action-primary {
-          background: #eff6ff;
-          border: 1px solid #bfdbfe;
-          color: #2563eb;
-        }
-
-        .shul-popup-action-secondary {
-          background: #fff;
-          border: 1px solid #e2e8f0;
-          color: #475569;
-        }
-
-        .shul-popup-action-ghost {
-          background: transparent;
-          border: 1px solid transparent;
-          color: #475569;
-          padding-left: 4px;
-          padding-right: 4px;
-        }
+        .beseder-map-tiles { filter: saturate(0.56) brightness(1.055) contrast(0.92); }
+        .beseder-selected-tooltip { max-width: 170px; white-space: normal; font: 600 12px/1.3 system-ui,sans-serif; color:#1e293b; border-radius:7px; padding:5px 8px; box-shadow:0 2px 8px #172b4d18; }
+        .leaflet-container .leaflet-control-zoom { border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; box-shadow:0 2px 8px #172b4d15; }
+        .leaflet-container .leaflet-control-zoom a { width:34px;height:34px;line-height:34px;color:#475569;font-size:20px; }
+        .leaflet-container .leaflet-control-attribution { font-size:9px; }
       `}</style>
       <div ref={containerRef} className="h-full w-full bg-slate-100" />
       <div className="absolute bottom-8 right-2 z-[1100] flex flex-col gap-1.5"><button type="button" title="Center on search location" aria-label="Center on search location" onClick={recenter} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-brand shadow-md"><LocateFixed className="h-5 w-5"/></button><button type="button" title="Show whole search area" aria-label="Show whole search area" onClick={showArea} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-md"><Maximize2 className="h-5 w-5"/></button></div>

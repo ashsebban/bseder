@@ -83,7 +83,7 @@ export function SmartBar(p:SmartBarProps){
    <div className="flex items-center gap-1.5">
      <div className="grid min-w-0 flex-1 grid-cols-3 gap-0.5 rounded-lg bg-slate-100 p-0.5 lg:max-w-md">
        {(["shacharit","mincha","maariv"] as Prayer[]).map(prayer=>{
-        const Icon=PRAYER_ICONS[prayer];return <button key={prayer} type="button" aria-pressed={p.activePrayer===prayer} onClick={()=>p.onPrayerChange(prayer)} className={cn("flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-md px-1 text-xs font-semibold sm:text-sm",p.activePrayer===prayer?"bg-white text-brand shadow-sm":"text-slate-600 hover:text-brand")}><Icon className="hidden h-4 w-4 shrink-0 lg:block"/>{getPrayerLabel(prayer)}</button>;
+        const Icon=PRAYER_ICONS[prayer];return <button key={prayer} type="button" aria-pressed={p.activePrayer===prayer} onClick={()=>p.onPrayerChange(prayer)} className={cn("flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-md px-1 text-xs font-semibold sm:text-sm",p.activePrayer===prayer?"bg-brand text-white shadow-sm":"text-slate-600 hover:text-brand")}><Icon className="hidden h-4 w-4 shrink-0 lg:block"/>{getPrayerLabel(prayer)}</button>;
        })}
      </div>
      <button type="button" onClick={toggleFilters} aria-expanded={open} aria-label="Filters" title={p.distanceMi+" mi · "+NUSACH_LABELS[p.nusach]} className={cn("relative flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-line px-2.5 text-sm font-semibold text-slate-600",open&&"bg-brand/10 text-brand")}><SlidersHorizontal className="h-[18px] w-[18px] text-brand"/><span className="hidden lg:inline">Filters</span>{filterChanged&&<span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brand"/>}</button>
