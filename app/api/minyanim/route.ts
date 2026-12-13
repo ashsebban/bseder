@@ -281,11 +281,11 @@ export async function GET(request: Request) {
 
   const radiusPagesPromise = (async()=>{
     const first=await fetchRadiusPage(lat,lng,distance,day,nowStr,usersDate,1,nusach);
-    if(!first)return {shuls:[] as GoDavenRadiusShul[],partial:true};
+    if(!first)return {shuls:[] as GoDavenRadiusShul[],failed:true,limited:false};
     const reported=Number.isFinite(first.num_of_pages)?Math.max(1,Math.floor(first.num_of_pages)):1;
     const count=Math.min(reported,radiusPageCount);
     const pages=await mapWithConcurrency(Array.from({length:count-1},(_,i)=>i+2),5,page=>fetchRadiusPage(lat,lng,distance,day,nowStr,usersDate,page,nusach));
-    return {shuls:[first,...pages].flatMap(page=>page?.shuls??[]),partial:reported>radiusPageCount||pages.some(page=>page===null)};
+    return {shuls:[first,...pages].flatMap(page=>page?.shuls??[]),failed:pages.some(page=>page===null),limited:reported>radiusPageCount};
   })();
   const minyanResultsPromise: Promise<MinyanPrayerFetchResult[]> = includeTimes
     ? Promise.all(
@@ -400,7 +400,8 @@ export async function GET(request: Request) {
     _meta: {
       shuls: shulGroups.length,
       upcoming: happeningNow.length,
-      partial: minyanPartial || radiusPages.partial,
+      partial: minyanPartial || radiusPages.failed,
+      directoryLimited:radiusPages.limited,
       failedMinyanPages,
     },
   });
