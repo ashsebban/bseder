@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ChevronRight } from "lucide-react";
-import { monthCellHebrewLabel,monthEventLanes,monthEventShortLabel,monthWeekEvents } from "@/features/calendar/lib/month-display";
+import { monthCellHebrewLabel,monthEventShortLabel,monthWeekEvents } from "@/features/calendar/lib/month-display";
 import { cn } from "@/lib/cn";
 import type { CalendarMonth } from "@/features/calendar/types/calendar";
 import { CalendarMetaPills, buildCalendarMetaPills } from "@/features/planner/components/calendar-meta-pills";
@@ -62,6 +62,8 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
           const eventLabel = showMeta
             ? (meta?.holidays?.[0] ?? meta?.parsha ?? null)
             : null;
+          const rosh=showHolidayLabels&&showMeta&&meta?.holidays?.some(h=>/^Rosh Chodesh/i.test(h));
+          const fast=showHolidayLabels&&showMeta&&meta?.holidays?.some(h=>monthEventShortLabel(h)==="Fast");
           const isParsha = !meta?.holidays?.[0] && !!meta?.parsha;
 
           return (
@@ -112,12 +114,13 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                     {day.dayNumber}
                   </div>
                   {showMeta && meta?.hebrewDateLabel && (
-                    <p lang="he" dir="rtl" className="mt-1 text-center text-[11px] font-normal leading-tight text-text-muted md:text-left md:text-xs">
+                    <p lang="he" dir="rtl" className={cn("mt-1 text-center text-[11px] leading-tight md:text-left md:text-xs",rosh?"font-semibold text-brand":"text-text-muted")}>
                       {compactHebrew?<><span className="md:hidden">{monthCellHebrewLabel(days,days.indexOf(day),showOutsideMonthDays)}</span><span className="hidden md:inline">{meta.hebrewDateLabel}</span></>:meta.hebrewDateLabel}
                     </p>
                   )}
                 </div>
 
+                {fast&&<span className="text-[10px] leading-none text-violet-700 md:hidden">Fast</span>}
                 {/* Time pills — stacked, compact */}
                 <CalendarMetaPills pills={timeSlots} density="compact" orientation="vertical" align="end" className="hidden md:flex" />
               </div>
@@ -161,10 +164,8 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
           );
         })}
       </div>
-        {showHolidayLabels&&monthWeekEvents(week.days,showOutsideMonthDays).length>0&&<div className="space-y-1 px-1 pb-2 pt-0.5 md:hidden" aria-label="Jewish dates this week">
-          {monthEventLanes(monthWeekEvents(week.days,showOutsideMonthDays)).map((lane,i)=><div key={i} className="grid grid-cols-7 gap-y-1">
-            {lane.map(event=><span key={event.label+event.start} title={event.label} aria-label={event.label} style={{gridColumn:(event.start+1)+" / "+(event.end+2)}} className={cn("mx-0.5 min-w-0 rounded px-0.5 py-1 text-center text-[10px] font-medium leading-tight [overflow-wrap:anywhere]", /^Rosh Chodesh/i.test(event.label)?"bg-slate-100 text-slate-700":monthEventShortLabel(event.label)==="Fast"?"bg-violet-50 text-violet-800":"bg-amber-50 text-amber-900")}>{monthEventShortLabel(event.label)}</span>)}
-          </div>)}
+        {showHolidayLabels&&<div className="grid h-6 grid-cols-7 items-center px-1 md:hidden">
+          {monthWeekEvents(week.days,showOutsideMonthDays).filter(e=>/^(Chanukah|Pesach|Passover|Sukkot|Sukkos|Shavuot|Shavuos|Rosh Hashana|Yom Kippur|Purim|Shemini Atzeret|Simchat Torah)/i.test(e.label)).sort((a,b)=>(b.end-b.start)-(a.end-a.start)).slice(0,1).map(event=><span key={event.label} title={event.label} style={{gridColumn:(event.start+1)+" / "+(event.end+2)}} className="mx-0.5 truncate rounded bg-amber-50 px-0.5 py-0.5 text-center text-[10px] font-medium text-amber-900">{event.label}</span>)}
         </div>}
       </div>)}
       {selected&&<div className="flex flex-wrap items-center gap-2 px-3 py-2 md:px-4">
