@@ -4,6 +4,7 @@ import { Check, Navigation, CalendarPlus, Star } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { MinyanOccurrence, Prayer, ShulGroup } from "@/features/shuls/types/minyan";
 import type { RouteInsight } from "@/features/shuls/types/conditions";
+import { isSelectableMinyan,pickMinyan } from "@/features/shuls/lib/minyan-selection";
 import { getPrayerLabel } from "@/features/shuls/lib/prayer-detector";
 
 const NUSACH_LABELS: Record<string, string> = {
@@ -65,7 +66,7 @@ function formatOccurrenceStatus(occurrence: MinyanOccurrence, dateOffset: number
 }
 
 export function canAddOccurrence(occurrence: MinyanOccurrence, dateOffset: number): boolean {
-  return dateOffset >= 0 && (dateOffset !== 0 || occurrence.minutesUntil >= -5);
+  return isSelectableMinyan(occurrence,dateOffset);
 }
 
 function isPassed(occurrence: MinyanOccurrence | undefined, dateOffset: number): boolean {
@@ -112,10 +113,7 @@ export function ShulCard({
   onAdd,
 }: ShulCardProps) {
   const dateLabel = dateOffset === 0 ? "today" : dateOffset === 1 ? "tomorrow" : dateOffset === -1 ? "yesterday" : "that day";
-  const chronological = [...group.occurrences].sort((a, b) => parseTimeMins(a.time) - parseTimeMins(b.time));
-  const upcoming = chronological.filter((occurrence) => occurrence.minutesUntil >= -5);
-  const mostRecentPassed = [...chronological].reverse().find((occurrence) => occurrence.minutesUntil < -5);
-  const next = upcoming[0] ?? (dateOffset === 0 ? mostRecentPassed : chronological[0]);
+  const next = pickMinyan(group.occurrences,dateOffset);
   const nextStatus = next ? formatOccurrenceStatus(next, dateOffset) : null;
   const canAddNext = next ? canAddOccurrence(next, dateOffset) : false;
   const nextWasAdded = next ? addedKeys.has(next.key) : false;
@@ -141,7 +139,7 @@ export function ShulCard({
         tabIndex={0}
         onClick={expanded ? onCollapse : onExpand}
         onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
+          if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
             event.preventDefault();
             if (expanded) onCollapse();
             else onExpand();

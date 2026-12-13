@@ -158,7 +158,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
       locationHaloRef.current?.setLatLng([userLat,userLng]);
       userMarkerRef.current?.setLatLng([userLat, userLng]);
       userMarkerRef.current?.setTooltipContent(locationSource==="gps"?"Your location":"Search location");
-      const locationKey=userLat.toFixed(5)+","+userLng.toFixed(5)+":"+zoomPreference;
+      const locationKey=userLat.toFixed(5)+","+userLng.toFixed(5)+":"+zoomPreference+":"+distanceMi;
       if(lastFitKeyRef.current!==locationKey){lastFitKeyRef.current=locationKey;map.setView([userLat,userLng],(zoomPreference==="nearby"?17:zoomPreference==="wide"?13:localMapZoom(distanceMi)),{animate:false});}
 
       // Remove old markers
@@ -184,7 +184,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
         const isFav = favoriteIds.has(s.shulId);
         const isSelected = s.shulId === selectedShulId;
         const hasTime = s.nextTime !== undefined;
-        const color = isSelected ? "#3569dc" : hasTime ? "#526686" : "#64748b";
+        const color = isSelected ? "#3569dc" : hasTime && (s.minutesUntil??0)>=-5 ? "#526686" : "#64748b";
         const size = isSelected ? 36 : 30;
         const label = s.nextTime ? escapeHtml(timeFormat==="12h"?fmt24to12(s.nextTime):s.nextTime) : "•";
         const width=pinWidth(label,size);
@@ -211,7 +211,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shuls, favoriteIds, userLat, userLng, timeFormat, mapReady, mapZoom, selectedShulId, distanceMi, locationSource, zoomPreference]);
 
-  useEffect(()=>{if(!selectedShulId||!mapReady)return;const selected=selectedRef.current;const map=mapRef.current;if(selected&&map){map.invalidateSize({pan:false});map.setView([selected.lat,selected.lng],map.getZoom(),{animate:false});}},[selectedShulId,mapReady]);
+  useEffect(()=>{if(!selectedShulId||!mapReady)return;const selected=selectedRef.current;const map=mapRef.current;if(selected&&map){map.invalidateSize({pan:false});map.panInside([selected.lat,selected.lng],{padding:[40,40],animate:false});}},[selectedShulId,mapReady]);
   function recenter(){mapRef.current?.setView([userLat,userLng],(zoomPreference==="nearby"?17:zoomPreference==="wide"?13:localMapZoom(distanceMi)),{animate:true});}
   function showArea(){if(!mapRef.current||!shuls.length)return;mapRef.current.fitBounds([[userLat,userLng],...shuls.map(s=>[s.lat,s.lng])],{padding:[35,35],maxZoom:15});}
 

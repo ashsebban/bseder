@@ -1,5 +1,6 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useState} from "react";
+import {pickMinyan,sortMinyanim} from "@/features/shuls/lib/minyan-selection";
 import {CalendarPlus,Check,Navigation,Star,X,Phone,Footprints} from "lucide-react";
 import type {MinyanOccurrence,Prayer,ShulGroup} from "@/features/shuls/types/minyan";
 import type {RouteInsight} from "@/features/shuls/types/conditions";
@@ -8,25 +9,24 @@ import {canAddOccurrence,formatTime} from "@/features/shuls/components/shul-card
 import {cn} from "@/lib/cn";
 
 interface Props{
- group:ShulGroup;markerTime?:string;prayer:Prayer;timeFormat:"12h"|"24h";dateOffset:number;
+ group:ShulGroup;selectedKey?:string|null;prayer:Prayer;timeFormat:"12h"|"24h";dateOffset:number;
  pending:boolean;isFavorite:boolean;addedKeys:Set<string>;travelMode?:"auto"|"walking"|"driving";
- onSelectTime?:(time:string)=>void;
+ onSelectMinyan?:(occurrence:MinyanOccurrence)=>void;
  onClose:()=>void;onAdd:(o:MinyanOccurrence)=>void;onToggleFavorite:()=>void;onViewMap?:()=>void;routeInsight?:RouteInsight;
 }
 export function SelectedMapShul(p:Props){
- const [choice,setChoice]=useState<string|null>(null);
- const times=[...p.group.occurrences].filter(o=>o.prayer===p.prayer).sort((a,b)=>a.minutesUntil-b.minutesUntil);
- const selected=times.find(o=>o.key===choice)??times.find(o=>o.time===p.markerTime)??times.find(o=>canAddOccurrence(o,p.dateOffset))??times[0];
+ const times=sortMinyanim(p.group.occurrences.filter(o=>o.prayer===p.prayer),p.dateOffset);
+ const selected=pickMinyan(times,p.dateOffset,p.selectedKey);
  const added=selected? p.addedKeys.has(selected.key):false;
  const nusach:Record<string,string>={ashkenaz:"Ashkenaz",sfard:"Sfard",sephardi:"Sephardi",chabad:"Chabad",temanim:"Temanim",custom:"Nusach not specified"};
- const relative=(o:MinyanOccurrence)=>p.dateOffset===0?(o.minutesUntil<0?"Passed":o.minutesUntil<60?"In "+o.minutesUntil+" min":"In "+Math.floor(o.minutesUntil/60)+"h "+o.minutesUntil%60+"m"):"";
+ const relative=(o:MinyanOccurrence)=>p.dateOffset===0?(o.minutesUntil< -5?"Passed":o.minutesUntil<=0?"Now":o.minutesUntil<60?"In "+o.minutesUntil+" min":"In "+Math.floor(o.minutesUntil/60)+"h "+o.minutesUntil%60+"m"):"";
  const canAdd=!!selected&&canAddOccurrence(selected,p.dateOffset)&&!p.pending;
  const nearby=p.travelMode==="walking"||(p.travelMode!=="driving"&&p.group.distanceMiles<0.25);
  const route=p.routeInsight;
  const showDrive=!!(route&&!nearby&&selected&&p.dateOffset===0&&selected.minutesUntil>=0&&selected.minutesUntil<=90);
  const [showInfo,setShowInfo]=useState(false);
- useEffect(()=>{const handle=(e:KeyboardEvent)=>{if(e.key==="Escape")p.onClose();};window.addEventListener("keydown",handle);return()=>window.removeEventListener("keydown",handle);},[p.onClose]);
- return <section aria-label="Selected shul" className="shrink-0 border-t border-line bg-white px-4 py-3">
+
+ return <section onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();p.onClose();}}} aria-label="Selected shul" className="shrink-0 border-t border-line bg-white px-4 py-3">
    <div className="flex items-start gap-0.5">
      <div className="min-w-0 flex-1">
        <h2 className="break-words text-base font-semibold leading-tight text-slate-900">{p.group.shulName}</h2>
@@ -37,7 +37,7 @@ export function SelectedMapShul(p:Props){
    </div>
    <div className="mt-3 border-t border-line/60 pt-3">
      <p className="mb-2 text-sm font-medium text-text-muted">{getPrayerLabel(p.prayer)} · {p.dateOffset===0?"Today":p.dateOffset===1?"Tomorrow":"Selected date"}</p>
-     {p.pending?<p role="status" className="py-3 text-sm text-text-muted">Checking times…</p>:times.length===0?<p className="py-3 text-sm text-text-muted">No times listed</p>:<div className="space-y-1.5" role="group" aria-label="Select minyan time">{times.map(o=><button key={o.key} type="button" aria-pressed={o.key===selected?.key} onClick={()=>{setChoice(o.key);p.onSelectTime?.(o.time);}} className={cn("flex min-h-12 w-full items-center gap-2 rounded-lg border px-3 py-2 text-left",o.key===selected?.key?"border-brand bg-brand-soft text-brand":"border-line text-text",!canAddOccurrence(o,p.dateOffset)&&"text-text-muted")}>
+     {p.pending?<p role="status" className="py-3 text-sm text-text-muted">Checking times…</p>:times.length===0?<p className="py-3 text-sm text-text-muted">No times listed</p>:<div className="space-y-1.5" role="group" aria-label="Select minyan time">{times.map(o=><button key={o.key} type="button" aria-pressed={o.key===selected?.key} onClick={()=>p.onSelectMinyan?.(o)} className={cn("flex min-h-12 w-full items-center gap-2 rounded-lg border px-3 py-2 text-left",o.key===selected?.key?"border-brand bg-brand-soft text-brand":"border-line text-text",!canAddOccurrence(o,p.dateOffset)&&"text-text-muted")}>
        <span aria-hidden="true" className={cn("flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",o.key===selected?.key?"border-brand":"border-slate-300")}>{o.key===selected?.key&&<span className="h-2.5 w-2.5 rounded-full bg-brand"/>}</span>
        <span className="min-w-0 flex-1"><span className="block text-base font-semibold tabular-nums">{formatTime(o.time,p.timeFormat)}</span>{times.some(other=>other.key!==o.key&&other.time===o.time)&&<span className="block text-xs">{nusach[o.nusach]??o.nusach}</span>}</span>
        <span className="text-xs text-text-muted">{p.addedKeys.has(o.key)?"Added":relative(o)}</span>
