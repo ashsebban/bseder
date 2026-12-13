@@ -88,7 +88,7 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
   const byId = new Map<string, NormalizedAssignment>();
 
   for (const item of assignments) {
-    if (!item || typeof item !== "object") continue;
+    if (!item || typeof item !== "object") throw new ApiRouteError("Invalid assignment entry", 400);
     const a = item as Partial<Assignment> & { skipped?: boolean; replacedAutoDate?: string };
 
     // Skip generated virtual assignments — they have no id or have "virtual:" prefix
@@ -97,7 +97,8 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
     if (!validClientId(a.goalId) || !isIsoDate(a.date)) throw new ApiRouteError("Invalid assignment", 400);
     if (byId.has(a.id)) throw new ApiRouteError("Duplicate assignment identifier", 400);
 
-    const completed = a.completed === true;
+    const skipped = a.skipped === true || a.status === "skipped";
+    const completed = !skipped && a.completed === true;
 
     byId.set(a.id, {
       id: a.id,
@@ -110,7 +111,7 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
       durationMins: toSafeInt(a.durationMins),
       completed,
       completedAt: completed ? toSafeHHMM(a.completedAt) : null,
-      status: a.skipped === true ? "skipped" : completed ? "completed" : a.status === "skipped" ? "skipped" : "planned",
+      status: skipped ? "skipped" : completed ? "completed" : "planned",
       materializedReason: typeof a.materializedReason === "string" ? a.materializedReason : null,
       originalDate: isIsoDate(a.replacedAutoDate) ? a.replacedAutoDate : isIsoDate(a.originalDate) ? a.originalDate : null,
       note: typeof a.note === "string" ? a.note.slice(0, 1000) : null,
