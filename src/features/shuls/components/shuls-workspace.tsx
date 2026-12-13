@@ -45,7 +45,7 @@ const NUSACH_LABELS: Record<string, string> = {
   sephardi: "Sephardi",
   chabad: "Chabad",
   temanim: "Temanim",
-  custom: "Custom",
+  custom: "Other / unspecified",
 };
 
 const DEFAULT_SHUL_FILTERS: ShulFilters = {
@@ -280,6 +280,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   const [sortMode,setSortMode]=useState<"nearest"|"soonest">("nearest");
   const [scheduleWarning,setScheduleWarning]=useState<string|null>(null);
   const [refreshTick,setRefreshTick]=useState(0);
+  const lastRefreshRef=useRef(0);
   const [conditions, setConditions] = useState<ShulConditionsResponse | null>(null);
 
   const hasPersistedFiltersRef = useRef(false);
@@ -404,6 +405,8 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
     const windowKey = getMaarivWindowKey(filters.prayer, dateOffset);
     const cacheKey = buildCacheKey(searchLat, searchLng, filters.distanceMi, filters.nusach, filters.prayer, targetIsoDate, windowKey);
     const cached = loadShulsCache(cacheKey, dateOffset);
+    const forceRefresh=lastRefreshRef.current!==refreshTick;
+    lastRefreshRef.current=refreshTick;
     setScheduleWarning(null);
     setExpandedShulId(null);
     setSelectedShulId(null);
@@ -413,7 +416,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
       setShulGroups(cached.shulGroups);
       setLoading(false);
       setRefetching(!cached.fresh);
-      if (cached.fresh && refreshTick===0) return;
+      if (cached.fresh && !forceRefresh) return;
       setRefetching(true);
     } else {
       setLoading(true);
@@ -439,7 +442,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         if (cancelled) return;
         const groups = data.shulGroups ?? [];
         const partial = data._meta?.partial ?? false;
-        if(partial)setScheduleWarning("Some GoDaven results could not be loaded. Confirm times with the shul.");
+        if(partial)setScheduleWarning("GoDaven results may be incomplete. Confirm times with the shul.");
         if (groups.length > 0) {
           if (!partial || !cached) {
             setShulGroups(groups);

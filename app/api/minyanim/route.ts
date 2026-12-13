@@ -1,6 +1,5 @@
-import { parseGoDavenV2Response, type GoDavenV2Response, type GoDavenV2Shul } from "@/features/shuls/lib/godaven-v2-parser";
+import { parseGoDavenV2Response, mapGoDavenNusach, type GoDavenV2Response, type GoDavenV2Shul } from "@/features/shuls/lib/godaven-v2-parser";
 import type { Prayer, ShulGroup } from "@/features/shuls/types/minyan";
-import type { Nusach } from "@/features/settings/types/calendar-preferences";
 
 // GoDaven V2 API — reverse-engineered from the GoDaven SPA JS bundle.
 // Two endpoints used:
@@ -65,7 +64,7 @@ interface GoDavenRadiusResponse { total: number; num_of_pages: number; shuls: Go
 async function fetchRadiusPage(
   lat: number, lng: number, distance: number,
   day: number, now: string, usersDate: string, page: number, nusach: string,
-): Promise<GoDavenRadiusShul[]> {
+): Promise<GoDavenRadiusResponse | null> {
   const url = new URL("https://www.godaven.com/api/V2/shuls/radius-search");
   url.searchParams.set("lat", String(lat));
   url.searchParams.set("lng", String(lng));
@@ -83,10 +82,11 @@ async function fetchRadiusPage(
       signal: AbortSignal.timeout(GODAVEN_TIMEOUT_MS),
       next: { revalidate: 300 },
     });
-    if (!res.ok) return [];
+    if (!res.ok) return null;
     const data: GoDavenRadiusResponse = await res.json();
-    return data.shuls ?? [];
-  } catch { return []; }
+    if(!Array.isArray(data.shuls))return null;
+    return data;
+  } catch { return null; }
 }
 
 // ─── Minyanim/search (prayer times within window) ────────────────────────────
@@ -118,6 +118,7 @@ async function fetchMinyanimPage(
       });
       if (!res.ok) continue;
       const data: GoDavenV2Response = await res.json();
+      if(!Array.isArray(data.shuls))continue;
       return { page, ok: true, data };
     } catch {
       // Retry below; a failed GoDaven page should not masquerade as a complete schedule.
@@ -167,6 +168,7 @@ async function fetchMinyanimForPrayer(
 
   const MAX_MINYAN_PAGES = 60;
   const totalPages = Math.min(Math.max(first.data.num_of_pages || 1, 1), MAX_MINYAN_PAGES);
+  const capped=first.data.num_of_pages>MAX_MINYAN_PAGES;
   if (totalPages === 1) {
     return { prayer, shuls: first.data.shuls ?? [], partial: false, failedPages: [] };
   }
@@ -181,19 +183,9 @@ async function fetchMinyanimForPrayer(
   return {
     prayer,
     shuls: pages.flatMap((page) => page.data.shuls ?? []),
-    partial: failedPages.length > 0,
+    partial: capped || failedPages.length > 0,
     failedPages,
   };
-}
-
-function mapNusach(raw: string | null | undefined): Nusach {
-  if (!raw) return "ashkenaz";
-  const n = raw.toLowerCase();
-  if (n === "sefard" || n.includes("sfard") || n.includes("chassid")) return "sfard";
-  if (n.includes("sephardi") || n.includes("sephardic")) return "sephardi";
-  if (n.includes("chabad")) return "chabad";
-  if (n.includes("temani")) return "temanim";
-  return "ashkenaz";
 }
 
 function titleCase(s: string) {
@@ -249,15 +241,18 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const lat = parseFloat(searchParams.get("lat") ?? "");
   const lng = parseFloat(searchParams.get("lng") ?? "");
-  if (isNaN(lat) || isNaN(lng)) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat)>90 || Math.abs(lng)>180) {
     return Response.json({ error: "lat and lng required" }, { status: 400 });
   }
-  const distance = parseFloat(searchParams.get("distance") ?? "5");
+  const distance = Number(searchParams.get("distance") ?? "5");
+  if(!Number.isFinite(distance)||distance<=0||distance>5)return Response.json({error:"Invalid distance"},{status:400});
   const nusach = normalizeGoDavenNusachParam(searchParams.get("nusach") ?? "");
   const includeTimes = searchParams.get("includeTimes") !== "false";
   const prayersToFetch = normalizePrayerParam(searchParams.get("prayer"));
-  const dateOffset = parseInt(searchParams.get("dateOffset") ?? "0", 10);
-  const clientTzOffsetMins = Number(searchParams.get("tzOffsetMins"));
+  const dateOffset = Number(searchParams.get("dateOffset") ?? "0");
+  if(!Number.isInteger(dateOffset)||Math.abs(dateOffset)>366)return Response.json({error:"Invalid date offset"},{status:400});
+  const tzParam=searchParams.get("tzOffsetMins");
+  const clientTzOffsetMins = tzParam===null?NaN:Number(tzParam);
 
   const now = estimateLocalNow(
     new Date(),
@@ -284,9 +279,14 @@ export async function GET(request: Request) {
   const RADIUS_PAGES = 15; // 150 shuls — covers Columbus Ave Shul (~rank 134 in Lakewood)
   const radiusPageCount = includeTimes ? RADIUS_PAGES : QUICK_RADIUS_PAGES;
 
-  const radiusPagesPromise = Promise.all(Array.from({ length: radiusPageCount }, (_, i) =>
-    fetchRadiusPage(lat, lng, distance, day, nowStr, usersDate, i + 1, nusach)
-  ));
+  const radiusPagesPromise = (async()=>{
+    const first=await fetchRadiusPage(lat,lng,distance,day,nowStr,usersDate,1,nusach);
+    if(!first)return {shuls:[] as GoDavenRadiusShul[],partial:true};
+    const reported=Number.isFinite(first.num_of_pages)?Math.max(1,Math.floor(first.num_of_pages)):1;
+    const count=Math.min(reported,radiusPageCount);
+    const pages=await mapWithConcurrency(Array.from({length:count-1},(_,i)=>i+2),5,page=>fetchRadiusPage(lat,lng,distance,day,nowStr,usersDate,page,nusach));
+    return {shuls:[first,...pages].flatMap(page=>page?.shuls??[]),partial:reported>radiusPageCount||pages.some(page=>page===null)};
+  })();
   const minyanResultsPromise: Promise<MinyanPrayerFetchResult[]> = includeTimes
     ? Promise.all(
         prayersToFetch.map((prayer) => {
@@ -313,11 +313,11 @@ export async function GET(request: Request) {
   ]);
 
   // Build distance-sorted shul map from radius-search
-  const radiusShuls = radiusPages.flat();
+  const radiusShuls = radiusPages.shuls;
   const shulMap = new Map<string, ShulGroup>();
   const seenIds = new Set<number>();
   for (const s of radiusShuls) {
-    if (seenIds.has(s.id) || !s.location_point?.coordinates) continue;
+    if (!s||seenIds.has(s.id)||s.location_point?.coordinates?.length!==2||!s.location_point.coordinates.every(Number.isFinite)||Math.abs(s.location_point.coordinates[0])>180||Math.abs(s.location_point.coordinates[1])>90||typeof s.name!=="string"||typeof s.formatted_address!=="string"||!Number.isFinite(s.distance)||s.distance<0) continue;
     seenIds.add(s.id);
     const [lng2, lat2] = s.location_point.coordinates;
     shulMap.set(String(s.id), {
@@ -326,7 +326,7 @@ export async function GET(request: Request) {
       address: s.formatted_address,
       lat: lat2!,
       lng: lng2!,
-      nusach: mapNusach(s.shul_nusach),
+      nusach: mapGoDavenNusach(s.shul_nusach),
       phone: formatPhone(s.phone),
       distanceMiles: s.distance,
       occurrences: [],
@@ -352,6 +352,7 @@ export async function GET(request: Request) {
   const parsedOccurrences = parseGoDavenV2Response(
     { total: allMinyanimShuls.length, num_of_pages: 1, shuls: allMinyanimShuls },
     parserNowMins,
+    dateOffset===0,
   );
 
   // Deduplicate occurrences
@@ -399,7 +400,7 @@ export async function GET(request: Request) {
     _meta: {
       shuls: shulGroups.length,
       upcoming: happeningNow.length,
-      partial: minyanPartial,
+      partial: minyanPartial || radiusPages.partial,
       failedMinyanPages,
     },
   });
