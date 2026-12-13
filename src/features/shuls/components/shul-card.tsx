@@ -148,7 +148,7 @@ export function ShulCard({
           }
         }}
         className={cn(
-          "grid w-full cursor-pointer grid-cols-[minmax(0,1fr),auto] items-center gap-2 px-3 py-2 text-left",
+          "grid min-h-[72px] w-full cursor-pointer grid-cols-[minmax(0,1fr),auto] items-center gap-2 px-3 py-3 text-left",
           expanded && "bg-brand/[0.035]",
         )}
       >
@@ -177,7 +177,7 @@ export function ShulCard({
             <p className="mt-0.5 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs leading-4 text-slate-500">
               <span
                 className={cn(
-                  "text-base font-bold tabular-nums",
+                  "text-lg font-bold tabular-nums",
                   isPassed(next, dateOffset) ? "text-slate-400" : "text-brand",
                 )}
               >
@@ -191,7 +191,7 @@ export function ShulCard({
               <span className="w-full text-xs font-normal text-slate-500">{formatDistance(group.distanceMiles)}{group.nusach!=="custom"?" · "+(NUSACH_LABELS[group.nusach]??group.nusach):""}</span>
             </p>
           ) : (
-            <p className="mt-0.5 break-words text-xs leading-4 md:truncate md:text-[11.5px] text-slate-400">
+            <p className="mt-0.5 break-words text-xs leading-4 text-text-muted">
               No {getPrayerLabel(activePrayer)} times listed {dateLabel}
               <span className="ml-1.5">/ {formatDistance(group.distanceMiles)}</span>
             </p>
@@ -199,7 +199,7 @@ export function ShulCard({
           {!expanded && showRouteHint && routeHint && (
             <p
               className={cn(
-                "mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-semibold leading-4",
+                "mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-medium leading-4",
                 routeHint.leave === "too tight" ? "text-amber-700" : routeHint.leave === "leave now" ? "text-brand" : "text-slate-500",
               )}
             >
@@ -220,7 +220,7 @@ export function ShulCard({
             }}
             disabled={nextWasAdded}
             className={cn(
-              "inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/25",
+              "inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/25",
               nextWasAdded
                 ? "border-green-200 bg-green-50 text-green-700"
                 : "border-transparent bg-brand/[0.07] text-brand hover:bg-brand/[0.12]",

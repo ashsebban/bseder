@@ -32,7 +32,7 @@ export function SegmentedTabs<T extends string>({
             onClick={() => onValueChange(option.value)}
             aria-pressed={active}
             className={cn(
-              "min-h-11 touch-manipulation whitespace-nowrap rounded-lg font-semibold transition md:min-h-0",
+              "min-h-11 min-w-0 touch-manipulation break-words rounded-lg font-semibold leading-snug transition md:min-h-0",
               size === "sm" ? "px-3 py-2 text-[13px] md:px-4 md:text-[14px]" : "px-3 py-2 text-sm md:px-5 md:py-3 md:text-base",
               active
                 ? "bg-white text-brand shadow-sm"

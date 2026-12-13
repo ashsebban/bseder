@@ -142,7 +142,7 @@ export function CalendarHeader({
   locationTimeZone,
   timeFormat,
   zmanim,
-  locationHref = "/settings?tab=calendar",
+  locationHref = "/settings?tab=location",
   actionsSlot,
 }: CalendarHeaderProps) {
   const jumpInputType = view === "month" ? "month" : "date";
@@ -191,11 +191,11 @@ export function CalendarHeader({
   }
 
   return (
-    <header className={cn("overflow-hidden relative min-w-0 border-b border-line px-1 py-2 transition-colors md:rounded-xl md:border md:bg-white md:px-4 md:py-3", ambient.headerClass)}>
-      <div className="grid min-w-0 gap-x-4 gap-y-1 md:gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto]">
+    <header className="relative min-w-0 border-b border-line pb-3 pt-1 md:rounded-xl md:border md:bg-white md:px-4 md:py-3">
+      <div className="grid min-w-0 gap-x-4 gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex min-w-0 items-center gap-x-1 md:flex-wrap md:gap-x-3 md:gap-y-2 lg:row-start-1">
           <h1 className="hidden min-w-0 break-words text-2xl font-extrabold leading-tight text-text md:block">{title}</h1>
-          <label className="relative flex min-h-11 min-w-0 flex-1 items-center gap-1.5 text-base font-bold leading-tight text-text md:hidden">
+          <label className="relative flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg text-lg font-semibold leading-tight text-text focus-within:ring-2 focus-within:ring-brand md:hidden">
             <span className="min-w-0"><span className="block">{view === "day" ? selectedDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : title}</span>{view==="day"&&hebrewDate&&<span lang="he" dir="rtl" className="beseder-hebrew-date block text-left text-xs text-text-muted">{hebrewDate}</span>}</span><CalendarDays className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
             <input aria-label={jumpLabel} type={jumpInputType} value={jumpValue} onChange={(event) => handleJumpChange(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
           </label>
@@ -204,11 +204,11 @@ export function CalendarHeader({
           )}
 
           <div className="ml-auto flex shrink-0 items-center gap-0 rounded-xl md:ml-0 md:gap-1 md:rounded-full md:border md:border-line md:bg-white/70 md:p-1 md:shadow-soft">
-            <Button variant="ghost" size="sm" className="h-10 w-9 rounded-full px-0 md:h-8 md:w-8" onClick={onPrev} aria-label="Previous">
+            <Button variant="ghost" size="sm" className="h-11 w-11 rounded-lg px-0 md:h-8 md:w-8" onClick={onPrev} aria-label="Previous">
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="sm" className="h-10 rounded-full px-2 text-[13px] md:h-8 md:px-2.5" onClick={onToday}>Today</Button>
-            <Button variant="ghost" size="sm" className="h-10 w-9 rounded-full px-0 md:h-8 md:w-8" onClick={onNext} aria-label="Next">
+            <Button variant="ghost" size="sm" className="min-h-11 rounded-lg px-2 text-sm md:h-8 md:px-2.5" onClick={onToday}>Today</Button>
+            <Button variant="ghost" size="sm" className="h-11 w-11 rounded-lg px-0 md:h-8 md:w-8" onClick={onNext} aria-label="Next">
               <ChevronRight className="h-4 w-4" />
             </Button>
             <button
@@ -227,19 +227,19 @@ export function CalendarHeader({
           <Link
             href={locationHref}
             className={cn(
-              "group inline-flex max-w-full items-center gap-1.5 text-sm font-semibold leading-tight transition md:gap-2 md:text-xl md:font-bold",
+              "group inline-flex min-h-11 min-w-0 max-w-full items-center gap-1.5 rounded-lg text-sm font-medium leading-tight transition md:min-h-0 md:gap-2 md:text-base md:font-semibold",
               locationLabel ? "text-text hover:text-brand" : "text-brand",
             )}
             aria-label="Change calendar location"
             title="Change calendar location"
           >
             <MapPin className="h-5 w-5 shrink-0 text-text-muted transition group-hover:text-brand" />
-            <span className="truncate">{cityName}</span>
+            <span className="min-w-0 break-words">{cityName}</span>
           </Link>
           {localTime ? (
             <>
               <span className="hidden h-1 w-1 rounded-full bg-text-subtle sm:inline-block" />
-              <span className="text-sm font-bold text-text-muted">{localTime}</span>
+              <span className="text-sm tabular-nums text-text-muted">{localTime}</span>
             </>
           ) : null}
         </div>
@@ -247,12 +247,12 @@ export function CalendarHeader({
         <div className="flex min-w-0 flex-wrap items-center gap-2 lg:row-start-2 lg:self-center">
           <SegmentedTabs value={view} onValueChange={onViewChange} options={[...options]} size="sm" className="grid w-full grid-cols-3 p-0.5 md:inline-flex md:w-auto md:p-1" />
           {subtitle ? (
-            <p className="min-w-0 text-sm text-text-muted">{subtitle}</p>
+            <p className="min-w-0 text-xs text-text-muted md:text-sm">{subtitle}</p>
           ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 lg:row-start-2 lg:justify-end lg:self-center">
-          <div className={cn("inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold md:rounded-full md:px-3 md:shadow-soft", ambient.chipClass)}>
+          <div className={cn("inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-lg px-2 text-xs font-medium", ambient.chipClass, !zmanContext?.nextLabel && "hidden md:inline-flex")}>
             <AmbientIcon className={cn("h-4 w-4", ambient.iconClass)} />
             {zmanContext?.nextLabel ? (
               <span className="min-w-0 whitespace-normal">{zmanContext.nextLabel}</span>

@@ -158,8 +158,8 @@ export function GoalRow({
         <div className="flex min-w-0 items-center gap-1">
           {isBinaryGoal&&onToggleDate ? <button type="button" aria-pressed={isDone} aria-label={(isDone?"Mark incomplete: ":"Mark done: ")+goal.title} onClick={()=>onToggleDate(todayIsoStr)} className="flex h-11 w-11 shrink-0 items-center justify-center"><span className={"flex h-5 w-5 items-center justify-center rounded-full border-2 "+(isDone?"border-success bg-success text-white":"border-slate-300")} >{isDone&&<Check className="h-3.5 w-3.5" strokeWidth={3}/>}</span></button> : null}
           <div className="min-w-0 flex-1">
-            {(onOpen||onEdit) ? <button type="button" onClick={onOpen??onEdit} className="block w-full text-left text-sm font-semibold leading-tight text-text"><span className="break-words">{goal.title}</span></button> : <p className="break-words text-sm font-semibold text-text">{goal.title}</p>}
-            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs leading-tight text-text-muted">{detail&&<span>{detail}</span>}{streak>0&&<span className="font-semibold text-orange-600">{streak}d streak</span>}</div>
+            {(onOpen||onEdit) ? <button type="button" onClick={onOpen??onEdit} className="flex min-h-11 w-full items-center rounded-lg text-left text-sm font-semibold leading-snug text-text"><span className="break-words">{goal.title}</span></button> : <p className="break-words text-sm font-semibold text-text">{goal.title}</p>}
+            <div className="flex flex-wrap items-center gap-1.5 text-xs leading-snug text-text-muted">{detail&&<span>{detail}</span>}{streak>0&&<span className="font-semibold text-orange-600">{streak}d streak</span>}</div>
             <DailyBacklogBadge goalTitle={goal.title} entries={dailyBacklogEntries} onResolveDate={onResolveBacklogDate}/>
           </div>
           {!isBinaryGoal&&onLog&&<button type="button" onClick={onLog} className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 px-1 text-xs font-semibold text-brand">Log in calendar</button>}
