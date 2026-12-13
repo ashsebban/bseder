@@ -21,6 +21,7 @@ interface CalendarLocationFieldProps {
   description?: React.ReactNode;
   variant?: "compact" | "comfortable";
   allowBlankPreset?: boolean;
+  searchableCities?: boolean;
 }
 
 function deriveLocationMode(locationKey: string): LocationMode {
@@ -132,10 +133,14 @@ export function CalendarLocationField({
   description,
   variant = "comfortable",
   allowBlankPreset = false,
+  searchableCities = false,
 }: CalendarLocationFieldProps) {
   const hasCustomSelection = value.locationKey === "my-location" || value.locationKey === "zip";
   const [locationMode, setLocationMode] = useState<LocationMode>(() => deriveLocationMode(value.locationKey));
   const [zipInput, setZipInput] = useState("");
+  const [zipTimezone,setZipTimezone]=useState("");
+  const [cityOpen,setCityOpen]=useState(false);
+  const [cityQuery,setCityQuery]=useState("");
   const [locationStatus, setLocationStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [locationError, setLocationError] = useState("");
 
@@ -151,10 +156,10 @@ export function CalendarLocationField({
   const sizing = useMemo(() => {
     if (variant === "compact") {
       return {
-        tabClassName: "py-1 text-[11px]",
-        selectClassName: "h-8 rounded-lg px-3 pr-8 text-[12.5px]",
-        inputClassName: "h-8 rounded-lg px-3 text-[12.5px]",
-        buttonClassName: "h-8 rounded-lg px-3 text-[12.5px]",
+        tabClassName: "min-h-11 px-2 text-sm",
+        selectClassName: "min-h-11 rounded-lg px-3 pr-9 text-base",
+        inputClassName: "min-h-11 rounded-lg px-3 text-base",
+        buttonClassName: "min-h-11 rounded-lg px-3 text-base",
         labelClassName: "mb-1.5 block text-[12.5px] font-medium text-text",
         descriptionClassName: "mb-2 text-[11px] text-text-subtle",
         helpClassName: "text-[11px]",
@@ -162,10 +167,10 @@ export function CalendarLocationField({
       };
     }
     return {
-      tabClassName: "py-2 text-[12.5px]",
-      selectClassName: "h-12 rounded-2xl px-4 pr-11 text-sm",
-      inputClassName: "h-12 rounded-2xl px-4 text-sm",
-      buttonClassName: "h-12 rounded-2xl px-4 text-sm",
+      tabClassName: "min-h-11 px-2 text-sm",
+      selectClassName: "min-h-11 rounded-lg px-3 pr-9 text-base",
+      inputClassName: "min-h-11 rounded-lg px-3 text-base",
+      buttonClassName: "min-h-11 rounded-lg px-3 text-base",
       labelClassName: "mb-2 block text-sm font-medium text-text",
       descriptionClassName: "mb-3 text-xs text-text-subtle",
       helpClassName: "text-xs",
@@ -175,6 +180,7 @@ export function CalendarLocationField({
 
   function switchMode(mode: LocationMode) {
     setLocationMode(mode);
+    setCityOpen(false);setCityQuery("");
     setLocationStatus("idle");
     setLocationError("");
     // Tabs are different ways to edit the same location.
@@ -223,6 +229,7 @@ export function CalendarLocationField({
       return;
     }
 
+    if(!zipTimezone){setLocationStatus("error");setLocationError("Choose the time zone of the ZIP code.");return;}
     setLocationStatus("loading");
     setLocationError("");
     try {
@@ -235,7 +242,7 @@ export function CalendarLocationField({
       const place = data.places[0];
       if (!place) throw new Error("not found");
 
-      const tzid = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const tzid = zipTimezone;
       applyCustomLocation("zip", {
         lat: parseFloat(place.latitude),
         lng: parseFloat(place.longitude),
@@ -261,8 +268,9 @@ export function CalendarLocationField({
             key={mode}
             type="button"
             onClick={() => switchMode(mode)}
+            aria-pressed={locationMode===mode}
             className={cn(
-              "flex-1 rounded-md font-medium transition-colors",
+              "flex-1 min-w-0 rounded-lg font-medium transition-colors",
               sizing.tabClassName,
               locationMode === mode ? "bg-surface text-text shadow-sm" : "text-text-subtle hover:text-text",
             )}
@@ -281,7 +289,8 @@ export function CalendarLocationField({
       ) : null}
 
       {/* Mode-specific input */}
-      {locationMode === "preset" && (
+      {locationMode==="preset"&&searchableCities&&<div className="min-w-0 space-y-2"><button type="button" aria-expanded={cityOpen} onClick={()=>{setCityOpen(v=>!v);setCityQuery("");}} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2 text-left text-sm"><span className="min-w-0 break-words">{hasCustomSelection?"Choose a city":resolvedLabel||"Choose a city"}</span><span aria-hidden="true" className="shrink-0 text-text-muted">⌄</span></button>{cityOpen&&<div className="rounded-lg border border-line bg-white p-2"><input type="search" aria-label="Search cities" placeholder="Search cities" value={cityQuery} onChange={e=>setCityQuery(e.target.value)} className="mb-2 min-h-11 w-full min-w-0 rounded-lg border border-line px-3 text-base"/><div className="max-h-64 overflow-y-auto overscroll-contain divide-y divide-line/60">{calendarLocationOptions.filter(o=>(o.label+" "+o.group).toLowerCase().includes(cityQuery.trim().toLowerCase())).map(o=><button type="button" key={o.key} aria-pressed={o.key===value.locationKey} onClick={()=>{onChange({locationKey:o.key});setCityOpen(false);}} className="flex min-h-11 w-full items-center justify-between gap-2 px-2 py-2 text-left text-sm"><span className="min-w-0 break-words">{o.label}</span>{o.key===value.locationKey&&<span className="shrink-0 text-brand">✓</span>}</button>)}{!calendarLocationOptions.some(o=>(o.label+" "+o.group).toLowerCase().includes(cityQuery.trim().toLowerCase()))&&<p className="p-2 text-sm text-text-muted">No matching cities. Try a ZIP code or GPS.</p>}</div></div>}</div>}
+      {locationMode === "preset" && !searchableCities && (
         <Select
           className={sizing.selectClassName}
           value={hasCustomSelection ? "__current_custom__" : value.locationKey}
@@ -321,12 +330,13 @@ export function CalendarLocationField({
       )}
 
       {locationMode === "zip" && (
-        <div className="space-y-2">
+        <div className="space-y-2"><label className="block text-sm font-medium">Destination time zone<Select aria-label="Destination time zone" className="mt-1 min-h-11 rounded-lg text-base" value={zipTimezone} onChange={e=>setZipTimezone(e.target.value)}><option value="">Select time zone</option>{[["America/New_York","Eastern"],["America/Chicago","Central"],["America/Denver","Mountain"],["America/Phoenix","Arizona (no DST)"],["America/Los_Angeles","Pacific"],["America/Anchorage","Alaska"],["America/Adak","Aleutian Islands"],["Pacific/Honolulu","Hawaii"]].map(([v,l])=><option key={v} value={v}>{l}</option>)}</Select></label><p className="text-xs text-text-muted">Select the ZIP code’s local time zone, not your current time zone.</p>
           <div className="flex gap-2">
             <input
               type="text"
               inputMode="numeric"
               maxLength={5}
+              aria-label="ZIP code"
               placeholder="ZIP code"
               value={zipInput}
               onChange={(event) => setZipInput(event.target.value.replace(/\D/g, ""))}
@@ -334,14 +344,14 @@ export function CalendarLocationField({
                 if (event.key === "Enter") void handleZipLookup();
               }}
               className={cn(
-                "flex-1 border border-line/60 bg-surface text-text placeholder:text-text-subtle focus:outline-none focus:ring-1 focus:ring-brand",
+                "min-w-0 flex-1 border border-line/60 bg-surface text-text placeholder:text-text-subtle focus:outline-none focus:ring-1 focus:ring-brand",
                 sizing.inputClassName,
               )}
             />
             <button
               type="button"
               onClick={() => void handleZipLookup()}
-              disabled={locationStatus === "loading"}
+              disabled={locationStatus === "loading"||!zipTimezone}
               className={cn(
                 "border border-line/60 bg-surface font-medium text-text transition-colors hover:bg-canvas disabled:opacity-50",
                 sizing.buttonClassName,

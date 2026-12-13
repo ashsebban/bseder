@@ -6,7 +6,7 @@ type ButtonSize = "md" | "sm";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-brand text-white shadow-soft hover:bg-brand-strong focus-visible:ring-brand/40",
+    "bg-brand text-white hover:bg-brand-strong focus-visible:ring-brand/40",
   secondary:
     "bg-surface text-text border border-line hover:border-brand/30 hover:bg-brand-soft/60 focus-visible:ring-brand/20",
   ghost:
@@ -16,8 +16,8 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  md: "h-12 px-5 text-base",
-  sm: "h-11 px-3 text-sm md:h-10 md:px-4",
+  md: "min-h-11 px-4 py-2 text-base",
+  sm: "min-h-11 px-3 py-2 text-sm",
 };
 
 export interface ButtonProps
@@ -33,7 +33,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         type={type}
         className={cn(
-          "inline-flex min-w-0 touch-manipulation items-center justify-center rounded-2xl font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-50",
+          "inline-flex min-w-0 touch-manipulation items-center justify-center rounded-lg font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-50",
           variantClasses[variant],
           sizeClasses[size],
           className,

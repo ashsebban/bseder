@@ -19,6 +19,9 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   const TAB_MAP: Record<string, string> = {
     account: "Account",
     "my-judaism": "My Judaism",
+    location: "Location",
+    zmanim: "Zmanim",
+    tradition: "My Judaism",
     calendar: "Calendar",
     planning: "Planning",
     goals: "Goals",
@@ -43,7 +46,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
     <PageShell>
       <AppNav />
       <PageContainer>
-        <div className="mb-3">
+        <div className="mb-3 lg:block">
           <h1 className="text-2xl font-bold text-text">Settings</h1>
           <p className="mt-1 text-text-muted">Personalize your Jewish routine.</p>
         </div>

@@ -67,7 +67,7 @@ function getSmartPrayer(detectedPrayer: Prayer, davenedToday: Record<Prayer, boo
 }
 
 function getPreferenceLocation(prefs: CalendarPreferences): GeocodedLocation | undefined {
-  if (prefs.customLocation) {
+  if ((prefs.locationKey==="zip"||prefs.locationKey==="my-location")&&prefs.customLocation) {
     return {
       lat: prefs.customLocation.lat,
       lng: prefs.customLocation.lng,
