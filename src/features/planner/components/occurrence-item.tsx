@@ -157,7 +157,7 @@ export function OccurrenceItem({
     .join(" · ");
 
   // ── Trailing: status pill takes priority, time chip is secondary ──────────
-  const timeLabel = item.source === "assignment" && density === "comfortable"
+  const timeLabel = item.source === "assignment"
     ? (formatClockTime(item.assignment.scheduledTime ?? item.assignment.completedAt, timeFormat) ?? null)
     : null;
 
@@ -188,7 +188,7 @@ export function OccurrenceItem({
           className={cn(
             density === "compact"
               ? "text-slate-200 hover:text-slate-400"
-              : "mt-[3px] text-slate-300 group-hover:text-slate-400",
+              : "text-slate-300 md:mt-[3px] group-hover:text-slate-400",
             activeDrag && "text-brand",
           )}
         />
@@ -196,6 +196,7 @@ export function OccurrenceItem({
       checkbox={(
         <Checkbox
           checked={item.completed}
+          aria-label={(item.completed ? "Mark incomplete: " : "Mark complete: ") + goal.title}
           onChange={onToggle}
           disabled={item.source === "assignment" && item.assignment.disabled === true}
           size={density === "compact" ? "sm" : "md"}
@@ -238,7 +239,7 @@ export function OccurrenceItem({
           </div>
           {subtitle ? (
             <p className={cn(
-              "mt-0.5 break-words md:truncate",
+              "mt-0.5 break-words leading-tight md:truncate",
               density === "compact" ? "text-[10px] leading-tight" : "text-[11px]",
               goalStatusSubtitleClass(status),
             )}>
@@ -259,13 +260,14 @@ export function OccurrenceItem({
           {/* Always rendered to keep trailing width uniform across all items in a list */}
           <button
             type="button"
+            aria-label={"Remove " + goal.title}
             onClick={(e) => { if (onRemove && !goal.lockInDays) { e.stopPropagation(); onRemove(); } }}
             onPointerDown={(e) => e.stopPropagation()}
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-full p-0.5 transition md:h-auto md:w-auto",
+              "flex h-9 w-7 items-center justify-center rounded-full p-0.5 transition md:h-auto md:w-auto",
               onRemove && !goal.lockInDays
                 ? "text-slate-500 opacity-100 hover:text-red-400 md:text-slate-300 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
-                : "invisible pointer-events-none",
+                : "hidden pointer-events-none md:invisible md:flex",
             )}
           >
             <X className={cn(density === "compact" ? "h-2.5 w-2.5" : "h-3 w-3")} strokeWidth={2.5} />

@@ -190,18 +190,18 @@ export function CalendarHeader({
 
   return (
     <header className={cn("overflow-hidden relative min-w-0 border-b border-line px-1 py-2 transition-colors md:rounded-3xl md:border md:bg-gradient-to-br md:px-5 md:py-3 md:shadow-soft", ambient.headerClass)}>
-      <div className="grid min-w-0 gap-x-4 gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 lg:row-start-1">
+      <div className="grid min-w-0 gap-x-4 gap-y-1 md:gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="flex min-w-0 items-center gap-x-1 md:flex-wrap md:gap-x-3 md:gap-y-2 lg:row-start-1">
           <h1 className="hidden min-w-0 break-words text-2xl font-extrabold leading-tight text-text md:block">{title}</h1>
-          <label className="relative flex min-h-11 min-w-0 items-center gap-1.5 text-lg font-bold leading-tight text-text md:hidden">
-            <span>{title}</span><CalendarDays className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+          <label className="relative flex min-h-11 min-w-0 flex-1 items-center gap-1.5 text-base font-bold leading-tight text-text md:hidden">
+            <span>{view === "day" ? selectedDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : title}</span><CalendarDays className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
             <input aria-label={jumpLabel} type={jumpInputType} value={jumpValue} onChange={(event) => handleJumpChange(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
           </label>
           {hebrewYear && (
             <span className="hidden shrink-0 text-sm font-semibold text-text-muted md:inline">{hebrewYear}</span>
           )}
 
-          <div className="ml-auto flex items-center gap-0 rounded-xl md:ml-0 md:gap-1 md:rounded-full md:border md:border-line md:bg-white/70 md:p-1 md:shadow-soft">
+          <div className="ml-auto flex shrink-0 items-center gap-0 rounded-xl md:ml-0 md:gap-1 md:rounded-full md:border md:border-line md:bg-white/70 md:p-1 md:shadow-soft">
             <Button variant="ghost" size="sm" className="h-10 w-9 rounded-full px-0 md:h-8 md:w-8" onClick={onPrev} aria-label="Previous">
               <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -243,7 +243,7 @@ export function CalendarHeader({
         </div>
 
         <div className="flex min-w-0 flex-wrap items-center gap-2 lg:row-start-2 lg:self-center">
-          <SegmentedTabs value={view} onValueChange={onViewChange} options={[...options]} size="sm" className="grid w-full grid-cols-3 md:inline-flex md:w-auto" />
+          <SegmentedTabs value={view} onValueChange={onViewChange} options={[...options]} size="sm" className="grid w-full grid-cols-3 p-0.5 md:inline-flex md:w-auto md:p-1" />
           {subtitle ? (
             <p className="min-w-0 text-sm text-text-muted">{subtitle}</p>
           ) : null}

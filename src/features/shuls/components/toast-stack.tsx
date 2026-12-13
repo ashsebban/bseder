@@ -32,13 +32,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((prev) => [...prev, { ...toast, id }]);
     window.setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 4000);
+    }, toast.href ? 10000 : 4000);
   }, []);
 
   return (
     <ToastContext.Provider value={{ push }}>
       {children}
-      <div className="pointer-events-none fixed bottom-4 right-4 z-[2000] flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2">
+      <div className="pointer-events-none fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-3 z-[2000] md:bottom-4 md:right-4 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-2">
         {toasts.map((toast) => {
           const Icon = toast.variant === "success" ? CheckCircle2 : Info;
           return (
@@ -63,7 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   {toast.href && (
                     <a
                       href={toast.href}
-                      className="mt-1 inline-block text-[11px] font-semibold text-brand hover:underline"
+                      className="mt-1 inline-flex min-h-9 items-center text-sm font-semibold text-brand hover:underline md:min-h-0 md:text-[11px]"
                     >
                       {toast.href.startsWith("/planner") ? "View on calendar" : "View"}
                     </a>

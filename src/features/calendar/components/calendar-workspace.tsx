@@ -481,6 +481,8 @@ export function CalendarWorkspace({
   const [trayOpen, setTrayOpen] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [mobileAction, setMobileAction] = useState<"task" | "schedule" | null>(null);
+  const [scheduleAssignmentId, setScheduleAssignmentId] = useState<string>();
+  const [focusAssignmentId, setFocusAssignmentId] = useState(calendar.focusAssignmentId);
   const [isPhone, setIsPhone] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(max-width: 767px)");
@@ -719,7 +721,7 @@ export function CalendarWorkspace({
   const goalLibraryCount = libraryGoals.length;
 
   return (
-    <div className={cn("min-w-0 pb-24 md:pb-0", isMonthView ? "space-y-3 md:space-y-5" : "space-y-4 md:space-y-8")}>
+    <div className={cn("min-w-0 pb-20 md:pb-0", isMonthView ? "space-y-2 md:space-y-5" : "space-y-2 md:space-y-8")}>
       <CalendarHeader
         view={calendar.view}
         onViewChange={(v) => {
@@ -838,7 +840,8 @@ export function CalendarWorkspace({
                   onRenameGoal={renameGoal}
                   missedBehavior={preferences.missedBehavior}
                   activeDragWindowBands={activeDragWindowBands}
-                  onOpenSchedule={() => setMobileAction("schedule")}
+                  onOpenSchedule={(id) => { setScheduleAssignmentId(id); setMobileAction("schedule"); }}
+                  focusAssignmentId={focusAssignmentId}
                 />
               ) : null}
             </div>
@@ -963,9 +966,9 @@ export function CalendarWorkspace({
       </div>
 
       {!mobileSheetOpen && !mobileAction && !sidePanelDate && !amountPrompt && !capBlockedGoal && !activeGoalId && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[41] flex items-center justify-end gap-2 px-4 md:hidden" aria-label="Quick calendar actions">
-          <button type="button" onClick={() => setMobileSheetOpen(true)} aria-haspopup="dialog" aria-label="Open goal library" className="pointer-events-auto flex min-h-12 items-center gap-2 rounded-2xl border border-brand/20 bg-white px-4 text-sm font-semibold text-brand shadow-lg"><Target className="h-5 w-5" aria-hidden="true" /> Goals</button>
-          <button type="button" onClick={() => setMobileAction("task")} aria-haspopup="dialog" aria-label="Add task" className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-white shadow-lg active:scale-95"><Plus className="h-7 w-7" aria-hidden="true" /></button>
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[41] flex items-center justify-end gap-2 px-3 md:hidden" aria-label="Quick calendar actions">
+          <button type="button" onClick={() => setMobileSheetOpen(true)} aria-haspopup="dialog" aria-label="Plan an existing goal" className="pointer-events-auto flex min-h-11 items-center gap-1.5 rounded-xl border border-brand/20 bg-white px-3 text-sm font-semibold text-brand shadow-lg"><Target className="h-5 w-5" aria-hidden="true" /> Plan goal</button>
+          <button type="button" onClick={() => setMobileAction("task")} aria-haspopup="dialog" aria-label="Add task" className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-lg active:scale-95"><Plus className="h-7 w-7" aria-hidden="true" /></button>
         </div>
       )}
       {mobileAction && isPhone && (
@@ -973,6 +976,7 @@ export function CalendarWorkspace({
           mode={mobileAction}
           date={calendar.selectedDate}
           defaultDuration={preferences.timelineDefaultDurationMins}
+          initialAssignmentId={scheduleAssignmentId}
           options={plannerDayAssignments.filter(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed).flatMap(a => {
             const goal = goals.find(g => g.id === a.goalId);
             return goal ? [{ id: a.id, title: goal.title, time: a.scheduledTime }] : [];
@@ -994,6 +998,7 @@ export function CalendarWorkspace({
             if (placement.caveat) syncTimeCaveatFollowup(selectedIso, placement.caveat);
             else if (goal.id === MAARIV_GOAL_ID) syncTimeCaveatFollowup(selectedIso, null);
             setScheduledTime(id, time);
+            setFocusAssignmentId(id);
             setMobileAction(null);
             return null;
           }}

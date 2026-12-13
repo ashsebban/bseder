@@ -330,8 +330,8 @@ function DayColumn({
       )}
     >
       {/* Header */}
-      <div className="border-b border-slate-100 p-3">
-        <button type="button" onClick={() => onDoubleClickDate(day.date)} className="mb-1 flex min-h-11 w-full items-center justify-between text-left text-sm font-semibold text-slate-700 xl:hidden"><span>{day.date.toLocaleDateString("en-US", { weekday: "long" })}</span><span className="text-[11px] normal-case tracking-normal text-brand">Open day →</span></button>
+      <div className="border-b border-slate-100 px-3 py-2 md:p-3">
+        <button type="button" onClick={() => onDoubleClickDate(day.date)} className="mb-1 flex min-h-11 w-full items-center justify-between text-left text-sm font-semibold text-slate-700 xl:hidden"><span>{day.date.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}</span><span className="text-[11px] normal-case tracking-normal text-brand">Open day →</span></button>
         <p className="mb-2 hidden text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 xl:block">
           {weekdayLabel}
         </p>
@@ -339,7 +339,7 @@ function DayColumn({
           <div className="flex flex-col gap-1">
             <div
               className={cn(
-                "flex h-9 w-9 items-center justify-center rounded-full text-[1.5rem] font-black leading-none tracking-tight",
+                "hidden h-9 w-9 items-center justify-center rounded-full text-[1.5rem] font-black leading-none tracking-tight xl:flex",
                 day.isToday ? "bg-brand text-white" : "text-slate-900",
               )}
             >
@@ -354,7 +354,7 @@ function DayColumn({
           <CalendarMetaPills pills={pills} density="compact" orientation="vertical" align="end" className="pt-[1px]" />
         </div>
         {/* Fixed-height holiday zone — 1 line max, always reserves space so all columns align */}
-        <div className="mt-1.5 min-h-[14px] xl:h-[14px] xl:overflow-hidden">
+        <div className="mt-0.5 xl:mt-1.5 xl:h-[14px] xl:overflow-hidden">
           {meta?.holidays?.[0] ? (
             <p className="break-words text-xs font-semibold leading-tight text-slate-700 xl:truncate xl:text-[10px] xl:leading-none">
               {meta.holidays[0]}
@@ -368,7 +368,7 @@ function DayColumn({
       </div>
 
       {/* Task list — this is the drop zone */}
-      <div className="flex flex-1 flex-col gap-1 p-2 xl:gap-px">
+      <div className="flex flex-1 flex-col gap-0.5 px-2 py-1 xl:gap-px xl:p-2">
         {occurrences.map((item) => (
           <SortableWeekGoalItem
             key={item.id}
@@ -459,9 +459,9 @@ export function WeekGrid({
 
   return (
     <div className="min-w-0">
-      <div className="mb-3 rounded-xl border border-line bg-white p-1.5 md:hidden">
+      <div className="mb-2 rounded-xl border border-line bg-white p-1.5 md:hidden">
         <div className="grid grid-cols-7 gap-0.5" aria-label="Select a day">
-          {week.days.map(day => <button key={day.iso} type="button" onClick={() => { onSelectDate(day.date); setShowFullWeek(false); }} aria-pressed={activeIso === day.iso} aria-label={day.date.toLocaleDateString("en-US", { dateStyle: "full" })} className={cn("flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium", activeIso === day.iso ? "bg-brand text-white" : day.isToday ? "bg-brand-soft text-brand" : "text-text-muted")}>
+          {week.days.map(day => <button key={day.iso} type="button" onClick={() => { onSelectDate(day.date); setShowFullWeek(false); }} aria-pressed={activeIso === day.iso} aria-label={day.date.toLocaleDateString("en-US", { dateStyle: "full" })} className={cn("flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium", activeIso === day.iso ? "bg-brand text-white" : day.isToday ? "bg-brand-soft text-brand" : "text-text-muted")}>
             <span>{day.date.toLocaleDateString("en-US", { weekday: "short" })}</span><span className="text-base font-bold">{day.dayNumber}</span>
           </button>)}
         </div>

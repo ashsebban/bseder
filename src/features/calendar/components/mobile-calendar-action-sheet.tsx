@@ -8,17 +8,19 @@ type Props = {
   date: Date;
   defaultDuration: number;
   options: { id: string; title: string; time?: string }[];
+  initialAssignmentId?: string;
   onClose: () => void;
   onAdd: (title: string, time: string) => void;
   onSchedule: (id: string, time: string) => string | null;
   onPlanGoal: () => void;
 };
 
-export function MobileCalendarActionSheet({ mode, date, defaultDuration, options, onClose, onAdd, onSchedule, onPlanGoal }: Props) {
+export function MobileCalendarActionSheet({ mode, date, defaultDuration, options, initialAssignmentId, onClose, onAdd, onSchedule, onPlanGoal }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [title, setTitle] = useState("");
-  const [assignmentId, setAssignmentId] = useState(options[0]?.id ?? "");
-  const [time, setTime] = useState(mode === "schedule" ? options[0]?.time ?? "" : "");
+  const initialOption = options.find(a => a.id === initialAssignmentId) ?? options[0];
+  const [assignmentId, setAssignmentId] = useState(initialOption?.id ?? "");
+  const [time, setTime] = useState(mode === "schedule" ? initialOption?.time ?? "08:00" : "");
   const [error, setError] = useState("");
   useEffect(() => {
     const dialog = ref.current;
@@ -37,10 +39,10 @@ export function MobileCalendarActionSheet({ mode, date, defaultDuration, options
           <div><h2 id="mobile-calendar-action-title" className="text-xl font-bold">{mode === "task" ? "Add a task" : "Set a time"}</h2><p className="mt-1 flex items-center gap-1.5 text-sm text-text-muted"><CalendarDays className="h-4 w-4 text-brand" aria-hidden="true" />{date.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"})}</p></div>
           <button type="button" autoFocus onClick={onClose} aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-muted text-text-muted"><X className="h-5 w-5" /></button>
         </div>
-        <div className="min-h-0 space-y-4 overflow-y-auto px-4 py-4">
+        <div className="min-h-0 space-y-3 overflow-y-auto px-4 py-3">
           {mode === "task" ? <label className="block text-sm font-semibold">Task name<input required maxLength={200} value={title} onChange={e => setTitle(e.target.value)} placeholder="What do you need to do?" className="mt-2 block min-h-12 w-full rounded-xl border border-line px-3 text-base font-normal" /></label> :
-            options.length ? <label className="block text-sm font-semibold">Choose a checklist item<select value={assignmentId} onChange={e => { setAssignmentId(e.target.value); setTime(options.find(a=>a.id===e.target.value)?.time ?? ""); setError(""); }} className="mt-2 block min-h-12 w-full rounded-xl border border-line bg-white px-3 text-base font-normal">{options.map(a=><option key={a.id} value={a.id}>{a.title}{a.time ? " ("+a.time+")" : ""}</option>)}</select></label> : <p className="text-sm text-text-muted">No incomplete tasks or goals to schedule on this date. Add one first.</p>}
-          {(mode === "task" || options.length > 0) && <label className="block text-sm font-semibold">Start time {mode === "task" && <span className="font-normal text-text-muted">(optional)</span>}<input type="time" value={time} required={mode === "schedule"} onChange={e => { setTime(e.target.value); setError(""); }} className="mt-2 block min-h-12 w-full min-w-0 rounded-xl border border-line bg-white px-3 text-base font-normal" /><span className="mt-1 block text-xs font-normal text-text-muted">{mode === "task" ? "Leave blank for a checklist-only task. Default duration: "+defaultDuration+" min." : "Choose a time within the goal’s allowed window."}</span></label>}
+            options.length ? <label className="block text-sm font-semibold">Choose a checklist item<select value={assignmentId} onChange={e => { setAssignmentId(e.target.value); setTime(options.find(a=>a.id===e.target.value)?.time ?? "08:00"); setError(""); }} className="mt-2 block min-h-12 w-full rounded-xl border border-line bg-white px-3 text-base font-normal">{options.map(a=><option key={a.id} value={a.id}>{a.title}{a.time ? " ("+a.time+")" : ""}</option>)}</select></label> : <p className="text-sm text-text-muted">No incomplete tasks or goals to schedule on this date. Add one first.</p>}
+          {(mode === "task" || options.length > 0) && <label className="block text-sm font-semibold">Start time {mode === "task" && <span className="font-normal text-text-muted">(optional)</span>}<input type="time" value={time} required={mode === "schedule"} onChange={e => { setTime(e.target.value); setError(""); }} className="mt-1.5 block min-h-11 w-full max-w-full min-w-0 appearance-none rounded-xl border border-line bg-white px-3 text-base font-normal" /><span className="mt-1 block text-xs font-normal text-text-muted">{mode === "task" ? "Leave blank for a checklist-only task. Default duration: "+defaultDuration+" min." : "Choose a time within the goal’s allowed window."}</span></label>}
           {error && <p role="alert" className="text-sm font-medium text-red-600">{error}</p>}
         </div>
         <div className="shrink-0 space-y-2 border-t border-line px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">

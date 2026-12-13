@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useDroppable, useDraggable } from "@dnd-kit/core";
-import { Settings, X, Clock } from "lucide-react";
+import { Settings, X, Clock, ChevronDown, MapPin } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { toIsoDate, todayIso, addDays } from "@/lib/date";
 import type { CalendarDayMetadata } from "@/features/calendar/types/calendar";
@@ -48,7 +48,8 @@ interface DayFocusProps {
   timelineDefaultDurationMins: number;
   onTimelinePreferenceChange: (key: "timelineSnapMins" | "timelineDefaultDurationMins", value: number) => void;
   onSetDuration: (assignmentId: string, durationMins: number) => void;
-  onOpenSchedule?: () => void;
+  onOpenSchedule?: (assignmentId?: string) => void;
+  focusAssignmentId?: string | null;
   goalOrder?: string[];
   onReorderGoals?: (prevIds: string[], newIds: string[]) => void;
   missedBehavior?: "punish" | "forgive";
@@ -365,6 +366,7 @@ function DayTimeline({
   onPreferenceChange,
   activeDragWindowBands,
   onOpenSchedule,
+  timelineExpanded,
 }: {
   assignments: DayAssignment[];
   goals: Goal[];
@@ -380,6 +382,7 @@ function DayTimeline({
   onPreferenceChange: (key: "timelineSnapMins" | "timelineDefaultDurationMins", value: number) => void;
   activeDragWindowBands?: GoalTimeWindowBand[];
   onOpenSchedule?: () => void;
+  timelineExpanded?: boolean;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const isToday = isoDate === todayIso();
@@ -401,7 +404,7 @@ function DayTimeline({
     const hour = isToday ? new Date().getHours() : 8;
     const clampedHour = Math.max(TIMELINE_START_HOUR, Math.min(TIMELINE_START_HOUR + TIMELINE_TOTAL_HOURS - 1, hour));
     scrollRef.current.scrollTop = Math.max(0, (clampedHour - TIMELINE_START_HOUR) * PX_PER_HOUR - 120);
-  }, [isToday, isoDate]);
+  }, [isToday, isoDate, timelineExpanded]);
 
   // Current time position (null until mounted)
   const ctMinsFromStart = currentTime ? parseHHMM(currentTime) - TIMELINE_START_HOUR * 60 : -1;
@@ -449,7 +452,7 @@ function DayTimeline({
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">Timeline</p>
         <div className="flex items-center gap-2">
-        {onOpenSchedule && <button type="button" onClick={onOpenSchedule} className="flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-soft px-3 text-xs font-semibold text-brand md:hidden"><Clock className="h-4 w-4" aria-hidden="true" /> Set time</button>}
+        {onOpenSchedule && <button type="button" onClick={() => onOpenSchedule()} className="flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-soft px-3 text-xs font-semibold text-brand md:hidden"><Clock className="h-4 w-4" aria-hidden="true" /> Set time</button>}
         <button
           type="button"
           aria-label="Timeline settings"
@@ -792,14 +795,14 @@ function DayChecklist({
   return (
     <div className="flex flex-col rounded-2xl border border-slate-200/80 bg-white shadow-sm">
       {/* Day header */}
-      <div className="border-b border-slate-100 px-3 py-3 md:px-5 md:py-4">
+      <div className="border-b border-slate-100 px-3 py-2 md:px-5 md:py-4">
         <div className="flex flex-wrap items-start justify-between gap-3 md:flex-nowrap">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-brand">
+            <p className="hidden text-[11px] font-bold uppercase tracking-[0.18em] text-brand md:block">
               {relativeLabel}
             </p>
-            <h2 className="mt-0.5 text-xl font-bold leading-tight tracking-tight text-slate-900 md:text-[1.75rem] md:font-black md:leading-none">
-              {date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
+            <h2 className="mt-0.5 text-base font-bold leading-tight tracking-tight text-slate-900 md:text-[1.75rem] md:font-black md:leading-none">
+              <span className="md:hidden">Checklist <span className="ml-1 text-xs font-medium text-slate-500">· {relativeLabel}</span></span><span className="hidden md:inline">{date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</span>
             </h2>
             {metadata?.hebrewDateLabel && (
               <p className="mt-1 text-[12px] font-medium text-slate-500">{metadata.hebrewDateLabel}</p>
@@ -823,7 +826,7 @@ function DayChecklist({
       <div
         ref={setDropRef}
         className={cn(
-          "flex flex-1 flex-col gap-px px-3 py-3 transition-colors",
+          "flex flex-1 flex-col gap-px px-2 py-1 transition-colors md:px-3 md:py-3",
           isOverChecklist && "bg-brand/[0.025]",
         )}
       >
@@ -885,7 +888,7 @@ function DayChecklist({
       </div>
 
       {/* Footer */}
-      <div className="border-t border-slate-100 px-3 py-3 md:px-5">
+      <div className="border-t border-slate-100 px-3 py-1 md:px-5 md:py-3">
         <div className="flex items-center justify-between gap-3">
           <CompletionCount completedCount={completedCount} totalCount={totalCount} />
 
@@ -965,8 +968,17 @@ export function DayFocus({
   missedBehavior,
   activeDragWindowBands,
   onOpenSchedule,
+  focusAssignmentId,
 }: DayFocusProps) {
   const isoDate = toIsoDate(date);
+  const [timelineExpanded, setTimelineExpanded] = useState(false);
+  const [extrasExpanded, setExtrasExpanded] = useState(false);
+  const focusedRowRef = useRef<HTMLDivElement>(null);
+  const hasFocusedAssignment = !!focusAssignmentId && dayAssignments.some(a => a.id === focusAssignmentId && a.date === isoDate && !!a.scheduledTime);
+  useEffect(() => {
+    if (!hasFocusedAssignment || !window.matchMedia("(max-width: 767px)").matches) return;
+    focusedRowRef.current?.scrollIntoView({block: "nearest"});
+  }, [focusAssignmentId, hasFocusedAssignment, isoDate]);
   const isToday = isoDate === todayIso();
   const backlogToday = todayIso();
   const backlogEntriesByGoal = useMemo(
@@ -988,8 +1000,22 @@ export function DayFocus({
   );
 
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,27fr)_minmax(0,51fr)_minmax(0,22fr)]">
-      <div className="order-2 min-w-0 xl:order-none">
+    <div className="grid grid-cols-1 gap-2 md:gap-4 xl:grid-cols-[minmax(0,27fr)_minmax(0,51fr)_minmax(0,22fr)]">
+      <section className="order-first min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-1.5 md:hidden" aria-label="Scheduled items">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-slate-800">Scheduled</h2>
+          <button type="button" onClick={() => onOpenSchedule?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Clock className="h-4 w-4" /> Set time</button>
+        </div>
+        {assignedItems.filter(({assignment}) => assignment.scheduledTime).length === 0 ? <p className="pb-2 text-xs text-slate-500">No timed tasks yet. Set a time to plan your day.</p> : assignedItems.filter(({assignment}) => assignment.scheduledTime).sort((a,b)=>(a.assignment.scheduledTime ?? "").localeCompare(b.assignment.scheduledTime ?? "")).map(({assignment,goal}) => (
+          <div key={assignment.id} ref={assignment.id === focusAssignmentId ? focusedRowRef : undefined} className={cn("flex scroll-mt-20 items-start gap-2 border-t border-slate-100 px-1 py-2", assignment.id === focusAssignmentId && "rounded-lg bg-brand-soft ring-1 ring-brand/30")}>
+            <span className="w-[4.5rem] shrink-0 pt-0.5 text-xs font-semibold tabular-nums text-brand">{formatClockTime(assignment.scheduledTime, timeFormat)}</span>
+            <div className="min-w-0 flex-1"><p className={cn("break-words text-sm font-semibold text-slate-800", assignment.completed && "line-through text-slate-500")}>{goal.title}</p>{assignment.location && <p className="mt-0.5 flex items-start gap-1 break-words text-xs leading-snug text-slate-600"><MapPin className="mt-0.5 h-3 w-3 shrink-0"/><span className="min-w-0 break-words">{assignment.location}</span></p>}</div>
+            {!assignment.completed && !assignment.disabled && <button type="button" onClick={() => onOpenSchedule?.(assignment.id)} aria-label={"Change time for " + goal.title} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-brand"><Clock className="h-4 w-4"/></button>}
+          </div>
+        ))}
+        <button type="button" aria-expanded={timelineExpanded} onClick={() => setTimelineExpanded(v=>!v)} className="flex min-h-11 w-full items-center justify-between border-t border-slate-100 text-xs font-semibold text-brand">{timelineExpanded ? "Hide hourly timeline" : "Show hourly timeline"}<ChevronDown className={cn("h-4 w-4 transition-transform",timelineExpanded && "rotate-180")}/></button>
+      </section>
+      <div className={cn("order-2 min-w-0 md:block xl:order-none", !timelineExpanded && "hidden")}>
         <DayTimeline
           assignments={assignedItems.map((i) => i.assignment)}
           goals={goals}
@@ -1005,6 +1031,7 @@ export function DayFocus({
           onPreferenceChange={onTimelinePreferenceChange}
           activeDragWindowBands={activeDragWindowBands}
           onOpenSchedule={onOpenSchedule}
+          timelineExpanded={timelineExpanded}
         />
       </div>
       <div className="order-1 min-w-0 xl:order-none">
@@ -1028,9 +1055,12 @@ export function DayFocus({
           missedBehavior={missedBehavior}
         />
       </div>
-      <div className="order-3 flex min-w-0 flex-col gap-4 xl:order-none">
-        <DailyEncouragementCard date={date} />
-        <DayScratchpad isoDate={isoDate} className="flex-1" />
+      <div className="order-3 min-w-0 xl:order-none">
+        <button type="button" onClick={() => setExtrasExpanded(v=>!v)} aria-expanded={extrasExpanded} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 md:hidden">Notes & encouragement<ChevronDown className={cn("h-4 w-4 transition-transform",extrasExpanded && "rotate-180")}/></button>
+        <div className={cn("mt-2 flex min-w-0 flex-col gap-2 md:mt-0 md:flex md:gap-4", !extrasExpanded && "hidden")}>
+          <DailyEncouragementCard date={date} />
+          <DayScratchpad isoDate={isoDate} className="flex-1" />
+        </div>
       </div>
     </div>
   );

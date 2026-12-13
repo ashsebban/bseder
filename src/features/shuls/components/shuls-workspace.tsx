@@ -676,8 +676,8 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
     const verb = result.kind === "replaced" ? "Switched" : "Added";
     toast.push({
       message: `${verb} ${result.goalTitle} at ${occurrence.shulName}`,
-      subtext: `${formatTime(occurrence.time, prefs.timeFormat)} on ${targetIsoDate}`,
-      href: "/planner?view=day",
+      subtext: `${formatTime(occurrence.time, prefs.timeFormat)} · ${new Date(targetIsoDate + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}`,
+      href: `/planner?view=day&date=${encodeURIComponent(targetIsoDate)}&focus=${encodeURIComponent(result.assignmentId)}`,
       variant: "success",
     });
   }
