@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useDroppable, useDraggable } from "@dnd-kit/core";
-import { Settings, X, Clock, ChevronDown, MapPin, Sun, Pencil, NotebookPen, Quote } from "lucide-react";
+import { Settings, X, ChevronDown, MapPin, Sun, Pencil, NotebookPen, Quote } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { toIsoDate, todayIso, addDays } from "@/lib/date";
 import type { CalendarDayMetadata } from "@/features/calendar/types/calendar";
