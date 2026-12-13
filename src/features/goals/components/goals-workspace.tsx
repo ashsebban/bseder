@@ -7,6 +7,12 @@ import { MobileGoalsProgress } from "@/features/goals/components/mobile-goals-pr
 import { Card } from "@/components/ui/card";
 import { Drawer } from "@/components/ui/drawer";
 import { GoalRow } from "@/features/goals/components/goal-row";
+import { GoalDetails } from "@/features/goals/components/goal-details";
+import { resolveLocation } from "@/features/calendar/lib/locations";
+import { computeDayZmanim } from "@/features/calendar/lib/zmanim";
+import { getGoalTimeStateForNow } from "@/features/calendar/lib/goal-time-window";
+import { getGoalOccurrenceDateForPlannerDate } from "@/features/calendar/lib/goal-day";
+import { isGoalApplicableOnDate } from "@/features/goals/lib/goal-applicability";
 import { NewGoalForm } from "@/features/goals/components/new-goal-form";
 import { ProjectGoalCard } from "@/features/goals/components/project-goal-card";
 import type { Milestone } from "@/features/goals/types/goal";
@@ -73,6 +79,9 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerCadence, setDrawerCadence] = useState<GoalCadence>("daily");
   const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
+  const [detailGoalId,setDetailGoalId] = useState<string|null>(null);
+  const [clock,setClock] = useState(()=>new Date());
+  useEffect(()=>{const timer=window.setInterval(()=>setClock(new Date()),60_000);return()=>window.clearInterval(timer);},[]);
   const [packsDrawerOpen, setPacksDrawerOpen] = useState(false);
   const [expandedRollups, setExpandedRollups] = useState<Partial<Record<GoalCadence, boolean>>>({});
   const [upcomingExpanded, setUpcomingExpanded] = useState(false);
@@ -94,7 +103,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   }, []);
 
 
-  const today = startOfDay(new Date());
+  const today = startOfDay(clock);
   const todayIso = toIsoDate(today);
 
   const seasonalGoals = goals.filter(
@@ -167,6 +176,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   }
 
   function handleEdit(goal: Goal) {
+    setDetailGoalId(null);
     setFlexibleCreate(false);
     setEditingGoal(goal);
     setDrawerCadence(goal.cadence);
@@ -313,16 +323,35 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
     setEditingGoal(null);
     setDrawerOpen(true);
   }
+  const detailGoal=goals.find(g=>g.id===detailGoalId);
+  const location=resolveLocation(preferences);
+  const todayZmanim=location?computeDayZmanim(today,location,preferences.timeFormat):null;
+  function dailyStatus(goal:Goal):string|undefined {
+    if(goal.cadence!=="daily"||goal.status!=="ongoing"||goal.type!=="binary") return undefined;
+    const date=getGoalOccurrenceDateForPlannerDate(goal,today,{now:clock,zmanim:todayZmanim});
+    if(goal.completedDates?.includes(date)) return "Done today";
+    const excludedByGoal=new Map([[goal.id,buildExcludedDates(today,endOfWeek(today),goal.excludes?.categories??[],goal.excludes?.individual??[])]]);
+    if(!isGoalApplicableOnDate(goal,date,{mode:"auto",excludedByGoal}))return undefined;
+    if((goal.startsAt||goal.expiresAt)&&!todayZmanim)return "Time window · set location";
+    const state=getGoalTimeStateForNow(goal,todayZmanim??undefined,true,clock);
+    return state==="not-yet"?"Upcoming today":state==="expired"?"Time window ended":"Available now";
+  }
+  function groupProgress(group: {goals:Goal[]}) {
+    const eligible=group.goals.filter(g=>g.status==="ongoing"&&(!g.startDate||g.startDate<=todayIso)&&(!g.endDate||g.endDate>=todayIso)&&!["project","one-time"].includes(g.cadence));
+    const progress=eligible.map(g=>g.endDate?getSeasonalProgress(g):getRollupProgress(g,g.cadence)).filter(p=>p&&p.total>0);
+    const done=progress.filter(p=>p.done>=p.total).length;
+    return {done,total:progress.length};
+  }
   function renderGoal(goal: Goal) {
     const upcoming = !!goal.startDate && goal.startDate>todayIso;
     const actionable = goal.status==="ongoing" && !upcoming && (!goal.endDate || goal.endDate>=todayIso);
     return <GoalRow key={goal.id} goal={goal} showMenu
       rollupProgress={goal.endDate ? getSeasonalProgress(goal) : getRollupProgress(goal,goal.cadence)}
-      detailOverride={goal.status!=="ongoing" ? goal.status==="done"?"Completed":"Paused" : upcoming?"Starts "+fmtEndDate(goal.startDate!) : goal.endDate ? fmtDateRange(goal.startDate,goal.endDate) : undefined}
+      detailOverride={goal.status!=="ongoing" ? goal.status==="done"?"Completed":"Paused" : upcoming?"Starts "+fmtEndDate(goal.startDate!) : goal.endDate ? fmtDateRange(goal.startDate,goal.endDate) : dailyStatus(goal)}
       detailReferenceDate={today}
       dailyBacklogEntries={getDailyBacklogEntries(goal,today)}
       onResolveBacklogDate={actionable ? date=>handleToggleDate(goal.id,date) : undefined}
-      onEdit={()=>handleEdit(goal)} onDelete={()=>handleDelete(goal.id)}
+      onOpen={()=>setDetailGoalId(goal.id)} onEdit={()=>handleEdit(goal)} onDelete={()=>handleDelete(goal.id)}
       onUpdateProgress={actionable?v=>handleUpdateProgress(goal.id,v):undefined}
       onToggleDate={actionable?date=>goal.type==="binary"&&goal.cadence!=="daily"?handleToggleBinaryPeriod(goal.id):handleToggleDate(goal.id,date):undefined}
       onKillStreakAction={action=>handleKillStreakAction(goal,action,goal.cadence)}
@@ -339,7 +368,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
           {([{id:"goals",label:"My goals",Icon:Target},{id:"progress",label:"Progress",Icon:ChartNoAxesCombined}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-pressed={section===id} onClick={()=>setSection(id)} className={cn("flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold",section===id?"bg-white text-brand shadow-sm":"text-text-muted")}><Icon className="h-4 w-4"/>{label}</button>)}
         </div>
       </div>
-      {section==="progress" && <div><MobileGoalsProgress goals={goals} assignments={dayAssignments} loaded={storageLoaded} preferences={preferences} storageScope={storageScope} onOpenGoal={id=>{const goal=goals.find(g=>g.id===id);if(goal)handleEdit(goal);}} /></div>}
+      {section==="progress" && <div><MobileGoalsProgress goals={goals} assignments={dayAssignments} loaded={storageLoaded} preferences={preferences} storageScope={storageScope} onOpenGoal={setDetailGoalId} /></div>}
       {section==="goals" && <div className="space-y-2">
       <div className="flex items-center justify-end gap-2">
         <label className="flex min-w-0 items-center gap-2 text-xs font-semibold text-text-muted">Show
@@ -350,7 +379,8 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
       </div>
       {showAll && <div className="space-y-2">
         {!storageLoaded ? <p className="rounded-xl border border-line bg-white p-4 text-sm text-text-muted">Loading your goals…</p> : goalGroups.every(g=>g.goals.length===0) ? <div className="rounded-xl border border-line bg-white p-4"><h2 className="text-base font-semibold">Start with one goal</h2><p className="mt-1 text-sm text-text-muted">Create a commitment or discover a Jewish routine to add to your calendar.</p></div> : goalGroups.filter(g=>g.goals.length>0).map(group=><section key={group.value} className="rounded-xl border border-line bg-white px-3 py-1">
-          <button type="button" aria-expanded={!collapsedGroups[group.value]} onClick={()=>setCollapsedGroups(prev=>({...prev,[group.value]:!prev[group.value]}))} className="flex min-h-11 w-full items-center gap-2 text-left"><span className="flex-1 text-sm font-bold text-text">{group.label}</span><span className="text-xs text-text-muted">{group.goals.length} {group.goals.length===1?"goal":"goals"}</span><ChevronDown className={cn("h-4 w-4 text-text-muted",!collapsedGroups[group.value]&&"rotate-180")}/></button>
+          <button type="button" aria-expanded={!collapsedGroups[group.value]} onClick={()=>setCollapsedGroups(prev=>({...prev,[group.value]:!prev[group.value]}))} className="flex min-h-11 w-full items-center gap-2 text-left"><span className="flex-1 text-sm font-bold text-text">{group.label}</span><span className="text-xs text-text-muted">{groupProgress(group).total>0?groupProgress(group).done+"/"+groupProgress(group).total+" met":group.goals.length+" goals"}</span><ChevronDown className={cn("h-4 w-4 text-text-muted",!collapsedGroups[group.value]&&"rotate-180")}/></button>
+          {groupProgress(group).total>0&&<div className="mb-2 h-1 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-success" style={{width:100*groupProgress(group).done/groupProgress(group).total+"%"}}/></div>}
           {!collapsedGroups[group.value]&&<div className="border-t border-line/60">{group.value==="one-time"?<div className="py-2"><ProjectGoalsView directGoals={group.goals} goals={goals} handleUpdateProgress={handleUpdateProgress} handleUpdateMilestones={handleUpdateMilestones} handleSave={handleSave} handleEdit={handleEdit} handleDelete={handleDelete}/></div>:<div className="divide-y divide-line/60">{group.goals.map(renderGoal)}</div>}</div>}
         </section>)}
         {goals.some(g=>g.status==="killed")&&<p className="px-2 text-xs text-text-muted">Ended goals are available by choosing their timeframe.</p>}
@@ -397,6 +427,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
                             detailReferenceDate={today}
                             detailOverride={range}
                             onDelete={() => handleDelete(goal.id)}
+                            onOpen={() => setDetailGoalId(goal.id)}
                             onEdit={() => handleEdit(goal)}
                             onUpdateProgress={(v) => handleUpdateProgress(goal.id, v)}
                             onToggleDate={
@@ -437,6 +468,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
                             showMenu
                             detailOverride={dateRange(goal)}
                             onDelete={() => handleDelete(goal.id)}
+                            onOpen={() => setDetailGoalId(goal.id)}
                             onEdit={() => handleEdit(goal)}
                           />
                         ))}
@@ -463,7 +495,8 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
                     onResolveBacklogDate={(isoDate) => handleToggleDate(goal.id, isoDate)}
                     detailReferenceDate={today}
                     onDelete={() => handleDelete(goal.id)}
-                    onEdit={() => handleEdit(goal)}
+                    onOpen={() => setDetailGoalId(goal.id)}
+                            onEdit={() => handleEdit(goal)}
                     onUpdateProgress={(v) => handleUpdateProgress(goal.id, v)}
                     onToggleDate={
                       goal.type === "binary" && goal.cadence !== "daily"
@@ -582,8 +615,9 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
       </Card>
       </div>}
       </div>}
-      {section==="goals"&&!drawerOpen&&!packsDrawerOpen&&<button type="button" aria-label="Create goal" onClick={openCreate} className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-3 z-[41] flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-lg active:scale-95 md:hidden"><Plus className="h-7 w-7"/></button>}
+      {section==="goals"&&!drawerOpen&&!packsDrawerOpen&&!detailGoal&&<button type="button" aria-label="Create goal" onClick={openCreate} className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-3 z-[41] flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-lg active:scale-95 md:hidden"><Plus className="h-7 w-7"/></button>}
 
+      {detailGoal&&<GoalDetails goal={detailGoal} assignments={dayAssignments} today={today} onClose={()=>setDetailGoalId(null)} onEdit={()=>handleEdit(detailGoal)}/>}
       {/* New / edit goal drawer */}
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title={drawerTitle}>
         <NewGoalForm

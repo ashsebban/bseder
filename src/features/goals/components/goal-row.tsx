@@ -20,6 +20,7 @@ interface GoalRowProps {
   detailOverride?: string;
   onDelete?: () => void;
   onEdit?: () => void;
+  onOpen?: () => void;
   onUpdateProgress?: (newValue: number) => void;
   onToggleDate?: (isoDate: string) => void;
   dailyBacklogEntries?: DailyBacklogEntry[];
@@ -37,6 +38,7 @@ export function GoalRow({
   detailOverride,
   onDelete,
   onEdit,
+  onOpen,
   onUpdateProgress,
   onToggleDate,
   dailyBacklogEntries = [],
@@ -148,7 +150,7 @@ export function GoalRow({
         <div className="flex min-w-0 items-center gap-1">
           {isBinaryGoal&&onToggleDate ? <button type="button" aria-pressed={isDone} aria-label={(isDone?"Mark incomplete: ":"Mark done: ")+goal.title} onClick={()=>onToggleDate(todayIsoStr)} className="flex h-11 w-10 shrink-0 items-center justify-center"><span className={"flex h-5 w-5 items-center justify-center rounded-full border-2 "+(isDone?"border-success bg-success text-white":"border-slate-300")} >{isDone&&<Check className="h-3.5 w-3.5" strokeWidth={3}/>}</span></button> : null}
           <div className="min-w-0 flex-1">
-            {onEdit ? <button type="button" onClick={onEdit} className="block w-full text-left text-sm font-semibold leading-tight text-text"><span className="break-words">{goal.title}</span></button> : <p className="break-words text-sm font-semibold text-text">{goal.title}</p>}
+            {(onOpen||onEdit) ? <button type="button" onClick={onOpen??onEdit} className="block w-full text-left text-sm font-semibold leading-tight text-text"><span className="break-words">{goal.title}</span></button> : <p className="break-words text-sm font-semibold text-text">{goal.title}</p>}
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs leading-tight text-text-muted">{detail&&<span>{detail}</span>}{streak>0&&<span className="font-semibold text-orange-600">{streak}d streak</span>}</div>
             <DailyBacklogBadge goalTitle={goal.title} entries={dailyBacklogEntries} onResolveDate={onResolveBacklogDate}/>
           </div>
@@ -163,7 +165,7 @@ export function GoalRow({
         {/* Content */}
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-wrap items-center gap-2 lg:flex-nowrap">
-            {onEdit?<button type="button" onClick={onEdit} className="min-w-0 break-words text-left font-semibold text-text hover:text-brand lg:truncate">{goal.title}</button>:<span className="break-words font-semibold text-text lg:truncate">{goal.title}</span>}
+            {(onOpen||onEdit)?<button type="button" onClick={onOpen??onEdit} className="min-w-0 break-words text-left font-semibold text-text hover:text-brand lg:truncate">{goal.title}</button>:<span className="break-words font-semibold text-text lg:truncate">{goal.title}</span>}
             {streak >= 1 ? (
               <span className="shrink-0 rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-600">
                 <Flame className="inline h-3 w-3"/> {streak}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Check, ChevronLeft, ChevronRight, Pencil, Search, X, BookOpen, Sun, CalendarDays, HeartHandshake, Target, Layers, Plus } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Pencil, Search, X, BookOpen, Sun, CalendarDays, HeartHandshake, Target, Layers, Plus, Sunrise, Flame, Moon } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -259,7 +259,8 @@ export function AddGoalsModal({
                 isBundleActive={isBundleActive}
                 bundleActiveCount={bundleActiveCount}
                 onSelectBundle={setSelectedBundle}
-                onAddBundle={handleAddBundle}
+                onAddBundle={browseOnly?setSelectedBundle:handleAddBundle}
+                browseOnly={browseOnly}
               />
             )}
           </div>
@@ -372,16 +373,20 @@ function BundlesTab({
   bundleActiveCount,
   onSelectBundle,
   onAddBundle,
+  browseOnly=false,
 }: {
   isBundleActive: (bundle: Bundle) => boolean;
   bundleActiveCount: (bundle: Bundle) => number;
   onSelectBundle: (bundle: Bundle) => void;
   onAddBundle: (bundle: Bundle) => void;
+  browseOnly?: boolean;
 }) {
   return (
     <div className="flex flex-col gap-2 px-3 py-3 md:px-5">
       {BUNDLES.map((bundle) => {
         const allActive = isBundleActive(bundle);
+        const name=bundle.name.toLowerCase();
+        const BundleIcon=name.includes("shabbos")?Flame:name.includes("chesed")?HeartHandshake:name.includes("shema")?Moon:name.includes("tefillin")?Sunrise:name.includes("daven")?Sun:name.includes("sukkot")?CalendarDays:Layers;
         const activeCount = bundleActiveCount(bundle);
         const previewDefs = bundle.goalIds
           .slice(0, 8)
@@ -396,7 +401,7 @@ function BundlesTab({
           >
             {/* Emoji icon */}
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
-              <Layers className="h-5 w-5"/>
+              <BundleIcon className="h-5 w-5"/>
             </div>
 
             {/* Content */}
@@ -439,17 +444,17 @@ function BundlesTab({
                   className="shrink-0"
                   onClick={() => onAddBundle(bundle)}
                 >
-                  Add all
+                  {browseOnly?"Review":"Add all"}
                 </Button>
               )}
-              <button
+              {(!browseOnly||allActive)&&<button
                 type="button"
                 onClick={() => onSelectBundle(bundle)}
                 className="flex items-center gap-0.5 text-xs font-semibold text-text-muted transition hover:text-brand"
               >
                 View
                 <ChevronRight className="h-3.5 w-3.5" />
-              </button>
+              </button>}
             </div>
           </div>
         );
