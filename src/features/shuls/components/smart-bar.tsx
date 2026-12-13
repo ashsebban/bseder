@@ -9,8 +9,7 @@ import {cn} from "@/lib/cn";
 type DistanceMi=0.5|1|2|5;
 type NusachFilter="all"|"ashkenaz"|"sfard";
 const DISTANCE_OPTIONS=[0.5,1,2,5] as const;
-const CLOSEST_LIMIT_OPTIONS=[5,10,15,20] as const;
-const NUSACH_LABELS:Record<NusachFilter,string>={all:"All nusach",ashkenaz:"Ashkenaz",sfard:"Sfard"};
+const NUSACH_LABELS:Record<NusachFilter,string>={all:"Any nusach",ashkenaz:"Ashkenaz",sfard:"Sfard"};
 const PRAYER_ICONS={shacharit:Sunrise,mincha:Sun,maariv:Moon};
 function getDateLabel(offset:number){
  if(offset===0)return "Today";
@@ -35,7 +34,6 @@ interface SmartBarProps {
   distanceMi: DistanceMi;
   nusach: NusachFilter;
   showShulsWithoutTimes: boolean;
-  closestLimit: number;
   dateOffset: number;
   calendarHref: string;
   onOpenLocation: () => void;
@@ -43,8 +41,6 @@ interface SmartBarProps {
   onDistanceChange: (distance: DistanceMi) => void;
   onNusachChange: (nusach: NusachFilter) => void;
   onShowShulsWithoutTimesChange: (show: boolean) => void;
-  onClosestLimitChange: (limit: number) => void;
-  onResetSmartDefaults: () => void;
   onTravelNudgeClick?: () => void;
   onPrevDate: () => void;
   onNextDate: () => void;
@@ -54,9 +50,9 @@ interface SmartBarProps {
 
 export function SmartBar(p:SmartBarProps){
  const [open,setOpen]=useState(false);
- const [draft,setDraft]=useState({distance:p.distanceMi,nusach:p.nusach,show:p.showShulsWithoutTimes,limit:p.closestLimit});
- function toggleFilters(){if(open){setOpen(false);return;}setDraft({distance:p.distanceMi,nusach:p.nusach,show:p.showShulsWithoutTimes,limit:p.closestLimit});setOpen(true);}
- function applyFilters(){p.onDistanceChange(draft.distance);p.onNusachChange(draft.nusach);p.onShowShulsWithoutTimesChange(draft.show);p.onClosestLimitChange(draft.limit);setOpen(false);}
+ const [draft,setDraft]=useState({distance:p.distanceMi,nusach:p.nusach,show:p.showShulsWithoutTimes});
+ function toggleFilters(){if(open){setOpen(false);return;}setDraft({distance:p.distanceMi,nusach:p.nusach,show:p.showShulsWithoutTimes});setOpen(true);}
+ function applyFilters(){p.onDistanceChange(draft.distance);p.onNusachChange(draft.nusach);p.onShowShulsWithoutTimesChange(draft.show);setOpen(false);}
  const rootRef=useRef<HTMLDivElement>(null);
  useEffect(()=>{
    if(!open)return;
@@ -65,12 +61,12 @@ export function SmartBar(p:SmartBarProps){
    window.addEventListener("keydown",close);document.addEventListener("mousedown",outside);
    return()=>{window.removeEventListener("keydown",close);document.removeEventListener("mousedown",outside);};
  },[open]);
- const filterChanged=p.distanceMi!==5||p.nusach!=="all"||!p.showShulsWithoutTimes||p.closestLimit!==5;
+ const filterChanged=p.distanceMi!==5||p.nusach!=="all"||!p.showShulsWithoutTimes;
  const done=p.dateOffset===0&&p.davenedToday[p.activePrayer];
- return <div ref={rootRef} className="relative z-[5] space-y-1.5 rounded-xl border border-line bg-white p-2 lg:space-y-2 lg:p-3">
+ return <div ref={rootRef} className="relative z-[5] space-y-1 lg:space-y-2 lg:rounded-xl lg:border lg:border-line lg:bg-white lg:p-3">
    <div className="flex min-w-0 items-center justify-between gap-1.5 lg:gap-4">
      <button type="button" onClick={p.onOpenLocation} className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1 text-left" title="Change search location">
-       <MapPin className="h-4 w-4 shrink-0 text-brand"/><span className="min-w-0"><span className="block truncate text-sm font-bold text-slate-900 lg:text-base">{p.locationLabel}</span><span className="block truncate text-[10px] font-medium text-slate-500">{p.locationSource==="gps"?"Current location":p.locationSource==="manual"?"Search location":"Saved location"}</span></span><ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400"/>
+       <MapPin className="h-4 w-4 shrink-0 text-brand"/><span className="min-w-0"><span className="block truncate text-sm font-bold text-slate-900 lg:text-base">{p.locationLabel}</span><span className="hidden truncate text-[10px] font-medium text-slate-500 lg:block">{p.locationSource==="gps"?"Current location":p.locationSource==="manual"?"Search location":"Saved location"}</span></span><ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400"/>
      </button>
      {!p.loading&&p.totalShuls>0&&<span className="hidden shrink-0 text-xs text-slate-500 lg:inline">{p.totalShuls} nearby</span>}
      <div className="flex shrink-0 items-center rounded-lg bg-slate-100">
@@ -93,11 +89,10 @@ export function SmartBar(p:SmartBarProps){
    {(p.travelNudge||p.currentWeather)&&<div className="hidden flex-wrap items-center gap-3 px-1 text-xs text-slate-500 lg:flex">{p.travelNudge&&<button type="button" onClick={p.onTravelNudgeClick} className="max-w-full truncate text-left hover:text-brand">{p.travelNudge}{p.travelProvider==="estimate"?" (estimate)":""}</button>}{p.currentWeather&&<span>{p.currentWeather.label}</span>}</div>}
    {open&&<><div className="fixed inset-0 z-[1190] bg-black/15 lg:bg-transparent" onClick={()=>setOpen(false)} aria-hidden="true"/><div role="dialog" aria-label="Minyan filters" className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[1200] max-h-[65dvh] overflow-y-auto rounded-2xl border border-line bg-white p-4 shadow-xl lg:absolute lg:inset-x-auto lg:bottom-auto lg:right-0 lg:top-full lg:w-80">
      <div className="flex items-center justify-between"><h2 className="text-base font-bold">Filters</h2><button type="button" aria-label="Close filters" onClick={()=>setOpen(false)} className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-500"><X className="h-5 w-5"/></button></div>
-     <p className="mb-1 text-xs font-semibold text-slate-500">Search radius</p><div className="grid grid-cols-4 gap-1.5">{DISTANCE_OPTIONS.map(d=><button type="button" key={d} aria-pressed={draft.distance===d} onClick={()=>setDraft(v=>({...v,distance:d}))} className={cn("min-h-11 rounded-lg border px-1 text-sm font-semibold",draft.distance===d?"border-brand bg-brand/10 text-brand":"border-line text-slate-600")}>{d} mi</button>)}</div>
+     <p className="mb-1 text-xs font-semibold text-slate-500">Search radius</p><div className="grid grid-cols-4 gap-1.5">{DISTANCE_OPTIONS.map(d=><button type="button" key={d} aria-pressed={draft.distance===d} onClick={()=>setDraft(v=>({...v,distance:d}))} className={cn("min-h-11 rounded-lg border px-1 text-sm font-semibold",draft.distance===d?"border-brand bg-brand/10 text-brand":"border-line text-slate-600")}>{d===0.5?"½":d} mi</button>)}</div>
      <label className="mt-3 flex items-center justify-between gap-3 text-sm font-semibold">Nusach<select value={draft.nusach} onChange={e=>setDraft(v=>({...v,nusach:e.target.value as NusachFilter}))} className="min-h-11 rounded-lg border border-line bg-white px-2 text-base font-normal">{Object.entries(NUSACH_LABELS).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
-     <label className="mt-2 flex min-h-11 items-center justify-between gap-2 border-y border-line/60 py-2 text-sm">Include shuls without listed times<input type="checkbox" checked={draft.show} onChange={e=>setDraft(v=>({...v,show:e.target.checked}))} className="h-5 w-5 accent-brand"/></label>
-     <label className="mt-2 flex items-center justify-between text-sm">Results in first section<select value={draft.limit} onChange={e=>setDraft(v=>({...v,limit:Number(e.target.value)}))} className="min-h-11 rounded-lg border border-line bg-white px-2 text-base">{CLOSEST_LIMIT_OPTIONS.map(n=><option key={n}>{n}</option>)}</select></label>
-     <div className="mt-3 flex gap-2"><button type="button" onClick={()=>{p.onResetSmartDefaults();setOpen(false);}} className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border border-line text-sm font-semibold"><RotateCcw className="h-4 w-4"/> Reset</button><button type="button" onClick={applyFilters} className="min-h-11 flex-1 rounded-lg bg-brand text-sm font-semibold text-white">Done</button></div>
+     <label className="mt-2 flex min-h-11 items-center justify-between gap-2 border-y border-line/60 py-2 text-sm">Include shuls without listed times<span className="relative shrink-0"><input type="checkbox" checked={draft.show} onChange={e=>setDraft(v=>({...v,show:e.target.checked}))} className="peer sr-only"/><span className="block h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40"/><span className="pointer-events-none absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-5"/></span></label>
+     <div className="mt-3 flex gap-2"><button type="button" onClick={()=>setDraft({distance:5,nusach:"all",show:true})} className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg text-sm font-semibold text-slate-600"><RotateCcw className="h-4 w-4"/> Reset</button><button type="button" onClick={applyFilters} className="min-h-11 flex-[2] rounded-lg bg-brand text-sm font-semibold text-white">Apply filters</button></div>
    </div></>}
  </div>;
 }

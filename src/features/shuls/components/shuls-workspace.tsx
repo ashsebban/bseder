@@ -286,7 +286,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
     } else {
       hasPersistedFiltersRef.current = false;
     }
-    setClosestLimit(stored?.closestLimit ?? DEFAULT_CLOSEST_LIMIT);
+    setClosestLimit(DEFAULT_CLOSEST_LIMIT);
     setManualLocation(stored?.manualLocation ?? null);
     setSettingsHydratedScope(storageScope);
   }, [storageScope]);
@@ -458,6 +458,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
     const source=loading?knownDirectory.filter(g=>shulMatchesSearch(g,searchQuery)):searchedGroups;
     return source.map((group, index)=>({group,position:index+1})).filter(({ group }) => {
       if (mapMode === "saved") return favoriteIds.has(group.shulId);
+      if(!loading&&!filters.showShulsWithoutTimes&&!group.occurrences.length)return false;
       if (mapMode === "next") return loading||hasUpcomingOccurrence(group, dateOffset);
       return true;
     }).map(({ group, position }) => {
@@ -479,7 +480,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         minutesUntil: next?.minutesUntil,
       };
     });
-  }, [searchedGroups, mapMode, favoriteIds, dateOffset, loading,knownDirectory,searchQuery]);
+  }, [searchedGroups, mapMode, favoriteIds, dateOffset, loading,knownDirectory,searchQuery,filters.showShulsWithoutTimes]);
 
   const conditionTargets = useMemo<ShulConditionTarget[]>(() => {
     const selectedGroup = selectedShulId
@@ -566,7 +567,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
     .sort((a, b) => a.distanceMiles - b.distanceMiles)[0];
   const summaryRouteTarget = selectedRouteTarget ?? nearestRouteTarget;
   const summaryRoute = summaryRouteTarget ? conditions?.routes[summaryRouteTarget.shulId] : undefined;
-  const travelNudge = summaryRouteTarget && summaryRoute
+  const travelNudge = summaryRouteTarget && summaryRoute && summaryRoute.distanceMiles>=0.25 && dateOffset===0 && summaryRouteTarget.minutesUntil<=90
     ? `${selectedRouteTarget ? "Selected shul" : "Nearest minyan"}: ${formatDistance(summaryRoute.distanceMiles)} · ${formatDriveMinutes(summaryRoute.durationMinutes)} · ${formatLeaveHint(summaryRouteTarget.minutesUntil, summaryRoute)}`
     : null;
 
@@ -665,13 +666,14 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   }
 
   function renderCard({ group, position }: { group: ShulGroup; position: number }) {
+    if(expandedShulId===group.shulId)return <div key={group.shulId} data-shul={group.shulId} className="border-l-2 border-brand"><SelectedMapShul key={group.shulId+":"+filters.prayer+":"+targetIsoDate} group={group} markerTime={mapShuls.find(s=>s.shulId===group.shulId)?.nextTime} prayer={filters.prayer} timeFormat={prefs.timeFormat} dateOffset={dateOffset} pending={loading} isFavorite={favoriteIds.has(group.shulId)} addedKeys={addedKeys} onClose={()=>handleCollapse(group.shulId)} onAdd={handleAdd} onToggleFavorite={()=>handleToggleFavorite(group)} onViewMap={()=>setMobileView("map")} routeInsight={conditions?.routes[group.shulId]}/></div>;
     return (
       <ShulCard
         key={group.shulId}
         group={group}
         position={position}
         activePrayer={filters.prayer}
-        expanded={expandedShulId === group.shulId}
+        expanded={false}
         isFav={favoriteIds.has(group.shulId)}
         addedKeys={addedKeys}
         timeFormat={prefs.timeFormat}
@@ -705,7 +707,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   const savedLocationFromPrefs = getPreferenceLocation(prefs);
 
   return (
-    <div className="flex min-w-0 flex-col gap-2 lg:gap-4">
+    <div className="flex min-w-0 flex-col gap-1.5 lg:gap-3">
       <SmartBar
         detectedPrayer={detectedPrayer}
         activePrayer={filters.prayer}
@@ -722,7 +724,6 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         distanceMi={filters.distanceMi}
         nusach={filters.nusach}
         showShulsWithoutTimes={filters.showShulsWithoutTimes}
-        closestLimit={closestLimit}
         dateOffset={dateOffset}
         calendarHref={`/planner?view=day&date=${targetIsoDate}`}
         onOpenLocation={() => setLocationOpen(true)}
@@ -730,10 +731,6 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         onDistanceChange={(distanceMi) => setFilters((current) => ({ ...current, distanceMi }))}
         onNusachChange={(nusach) => setFilters((current) => ({ ...current, nusach }))}
         onShowShulsWithoutTimesChange={(showShulsWithoutTimes) => setFilters((current) => ({ ...current, showShulsWithoutTimes }))}
-        onClosestLimitChange={(limit) => {
-          if (isClosestLimit(limit)) setClosestLimit(limit);
-        }}
-        onResetSmartDefaults={resetSmartDefaults}
         onTravelNudgeClick={summaryRouteTarget ? handleTravelNudgeClick : undefined}
         onPrevDate={() => setDateOffset((d) => d - 1)}
         onNextDate={() => setDateOffset((d) => d + 1)}
@@ -742,7 +739,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
 
       {(scheduleWarning||refetching)&&<div role="status" className="flex min-w-0 items-center gap-1.5 px-1 text-xs text-slate-600">{scheduleWarning?<><AlertCircle className="h-3.5 w-3.5 shrink-0 text-amber-600"/><span className="flex-1">{scheduleWarning}</span><button type="button" onClick={retrySchedules} className="flex min-h-11 shrink-0 items-center gap-1 font-semibold text-brand"><RefreshCw className="h-3.5 w-3.5"/> Retry</button></>:<><Loader2 className="h-3.5 w-3.5 animate-spin text-brand"/> Updating times…</>}</div>}
 
-      <div className="flex items-center gap-2 lg:hidden"><div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-white px-2.5"><Search className="h-4 w-4 shrink-0 text-slate-400"/><input aria-label="Search shuls" value={shulSearch} onChange={e=>setShulSearch(e.target.value)} placeholder="Search shuls" className="h-11 min-w-0 w-full bg-transparent text-base outline-none"/>{shulSearch&&<button type="button" aria-label="Clear search" onClick={()=>setShulSearch("")}><X className="h-4 w-4"/></button>}</div><div className="flex shrink-0 rounded-lg bg-slate-200/70 p-0.5">{(["map","list"] as const).map(v=><button key={v} type="button" aria-pressed={mobileView===v} onClick={()=>setMobileView(v)} className={cn("flex h-11 items-center gap-1 rounded-md px-2 text-xs font-semibold",mobileView===v?"bg-white text-brand shadow-sm":"text-slate-500")}>{v==="map"?<Map className="h-4 w-4"/>:<List className="h-4 w-4"/>}{v==="map"?"Map":"List"}</button>)}</div></div>
+      <div className="flex items-center gap-2 lg:hidden"><div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-white px-2.5"><Search className="h-4 w-4 shrink-0 text-slate-400"/><input aria-label="Search shuls" value={shulSearch} onChange={e=>setShulSearch(e.target.value)} placeholder="Find a shul" className="h-11 min-w-0 w-full bg-transparent text-base outline-none"/>{shulSearch&&<button type="button" aria-label="Clear search" onClick={()=>setShulSearch("")}><X className="h-4 w-4"/></button>}</div><div className="flex shrink-0 rounded-lg bg-slate-200/70 p-0.5">{(["map","list"] as const).map(v=><button key={v} type="button" aria-pressed={mobileView===v} onClick={()=>setMobileView(v)} className={cn("flex h-11 items-center gap-1 rounded-md px-2 text-xs font-semibold",mobileView===v?"bg-white text-brand shadow-sm":"text-slate-500")}>{v==="map"?<Map className="h-4 w-4"/>:<List className="h-4 w-4"/>}{v==="map"?"Map":"List"}</button>)}</div></div>
       <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm lg:min-h-[520px] lg:h-[calc(100dvh-14rem)] lg:flex-row">
         <div ref={listRef} className={cn("w-full min-w-0 shrink-0 flex-col border-slate-100 lg:flex lg:w-[390px] lg:overflow-y-auto lg:border-r xl:w-[440px]",mobileView==="list"?"flex":"hidden")}>
           <div className="sticky top-0 z-[3] border-b border-slate-100 bg-white/95 p-2 backdrop-blur lg:block hidden">
@@ -789,26 +786,6 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
                     icon={MapPin}
                     title={sortMode==="soonest"?"Soonest minyanim":"Nearest with minyan"}
                     count={sections.closest.length}
-                    countControl={
-                      <label className="relative hidden h-6 items-center lg:inline-flex">
-                        <span className="sr-only">Closest shuls to show</span>
-                        <select
-                          value={closestLimit}
-                          onChange={(event) => {
-                            const nextLimit = Number(event.target.value);
-                            if (isClosestLimit(nextLimit)) setClosestLimit(nextLimit);
-                          }}
-                          className="h-6 rounded-full border border-slate-200 bg-white py-0 pl-2 pr-6 text-[11px] font-extrabold text-slate-500 outline-none transition hover:border-brand/30 hover:text-brand focus:border-brand/40 focus:ring-2 focus:ring-brand/15"
-                          title="Closest shuls to show"
-                        >
-                          {CLOSEST_LIMIT_OPTIONS.map((limit) => (
-                            <option key={limit} value={limit}>
-                              {limit}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                    }
                   />
                   {closestItems.map(renderCard)}
                 </>
@@ -818,7 +795,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
                 <>
                   <SectionHeader
                     icon={Search}
-                    title="Discover Nearby"
+                    title="More nearby minyanim"
                     count={sections.discover.length}
                     collapsed={discoverCollapsed}
                     onToggle={() => setDiscoverCollapsed((current) => !current)}
@@ -857,7 +834,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         </div>
 
         <div ref={mapSectionRef} className={cn("min-w-0 flex-col bg-white lg:flex lg:flex-1",mobileView==="map"?"flex":"hidden")}>
-          <div className="flex shrink-0 items-center gap-1 border-b border-line bg-white px-2 py-1">
+          <div className="flex shrink-0 items-center gap-1 border-b border-line bg-white px-2">
             {([
               ["next", "Upcoming"],
               ["all", "All"],
@@ -869,7 +846,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
                 onClick={() => {setMapMode(mode);setSelectedShulId(null);setExpandedShulId(null);setClusterIds([]);}}
                 aria-pressed={mapMode === mode}
                 className={cn(
-                  "min-h-10 rounded-md px-3 py-1 text-xs font-semibold transition",
+                  "min-h-10 rounded-md px-2.5 text-xs font-semibold transition",
                   mapMode === mode
                     ? "bg-brand/10 text-brand"
                     : "text-slate-500 hover:bg-slate-100 hover:text-slate-700",
@@ -899,12 +876,12 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
           )}
           </div>
           {clusterGroups.length>0&&<section aria-label="Nearby shuls in this group" className="shrink-0 border-t border-line bg-white p-3"><div className="flex items-center justify-between"><h2 className="text-sm font-bold">{clusterGroups.length} nearby shuls</h2><button type="button" aria-label="Close nearby shuls" onClick={()=>setClusterIds([])} className="flex h-10 w-10 items-center justify-center text-slate-500"><X className="h-5 w-5"/></button></div><div className="max-h-[min(25dvh,190px)] overflow-y-auto divide-y divide-line">{clusterGroups.map(g=><button key={g.shulId} type="button" onClick={()=>handleExpand(g.shulId)} className="flex min-h-11 w-full items-center justify-between gap-3 py-2 text-left"><span className="min-w-0 flex-1 text-sm font-semibold">{g.shulName}</span><span className="shrink-0 text-sm font-semibold text-brand">{g.nextTime?formatTime(g.nextTime,prefs.timeFormat):"No time listed"}</span></button>)}</div></section>}
-          {selectedGroup&&selectedShulId&&!locationOpen&&<SelectedMapShul key={selectedShulId+":"+filters.prayer+":"+targetIsoDate} group={selectedGroup} markerTime={selectedMapTime} prayer={filters.prayer} timeFormat={prefs.timeFormat} dateOffset={dateOffset} pending={loading} isFavorite={favoriteIds.has(selectedShulId)} addedKeys={addedKeys} onClose={()=>handleCollapse(selectedShulId)} onAdd={handleAdd} onToggleFavorite={()=>handleToggleFavorite(selectedGroup)} onViewList={()=>{handleExpand(selectedShulId);setMobileView("list");}}/>}
+          {selectedGroup&&selectedShulId&&!locationOpen&&<div className="lg:hidden"><SelectedMapShul key={selectedShulId+":"+filters.prayer+":"+targetIsoDate} group={selectedGroup} markerTime={selectedMapTime} prayer={filters.prayer} timeFormat={prefs.timeFormat} dateOffset={dateOffset} pending={loading} isFavorite={favoriteIds.has(selectedShulId)} addedKeys={addedKeys} onClose={()=>handleCollapse(selectedShulId)} onAdd={handleAdd} onToggleFavorite={()=>handleToggleFavorite(selectedGroup)} routeInsight={conditions?.routes[selectedGroup.shulId]}/></div>}
         </div>
       </div>
 
-      {mobileView==="map"&&!hasMapDetails&&<div className="rounded-xl border border-line bg-white lg:hidden"><div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2"><span className="text-sm font-semibold">{selectedGroup?selectedGroup.shulName:"Nearby minyanim"}</span><button type="button" onClick={()=>setMobileView("list")} className="min-h-11 text-sm font-semibold text-brand">See list →</button></div>{selectedGroup?renderCard({group:selectedGroup,position:searchedGroups.indexOf(selectedGroup)+1}):loading||waitingForLocation?<LoadingMinyan prayer={filters.prayer} locating={waitingForLocation}/>:searchedGroups.filter(g=>hasUpcomingOccurrence(g,dateOffset)).slice(0,2).map((group,index)=>renderCard({group,position:index+1}))}{!selectedGroup&&!loading&&!waitingForLocation&&!searchedGroups.some(g=>hasUpcomingOccurrence(g,dateOffset))&&<p className="p-3 text-sm text-slate-500">No upcoming times shown. Try another prayer, date or wider area.</p>}</div>}
-      <p className="px-1 text-xs leading-snug text-slate-500">Schedules from GoDaven. Confirm times with the shul when needed. {directoryLimited&&"Directory results are limited to the nearest listings; minyan search covers more."}</p>
+      {mobileView==="map"&&!hasMapDetails&&<div className="rounded-xl border border-line bg-white lg:hidden"><div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2"><span className="text-sm font-semibold">Nearby minyanim</span><button type="button" onClick={()=>setMobileView("list")} className="min-h-11 text-sm font-semibold text-brand">See list →</button></div>{loading||waitingForLocation?<LoadingMinyan prayer={filters.prayer} locating={waitingForLocation}/>:searchedGroups.filter(g=>hasUpcomingOccurrence(g,dateOffset)).slice(0,3).map((group,index)=>renderCard({group,position:index+1}))}{!loading&&!waitingForLocation&&!searchedGroups.some(g=>hasUpcomingOccurrence(g,dateOffset))&&<p className="p-3 text-sm text-slate-500">No upcoming times shown. Try another prayer, date or wider area.</p>}</div>}
+      <details className="px-1 text-xs leading-snug text-slate-500"><summary className="cursor-pointer py-1">Schedules from GoDaven · Confirm times with shul</summary>{directoryLimited&&<p>Directory results are limited to the nearest listings; minyan search covers more.</p>}<p>Times can change. Check with the shul before traveling.</p></details>
       <LocationSearch
         open={locationOpen}
         onClose={() => setLocationOpen(false)}
