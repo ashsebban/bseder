@@ -90,3 +90,10 @@ select {
 }
 
 .beseder-hebrew-date { font-family: 'Arial Hebrew', 'Noto Sans Hebrew', Arial, sans-serif; font-weight: 500; }
+
+html[data-appearance="dark"] { color-scheme: dark; --color-success: 126 211 161; --color-success-soft: 30 64 48; --color-destructive: 248 135 135; --color-destructive-soft: 68 32 38; --color-warning: 245 195 110; --color-warning-soft: 65 48 25; }
+html[data-appearance] body { background-color: rgb(var(--color-canvas)); }
+html[data-appearance="dark"] .bg-white { background-color: rgb(var(--color-surface)); }
+html[data-appearance="dark"] .bg-brand.text-white, html[data-appearance="dark"] .bg-brand-strong.text-white { color: rgb(var(--color-brand-foreground)); }
+html[data-theme="havdalah"] { --signature-accent: #E6BD72; }
+html[data-theme="eden"] { --signature-accent: #D6C27E; }
