@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, MapPin, Navigation, Phone, Plus, Star, X } from "lucide-react";
+import { Check, MapPin, Navigation, Phone, CalendarPlus, Star, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { MinyanOccurrence, Prayer, ShulGroup } from "@/features/shuls/types/minyan";
 import type { RouteInsight } from "@/features/shuls/types/conditions";
@@ -12,7 +12,7 @@ const NUSACH_LABELS: Record<string, string> = {
   sephardi: "Sephardi",
   chabad: "Chabad",
   temanim: "Temanim",
-  custom: "Custom",
+  custom: "Not specified",
 };
 
 function formatTime(hhmm: string, timeFormat: "12h" | "24h"): string {
@@ -157,13 +157,13 @@ export function ShulCard({
           }
         }}
         className={cn(
-          "grid w-full cursor-pointer grid-cols-[1.75rem,minmax(0,1fr),auto] items-center gap-3 px-4 py-3 text-left",
+          "grid w-full cursor-pointer grid-cols-[minmax(0,1fr),auto] lg:grid-cols-[1.75rem,minmax(0,1fr),auto] items-center gap-2 px-3 py-2.5 text-left",
           expanded && "bg-brand/[0.035]",
         )}
       >
         <span
           className={cn(
-            "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums",
+            "hidden lg:flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums",
             expanded
               ? "bg-brand text-white shadow-sm"
               : isFav
@@ -232,7 +232,7 @@ export function ShulCard({
             }}
             disabled={nextWasAdded}
             className={cn(
-              "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/25",
+              "inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/25",
               nextWasAdded
                 ? "border-green-200 bg-green-50 text-green-700"
                 : "border-brand/20 bg-brand/[0.06] text-brand hover:bg-brand/[0.12]",
@@ -240,14 +240,14 @@ export function ShulCard({
             aria-label={nextWasAdded ? "Minyan added" : `Add ${formatTime(next.time, timeFormat)} minyan`}
             title={nextWasAdded ? "Added" : "Add to calendar"}
           >
-            {nextWasAdded ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
+            {nextWasAdded ? <Check className="h-4 w-4" aria-hidden="true" /> : <CalendarPlus className="h-4 w-4" aria-hidden="true" />}{nextWasAdded?"Added":"Add"}
           </button>
         )}
       </div>
 
       {expanded && (
         <div className="px-4 pb-4">
-          <div className="ml-10">
+          <div className="lg:ml-10">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 space-y-1.5 text-[12px] leading-5 text-slate-500">
                 <p className="font-medium text-slate-600">{group.address}</p>

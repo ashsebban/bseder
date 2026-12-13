@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Circle, Clock, MapPin, Search, Star, X } from "lucide-react";
+import { Circle, Clock, MapPin, Search, Star, X, Map, List, RefreshCw } from "lucide-react";
 import { defaultCalendarPreferences, loadCalendarPreferencesFromStorage } from "@/features/settings/lib/calendar-preferences";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { calendarLocationOptions, resolveLocation } from "@/features/calendar/lib/locations";
@@ -276,6 +276,10 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   const [noTimesCollapsed, setNoTimesCollapsed] = useState(true);
   const [shulSearch, setShulSearch] = useState("");
   const [mapMode, setMapMode] = useState<MapMode>("next");
+  const [mobileView,setMobileView]=useState<"map"|"list">("map");
+  const [sortMode,setSortMode]=useState<"nearest"|"soonest">("nearest");
+  const [scheduleWarning,setScheduleWarning]=useState<string|null>(null);
+  const [refreshTick,setRefreshTick]=useState(0);
   const [conditions, setConditions] = useState<ShulConditionsResponse | null>(null);
 
   const hasPersistedFiltersRef = useRef(false);
@@ -400,12 +404,17 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
     const windowKey = getMaarivWindowKey(filters.prayer, dateOffset);
     const cacheKey = buildCacheKey(searchLat, searchLng, filters.distanceMi, filters.nusach, filters.prayer, targetIsoDate, windowKey);
     const cached = loadShulsCache(cacheKey, dateOffset);
+    setScheduleWarning(null);
+    setExpandedShulId(null);
+    setSelectedShulId(null);
+    setAddedKeys(new Set());
 
     if (cached) {
       setShulGroups(cached.shulGroups);
       setLoading(false);
       setRefetching(!cached.fresh);
-      if (cached.fresh) return;
+      if (cached.fresh && refreshTick===0) return;
+      setRefetching(true);
     } else {
       setLoading(true);
       setRefetching(false);
@@ -425,11 +434,12 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
     if (dateOffset !== 0) params.set("dateOffset", String(dateOffset));
 
     fetch(`/api/minyanim?${params.toString()}`, { signal: controller.signal })
-      .then((response) => response.json())
+      .then((response) => {if(!response.ok)throw new Error("Schedule request failed");return response.json();})
       .then((data: { shulGroups?: ShulGroup[]; _meta?: { partial?: boolean } }) => {
         if (cancelled) return;
         const groups = data.shulGroups ?? [];
         const partial = data._meta?.partial ?? false;
+        if(partial)setScheduleWarning("Some GoDaven results could not be loaded. Confirm times with the shul.");
         if (groups.length > 0) {
           if (!partial || !cached) {
             setShulGroups(groups);
@@ -445,6 +455,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         if (cancelled) return;
         if (error instanceof DOMException && error.name === "AbortError") return;
         if (!cached) setShulGroups([]);
+        setScheduleWarning(cached?"Showing cached results. Could not refresh GoDaven.":"Could not load GoDaven schedules. Try again.");
       })
       .finally(() => {
         if (cancelled) return;
@@ -457,7 +468,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
       controller.abort();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchLat, searchLng, filters.distanceMi, filters.nusach, filters.prayer, dateOffset]);
+  }, [searchLat, searchLng, filters.distanceMi, filters.nusach, filters.prayer, dateOffset, refreshTick]);
 
   const filteredGroups = useMemo<ShulGroup[]>(() => {
     const nowMins = minutesSinceMidnight(new Date());
@@ -474,8 +485,11 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
 
   const searchQuery = normalizeSearchValue(shulSearch);
   const searchedGroups = useMemo(() => {
-    return filteredGroups.filter((group) => shulMatchesSearch(group, searchQuery));
-  }, [filteredGroups, searchQuery]);
+    return filteredGroups.filter((group) => shulMatchesSearch(group, searchQuery)).sort((a,b)=>{
+      if(sortMode==="soonest"){const next=(g:ShulGroup)=>Math.min(...g.occurrences.filter(o=>o.minutesUntil>=0).map(o=>o.minutesUntil),Infinity);return next(a)-next(b)||a.distanceMiles-b.distanceMiles;}
+      return a.distanceMiles-b.distanceMiles;
+    });
+  }, [filteredGroups, searchQuery, sortMode]);
 
   const sections = useMemo(
     () => sectionize(
@@ -508,10 +522,10 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   }, [sections, discoverCollapsed, expiredExpanded, noTimesExpanded]);
 
   useEffect(() => {
-    if (!selectedShulId || !listRef.current) return;
+    if (!selectedShulId || !listRef.current || listRef.current.offsetParent===null) return;
     const selected = listRef.current.querySelector(`[data-shul="${selectedShulId}"]`);
     selected?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  }, [selectedShulId, flatList]);
+  }, [selectedShulId, flatList, mobileView]);
 
   const upcomingCount = useMemo(() => {
     return filteredGroups
@@ -520,7 +534,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   }, [filteredGroups]);
 
   const mapShuls = useMemo<MapShul[]>(() => {
-    return flatList.filter(({ group }) => {
+    return searchedGroups.map((group, index)=>({group,position:index+1})).filter(({ group }) => {
       if (mapMode === "saved") return favoriteIds.has(group.shulId);
       if (mapMode === "next") return hasUpcomingOccurrence(group, dateOffset);
       return true;
@@ -542,11 +556,11 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         minutesUntil: next?.minutesUntil,
       };
     });
-  }, [flatList, mapMode, favoriteIds, dateOffset]);
+  }, [searchedGroups, mapMode, favoriteIds, dateOffset]);
 
   const conditionTargets = useMemo<ShulConditionTarget[]>(() => {
     const selectedGroup = selectedShulId
-      ? flatList.find(({ group }) => group.shulId === selectedShulId)?.group
+      ? searchedGroups.find(group => group.shulId === selectedShulId)
       : undefined;
     const groups = [
       ...(selectedGroup ? [selectedGroup] : []),
@@ -574,7 +588,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
     }
 
     return targets;
-  }, [flatList, selectedShulId]);
+  }, [flatList, selectedShulId, searchedGroups]);
 
   const conditionTargetKey = useMemo(() => {
     return conditionTargets
@@ -633,6 +647,9 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
     : null;
 
   function handleExpand(shulId: string) {
+    if(sections.discover.some(g=>g.shulId===shulId))setDiscoverCollapsed(false);
+    if(sections.expired.some(g=>g.shulId===shulId))setExpiredCollapsed(false);
+    if(sections.noTimes.some(g=>g.shulId===shulId))setNoTimesCollapsed(false);
     setExpandedShulId(shulId);
     setSelectedShulId(shulId);
   }
@@ -671,7 +688,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
       date: targetIsoDate,
     });
 
-    setAddedKeys((current) => new Set([...current, occurrence.key]));
+    setAddedKeys(new Set([occurrence.key]));
 
     const verb = result.kind === "replaced" ? "Switched" : "Added";
     toast.push({
@@ -748,7 +765,8 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   const discoverItems = flatList.filter(({ group }) => sections.discover.includes(group));
   const expiredItems = flatList.filter(({ group }) => sections.expired.includes(group));
   const noTimesItems = flatList.filter(({ group }) => sections.noTimes.includes(group));
-  const noTimesTitle = forceNoTimesOpen
+  const selectedGroup=searchedGroups.find(g=>g.shulId===selectedShulId);
+  const noTimesTitle = scheduleWarning ? "Schedule unavailable or incomplete" : forceNoTimesOpen
     ? "Nearby Shuls"
     : dateOffset === 0
       ? "No Schedule Today"
@@ -758,7 +776,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   const savedLocationFromPrefs = getPreferenceLocation(prefs);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-2 lg:gap-4">
       <SmartBar
         detectedPrayer={detectedPrayer}
         activePrayer={filters.prayer}
@@ -793,15 +811,17 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         onToday={() => setDateOffset(0)}
       />
 
+      {scheduleWarning&&<div role="status" className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900"><span className="flex-1">{scheduleWarning}</span><button type="button" onClick={()=>setRefreshTick(v=>v+1)} className="flex min-h-11 items-center gap-1 font-semibold"><RefreshCw className="h-4 w-4"/> Retry</button></div>}
       {refetching && (
         <div className="h-0.5 w-full overflow-hidden rounded-full bg-brand/10">
           <div className="h-full w-1/3 animate-pulse bg-brand" />
         </div>
       )}
 
-      <div className="flex min-h-[520px] flex-col overflow-hidden rounded-lg border border-slate-200/80 bg-white shadow-sm lg:h-[calc(100vh-18rem)] lg:flex-row">
-        <div ref={listRef} className="flex w-full min-w-0 shrink-0 flex-col border-b border-slate-100 lg:w-[390px] lg:overflow-y-auto lg:border-b-0 lg:border-r xl:w-[410px]">
-          <div className="sticky top-0 z-[3] border-b border-slate-100 bg-white/95 p-3 backdrop-blur">
+      <div className="flex items-center gap-2 lg:hidden"><div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-white px-3"><Search className="h-4 w-4 shrink-0 text-slate-400"/><input aria-label="Search shuls" value={shulSearch} onChange={e=>setShulSearch(e.target.value)} placeholder="Search shuls" className="h-11 min-w-0 w-full bg-transparent text-base outline-none"/>{shulSearch&&<button type="button" aria-label="Clear search" onClick={()=>setShulSearch("")}><X className="h-4 w-4"/></button>}</div><div className="flex shrink-0 rounded-xl border border-line bg-white p-1">{(["map","list"] as const).map(v=><button key={v} type="button" aria-pressed={mobileView===v} onClick={()=>setMobileView(v)} className={cn("flex h-10 items-center gap-1 rounded-lg px-2 text-xs font-semibold",mobileView===v?"bg-brand text-white":"text-slate-500")}>{v==="map"?<Map className="h-4 w-4"/>:<List className="h-4 w-4"/>}{v==="map"?"Map":"List"}</button>)}</div></div>
+      <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm lg:min-h-[520px] lg:h-[calc(100vh-15rem)] lg:flex-row">
+        <div ref={listRef} className={cn("w-full min-w-0 shrink-0 flex-col border-slate-100 lg:flex lg:w-[390px] lg:overflow-y-auto lg:border-r xl:w-[440px]",mobileView==="list"?"flex":"hidden")}>
+          <div className="sticky top-0 z-[3] border-b border-slate-100 bg-white/95 p-2 backdrop-blur lg:block hidden">
             <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
               <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
               <input
@@ -823,6 +843,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
               )}
             </div>
           </div>
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2 text-xs"><span className="font-semibold text-slate-600">Minyan results</span><select aria-label="Sort minyan results" value={sortMode} onChange={e=>setSortMode(e.target.value==="soonest"?"soonest":"nearest")} className="min-h-11 rounded-lg border border-line bg-white px-2 text-base"><option value="nearest">Nearest</option><option value="soonest">Soonest</option></select></div>
           {loading ? (
             <SkeletonList />
           ) : flatList.length === 0 && !refetching ? (
@@ -842,7 +863,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
                 <>
                   <SectionHeader
                     icon={MapPin}
-                    title="Closest With Minyan"
+                    title={sortMode==="soonest"?"Soonest minyanim":"Nearest with minyan"}
                     count={sections.closest.length}
                     countControl={
                       <label className="relative inline-flex h-6 items-center">
@@ -911,7 +932,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
           )}
         </div>
 
-        <div className="relative min-h-[320px] flex-1 overflow-hidden lg:min-h-[360px] bg-slate-100">
+        <div className={cn("relative h-[clamp(280px,42dvh,480px)] shrink-0 overflow-hidden bg-slate-100 lg:block lg:flex-1 lg:h-auto lg:min-h-[360px]",mobileView==="map"?"block":"hidden")}>
           <div className="absolute right-3 top-3 z-[1000] flex overflow-hidden rounded-lg border border-white/80 bg-white/95 p-0.5 shadow-lg backdrop-blur">
             {([
               ["next", "Next"],
@@ -924,7 +945,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
                 onClick={() => setMapMode(mode)}
                 aria-pressed={mapMode === mode}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-[11px] font-bold transition",
+                  "min-h-9 rounded-md px-2.5 py-1 text-xs font-bold transition",
                   mapMode === mode
                     ? "bg-brand text-white shadow-sm"
                     : "text-slate-500 hover:bg-slate-100 hover:text-slate-700",
@@ -950,6 +971,8 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         </div>
       </div>
 
+      {mobileView==="map"&&<div className="rounded-xl border border-line bg-white lg:hidden"><div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2"><span className="text-sm font-semibold">{selectedGroup?"Selected shul":"Nearby minyanim"}</span><button type="button" onClick={()=>setMobileView("list")} className="min-h-11 text-sm font-semibold text-brand">See list →</button></div>{selectedGroup?renderCard({group:selectedGroup,position:searchedGroups.indexOf(selectedGroup)+1}):loading?<SkeletonList/>:searchedGroups.filter(g=>hasUpcomingOccurrence(g,dateOffset)).slice(0,2).map((group,index)=>renderCard({group,position:index+1}))}{!selectedGroup&&!loading&&!searchedGroups.some(g=>hasUpcomingOccurrence(g,dateOffset))&&<p className="p-3 text-sm text-slate-500">No upcoming times shown. Try another prayer, date or wider area.</p>}</div>}
+      <p className="px-1 text-xs leading-snug text-slate-500">Schedules from GoDaven. Times and travel estimates may change; confirm with the shul when needed.</p>
       <LocationSearch
         open={locationOpen}
         onClose={() => setLocationOpen(false)}

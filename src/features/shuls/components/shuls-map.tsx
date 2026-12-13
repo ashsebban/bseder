@@ -49,7 +49,7 @@ function makePinHtml(color: string, size: number, label: string, isFav: boolean,
     : "";
   return `<div style="
     position:relative;
-    width:${size}px;height:${size}px;border-radius:50%;
+    width:${label.length>2?Math.max(54,label.length*7+14):size}px;height:${size}px;border-radius:999px;
     background:${color};border:${border};box-shadow:${shadow};
     display:flex;align-items:center;justify-content:center;
     font-size:${isSelected ? 12 : 11}px;color:#fff;font-weight:900;
@@ -167,6 +167,8 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(()=>{const node=containerRef.current;if(!node||!mapReady)return;const observer=new ResizeObserver(()=>{if(node.clientWidth&&node.clientHeight)mapRef.current?.invalidateSize({pan:false});});observer.observe(node);return()=>observer.disconnect();},[mapReady]);
+
   // ── Rebuild pins when shul list changes ───────────────────────────────────────
   // Does NOT run when selectedShulId changes — avoids zoom-out on click.
   useEffect(() => {
@@ -189,14 +191,15 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
         const isSelected = s.shulId === selectedShulId;
         const hasTime = s.nextTime !== undefined;
         const color = isFav ? "#f59e0b" : hasTime ? PRAYER_COLORS[s.prayer ?? "maariv"] : "#94a3b8";
-        const size = isSelected ? 30 : 22;
-        const label = s.position ? String(s.position) : "";
+        const size = isSelected ? 30 : 24;
+        const label = s.nextTime ? escapeHtml(timeFormat==="12h"?fmt24to12(s.nextTime):s.nextTime) : "•";
+        const width=label.length>2?Math.max(54,label.length*7+14):size;
 
         const icon = L.divIcon({
           className: "",
           html: makePinHtml(color, size, label, isFav, isSelected),
-          iconSize: [size, size],
-          iconAnchor: [size / 2, size / 2],
+          iconSize: [width, size],
+          iconAnchor: [width / 2, size / 2],
         });
 
         const displayTime = s.nextTime
@@ -291,13 +294,14 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
         const isSelected = shulId === selectedShulId;
         const hasTime = s.nextTime !== undefined;
         const color = isFav ? "#f59e0b" : hasTime ? PRAYER_COLORS[s.prayer ?? "maariv"] : "#94a3b8";
-        const size = isSelected ? 30 : 22;
-        const label = s.position ? String(s.position) : "";
+        const size = isSelected ? 30 : 24;
+        const label = s.nextTime ? escapeHtml(timeFormat==="12h"?fmt24to12(s.nextTime):s.nextTime) : "•";
+        const width=label.length>2?Math.max(54,label.length*7+14):size;
         marker.setIcon(L.divIcon({
           className: "",
           html: makePinHtml(color, size, label, isFav, isSelected),
-          iconSize: [size, size],
-          iconAnchor: [size / 2, size / 2],
+          iconSize: [width, size],
+          iconAnchor: [width / 2, size / 2],
         }));
       });
 
@@ -325,7 +329,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
   }, [selectedShulId]);
 
   return (
-    <>
+    <div className="relative h-full w-full" style={{isolation:"isolate"}}>
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossOrigin="" />
       <style>{`
         .shul-map-popup .leaflet-popup-content-wrapper {
@@ -493,6 +497,6 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
         }
       `}</style>
       <div ref={containerRef} className="h-full w-full bg-slate-100" />
-    </>
+    </div>
   );
 }

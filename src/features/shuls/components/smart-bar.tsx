@@ -167,8 +167,8 @@ export function SmartBar({
   }
 
   return (
-    <div ref={rootRef} className="rounded-lg border border-slate-200/80 bg-white px-4 py-3 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3">
+    <div ref={rootRef} className="rounded-xl border border-slate-200/80 bg-white px-3 py-2 lg:px-4 lg:py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
           <button
             type="button"
@@ -184,7 +184,7 @@ export function SmartBar({
           </button>
 
           {locationSource === "gps" && (
-            <span className="inline-flex h-6 items-center rounded-full border border-brand/15 bg-brand/[0.06] px-2 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-brand">
+            <span className="hidden lg:inline-flex h-6 items-center rounded-full border border-brand/15 bg-brand/[0.06] px-2 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-brand">
               Current
             </span>
           )}
@@ -237,7 +237,7 @@ export function SmartBar({
 
           <Link
             href={calendarHref}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-brand/20 bg-brand/[0.06] px-3 text-[12px] font-bold text-brand transition hover:bg-brand/[0.12]"
+            className="hidden lg:inline-flex h-9 items-center gap-1.5 rounded-lg border border-brand/20 bg-brand/[0.06] px-3 text-[12px] font-bold text-brand transition hover:bg-brand/[0.12]"
           >
             <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
             Calendar
@@ -245,9 +245,10 @@ export function SmartBar({
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-slate-100 pt-3">
+      <div className="mt-2 grid grid-cols-3 gap-1 rounded-lg bg-slate-100 p-1 lg:hidden">{(["shacharit","mincha","maariv"] as Prayer[]).map(prayer=><button key={prayer} type="button" onClick={()=>onPrayerChange(prayer)} aria-pressed={activePrayer===prayer} className={cn("min-h-11 rounded-md text-sm font-semibold",activePrayer===prayer?"bg-brand text-white":"text-slate-600")}>{getPrayerLabel(prayer)}</button>)}</div>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-slate-100 pt-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <FilterMenuButton
+          <div className="hidden lg:block"><FilterMenuButton
             open={openMenu === "prayer"}
             onClick={() => toggleMenu("prayer")}
             icon={ActiveIcon}
@@ -270,9 +271,9 @@ export function SmartBar({
                 </MenuOption>
               );
             })}
-          </FilterMenuButton>
+          </FilterMenuButton></div>
 
-          <FilterMenuButton
+          <div className="hidden lg:block"><FilterMenuButton
             open={openMenu === "distance"}
             onClick={() => toggleMenu("distance")}
             icon={SlidersHorizontal}
@@ -299,9 +300,9 @@ export function SmartBar({
                 </button>
               ))}
             </div>
-          </FilterMenuButton>
+          </FilterMenuButton></div>
 
-          <FilterMenuButton
+          <div className="hidden lg:block"><FilterMenuButton
             open={openMenu === "nusach"}
             onClick={() => toggleMenu("nusach")}
             icon={Settings2}
@@ -320,16 +321,17 @@ export function SmartBar({
                 {NUSACH_LABELS[option]}
               </MenuOption>
             ))}
-          </FilterMenuButton>
+          </FilterMenuButton></div>
 
           <FilterMenuButton
             open={openMenu === "more"}
             onClick={() => toggleMenu("more")}
             icon={SlidersHorizontal}
-            label="More"
+            label="Filters"
             align="right"
           >
-            <MenuLabel>More Options</MenuLabel>
+            <MenuLabel>Filters</MenuLabel>
+            <div className="mb-2 space-y-2 lg:hidden"><label className="flex items-center justify-between gap-2 text-xs font-semibold">Distance<select value={distanceMi} onChange={e=>onDistanceChange(Number(e.target.value) as DistanceMi)} className="min-h-11 rounded-lg border border-line bg-white px-2 text-base">{DISTANCE_OPTIONS.map(d=><option key={d} value={d}>{d} mi</option>)}</select></label><label className="flex items-center justify-between gap-2 text-xs font-semibold">Nusach<select value={nusach} onChange={e=>onNusachChange(e.target.value as NusachFilter)} className="min-h-11 rounded-lg border border-line bg-white px-2 text-base">{Object.entries(NUSACH_LABELS).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label></div>
             <label className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-slate-200 bg-white px-3 py-2 text-[12px] font-bold text-slate-700">
               <span>Show shuls without times</span>
               <input
@@ -376,12 +378,13 @@ export function SmartBar({
             </button>
           </FilterMenuButton>
 
+          <span className="text-xs text-slate-500 lg:hidden">{distanceMi} mi · {NUSACH_LABELS[nusach]}</span>
           {travelNudge && (
             <button
               type="button"
               onClick={onTravelNudgeClick}
               disabled={!onTravelNudgeClick}
-              className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[12px] font-bold text-slate-600 transition hover:border-brand/30 hover:bg-brand/[0.04] hover:text-slate-800 disabled:cursor-default disabled:hover:border-slate-200 disabled:hover:bg-white disabled:hover:text-slate-600"
+              className="hidden lg:inline-flex h-9 max-w-full items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[12px] font-bold text-slate-600 transition hover:border-brand/30 hover:bg-brand/[0.04] hover:text-slate-800 disabled:cursor-default disabled:hover:border-slate-200 disabled:hover:bg-white disabled:hover:text-slate-600"
               title="Show this minyan on the map and in the list"
             >
               <Car className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
@@ -392,7 +395,7 @@ export function SmartBar({
 
           {currentWeather && (
             <span
-              className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[12px] font-bold text-slate-600"
+              className="hidden lg:inline-flex h-9 max-w-full items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[12px] font-bold text-slate-600"
               title={`Feels like ${currentWeather.apparentTemperatureF}°F · wind ${Math.round(currentWeather.windMph)} mph`}
             >
               <Thermometer className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
@@ -404,6 +407,7 @@ export function SmartBar({
             <span
               className={cn(
                 "inline-flex h-9 max-w-full items-center gap-1.5 rounded-lg border px-3 text-[12px] font-bold",
+                weatherInsight.tone !== "alert" && "hidden lg:inline-flex",
                 weatherInsight.tone === "alert"
                   ? "border-amber-200 bg-amber-50 text-amber-800"
                   : weatherInsight.tone === "watch"
@@ -464,7 +468,7 @@ function FilterMenuButton({
       {open && (
         <div
           className={cn(
-            "fixed inset-x-3 bottom-3 z-[1200] max-h-[65dvh] overflow-y-auto md:absolute md:inset-x-auto md:bottom-auto md:top-[calc(100%+0.5rem)] md:w-56 rounded-lg border border-slate-200 bg-white p-2 shadow-xl",
+            "fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[1200] max-h-[65dvh] overflow-y-auto md:absolute md:inset-x-auto md:bottom-auto md:top-[calc(100%+0.5rem)] md:w-56 rounded-lg border border-slate-200 bg-white p-2 shadow-xl",
             align === "right" ? "md:right-0" : "md:left-0",
           )}
         >
