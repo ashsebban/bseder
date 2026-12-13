@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { LocateFixed, Maximize2 } from "lucide-react";
+import { clusterMapPoints,localMapZoom } from "@/features/shuls/lib/map-layout";
 import type { Prayer } from "@/features/shuls/types/minyan";
 
 const PRAYER_COLORS: Record<Prayer, string> = {
-  shacharit: "#d97706",
-  mincha: "#ea580c",
-  maariv: "#4f46e5",
+  shacharit: "#3569dc",
+  mincha: "#3569dc",
+  maariv: "#3569dc",
 };
 
 export interface MapShul {
@@ -33,28 +35,14 @@ interface ShulsMapProps {
   userLng: number;
   favoriteIds: Set<string>;
   timeFormat: "12h" | "24h";
+  distanceMi: number;
+  locationSource: "gps"|"manual"|"saved";
 }
 
-function makePinHtml(color: string, size: number, label: string, isFav: boolean, isSelected: boolean): string {
-  const border = isSelected ? "3px solid #fff" : "2px solid rgba(255,255,255,0.92)";
-  const shadow = isSelected
-    ? "0 8px 20px rgba(15,23,42,0.28), 0 0 0 4px rgba(255,255,255,0.55)"
-    : "0 4px 10px rgba(15,23,42,0.18)";
-  const favoriteBadge = isFav
-    ? `<span style="
-        position:absolute;right:-5px;top:-5px;width:14px;height:14px;border-radius:999px;
-        background:#fff;color:#f59e0b;display:flex;align-items:center;justify-content:center;
-        font-size:10px;line-height:1;box-shadow:0 2px 5px rgba(15,23,42,0.22);
-      ">★</span>`
-    : "";
-  return `<div style="
-    position:relative;
-    width:${label.length>2?Math.max(54,label.length*7+14):size}px;height:${size}px;border-radius:999px;
-    background:${color};border:${border};box-shadow:${shadow};
-    display:flex;align-items:center;justify-content:center;
-    font-size:${isSelected ? 12 : 11}px;color:#fff;font-weight:900;
-    cursor:pointer;transition:box-shadow 0.15s, transform 0.15s;
-  ">${label}${favoriteBadge}</div>`;
+function pinWidth(label:string,size:number){return label.length>2?Math.max(46,label.length*6+12):size;}
+function makePinHtml(color:string,size:number,label:string,isFav:boolean,isSelected:boolean):string {
+  const filled=isSelected;
+  return `<div style="position:relative;box-sizing:border-box;width:${pinWidth(label,size)}px;height:${size}px;border-radius:999px;background:${filled?color:"#fff"};border:1.5px solid ${color};box-shadow:0 2px 5px #172b4d24;display:flex;align-items:center;justify-content:center;font:700 11px system-ui,sans-serif;color:${filled?"#fff":color};white-space:nowrap;cursor:pointer">${label}${isFav?'<span style="position:absolute;top:-6px;right:-4px;background:white;color:#b7791f;border:1px solid #e8d5a2;border-radius:50%;width:14px;height:14px;text-align:center;font-size:10px">★</span>':""}</div>`;
 }
 
 function fmt24to12(hhmm: string): string {
@@ -110,7 +98,7 @@ function escapeHtml(value: string): string {
   });
 }
 
-export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, favoriteIds, timeFormat }: ShulsMapProps) {
+export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, favoriteIds, timeFormat, distanceMi, locationSource }: ShulsMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mapReady, setMapReady] = useState(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -120,8 +108,11 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
   const markerMapRef = useRef<Map<string, any>>(new Map());
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const userMarkerRef = useRef<any>(null);
-  const shulsRef = useRef<MapShul[]>([]);
   const lastFitKeyRef = useRef("");
+  const [mapZoom,setMapZoom]=useState(15);
+  const clusterMarkersRef=useRef<import("leaflet").Marker[]>([]);
+  const onSelectRef=useRef(onSelect);
+  onSelectRef.current=onSelect;
 
   // ── Init map once ────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -142,14 +133,16 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
         delete (containerRef.current as any)._leaflet_id;
       }
 
-      const map = L.map(containerRef.current, { zoomSnap: 0.5 }).setView([userLat, userLng], 15);
+      const map = L.map(containerRef.current, { zoomSnap: 0.5,scrollWheelZoom:false }).setView([userLat, userLng], localMapZoom(distanceMi));
       mapRef.current = map;
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "© OpenStreetMap", maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19, className:"beseder-map-tiles",
       }).addTo(map);
       userMarkerRef.current = L.circleMarker([userLat, userLng], {
         radius: 8, fillColor: "#3a6fed", color: "#fff", weight: 3, fillOpacity: 1,
-      }).addTo(map).bindPopup("You are here");
+      }).addTo(map).bindPopup(locationSource==="gps"?"Your location":"Search location");
+      setMapZoom(map.getZoom());
+      map.on("zoomend",()=>setMapZoom(map.getZoom()));
       setMapReady(true);
     });
 
@@ -157,6 +150,8 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
       cancelled = true;
       markerMapRef.current.forEach((marker) => marker.remove());
       markerMapRef.current.clear();
+      clusterMarkersRef.current.forEach(marker=>marker.remove());
+      clusterMarkersRef.current=[];
       userMarkerRef.current?.remove();
       userMarkerRef.current = null;
       mapRef.current?.remove();
@@ -173,7 +168,6 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
   // Does NOT run when selectedShulId changes — avoids zoom-out on click.
   useEffect(() => {
     if (!mapReady || !mapRef.current) return;
-    shulsRef.current = shuls;
     let cancelled = false;
 
     import("leaflet").then((L) => {
@@ -181,19 +175,47 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
       if (cancelled || !map) return;
 
       userMarkerRef.current?.setLatLng([userLat, userLng]);
+      userMarkerRef.current?.setPopupContent(locationSource==="gps"?"Your location":"Search location");
+      const locationKey=userLat.toFixed(5)+","+userLng.toFixed(5);
+      if(lastFitKeyRef.current!==locationKey){lastFitKeyRef.current=locationKey;map.setView([userLat,userLng],localMapZoom(distanceMi),{animate:false});}
 
       // Remove old markers
       markerMapRef.current.forEach((m) => m.remove());
       markerMapRef.current.clear();
-
-      shuls.forEach((s) => {
+      clusterMarkersRef.current.forEach(marker=>marker.remove());
+      clusterMarkersRef.current=[];
+      const sorted=[...shuls].sort((a,b)=>Number(b.shulId===selectedShulId)-Number(a.shulId===selectedShulId)||a.distanceMiles-b.distanceMiles);
+      const byId=new Map(sorted.map(s=>[s.shulId,s]));
+      const clusters=clusterMapPoints(sorted.map(s=>{const p=map.project([s.lat,s.lng],map.getZoom());return {id:s.shulId,x:p.x,y:p.y};}), map.getZoom()<14?80:65);
+      const singles=new Set<string>();
+      for(const c of clusters){
+        if(c.points.length===1){singles.add(c.points[0].id);continue;}
+        const anchor=byId.get(c.points[0].id)!;
+        if(c.points.some(p=>p.id===selectedShulId))singles.add(selectedShulId!);
+        const rest=c.points.filter(p=>!singles.has(p.id));
+        if(!rest.length)continue;
+        const coord=map.unproject([c.x,c.y],map.getZoom());
+        const clusterIcon=L.divIcon({className:"",html:makePinHtml("#3569dc",30,String(rest.length),false,false),iconSize:[30,30],iconAnchor:[15,15]});
+        const marker=L.marker(coord,{icon:clusterIcon,zIndexOffset:100, title:rest.length+" nearby shuls"}).addTo(map);
+        const members=rest.map(p=>byId.get(p.id)!);
+        if(map.getZoom()<17){marker.on("click",()=>map.setView([anchor.lat,anchor.lng],Math.min(19,map.getZoom()+2)));}
+        else {
+          const content=document.createElement("div");
+          const heading=document.createElement("p");heading.textContent=members.length+" nearby shuls";heading.style.fontWeight="700";content.appendChild(heading);
+          const list=document.createElement("div");list.style.maxHeight="180px";list.style.overflowY="auto";content.appendChild(list);
+          for(const member of members){const button=document.createElement("button");button.type="button";button.textContent=(member.nextTime?(timeFormat==="12h"?fmt24to12(member.nextTime):member.nextTime)+" · ":"")+member.shulName;button.style.cssText="display:block;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid #e2e8f0;color:#285bc5;font-weight:600";button.onclick=()=>{onSelectRef.current(member.shulId);map.closePopup();};list.appendChild(button);}
+          marker.bindPopup(content,{maxWidth:260});
+        }
+        clusterMarkersRef.current.push(marker);
+      }
+      sorted.filter(s=>singles.has(s.shulId)).forEach((s) => {
         const isFav = favoriteIds.has(s.shulId);
         const isSelected = s.shulId === selectedShulId;
         const hasTime = s.nextTime !== undefined;
-        const color = isFav ? "#f59e0b" : hasTime ? PRAYER_COLORS[s.prayer ?? "maariv"] : "#94a3b8";
-        const size = isSelected ? 30 : 24;
+        const color = hasTime ? PRAYER_COLORS[s.prayer ?? "maariv"] : "#64748b";
+        const size = isSelected ? 29 : 23;
         const label = s.nextTime ? escapeHtml(timeFormat==="12h"?fmt24to12(s.nextTime):s.nextTime) : "•";
-        const width=label.length>2?Math.max(54,label.length*7+14):size;
+        const width=pinWidth(label,size);
 
         const icon = L.divIcon({
           className: "",
@@ -227,7 +249,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
           : "";
         const directionsHref = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.address)}`;
 
-        const marker = L.marker([s.lat, s.lng], { icon })
+        const marker = L.marker([s.lat, s.lng], { icon, title:s.shulName, zIndexOffset:isSelected?500:0 })
           .addTo(map)
           .bindPopup(
             `<div class="shul-popup-card">
@@ -253,85 +275,35 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
           const popup = marker.getPopup();
           const root = popup?.getElement();
           const button = root?.querySelector<HTMLButtonElement>("[data-shul-popup-select]");
-          button?.addEventListener("click", () => onSelect(s.shulId));
+          button?.addEventListener("click", () => onSelectRef.current(s.shulId));
         });
 
         // Click: notify parent (selection effect handles panning + popup)
-        marker.on("click", () => onSelect(s.shulId));
+        marker.on("click", () => onSelectRef.current(s.shulId));
         markerMapRef.current.set(s.shulId, marker);
       });
 
-      const fitKey = `${userLat.toFixed(5)},${userLng.toFixed(5)}:${shuls.map((s) => s.shulId).join(",")}`;
-      if (lastFitKeyRef.current !== fitKey && shuls.length > 0) {
-        lastFitKeyRef.current = fitKey;
-        const pts: [number, number][] = [
-          [userLat, userLng],
-          ...shuls.map((s): [number, number] => [s.lat, s.lng]),
-        ];
-        map.fitBounds(pts, { padding: [48, 48], maxZoom: 15 });
-      }
+
     });
 
     return () => {
       cancelled = true;
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shuls, favoriteIds, userLat, userLng, timeFormat, mapReady]);
+  }, [shuls, favoriteIds, userLat, userLng, timeFormat, mapReady, mapZoom, selectedShulId, distanceMi, locationSource]);
 
-  // ── Handle selection change: restyle pin + pan + open popup ──────────────────
-  // Intentionally does NOT include `shuls` or `favoriteIds` in deps to avoid rebuilding.
-  useEffect(() => {
-    if (!mapRef.current) return;
-    let cancelled = false;
-    import("leaflet").then((L) => {
-      const map = mapRef.current;
-      if (cancelled || !map) return;
-
-      markerMapRef.current.forEach((marker, shulId) => {
-        const s = shulsRef.current.find((x) => x.shulId === shulId);
-        if (!s) return;
-        const isFav = favoriteIds.has(shulId);
-        const isSelected = shulId === selectedShulId;
-        const hasTime = s.nextTime !== undefined;
-        const color = isFav ? "#f59e0b" : hasTime ? PRAYER_COLORS[s.prayer ?? "maariv"] : "#94a3b8";
-        const size = isSelected ? 30 : 24;
-        const label = s.nextTime ? escapeHtml(timeFormat==="12h"?fmt24to12(s.nextTime):s.nextTime) : "•";
-        const width=label.length>2?Math.max(54,label.length*7+14):size;
-        marker.setIcon(L.divIcon({
-          className: "",
-          html: makePinHtml(color, size, label, isFav, isSelected),
-          iconSize: [width, size],
-          iconAnchor: [width / 2, size / 2],
-        }));
-      });
-
-      if (selectedShulId) {
-        const marker = markerMapRef.current.get(selectedShulId);
-        if (marker) {
-          // Pan to the pin smoothly — no zoom change
-          const latlng = marker.getLatLng();
-          map.panTo(latlng, { animate: true, duration: 0.35, easeLinearity: 0.5 });
-          // Slight delay so pan finishes before popup opens
-          setTimeout(() => {
-            if (!cancelled && mapRef.current) marker.openPopup();
-          }, 200);
-        }
-      } else {
-        // Deselected — close any open popup
-        map.closePopup();
-      }
-    });
-
-    return () => {
-      cancelled = true;
-    };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedShulId]);
+  useEffect(()=>{
+    const selected=shuls.find(s=>s.shulId===selectedShulId);
+    if(selected&&mapRef.current)mapRef.current.panTo([selected.lat,selected.lng],{animate:true});
+  },[selectedShulId]);
+  function recenter(){mapRef.current?.setView([userLat,userLng],localMapZoom(distanceMi),{animate:true});}
+  function showArea(){if(!mapRef.current||!shuls.length)return;mapRef.current.fitBounds([[userLat,userLng],...shuls.map(s=>[s.lat,s.lng])],{padding:[35,35],maxZoom:15});}
 
   return (
     <div className="relative h-full w-full" style={{isolation:"isolate"}}>
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossOrigin="" />
       <style>{`
+        .beseder-map-tiles { filter: saturate(0.30) brightness(1.045) contrast(0.92); }
         .shul-map-popup .leaflet-popup-content-wrapper {
           border: 1px solid rgba(148, 163, 184, 0.28);
           border-radius: 8px;
@@ -497,6 +469,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
         }
       `}</style>
       <div ref={containerRef} className="h-full w-full bg-slate-100" />
+      <div className="absolute bottom-8 right-2 z-[1100] flex flex-col gap-1.5"><button type="button" title="Center on search location" aria-label="Center on search location" onClick={recenter} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-brand shadow-md"><LocateFixed className="h-5 w-5"/></button><button type="button" title="Show whole search area" aria-label="Show whole search area" onClick={showArea} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-md"><Maximize2 className="h-5 w-5"/></button></div>
     </div>
   );
 }

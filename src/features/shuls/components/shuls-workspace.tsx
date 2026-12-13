@@ -965,6 +965,8 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
               onSelect={(shulId) => handleExpand(shulId)}
               userLat={searchLat}
               userLng={searchLng}
+              distanceMi={filters.distanceMi}
+              locationSource={locationSource}
               favoriteIds={favoriteIds}
               timeFormat={prefs.timeFormat}
             />
