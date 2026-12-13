@@ -237,10 +237,10 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
         </div>
       )}
 
-      <p className="px-3 py-1 text-xs text-slate-500 md:hidden" role="status">{saveFailed ? "Notes could not be saved on this device." : "Saved on this device · use your phone keyboard"}</p>
+      <p className="px-3 py-1 text-xs text-slate-500 md:hidden" role="status">{saveFailed ? "Notes could not be saved on this device." : "Saved on this device"}</p>
       {/* Ruled paper */}
       <div
-        className="relative min-h-[160px] flex-1 md:min-h-[180px]"
+        className="beseder-note-paper relative min-h-[160px] flex-1 md:min-h-[180px]"
         style={{
           backgroundColor: "#fefcf7",
           backgroundImage: [
@@ -253,17 +253,17 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
             rtl
               ? `linear-gradient(
                   to left,
-                  transparent 47px,
-                  rgba(230, 95, 105, 0.4) 47px,
-                  rgba(230, 95, 105, 0.4) 49px,
-                  transparent 49px
+                  transparent calc(var(--note-margin) - 1px),
+                  rgba(230, 95, 105, 0.4) calc(var(--note-margin) - 1px),
+                  rgba(230, 95, 105, 0.4) calc(var(--note-margin) + 1px),
+                  transparent calc(var(--note-margin) + 1px)
                 )`
               : `linear-gradient(
                   to right,
-                  transparent 47px,
-                  rgba(230, 95, 105, 0.4) 47px,
-                  rgba(230, 95, 105, 0.4) 49px,
-                  transparent 49px
+                  transparent calc(var(--note-margin) - 1px),
+                  rgba(230, 95, 105, 0.4) calc(var(--note-margin) - 1px),
+                  rgba(230, 95, 105, 0.4) calc(var(--note-margin) + 1px),
+                  transparent calc(var(--note-margin) + 1px)
                 )`,
           ].join(", "),
         }}
@@ -280,8 +280,8 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
           style={{
             lineHeight: `${LINE_HEIGHT}px`,
             paddingTop: "2px",
-            paddingLeft: rtl ? "16px" : "58px",
-            paddingRight: rtl ? "58px" : "16px",
+            paddingInlineStart: "calc(var(--note-margin) + 10px)",
+            paddingInlineEnd: "16px",
             paddingBottom: "16px",
             fontSize: "13px",
             color: "#374151",

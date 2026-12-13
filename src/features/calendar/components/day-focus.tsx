@@ -131,7 +131,7 @@ function MinorGridLines({ snapMins }: { snapMins: number }) {
             left: LEFT_GUTTER,
             right: 0,
             top: offset,
-            borderTop: `1px solid ${is30 ? "rgba(148,163,184,0.18)" : "rgba(148,163,184,0.08)"}`,
+            borderTop: `1px solid ${is30 ? "rgba(148,163,184,0.16)" : "rgba(148,163,184,0.07)"}`,
           }}
         />
       ))}
@@ -524,12 +524,10 @@ function DayTimeline({
             {HOURS.map((hour) => (
               <div
                 key={hour}
-                className="absolute flex items-start"
+                className={cn("absolute flex h-3 items-center justify-end pr-1.5", hour !== TIMELINE_START_HOUR && "-translate-y-1/2")}
                 style={{ top: (hour - TIMELINE_START_HOUR) * PX_PER_HOUR, left: 4, width: LEFT_GUTTER - 4 }}
               >
-                <div className="w-full text-right pr-1 pt-0.5">
-                  <span className="text-[10.5px] tabular-nums text-slate-400">{formatHourLabel(hour, timeFormat)}</span>
-                </div>
+                <span className="block whitespace-nowrap text-[10.5px] leading-3 font-medium tabular-nums text-slate-600">{formatHourLabel(hour, timeFormat)}</span>
               </div>
             ))}
           </div>
@@ -538,7 +536,7 @@ function DayTimeline({
           {HOURS.map((hour) => (
             <div
               key={hour}
-              className="absolute border-t border-slate-100 pointer-events-none"
+              className="absolute border-t border-slate-300/80 pointer-events-none"
               style={{ left: LEFT_GUTTER, right: 0, top: (hour - TIMELINE_START_HOUR) * PX_PER_HOUR }}
             />
           ))}

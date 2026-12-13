@@ -83,6 +83,8 @@ select {
   html { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 
+.beseder-note-paper { --note-margin: 48px; }
 @media (max-width: 767px) {
-  .beseder-note-input { font-size: 16px !important; padding-inline: 16px !important; line-height: 28px; }
+  .beseder-note-paper { --note-margin: 24px; }
+  .beseder-note-input { font-size: 16px !important; line-height: 28px; }
 }
