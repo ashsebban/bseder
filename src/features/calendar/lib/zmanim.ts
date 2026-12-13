@@ -183,3 +183,9 @@ export function getZmanDisplayTimes(zmanim: DayZmanim): ZmanDisplayTime[] {
     ...(zmanim.alternateTimes ?? []),
   ].sort((a,b) => a.time.getTime() - b.time.getTime());
 }
+
+/** The display omits the legacy approximate twilight marker. */
+export function getZmanDisplayPeriods(zmanim: DayZmanim): ZmanPeriod[] {
+  const visible = zmanim.periods.filter(p => p.name !== "Bein HaShmashot");
+  return visible.map((p,i) => ({ ...p, endHour: visible[i+1]?.startHour ?? p.endHour })).filter(p => p.endHour > p.startHour);
+}
