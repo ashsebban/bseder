@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   GOALS_STORAGE_UPDATED_EVENT,
   loadGoals,
@@ -25,24 +25,20 @@ export function useGoalsSync(storageScope: string) {
   const [hydratedScope, setHydratedScope] = useState<string | null>(null);
   const serverHydrated = Boolean(storageScope) && hydratedScope === storageScope;
 
-  const goalsSaveControllerRef = useRef<AbortController | null>(null);
-  const assignmentsSaveControllerRef = useRef<AbortController | null>(null);
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const goalsSnapshotRef = useRef("[]");
   const acknowledgedGoals = useRef<string | null>(null);
   const acknowledgedAssignments = useRef<string | null>(null);
   const assignmentsSnapshotRef = useRef("[]");
-  const goalsRef = useRef<Goal[]>([]);
-  const storageLoadedRef = useRef(false);
-  const serverHydratedRef = useRef(false);
 
   useEffect(() => { goalsSnapshotRef.current = JSON.stringify(goals); }, [goals]);
   useEffect(() => { assignmentsSnapshotRef.current = JSON.stringify(dayAssignments); }, [dayAssignments]);
-  useLayoutEffect(() => { goalsRef.current = goals; });
-  useLayoutEffect(() => { storageLoadedRef.current = storageLoaded; });
-  useLayoutEffect(() => { serverHydratedRef.current = serverHydrated; });
 
   // Load from localStorage after mount
   useEffect(() => {
+    setSyncError(null);
     acknowledgedGoals.current = null;
     acknowledgedAssignments.current = null;
     if (!storageScope) {
@@ -153,92 +149,41 @@ export function useGoalsSync(storageScope: string) {
     };
   }, [storageLoaded, storageScope]);
 
-  // On goals change: debounced save to server
+  // Serialize writes: a new assignment must never arrive before its goal.
   useEffect(() => {
     if (!storageLoaded || !serverHydrated) return;
+    let cancelled = false;
+    const controller = new AbortController();
     const t = setTimeout(() => {
-      const snapshot = JSON.stringify(goals);
-      if (snapshot === acknowledgedGoals.current) return;
-      goalsSaveControllerRef.current?.abort();
-      const controller = new AbortController();
-      goalsSaveControllerRef.current = controller;
-      fetchApi("/api/goals", {
-        method: "PUT",
-        body: JSON.stringify({ goals }),
-        signal: controller.signal,
-      })
-        .then(() => { if (!controller.signal.aborted) acknowledgedGoals.current = snapshot; })
-        .catch((err) => {
-          if (!isAbortError(err)) {
-            console.error("[goals-workspace] save goals failed:", err);
+      saveQueue.current = saveQueue.current.catch(() => {}).then(async () => {
+        if (cancelled) return;
+        const goalSnapshot = JSON.stringify(goals);
+        const assignments = getPersistableDayAssignments(dayAssignments);
+        const assignmentSnapshot = JSON.stringify(assignments);
+        try {
+          if (goalSnapshot !== acknowledgedGoals.current) {
+            await fetchApi("/api/goals", { method: "PUT", body: JSON.stringify({ goals }), signal: controller.signal });
+            if (cancelled) return;
+            acknowledgedGoals.current = goalSnapshot;
           }
-        })
-        .finally(() => {
-          if (goalsSaveControllerRef.current === controller) {
-            goalsSaveControllerRef.current = null;
+          if (assignmentSnapshot !== acknowledgedAssignments.current) {
+            await fetchApi("/api/assignments", { method: "PUT", body: JSON.stringify({ assignments }), signal: controller.signal });
+            if (cancelled) return;
+            acknowledgedAssignments.current = assignmentSnapshot;
           }
-        });
-    }, 2000);
-    return () => clearTimeout(t);
-  }, [goals, storageLoaded, serverHydrated]);
+          if (!cancelled) setSyncError(null);
+        } catch (err) {
+          if (!cancelled && !isAbortError(err)) setSyncError("Changes could not be synced. Retry when connected.");
+        }
+      });
+    }, 750);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [goals, dayAssignments, storageLoaded, serverHydrated, retryCount]);
 
-  // Flush pending saves when the page is hidden or about to unload.
-  // Registered once — use refs, and never flush an unverified snapshot.
   useEffect(() => {
-    function flushGoals() {
-      if (!storageLoadedRef.current || !serverHydratedRef.current || JSON.stringify(goalsRef.current) === acknowledgedGoals.current) return;
-      goalsSaveControllerRef.current?.abort();
-      fetch("/api/goals", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ goals: goalsRef.current }),
-        keepalive: true,
-      }).catch(() => {});
-    }
-    function handleVisibilityChange() {
-      if (document.visibilityState === "hidden") flushGoals();
-    }
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    // pagehide fires on hard reload / back-forward navigation where visibilitychange may not
-    window.addEventListener("pagehide", flushGoals);
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("pagehide", flushGoals);
-    };
-  }, []);
-
-  // On assignments change: debounced save to server
-  useEffect(() => {
-    if (!storageLoaded || !serverHydrated) return;
-    const t = setTimeout(() => {
-      const persistableAssignments = getPersistableDayAssignments(dayAssignments);
-      const snapshot = JSON.stringify(persistableAssignments);
-      if (snapshot === acknowledgedAssignments.current) return;
-      assignmentsSaveControllerRef.current?.abort();
-      const controller = new AbortController();
-      assignmentsSaveControllerRef.current = controller;
-      fetchApi("/api/assignments", {
-        method: "PUT",
-        body: JSON.stringify({ assignments: persistableAssignments }),
-        signal: controller.signal,
-      })
-        .catch((err) => {
-          if (!isAbortError(err)) {
-            console.error("[goals-workspace] save assignments failed:", err);
-          }
-        })
-        .finally(() => {
-          if (assignmentsSaveControllerRef.current === controller) {
-            assignmentsSaveControllerRef.current = null;
-          }
-        });
-    }, 2000);
-    return () => clearTimeout(t);
-  }, [dayAssignments, storageLoaded, serverHydrated]);
-
-  useEffect(() => () => {
-    goalsSaveControllerRef.current?.abort();
-    assignmentsSaveControllerRef.current?.abort();
+    const retry = () => setRetryCount(n => n + 1);
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
   }, []);
 
   return {
@@ -248,5 +193,7 @@ export function useGoalsSync(storageScope: string) {
     setDayAssignments,
     storageLoaded,
     serverHydrated,
+    syncError,
+    retrySync: () => setRetryCount(n => n + 1),
   };
 }
