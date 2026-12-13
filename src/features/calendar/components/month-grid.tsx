@@ -120,7 +120,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                   )}
                 </div>
 
-                {fast&&<span className="text-[10px] leading-none text-violet-700 md:hidden">Fast</span>}
+                {fast&&<span className="absolute bottom-1 right-0.5 text-[9px] leading-none text-violet-700 md:hidden">Fast</span>}
                 {/* Time pills — stacked, compact */}
                 <CalendarMetaPills pills={timeSlots} density="compact" orientation="vertical" align="end" className="hidden md:flex" />
               </div>
@@ -165,7 +165,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
         })}
       </div>
         {showHolidayLabels&&<div className="grid h-6 grid-cols-7 items-center px-1 md:hidden">
-          {monthWeekEvents(week.days,showOutsideMonthDays).filter(e=>/^(Chanukah|Pesach|Passover|Sukkot|Sukkos|Shavuot|Shavuos|Rosh Hashana|Yom Kippur|Purim|Shemini Atzeret|Simchat Torah)/i.test(e.label)).sort((a,b)=>(b.end-b.start)-(a.end-a.start)).slice(0,1).map(event=><span key={event.label} title={event.label} style={{gridColumn:(event.start+1)+" / "+(event.end+2)}} className="mx-0.5 truncate rounded bg-amber-50 px-0.5 py-0.5 text-center text-[10px] font-medium text-amber-900">{event.label}</span>)}
+          {monthWeekEvents(week.days,showOutsideMonthDays).filter(e=>/^(Chanukah|Pesach|Passover|Sukkot|Sukkos|Shavuot|Shavuos|Rosh Hashana|Yom Kippur|Purim|Shemini Atzeret|Simchat Torah)\b/i.test(e.label)&&!/\bKatan\b/i.test(e.label)).sort((a,b)=>(b.end-b.start)-(a.end-a.start)).slice(0,1).map(event=><span key={event.label} title={event.label} style={{gridColumn:(event.start+1)+" / "+(event.end+2)}} className="mx-0.5 block min-w-0 truncate whitespace-nowrap rounded bg-amber-50 px-0.5 py-0.5 text-center text-[10px] font-medium text-amber-900">{event.label}</span>)}
         </div>}
       </div>)}
       {selected&&<div className="flex flex-wrap items-center gap-2 px-3 py-2 md:px-4">
