@@ -39,7 +39,8 @@ import {
 } from "@dnd-kit/core";
 import { DrawerGoalTray } from "@/features/planner/components/goal-tray";
 import { MobileGoalSheet } from "@/features/calendar/components/mobile-goal-sheet";
-import { Plus, Target } from "lucide-react";
+import { Plus } from "lucide-react";
+import { MobileAddMenu } from "@/features/calendar/components/mobile-add-menu";
 import { isPrebuiltGoal } from "@/features/goals/lib/prebuilt-goals";
 import { MobileCalendarActionSheet } from "@/features/calendar/components/mobile-calendar-action-sheet";
 import { type DayAssignment } from "@/features/planner/lib/day-assignment-store";
@@ -480,13 +481,14 @@ export function CalendarWorkspace({
   // Desktop preference is independent of the transient mobile planning sheet.
   const [trayOpen, setTrayOpen] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [mobileAddOpen, setMobileAddOpen] = useState(false);
   const [mobileAction, setMobileAction] = useState<"task" | "schedule" | null>(null);
   const [scheduleAssignmentId, setScheduleAssignmentId] = useState<string>();
   const [focusAssignmentId, setFocusAssignmentId] = useState(calendar.focusAssignmentId);
   const [isPhone, setIsPhone] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(max-width: 767px)");
-    const update = () => { setIsPhone(query.matches); if (!query.matches) { setMobileSheetOpen(false); setMobileAction(null); } };
+    const update = () => { setIsPhone(query.matches); if (!query.matches) { setMobileSheetOpen(false); setMobileAddOpen(false); setMobileAction(null); } };
     update();
     query.addEventListener("change", update);
     try { setTrayOpen(localStorage.getItem("goal-tray-open") === "true"); } catch { /* storage unavailable */ }
@@ -995,11 +997,23 @@ export function CalendarWorkspace({
         </DndContext>
       </div>
 
-      {!mobileSheetOpen && !mobileAction && !sidePanelDate && !amountPrompt && !capBlockedGoal && !activeGoalId && (
+      {!mobileAddOpen && !mobileSheetOpen && !mobileAction && !sidePanelDate && !amountPrompt && !capBlockedGoal && !activeGoalId && (
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[41] flex items-center justify-end gap-2 px-3 md:hidden" aria-label="Quick calendar actions">
-          <button type="button" onClick={() => setMobileSheetOpen(true)} aria-haspopup="dialog" aria-label="Plan an existing goal" className="pointer-events-auto flex min-h-11 items-center gap-1.5 rounded-xl border border-brand/20 bg-white px-3 text-sm font-semibold text-brand shadow-lg"><Target className="h-5 w-5" aria-hidden="true" /> Plan goal</button>
-          <button type="button" onClick={() => setMobileAction("task")} aria-haspopup="dialog" aria-label="Add task" className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-lg active:scale-95"><Plus className="h-7 w-7" aria-hidden="true" /></button>
+          <button type="button" onClick={() => setMobileAddOpen(true)} aria-haspopup="dialog" aria-label="Add to calendar" className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-lg active:scale-95"><Plus className="h-7 w-7" aria-hidden="true" /></button>
         </div>
+      )}
+      {mobileAddOpen && isPhone && (
+        <MobileAddMenu
+          date={calendar.selectedDate}
+          hasUnscheduled={plannerDayAssignments.some(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed && !a.scheduledTime && goals.some(g => g.id === a.goalId))}
+          onClose={() => setMobileAddOpen(false)}
+          onChoose={(action) => {
+            setMobileAddOpen(false);
+            setScheduleAssignmentId(undefined);
+            if (action === "goal") setMobileSheetOpen(true);
+            else setMobileAction(action);
+          }}
+        />
       )}
       {mobileAction && isPhone && (
         <MobileCalendarActionSheet
@@ -1007,7 +1021,7 @@ export function CalendarWorkspace({
           date={calendar.selectedDate}
           defaultDuration={preferences.timelineDefaultDurationMins}
           initialAssignmentId={scheduleAssignmentId}
-          options={plannerDayAssignments.filter(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed).flatMap(a => {
+          options={plannerDayAssignments.filter(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed && (mobileAction !== "schedule" || !!scheduleAssignmentId || !a.scheduledTime)).flatMap(a => {
             const goal = goals.find(g => g.id === a.goalId);
             return goal ? [{ id: a.id, title: goal.title, time: a.scheduledTime, duration: a.durationMins, canRename: !isPrebuiltGoal(goal.id) && goal.source !== "preset", recurring: !goal.adhoc }] : [];
           })}
@@ -1038,10 +1052,11 @@ export function CalendarWorkspace({
             if (nextTitle !== goal.title) renameGoal(goal.id, nextTitle);
             setFocusAssignmentId(id);
             setMobileAction(null);
+            if (calendar.view !== "day") calendar.setDateAndView(calendar.selectedDate, "day");
             return null;
           }}
           onUnschedule={(id) => { if (plannerDayAssignments.some(a => a.id === id && a.date === selectedIso && !a.disabled && !a.skipped && !a.completed)) unscheduleAssignment(id); setMobileAction(null); }}
-          onPlanGoal={() => { setMobileAction(null); setMobileSheetOpen(true); }}
+          onBackToAdd={() => { setMobileAction(null); setScheduleAssignmentId(undefined); setMobileAddOpen(true); }}
         />
       )}
 

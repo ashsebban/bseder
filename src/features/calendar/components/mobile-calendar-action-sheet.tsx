@@ -15,12 +15,12 @@ type Props = {
   onAdd: (title: string, time: string, duration: number) => void;
   onSchedule: (id: string, time: string, duration: number, title: string) => string | null;
   onUnschedule: (id: string) => void;
-  onPlanGoal: () => void;
+  onBackToAdd: () => void;
 };
 
 const fieldClass = "mt-1 block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-line bg-white px-3 text-base font-normal text-text";
 const durations = [15, 30, 45, 60, 90, 120];
-export function MobileCalendarActionSheet({ mode, date, defaultDuration, options, initialAssignmentId, onClose, onAdd, onSchedule, onUnschedule, onPlanGoal }: Props) {
+export function MobileCalendarActionSheet({ mode, date, defaultDuration, options, initialAssignmentId, onClose, onAdd, onSchedule, onUnschedule, onBackToAdd }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const initial = options.find(a => a.id === initialAssignmentId) ?? options[0];
   const direct = mode === "schedule" && options.some(a => a.id === initialAssignmentId);
@@ -74,7 +74,7 @@ export function MobileCalendarActionSheet({ mode, date, defaultDuration, options
         </div>
         <footer className="shrink-0 space-y-1 border-t border-line px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <button type="submit" disabled={!enabled} className="min-h-11 w-full rounded-xl bg-brand px-4 text-sm font-semibold text-white disabled:opacity-40">{mode==="task"?"Add task":"Save changes"}</button>
-          {mode==="schedule"&&selected?.time?<button type="button" onClick={()=>onUnschedule(assignmentId)} className="min-h-11 w-full text-xs font-semibold text-text-muted">Remove time · keep task</button>:<button type="button" onClick={onPlanGoal} className="min-h-11 w-full text-xs font-semibold text-brand">Plan an existing goal instead</button>}
+          {mode==="schedule"&&selected?.time?<button type="button" onClick={()=>onUnschedule(assignmentId)} className="min-h-11 w-full text-xs font-semibold text-text-muted">Remove time · keep task</button>:<button type="button" onClick={onBackToAdd} className="min-h-11 w-full text-xs font-semibold text-brand">Back to add options</button>}
         </footer>
       </form>
     </dialog>

@@ -429,7 +429,6 @@ function DayTimeline({
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">Timeline</p>
         <div className="flex items-center gap-1.5">
         {zmanim && <button type="button" onClick={() => onOpenZmanim?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Sun className="h-4 w-4"/> Zmanim</button>}
-        {onOpenSchedule && <button type="button" onClick={() => onOpenSchedule()} className="flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-soft px-3 text-xs font-semibold text-brand md:hidden"><Clock className="h-4 w-4" aria-hidden="true" /> Schedule</button>}
         <button
           type="button"
           aria-label="Timeline settings"
@@ -1003,9 +1002,9 @@ export function DayFocus({
       <section className="order-first min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-1.5 md:hidden" aria-label="Scheduled items">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-slate-800">Scheduled</h2>
-          <div className="flex gap-3">{zmanim && <button type="button" onClick={() => openZmanim()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Sun className="h-4 w-4"/> Zmanim</button>}<button type="button" onClick={() => onOpenSchedule?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Clock className="h-4 w-4" /> Schedule</button></div>
+          <div className="flex gap-3">{zmanim && <button type="button" onClick={() => openZmanim()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Sun className="h-4 w-4"/> Zmanim</button>}</div>
         </div>
-        {assignedItems.filter(({assignment}) => assignment.scheduledTime).length === 0 ? <p className="pb-2 text-xs text-slate-500">No timed tasks yet. Set a time to plan your day.</p> : assignedItems.filter(({assignment}) => assignment.scheduledTime).sort((a,b)=>(a.assignment.scheduledTime ?? "").localeCompare(b.assignment.scheduledTime ?? "")).map(({assignment,goal}) => (
+        {assignedItems.filter(({assignment}) => assignment.scheduledTime).length === 0 ? <p className="pb-2 text-xs text-slate-500">No timed tasks yet. Use + to schedule a task.</p> : assignedItems.filter(({assignment}) => assignment.scheduledTime).sort((a,b)=>(a.assignment.scheduledTime ?? "").localeCompare(b.assignment.scheduledTime ?? "")).map(({assignment,goal}) => (
           <div key={assignment.id} ref={assignment.id === focusAssignmentId ? focusedRowRef : undefined} className={cn("flex scroll-mt-20 items-start gap-2 border-t border-slate-100 px-1 py-2", assignment.id === focusAssignmentId && "rounded-lg bg-brand-soft ring-1 ring-brand/30")}>
             <div className="w-[4.5rem] shrink-0 pt-0.5 text-xs font-semibold tabular-nums text-brand">{formatClockTime(assignment.scheduledTime, timeFormat)}<span className="mt-1 block font-normal text-slate-500">{assignment.durationMins ?? timelineDefaultDurationMins} min</span></div>
             <div className="min-w-0 flex-1"><p className={cn("break-words text-sm font-semibold text-slate-800", assignment.completed && "line-through text-slate-500")}>{goal.title}</p>{assignment.location && <p className="mt-0.5 flex items-start gap-1 break-words text-xs leading-snug text-slate-600"><MapPin className="mt-0.5 h-3 w-3 shrink-0"/><span className="min-w-0 break-words">{assignment.location}</span></p>}</div>
