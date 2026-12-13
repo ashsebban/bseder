@@ -187,7 +187,7 @@ export function AddGoalsModal({
             <button
               type="button"
               onClick={() => setSelectedBundle(null)}
-              className="flex items-center gap-1.5 text-xs font-semibold text-text-muted transition hover:text-text"
+              className="flex min-h-11 items-center gap-1.5 text-sm font-semibold text-text-muted transition hover:text-text"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               {browseOnly?"All routines":"All Bundles"}
@@ -198,7 +198,7 @@ export function AddGoalsModal({
           </div>
 
           {/* Goal list */}
-          <div className="flex-1 overflow-y-auto px-5 py-4">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
             <div className="flex flex-col gap-2.5">
               {bundleDefs.map((def) => (
                 <GoalCard
@@ -238,7 +238,7 @@ export function AddGoalsModal({
           </div>
 
           {/* Tab content — scrollable */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {activeTab === "individual" ? (
               <IndividualGoalsTab
                 selectedCategory={selectedCategory}

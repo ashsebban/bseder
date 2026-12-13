@@ -343,7 +343,7 @@ function DayTimeline({
     if (!el || !Number.isFinite(minutes)) return;
     const top = Math.max(0, minutes - 30);
     if (window.matchMedia("(max-width: 767px)").matches) {
-      const header = document.querySelector(\'nav[aria-label="Main navigation"]\')?.getBoundingClientRect().height ?? 56;
+      const header = document.querySelector('nav[aria-label="Main navigation"]')?.getBoundingClientRect().height ?? 56;
       window.scrollBy({ top: el.getBoundingClientRect().top + top - header - 12 });
     } else {
       el.scrollTop = top;
@@ -424,11 +424,11 @@ function DayTimeline({
   return (
     <div data-day-timeline className="relative flex scroll-mt-20 flex-col rounded-xl border border-slate-200/80 bg-white shadow-sm md:rounded-2xl">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-100 px-3 py-1 md:px-4 md:py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 border-b border-slate-100 px-3 py-1 md:px-4 md:py-3">
         <p className="text-sm font-semibold text-slate-700">Schedule</p>
         <div className="flex items-center gap-1.5">
         {isToday&&<button type="button" onClick={()=>jumpToMinute(parseHHMM(nowTime()))} className="min-h-11 min-w-11 px-2 text-sm font-semibold text-brand">Now</button>}
-        {(!isToday || timelineStart!=="now")&&<button type="button" onClick={()=>jumpToMinute(timelineStart==="morning"?480: firstScheduledTime?parseHHMM(firstScheduledTime):480)} className="min-h-11 min-w-11 px-2 text-xs font-semibold text-brand md:hidden">Jump</button>}
+        {(!isToday || timelineStart!=="now")&&<button type="button" onClick={()=>jumpToMinute(timelineStart==="morning"?480: firstScheduledTime?parseHHMM(firstScheduledTime):480)} className="min-h-11 min-w-11 px-2 text-xs font-semibold text-brand md:hidden">{timelineStart==="morning"?"8 AM":firstScheduledTime?"First task":"8 AM"}</button>}
         {zmanim && <button type="button" onClick={() => onOpenZmanim?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Sun className="h-4 w-4"/> Zmanim</button>}
         <button
           type="button"
@@ -448,7 +448,7 @@ function DayTimeline({
       {dragNotice && <p role="status" className="border-b border-amber-100 bg-amber-50 px-3 py-2 text-xs text-amber-800">{dragNotice}</p>}
       {/* Inline settings panel */}
       {settingsOpen && (
-        <div className="absolute right-2 top-12 z-[65] w-[min(19rem,calc(100%-1rem))] space-y-2 rounded-xl border border-line bg-white p-3 shadow-lg md:static md:w-auto md:rounded-none md:border-0 md:border-b md:bg-slate-50/50 md:px-4 md:py-3 md:shadow-none"><div className="flex items-center justify-between md:hidden"><span className="text-xs font-bold">Timeline settings</span><button type="button" aria-label="Close timeline settings" onClick={()=>setSettingsOpen(false)} className="flex h-11 w-11 items-center justify-center"><X className="h-4 w-4"/></button></div>
+        <div className="min-w-0 space-y-2 border-b border-line bg-slate-50/50 px-3 py-2 md:px-4 md:py-3"><div className="flex items-center justify-between md:hidden"><span className="text-xs font-bold">Timeline settings</span><button type="button" aria-label="Close timeline settings" onClick={()=>setSettingsOpen(false)} className="flex h-11 w-11 items-center justify-center"><X className="h-4 w-4"/></button></div>
           <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2.5">
             <span className="md:w-28 shrink-0 text-[10.5px] font-semibold text-slate-500">Snap to grid</span>
             <div className="flex flex-wrap gap-1">
@@ -493,7 +493,7 @@ function DayTimeline({
       )}
 
       {focusedAssignment?.location && <div className="flex items-start gap-2 border-b border-line bg-brand-soft px-3 py-2 text-xs text-slate-700 md:hidden"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand"/><div className="min-w-0"><strong>{goals.find(g=>g.id===focusedAssignment.goalId)?.title} · {formatClockTime(focusedTime,timeFormat)}</strong><p className="mt-0.5 break-words">{focusedAssignment.location}</p></div></div>}
-      {/* Scroll container — always clip x, scroll y */}
+      {/* Phone: page scroll. Desktop: dedicated timeline scroll. */}
       <div
         ref={scrollRef}
         className="relative min-w-0 md:h-[600px] md:overflow-y-auto md:overflow-x-hidden"

@@ -28,6 +28,7 @@ export function LocationSearch({
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<GeocodedLocation[]>([]);
   const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState(false);
   const [recents, setRecents] = useState<RecentLocation[]>([]);
 
   useEffect(() => {
@@ -35,12 +36,14 @@ export function LocationSearch({
   }, [open]);
 
   useEffect(() => {
+    setSearchError(false);
     if (!open || query.trim().length < 3) {
       setResults([]);
       setSearching(false);
       return;
     }
 
+    setResults([]);
     setSearching(true);
     let cancelled = false;
     const handle = window.setTimeout(async () => {
@@ -48,7 +51,7 @@ export function LocationSearch({
         const nextResults = await autocompleteAddress(query);
         if (!cancelled) setResults(nextResults);
       } catch {
-        if (!cancelled) setResults([]);
+        if (!cancelled) { setResults([]); setSearchError(true); }
       } finally {
         if (!cancelled) setSearching(false);
       }
@@ -80,7 +83,7 @@ export function LocationSearch({
           />
         </label>
 
-        {searching && <p className="mt-2 text-[11px] text-slate-400">Searching...</p>}
+        <div role="status" className="mt-2 text-sm text-text-muted">{searching ? "Searching…" : searchError ? "Location search failed. Try again." : query.trim().length >= 3 && results.length === 0 ? "No matching locations. Try another city or address." : null}</div>
 
         {results.length > 0 && (
           <div className="mt-3 flex flex-col gap-1">
