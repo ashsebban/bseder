@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Trash2, Check, X, Plus } from "lucide-react";
+import { Pencil, Trash2, Check, X, Plus, Ellipsis } from "lucide-react";
 import { TriColorProgressBar } from "@/features/goals/components/tri-color-progress-bar";
 import { KillStreakModal } from "@/components/ui/modal";
 import { DailyBacklogBadge } from "@/features/planner/components/daily-backlog-badge";
@@ -47,6 +47,7 @@ export function GoalRow({
   notDoneLabel,
 }: GoalRowProps) {
   const [updatingProgress, setUpdatingProgress] = useState(false);
+  const [mobileMenu,setMobileMenu] = useState(false);
   const [inputValue, setInputValue] = useState(String(goal.current ?? 0));
   const [killStreakOpen, setKillStreakOpen] = useState(false);
 
@@ -142,8 +143,22 @@ export function GoalRow({
   })();
 
   return (
-    <div className="group py-2.5">
-      <div className="flex min-w-0 flex-col gap-2 lg:flex-row lg:items-center lg:gap-3">
+    <div className="group py-1.5 md:py-2.5">
+      <div className="md:hidden">
+        <div className="flex min-w-0 items-center gap-1">
+          <div className="min-w-0 flex-1">
+            {onEdit ? <button type="button" onClick={onEdit} className="block w-full min-h-9 text-left text-sm font-semibold text-text"><span className="break-words">{goal.title}</span></button> : <p className="break-words text-sm font-semibold text-text">{goal.title}</p>}
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-text-muted">{detail&&<span>{detail}</span>}{streak>0&&<span className="font-semibold text-orange-600">{streak}d streak</span>}</div>
+            <DailyBacklogBadge goalTitle={goal.title} entries={dailyBacklogEntries} onResolveDate={onResolveBacklogDate}/>
+          </div>
+          {isBinaryGoal&&onToggleDate ? <button type="button" aria-pressed={isDone} aria-label={(isDone?"Mark incomplete: ":"Mark done: ")+goal.title} onClick={()=>onToggleDate(todayIsoStr)} className="flex h-11 w-11 shrink-0 items-center justify-center"><span className={"flex h-5 w-5 items-center justify-center rounded-full border-2 "+(isDone?"border-success bg-success text-white":"border-slate-300")} >{isDone&&<Check className="h-3.5 w-3.5" strokeWidth={3}/>}</span></button> : onUpdateProgress&&!updatingProgress?<button type="button" onClick={()=>{setInputValue(String(goal.current??0));setUpdatingProgress(true);}} className="flex min-h-11 shrink-0 items-center gap-1 px-1 text-xs font-semibold text-brand"><Plus className="h-3.5 w-3.5"/>Log</button>:null}
+          {showMenu&&(onEdit||onDelete)&&<button type="button" aria-label={"Actions for "+goal.title} aria-expanded={mobileMenu} onClick={()=>setMobileMenu(v=>!v)} className="flex h-11 w-9 shrink-0 items-center justify-center text-text-muted"><Ellipsis className="h-5 w-5"/></button>}
+        </div>
+        {(!isBinaryGoal || (rollupProgress && rollupProgress.total>1)) && <div className="mt-1 flex items-center gap-2"><div className="min-w-0 flex-1">{progressBar}</div><span className="text-xs font-semibold tabular-nums text-text-muted">{numericLabel??binaryRollupLabel}</span></div>}
+        {updatingProgress&&<div className="mt-2 flex flex-wrap items-center gap-1.5"><input aria-label="Progress amount" type="number" min={0} value={inputValue} onChange={e=>setInputValue(e.target.value)} className="min-h-11 w-20 rounded-lg border border-line px-2 text-base"/><span className="text-xs text-text-muted">{goal.targetUnit}</span><button type="button" onClick={handleUpdateConfirm} className="min-h-11 rounded-lg bg-brand px-3 text-xs font-semibold text-white">Save</button><button type="button" onClick={()=>setUpdatingProgress(false)} className="min-h-11 px-2 text-xs text-text-muted">Cancel</button></div>}
+        {mobileMenu&&<div className="mt-1 flex items-center justify-end gap-2 rounded-lg bg-slate-50 px-2">{onEdit&&<button type="button" className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand" onClick={()=>{setMobileMenu(false);onEdit();}}><Pencil className="h-3.5 w-3.5"/>Edit goal</button>}{onDelete&&<button type="button" className="flex min-h-11 items-center gap-1 px-2 text-xs font-semibold text-red-600" onClick={()=>{if(window.confirm("Delete "+goal.title+"?")){setMobileMenu(false);onDelete();}}}><Trash2 className="h-3.5 w-3.5"/>Delete</button>}</div>}
+      </div>
+      <div className="hidden min-w-0 flex-col gap-2 md:flex lg:flex-row lg:items-center lg:gap-3">
         {/* Content */}
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 flex-wrap items-center gap-2 lg:flex-nowrap">
