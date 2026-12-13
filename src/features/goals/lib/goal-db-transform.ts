@@ -141,10 +141,9 @@ type GoalWithRelations = Prisma.GoalGetPayload<{
 export function dbRecordToGoal(record: GoalWithRelations): Goal {
   const activeDays = record.activeDays.map((r) => indexToDayKey(r.dayOfWeek));
   const individualExcludes = record.exclusions.map((r) => r.holidayKey);
-  const completedDates = record.assignments
+  const completedDates = [...new Set(record.assignments
     .map((a) => dateToIso(a.occurrenceDate ?? a.date))
-    .filter((d): d is string => d !== undefined)
-    .sort();
+    .filter((d): d is string => d !== undefined))].sort();
 
   const milestones = record.milestones
     .sort((a, b) => a.sortOrder - b.sortOrder)
@@ -297,9 +296,9 @@ export function dbRecordToDayAssignment(record: AssignmentRow): DayAssignment {
 }
 
 export function activeDayIndices(goal: Goal): number[] {
-  return (goal.activeDays ?? []).map(dayKeyToIndex);
+  return [...new Set((goal.activeDays ?? []).filter(key => DAY_KEYS.includes(key as DayKey)).map(dayKeyToIndex))];
 }
 
 export function individualExclusionKeys(goal: Goal): string[] {
-  return goal.exclusions ?? goal.excludes?.individual ?? [];
+  return [...new Set(goal.exclusions ?? goal.excludes?.individual ?? [])];
 }
