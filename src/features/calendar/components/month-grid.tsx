@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ChevronRight } from "lucide-react";
-import { monthCellHebrewLabel,monthEventShortLabel,monthWeekEvents } from "@/features/calendar/lib/month-display";
+import { monthCellHebrewLabel,monthEventShortLabel,monthWeekEvents,isMajorMonthHoliday } from "@/features/calendar/lib/month-display";
 import { cn } from "@/lib/cn";
 import type { CalendarMonth } from "@/features/calendar/types/calendar";
 import { CalendarMetaPills, buildCalendarMetaPills } from "@/features/planner/components/calendar-meta-pills";
@@ -165,7 +165,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
         })}
       </div>
         {showHolidayLabels&&<div className="grid h-6 grid-cols-7 items-center px-1 md:hidden">
-          {monthWeekEvents(week.days,showOutsideMonthDays).filter(e=>/^(Chanukah|Pesach|Passover|Sukkot|Sukkos|Shavuot|Shavuos|Rosh Hashana|Yom Kippur|Purim|Shemini Atzeret|Simchat Torah)\b/i.test(e.label)&&!/\bKatan\b/i.test(e.label)).sort((a,b)=>(b.end-b.start)-(a.end-a.start)).slice(0,1).map(event=><span key={event.label} title={event.label} style={{gridColumn:(event.start+1)+" / "+(event.end+2)}} className="mx-0.5 block min-w-0 truncate whitespace-nowrap rounded bg-amber-50 px-0.5 py-0.5 text-center text-[10px] font-medium text-amber-900">{event.label}</span>)}
+          {monthWeekEvents(week.days,showOutsideMonthDays).filter(e=>isMajorMonthHoliday(e.label)).sort((a,b)=>(b.end-b.start)-(a.end-a.start)).slice(0,1).map(event=><span key={event.label} title={event.label} style={{gridColumn:(event.start+1)+" / "+(event.end+2)}} className="mx-0.5 block min-w-0 truncate whitespace-nowrap rounded bg-amber-50 px-0.5 py-0.5 text-center text-[10px] font-medium text-amber-900">{event.label}</span>)}
         </div>}
       </div>)}
       {selected&&<div className="flex flex-wrap items-center gap-2 px-3 py-2 md:px-4">
