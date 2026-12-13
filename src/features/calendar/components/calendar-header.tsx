@@ -191,12 +191,12 @@ export function CalendarHeader({
   }
 
   return (
-    <header className="relative min-w-0 border-b border-line pb-3 pt-1 md:rounded-xl md:border md:bg-white md:px-4 md:py-3">
-      <div className="grid min-w-0 gap-x-4 gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="flex min-w-0 items-center gap-x-1 md:flex-wrap md:gap-x-3 md:gap-y-2 lg:row-start-1">
+    <header className="relative min-w-0 border-b border-line pb-2 pt-0 md:rounded-xl md:border md:bg-white md:px-4 md:py-3">
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 md:grid-cols-1 lg:gap-x-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="col-span-2 flex min-w-0 items-center gap-x-1 md:col-span-1 md:flex-wrap md:gap-x-3 md:gap-y-2 lg:row-start-1">
           <h1 className="hidden min-w-0 break-words text-2xl font-extrabold leading-tight text-text md:block">{title}</h1>
           <label className="relative flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg text-lg font-semibold leading-tight text-text focus-within:ring-2 focus-within:ring-brand md:hidden">
-            <span className="min-w-0"><span className="block">{view === "day" ? selectedDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : title}</span>{view==="day"&&hebrewDate&&<span lang="he" dir="rtl" className="beseder-hebrew-date block text-left text-xs text-text-muted">{hebrewDate}</span>}</span><CalendarDays className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+            <span className="min-w-0"><span className="block">{view === "day" ? selectedDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : title}</span>{view==="month"&&subtitle&&<span lang="he" dir="rtl" className="block text-left text-xs font-normal text-text-muted">{subtitle}</span>}{view==="day"&&hebrewDate&&<span lang="he" dir="rtl" className="beseder-hebrew-date block text-left text-xs text-text-muted">{hebrewDate}</span>}</span><CalendarDays className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
             <input aria-label={jumpLabel} type={jumpInputType} value={jumpValue} onChange={(event) => handleJumpChange(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
           </label>
           {hebrewYear && (
@@ -223,7 +223,7 @@ export function CalendarHeader({
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 lg:row-start-1 lg:justify-end lg:self-center">
+        <div className="order-3 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0 md:order-none lg:row-start-1 lg:justify-end lg:self-center">
           <Link
             href={locationHref}
             className={cn(
@@ -239,19 +239,19 @@ export function CalendarHeader({
           {localTime ? (
             <>
               <span className="hidden h-1 w-1 rounded-full bg-text-subtle sm:inline-block" />
-              <span className="text-sm tabular-nums text-text-muted">{localTime}</span>
+              <span className="hidden text-sm tabular-nums text-text-muted md:inline">{localTime}</span>
             </>
           ) : null}
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-center gap-2 lg:row-start-2 lg:self-center">
+        <div className="order-2 col-span-2 flex min-w-0 flex-wrap items-center gap-1 md:col-span-1 md:order-none lg:row-start-2 lg:self-center">
           <SegmentedTabs value={view} onValueChange={onViewChange} options={[...options]} size="sm" className="grid w-full grid-cols-3 p-0.5 md:inline-flex md:w-auto md:p-1" />
           {subtitle ? (
-            <p className={cn("min-w-0 text-xs text-text-muted md:text-sm",view==="month"&&"w-full text-center md:w-auto md:text-left")} dir={view==="month"?"rtl":undefined}>{subtitle}</p>
+            <p className={cn("min-w-0 text-xs text-text-muted md:text-sm",view==="month"&&"hidden md:block md:w-auto md:text-left")} dir={view==="month"?"rtl":undefined}>{subtitle}</p>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 lg:row-start-2 lg:justify-end lg:self-center">
+        <div className="order-4 flex min-w-0 flex-wrap items-center gap-1 md:order-none lg:row-start-2 lg:justify-end lg:self-center">
           <div className={cn("inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-lg px-2 text-xs font-medium", view==="month"?"text-text-muted":ambient.chipClass, !zmanContext?.nextLabel && "hidden md:inline-flex")}>
             <AmbientIcon className={cn("h-4 w-4", ambient.iconClass)} />
             {zmanContext?.nextLabel ? (
