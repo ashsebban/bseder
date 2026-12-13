@@ -265,7 +265,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
 
   const hasPersistedFiltersRef = useRef(false);
   const [settingsHydratedScope, setSettingsHydratedScope] = useState<string | null>(null);
-  const {groups:shulGroups,loading,refetching,warning:scheduleWarning,directoryLimited,retry:retrySchedules}=useShulSchedules({lat:searchLat,lng:searchLng,distance:filters.distanceMi,nusach:filters.nusach,dateOffset,dateKey:getTargetIsoDate(dateOffset),maarivWindow:getMaarivWindowKey("maariv",dateOffset),activePrayer:filters.prayer,enabled:settingsHydratedScope===storageScope});
+  const {groups:shulGroups,knownDirectory,loading,refetching,warning:scheduleWarning,directoryLimited,retry:retrySchedules}=useShulSchedules({lat:searchLat,lng:searchLng,distance:filters.distanceMi,nusach:filters.nusach,dateOffset,dateKey:getTargetIsoDate(dateOffset),maarivWindow:getMaarivWindowKey("maariv",dateOffset),activePrayer:filters.prayer,enabled:settingsHydratedScope===storageScope});
   const waitingForLocation=searchLat===null||searchLng===null;
 
   useEffect(() => {
@@ -449,9 +449,10 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   }, [filteredGroups]);
 
   const mapShuls = useMemo<MapShul[]>(() => {
-    return searchedGroups.map((group, index)=>({group,position:index+1})).filter(({ group }) => {
+    const source=loading?knownDirectory.filter(g=>shulMatchesSearch(g,searchQuery)):searchedGroups;
+    return source.map((group, index)=>({group,position:index+1})).filter(({ group }) => {
       if (mapMode === "saved") return favoriteIds.has(group.shulId);
-      if (mapMode === "next") return hasUpcomingOccurrence(group, dateOffset);
+      if (mapMode === "next") return loading||hasUpcomingOccurrence(group, dateOffset);
       return true;
     }).map(({ group, position }) => {
       const next = group.occurrences.find((occurrence) => occurrence.minutesUntil >= 0);
@@ -466,12 +467,13 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         phone: group.phone,
         rabbi: group.rabbi,
         position,
+        schedulePending:loading,
         nextTime: next?.time,
         prayer: next?.prayer,
         minutesUntil: next?.minutesUntil,
       };
     });
-  }, [searchedGroups, mapMode, favoriteIds, dateOffset]);
+  }, [searchedGroups, mapMode, favoriteIds, dateOffset, loading,knownDirectory,searchQuery]);
 
   const conditionTargets = useMemo<ShulConditionTarget[]>(() => {
     const selectedGroup = selectedShulId
@@ -843,7 +845,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
           )}
         </div>
 
-        <div className={cn("relative h-[clamp(300px,46dvh,500px)] shrink-0 overflow-hidden bg-slate-100 lg:block lg:flex-1 lg:h-auto lg:min-h-[360px]",mobileView==="map"?"block":"hidden")}>
+        <div className={cn("relative isolate h-[clamp(300px,46dvh,500px)] shrink-0 overflow-hidden bg-slate-100 lg:block lg:flex-1 lg:h-auto lg:min-h-[360px]",mobileView==="map"?"block":"hidden")}>
           <div className="absolute right-3 top-3 z-[1000] flex overflow-hidden rounded-lg border border-white/80 bg-white/95 p-0.5 shadow-lg backdrop-blur">
             {([
               ["next", "Next"],

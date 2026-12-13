@@ -23,6 +23,7 @@ export interface MapShul {
   rabbi?: string;
   position?: number;
   nextTime?: string;
+  schedulePending?: boolean;
   prayer?: Prayer;
   minutesUntil?: number;
 }
@@ -239,7 +240,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
                 ${untilLabel ? `<span class="shul-popup-until">${escapeHtml(untilLabel)}</span>` : ""}
               </div>
             </div>`
-          : `<div class="shul-popup-empty">No upcoming ${escapeHtml(prayerLabel)} shown</div>`;
+          : `<div class="shul-popup-empty">${s.schedulePending?"Checking minyan times…":"No upcoming "+escapeHtml(prayerLabel)+" shown"}</div>`;
         const phoneHref = s.phone ? s.phone.replace(/\D/g, "") : "";
         const phoneLink = phoneHref
           ? `<a href="tel:${phoneHref}" class="shul-popup-action shul-popup-action-ghost">Call</a>`

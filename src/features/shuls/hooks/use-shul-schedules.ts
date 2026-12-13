@@ -70,5 +70,6 @@ export function useShulSchedules({lat,lng,distance,nusach,dateOffset,dateKey,maa
  useEffect(()=>requestRef.current(),[activePrayer]);
  const entry=state.key===key?state.entries[activePrayer]:undefined;
  const groups=useMemo(()=>entry?.groups?ageShulGroups(entry.groups,entry.receivedAt):EMPTY_GROUPS,[entry,activePrayer]);
- return {groups,loading:enabled&&(!entry||entry.pending&&entry.groups===null),refetching:!!entry?.pending&&entry.groups!==null,warning:entry?.warning??null,directoryLimited:entry?.directoryLimited??false,retry:()=>requestRef.current(true)};
+ const knownDirectory=useMemo(()=>{if(state.key!==key)return EMPTY_GROUPS;const found=new Map<string,ShulGroup>();for(const p of PRAYERS){for(const g of state.entries[p]?.groups??[])if(!found.has(g.shulId))found.set(g.shulId,{...g,occurrences:[]});}return [...found.values()].sort((a,b)=>a.distanceMiles-b.distanceMiles);},[state,key]);
+ return {groups,knownDirectory,loading:enabled&&(!entry||entry.pending&&entry.groups===null),refetching:!!entry?.pending&&entry.groups!==null,warning:entry?.warning??null,directoryLimited:entry?.directoryLimited??false,retry:()=>requestRef.current(true)};
 }
