@@ -279,8 +279,9 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
           button?.addEventListener("click", () => onSelectRef.current(s.shulId));
         });
 
-        // Click: notify parent (selection effect handles panning + popup)
-        marker.on("click", () => onSelectRef.current(s.shulId));
+        // Keep a visible name on the desktop map after rebuilding the selected marker.
+        if(isSelected&&window.innerWidth>=1024){const name=document.createElement("span");name.textContent=s.shulName;marker.bindTooltip(name,{permanent:true,direction:"top",offset:[0,-15],className:"beseder-selected-tooltip"});}
+        marker.on("click", () => {onSelectRef.current(s.shulId);if(window.innerWidth<1024)marker.closePopup();});
         markerMapRef.current.set(s.shulId, marker);
       });
 
@@ -304,6 +305,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, userLat, userLng, fa
     <div className="relative h-full w-full" style={{isolation:"isolate"}}>
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossOrigin="" />
       <style>{`
+        .beseder-selected-tooltip { max-width: 220px; white-space: normal; font-weight: 600; color: #1e293b; border-radius: 6px; }
         .beseder-map-tiles { filter: saturate(0.30) brightness(1.045) contrast(0.92); }
         .shul-map-popup .leaflet-popup-content-wrapper {
           border: 1px solid rgba(148, 163, 184, 0.28);

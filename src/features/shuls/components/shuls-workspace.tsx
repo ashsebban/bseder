@@ -17,6 +17,7 @@ import type { ShulFilters } from "@/features/shuls/components/filter-popover";
 import { LocationSearch } from "@/features/shuls/components/location-search";
 import { SectionHeader } from "@/features/shuls/components/section-header";
 import { ShulCard } from "@/features/shuls/components/shul-card";
+import { SelectedMapShul } from "@/features/shuls/components/selected-map-shul";
 import { SmartBar } from "@/features/shuls/components/smart-bar";
 import { useToast } from "@/features/shuls/components/toast-stack";
 import type { GeocodedLocation } from "@/features/shuls/lib/geocode";
@@ -421,9 +422,9 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
     sections.discover.length === 0 &&
     sections.expired.length === 0 &&
     sections.noTimes.length > 0;
-  const shouldShowNoTimes = filters.showShulsWithoutTimes || forceNoTimesOpen;
+  const shouldShowNoTimes = filters.showShulsWithoutTimes || forceNoTimesOpen || sections.noTimes.some(g=>g.shulId===selectedShulId);
   const expiredExpanded = !expiredCollapsed || searchQuery.length > 0;
-  const noTimesExpanded = shouldShowNoTimes && (!noTimesCollapsed || forceNoTimesOpen);
+  const noTimesExpanded = shouldShowNoTimes && (!noTimesCollapsed || forceNoTimesOpen || sections.noTimes.some(g=>g.shulId===selectedShulId));
 
   const flatList = useMemo<{ group: ShulGroup; position: number }[]>(() => {
     const visibleGroups = [
@@ -683,7 +684,8 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   const discoverItems = flatList.filter(({ group }) => sections.discover.includes(group));
   const expiredItems = flatList.filter(({ group }) => sections.expired.includes(group));
   const noTimesItems = flatList.filter(({ group }) => sections.noTimes.includes(group));
-  const selectedGroup=searchedGroups.find(g=>g.shulId===selectedShulId);
+  const selectedGroup=searchedGroups.find(g=>g.shulId===selectedShulId)??(loading?knownDirectory.find(g=>g.shulId===selectedShulId):undefined);
+  const selectedMapTime=mapShuls.find(s=>s.shulId===selectedShulId)?.nextTime;
   const noTimesTitle = scheduleWarning ? "Times not available" : forceNoTimesOpen
     ? "Nearby Shuls"
     : dateOffset === 0
@@ -855,7 +857,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
               <button
                 key={mode}
                 type="button"
-                onClick={() => setMapMode(mode)}
+                onClick={() => {setMapMode(mode);setSelectedShulId(null);setExpandedShulId(null);}}
                 aria-pressed={mapMode === mode}
                 className={cn(
                   "min-h-9 rounded-md px-2.5 py-1 text-xs font-bold transition",
@@ -889,6 +891,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
 
       {mobileView==="map"&&<div className="rounded-xl border border-line bg-white lg:hidden"><div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2"><span className="text-sm font-semibold">{selectedGroup?"Selected shul":"Nearby minyanim"}</span><button type="button" onClick={()=>setMobileView("list")} className="min-h-11 text-sm font-semibold text-brand">See list →</button></div>{selectedGroup?renderCard({group:selectedGroup,position:searchedGroups.indexOf(selectedGroup)+1}):loading||waitingForLocation?<LoadingMinyan prayer={filters.prayer} locating={waitingForLocation}/>:searchedGroups.filter(g=>hasUpcomingOccurrence(g,dateOffset)).slice(0,2).map((group,index)=>renderCard({group,position:index+1}))}{!selectedGroup&&!loading&&!waitingForLocation&&!searchedGroups.some(g=>hasUpcomingOccurrence(g,dateOffset))&&<p className="p-3 text-sm text-slate-500">No upcoming times shown. Try another prayer, date or wider area.</p>}</div>}
       <p className="px-1 text-xs leading-snug text-slate-500">Schedules from GoDaven. Confirm times with the shul when needed. {directoryLimited&&"Directory results are limited to the nearest listings; minyan search covers more."}</p>
+      {mobileView==="map"&&selectedGroup&&selectedShulId&&!locationOpen&&<SelectedMapShul key={selectedShulId+":"+filters.prayer+":"+targetIsoDate} group={selectedGroup} markerTime={selectedMapTime} prayer={filters.prayer} timeFormat={prefs.timeFormat} dateOffset={dateOffset} pending={loading} isFavorite={favoriteIds.has(selectedShulId)} addedKeys={addedKeys} onClose={()=>handleCollapse(selectedShulId)} onAdd={occurrence=>{handleAdd(occurrence);handleCollapse(selectedShulId);}} onToggleFavorite={()=>handleToggleFavorite(selectedGroup)} onViewList={()=>{handleExpand(selectedShulId);setMobileView("list");}}/>}
       <LocationSearch
         open={locationOpen}
         onClose={() => setLocationOpen(false)}

@@ -15,7 +15,7 @@ const NUSACH_LABELS: Record<string, string> = {
   custom: "Not specified",
 };
 
-function formatTime(hhmm: string, timeFormat: "12h" | "24h"): string {
+export function formatTime(hhmm: string, timeFormat: "12h" | "24h"): string {
   const [hour, minute] = hhmm.split(":").map(Number);
   if (timeFormat === "12h") {
     const period = (hour ?? 0) >= 12 ? "PM" : "AM";
@@ -72,7 +72,7 @@ function formatOccurrenceStatus(occurrence: MinyanOccurrence, dateOffset: number
   return formatUntil(occurrence.minutesUntil);
 }
 
-function canAddOccurrence(occurrence: MinyanOccurrence, dateOffset: number): boolean {
+export function canAddOccurrence(occurrence: MinyanOccurrence, dateOffset: number): boolean {
   return dateOffset >= 0 && (dateOffset !== 0 || occurrence.minutesUntil >= -5);
 }
 
