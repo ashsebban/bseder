@@ -84,6 +84,19 @@ export const PUT = withApiHandler(async (request: Request) => {
     }
   }
 
+  const parents = new Map(goals.map(g => [g.id, g.parentGoalId]));
+  const checked = new Set<string>();
+  for (const goal of goals) {
+    const chain = new Set<string>();
+    let id: string | undefined = goal.id;
+    while (id && !checked.has(id)) {
+      if (chain.has(id)) throw new ApiRouteError("Circular parent goal", 409);
+      chain.add(id);
+      id = parents.get(id);
+    }
+    for (const member of chain) checked.add(member);
+  }
+
   // Serialize snapshots for one account, and use only identities from that account.
   // New rows get server-generated primary keys; old rows retain theirs.
   await db.$transaction(async (tx) => {
