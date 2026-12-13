@@ -28,6 +28,7 @@ import { getDailyBacklogEntries, type DailyBacklogEntry } from "@/features/goals
 import { OccurrenceItem } from "@/features/planner/components/occurrence-item";
 import { DayScratchpad } from "@/features/calendar/components/day-scratchpad";
 import { getDailyEncouragement } from "@/features/goals/lib/encouragement-catalog";
+import type { TimelineDragPreview } from "@/features/calendar/lib/timeline-drag";
 
 interface DayFocusProps {
   date: Date;
@@ -54,6 +55,8 @@ interface DayFocusProps {
   onReorderGoals?: (prevIds: string[], newIds: string[]) => void;
   missedBehavior?: "punish" | "forgive";
   activeDragWindowBands?: GoalTimeWindowBand[];
+  timelinePreview?: TimelineDragPreview | null;
+  dragNotice?: string;
 }
 
 // ─── Timeline constants ───────────────────────────────────────────────────────
@@ -138,14 +141,11 @@ function MinorGridLines({ snapMins }: { snapMins: number }) {
 
 // ─── Drop slot ────────────────────────────────────────────────────────────────
 function DropSlot({ minutesFromStart, snapMins }: { minutesFromStart: number; snapMins: number }) {
-  const { setNodeRef, isOver } = useDroppable({ id: `time-slot:${minutesFromStart}` });
+  const { setNodeRef } = useDroppable({ id: `time-slot:${minutesFromStart}` });
   return (
     <div
       ref={setNodeRef}
-      className={cn(
-        "absolute z-0 transition-colors",
-        isOver && "bg-brand/[0.06]",
-      )}
+      className="absolute z-0"
       style={{
         left: LEFT_GUTTER,
         right: 0,
@@ -184,7 +184,7 @@ function EventBlock({
   onRenameGoal: (goalId: string, nextTitle: string) => void;
   onOpenSchedule?: (id: string) => void;
 }) {
-  const { attributes, listeners, setNodeRef, isDragging, transform } = useDraggable({
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `timeline:${assignment.id}`,
   });
 
@@ -208,8 +208,7 @@ function EventBlock({
     height: heightPx,
     left: `${(colIdx / totalCols) * 100}%`,
     width: `calc(${100 / totalCols}% - 2px)`,
-    zIndex: isDragging ? 50 : 10,
-    ...(transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : {}),
+    zIndex: 10,
   };
 
   const endMins = startMins + previewDuration;
@@ -264,7 +263,7 @@ function EventBlock({
         assignment.completed
           ? "border-success/20 bg-success/[0.08]"
           : "border-brand/20 bg-brand/[0.07]",
-        isDragging && "opacity-40",
+        isDragging && "opacity-0",
       )}
     >
       <Checkbox
@@ -336,6 +335,8 @@ function DayTimeline({
   defaultDurationMins,
   onPreferenceChange,
   activeDragWindowBands,
+  timelinePreview,
+  dragNotice,
   onOpenSchedule,
   timelineExpanded,
   onOpenZmanim,
@@ -353,6 +354,8 @@ function DayTimeline({
   defaultDurationMins: number;
   onPreferenceChange: (key: "timelineSnapMins" | "timelineDefaultDurationMins", value: number) => void;
   activeDragWindowBands?: GoalTimeWindowBand[];
+  timelinePreview?: TimelineDragPreview | null;
+  dragNotice?: string;
   onOpenSchedule?: (id?: string) => void;
   onOpenZmanim?: (name?: string) => void;
   timelineExpanded?: boolean;
@@ -441,6 +444,7 @@ function DayTimeline({
         </div>
       </div>
 
+      {dragNotice && <p role="status" className="border-b border-amber-100 bg-amber-50 px-3 py-2 text-xs text-amber-800">{dragNotice}</p>}
       {/* Inline settings panel */}
       {settingsOpen && (
         <div className="border-b border-slate-100 bg-slate-50/50 px-4 py-3 space-y-2.5">
@@ -601,6 +605,17 @@ function DayTimeline({
               );
             })}
           </div>
+
+          {/* One snapped event preview, replacing the moving source and pointer pill. */}
+          {timelinePreview && (
+            <div className={cn("pointer-events-none absolute z-[55] flex items-center gap-1.5 overflow-hidden rounded-md border-2 px-2 shadow-md",
+              timelinePreview.blocked ? "border-red-400 bg-red-50 text-red-800" : "border-brand bg-blue-100 text-slate-900")}
+              style={{left: LEFT_GUTTER, right: 2, top: timelinePreview.start * PX_PER_HOUR / 60, height: Math.max(MIN_EVENT_HEIGHT_PX, timelinePreview.duration * PX_PER_HOUR / 60)}}>
+              <span className="min-w-0 flex-1 truncate text-[11px] font-bold">{timelinePreview.title}</span>
+              <span className="shrink-0 text-[10px] font-semibold tabular-nums">{formatMinutesAsTime(timelinePreview.start,timeFormat)}–{formatMinutesAsTime(timelinePreview.start+timelinePreview.duration,timeFormat)}</span>
+              {timelinePreview.blocked && <X className="h-3 w-3 shrink-0" aria-hidden="true"/>}
+            </div>
+          )}
 
           {/* Current time indicator */}
           {isToday && ctMinsFromStart >= 0 && ctMinsFromStart <= TOTAL_HEIGHT_PX && (
@@ -944,6 +959,8 @@ export function DayFocus({
   onReorderGoals,
   missedBehavior,
   activeDragWindowBands,
+  timelinePreview,
+  dragNotice,
   onOpenSchedule,
   focusAssignmentId,
 }: DayFocusProps) {
@@ -1014,6 +1031,8 @@ export function DayFocus({
           defaultDurationMins={timelineDefaultDurationMins}
           onPreferenceChange={onTimelinePreferenceChange}
           activeDragWindowBands={activeDragWindowBands}
+          timelinePreview={timelinePreview}
+          dragNotice={dragNotice}
           onOpenSchedule={onOpenSchedule}
           timelineExpanded={timelineExpanded}
           onOpenZmanim={openZmanim}

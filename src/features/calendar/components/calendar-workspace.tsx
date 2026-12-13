@@ -34,6 +34,8 @@ import {
   useSensor, useSensors, MouseSensor, TouchSensor,
   type DragEndEvent,
   type DragStartEvent,
+  type DragMoveEvent,
+  type DragOverEvent,
 } from "@dnd-kit/core";
 import { DrawerGoalTray } from "@/features/planner/components/goal-tray";
 import { MobileGoalSheet } from "@/features/calendar/components/mobile-goal-sheet";
@@ -54,20 +56,17 @@ import { ReorderGrip } from "@/features/planner/components/reorder-grip";
 import { TaskListEmptyState } from "@/features/planner/components/inline-add-task";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { useCalendarData } from "@/features/calendar/hooks/use-calendar-data";
+import { timelineDropStart, type TimelineDragPreview } from "@/features/calendar/lib/timeline-drag";
 
 
-const TIMELINE_START_HOUR = 0;
-const TIMELINE_TOTAL_MINUTES = 24 * 60;
-
-function getTimelineDropMinutes(event: DragEndEvent, slotMinutes: number, snapMins: number): number {
-  const translatedTop = event.active.rect.current.translated?.top;
-  const overTop = event.over?.rect.top;
-  if (translatedTop === undefined || overTop === undefined) return slotMinutes;
-
-  const timelineTop = overTop - slotMinutes;
-  const rawMinutes = translatedTop - timelineTop;
-  const snapped = Math.round(rawMinutes / snapMins) * snapMins;
-  return Math.max(0, Math.min(TIMELINE_TOTAL_MINUTES - snapMins, snapped));
+function getTimelineDropMinutes(event: Pick<DragEndEvent, "active" | "over">, slotMinutes: number, snapMins: number, duration: number): number | null {
+  const existing = String(event.active.id).startsWith("timeline:");
+  return timelineDropStart(slotMinutes, snapMins, duration,
+    existing ? event.active.rect.current.translated?.top : undefined,
+    existing ? event.over?.rect.top : undefined);
+}
+function toTimeString(minutes: number): string {
+  return Math.floor(minutes / 60).toString().padStart(2,"0") + ":" + (minutes % 60).toString().padStart(2,"0");
 }
 
 function getGoalIdFromDragId(dragId: string): string | null {
@@ -495,6 +494,8 @@ export function CalendarWorkspace({
   }, []);
   const desktopTrayOpen = trayOpen && !isPhone;
   const [activeGoalId, setActiveGoalId] = useState<string | null>(null);
+  const [timelinePreview, setTimelinePreview] = useState<TimelineDragPreview | null>(null);
+  const [dragNotice, setDragNotice] = useState("");
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 5 } }),
@@ -523,7 +524,30 @@ export function CalendarWorkspace({
 
   const handleDragStart = useCallback((event: DragStartEvent) => {
     setActiveGoalId(event.active.id as string);
+    setTimelinePreview(null);
+    setDragNotice("");
   }, []);
+
+  const getPlacement = useCallback((event: Pick<DragEndEvent, "active" | "over">): TimelineDragPreview | null => {
+    const target = String(event.over?.id ?? "");
+    if (!target.startsWith("time-slot:")) return null;
+    const id = String(event.active.id);
+    const assignmentId = getAssignmentIdFromDragId(id);
+    const assignment = assignmentId ? plannerDayAssignments.find(a => a.id === assignmentId) : undefined;
+    const goalId = assignment?.goalId ?? getGoalIdFromDragId(id);
+    const goal = goals.find(g => g.id === goalId);
+    if (!goal) return null;
+    const duration = assignment?.durationMins ?? preferences.timelineDefaultDurationMins;
+    const start = getTimelineDropMinutes(event, Number(target.slice("time-slot:".length)), preferences.timelineSnapMins, duration);
+    if (start === null) return null;
+    const blocked = getGoalTimePlacementForTime(goal, dayZmanim ?? undefined, toTimeString(start)).kind === "blocked";
+    return { title: goal.title, start, duration, blocked };
+  }, [plannerDayAssignments, goals, preferences.timelineSnapMins, preferences.timelineDefaultDurationMins, dayZmanim]);
+
+  const updateTimelinePreview = useCallback((event: DragMoveEvent | DragOverEvent) => {
+    const next = getPlacement(event);
+    setTimelinePreview(prev => prev?.start === next?.start && prev?.duration === next?.duration && prev?.title === next?.title && prev?.blocked === next?.blocked ? prev : next);
+  }, [getPlacement]);
 
   const activeDragWindowBands = useMemo((): GoalTimeWindowBand[] => {
     if (!activeGoalId || calendar.view !== "day") return [];
@@ -571,18 +595,19 @@ export function CalendarWorkspace({
 
   const handleDragEnd = useCallback((event: DragEndEvent) => {
     setActiveGoalId(null);
+    setTimelinePreview(null);
     const activeId = event.active.id as string;
 
     const isoDate = event.over?.id as string | undefined;
 
     // Drop onto a timeline time slot (day view)
     if (typeof isoDate === "string" && isoDate.startsWith("time-slot:")) {
-      const overSlotMinutes = parseInt(isoDate.slice("time-slot:".length), 10);
-      const minutesFromStart = getTimelineDropMinutes(event, overSlotMinutes, preferences.timelineSnapMins);
-      const totalMins = minutesFromStart + TIMELINE_START_HOUR * 60;
-      const h = Math.floor(totalMins / 60);
-      const m = totalMins % 60;
-      const timeStr = `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}`;
+      const placement = getPlacement(event);
+      if (!placement || placement.blocked) {
+        setDragNotice(placement?.blocked ? "That time is outside the goal’s allowed window. Nothing was moved." : "This item could not be scheduled here.");
+        return;
+      }
+      const timeStr = toTimeString(placement.start);
       const dayIso = toIsoDate(calendar.selectedDate);
 
       const applyPlacementCaveat = (goal: Goal) => {
@@ -688,7 +713,7 @@ export function CalendarWorkspace({
 
     // Goal pill drag → create assignment using the shared placement action.
     if (isoDate) planLibraryGoal(activeId, isoDate);
-  }, [goals, plannerDayAssignments, preferences, dayZmanim, assign, assignWithTime, assignAlreadyCompleted, moveAssignment, setScheduledTime, openAssignmentModal, syncTimeCaveatFollowup, calendar.selectedDate, planLibraryGoal]);
+  }, [goals, plannerDayAssignments, preferences, dayZmanim, assign, assignWithTime, assignAlreadyCompleted, moveAssignment, setScheduledTime, openAssignmentModal, syncTimeCaveatFollowup, calendar.selectedDate, planLibraryGoal, getPlacement]);
 
   const title = getViewTitle(calendar.view, calendar.selectedDate, calendar.selectedDate, preferences.weekStartsOn);
   const month = buildMonthView(calendar.selectedDate, calendar.selectedDate, today, metadataByDate, preferences.weekStartsOn);
@@ -776,11 +801,13 @@ export function CalendarWorkspace({
           sensors={sensors}
           collisionDetection={(args) => {
             const pointerCollisions = pointerWithin(args);
-            return pointerCollisions.length > 0 ? pointerCollisions : rectIntersection(args);
+            return pointerCollisions.length > 0 ? pointerCollisions : rectIntersection(args).filter(c => !String(c.id).startsWith("time-slot:"));
           }}
           onDragStart={handleDragStart}
+          onDragMove={updateTimelinePreview}
+          onDragOver={updateTimelinePreview}
           onDragEnd={handleDragEnd}
-          onDragCancel={() => setActiveGoalId(null)}
+          onDragCancel={() => { setActiveGoalId(null); setTimelinePreview(null); }}
         >
           <div className="flex min-w-0 flex-col gap-2 xl:flex-row">
             {/* Calendar content — always fills remaining space */}
@@ -840,7 +867,9 @@ export function CalendarWorkspace({
                   onReorderGoals={reorderGoals}
                   onRenameGoal={renameGoal}
                   missedBehavior={preferences.missedBehavior}
-                  activeDragWindowBands={activeDragWindowBands}
+                  activeDragWindowBands={timelinePreview ? undefined : activeDragWindowBands}
+                  timelinePreview={timelinePreview}
+                  dragNotice={dragNotice}
                   onOpenSchedule={(id) => { setScheduleAssignmentId(id); setMobileAction("schedule"); }}
                   focusAssignmentId={focusAssignmentId}
                 />
@@ -946,7 +975,7 @@ export function CalendarWorkspace({
 
           {/* DragOverlay renders in a portal at body root — escapes all overflow containers */}
           <DragOverlay dropAnimation={null} modifiers={[overlayNearPointerModifier]}>
-            {activeGoalId ? (() => {
+            {activeGoalId && !timelinePreview ? (() => {
               const assignmentId = getAssignmentIdFromDragId(activeGoalId);
               const assignment = assignmentId
                 ? plannerDayAssignments.find((entry) => entry.id === assignmentId)

@@ -91,13 +91,10 @@ export function OccurrenceItem({
   // locked goals too. Callers that don't want cross-day drag pass enableDrag=false.
   const draggable = enableDrag
     && (item.source === "auto" || item.assignment.disabled !== true);
-  const { attributes, listeners, setNodeRef, isDragging, transform } = useDraggable({
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: dragId,
     disabled: !draggable,
   });
-  const dragStyle = transform
-    ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`, zIndex: 999 }
-    : undefined;
   const activeDrag = isDragging || isSortDragging;
 
   // ── Status: single source of truth for all visual treatment ──────────────
@@ -167,7 +164,6 @@ export function OccurrenceItem({
       align="start"
       rowRef={setNodeRef}
       rootProps={draggable ? { ...listeners, ...attributes } : undefined}
-      style={dragStyle}
       className={cn(
         "select-none touch-pan-y md:touch-none",
         (enableDrag || (allIds && onReorderGoals)) && "cursor-grab active:cursor-grabbing",
