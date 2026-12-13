@@ -465,7 +465,7 @@ export function WeekGrid({
             <span>{day.date.toLocaleDateString("en-US", { weekday: "short" })}</span><span className="text-base font-bold">{day.dayNumber}</span><span aria-hidden="true" className={cn("h-1 w-7 overflow-hidden rounded-full",activeIso===day.iso?"bg-white/35":"bg-slate-100")}><span className={cn("block h-full rounded-full",activeIso===day.iso?"bg-white":"bg-emerald-500")} style={{width: (day.metadata?.progress?.total ? Math.min(100,100*day.metadata.progress.completed/day.metadata.progress.total):0)+"%"}}/></span>
           </button>)}
         </div>
-        {!planMode && <button type="button" onClick={() => setShowFullWeek(value => !value)} aria-expanded={showFullWeek} className="flex min-h-10 w-full items-center justify-center rounded-lg text-xs font-semibold text-brand">{showFullWeek ? "Show selected day" : "See entire week"}</button>}
+        {!planMode && <button type="button" onClick={() => setShowFullWeek(value => !value)} aria-expanded={showFullWeek} className="flex min-h-11 w-full items-center justify-center rounded-lg text-sm font-semibold text-brand">{showFullWeek ? "Show selected day" : "See entire week"}</button>}
       </div>
       <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 xl:gap-1.5">
         {week.days.map((day) => {

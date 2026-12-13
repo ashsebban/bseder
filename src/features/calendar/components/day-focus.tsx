@@ -338,6 +338,17 @@ function DayTimeline({
   focusAssignmentId?: string | null;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  function jumpToMinute(minutes: number) {
+    const el = scrollRef.current;
+    if (!el || !Number.isFinite(minutes)) return;
+    const top = Math.max(0, minutes - 30);
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      const header = document.querySelector(\'nav[aria-label="Main navigation"]\')?.getBoundingClientRect().height ?? 56;
+      window.scrollBy({ top: el.getBoundingClientRect().top + top - header - 12 });
+    } else {
+      el.scrollTop = top;
+    }
+  }
   const isToday = isoDate === todayIso();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -365,9 +376,8 @@ function DayTimeline({
     if (autoScrollKey.current === key) return;
     const minutes = focusedTime ? parseHHMM(focusedTime) : timelineStart==="morning"?480:timelineStart==="first-task"?(firstScheduledTime?parseHHMM(firstScheduledTime):480):isToday?parseHHMM(nowTime()):firstScheduledTime?parseHHMM(firstScheduledTime):480;
     let frame=0;
-    const apply=()=>{if(!el.clientHeight)return;el.scrollTop=Math.max(0,minutes-30);autoScrollKey.current=key;};
+    const apply=()=>{if(!el.clientHeight)return;if(!mobile || focusedTime) jumpToMinute(minutes);autoScrollKey.current=key;};
     if(Number.isFinite(minutes)){frame=requestAnimationFrame(()=>{apply();frame=requestAnimationFrame(apply);});}
-    if (mobile && focusedTime) el.closest("[data-day-timeline]")?.scrollIntoView({block:"nearest"});
     return()=>cancelAnimationFrame(frame);
   }, [isoDate, isToday, firstScheduledTime, focusAssignmentId, focusedTime,timelineStart]);
 
@@ -417,7 +427,8 @@ function DayTimeline({
       <div className="flex items-center justify-between border-b border-slate-100 px-3 py-1 md:px-4 md:py-3">
         <p className="text-sm font-semibold text-slate-700">Schedule</p>
         <div className="flex items-center gap-1.5">
-        {isToday&&<button type="button" onClick={()=>{if(scrollRef.current)scrollRef.current.scrollTop=Math.max(0,parseHHMM(nowTime())-30);}} className="min-h-11 px-1 text-xs font-semibold text-brand">Now</button>}
+        {isToday&&<button type="button" onClick={()=>jumpToMinute(parseHHMM(nowTime()))} className="min-h-11 min-w-11 px-2 text-sm font-semibold text-brand">Now</button>}
+        {(!isToday || timelineStart!=="now")&&<button type="button" onClick={()=>jumpToMinute(timelineStart==="morning"?480: firstScheduledTime?parseHHMM(firstScheduledTime):480)} className="min-h-11 min-w-11 px-2 text-xs font-semibold text-brand md:hidden">Jump</button>}
         {zmanim && <button type="button" onClick={() => onOpenZmanim?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Sun className="h-4 w-4"/> Zmanim</button>}
         <button
           type="button"
@@ -437,17 +448,17 @@ function DayTimeline({
       {dragNotice && <p role="status" className="border-b border-amber-100 bg-amber-50 px-3 py-2 text-xs text-amber-800">{dragNotice}</p>}
       {/* Inline settings panel */}
       {settingsOpen && (
-        <div className="absolute right-2 top-12 z-[65] w-[min(19rem,calc(100%-1rem))] space-y-2 rounded-xl border border-line bg-white p-3 shadow-lg md:static md:w-auto md:rounded-none md:border-0 md:border-b md:bg-slate-50/50 md:px-4 md:py-3 md:shadow-none"><div className="flex items-center justify-between md:hidden"><span className="text-xs font-bold">Timeline settings</span><button type="button" aria-label="Close timeline settings" onClick={()=>setSettingsOpen(false)} className="flex h-9 w-9 items-center justify-center"><X className="h-4 w-4"/></button></div>
+        <div className="absolute right-2 top-12 z-[65] w-[min(19rem,calc(100%-1rem))] space-y-2 rounded-xl border border-line bg-white p-3 shadow-lg md:static md:w-auto md:rounded-none md:border-0 md:border-b md:bg-slate-50/50 md:px-4 md:py-3 md:shadow-none"><div className="flex items-center justify-between md:hidden"><span className="text-xs font-bold">Timeline settings</span><button type="button" aria-label="Close timeline settings" onClick={()=>setSettingsOpen(false)} className="flex h-11 w-11 items-center justify-center"><X className="h-4 w-4"/></button></div>
           <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2.5">
             <span className="md:w-28 shrink-0 text-[10.5px] font-semibold text-slate-500">Snap to grid</span>
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
               {snapOptions.map(({ label, value }) => (
                 <button
                   key={value}
                   type="button"
                   onClick={() => onPreferenceChange("timelineSnapMins", value)}
                   className={cn(
-                    "min-h-9 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors md:min-h-0 md:text-[10.5px]",
+                    "min-h-11 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors md:min-h-0 md:text-[10.5px]",
                     snapMins === value
                       ? "bg-brand text-white"
                       : "bg-slate-100 text-slate-500 hover:bg-slate-200",
@@ -467,7 +478,7 @@ function DayTimeline({
                   type="button"
                   onClick={() => onPreferenceChange("timelineDefaultDurationMins", value)}
                   className={cn(
-                    "min-h-9 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors md:min-h-0 md:text-[10.5px]",
+                    "min-h-11 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors md:min-h-0 md:text-[10.5px]",
                     defaultDurationMins === value
                       ? "bg-brand text-white"
                       : "bg-slate-100 text-slate-500 hover:bg-slate-200",
@@ -485,7 +496,7 @@ function DayTimeline({
       {/* Scroll container — always clip x, scroll y */}
       <div
         ref={scrollRef}
-        className="relative h-[clamp(320px,62dvh,640px)] overflow-y-auto overflow-x-hidden md:h-[600px]"
+        className="relative min-w-0 md:h-[600px] md:overflow-y-auto md:overflow-x-hidden"
       >
         <div className="relative" style={{ height: TOTAL_HEIGHT_PX }}>
           {scheduledAssignments.length === 0 && (

@@ -908,7 +908,7 @@ export function CalendarWorkspace({
                     </svg>
                   </button>
                 </div>
-                <div className="max-h-[45dvh] overflow-y-auto overscroll-contain border-t border-slate-100 px-4 pb-4 pt-3 xl:max-h-[calc(100vh-12rem)]" >
+                <div className="border-t border-slate-100 px-4 pb-4 pt-3 xl:max-h-[calc(100dvh-12rem)] xl:overflow-y-auto xl:overscroll-contain" >
                   <DrawerGoalTray
                     goals={goals}
                     dayAssignments={plannerDayAssignments}

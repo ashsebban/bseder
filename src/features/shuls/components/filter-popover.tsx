@@ -1,7 +1,8 @@
 "use client";
 
-import { Moon, RotateCcw, Sun, Sunrise, X } from "lucide-react";
+import { Moon, RotateCcw, Sun, Sunrise } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import type { Prayer } from "@/features/shuls/types/minyan";
 import { getPrayerLabel } from "@/features/shuls/lib/prayer-detector";
 
@@ -46,39 +47,20 @@ export function FilterPopover({
   };
 
   return (
-    <>
-      <div className="fixed inset-0 z-[1900] bg-black/10" onClick={onClose} />
-      <div
-        className="fixed left-1/2 top-32 z-[2000] w-[min(380px,calc(100vw-2rem))] -translate-x-1/2 rounded-lg border border-slate-200 bg-white p-4 shadow-xl"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Shul filters"
-      >
-        <div className="mb-3 flex items-center justify-between">
-          <p className="text-[13px] font-bold text-slate-800">Filters</p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md p-1 text-slate-400 transition hover:bg-slate-50 hover:text-slate-600"
-            aria-label="Close filters"
-            title="Close"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-
+    <ResponsiveDialog open={open} onClose={onClose} title="Filters" footer={<button type="button" onClick={onClose} className="min-h-12 w-full rounded-lg bg-brand px-4 text-base font-semibold text-white">Done</button>}>
         <div className="mb-4">
-          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Prayer</p>
-          <div className="flex gap-1 rounded-lg bg-slate-100 p-0.5">
+          <p className="mb-1.5 text-xs font-semibold text-text-muted">Prayer</p>
+          <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-0.5">
             {(["shacharit", "mincha", "maariv"] as Prayer[]).map((prayer) => {
               const Icon = PRAYER_ICONS[prayer];
               return (
                 <button
                   key={prayer}
                   type="button"
+                  aria-pressed={filters.prayer === prayer}
                   onClick={() => update("prayer", prayer)}
                   className={cn(
-                    "inline-flex flex-1 items-center justify-center gap-1 rounded-md py-1.5 text-[12px] font-semibold transition",
+                    "inline-flex flex-1 items-center justify-center gap-1 min-h-11 min-w-0 rounded-lg px-1 py-2 text-sm font-semibold transition",
                     filters.prayer === prayer ? "bg-white text-slate-800 shadow-sm" : "text-slate-500 hover:text-slate-700",
                   )}
                 >
@@ -91,15 +73,16 @@ export function FilterPopover({
         </div>
 
         <div className="mb-4">
-          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Nusach</p>
-          <div className="flex gap-1 rounded-lg bg-slate-100 p-0.5">
+          <p className="mb-1.5 text-xs font-semibold text-text-muted">Nusach</p>
+          <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-0.5">
             {(["all", "ashkenaz", "sfard"] as const).map((nusach) => (
               <button
                 key={nusach}
                 type="button"
+                aria-pressed={filters.nusach === nusach}
                 onClick={() => update("nusach", nusach)}
                 className={cn(
-                  "flex-1 rounded-md py-1.5 text-[12px] font-semibold capitalize transition",
+                  "flex-1 min-h-11 min-w-0 rounded-lg px-1 py-2 text-sm font-semibold capitalize transition",
                   filters.nusach === nusach ? "bg-white text-slate-800 shadow-sm" : "text-slate-500 hover:text-slate-700",
                 )}
               >
@@ -110,15 +93,16 @@ export function FilterPopover({
         </div>
 
         <div className="mb-4">
-          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Distance</p>
-          <div className="flex gap-1 rounded-lg bg-slate-100 p-0.5">
+          <p className="mb-1.5 text-xs font-semibold text-text-muted">Distance</p>
+          <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-0.5">
             {([0.5, 1, 2, 5] as const).map((distance) => (
               <button
                 key={distance}
                 type="button"
+                aria-pressed={filters.distanceMi === distance}
                 onClick={() => update("distanceMi", distance)}
                 className={cn(
-                  "flex-1 rounded-md py-1.5 text-[12px] font-semibold transition",
+                  "flex-1 min-h-11 min-w-0 rounded-lg px-1 py-2 text-sm font-semibold transition",
                   filters.distanceMi === distance ? "bg-white text-slate-800 shadow-sm" : "text-slate-500 hover:text-slate-700",
                 )}
               >
@@ -128,7 +112,7 @@ export function FilterPopover({
           </div>
         </div>
 
-        <label className="mb-4 flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2">
+        <label className="mb-4 flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 min-h-11">
           <span className="text-[12px] font-medium text-slate-700">Show shuls without times</span>
           <input
             type="checkbox"
@@ -141,12 +125,11 @@ export function FilterPopover({
         <button
           type="button"
           onClick={onResetSmartDefaults}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-[12px] font-semibold text-slate-500 transition hover:border-brand/30 hover:text-brand"
+          className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 min-h-11 px-3 py-2 text-sm font-semibold text-slate-500 transition hover:border-brand/30 hover:text-brand"
         >
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           Reset to smart defaults
         </button>
-      </div>
-    </>
+    </ResponsiveDialog>
   );
 }
