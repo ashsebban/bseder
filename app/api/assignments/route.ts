@@ -5,7 +5,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/require-auth";
 import { ApiRouteError, readJsonBody, withApiHandler } from "@/lib/api-route";
-import { isoAndHHMMToUtcDateTime, isoToUtcDate } from "@/lib/date";
+import { isoAndHHMMToUtcDateTime, isoToUtcDate, parseIsoDate } from "@/lib/date";
 import type { Assignment } from "@/features/goals/types/goal";
 import { dbRecordToDayAssignment } from "@/features/goals/lib/goal-db-transform";
 import { isScheduleTime } from "@/features/calendar/lib/schedule-rules";
@@ -13,7 +13,7 @@ import { isScheduleTime } from "@/features/calendar/lib/schedule-rules";
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function isIsoDate(value: unknown): value is string {
-  return typeof value === "string" && ISO_DATE_RE.test(value);
+  return typeof value === "string" && ISO_DATE_RE.test(value) && parseIsoDate(value) !== null;
 }
 
 function toSafeHHMM(value: unknown): string | null {
@@ -37,6 +37,7 @@ const PERSISTED_ASSIGNMENT_WHERE: Prisma.AssignmentWhereInput = {
     { durationMins: { not: null } },
     { periodKey: { not: null } },
     { occurrenceDate: { not: null } },
+    { originalDate: { not: null } },
   ],
 };
 
@@ -88,7 +89,7 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
 
   for (const item of assignments) {
     if (!item || typeof item !== "object") continue;
-    const a = item as Partial<Assignment>;
+    const a = item as Partial<Assignment> & { skipped?: boolean; replacedAutoDate?: string };
 
     // Skip generated virtual assignments — they have no id or have "virtual:" prefix
     if (!validClientId(a.id)) throw new ApiRouteError("Invalid assignment identifier", 400);
@@ -109,9 +110,9 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
       durationMins: toSafeInt(a.durationMins),
       completed,
       completedAt: completed ? toSafeHHMM(a.completedAt) : null,
-      status: typeof a.status === "string" ? a.status : completed ? "completed" : "planned",
+      status: a.skipped === true ? "skipped" : completed ? "completed" : a.status === "skipped" ? "skipped" : "planned",
       materializedReason: typeof a.materializedReason === "string" ? a.materializedReason : null,
-      originalDate: isIsoDate(a.originalDate) ? a.originalDate : null,
+      originalDate: isIsoDate(a.replacedAutoDate) ? a.replacedAutoDate : isIsoDate(a.originalDate) ? a.originalDate : null,
       note: typeof a.note === "string" ? a.note.slice(0, 1000) : null,
     });
   }
