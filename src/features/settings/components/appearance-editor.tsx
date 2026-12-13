@@ -2,18 +2,18 @@
 import { useEffect, useState } from "react";
 
 export const themes = [
- ["Blue","#285CC5","#82AAFF","#F4F7FC","#131D30"],
+ ["Blue","#285CC5","#82AAFF","#F4F7FC","#171C25"],
  ["Onyx","#34363C","#E0E3EA","#F5F5F6","#111214"],
- ["Blossom","#B04D82","#F3A6D0","#FFF3F8","#2D1927"],
- ["Lavender","#8054B3","#C3A1F2","#F8F4FC","#211A2C"],
- ["Evergreen","#296449","#8BCBA7","#F2F6EF","#14251C"],
- ["Ocean","#087C8C","#69D6E5","#EFF9FA","#10252F"],
- ["Jerusalem","#96702D","#E5C47E","#FBF7ED","#272218"],
- ["Pomegranate","#A3354B","#F08DA3","#FCF3F3","#2C141D"],
- ["Sefarim","#78513B","#D9B18C","#F5EDDC","#292017"],
- ["Techelet","#195AA6","#8DCBFF","#F0F5FA","#101C35"],
+ ["Blossom","#B04D82","#F3A6D0","#FFF3F8","#1D191E"],
+ ["Lavender","#8054B3","#C3A1F2","#F8F4FC","#1B1922"],
+ ["Evergreen","#296449","#8BCBA7","#F2F6EF","#171E1B"],
+ ["Ocean","#087C8C","#69D6E5","#EFF9FA","#141E24"],
+ ["Jerusalem","#96702D","#E5C47E","#FBF7ED","#211F1B"],
+ ["Pomegranate","#A3354B","#F08DA3","#FCF3F3","#20191C"],
+ ["Sefarim","#78513B","#D9B18C","#F5EDDC","#231F1C"],
+ ["Techelet","#195AA6","#8DCBFF","#F0F5FA","#171F30"],
  ["Havdalah","#60418C","#C2A5F5","#F6F0FA","#171126"],
- ["Eden","#246B50","#9DDFB8","#F4F7E9","#10251E"],
+ ["Eden","#246B50","#9DDFB8","#F4F7E9","#14231D"],
 ] as const;
 type Mode = "light" | "dark" | "system";
 type Preference = { theme: string; mode: Mode };
