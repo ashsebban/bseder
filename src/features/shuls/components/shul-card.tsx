@@ -137,6 +137,7 @@ export function ShulCard({
       }
     : null;
 
+  const showRouteHint=!!(routeHint&&next&&(expanded||(dateOffset===0&&next.minutesUntil<=90&&!(routeHint.estimated&&group.distanceMiles<0.25))));
   return (
     <div
       className={cn(
@@ -157,13 +158,13 @@ export function ShulCard({
           }
         }}
         className={cn(
-          "grid w-full cursor-pointer grid-cols-[minmax(0,1fr),auto] lg:grid-cols-[1.75rem,minmax(0,1fr),auto] items-center gap-2 px-3 py-2.5 text-left",
+          "grid w-full cursor-pointer grid-cols-[minmax(0,1fr),auto] items-center gap-3 px-3 py-3 text-left",
           expanded && "bg-brand/[0.035]",
         )}
       >
         <span
           className={cn(
-            "hidden lg:flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums",
+            "hidden h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold tabular-nums",
             expanded
               ? "bg-brand text-white shadow-sm"
               : isFav
@@ -177,17 +178,17 @@ export function ShulCard({
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-1.5">
             {isFav && <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" aria-hidden="true" />}
-            <p className={cn("break-words text-sm font-extrabold leading-5 md:truncate md:text-[13.5px]", expanded ? "text-brand" : "text-slate-800")}>
+            <p className={cn("break-words text-sm font-semibold leading-5", expanded ? "text-brand" : "text-slate-800")}>
               {group.shulName}
             </p>
           </div>
 
           {next ? (
-            <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11.5px] leading-4 text-slate-400">
+            <p className="mt-1 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-xs leading-4 text-slate-500">
               <span
                 className={cn(
-                  "font-bold tabular-nums",
-                  isPassed(next, dateOffset) ? "text-slate-400" : "text-slate-700",
+                  "text-base font-bold tabular-nums",
+                  isPassed(next, dateOffset) ? "text-slate-400" : "text-brand",
                 )}
               >
                 {formatTime(next.time, timeFormat)}
@@ -197,18 +198,15 @@ export function ShulCard({
                   {nextStatus}
                 </span>
               )}
-              <span className="text-slate-300">/</span>
-              <span>{formatDistance(group.distanceMiles)}</span>
-              <span className="text-slate-300">/</span>
-              <span className="truncate">{NUSACH_LABELS[group.nusach] ?? group.nusach}</span>
+              <span className="w-full text-xs font-normal text-slate-500">{formatDistance(group.distanceMiles)} · {NUSACH_LABELS[group.nusach] ?? group.nusach}</span>
             </p>
           ) : (
             <p className="mt-0.5 break-words text-xs leading-4 md:truncate md:text-[11.5px] text-slate-400">
-              No {getPrayerLabel(activePrayer)} times {dateLabel}
+              No {getPrayerLabel(activePrayer)} times listed {dateLabel}
               <span className="ml-1.5">/ {formatDistance(group.distanceMiles)}</span>
             </p>
           )}
-          {!expanded && routeHint && (
+          {!expanded && showRouteHint && routeHint && (
             <p
               className={cn(
                 "mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-semibold leading-4",
@@ -232,10 +230,10 @@ export function ShulCard({
             }}
             disabled={nextWasAdded}
             className={cn(
-              "inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg border px-2 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/25",
+              "inline-flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/25",
               nextWasAdded
                 ? "border-green-200 bg-green-50 text-green-700"
-                : "border-brand/20 bg-brand/[0.06] text-brand hover:bg-brand/[0.12]",
+                : "border-transparent bg-brand/[0.07] text-brand hover:bg-brand/[0.12]",
             )}
             aria-label={nextWasAdded ? "Minyan added" : `Add ${formatTime(next.time, timeFormat)} minyan`}
             title={nextWasAdded ? "Added" : "Add to calendar"}

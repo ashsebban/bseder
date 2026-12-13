@@ -520,6 +520,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
 
     const controller = new AbortController();
     let cancelled = false;
+    setConditions(null);
 
     fetch("/api/shuls/conditions", {
       method: "POST",
@@ -753,7 +754,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
               )}
             </div>
           </div>
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2 text-xs"><span className="font-semibold text-slate-600">Minyan results</span><select aria-label="Sort minyan results" value={sortMode} onChange={e=>setSortMode(e.target.value==="soonest"?"soonest":"nearest")} className="min-h-11 rounded-lg border border-line bg-white px-2 text-base"><option value="nearest">Nearest</option><option value="soonest">Soonest</option></select></div>
+          <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2 text-xs"><span className="font-semibold text-slate-600">{loading?"Minyanim":searchedGroups.filter(g=>hasUpcomingOccurrence(g,dateOffset)).length+" shuls with times"}</span><select aria-label="Sort minyan results" value={sortMode} onChange={e=>setSortMode(e.target.value==="soonest"?"soonest":"nearest")} className="min-h-11 rounded-lg border-0 bg-slate-100 px-2 text-sm font-semibold text-slate-600"><option value="nearest">Nearest</option><option value="soonest">Soonest</option></select></div>
           {loading||waitingForLocation ? (
             <LoadingMinyan prayer={filters.prayer} locating={waitingForLocation} onMap={()=>setMobileView("map")} />
           ) : flatList.length === 0 && !refetching ? (
