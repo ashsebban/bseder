@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useDroppable, useDraggable } from "@dnd-kit/core";
-import { Settings, X, Clock, ChevronDown, MapPin, Sun } from "lucide-react";
+import { Settings, X, Clock, ChevronDown, MapPin, Sun, Pencil, NotebookPen, Quote } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { toIsoDate, todayIso, addDays } from "@/lib/date";
 import type { CalendarDayMetadata } from "@/features/calendar/types/calendar";
@@ -277,7 +277,7 @@ function EventBlock({
       {/* Title + time + optional location */}
       <div className="min-w-0 flex flex-1 flex-col justify-center overflow-hidden">
         <div className="flex items-center gap-1.5">
-          {onOpenSchedule && !assignment.completed && !assignment.disabled && <button type="button" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onOpenSchedule(assignment.id);}} aria-label={"Edit schedule for " + goal.title} className="min-w-0 flex-1 truncate text-left text-[11px] font-semibold text-slate-800 md:hidden">{goal.title}</button>}
+          {onOpenSchedule && !assignment.completed && !assignment.disabled && <button type="button" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onOpenSchedule(assignment.id);}} aria-label={"Edit schedule for " + goal.title} className="flex min-w-0 flex-1 items-center gap-1 text-left text-[11px] font-semibold text-slate-800 md:hidden"><span className="min-w-0 flex-1 truncate">{goal.title}</span><Pencil className="h-3 w-3 shrink-0 text-brand" aria-hidden="true"/></button>}
           <div className={cn("min-w-0 flex-1", onOpenSchedule && !assignment.completed && !assignment.disabled && "hidden md:block")}><EditableGoalTitle
             title={goal.title}
             onRename={isPrebuiltGoal(goal.id) ? undefined : (nextTitle) => onRenameGoal(goal.id, nextTitle)}
@@ -303,7 +303,8 @@ function EventBlock({
         type="button"
         onClick={(e) => { e.stopPropagation(); onUnschedule(assignment.id); }}
         onPointerDown={(e) => e.stopPropagation()}
-        className="shrink-0 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+        aria-label="Remove scheduled time"
+        className="hidden shrink-0 opacity-100 transition-opacity md:block md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
       >
         <X className="h-3 w-3 text-slate-300 hover:text-red-400" strokeWidth={2.5} />
       </button>
@@ -425,7 +426,7 @@ function DayTimeline({
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">Timeline</p>
         <div className="flex items-center gap-1.5">
         {zmanim && <button type="button" onClick={() => onOpenZmanim?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Sun className="h-4 w-4"/> Zmanim</button>}
-        {onOpenSchedule && <button type="button" onClick={() => onOpenSchedule()} className="flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-soft px-3 text-xs font-semibold text-brand md:hidden"><Clock className="h-4 w-4" aria-hidden="true" /> Set time</button>}
+        {onOpenSchedule && <button type="button" onClick={() => onOpenSchedule()} className="flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-soft px-3 text-xs font-semibold text-brand md:hidden"><Clock className="h-4 w-4" aria-hidden="true" /> Schedule</button>}
         <button
           type="button"
           aria-label="Timeline settings"
@@ -900,11 +901,11 @@ function DailyEncouragementCard({ date }: { date: Date }) {
       >
         &ldquo;
       </span>
-      <div className="relative flex flex-col gap-2.5 px-4 py-4">
-        <p className="text-[9.5px] font-black uppercase tracking-[0.18em] text-brand/40">
+      <div className="relative flex flex-col gap-1.5 px-3 py-3 md:gap-2.5 md:px-4 md:py-4">
+        <p className="text-xs font-semibold text-brand md:text-[9.5px] md:font-black md:uppercase md:tracking-[0.18em]">
           Encouragement of the Day
         </p>
-        <blockquote className="text-[12.5px] font-[500] leading-[1.65] text-slate-800">
+        <blockquote className="text-sm font-medium leading-snug text-slate-800 md:text-[12.5px] md:leading-[1.65]">
           {quote?.text ?? " "}
         </blockquote>
         {quote && (
@@ -948,7 +949,8 @@ export function DayFocus({
 }: DayFocusProps) {
   const isoDate = toIsoDate(date);
   const [timelineExpanded, setTimelineExpanded] = useState(false);
-  const [extrasExpanded, setExtrasExpanded] = useState(false);
+  const [notesExpanded, setNotesExpanded] = useState(false);
+  const [inspirationExpanded, setInspirationExpanded] = useState(false);
   const [zmanimOpen, setZmanimOpen] = useState(false);
   const [selectedZman, setSelectedZman] = useState<string>();
   const zmanDialogRef = useRef<HTMLDialogElement>(null);
@@ -986,13 +988,13 @@ export function DayFocus({
       <section className="order-first min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-1.5 md:hidden" aria-label="Scheduled items">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-slate-800">Scheduled</h2>
-          <div className="flex gap-3">{zmanim && <button type="button" onClick={() => openZmanim()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Sun className="h-4 w-4"/> Zmanim</button>}<button type="button" onClick={() => onOpenSchedule?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Clock className="h-4 w-4" /> Set time</button></div>
+          <div className="flex gap-3">{zmanim && <button type="button" onClick={() => openZmanim()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Sun className="h-4 w-4"/> Zmanim</button>}<button type="button" onClick={() => onOpenSchedule?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Clock className="h-4 w-4" /> Schedule</button></div>
         </div>
         {assignedItems.filter(({assignment}) => assignment.scheduledTime).length === 0 ? <p className="pb-2 text-xs text-slate-500">No timed tasks yet. Set a time to plan your day.</p> : assignedItems.filter(({assignment}) => assignment.scheduledTime).sort((a,b)=>(a.assignment.scheduledTime ?? "").localeCompare(b.assignment.scheduledTime ?? "")).map(({assignment,goal}) => (
           <div key={assignment.id} ref={assignment.id === focusAssignmentId ? focusedRowRef : undefined} className={cn("flex scroll-mt-20 items-start gap-2 border-t border-slate-100 px-1 py-2", assignment.id === focusAssignmentId && "rounded-lg bg-brand-soft ring-1 ring-brand/30")}>
-            <span className="w-[4.5rem] shrink-0 pt-0.5 text-xs font-semibold tabular-nums text-brand">{formatClockTime(assignment.scheduledTime, timeFormat)}</span>
+            <div className="w-[4.5rem] shrink-0 pt-0.5 text-xs font-semibold tabular-nums text-brand">{formatClockTime(assignment.scheduledTime, timeFormat)}<span className="mt-1 block font-normal text-slate-500">{assignment.durationMins ?? timelineDefaultDurationMins} min</span></div>
             <div className="min-w-0 flex-1"><p className={cn("break-words text-sm font-semibold text-slate-800", assignment.completed && "line-through text-slate-500")}>{goal.title}</p>{assignment.location && <p className="mt-0.5 flex items-start gap-1 break-words text-xs leading-snug text-slate-600"><MapPin className="mt-0.5 h-3 w-3 shrink-0"/><span className="min-w-0 break-words">{assignment.location}</span></p>}</div>
-            {!assignment.completed && !assignment.disabled && <button type="button" onClick={() => onOpenSchedule?.(assignment.id)} aria-label={"Edit time and duration for " + goal.title} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-brand"><Clock className="h-4 w-4"/></button>}
+            {!assignment.completed && !assignment.disabled && <button type="button" onClick={() => onOpenSchedule?.(assignment.id)} aria-label={"Edit time and duration for " + goal.title} className="flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand"><Pencil className="h-3.5 w-3.5"/>Edit</button>}
           </div>
         ))}
         <button type="button" aria-expanded={timelineExpanded} onClick={() => setTimelineExpanded(v=>!v)} className="flex min-h-11 w-full items-center justify-between border-t border-slate-100 text-xs font-semibold text-brand">{timelineExpanded ? "Hide hourly timeline" : "Show hourly timeline"}<ChevronDown className={cn("h-4 w-4 transition-transform",timelineExpanded && "rotate-180")}/></button>
@@ -1038,12 +1040,11 @@ export function DayFocus({
           missedBehavior={missedBehavior}
         />
       </div>
-      <div className="order-3 min-w-0 xl:order-none">
-        <button type="button" onClick={() => setExtrasExpanded(v=>!v)} aria-expanded={extrasExpanded} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 md:hidden">Notes & encouragement<ChevronDown className={cn("h-4 w-4 transition-transform",extrasExpanded && "rotate-180")}/></button>
-        <div className={cn("mt-2 flex min-w-0 flex-col gap-2 md:mt-0 md:flex md:gap-4", !extrasExpanded && "hidden")}>
-          <DailyEncouragementCard date={date} />
-          <DayScratchpad isoDate={isoDate} className="flex-1" />
-        </div>
+      <div className="order-3 flex min-w-0 flex-col gap-2 md:gap-4 xl:order-none">
+        <button type="button" onClick={()=>setNotesExpanded(v=>!v)} aria-expanded={notesExpanded} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 md:hidden"><span className="flex items-center gap-2"><NotebookPen className="h-4 w-4 text-brand"/>Notes</span><ChevronDown className={cn("h-4 w-4",notesExpanded&&"rotate-180")}/></button>
+        <div className={cn("min-w-0 md:order-2 md:block",!notesExpanded&&"hidden")}><DayScratchpad isoDate={isoDate} className="flex-1"/></div>
+        <button type="button" onClick={()=>setInspirationExpanded(v=>!v)} aria-expanded={inspirationExpanded} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 md:hidden"><span className="flex items-center gap-2"><Quote className="h-4 w-4 text-brand"/>Daily inspiration</span><ChevronDown className={cn("h-4 w-4",inspirationExpanded&&"rotate-180")}/></button>
+        <div className={cn("md:order-1 md:block",!inspirationExpanded&&"hidden")}><DailyEncouragementCard date={date}/></div>
       </div>
     </div>
   );

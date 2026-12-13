@@ -34,21 +34,17 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [font, setFont] = useState<FontChoice>("sans");
   const [copied, setCopied] = useState(false);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [saveFailed,setSaveFailed] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    setText(localStorage.getItem(key) ?? "");
+    try { setText(localStorage.getItem(key) ?? ""); setSaveFailed(false); } catch { setText(""); setSaveFailed(true); }
   }, [key]);
 
   function handleChange(value: string) {
     setText(value);
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => {
-      if (value) localStorage.setItem(key, value);
-      else localStorage.removeItem(key);
-    }, 400);
+    try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); setSaveFailed(false); } catch { setSaveFailed(true); }
   }
 
   function handleCopy() {
@@ -86,7 +82,6 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
   }, [text]);
 
   useEffect(() => () => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
     if (copyTimer.current) clearTimeout(copyTimer.current);
   }, []);
 
@@ -113,7 +108,7 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
             type="button"
             onClick={cycleFont}
             title={`Font: ${font}`}
-            className="flex h-6 w-7 items-center justify-center rounded-md text-[10px] font-semibold transition hover:bg-amber-100/60"
+            className="hidden h-6 w-7 items-center justify-center rounded-md text-[10px] md:flex font-semibold transition hover:bg-amber-100/60"
             style={{ color: "rgba(175, 135, 90, 0.75)" }}
           >
             Aa
@@ -123,9 +118,10 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
           <button
             type="button"
             onClick={toggleRtl}
+            aria-label={rtl ? "Switch to left-to-right writing" : "Switch to right-to-left writing"}
             title={rtl ? "Switch to LTR" : "Switch to RTL (Hebrew)"}
             className={cn(
-              "flex h-6 w-7 items-center justify-center rounded-md text-[13px] font-semibold transition",
+              "flex h-11 w-11 items-center justify-center rounded-md text-sm font-semibold transition md:h-6 md:w-7 md:text-[13px]",
               rtl ? "bg-amber-100/80" : "hover:bg-amber-100/60",
             )}
             style={{ color: "rgba(175, 135, 90, 0.75)", fontFamily: "serif" }}
@@ -139,7 +135,7 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
               type="button"
               onClick={() => setShowKeyboard((v) => !v)}
               title={showKeyboard ? "Hide keyboard" : "Show Hebrew keyboard"}
-              className="flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-amber-100/60"
+              className="hidden h-6 w-6 items-center justify-center rounded-md transition hover:bg-amber-100/60 md:flex"
               style={{ color: "rgba(175, 135, 90, 0.75)" }}
             >
               {showKeyboard ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
@@ -151,8 +147,9 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
             type="button"
             onClick={handleCopy}
             title="Copy notes"
+            aria-label="Copy notes"
             className={cn(
-              "flex h-6 items-center justify-center gap-1 rounded-md px-1.5 text-[10px] font-semibold transition",
+              "flex min-h-11 items-center justify-center gap-1 rounded-md px-2 text-xs font-semibold transition md:min-h-0 md:h-6 md:px-1.5 md:text-[10px]",
               copied ? "bg-emerald-100/80 text-emerald-600" : "hover:bg-amber-100/60",
             )}
             style={copied ? undefined : { color: "rgba(175, 135, 90, 0.75)" }}
@@ -172,7 +169,7 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
       {/* Hebrew soft keyboard */}
       {rtl && showKeyboard && (
         <div
-          className="shrink-0 border-b px-3 py-2"
+          className="hidden shrink-0 border-b px-3 py-2 md:block"
           style={{ backgroundColor: "#fdf6e8", borderColor: "rgba(225, 205, 160, 0.45)" }}
         >
           <div className="flex flex-col gap-1">
@@ -240,9 +237,10 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
         </div>
       )}
 
+      <p className="px-3 py-1 text-xs text-slate-500 md:hidden" role="status">{saveFailed ? "Notes could not be saved on this device." : "Saved on this device · use your phone keyboard"}</p>
       {/* Ruled paper */}
       <div
-        className="relative min-h-0 flex-1"
+        className="relative min-h-[160px] flex-1 md:min-h-[180px]"
         style={{
           backgroundColor: "#fefcf7",
           backgroundImage: [
@@ -277,7 +275,8 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
           placeholder={rtl ? "התחל לכתוב…" : "Start writing…"}
           dir={rtl ? "rtl" : "ltr"}
           spellCheck
-          className="absolute inset-0 h-full w-full resize-none bg-transparent focus:outline-none placeholder:text-slate-300/70"
+          aria-label="Daily notes"
+          className="beseder-note-input relative block min-h-[160px] w-full resize-y bg-transparent text-base focus:outline-none placeholder:text-slate-400 md:absolute md:inset-0 md:h-full md:resize-none"
           style={{
             lineHeight: `${LINE_HEIGHT}px`,
             paddingTop: "2px",

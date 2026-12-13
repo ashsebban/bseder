@@ -101,7 +101,7 @@ export interface UseCalendarDataReturn {
   setDuration: (assignmentId: string, durationMins: number) => void;
   reorderGoals: (prevIds: string[], nextIds: string[]) => void;
   renameGoal: (goalId: string, nextTitle: string) => void;
-  addTask: (title: string, isoDate: string, scheduledTime?: string) => void;
+  addTask: (title: string, isoDate: string, scheduledTime?: string, durationMins?: number) => void;
 
   confirmAmountPrompt: (amount: number) => void;
   clearPending: () => void;
@@ -876,9 +876,14 @@ export function useCalendarData({
     });
   }, [persistGoals]);
 
-  const addTask = useCallback((title: string, isoDate: string, scheduledTime?: string) => {
+  const addTask = useCallback((title: string, isoDate: string, scheduledTime?: string, durationMins?: number) => {
     title = title.trim();
     if (!title || (scheduledTime && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(scheduledTime))) return;
+    const duration = durationMins ?? preferences.timelineDefaultDurationMins;
+    if (scheduledTime) {
+      const [h, m] = scheduledTime.split(":").map(Number);
+      if (!Number.isInteger(duration) || duration < 5 || h * 60 + m + duration > 1440) return;
+    }
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     const newGoal: Goal = { id, title, cadence: "one-time", type: "binary", status: "ongoing", adhoc: true };
     setGoals((prev) => {
@@ -887,7 +892,7 @@ export function useCalendarData({
       return updated;
     });
     setDayAssignments((prev) => {
-      const updated = [...prev, createAssignment(id, isoDate, undefined, undefined, undefined, scheduledTime, scheduledTime ? preferences.timelineDefaultDurationMins : undefined)];
+      const updated = [...prev, createAssignment(id, isoDate, undefined, undefined, undefined, scheduledTime, scheduledTime ? duration : undefined)];
       persistDayAssignments(updated);
       return updated;
     });

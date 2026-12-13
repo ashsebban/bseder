@@ -38,6 +38,7 @@ import {
 import { DrawerGoalTray } from "@/features/planner/components/goal-tray";
 import { MobileGoalSheet } from "@/features/calendar/components/mobile-goal-sheet";
 import { Plus, Target } from "lucide-react";
+import { isPrebuiltGoal } from "@/features/goals/lib/prebuilt-goals";
 import { MobileCalendarActionSheet } from "@/features/calendar/components/mobile-calendar-action-sheet";
 import { type DayAssignment } from "@/features/planner/lib/day-assignment-store";
 import { parseSessionGroupActionId } from "@/features/planner/lib/day-assignment-groups";
@@ -979,18 +980,21 @@ export function CalendarWorkspace({
           initialAssignmentId={scheduleAssignmentId}
           options={plannerDayAssignments.filter(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed).flatMap(a => {
             const goal = goals.find(g => g.id === a.goalId);
-            return goal ? [{ id: a.id, title: goal.title, time: a.scheduledTime, duration: a.durationMins }] : [];
+            return goal ? [{ id: a.id, title: goal.title, time: a.scheduledTime, duration: a.durationMins, canRename: !isPrebuiltGoal(goal.id) && goal.source !== "preset", recurring: !goal.adhoc }] : [];
           })}
           onClose={() => setMobileAction(null)}
-          onAdd={(title, time) => {
-            addTask(title, selectedIso, time || undefined);
+          onAdd={(title, time, duration) => {
+            addTask(title, selectedIso, time || undefined, duration);
             setMobileAction(null);
             calendar.setDateAndView(calendar.selectedDate, "day");
           }}
-          onSchedule={(id, time, duration) => {
+          onSchedule={(id, time, duration, title) => {
             const assignment = plannerDayAssignments.find(a => a.id === id && a.date === selectedIso && !a.disabled && !a.skipped && !a.completed);
             const goal = assignment && goals.find(g => g.id === assignment.goalId);
             if (!goal) return "This task is no longer available.";
+            const nextTitle = title.trim();
+            if (!nextTitle || nextTitle.length > 200) return "Enter a title of 1–200 characters.";
+            if (nextTitle !== goal.title && (isPrebuiltGoal(goal.id) || goal.source === "preset")) return "The title of this built-in goal cannot be changed here.";
             const location = resolveLocation(preferences);
             const zmanim = location ? computeDayZmanim(calendar.selectedDate, location, preferences.timeFormat) : undefined;
             const placement = getGoalTimePlacementForTime(goal, zmanim ?? undefined, time);
@@ -1002,6 +1006,7 @@ export function CalendarWorkspace({
             else if (goal.id === MAARIV_GOAL_ID) syncTimeCaveatFollowup(selectedIso, null);
             setScheduledTime(id, time);
             setDuration(id, duration);
+            if (nextTitle !== goal.title) renameGoal(goal.id, nextTitle);
             setFocusAssignmentId(id);
             setMobileAction(null);
             return null;
