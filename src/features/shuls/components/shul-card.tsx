@@ -46,8 +46,7 @@ function formatDriveMinutes(minutes: number): string {
   return minutes <= 1 ? "1 min drive" : `${minutes} min drive`;
 }
 
-function formatLeaveHint(occurrence: MinyanOccurrence, route: RouteInsight): string {
-  const bufferMins = 2;
+function formatLeaveHint(occurrence: MinyanOccurrence, route: RouteInsight, bufferMins=2): string {
   const leaveIn = occurrence.minutesUntil - route.durationMinutes - bufferMins;
   const arrivalMargin = occurrence.minutesUntil - route.durationMinutes;
 
@@ -89,6 +88,8 @@ interface ShulCardProps {
   timeFormat: "12h" | "24h";
   dateOffset: number;
   routeInsight?: RouteInsight;
+  arrivalBuffer?:number;
+  preferDriving?:boolean;
   onExpand: () => void;
   onCollapse: () => void;
   onAdd: (occurrence: MinyanOccurrence) => void;
@@ -105,6 +106,7 @@ export function ShulCard({
   timeFormat,
   dateOffset,
   routeInsight,
+  arrivalBuffer=2,preferDriving=false,
   onExpand,
   onCollapse,
   onAdd,
@@ -120,12 +122,12 @@ export function ShulCard({
   const routeHint = next && routeInsight && !isPassed(next, dateOffset)
     ? {
         drive: formatDriveMinutes(routeInsight.durationMinutes),
-        leave: formatLeaveHint(next, routeInsight),
+        leave: formatLeaveHint(next, routeInsight,arrivalBuffer),
         estimated: routeInsight.provider === "estimate",
       }
     : null;
 
-  const showRouteHint=!!(routeHint&&next&&(expanded||(dateOffset===0&&next.minutesUntil<=90&&group.distanceMiles>=0.25)));
+  const showRouteHint=!!(routeHint&&next&&(expanded||(dateOffset===0&&next.minutesUntil<=90&&(preferDriving||group.distanceMiles>=0.25))));
   return (
     <div
       className={cn(

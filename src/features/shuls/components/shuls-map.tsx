@@ -158,7 +158,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
       locationHaloRef.current?.setLatLng([userLat,userLng]);
       userMarkerRef.current?.setLatLng([userLat, userLng]);
       userMarkerRef.current?.setTooltipContent(locationSource==="gps"?"Your location":"Search location");
-      const locationKey=userLat.toFixed(5)+","+userLng.toFixed(5);
+      const locationKey=userLat.toFixed(5)+","+userLng.toFixed(5)+":"+zoomPreference;
       if(lastFitKeyRef.current!==locationKey){lastFitKeyRef.current=locationKey;map.setView([userLat,userLng],(zoomPreference==="nearby"?17:zoomPreference==="wide"?13:localMapZoom(distanceMi)),{animate:false});}
 
       // Remove old markers
@@ -209,7 +209,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
       cancelled = true;
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shuls, favoriteIds, userLat, userLng, timeFormat, mapReady, mapZoom, selectedShulId, distanceMi, locationSource]);
+  }, [shuls, favoriteIds, userLat, userLng, timeFormat, mapReady, mapZoom, selectedShulId, distanceMi, locationSource, zoomPreference]);
 
   useEffect(()=>{if(!selectedShulId||!mapReady)return;const selected=selectedRef.current;const map=mapRef.current;if(selected&&map){map.invalidateSize({pan:false});map.setView([selected.lat,selected.lng],map.getZoom(),{animate:false});}},[selectedShulId,mapReady]);
   function recenter(){mapRef.current?.setView([userLat,userLng],(zoomPreference==="nearby"?17:zoomPreference==="wide"?13:localMapZoom(distanceMi)),{animate:true});}

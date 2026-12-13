@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { Eye, EyeOff, ChevronRight, ChevronLeft, BookOpen, CalendarDays, Target, MapPin, ShieldCheck, UserRound, LogOut, Clock, Search, ListChecks } from "lucide-react";
+import { Eye, EyeOff, ChevronRight, ChevronLeft, BookOpen, CalendarDays, Target, MapPin, ShieldCheck, UserRound, LogOut, Search, ListChecks } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -47,7 +47,8 @@ export function SettingsClient({
   const [tab, setTab] = useState<Tab>(TABS.find(t=>t===initialTab)??"Account");
   const [detail,setDetail]=useState(!!TABS.find(t=>t===initialTab));
   const [query,setQuery]=useState("");
-  const matches=(t:Tab)=>!query.trim()||Object.values(MENU[t]).filter(v=>typeof v==="string").join(" ").toLowerCase().includes(query.trim().toLowerCase());
+  const keywords:Record<Tab,string>={Account:"name email profile delete", "My Judaism":"minhag sephardi ashkenaz havdalah shabbat shabbos observance gps zip city",Calendar:"sunday monday hebrew date clock 12 24 parsha rosh chodesh holidays countdown zmanim colors default view",Planning:"checklist completed missed timeline task duration grid schedule notebook notes inspiration",Goals:"streaks progress bars motivation seasonal dates daily weekly monthly",Shuls:"minyan shul radius nusach nearest soonest walk driving travel arrival buffer zoom map list prayer filters",Security:"password google login sign in"};
+  const matches=(t:Tab)=>query.trim().toLowerCase().split(/\s+/).every(word=>(MENU[t].title+" "+MENU[t].description+" "+keywords[t]).toLowerCase().includes(word));
   function open(t:Tab){setTab(t);setDetail(true);window.scrollTo({top:0});}
 
   const { preferences, updatePreference, saveState } = useSyncedCalendarPreferences(

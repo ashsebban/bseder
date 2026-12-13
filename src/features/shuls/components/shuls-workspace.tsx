@@ -680,6 +680,8 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         timeFormat={prefs.timeFormat}
         dateOffset={dateOffset}
         routeInsight={showDrivingHints?conditions?.routes[group.shulId]:undefined}
+        arrivalBuffer={device.shulsArrivalBuffer}
+        preferDriving={device.shulsTravelMode==="driving"}
         onExpand={() => handleExpand(group.shulId)}
         onCollapse={() => handleCollapse(group.shulId)}
         onAdd={handleAdd}
