@@ -154,6 +154,8 @@ export function useGoalForm({
   });
 
   function handleSave() {
+    const changedMissRule=!existingGoal||ifUnfinished!==(existingGoal.ifUnfinished??"forgive");
+    const changedExclusions=JSON.stringify(holidayExcludes)!==JSON.stringify({categories:existingGoal?.excludes?.categories??[],individual:existingGoal?.excludes?.individual??[]});
     const goal: Goal = {
       ...existingGoal,
       source: existingGoal?.source==="preset" ? "preset_modified" : existingGoal?.source,
@@ -183,10 +185,11 @@ export function useGoalForm({
       expiresAt: isDaily && expiresAt ? expiresAt : undefined,
       programKey: existingGoal?.programKey,
       lockInDays: (isDaily || (cadence === "weekly" && activeDays.length > 0)) ? lockInDays || undefined : undefined,
-      onMiss: !isOneTime ? showIfUnfinished ? ifUnfinished==="forgive"?"ignore":"track" : onMiss : undefined,
-      carryover: !isOneTime ? showIfUnfinished ? ifUnfinished==="backlog"?"backlog":"drop" : carryover : undefined,
-      killOnMiss: !isOneTime && (showIfUnfinished?ifUnfinished==="kill-streak":killOnMiss) ? true : undefined,
-      failureMode: showIfUnfinished ? ifUnfinished==="kill-streak"?"kill_streak":ifUnfinished==="forgive"?"forgiving":"punishing" : existingGoal?.failureMode,
+      exclusions: changedExclusions?undefined:existingGoal?.exclusions,
+      onMiss: !isOneTime ? showIfUnfinished && changedMissRule ? ifUnfinished==="forgive"?"ignore":"track" : onMiss : undefined,
+      carryover: !isOneTime ? showIfUnfinished && changedMissRule ? ifUnfinished==="backlog"?"backlog":"drop" : carryover : undefined,
+      killOnMiss: !isOneTime && (showIfUnfinished&&changedMissRule?ifUnfinished==="kill-streak":killOnMiss) ? true : undefined,
+      failureMode: showIfUnfinished && changedMissRule ? ifUnfinished==="kill-streak"?"kill_streak":ifUnfinished==="forgive"?"forgiving":"punishing" : existingGoal?.failureMode,
       startDate: existingGoal&&!existingGoal.startDate&&startDate===todayIso()?undefined:startDate,
       endDate: endType === "date" ? endDate || undefined : undefined,
       endAfterPeriods: endType === "count" ? Number(endCount) || undefined : undefined,

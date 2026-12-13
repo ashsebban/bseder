@@ -29,3 +29,10 @@ test("undo a weekly period leaves unrelated dates intact",()=>{
  const r=setBinaryCompletion(weekly,[a],[date],false,date,"09:00",()=>"new")!;
  assert.deepEqual(r.goal.completedDates,["2026-12-06"]);assert.equal(r.assignments[0].completed,false);
 });
+
+test("a generated duplicate cannot overwrite or duplicate a persisted scheduled row",()=>{
+ const real:DayAssignment={id:"real",goalId:"g",date,completed:false,scheduledTime:"08:30"};
+ const virtual:DayAssignment={id:"generated:g:"+date,goalId:"g",date,completed:false,generated:true};
+ const r=setBinaryCompletion(goal,[virtual,real],[date],true,date,"09:00",()=>"new")!;
+ assert.equal(r.assignments.length,1);assert.equal(r.assignments[0].id,"real");assert.equal(r.assignments[0].scheduledTime,"08:30");
+});

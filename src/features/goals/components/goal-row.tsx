@@ -23,6 +23,7 @@ interface GoalRowProps {
   onOpen?: () => void;
   onLog?: () => void;
   occurrenceDate?: string;
+  doneOverride?: boolean;
   onUpdateProgress?: (newValue: number) => void;
   onToggleDate?: (isoDate: string) => void;
   dailyBacklogEntries?: DailyBacklogEntry[];
@@ -43,6 +44,7 @@ export function GoalRow({
   onOpen,
   onLog,
   occurrenceDate,
+  doneOverride,
   onUpdateProgress,
   onToggleDate,
   dailyBacklogEntries = [],
@@ -59,9 +61,9 @@ export function GoalRow({
 
   const todayIsoStr = occurrenceDate ?? getGoalOccurrenceDateForPlannerDate(goal, todayIso(), { now: new Date() });
   const isBinaryGoal = goal.type === "binary";
-  const isDone = isBinaryGoal && (rollupProgress
+  const isDone = doneOverride ?? (isBinaryGoal && (rollupProgress
     ? goal.cadence==="daily"&&occurrenceDate ? !!goal.completedDates?.includes(todayIsoStr) : rollupProgress.done >= 1
-    : (goal.completedDates?.includes(todayIsoStr) ?? false));
+    : (goal.completedDates?.includes(todayIsoStr) ?? false)));
 
   const isDirectQuantified = !isBinaryGoal && !!onUpdateProgress;
   const detail = detailOverride ?? (() => {

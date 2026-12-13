@@ -357,18 +357,21 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
     return {done,total:progress.length};
   }
   function renderGoal(goal: Goal) {
-    const upcoming = !!goal.startDate && goal.startDate>todayIso;
-    const actionable = goal.status==="ongoing" && !upcoming && (!goal.endDate || goal.endDate>=todayIso);
+    const occurrence=getGoalOccurrenceDateForPlannerDate(goal,today,{now:clock,zmanim:todayZmanim});
+    const status=dailyStatus(goal);
+    const upcoming = !!goal.startDate && goal.startDate>occurrence;
+    const actionable = goal.status==="ongoing" && !upcoming && (!goal.endDate || goal.endDate>=occurrence);
     return <GoalRow key={goal.id} goal={goal} showMenu
       rollupProgress={goal.endDate ? getSeasonalProgress(goal) : getRollupProgress(goal,goal.cadence)}
-      detailOverride={goal.status!=="ongoing" ? goal.status==="done"?"Completed":"Paused" : upcoming?"Starts "+fmtEndDate(goal.startDate!) : goal.endDate ? fmtDateRange(goal.startDate,goal.endDate) : dailyStatus(goal)}
+      detailOverride={goal.status!=="ongoing" ? goal.status==="done"?"Completed":"Paused" : upcoming?"Starts "+fmtEndDate(goal.startDate!) : goal.endDate ? fmtDateRange(goal.startDate,goal.endDate) : status}
       detailReferenceDate={today}
       dailyBacklogEntries={getDailyBacklogEntries(goal,today)}
       onResolveBacklogDate={actionable ? date=>handleToggleDate(goal.id,date) : undefined}
       onOpen={()=>setDetailGoalId(goal.id)} onEdit={()=>handleEdit(goal)} onDelete={()=>handleDelete(goal.id)}
-      occurrenceDate={getGoalOccurrenceDateForPlannerDate(goal,today,{now:clock,zmanim:todayZmanim})}
+      occurrenceDate={occurrence}
+      doneOverride={goal.type==="binary"&&goal.cadence==="daily"?isBinaryOccurrenceComplete(goal,dayAssignments,occurrence):undefined}
       onLog={actionable&&goal.type==="quantified"?()=>window.location.assign("/planner?view=day&date="+todayIso):undefined}
-      onToggleDate={actionable&&goal.type==="binary"&&dailyStatus(goal)!=="Not scheduled today"?date=>goal.cadence!=="daily"?handleToggleBinaryPeriod(goal.id):handleToggleDate(goal.id,date):undefined}
+      onToggleDate={actionable&&goal.type==="binary"&&status!=="Not scheduled today"?date=>goal.cadence!=="daily"?handleToggleBinaryPeriod(goal.id):handleToggleDate(goal.id,date):undefined}
       onKillStreakAction={action=>handleKillStreakAction(goal,action,goal.cadence)}
     />;
   }
