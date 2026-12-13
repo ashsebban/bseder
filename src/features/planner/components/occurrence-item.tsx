@@ -253,7 +253,7 @@ export function OccurrenceItem({
           {status !== "available" && status !== "completed" ? (
             <GoalStatusPill status={status} />
           ) : timeLabel ? (
-            <span className="shrink-0 rounded-full border border-brand/15 bg-brand/[0.08] px-2 py-[2px] text-[9.5px] font-semibold text-brand/75">
+            <span className={cn("shrink-0 rounded-full border border-brand/15 bg-brand/[0.08] px-2 py-[2px] text-[9.5px] font-semibold text-brand/75", density === "compact" && "md:hidden")}>
               {timeLabel}
             </span>
           ) : null}
