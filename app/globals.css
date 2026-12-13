@@ -1254,3 +1254,15 @@ html[data-appearance="dark"] :is(input,select,textarea):not([type="checkbox"]):n
 html[data-appearance="dark"] :is(input,textarea)::placeholder { color: rgb(var(--color-text-subtle)); opacity: 1; }
 html[data-appearance="dark"] :focus-visible { outline: 2px solid rgb(var(--color-brand)); outline-offset: 2px; }
 html[data-appearance="dark"] .bg-brand.text-white, html[data-appearance="dark"] .bg-brand-strong.text-white { color: rgb(var(--color-brand-foreground)); }
+
+/* Coordinated decorative accents, separate from semantic status colors. */
+:root { --color-secondary: 36 105 155; --color-secondary-soft: 226 239 249; --color-secondary-line: 154 193 220; --color-tertiary: 24 112 126; --color-tertiary-soft: 225 242 245; --color-tertiary-line: 149 197 205; --color-progress-track: 220 229 242; --color-brand-foreground: 255 255 255; }
+.theme-secondary { color: rgb(var(--color-secondary)); background-color: rgb(var(--color-secondary-soft)); }
+.theme-tertiary { color: rgb(var(--color-tertiary)); background-color: rgb(var(--color-tertiary-soft)); }
+.theme-primary { color: rgb(var(--color-brand)); background-color: rgb(var(--color-brand-soft)); }
+.theme-secondary-icon { color: rgb(var(--color-secondary)); }
+.theme-tertiary-icon { color: rgb(var(--color-tertiary)); }
+.theme-primary-icon { color: rgb(var(--color-brand)); }
+.theme-secondary { border-color: rgb(var(--color-secondary-line)); }
+.theme-tertiary { border-color: rgb(var(--color-tertiary-line)); }
+::selection { background: rgb(var(--color-brand-soft)); color: rgb(var(--color-text)); }
