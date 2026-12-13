@@ -20,13 +20,16 @@ import type { Goal } from "@/features/goals/types/goal";
 export function useGoalsSync(storageScope: string) {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [dayAssignments, setDayAssignments] = useState<DayAssignment[]>([]);
-  const [storageLoaded, setStorageLoaded] = useState(false);
+  const [loadedScope, setLoadedScope] = useState<string | null>(null);
+  const storageLoaded = Boolean(storageScope) && loadedScope === storageScope;
   const [hydratedScope, setHydratedScope] = useState<string | null>(null);
   const serverHydrated = Boolean(storageScope) && hydratedScope === storageScope;
 
   const goalsSaveControllerRef = useRef<AbortController | null>(null);
   const assignmentsSaveControllerRef = useRef<AbortController | null>(null);
   const goalsSnapshotRef = useRef("[]");
+  const acknowledgedGoals = useRef<string | null>(null);
+  const acknowledgedAssignments = useRef<string | null>(null);
   const assignmentsSnapshotRef = useRef("[]");
   const goalsRef = useRef<Goal[]>([]);
   const storageLoadedRef = useRef(false);
@@ -40,16 +43,18 @@ export function useGoalsSync(storageScope: string) {
 
   // Load from localStorage after mount
   useEffect(() => {
+    acknowledgedGoals.current = null;
+    acknowledgedAssignments.current = null;
     if (!storageScope) {
       setGoals([]);
       setDayAssignments([]);
-      setStorageLoaded(false);
+      setLoadedScope(null);
       setHydratedScope(null);
       return;
     }
     setGoals(loadGoals(storageScope));
     setDayAssignments(loadDayAssignments(storageScope));
-    setStorageLoaded(true);
+    setLoadedScope(storageScope);
     setHydratedScope(null);
   }, [storageScope]);
 
@@ -100,6 +105,7 @@ export function useGoalsSync(storageScope: string) {
 
       if (goalsResult.status === "fulfilled" && Array.isArray(goalsResult.value?.goals)) {
         const serverGoals = goalsResult.value.goals;
+        acknowledgedGoals.current = JSON.stringify(serverGoals);
         setGoals((current) => {
           const serverMap = new Map(serverGoals.map((g) => [g.id, g]));
           const localOnly = current.filter((g) => !serverMap.has(g.id));
@@ -120,6 +126,7 @@ export function useGoalsSync(storageScope: string) {
 
       if (assignmentsResult.status === "fulfilled" && Array.isArray(assignmentsResult.value?.assignments)) {
         const serverAssignments = assignmentsResult.value.assignments;
+        acknowledgedAssignments.current = JSON.stringify(getPersistableDayAssignments(serverAssignments));
         setDayAssignments((current) => {
           const serverIds = new Set(serverAssignments.map((a) => a.id));
           const localOnly = current.filter((a) => !serverIds.has(a.id));
@@ -150,6 +157,8 @@ export function useGoalsSync(storageScope: string) {
   useEffect(() => {
     if (!storageLoaded || !serverHydrated) return;
     const t = setTimeout(() => {
+      const snapshot = JSON.stringify(goals);
+      if (snapshot === acknowledgedGoals.current) return;
       goalsSaveControllerRef.current?.abort();
       const controller = new AbortController();
       goalsSaveControllerRef.current = controller;
@@ -158,6 +167,7 @@ export function useGoalsSync(storageScope: string) {
         body: JSON.stringify({ goals }),
         signal: controller.signal,
       })
+        .then(() => { if (!controller.signal.aborted) acknowledgedGoals.current = snapshot; })
         .catch((err) => {
           if (!isAbortError(err)) {
             console.error("[goals-workspace] save goals failed:", err);
@@ -176,7 +186,7 @@ export function useGoalsSync(storageScope: string) {
   // Registered once — use refs, and never flush an unverified snapshot.
   useEffect(() => {
     function flushGoals() {
-      if (!storageLoadedRef.current || !serverHydratedRef.current) return;
+      if (!storageLoadedRef.current || !serverHydratedRef.current || JSON.stringify(goalsRef.current) === acknowledgedGoals.current) return;
       goalsSaveControllerRef.current?.abort();
       fetch("/api/goals", {
         method: "PUT",
@@ -202,6 +212,8 @@ export function useGoalsSync(storageScope: string) {
     if (!storageLoaded || !serverHydrated) return;
     const t = setTimeout(() => {
       const persistableAssignments = getPersistableDayAssignments(dayAssignments);
+      const snapshot = JSON.stringify(persistableAssignments);
+      if (snapshot === acknowledgedAssignments.current) return;
       assignmentsSaveControllerRef.current?.abort();
       const controller = new AbortController();
       assignmentsSaveControllerRef.current = controller;
