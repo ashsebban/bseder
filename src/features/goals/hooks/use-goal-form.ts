@@ -155,6 +155,8 @@ export function useGoalForm({
 
   function handleSave() {
     const goal: Goal = {
+      ...existingGoal,
+      source: existingGoal?.source==="preset" ? "preset_modified" : existingGoal?.source,
       id: existingGoal?.id ?? crypto.randomUUID(),
       title: title.trim() || "Untitled goal",
       cadence,
@@ -181,10 +183,11 @@ export function useGoalForm({
       expiresAt: isDaily && expiresAt ? expiresAt : undefined,
       programKey: existingGoal?.programKey,
       lockInDays: (isDaily || (cadence === "weekly" && activeDays.length > 0)) ? lockInDays || undefined : undefined,
-      onMiss: !isOneTime ? onMiss : undefined,
-      carryover: !isOneTime ? carryover : undefined,
-      killOnMiss: !isOneTime && killOnMiss ? true : undefined,
-      startDate,
+      onMiss: !isOneTime ? showIfUnfinished ? ifUnfinished==="forgive"?"ignore":"track" : onMiss : undefined,
+      carryover: !isOneTime ? showIfUnfinished ? ifUnfinished==="backlog"?"backlog":"drop" : carryover : undefined,
+      killOnMiss: !isOneTime && (showIfUnfinished?ifUnfinished==="kill-streak":killOnMiss) ? true : undefined,
+      failureMode: showIfUnfinished ? ifUnfinished==="kill-streak"?"kill_streak":ifUnfinished==="forgive"?"forgiving":"punishing" : existingGoal?.failureMode,
+      startDate: existingGoal&&!existingGoal.startDate&&startDate===todayIso()?undefined:startDate,
       endDate: endType === "date" ? endDate || undefined : undefined,
       endAfterPeriods: endType === "count" ? Number(endCount) || undefined : undefined,
       dueDate: isOneTime ? dueDate || undefined : undefined,

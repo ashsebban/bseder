@@ -21,6 +21,8 @@ interface GoalRowProps {
   onDelete?: () => void;
   onEdit?: () => void;
   onOpen?: () => void;
+  onLog?: () => void;
+  occurrenceDate?: string;
   onUpdateProgress?: (newValue: number) => void;
   onToggleDate?: (isoDate: string) => void;
   dailyBacklogEntries?: DailyBacklogEntry[];
@@ -39,6 +41,8 @@ export function GoalRow({
   onDelete,
   onEdit,
   onOpen,
+  onLog,
+  occurrenceDate,
   onUpdateProgress,
   onToggleDate,
   dailyBacklogEntries = [],
@@ -53,10 +57,10 @@ export function GoalRow({
   const [inputValue, setInputValue] = useState(String(goal.current ?? 0));
   const [killStreakOpen, setKillStreakOpen] = useState(false);
 
-  const todayIsoStr = getGoalOccurrenceDateForPlannerDate(goal, todayIso(), { now: new Date() });
+  const todayIsoStr = occurrenceDate ?? getGoalOccurrenceDateForPlannerDate(goal, todayIso(), { now: new Date() });
   const isBinaryGoal = goal.type === "binary";
   const isDone = isBinaryGoal && (rollupProgress
-    ? rollupProgress.done >= 1
+    ? goal.cadence==="daily"&&occurrenceDate ? !!goal.completedDates?.includes(todayIsoStr) : rollupProgress.done >= 1
     : (goal.completedDates?.includes(todayIsoStr) ?? false));
 
   const isDirectQuantified = !isBinaryGoal && !!onUpdateProgress;
@@ -154,6 +158,7 @@ export function GoalRow({
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs leading-tight text-text-muted">{detail&&<span>{detail}</span>}{streak>0&&<span className="font-semibold text-orange-600">{streak}d streak</span>}</div>
             <DailyBacklogBadge goalTitle={goal.title} entries={dailyBacklogEntries} onResolveDate={onResolveBacklogDate}/>
           </div>
+          {!isBinaryGoal&&onLog&&<button type="button" onClick={onLog} className="flex min-h-11 shrink-0 items-center gap-1 px-1 text-xs font-semibold text-brand">Log in calendar</button>}
           {!isBinaryGoal&&onUpdateProgress&&!updatingProgress?<button type="button" onClick={()=>{setInputValue(String(goal.current??0));setUpdatingProgress(true);}} className="flex min-h-11 shrink-0 items-center gap-1 px-1 text-xs font-semibold text-brand"><Plus className="h-3.5 w-3.5"/>Log</button> : null}
           {showMenu&&(onEdit||onDelete)&&<button type="button" aria-label={"Actions for "+goal.title} aria-expanded={mobileMenu} onClick={()=>setMobileMenu(v=>!v)} className="flex h-11 w-9 shrink-0 items-center justify-center text-text-muted"><Ellipsis className="h-5 w-5"/></button>}
         </div>
@@ -255,7 +260,7 @@ export function GoalRow({
                   notDoneLabel ?? "Mark done"
                 )}
               </button>
-            ) : onUpdateProgress ? (
+            ) : onLog ? <button type="button" onClick={onLog} className="min-h-11 text-xs font-semibold text-brand">Log in calendar</button> : onUpdateProgress ? (
               /* Quantified: add-progress button */
               <button
                 type="button"
@@ -288,7 +293,7 @@ export function GoalRow({
                 {onDelete ? (
                   <button
                     type="button"
-                    onClick={onDelete}
+                    onClick={()=>{if(window.confirm("Delete "+goal.title+"?"))onDelete();}}
                     className="flex h-11 w-11 items-center justify-center lg:h-7 lg:w-7 rounded-lg text-text-subtle transition hover:bg-red-50 hover:text-red-500"
                     title="Delete"
                   >

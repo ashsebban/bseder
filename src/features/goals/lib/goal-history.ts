@@ -9,7 +9,7 @@ export function buildGoalHistory(goal: Goal, assignments: DayAssignment[], today
   const recorded=new Set(goal.completedDates??[]);
   const groups=new Map<string,DayAssignment[]>();
   for(const a of assignments) {
-    if(a.goalId!==goal.id || a.skipped || a.disabled) continue;
+    if(a.goalId!==goal.id || a.skipped || a.disabled || (a.generated&&!a.completed&&!a.scheduledTime)) continue;
     const date=getAssignmentOccurrenceDate(a);
     const group=groups.get(date)??[];
     group.push(a);
@@ -17,7 +17,7 @@ export function buildGoalHistory(goal: Goal, assignments: DayAssignment[], today
   }
   for(const [date,group] of groups) {
     if(group.every(a=>a.completed)) recorded.add(date);
-    else recorded.delete(date);
+    else if(goal.type==="quantified") recorded.delete(date);
   }
   const days=Array.from({length:28},(_,i)=>{
     const date=toIsoDate(addDays(today,i-27));

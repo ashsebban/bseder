@@ -21,6 +21,7 @@ import {
   computeCrossperiodProgress,
   buildExcludedDates,
   getPeriodBoundsForCadence,
+  getPeriodBoundsForCadenceAndDate,
 } from "@/features/goals/lib/goal-progress";
 import { endOfWeek, parseIsoDate, startOfDay, startOfWeek, toIsoDate } from "@/lib/date";
 import {
@@ -38,7 +39,8 @@ import {
   type DayAssignment,
 } from "@/features/planner/lib/day-assignment-store";
 import { materializePlannerWeekAssignments } from "@/features/planner/lib/materialize-goal-assignments";
-import { toggleGoalDate } from "@/features/goals/lib/goal-mutations";
+import { setBinaryCompletion,isBinaryOccurrenceComplete } from "@/features/goals/lib/goal-completion";
+import { getAssignmentOccurrenceDate } from "@/features/calendar/lib/goal-day";
 import { getDailyBacklogEntries } from "@/features/goals/lib/daily-backlog";
 import type { Goal, GoalCadence } from "@/features/goals/types/goal";
 import type { RollupProgress } from "@/features/goals/lib/goal-progress";
@@ -159,7 +161,9 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   }
 
   function handleDelete(id: string) {
-    setGoals((prev) => prev.filter((g) => g.id !== id));
+    setGoals((prev) => prev.filter((g) => g.id !== id).map(g=>g.parentGoalId===id?{...g,parentGoalId:undefined}:g));
+    setDayAssignments(prev=>prev.filter(a=>a.goalId!==id));
+    saveDayAssignments(storageScope,dayAssignments.filter(a=>a.goalId!==id));
   }
 
   function handleAddPackGoal(goal: Goal) {
@@ -172,7 +176,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
 
   function handleRemovePackGoal(goalId: string) {
     if (!storageLoaded) return;
-    setGoals((prev) => prev.filter((g) => g.id !== goalId));
+    handleDelete(goalId);
   }
 
   function handleEdit(goal: Goal) {
@@ -201,27 +205,37 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
     );
   }
 
-  function handleToggleDate(id: string, isoDate: string) {
-    setGoals((prev) => toggleGoalDate(prev, id, isoDate));
+  function applyBinary(goal:Goal,dates:string[],completed:boolean,plannerDate:string) {
+    const time=clock.getHours().toString().padStart(2,"0")+":"+clock.getMinutes().toString().padStart(2,"0");
+    const result=setBinaryCompletion(goal,dayAssignments,dates,completed,plannerDate,time,()=>crypto.randomUUID());
+    if(!result){window.alert("This date already has another occurrence. Open the calendar to edit it.");return;}
+    setGoals(prev=>prev.map(g=>g.id===goal.id?result.goal:g));
+    setDayAssignments(result.assignments);
+    saveDayAssignments(storageScope,result.assignments);
   }
 
-  function handleToggleBinaryPeriod(id: string) {
-    const goal = goals.find((g) => g.id === id);
-    if (!goal) return;
-    const { start, end } = getPeriodBoundsForCadence(goal.cadence);
-    const startIso = toIsoDate(start);
-    const endIso = toIsoDate(end);
-    const todayStr = toIsoDate(today);
-    setGoals((prev) =>
-      prev.map((g) => {
-        if (g.id !== id) return g;
-        const hasAny = (g.completedDates ?? []).some((d) => d >= startIso && d < endIso);
-        if (hasAny) {
-          return { ...g, completedDates: (g.completedDates ?? []).filter((d) => d < startIso || d >= endIso) };
-        }
-        return { ...g, completedDates: [...(g.completedDates ?? []), todayStr] };
-      }),
-    );
+  function handleToggleDate(id:string,isoDate:string) {
+    const goal=goals.find(g=>g.id===id);
+    if(!goal||goal.type!=="binary")return;
+    const completed=!isBinaryOccurrenceComplete(goal,dayAssignments,isoDate);
+    const currentDate=getGoalOccurrenceDateForPlannerDate(goal,today,{now:clock,zmanim:todayZmanim});
+    if(isoDate>currentDate)return;
+    if(completed&&isoDate===currentDate&&(goal.startsAt||goal.expiresAt)){
+      if(!todayZmanim){window.alert("Set your location before completing a time-restricted goal.");return;}
+      const state=getGoalTimeStateForNow(goal,todayZmanim,true,clock);
+      if(state!=="active"&&!window.confirm("This is outside the goal's time window. Record completion anyway?"))return;
+    }
+    applyBinary(goal,[isoDate],completed,isoDate===currentDate?todayIso:isoDate);
+  }
+
+  function handleToggleBinaryPeriod(id:string) {
+    const goal=goals.find(g=>g.id===id);
+    if(!goal)return;
+    const occurrence=getGoalOccurrenceDateForPlannerDate(goal,today,{now:clock,zmanim:todayZmanim});
+    const {start,end}=getPeriodBoundsForCadenceAndDate(goal.cadence,new Date(occurrence+"T00:00:00"),goal);
+    const from=toIsoDate(start),until=toIsoDate(end);
+    const dates=[...new Set([...(goal.completedDates??[]),...dayAssignments.filter(a=>a.goalId===id&&a.completed&&!a.skipped).map(getAssignmentOccurrenceDate)])].filter(d=>d>=from&&d<until);
+    applyBinary(goal,dates.length?dates:[occurrence],dates.length===0,todayIso);
   }
 
   function handleKillStreakAction(
@@ -329,9 +343,9 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   function dailyStatus(goal:Goal):string|undefined {
     if(goal.cadence!=="daily"||goal.status!=="ongoing"||goal.type!=="binary") return undefined;
     const date=getGoalOccurrenceDateForPlannerDate(goal,today,{now:clock,zmanim:todayZmanim});
-    if(goal.completedDates?.includes(date)) return "Done today";
+    if(isBinaryOccurrenceComplete(goal,dayAssignments,date)) return "Done today";
     const excludedByGoal=new Map([[goal.id,buildExcludedDates(today,endOfWeek(today),goal.excludes?.categories??[],goal.excludes?.individual??[])]]);
-    if(!isGoalApplicableOnDate(goal,date,{mode:"auto",excludedByGoal}))return undefined;
+    if(!isGoalApplicableOnDate(goal,date,{mode:"auto",excludedByGoal}))return "Not scheduled today";
     if((goal.startsAt||goal.expiresAt)&&!todayZmanim)return "Time window · set location";
     const state=getGoalTimeStateForNow(goal,todayZmanim??undefined,true,clock);
     return state==="not-yet"?"Upcoming today":state==="expired"?"Time window ended":"Available now";
@@ -352,8 +366,9 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
       dailyBacklogEntries={getDailyBacklogEntries(goal,today)}
       onResolveBacklogDate={actionable ? date=>handleToggleDate(goal.id,date) : undefined}
       onOpen={()=>setDetailGoalId(goal.id)} onEdit={()=>handleEdit(goal)} onDelete={()=>handleDelete(goal.id)}
-      onUpdateProgress={actionable?v=>handleUpdateProgress(goal.id,v):undefined}
-      onToggleDate={actionable?date=>goal.type==="binary"&&goal.cadence!=="daily"?handleToggleBinaryPeriod(goal.id):handleToggleDate(goal.id,date):undefined}
+      occurrenceDate={getGoalOccurrenceDateForPlannerDate(goal,today,{now:clock,zmanim:todayZmanim})}
+      onLog={actionable&&goal.type==="quantified"?()=>window.location.assign("/planner?view=day&date="+todayIso):undefined}
+      onToggleDate={actionable&&goal.type==="binary"&&dailyStatus(goal)!=="Not scheduled today"?date=>goal.cadence!=="daily"?handleToggleBinaryPeriod(goal.id):handleToggleDate(goal.id,date):undefined}
       onKillStreakAction={action=>handleKillStreakAction(goal,action,goal.cadence)}
     />;
   }
@@ -413,34 +428,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
                   <>
                     <h3 className="mb-1 text-base font-semibold text-text">Seasonal goals</h3>
                     <div className="divide-y divide-line/40">
-                      {liveGoals.map((goal) => {
-                        const sp = getSeasonalProgress(goal);
-                        const range = dateRange(goal);
-                        return (
-                          <GoalRow
-                            key={goal.id}
-                            goal={goal}
-                            showMenu
-                            rollupProgress={sp}
-                            dailyBacklogEntries={getDailyBacklogEntries(goal, today)}
-                            onResolveBacklogDate={(isoDate) => handleToggleDate(goal.id, isoDate)}
-                            detailReferenceDate={today}
-                            detailOverride={range}
-                            onDelete={() => handleDelete(goal.id)}
-                            onOpen={() => setDetailGoalId(goal.id)}
-                            onEdit={() => handleEdit(goal)}
-                            onUpdateProgress={(v) => handleUpdateProgress(goal.id, v)}
-                            onToggleDate={
-                              goal.type === "binary" && goal.cadence !== "daily"
-                                ? (_date) => handleToggleBinaryPeriod(goal.id)
-                                : (date) => handleToggleDate(goal.id, date)
-                            }
-                            doneLabel={goal.cadence === "daily" ? "Today ✓" : undefined}
-                            notDoneLabel={goal.cadence === "daily" ? "Mark today" : undefined}
-                            onKillStreakAction={(action) => handleKillStreakAction(goal, action)}
-                          />
-                        );
-                      })}
+                      {liveGoals.map(renderGoal)}
                     </div>
                   </>
                 )}
@@ -485,27 +473,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
                 {CADENCE_CONFIG[activeFilter as GoalCadence].label} goals
               </h3>
               <div className="divide-y divide-line/40">
-                {directGoals.map((goal) => (
-                  <GoalRow
-                    key={goal.id}
-                    goal={goal}
-                    showMenu
-                    rollupProgress={getRollupProgress(goal, activeFilter as GoalCadence)}
-                    dailyBacklogEntries={getDailyBacklogEntries(goal, today)}
-                    onResolveBacklogDate={(isoDate) => handleToggleDate(goal.id, isoDate)}
-                    detailReferenceDate={today}
-                    onDelete={() => handleDelete(goal.id)}
-                    onOpen={() => setDetailGoalId(goal.id)}
-                            onEdit={() => handleEdit(goal)}
-                    onUpdateProgress={(v) => handleUpdateProgress(goal.id, v)}
-                    onToggleDate={
-                      goal.type === "binary" && goal.cadence !== "daily"
-                        ? (_date) => handleToggleBinaryPeriod(goal.id)
-                        : (date) => handleToggleDate(goal.id, date)
-                    }
-                    onKillStreakAction={(action) => handleKillStreakAction(goal, action)}
-                  />
-                ))}
+                {directGoals.map(renderGoal)}
               </div>
             </>
           ) : (
