@@ -225,8 +225,9 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   function handleKillStreakAction(
     goal: Goal,
     action: "forgive" | "backlog" | "track-failure" | "kill-streak" | "start-again" | "false-accusation",
+    viewCadence: GoalCadence = activeFilter === "seasonal" ? goal.cadence : activeFilter,
   ) {
-    const { start, end } = getPeriodBoundsForCadence(activeFilter === "seasonal" ? goal.cadence : activeFilter);
+    const { start, end } = getPeriodBoundsForCadence(viewCadence);
     setGoals((prev) =>
       prev.map((g) => {
         if (g.id !== goal.id) return g;
@@ -314,6 +315,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
     goals: mobileGoals.filter(g=>option.value==="seasonal" ? !!g.endDate : !g.endDate && (option.value==="one-time" ? g.cadence==="one-time" || g.cadence==="project" : g.cadence===option.value)),
   }));
   function openMobileCreate() {
+    setMobileSection("goals");
     setMobileCreate(true);
     setDrawerCadence(mobileAll || activeFilter==="seasonal" ? "daily" : activeFilter);
     setEditingGoal(null);
@@ -331,7 +333,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
       onEdit={()=>handleEdit(goal)} onDelete={()=>handleDelete(goal.id)}
       onUpdateProgress={actionable?v=>handleUpdateProgress(goal.id,v):undefined}
       onToggleDate={actionable?date=>goal.type==="binary"&&goal.cadence!=="daily"?handleToggleBinaryPeriod(goal.id):handleToggleDate(goal.id,date):undefined}
-      onKillStreakAction={action=>handleKillStreakAction(goal,action)}
+      onKillStreakAction={action=>handleKillStreakAction(goal,action,goal.cadence)}
     />;
   }
   return (
