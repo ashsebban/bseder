@@ -62,8 +62,8 @@ function getAmbientContext(hour: number) {
       label: "Morning",
       Icon: Sunrise,
       headerClass: "from-amber-50/80 via-sky-50/50 to-white",
-      chipClass: "border-amber-200/70 bg-amber-50/80 text-amber-800",
-      iconClass: "text-amber-500",
+      chipClass: "theme-tertiary",
+      iconClass: "theme-tertiary-icon",
     };
   }
   if (hour >= 11 && hour < 17) {
@@ -71,8 +71,8 @@ function getAmbientContext(hour: number) {
       label: "Daylight",
       Icon: Sun,
       headerClass: "from-sky-50/80 via-white to-white",
-      chipClass: "border-sky-200/70 bg-sky-50/80 text-sky-800",
-      iconClass: "text-sky-500",
+      chipClass: "theme-secondary",
+      iconClass: "theme-secondary-icon",
     };
   }
   if (hour >= 17 && hour < 21) {
@@ -80,16 +80,16 @@ function getAmbientContext(hour: number) {
       label: "Evening",
       Icon: Sunset,
       headerClass: "from-orange-50/70 via-indigo-50/40 to-white",
-      chipClass: "border-orange-200/70 bg-orange-50/80 text-orange-800",
-      iconClass: "text-orange-500",
+      chipClass: "theme-tertiary",
+      iconClass: "theme-tertiary-icon",
     };
   }
   return {
     label: "Night",
     Icon: Moon,
     headerClass: "from-indigo-50/80 via-slate-50/60 to-white",
-    chipClass: "border-indigo-200/70 bg-indigo-50/80 text-indigo-800",
-    iconClass: "text-indigo-500",
+    chipClass: "theme-primary",
+    iconClass: "theme-primary-icon",
   };
 }
 
