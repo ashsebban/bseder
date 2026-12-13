@@ -108,6 +108,7 @@ export const themes = [
     "#0D1025"
   ]
 ] as const;
+const accents = [["#398BC4","#54B6C6"],["#858992","#A7B0C2"],["#B9A2D8","#D98D9D"],["#A4B9E9","#E1B4DF"],["#85B776","#B5CF91"],["#C9AF87","#DDBB69"],["#A77C99","#B87560"],["#A38BD1","#E6BD72"],["#C0E1DB","#EAC3D9"],["#C8B6A6","#E5C9A4"],["#80B95B","#F7A3B5"],["#9CB75B","#E9D45E"],["#F47778","#FFCB58"],["#8ED7D7","#EF9953"],["#D098F5","#55E1ED"]] as const;
 const collections = ["Essentials", "Signature", "Imagination"] as const;
 const legacy: Record<string,string> = {Blue:"Techelet",Blossom:"Rose",Evergreen:"Eden",Ocean:"Techelet",Pomegranate:"Apple & Honey",Sefarim:"Kiddush"};
 type Mode = "light" | "dark" | "system";
@@ -119,6 +120,9 @@ function read(): Preference {
 }
 const rgb=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const mix=(a:string,b:string,w:number)=>rgb(a).map((v,i)=>Math.round(v*(1-w)+rgb(b)[i]*w)).join(" ");
+const luminance=(v:number[])=>v.map(n=>{const x=n/255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);}).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
+const contrast=(a:number[],b:number[])=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
+function readable(hex:string,bg:string,dark:boolean){let v=rgb(hex);const b=bg.split(" ").map(Number);const target=dark?255:0;for(let i=0;i<30&&contrast(v,b)<4.5;i++)v=v.map(n=>Math.round(n+(target-n)*.12));return v.join(" ");}
 function apply(p:Preference){
  const t=themes.find(t=>t[0]===p.theme)||themes[0];
  const dark=p.mode==="dark"||(p.mode==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
@@ -127,6 +131,15 @@ function apply(p:Preference){
  root.dataset.theme=t[0].toLowerCase();
  const accent=dark?t[2]:t[1], canvas=dark?t[4]:t[3];
  const values:Record<string,string>={canvas:rgb(canvas).join(" "),surface:dark?mix(canvas,"#FFFFFF",.055):"255 255 255","surface-muted":mix(canvas,accent,dark?.13:.08),line:mix(canvas,dark?"#FFFFFF":"#000000",dark?.19:.13),text:dark?"241 243 247":"26 37 58","text-muted":dark?"190 199 212":"83 98 121","text-subtle":dark?"167 178 195":"96 110 132",brand:rgb(accent).join(" "),"brand-strong":mix(accent,dark?"#FFFFFF":"#000000",.15),"brand-soft":mix(canvas,accent,dark?.20:.10),"brand-foreground":dark?rgb(canvas).join(" "):"255 255 255"};
+ const pair=accents[themes.indexOf(t)]||accents[0];
+ for(const [i,name] of ["secondary","tertiary"].entries()){
+   const soft=mix(canvas,pair[i],dark?.18:.12);
+   values[name+"-soft"]=soft;
+   values[name]=readable(pair[i],soft,dark);
+   values[name+"-line"]=mix(canvas,pair[i],dark?.45:.35);
+ }
+ values["progress-track"]=mix(canvas,accent,dark?.22:.15);
+ values["brand-foreground"]=contrast(rgb(accent),[255,255,255])>=4.5?"255 255 255":"15 18 25";
  for(const [k,v] of Object.entries(values))root.style.setProperty("--color-"+k,v);
 }
 export function AppearanceInitializer(){
