@@ -382,7 +382,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
           <div><h1 className="text-xl font-bold tracking-tight text-text md:text-2xl">Goals</h1><p className="mt-0.5 text-xs text-text-muted">{storageLoaded ? activeGoals.length+" active goals" : "Loading your goals…"}</p></div>
           <div className="flex items-center gap-2"><button type="button" onClick={()=>setPacksDrawerOpen(true)} className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-sm font-semibold text-brand"><Compass className="h-4 w-4"/> Discover</button>{section==="goals"&&<button type="button" onClick={openCreate} className="hidden min-h-11 items-center gap-1.5 rounded-xl bg-brand px-3 text-sm font-semibold text-white md:flex"><Plus className="h-4 w-4"/> New goal</button>}</div>
         </div>
-        <div className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-white/60 p-1 md:max-w-md" aria-label="Goals view">
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-muted p-1 md:max-w-md" aria-label="Goals view">
           {([{id:"goals",label:"My goals",Icon:Target},{id:"progress",label:"Progress",Icon:ChartNoAxesCombined}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-pressed={section===id} onClick={()=>setSection(id)} className={cn("flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold",section===id?"bg-white text-brand shadow-sm":"text-text-muted")}><Icon className="h-4 w-4"/>{label}</button>)}
         </div>
       </div>

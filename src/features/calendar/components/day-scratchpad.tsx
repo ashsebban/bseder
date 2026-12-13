@@ -87,22 +87,22 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
 
   return (
     <div
-      className={cn("flex flex-col overflow-hidden rounded-2xl shadow-sm", className)}
+      className={cn("flex flex-col overflow-hidden rounded-xl", className)}
       style={{ border: "1px solid rgba(210, 220, 240, 0.8)" }}
     >
       {/* Header */}
       <div
-        className="shrink-0 flex items-center justify-between gap-2 border-b px-4 py-2.5"
+        className="shrink-0 flex items-center justify-between gap-2 border-b px-3 py-0.5"
         style={{ backgroundColor: "#fdf8ee", borderColor: "rgba(225, 205, 160, 0.45)" }}
       >
         <p
-          className="text-[11px] font-bold uppercase tracking-[0.18em]"
+          className="hidden text-xs font-semibold md:block"
           style={{ color: "rgba(175, 135, 90, 0.75)" }}
         >
           Notes
         </p>
 
-        <div className="flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1">
           {/* Font toggle */}
           <button
             type="button"

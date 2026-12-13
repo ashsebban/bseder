@@ -3,16 +3,16 @@
 @tailwind utilities;
 
 :root {
-  --color-canvas: 243 248 255;
+  --color-canvas: 245 247 251;
   --color-surface: 255 255 255;
-  --color-surface-muted: 237 244 255;
-  --color-line: 209 221 244;
-  --color-text: 20 31 58;
-  --color-text-muted: 89 105 138;
-  --color-text-subtle: 128 142 172;
-  --color-brand: 58 111 237;
+  --color-surface-muted: 235 239 246;
+  --color-line: 221 227 237;
+  --color-text: 26 37 58;
+  --color-text-muted: 83 98 121;
+  --color-text-subtle: 117 132 154;
+  --color-brand: 53 105 220;
   --color-brand-strong: 37 87 206;
-  --color-brand-soft: 229 238 255;
+  --color-brand-soft: 231 238 252;
   --color-destructive: 220 38 38;
   --color-destructive-strong: 185 28 28;
   --color-destructive-soft: 254 242 242;
@@ -23,7 +23,7 @@
   --color-warning-line: 253 230 138;
   --color-urgent: 245 158 11;
   --color-urgent-soft: 255 247 237;
-  --color-success: 47 154 108;
+  --color-success: 45 139 105;
   --color-success-soft: 232 248 239;
   --color-planned: 148 163 184;
   --color-penalty: 239 68 68;
@@ -88,3 +88,5 @@ select {
   .beseder-note-paper { --note-margin: 24px; }
   .beseder-note-input { font-size: 16px !important; line-height: 28px; }
 }
+
+.beseder-hebrew-date { font-family: 'Arial Hebrew', 'Noto Sans Hebrew', Arial, sans-serif; font-weight: 500; }

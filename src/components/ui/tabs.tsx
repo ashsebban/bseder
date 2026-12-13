@@ -22,7 +22,7 @@ export function SegmentedTabs<T extends string>({
   size = "md",
 }: TabsProps<T>) {
   return (
-    <div className={cn("inline-flex max-w-full flex-wrap gap-0.5 rounded-2xl border border-line bg-surface-muted p-1 md:flex-nowrap md:rounded-full", className)}>
+    <div className={cn("inline-flex max-w-full flex-wrap gap-0.5 rounded-xl bg-surface-muted p-1 md:flex-nowrap", className)}>
       {options.map((option) => {
         const active = option.value === value;
         return (
@@ -32,10 +32,10 @@ export function SegmentedTabs<T extends string>({
             onClick={() => onValueChange(option.value)}
             aria-pressed={active}
             className={cn(
-              "min-h-11 touch-manipulation whitespace-nowrap rounded-xl font-semibold transition md:min-h-0 md:rounded-full",
+              "min-h-11 touch-manipulation whitespace-nowrap rounded-lg font-semibold transition md:min-h-0",
               size === "sm" ? "px-3 py-2 text-[13px] md:px-4 md:text-[14px]" : "px-3 py-2 text-sm md:px-5 md:py-3 md:text-base",
               active
-                ? "bg-white text-text shadow-soft"
+                ? "bg-white text-brand shadow-sm"
                 : "text-text-muted hover:text-text",
             )}
           >

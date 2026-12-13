@@ -21,6 +21,7 @@ interface CalendarHeaderProps {
   subtitle: string;
   selectedDate: Date;
   hebrewYear?: string;
+  hebrewDate?: string;
   locationLabel?: string | null;
   locationTimeZone?: string | null;
   timeFormat: CalendarTimeFormat;
@@ -115,7 +116,7 @@ function getZmanContext(now: Date | null, zmanim: DayZmanim | null | undefined) 
   if (upcoming?.boundaryTime) {
     return {
       currentName,
-      nextLabel: `Next: ${zmanDisplayLabel(upcoming.name)} ${formatRelativeZmanTime(upcoming.boundaryTime, now)}`,
+      nextLabel: `${zmanDisplayLabel(upcoming.name)} ${formatRelativeZmanTime(upcoming.boundaryTime, now)}`,
     };
   }
 
@@ -136,6 +137,7 @@ export function CalendarHeader({
   subtitle,
   selectedDate,
   hebrewYear,
+  hebrewDate,
   locationLabel,
   locationTimeZone,
   timeFormat,
@@ -189,12 +191,12 @@ export function CalendarHeader({
   }
 
   return (
-    <header className={cn("overflow-hidden relative min-w-0 border-b border-line px-1 py-2 transition-colors md:rounded-3xl md:border md:bg-gradient-to-br md:px-5 md:py-3 md:shadow-soft", ambient.headerClass)}>
+    <header className={cn("overflow-hidden relative min-w-0 border-b border-line px-1 py-2 transition-colors md:rounded-xl md:border md:bg-white md:px-4 md:py-3", ambient.headerClass)}>
       <div className="grid min-w-0 gap-x-4 gap-y-1 md:gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="flex min-w-0 items-center gap-x-1 md:flex-wrap md:gap-x-3 md:gap-y-2 lg:row-start-1">
           <h1 className="hidden min-w-0 break-words text-2xl font-extrabold leading-tight text-text md:block">{title}</h1>
           <label className="relative flex min-h-11 min-w-0 flex-1 items-center gap-1.5 text-base font-bold leading-tight text-text md:hidden">
-            <span>{view === "day" ? selectedDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : title}</span><CalendarDays className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+            <span className="min-w-0"><span className="block">{view === "day" ? selectedDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : title}</span>{view==="day"&&hebrewDate&&<span lang="he" dir="rtl" className="beseder-hebrew-date block text-left text-xs text-text-muted">{hebrewDate}</span>}</span><CalendarDays className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
             <input aria-label={jumpLabel} type={jumpInputType} value={jumpValue} onChange={(event) => handleJumpChange(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
           </label>
           {hebrewYear && (

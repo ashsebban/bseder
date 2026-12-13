@@ -357,10 +357,12 @@ function DayTimeline({
     if (!mobile && !isToday && !focusedTime) return;
     const key = isoDate + (focusedTime ? ":" + focusAssignmentId + ":" + focusedTime : isToday ? ":today" : firstScheduledTime ? ":scheduled" : ":empty");
     if (autoScrollKey.current === key) return;
-    autoScrollKey.current = key;
     const minutes = focusedTime ? parseHHMM(focusedTime) : isToday ? parseHHMM(nowTime()) : firstScheduledTime ? parseHHMM(firstScheduledTime) : 480;
-    if (Number.isFinite(minutes)) el.scrollTop = Math.max(0, minutes - 60);
+    let frame=0;
+    const apply=()=>{if(!el.clientHeight)return;el.scrollTop=Math.max(0,minutes-30);autoScrollKey.current=key;};
+    if(Number.isFinite(minutes)){frame=requestAnimationFrame(()=>{apply();frame=requestAnimationFrame(apply);});}
     if (mobile && focusedTime) el.closest("[data-day-timeline]")?.scrollIntoView({block:"nearest"});
+    return()=>cancelAnimationFrame(frame);
   }, [isoDate, isToday, firstScheduledTime, focusAssignmentId, focusedTime]);
 
   // Current time position (null until mounted)
@@ -407,8 +409,9 @@ function DayTimeline({
     <div data-day-timeline className="relative flex scroll-mt-20 flex-col rounded-xl border border-slate-200/80 bg-white shadow-sm md:rounded-2xl">
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-100 px-3 py-1 md:px-4 md:py-3">
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">Timeline</p>
+        <p className="text-sm font-semibold text-slate-700">Schedule</p>
         <div className="flex items-center gap-1.5">
+        {isToday&&<button type="button" onClick={()=>{if(scrollRef.current)scrollRef.current.scrollTop=Math.max(0,parseHHMM(nowTime())-30);}} className="min-h-11 px-1 text-xs font-semibold text-brand">Now</button>}
         {zmanim && <button type="button" onClick={() => onOpenZmanim?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Sun className="h-4 w-4"/> Zmanim</button>}
         <button
           type="button"
@@ -417,7 +420,7 @@ function DayTimeline({
           onClick={() => setSettingsOpen((s) => !s)}
           className={cn(
             "flex h-11 w-11 items-center justify-center rounded-md transition-colors md:h-auto md:w-auto md:p-1",
-            settingsOpen ? "bg-slate-100 text-slate-600" : "text-slate-300 hover:text-slate-500",
+            settingsOpen ? "bg-slate-100 text-slate-600" : "text-slate-500 hover:text-slate-700",
           )}
         >
           <Settings className="h-3.5 w-3.5" />
@@ -889,30 +892,9 @@ function DailyEncouragementCard({ date }: { date: Date }) {
   useEffect(() => { setQuote(getDailyEncouragement(date)); }, [date]);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-brand/10 bg-gradient-to-br from-brand/[0.04] via-white to-white shadow-sm">
-      <div className="h-[3px] bg-gradient-to-r from-brand via-brand/60 to-transparent" />
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -top-2 left-3 select-none font-serif text-[6rem] leading-none text-brand/[0.07]"
-      >
-        &ldquo;
-      </span>
-      <div className="relative flex flex-col gap-1.5 px-3 py-3 md:gap-2.5 md:px-4 md:py-4">
-        <p className="text-xs font-semibold text-brand md:text-[9.5px] md:font-black md:uppercase md:tracking-[0.18em]">
-          Encouragement of the Day
-        </p>
-        <blockquote className="text-sm font-medium leading-snug text-slate-800 md:text-[12.5px] md:leading-[1.65]">
-          {quote?.text ?? " "}
-        </blockquote>
-        {quote && (
-          <div className="border-t border-slate-100 pt-2">
-            <p className="text-[11px] font-bold text-slate-600">{quote.attribution}</p>
-            {quote.source && (
-              <p className="mt-0.5 text-[10px] text-slate-400">{quote.source}</p>
-            )}
-          </div>
-        )}
-      </div>
+    <div className="rounded-xl border border-line bg-white px-3 py-3 md:px-4">
+      <blockquote className="border-l-2 border-[#b79560] pl-3 font-serif text-base leading-relaxed text-slate-800">{quote?.text??" "}</blockquote>
+      {quote&&<p className="mt-2 pl-3 text-xs text-text-muted"><span className="font-semibold text-slate-700">{quote.attribution}</span>{quote.source?" · "+quote.source:""}</p>}
     </div>
   );
 }
@@ -982,9 +964,9 @@ export function DayFocus({
       {zmanimOpen && zmanim && <dialog ref={zmanDialogRef} aria-labelledby="zmanim-title" onCancel={e=>{e.preventDefault();setZmanimOpen(false);}} onClick={e=>{if(e.target===e.currentTarget)setZmanimOpen(false);}} className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-2xl border-0 bg-white p-0 text-text shadow-xl backdrop:bg-slate-900/35 md:inset-0 md:m-auto md:max-w-md md:rounded-2xl"><div className="flex max-h-[82dvh] flex-col"><div className="border-b border-line px-4 py-3"><div className="flex items-center justify-between"><h2 id="zmanim-title" className="text-lg font-bold">Zmanim</h2><button type="button" onClick={()=>setZmanimOpen(false)} aria-label="Close zmanim" className="flex h-11 w-11 items-center justify-center"><X className="h-5 w-5"/></button></div><p className="text-xs text-text-muted">{date.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})} · {zmanim.tzid.replaceAll("_"," ")}</p>{selectedZman && <p className="mt-1 text-sm font-semibold text-brand">{zmanDisplayLabel(selectedZman)}</p>}</div><div className="min-h-0 overflow-y-auto overscroll-contain px-4"><p className="py-2 text-xs text-text-muted">The timeline stripe and current morning deadline rules use GRA. MGA below uses fixed 72-minute dawn/nightfall; other calculations exist.</p>{getZmanDisplayTimes(zmanim).map((item,i)=><div key={i} className={cn("flex min-h-11 items-center gap-2 border-t border-line/50 py-2",selectedZman && item.label===zmanDisplayLabel(selectedZman) && "bg-brand-soft")}><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{backgroundColor:item.color}}/><span className="min-w-0 flex-1 text-sm font-medium">{item.label}</span><span className="shrink-0 text-sm font-semibold tabular-nums">{formatZmanTime(item.time,zmanim.tzid,timeFormat)}</span></div>)}</div><p className="border-t border-line px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-text-muted">Calculated times; follow your local luach and minhag. The stripe marks the interval after each displayed boundary, not a ruling on twilight.</p></div></dialog>}
       <div className="order-first min-w-0 md:hidden">
         <button type="button" onClick={toggleChecklist} aria-expanded={checklistExpanded} aria-controls="mobile-daily-checklist" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-left">
-          <span className="flex min-h-7 items-center gap-2 text-sm font-semibold text-slate-800"><ListChecks className="h-4 w-4 text-brand" aria-hidden="true"/> Daily checklist <span className="ml-auto text-xs tabular-nums text-slate-500">{occurrences.filter(o=>o.completed).length}/{occurrences.length} done</span><ChevronDown className={cn("h-4 w-4 text-slate-500",checklistExpanded&&"rotate-180")}/></span>
+          <span className="flex min-h-7 items-center gap-2 text-sm font-semibold text-slate-800"><ListChecks className="h-4 w-4 text-brand" aria-hidden="true"/> Daily goals <span className="ml-auto text-xs tabular-nums text-slate-500">{occurrences.filter(o=>o.completed).length}/{occurrences.length} done</span><ChevronDown className={cn("h-4 w-4 text-slate-500",checklistExpanded&&"rotate-180")}/></span>
           <span className="mt-1 block h-1 overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-brand" style={{width: (occurrences.length ? 100 * occurrences.filter(o=>o.completed).length / occurrences.length : 0) + "%"}}/></span>
-          <span className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-xs text-slate-500"><span>{occurrences.filter(o=>!o.completed && !o.assignment?.scheduledTime).length} unscheduled remaining</span><span>{metadata?.hebrewDateLabel}</span></span>
+          <span className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-xs text-slate-500"><span>{occurrences.filter(o=>!o.completed && !o.assignment?.scheduledTime).length} left to schedule</span></span>
         </button>
       </div>
       <div className="order-2 min-w-0 xl:order-none">

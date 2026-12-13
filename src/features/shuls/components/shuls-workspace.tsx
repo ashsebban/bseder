@@ -856,7 +856,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
               </button>
             ))}
           </div>
-          <div className={cn("relative isolate min-h-0 shrink-0 overflow-hidden bg-slate-100 lg:h-auto lg:flex-1",hasMapDetails?"h-[clamp(160px,29dvh,270px)]":"h-[clamp(280px,43dvh,500px)]")}>
+          <div className={cn("relative isolate min-h-0 shrink-0 overflow-hidden bg-slate-100 lg:h-auto lg:flex-1",hasMapDetails?"h-[clamp(160px,29dvh,270px)]":"h-[clamp(300px,49dvh,540px)]")}>
           {(loading||waitingForLocation)&&<div role="status" className="pointer-events-none absolute bottom-8 left-3 z-[1200] flex max-w-[calc(100%-5rem)] items-center gap-2 rounded-lg border border-slate-200 bg-white/95 px-2.5 py-2 text-xs font-semibold text-slate-700 shadow-sm"><Loader2 className="h-4 w-4 shrink-0 animate-spin text-brand"/>{waitingForLocation?"Finding location…":"Loading "+getPrayerLabel(filters.prayer)+" times…"}</div>}
           {searchLat !== null && searchLng !== null ? (
             <ShulsMap

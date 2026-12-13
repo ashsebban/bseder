@@ -190,7 +190,7 @@ export function AddGoalsModal({
               className="flex items-center gap-1.5 text-xs font-semibold text-text-muted transition hover:text-text"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
-              All Bundles
+              {browseOnly?"All routines":"All Bundles"}
             </button>
             <p className="mt-1.5 text-sm text-text-muted leading-snug">
               {selectedBundle.tagline}
@@ -232,7 +232,7 @@ export function AddGoalsModal({
                     : "border-transparent text-text-muted hover:text-text",
                 )}
               >
-                {tab === "individual" ? individualTabLabel : "Bundles"}
+                {tab === "individual" ? individualTabLabel : browseOnly?"Routines":"Bundles"}
               </button>
             ))}
           </div>
@@ -315,23 +315,23 @@ function IndividualGoalsTab({
       </div>
 
       {/* Category pills — horizontal scroll, no wrap */}
-      {browseOnly ? <label className="flex items-center gap-2 text-xs font-semibold text-text-muted">Category<select value={selectedCategory} onChange={e=>onSelectCategory(e.target.value)} className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-white px-2 text-base md:text-sm">{["All",...PREBUILT_CATEGORY_ORDER].map(cat=><option key={cat}>{cat}</option>)}</select></label> : <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
+      <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
         {["All", ...PREBUILT_CATEGORY_ORDER].map((cat) => (
           <button
             key={cat}
             type="button"
             onClick={() => onSelectCategory(cat)}
             className={cn(
-              "shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition",
+              "min-h-11 shrink-0 rounded-lg px-3 text-xs font-semibold transition",
               cat === selectedCategory
-                ? "bg-brand text-white"
+                ? "bg-brand-soft text-brand"
                 : "bg-surface-muted text-text-muted hover:bg-surface-muted/80 hover:text-text",
             )}
           >
             {cat}
           </button>
         ))}
-      </div>}
+      </div>
 
       {/* Goal list */}
       {filteredGoals.length > 0 ? (
@@ -383,7 +383,7 @@ function BundlesTab({
 }) {
   return (
     <div className="flex flex-col gap-2 px-3 py-3 md:px-5">
-      {BUNDLES.map((bundle) => {
+      {(browseOnly?[...BUNDLES].sort((a,b)=>Number(isBundleActive(a))-Number(isBundleActive(b))):BUNDLES).map((bundle) => {
         const allActive = isBundleActive(bundle);
         const name=bundle.name.toLowerCase();
         const BundleIcon=name.includes("shabbos")?Flame:name.includes("chesed")?HeartHandshake:name.includes("shema")?Moon:name.includes("tefillin")?Sunrise:name.includes("daven")?Sun:name.includes("sukkot")?CalendarDays:Layers;
@@ -485,8 +485,9 @@ function GoalCard({
   browseOnly?: boolean;
 }) {
   const active = !!activeGoal;
-  const CategoryIcon = def.category==="Tefila"?Sun:def.category==="Learning"?BookOpen:def.category==="Jewish Calendar"||def.category==="Shabbos"?CalendarDays:def.category==="Tzedakah & Chesed"?HeartHandshake:Target;
-  if (browseOnly) return <div className="flex min-h-16 items-center gap-2 py-2 md:gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand"><CategoryIcon className="h-4 w-4" aria-hidden="true"/></span><div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{def.name}</p>{showCategory&&<p className="text-[11px] font-medium text-text-muted">{def.category}</p>}<p className="mt-0.5 break-words text-xs leading-snug text-text-muted">{def.tagline}</p></div>{active?<span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-success"><Check className="h-4 w-4"/>Added</span>:<button type="button" onClick={()=>onAdd(def)} aria-label={"Add "+def.name} className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand"><Plus className="h-4 w-4"/>Add</button>}</div>;
+  const categoryTone=def.category==="Learning"?"bg-emerald-50 text-emerald-700":def.category==="Shabbos"?"bg-amber-50 text-amber-700":def.category==="Jewish Calendar"?"bg-violet-50 text-violet-700":def.category==="Tzedakah & Chesed"?"bg-rose-50 text-rose-700":"bg-brand-soft text-brand";
+   const CategoryIcon = def.category==="Tefila"?Sun:def.category==="Learning"?BookOpen:def.category==="Jewish Calendar"||def.category==="Shabbos"?CalendarDays:def.category==="Tzedakah & Chesed"?HeartHandshake:Target;
+  if (browseOnly) return <div className="flex min-h-16 items-center gap-2 py-2 md:gap-3"><span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",categoryTone)}><CategoryIcon className="h-4 w-4" aria-hidden="true"/></span><div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{def.name}</p>{showCategory&&<p className="text-[11px] font-medium text-text-muted">{def.category}</p>}<p className="mt-0.5 break-words text-xs leading-snug text-text-muted">{def.tagline}</p></div>{active?<span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-success"><Check className="h-4 w-4"/>Added</span>:<button type="button" onClick={()=>onAdd(def)} aria-label={"Add "+def.name} className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand"><Plus className="h-4 w-4"/>Add</button>}</div>;
 
   return (
     <div

@@ -767,6 +767,7 @@ export function CalendarWorkspace({
         subtitle={title.subtitle}
         selectedDate={calendar.selectedDate}
         hebrewYear={hebrewYear}
+        hebrewDate={metadataByDate.get(selectedIso)?.hebrewDateLabel}
         locationLabel={locationLabel}
         locationTimeZone={locationTimeZone}
         timeFormat={preferences.timeFormat}
