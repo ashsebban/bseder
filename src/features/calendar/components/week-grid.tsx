@@ -353,11 +353,11 @@ function DayColumn({
           </div>
           <CalendarMetaPills pills={pills} density="compact" orientation="vertical" align="end" className="pt-[1px]" />
         </div>
-        {/* Fixed-height holiday zone — 1 line max, always reserves space so all columns align */}
-        <div className="mt-0.5 xl:mt-1.5 xl:h-[14px] xl:overflow-hidden">
+        {/* Holiday details — show every observance */}
+        <div className="mt-0.5 xl:mt-1.5">
           {meta?.holidays?.[0] ? (
-            <p className="break-words text-xs font-semibold leading-tight text-slate-700 xl:truncate xl:text-[10px] xl:leading-none">
-              {meta.holidays[0]}
+            <p className="break-words text-xs font-semibold leading-tight text-text xl:text-[10px]">
+              {[...new Set([...meta.holidays,meta.parsha].filter(Boolean))].join(" · ")}
             </p>
           ) : meta?.parsha ? (
             <p className="break-words text-xs font-medium leading-tight text-brand/85 xl:truncate xl:text-[10px] xl:leading-none">
