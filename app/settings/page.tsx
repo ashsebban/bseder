@@ -22,7 +22,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
     calendar: "Calendar",
     goals: "Goals",
     security: "Security",
-    other: "Other",
+    shuls: "Shuls",
   };
   const initialTab = tab ? TAB_MAP[tab] : undefined;
 
@@ -42,9 +42,9 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
     <PageShell>
       <AppNav />
       <PageContainer>
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-text">Settings</h1>
-          <p className="mt-1 text-text-muted">Manage your account and preferences.</p>
+        <div className="mb-3">
+          <h1 className="text-2xl font-bold text-text">Settings</h1>
+          <p className="mt-1 text-text-muted">Make Beseder work for you.</p>
         </div>
         <SettingsClient
           user={{

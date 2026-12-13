@@ -31,7 +31,10 @@ import { getDailyEncouragement } from "@/features/goals/lib/encouragement-catalo
 import type { TimelineDragPreview } from "@/features/calendar/lib/timeline-drag";
 import { layoutEvents } from "@/features/calendar/lib/timeline-layout";
 
+import type {DevicePreferences} from "@/features/settings/lib/device-preferences";
+
 interface DayFocusProps {
+  devicePrefs?:DevicePreferences;
   date: Date;
   relativeLabel: string;
   goals: Goal[];
@@ -900,6 +903,7 @@ function DailyEncouragementCard({ date }: { date: Date }) {
 }
 
 export function DayFocus({
+  devicePrefs,
   date,
   relativeLabel,
   goals,
@@ -930,8 +934,8 @@ export function DayFocus({
 }: DayFocusProps) {
   const isoDate = toIsoDate(date);
   const [checklistExpanded, setChecklistExpanded] = useState(false);
-  useEffect(() => { try { setChecklistExpanded(localStorage.getItem("beseder-mobile-checklist-expanded") === "true"); } catch {} }, []);
-  function toggleChecklist() { const next = !checklistExpanded; setChecklistExpanded(next); try { localStorage.setItem("beseder-mobile-checklist-expanded", String(next)); } catch {} }
+  useEffect(()=>setChecklistExpanded(devicePrefs?.checklistInitiallyOpen??false),[devicePrefs?.checklistInitiallyOpen]);
+  function toggleChecklist(){setChecklistExpanded(v=>!v);}
   const [notesExpanded, setNotesExpanded] = useState(false);
   const [inspirationExpanded, setInspirationExpanded] = useState(false);
   const [zmanimOpen, setZmanimOpen] = useState(false);
@@ -1013,12 +1017,14 @@ export function DayFocus({
           missedBehavior={missedBehavior}
         />
       </div>
-      <div className="order-3 flex min-w-0 flex-col gap-2 md:gap-4 xl:order-none">
+      {(devicePrefs?.showNotes!==false||devicePrefs?.showInspiration!==false)&&<div className="order-3 flex min-w-0 flex-col gap-2 md:gap-4 xl:order-none">
+        {devicePrefs?.showNotes!==false&&<>
         <button type="button" onClick={()=>setNotesExpanded(v=>!v)} aria-expanded={notesExpanded} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 md:hidden"><span className="flex items-center gap-2"><NotebookPen className="h-4 w-4 text-brand"/>Notes</span><ChevronDown className={cn("h-4 w-4",notesExpanded&&"rotate-180")}/></button>
         <div className={cn("min-w-0 md:order-2 md:block",!notesExpanded&&"hidden")}><DayScratchpad isoDate={isoDate} className="flex-1"/></div>
+        </>}{devicePrefs?.showInspiration!==false&&<>
         <button type="button" onClick={()=>setInspirationExpanded(v=>!v)} aria-expanded={inspirationExpanded} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 md:hidden"><span className="flex items-center gap-2"><Quote className="h-4 w-4 text-brand"/>Daily inspiration</span><ChevronDown className={cn("h-4 w-4",inspirationExpanded&&"rotate-180")}/></button>
-        <div className={cn("md:order-1 md:block",!inspirationExpanded&&"hidden")}><DailyEncouragementCard date={date}/></div>
-      </div>
+        <div className={cn("md:order-1 md:block",!inspirationExpanded&&"hidden")}><DailyEncouragementCard date={date}/></div></>}
+      </div>}
     </div>
   );
 }

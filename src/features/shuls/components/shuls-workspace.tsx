@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Circle, Clock, MapPin, Search, Star, X, Map, List, RefreshCw, Loader2, AlertCircle } from "lucide-react";
+import { loadDevicePreferences } from "@/features/settings/lib/device-preferences";
 import { defaultCalendarPreferences, loadCalendarPreferencesFromStorage } from "@/features/settings/lib/calendar-preferences";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { calendarLocationOptions, resolveLocation } from "@/features/calendar/lib/locations";
@@ -280,12 +281,11 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   useEffect(() => {
     setSettingsHydratedScope(null);
     const stored = loadPersistedShulsSettings(storageScope);
-    if (stored?.filters) {
-      hasPersistedFiltersRef.current = true;
-      setFilters(stored.filters);
-    } else {
-      hasPersistedFiltersRef.current = false;
-    }
+    const device=loadDevicePreferences(storageScope);
+    setMobileView(device.shulsStartView);setSortMode(device.shulsSort);
+    hasPersistedFiltersRef.current=!!stored?.filters&&device.shulsPrayer==="remember";
+    const base=device.rememberShulFilters&&stored?.filters?stored.filters:{...DEFAULT_SHUL_FILTERS,distanceMi:device.shulsRadius,nusach:device.shulsNusach,showShulsWithoutTimes:device.shulsWithoutTimes};
+    setFilters({...base,prayer:hasPersistedFiltersRef.current?stored!.filters!.prayer:base.prayer});
     setClosestLimit(DEFAULT_CLOSEST_LIMIT);
     setManualLocation(stored?.manualLocation ?? null);
     setSettingsHydratedScope(storageScope);

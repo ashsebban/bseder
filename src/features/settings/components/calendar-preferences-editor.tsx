@@ -48,12 +48,12 @@ function ToggleRow({
   onCheckedChange: (value: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-line/50 py-1.5 last:border-b-0">
+    <div className="flex items-center justify-between gap-4 border-b border-line/50 min-h-12 py-2 last:border-b-0">
       <div>
         <p className="text-[13px] font-medium text-text">{label}</p>
         {description ? <p className="text-[10.5px] text-text-subtle">{description}</p> : null}
       </div>
-      <Switch checked={checked} onCheckedChange={onCheckedChange} />
+      <Switch aria-label={label} className="shrink-0" checked={checked} onCheckedChange={onCheckedChange} />
     </div>
   );
 }
@@ -97,7 +97,7 @@ export function CalendarPreferencesEditor({
       <SectionLabel>Calendar</SectionLabel>
       <SelectRow label="Default view" widthClassName={widthClassName}>
         <Select
-          className="h-8 w-full rounded-lg px-3 pr-8 text-[12.5px]"
+          className="min-h-11 w-full rounded-lg px-2 pr-7 text-base md:text-sm"
           value={preferences.defaultView}
           onChange={(event) => onPreferenceChange("defaultView", event.target.value as CalendarView)}
         >
@@ -107,10 +107,11 @@ export function CalendarPreferencesEditor({
         </Select>
       </SelectRow>
 
+      <SelectRow label="Week starts on" widthClassName={widthClassName}><Select aria-label="Week starts on" value={preferences.weekStartsOn} onChange={e=>onPreferenceChange("weekStartsOn",e.target.value==="1"?1:0)}><option value={0}>Sunday</option><option value={1}>Monday</option></Select></SelectRow>
       <SectionLabel>Times</SectionLabel>
       <SelectRow label="Time format" widthClassName={widthClassName}>
         <Select
-          className="h-8 w-full rounded-lg px-3 pr-8 text-[12.5px]"
+          className="min-h-11 w-full rounded-lg px-2 pr-7 text-base md:text-sm"
           value={preferences.timeFormat}
           onChange={(event) => onPreferenceChange("timeFormat", event.target.value as CalendarTimeFormat)}
         >
@@ -141,15 +142,18 @@ export function CalendarPreferencesEditor({
         onCheckedChange={(value) => onPreferenceChange("showRoshChodesh", value)}
       />
 
-      <SectionLabel>Tasks</SectionLabel>
+      <SectionLabel>Scheduling</SectionLabel>
+      <SelectRow label="Time grid" widthClassName={widthClassName}><Select aria-label="Time grid" value={preferences.timelineSnapMins} onChange={e=>onPreferenceChange("timelineSnapMins",Number(e.target.value) as CalendarPreferences["timelineSnapMins"])}>{[5,15,30,60].map(n=><option key={n} value={n}>{n} min</option>)}</Select></SelectRow>
+      <SelectRow label="Default task length" widthClassName={widthClassName}><Select aria-label="Default task length" value={preferences.timelineDefaultDurationMins} onChange={e=>onPreferenceChange("timelineDefaultDurationMins",Number(e.target.value) as CalendarPreferences["timelineDefaultDurationMins"])}>{[15,30,45,60,90,120].map(n=><option key={n} value={n}>{n} min</option>)}</Select></SelectRow>
+      <SectionLabel>Tasks · this device</SectionLabel>
       <SelectRow label="Missed behavior" widthClassName={widthClassName}>
         <Select
-          className="h-8 w-full rounded-lg px-3 pr-8 text-[12.5px]"
+          className="min-h-11 w-full rounded-lg px-2 pr-7 text-base md:text-sm"
           value={preferences.missedBehavior}
           onChange={(event) => onPreferenceChange("missedBehavior", event.target.value as MissedBehavior)}
         >
-          <option value="punish">Punish (show Missed)</option>
-          <option value="forgive">Forgive (hide Missed)</option>
+          <option value="punish">Show missed</option>
+          <option value="forgive">Hide missed</option>
         </Select>
       </SelectRow>
 

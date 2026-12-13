@@ -53,7 +53,7 @@ function SelectRow({
   label,
   description,
   children,
-  widthClassName = "w-[176px]",
+  widthClassName = "w-[45%]",
 }: {
   label: string;
   description?: string;
@@ -61,7 +61,7 @@ function SelectRow({
   widthClassName?: string;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-line/50 py-1.5 last:border-b-0">
+    <div className="flex items-center justify-between gap-3 border-b border-line/50 min-h-12 py-2 last:border-b-0">
       <div>
         <p className="text-[12.5px] font-medium text-text">{label}</p>
         {description ? <p className="text-[10.5px] text-text-subtle">{description}</p> : null}
@@ -86,7 +86,7 @@ export function MyJudaismEditor({ preferences, onPreferenceChange }: MyJudaismEd
       <SectionLabel>Observance</SectionLabel>
       <SelectRow label="Observance level">
         <Select
-          className="h-8 w-full rounded-lg px-3 pr-8 text-[12.5px]"
+          className="min-h-11 w-full rounded-lg px-2 pr-7 text-base md:text-sm"
           value={preferences.observanceLevel}
           onChange={(e) => onPreferenceChange("observanceLevel", e.target.value as ObservanceLevel)}
         >
@@ -99,7 +99,7 @@ export function MyJudaismEditor({ preferences, onPreferenceChange }: MyJudaismEd
       <SectionLabel>Nusach</SectionLabel>
       <SelectRow label="Nusach" description={currentNusach?.description}>
         <Select
-          className="h-8 w-full rounded-lg px-3 pr-8 text-[12.5px]"
+          className="min-h-11 w-full rounded-lg px-2 pr-7 text-base md:text-sm"
           value={preferences.nusach}
           onChange={(e) => onPreferenceChange("nusach", e.target.value as Nusach)}
         >
@@ -149,7 +149,7 @@ export function MyJudaismEditor({ preferences, onPreferenceChange }: MyJudaismEd
       ) : (
         <SelectRow label="Shabbat ends">
           <Select
-            className="h-8 w-full rounded-lg px-3 pr-8 text-[12.5px]"
+            className="min-h-11 w-full rounded-lg px-2 pr-7 text-base md:text-sm"
             value={preferences.havdalahOpinion}
             onChange={(e) => onPreferenceChange("havdalahOpinion", e.target.value as HavdalahOpinion)}
           >

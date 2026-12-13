@@ -45,6 +45,7 @@ import { getDailyBacklogEntries } from "@/features/goals/lib/daily-backlog";
 import type { Goal, GoalCadence } from "@/features/goals/types/goal";
 import type { RollupProgress } from "@/features/goals/lib/goal-progress";
 import { HDate } from "@hebcal/core";
+import { useDevicePreferences } from "@/features/settings/hooks/use-device-preferences";
 import { useCalendarPreferences } from "@/features/settings/hooks/use-calendar-preferences";
 import { AddGoalsModal } from "@/features/goals/components/add-goals-modal";
 import { useGoalsSync } from "@/features/goals/hooks/use-goals-sync";
@@ -88,6 +89,8 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   const [expandedRollups, setExpandedRollups] = useState<Partial<Record<GoalCadence, boolean>>>({});
   const [upcomingExpanded, setUpcomingExpanded] = useState(false);
 
+  const {prefs:devicePrefs,ready:deviceReady}=useDevicePreferences(storageScope);
+  useEffect(()=>{if(!deviceReady||initialOpenCadence)return;setSection(devicePrefs.goalsStartView);setCollapsedGroups(devicePrefs.collapseLongTermGoals?{weekly:true,monthly:true,yearly:true,seasonal:true,"one-time":true,project:true}:{});},[deviceReady,storageScope,initialOpenCadence]);
   const { preferences, updatePreference } = useCalendarPreferences(undefined, storageScope);
   const { goals, setGoals, dayAssignments, setDayAssignments, storageLoaded } = useGoalsSync(storageScope);
 

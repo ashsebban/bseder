@@ -24,6 +24,7 @@ import {
 } from "@/features/calendar/lib/goal-occurrences";
 import { getGoalTimePlacementForTime, getGoalTimeWindowBands, MAARIV_GOAL_ID, type GoalTimeWindowBand } from "@/features/calendar/lib/goal-time-window";
 import { getGoalOccurrenceDateForPlannerDate } from "@/features/calendar/lib/goal-day";
+import { useDevicePreferences } from "@/features/settings/hooks/use-device-preferences";
 import { useSyncedCalendarPreferences } from "@/features/settings/hooks/use-synced-calendar-preferences";
 import {
   DndContext,
@@ -446,6 +447,7 @@ export function CalendarWorkspace({
   const router = useRouter();
   const calendar = useCalendarRouterState();
   const { preferences, updatePreference } = useSyncedCalendarPreferences(initialPreferences, storageScope);
+  const {prefs:devicePrefs}=useDevicePreferences(storageScope);
   const today = startOfDay(new Date());
 
   const {
@@ -767,7 +769,7 @@ export function CalendarWorkspace({
         subtitle={title.subtitle}
         selectedDate={calendar.selectedDate}
         hebrewYear={hebrewYear}
-        hebrewDate={metadataByDate.get(selectedIso)?.hebrewDateLabel}
+        hebrewDate={preferences.showHebrewDates?metadataByDate.get(selectedIso)?.hebrewDateLabel:undefined}
         locationLabel={locationLabel}
         locationTimeZone={locationTimeZone}
         timeFormat={preferences.timeFormat}
@@ -851,6 +853,7 @@ export function CalendarWorkspace({
               ) : null}
               {calendar.view === "day" ? (
                 <DayFocus
+                  devicePrefs={devicePrefs}
                   date={calendar.selectedDate}
                   relativeLabel={relativeLabel}
                   goals={goals}

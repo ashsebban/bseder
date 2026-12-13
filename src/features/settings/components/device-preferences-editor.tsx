@@ -1,0 +1,24 @@
+"use client";
+import {useEffect,useRef,useState} from "react";
+import {Switch} from "@/components/ui/switch";
+import {defaultDevicePreferences,loadDevicePreferences,saveDevicePreferences,type DevicePreferences} from "@/features/settings/lib/device-preferences";
+function Toggle({label,description,value,onChange}:{label:string;description?:string;value:boolean;onChange:(v:boolean)=>void}){
+ return <div className="flex min-h-14 items-center justify-between gap-3 border-b border-line/60 py-2 last:border-0"><div className="min-w-0"><p className="text-sm font-medium">{label}</p>{description&&<p className="mt-0.5 text-xs text-text-muted">{description}</p>}</div><Switch aria-label={label} className="shrink-0" checked={value} onCheckedChange={onChange}/></div>;
+}
+function Choice({label,value,options,onChange}:{label:string;value:string;options:{value:string;label:string}[];onChange:(v:string)=>void}){
+ return <label className="flex min-h-14 items-center justify-between gap-2 border-b border-line/60 py-2 last:border-0"><span className="min-w-0 text-sm font-medium">{label}</span><select className="min-h-11 w-[45%] min-w-0 rounded-lg border border-line bg-white px-2 text-base text-text md:text-sm" value={value} onChange={e=>onChange(e.target.value)}>{options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>;
+}
+export function DevicePreferencesEditor({scope,section}:{scope:string;section:"Calendar"|"Goals"|"Shuls"}){
+ const [p,setP]=useState(defaultDevicePreferences);const current=useRef(p);
+ const [ready,setReady]=useState(false);const [status,setStatus]=useState("");
+ useEffect(()=>{const next=loadDevicePreferences(scope);current.current=next;setP(next);setReady(true);},[scope]);
+ function update<K extends keyof DevicePreferences>(key:K,value:DevicePreferences[K]){const next={...current.current,[key]:value};current.current=next;setP(next);setStatus(saveDevicePreferences(scope,next)?"Saved on this device":"Could not save on this device");}
+ if(!ready)return <p className="py-3 text-sm text-text-muted">Loading preferences…</p>;
+ return <div className="rounded-xl border border-line bg-white p-3 md:p-4">
+ <div className="mb-1 flex flex-wrap items-center justify-between gap-1"><h3 className="text-sm font-semibold">{section==="Calendar"?"Day view":section==="Goals"?"Opening layout":"Search defaults"}</h3><span role="status" className="text-xs text-text-muted">{status||"This device"}</span></div>
+ <p className="mb-2 text-xs leading-relaxed text-text-muted">These preferences apply when opening this section on this browser. They do not sync across devices.</p>
+ {section==="Calendar"&&<><Toggle label="Open daily checklist" description="Expand the mobile checklist when opening the calendar." value={p.checklistInitiallyOpen} onChange={v=>update("checklistInitiallyOpen",v)}/><Toggle label="Show notes" description="Hide the notebook without deleting its contents." value={p.showNotes} onChange={v=>update("showNotes",v)}/><Toggle label="Daily inspiration" value={p.showInspiration} onChange={v=>update("showInspiration",v)}/></>}
+ {section==="Goals"&&<><Choice label="Open Goals on" value={p.goalsStartView} options={[{value:"goals",label:"My goals"},{value:"progress",label:"Progress"}]} onChange={v=>update("goalsStartView",v==="progress"?"progress":"goals")}/><Toggle label="Collapse longer-term goals" description="Open daily goals; expand other groups as needed." value={p.collapseLongTermGoals} onChange={v=>update("collapseLongTermGoals",v)}/></>}
+ {section==="Shuls"&&<><Choice label="Mobile view" value={p.shulsStartView} options={[{value:"map",label:"Map"},{value:"list",label:"List"}]} onChange={v=>update("shulsStartView",v==="list"?"list":"map")}/><Choice label="Sort results by" value={p.shulsSort} options={[{value:"nearest",label:"Nearest"},{value:"soonest",label:"Soonest"}]} onChange={v=>update("shulsSort",v==="soonest"?"soonest":"nearest")}/><Choice label="Prayer on opening" value={p.shulsPrayer} options={[{value:"remember",label:"Last selected"},{value:"auto",label:"Automatic"}]} onChange={v=>update("shulsPrayer",v==="auto"?"auto":"remember")}/><Toggle label="Remember search filters" description="Keep the last radius, nusach and directory filter." value={p.rememberShulFilters} onChange={v=>update("rememberShulFilters",v)}/>{!p.rememberShulFilters&&<><Choice label="Search radius" value={String(p.shulsRadius)} options={[0.5,1,2,5].map(v=>({value:String(v),label:v+" mi"}))} onChange={v=>update("shulsRadius",Number(v) as DevicePreferences["shulsRadius"])}/><Choice label="Default nusach filter" value={p.shulsNusach} options={[{value:"all",label:"Any"},{value:"ashkenaz",label:"Ashkenaz"},{value:"sfard",label:"Sfard"}]} onChange={v=>update("shulsNusach",v as DevicePreferences["shulsNusach"])}/><Toggle label="Include shuls without times" value={p.shulsWithoutTimes} onChange={v=>update("shulsWithoutTimes",v)}/></>}</>}
+ </div>;
+}
