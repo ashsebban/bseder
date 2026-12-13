@@ -4,7 +4,7 @@ import { validClientId, clientIdentity, indexClientIds } from "@/lib/scoped-clie
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/require-auth";
 import { ApiRouteError, readJsonBody, withApiHandler } from "@/lib/api-route";
-import { isoToUtcDate } from "@/lib/date";
+import { isoToUtcDate, parseIsoDate } from "@/lib/date";
 import type { Goal } from "@/features/goals/types/goal";
 import {
   goalToDbCreate,
@@ -76,6 +76,7 @@ export const PUT = withApiHandler(async (request: Request) => {
   }
 
   for (const goal of goals) {
+    if ([goal.startDate, goal.endDate, goal.dueDate].some(d => d != null && (typeof d !== "string" || !parseIsoDate(d)))) throw new ApiRouteError("Invalid goal date", 400);
     const ids = (goal.milestones ?? []).map(m => m.id);
     if (new Set(ids).size !== ids.length) throw new ApiRouteError("Duplicate milestone identifier", 400);
     if (goal.parentGoalId && (!incomingIds.has(goal.parentGoalId) || goal.parentGoalId === goal.id)) {
@@ -123,6 +124,8 @@ export const PUT = withApiHandler(async (request: Request) => {
           dueDate: data.dueDate,
           endAfterPeriods: data.endAfterPeriods,
           programKey: data.programKey,
+          completedAt: data.completedAt,
+          pausedAt: data.pausedAt,
           deletedAt: null,
         },
       });
@@ -146,11 +149,14 @@ export const PUT = withApiHandler(async (request: Request) => {
       }
 
       // ── Milestones ───────────────────────────────────────────────────────
-      if (goal.milestones && goal.milestones.length > 0) {
+      if (goal.milestones !== undefined) {
         const oldMilestones = indexClientIds(await tx.goalMilestone.findMany({ where: { goalId: goal.id }, select: { id: true, clientId: true } }));
+        const retained = new Set(goal.milestones.map(m => m.id));
+        const removed = [...oldMilestones.entries()].filter(([id]) => !retained.has(id)).map(([, m]) => m.id);
+        await tx.goalMilestone.updateMany({ where: { goalId: goal.id, deletedAt: null, id: { in: removed } }, data: { deletedAt: new Date() } });
         for (const [sortOrder, milestone] of goal.milestones.entries()) {
           const milestoneDbId = oldMilestones.get(milestone.id)?.id ?? randomUUID();
-          const completedAt = milestone.completedAt ? new Date(milestone.completedAt) : null;
+          const completedAt = milestone.completedAt ? new Date(milestone.completedAt) : milestone.completedDate ? isoToUtcDate(milestone.completedDate) : null;
           await tx.goalMilestone.upsert({
             where: { id: milestoneDbId, goalId: goal.id },
             create: {
