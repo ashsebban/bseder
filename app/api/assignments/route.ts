@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
 import { validClientId, clientIdentity, indexClientIds } from "@/lib/scoped-client-id";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -121,6 +121,10 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
   return [...byId.values()];
 }
 
+function revisionOf(rows: { id: string; updatedAt: Date }[]): string {
+  return createHash("sha256").update(JSON.stringify(rows.map(r => [r.id, r.updatedAt.toISOString()]).sort((a,b) => a[0].localeCompare(b[0])))).digest("hex");
+}
+
 // ─── GET /api/assignments ─────────────────────────────────────────────────────
 export const GET = withApiHandler(async () => {
   const { user: currentUser } = await requireAuth();
@@ -134,7 +138,7 @@ export const GET = withApiHandler(async () => {
 
   const assignments = records.map(record => ({ ...dbRecordToDayAssignment(record), id: clientIdentity(record), goalId: clientIdentity(record.goal) }));
 
-  return NextResponse.json({ assignments });
+  return NextResponse.json({ assignments, revision: revisionOf(records) });
 }, { label: "api/assignments GET" });
 
 // ─── PUT /api/assignments ─────────────────────────────────────────────────────
@@ -142,6 +146,7 @@ export const GET = withApiHandler(async () => {
 export const PUT = withApiHandler(async (request: Request) => {
   const { user: currentUser } = await requireAuth();
   const raw = await readJsonBody(request);
+  const expectedRevision = request.headers.get("X-Sync-Revision");
 
   const userId = currentUser.id;
   const rawAssignments: unknown[] | null = Array.isArray(raw)
@@ -158,6 +163,8 @@ export const PUT = withApiHandler(async (request: Request) => {
     .sort((a, b) => a.id.localeCompare(b.id));
   const syncAssignments = () => db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+    const before = await tx.assignment.findMany({ where: { userId, deletedAt: null, goal: { userId, deletedAt: null }, ...PERSISTED_ASSIGNMENT_WHERE }, select: { id: true, updatedAt: true } });
+    if (expectedRevision !== null && expectedRevision !== revisionOf(before)) throw new ApiRouteError("Sync conflict: server data changed", 409);
     const ownGoals = indexClientIds(await tx.goal.findMany({
       where: { userId, deletedAt: null }, select: { id: true, clientId: true },
     }));
@@ -199,11 +206,13 @@ export const PUT = withApiHandler(async (request: Request) => {
       where: { userId, deletedAt: null, ...PERSISTED_ASSIGNMENT_WHERE, id: { notIn: incomingDbIds } },
       data: { deletedAt: new Date() },
     });
+    return revisionOf(await tx.assignment.findMany({ where: { userId, deletedAt: null, goal: { userId, deletedAt: null }, ...PERSISTED_ASSIGNMENT_WHERE }, select: { id: true, updatedAt: true } }));
   }, { maxWait: 10_000, timeout: 30_000 });
 
+  let revision: string | undefined;
   for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
     try {
-      await syncAssignments();
+      revision = await syncAssignments();
       break;
     } catch (error) {
       if (attempt === MAX_TRANSACTION_ATTEMPTS || !isRetryableTransactionError(error)) {
@@ -218,7 +227,7 @@ export const PUT = withApiHandler(async (request: Request) => {
     }
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, revision });
 }, { label: "api/assignments PUT" });
 
 export const POST = PUT;
