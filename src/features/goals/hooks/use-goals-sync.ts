@@ -25,6 +25,8 @@ export function useGoalsSync(storageScope: string) {
   const [hydratedScope, setHydratedScope] = useState<string | null>(null);
   const serverHydrated = Boolean(storageScope) && hydratedScope === storageScope;
 
+  const goalRevision = useRef<string | null>(null);
+  const assignmentRevision = useRef<string | null>(null);
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
   const [syncError, setSyncError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
@@ -39,6 +41,8 @@ export function useGoalsSync(storageScope: string) {
   // Load from localStorage after mount
   useEffect(() => {
     setSyncError(null);
+    goalRevision.current = null;
+    assignmentRevision.current = null;
     acknowledgedGoals.current = null;
     acknowledgedAssignments.current = null;
     if (!storageScope) {
@@ -93,14 +97,15 @@ export function useGoalsSync(storageScope: string) {
 
     (async () => {
       const [goalsResult, assignmentsResult] = await Promise.allSettled([
-        fetchApi<{ goals: Goal[] }>("/api/goals"),
-        fetchApi<{ assignments: DayAssignment[] }>("/api/assignments"),
+        fetchApi<{ goals: Goal[]; revision: string }>("/api/goals"),
+        fetchApi<{ assignments: DayAssignment[]; revision: string }>("/api/assignments"),
       ]);
 
       if (cancelled) return;
 
       if (goalsResult.status === "fulfilled" && Array.isArray(goalsResult.value?.goals)) {
         const serverGoals = goalsResult.value.goals;
+        goalRevision.current = goalsResult.value.revision ?? null;
         acknowledgedGoals.current = JSON.stringify(serverGoals);
         setGoals((current) => {
           const serverMap = new Map(serverGoals.map((g) => [g.id, g]));
@@ -122,6 +127,7 @@ export function useGoalsSync(storageScope: string) {
 
       if (assignmentsResult.status === "fulfilled" && Array.isArray(assignmentsResult.value?.assignments)) {
         const serverAssignments = assignmentsResult.value.assignments;
+        assignmentRevision.current = assignmentsResult.value.revision ?? null;
         acknowledgedAssignments.current = JSON.stringify(getPersistableDayAssignments(serverAssignments));
         setDayAssignments((current) => {
           const serverIds = new Set(serverAssignments.map((a) => a.id));
@@ -136,7 +142,7 @@ export function useGoalsSync(storageScope: string) {
         console.error("[goals-workspace] fetch assignments failed:", assignmentsResult.reason);
       }
 
-      if (isCompleteSyncSnapshot(goalsResult, assignmentsResult)) {
+      if (isCompleteSyncSnapshot(goalsResult, assignmentsResult) && goalRevision.current && assignmentRevision.current) {
         setHydratedScope(storageScope);
       } else {
         // A failed or malformed GET must never enable destructive snapshot PUTs.
@@ -162,12 +168,14 @@ export function useGoalsSync(storageScope: string) {
         const assignmentSnapshot = JSON.stringify(assignments);
         try {
           if (goalSnapshot !== acknowledgedGoals.current) {
-            await fetchApi("/api/goals", { method: "PUT", body: JSON.stringify({ goals }), signal: controller.signal });
+            const result = await fetchApi<{ revision: string }>("/api/goals", { method: "PUT", headers: { "X-Sync-Revision": goalRevision.current! }, body: JSON.stringify({ goals }), signal: controller.signal });
+            if (!cancelled) goalRevision.current = result.revision;
             if (cancelled) return;
             acknowledgedGoals.current = goalSnapshot;
           }
           if (assignmentSnapshot !== acknowledgedAssignments.current) {
-            await fetchApi("/api/assignments", { method: "PUT", body: JSON.stringify({ assignments }), signal: controller.signal });
+            const result = await fetchApi<{ revision: string }>("/api/assignments", { method: "PUT", headers: { "X-Sync-Revision": assignmentRevision.current! }, body: JSON.stringify({ assignments }), signal: controller.signal });
+            if (!cancelled) assignmentRevision.current = result.revision;
             if (cancelled) return;
             acknowledgedAssignments.current = assignmentSnapshot;
           }
