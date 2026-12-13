@@ -804,8 +804,8 @@ function DayChecklist({
               <p className="mt-1 text-[12px] font-medium text-slate-500">{metadata.hebrewDateLabel}</p>
             )}
             {(metadata?.holidays?.[0] || metadata?.parsha) && (
-              <p className="mt-0.5 text-[12px] font-semibold text-slate-700">
-                {metadata?.holidays?.[0] ?? metadata?.parsha}
+              <p className="mt-0.5 break-words text-[12px] font-semibold text-text">
+                {[...new Set([...(metadata?.holidays??[]),metadata?.parsha].filter(Boolean))].join(" · ")}
               </p>
             )}
           </div>
