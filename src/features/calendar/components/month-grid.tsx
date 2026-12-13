@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { ChevronRight } from "lucide-react";
-import { monthCellHebrewLabel,monthEventShortLabel,monthWeekEvents,isMajorMonthHoliday } from "@/features/calendar/lib/month-display";
+import { monthCellHebrewLabel,monthWeekEvents,monthObservanceKind,monthFestivalLane } from "@/features/calendar/lib/month-display";
 import { cn } from "@/lib/cn";
 import type { CalendarMonth } from "@/features/calendar/types/calendar";
 import { CalendarMetaPills, buildCalendarMetaPills } from "@/features/planner/components/calendar-meta-pills";
@@ -63,7 +63,9 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
             ? (meta?.holidays?.[0] ?? meta?.parsha ?? null)
             : null;
           const rosh=showHolidayLabels&&showMeta&&meta?.holidays?.some(h=>/^Rosh Chodesh/i.test(h));
-          const fast=showHolidayLabels&&showMeta&&meta?.holidays?.some(h=>monthEventShortLabel(h)==="Fast");
+          const kinds=showHolidayLabels&&showMeta?(meta?.holidays??[]).map(monthObservanceKind):[];
+          const fast=kinds.includes("fast");
+          const minor=kinds.includes("minor")||kinds.includes("eve");
           const isParsha = !meta?.holidays?.[0] && !!meta?.parsha;
 
           return (
@@ -89,7 +91,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                 }, 250);
               }}
               className={cn(
-                "group relative flex min-h-[66px] min-w-0 flex-col items-center px-0.5 py-2 text-center transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand md:min-h-[110px] md:items-stretch md:px-3 md:py-2.5 md:text-left",
+                "group relative flex h-[64px] md:h-auto min-w-0 flex-col items-center px-0.5 py-2 text-center transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand md:min-h-[110px] md:items-stretch md:px-3 md:py-2.5 md:text-left",
                 highlightShabbos && day.date.getDay()===6 && "bg-slate-100",
                 day.isSelected && "rounded-lg bg-brand-soft",
                 showMeta && !day.isSelected && "hover:bg-surface-muted",
@@ -120,7 +122,8 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                   )}
                 </div>
 
-                {fast&&<span className="absolute bottom-1 right-0.5 text-[9px] leading-none text-violet-700 md:hidden">Fast</span>}
+                {minor&&<span className="absolute bottom-1 left-1 h-1.5 w-1.5 rounded-full bg-emerald-500 md:hidden" aria-hidden="true"/>}
+                {fast&&<span className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-violet-500 md:hidden" aria-hidden="true"/>}
                 {/* Time pills — stacked, compact */}
                 <CalendarMetaPills pills={timeSlots} density="compact" orientation="vertical" align="end" className="hidden md:flex" />
               </div>
@@ -164,8 +167,8 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
           );
         })}
       </div>
-        {showHolidayLabels&&<div className="grid h-6 grid-cols-7 items-center px-1 md:hidden">
-          {monthWeekEvents(week.days,showOutsideMonthDays).filter(e=>isMajorMonthHoliday(e.label)).sort((a,b)=>(b.end-b.start)-(a.end-a.start)).slice(0,1).map(event=><span key={event.label} title={event.label} style={{gridColumn:(event.start+1)+" / "+(event.end+2)}} className="mx-0.5 block min-w-0 truncate whitespace-nowrap rounded bg-amber-50 px-0.5 py-0.5 text-center text-[10px] font-medium text-amber-900">{event.label}</span>)}
+        {showHolidayLabels&&<div className="grid h-5 grid-cols-7 items-center px-1 md:hidden">
+          {monthFestivalLane(monthWeekEvents(week.days,showOutsideMonthDays)).map(event=><span key={`${event.label}-${event.start}`} title={event.label} style={{gridColumn:(event.start+1)+" / "+(event.end+2)}} className="mx-0.5 block min-w-0 truncate whitespace-nowrap rounded bg-amber-50 px-0.5 py-0.5 text-center text-[10px] font-medium text-amber-900">{event.label}</span>)}
         </div>}
       </div>)}
       {selected&&<div className="flex flex-wrap items-center gap-2 px-3 py-2 md:px-4">
