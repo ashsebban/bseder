@@ -773,7 +773,7 @@ export function CalendarWorkspace({
         locationLabel={locationLabel}
         locationTimeZone={locationTimeZone}
         timeFormat={preferences.timeFormat}
-        zmanim={headerZmanim}
+        zmanim={devicePrefs.showNextZman?headerZmanim:undefined}
         actionsSlot={
           <div className="flex items-center gap-2">
             <button

@@ -32,6 +32,7 @@ interface ShulsMapProps {
   favoriteIds: Set<string>;
   timeFormat: "12h" | "24h";
   distanceMi: number;
+  zoomPreference?:"nearby"|"neighborhood"|"wide";
   locationSource: "gps"|"manual"|"saved";
 }
 
@@ -67,7 +68,7 @@ function escapeHtml(value: string): string {
   });
 }
 
-export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, userLng, favoriteIds, timeFormat, distanceMi, locationSource }: ShulsMapProps) {
+export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, userLng, favoriteIds, timeFormat, distanceMi, locationSource,zoomPreference="neighborhood" }: ShulsMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [mapReady, setMapReady] = useState(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -106,7 +107,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
         delete (containerRef.current as any)._leaflet_id;
       }
 
-      const map = L.map(containerRef.current, { zoomSnap: 0.5,scrollWheelZoom:false }).setView([userLat, userLng], localMapZoom(distanceMi));
+      const map = L.map(containerRef.current, { zoomSnap: 0.5,scrollWheelZoom:false }).setView([userLat, userLng], (zoomPreference==="nearby"?17:zoomPreference==="wide"?13:localMapZoom(distanceMi)));
       mapRef.current = map;
       const osmAttribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
       const addFallback=()=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:osmAttribution,maxZoom:19,className:"beseder-map-tiles"}).addTo(map);
@@ -158,7 +159,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
       userMarkerRef.current?.setLatLng([userLat, userLng]);
       userMarkerRef.current?.setTooltipContent(locationSource==="gps"?"Your location":"Search location");
       const locationKey=userLat.toFixed(5)+","+userLng.toFixed(5);
-      if(lastFitKeyRef.current!==locationKey){lastFitKeyRef.current=locationKey;map.setView([userLat,userLng],localMapZoom(distanceMi),{animate:false});}
+      if(lastFitKeyRef.current!==locationKey){lastFitKeyRef.current=locationKey;map.setView([userLat,userLng],(zoomPreference==="nearby"?17:zoomPreference==="wide"?13:localMapZoom(distanceMi)),{animate:false});}
 
       // Remove old markers
       markerMapRef.current.forEach((m) => m.remove());
@@ -211,7 +212,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
   }, [shuls, favoriteIds, userLat, userLng, timeFormat, mapReady, mapZoom, selectedShulId, distanceMi, locationSource]);
 
   useEffect(()=>{if(!selectedShulId||!mapReady)return;const selected=selectedRef.current;const map=mapRef.current;if(selected&&map){map.invalidateSize({pan:false});map.setView([selected.lat,selected.lng],map.getZoom(),{animate:false});}},[selectedShulId,mapReady]);
-  function recenter(){mapRef.current?.setView([userLat,userLng],localMapZoom(distanceMi),{animate:true});}
+  function recenter(){mapRef.current?.setView([userLat,userLng],(zoomPreference==="nearby"?17:zoomPreference==="wide"?13:localMapZoom(distanceMi)),{animate:true});}
   function showArea(){if(!mapRef.current||!shuls.length)return;mapRef.current.fitBounds([[userLat,userLng],...shuls.map(s=>[s.lat,s.lng])],{padding:[35,35],maxZoom:15});}
 
   return (

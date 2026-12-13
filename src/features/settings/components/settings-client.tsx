@@ -2,23 +2,23 @@
 
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { Eye, EyeOff, ChevronRight, ChevronLeft, BookOpen, CalendarDays, Target, MapPin, ShieldCheck, UserRound, LogOut } from "lucide-react";
+import { Eye, EyeOff, ChevronRight, ChevronLeft, BookOpen, CalendarDays, Target, MapPin, ShieldCheck, UserRound, LogOut, Clock, Search, ListChecks } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DevicePreferencesEditor } from "@/features/settings/components/device-preferences-editor";
 import { Card } from "@/components/ui/card";
 import { updateProfile, changePassword, deleteAccount } from "@/features/settings/actions/settings-actions";
-import { CalendarPreferencesEditor } from "@/features/settings/components/calendar-preferences-editor";
+import {SettingsChoice,SettingsToggle,SettingsGroup} from "@/features/settings/components/settings-fields";
 import { MyJudaismEditor } from "@/features/settings/components/my-judaism-editor";
-import { GoalsPreferencesEditor } from "@/features/settings/components/goals-preferences-editor";
+
 import { useSyncedCalendarPreferences } from "@/features/settings/hooks/use-synced-calendar-preferences";
 import { cn } from "@/lib/cn";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { clearScopedPlannerStorage } from "@/lib/user-scoped-browser-storage";
 
-const TABS = ["Account", "My Judaism", "Calendar", "Goals", "Shuls", "Security"] as const;
-const MENU={Account:{icon:UserRound,description:"Profile and account",tone:"bg-brand-soft text-brand"},"My Judaism":{icon:BookOpen,description:"Minhag, nusach, location and Shabbos",tone:"bg-amber-50 text-amber-700"},Calendar:{icon:CalendarDays,description:"Views, dates and scheduling",tone:"bg-brand-soft text-brand"},Goals:{icon:Target,description:"Progress, tracking and display",tone:"bg-emerald-50 text-emerald-700"},Shuls:{icon:MapPin,description:"Minyan search and map defaults",tone:"bg-violet-50 text-violet-700"},Security:{icon:ShieldCheck,description:"Sign-in methods and password",tone:"bg-slate-100 text-slate-600"}};
+const TABS = ["Account","My Judaism","Calendar","Planning","Goals","Shuls","Security"] as const;
+const MENU={Account:{title:"Your account",icon:UserRound,description:"Profile and account",tone:"bg-brand-soft text-brand"},"My Judaism":{title:"Jewish practice",icon:BookOpen,description:"Nusach, observance, location & Havdalah",tone:"bg-amber-50 text-amber-700"},Calendar:{title:"Calendar & Jewish time",icon:CalendarDays,description:"Dates, holidays, zmanim & week layout",tone:"bg-brand-soft text-brand"},Planning:{title:"Daily planning",icon:ListChecks,description:"Schedule, tasks, notebook & inspiration",tone:"bg-sky-50 text-sky-700"},Goals:{title:"Progress & motivation",icon:Target,description:"Streaks, progress, goals layout & dates",tone:"bg-emerald-50 text-emerald-700"},Shuls:{title:"Finding a minyan",icon:MapPin,description:"Search, map, prayer & travel preferences",tone:"bg-violet-50 text-violet-700"},Security:{title:"Security & sign-in",icon:ShieldCheck,description:"Password and sign-in methods",tone:"bg-slate-100 text-slate-600"}};
 type Tab = (typeof TABS)[number];
 
 interface Props {
@@ -46,6 +46,8 @@ export function SettingsClient({
 }: Props) {
   const [tab, setTab] = useState<Tab>(TABS.find(t=>t===initialTab)??"Account");
   const [detail,setDetail]=useState(!!TABS.find(t=>t===initialTab));
+  const [query,setQuery]=useState("");
+  const matches=(t:Tab)=>!query.trim()||Object.values(MENU[t]).filter(v=>typeof v==="string").join(" ").toLowerCase().includes(query.trim().toLowerCase());
   function open(t:Tab){setTab(t);setDetail(true);window.scrollTo({top:0});}
 
   const { preferences, updatePreference, saveState } = useSyncedCalendarPreferences(
@@ -53,63 +55,32 @@ export function SettingsClient({
     storageScope,
   );
 
+  const opts=(...pairs:[string,string][])=>pairs.map(([value,label])=>({value,label}));
+  const choose=<K extends keyof CalendarPreferences>(key:K,label:string,options:{value:string;label:string}[],description?:string)=><SettingsChoice label={label} description={description} value={String(preferences[key])} options={options} onChange={v=>updatePreference(key,(typeof preferences[key]==="number"?Number(v):v) as CalendarPreferences[K])}/>;
+  const toggle=<K extends keyof CalendarPreferences>(key:K,label:string,description?:string)=><SettingsToggle label={label} description={description} value={Boolean(preferences[key])} onChange={v=>updatePreference(key,v as CalendarPreferences[K])}/>;
   return (
     <div className="grid min-w-0 gap-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
       <aside className={cn("space-y-3",detail&&"hidden lg:block")}>
         <button type="button" onClick={()=>open("Account")} className={cn("flex min-h-[76px] w-full items-center gap-3 rounded-xl border border-line bg-white p-3 text-left",tab==="Account"&&"lg:border-brand/40")}><Avatar name={user.displayName||user.email} imageUrl={user.avatarUrl} size="lg"/><span className="min-w-0 flex-1"><span className="block truncate font-semibold">{user.displayName||"My account"}</span><span className="block truncate text-xs text-text-muted">{user.email}</span></span><ChevronRight className="h-4 w-4 shrink-0 text-text-muted"/></button>
-        <p className="px-1 text-xs font-semibold text-text-muted">Preferences</p>
-        <div className="divide-y divide-line/60 rounded-xl border border-line bg-white px-2">{(["My Judaism","Calendar","Goals","Shuls"] as Tab[]).map(t=>{const item=MENU[t];const Icon=item.icon;return <button type="button" key={t} onClick={()=>open(t)} aria-current={tab===t?"page":undefined} className={cn("flex min-h-[66px] w-full items-center gap-3 rounded-lg px-2 py-2 text-left",tab===t&&"lg:bg-brand-soft")}><span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",item.tone)}><Icon className="h-5 w-5"/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{t}</span><span className="block text-xs text-text-muted">{item.description}</span></span><ChevronRight className="h-4 w-4 shrink-0 text-text-muted"/></button>})}</div>
+        <label className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-3"><Search className="h-4 w-4 shrink-0 text-text-muted"/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a setting" aria-label="Search settings" className="min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm"/></label>
+        {([{name:"Jewish life",tabs:["My Judaism","Calendar"]},{name:"Your routine",tabs:["Planning","Goals","Shuls"]}] as {name:string;tabs:Tab[]}[]).map(group=>{const visible=group.tabs.filter(matches);return visible.length>0&&<div key={group.name} className="space-y-1.5"><p className="px-1 text-xs font-semibold text-text-muted">{group.name}</p><div className="divide-y divide-line/60 rounded-xl border border-line bg-white px-2">{visible.map(t=>{const item=MENU[t];const Icon=item.icon;return <button type="button" key={t} onClick={()=>open(t)} aria-current={tab===t?"page":undefined} className={cn("flex min-h-[62px] w-full items-center gap-3 rounded-lg px-2 py-2 text-left",tab===t&&"lg:bg-brand-soft")}><span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",item.tone)}><Icon className="h-5 w-5"/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{item.title}</span><span className="mt-0.5 block text-xs leading-snug text-text-muted">{item.description}</span></span><ChevronRight className="h-4 w-4 shrink-0 text-text-muted"/></button>})}</div></div>})}
+        {query&&!TABS.some(t=>t!=="Account"&&t!=="Security"&&matches(t))&&<p className="px-1 text-xs text-text-muted">No matching preference categories.</p>}
         <p className="px-1 text-xs font-semibold text-text-muted">Account</p>
         <div className="divide-y divide-line/60 rounded-xl border border-line bg-white px-2"><button type="button" onClick={()=>open("Security")} className={cn("flex min-h-14 w-full items-center gap-3 rounded-lg px-2 text-left",tab==="Security"&&"lg:bg-brand-soft")}><ShieldCheck className="h-5 w-5 text-text-muted"/><span className="flex-1 text-sm font-semibold">Security &amp; sign-in</span><ChevronRight className="h-4 w-4 text-text-muted"/></button><button type="button" onClick={()=>signOut({callbackUrl:"/auth/sign-in"})} className="flex min-h-14 w-full items-center gap-3 px-2 text-left text-sm font-medium"><LogOut className="h-5 w-5 text-text-muted"/>Sign out</button></div>
         <p className="py-2 text-center text-xs text-text-muted">Beseder · Beta</p>
       </aside>
       <main className={cn("min-w-0 space-y-3",!detail&&"hidden lg:block")}>
         <button type="button" onClick={()=>{setDetail(false);window.scrollTo({top:0});}} className="flex min-h-11 items-center gap-1 text-sm font-semibold text-brand lg:hidden"><ChevronLeft className="h-5 w-5"/> Settings</button>
-        <div className="flex items-center justify-between gap-2"><h2 className="text-xl font-bold">{tab==="Security"?"Security & sign-in":tab}</h2><SaveStateLabel saveState={saveState}/></div>
+        <div className="flex items-center justify-between gap-2"><h2 className="text-xl font-bold">{MENU[tab].title}</h2><SaveStateLabel saveState={saveState}/></div>
       {tab === "Account" && <AccountTab user={user} storageScope={storageScope} />}
-      {tab === "My Judaism" && (
-        <Card className="min-w-0 max-w-2xl border-line/70 p-3 shadow-soft md:p-5">
-          <div className="flex items-center justify-between border-b border-line/60 pb-2">
-            <div>
-              <h3 className="text-sm font-bold text-text">My Judaism</h3>
-              <p className="mt-0.5 text-[11px] text-text-subtle">
-                Your tradition and observance level. Used for halachic defaults.
-              </p>
-            </div>
-            <SaveStateLabel saveState={saveState} />
-          </div>
-          <MyJudaismEditor preferences={preferences} onPreferenceChange={updatePreference} />
-        </Card>
-      )}
-      {tab === "Calendar" && (
-        <Card className="min-w-0 max-w-2xl border-line/70 p-3 shadow-soft md:p-5">
-          <CalendarPreferencesEditor
-            preferences={preferences}
-            onPreferenceChange={updatePreference}
-            saveState={saveState}
-            variant="page"
-            subtitle="Display preferences for your calendar."
-          />
-        </Card>
-      )}
-      {tab === "Goals" && (
-        <Card className="min-w-0 max-w-2xl border-line/70 p-3 shadow-soft md:p-5">
-          <div className="flex items-center justify-between border-b border-line/60 pb-2">
-            <div>
-              <h3 className="text-sm font-bold text-text">Goals Settings</h3>
-              <p className="mt-0.5 text-[11px] text-text-subtle">
-                How goals and date ranges are displayed.
-              </p>
-            </div>
-            <SaveStateLabel saveState={saveState} />
-          </div>
-          <GoalsPreferencesEditor preferences={preferences} onPreferenceChange={updatePreference} />
-        </Card>
-      )}
+      {tab==="My Judaism"&&<div className="space-y-2"><p className="text-sm text-text-muted">Choose your practice and local time calculations. Follow your own rav or community luach.</p><Card className="min-w-0 max-w-2xl rounded-xl border-line p-3 md:p-4"><MyJudaismEditor preferences={preferences} onPreferenceChange={updatePreference}/></Card></div>}
+      {tab==="Calendar"&&<><SettingsGroup title="Calendar layout">{choose("defaultView","Open calendar on",opts(["day","Day"],["week","Week"],["month","Month"]))}{choose("weekStartsOn","First day of the week",opts(["0","Sunday"],["1","Monday"]))}{choose("timeFormat","Clock format",opts(["12h","12-hour"],["24h","24-hour"]))}{toggle("showOutsideMonthDays","Show adjacent month dates","Display days from the previous and next months in Month view.")}</SettingsGroup><SettingsGroup title="Jewish calendar overlays">{toggle("showHebrewDates","Hebrew dates")}{toggle("showParsha","Weekly parsha")}{toggle("showRoshChodesh","Rosh Chodesh")}{toggle("showModernHolidays","Modern Jewish holidays","Yom HaAtzma’ut, Yom HaShoah and Yom Yerushalayim.")}</SettingsGroup></>}
+      {tab==="Planning"&&<SettingsGroup title="Scheduling defaults">{choose("timelineSnapMins","Time grid interval",opts(...[5,15,30,60].map(n=>[String(n),n+" min"] as [string,string])),"How precisely tasks snap to the schedule.")}{choose("timelineDefaultDurationMins","New task duration",opts(...[15,30,45,60,90,120].map(n=>[String(n),n+" min"] as [string,string])))}{choose("missedBehavior","Missed tasks",opts(["punish","Show missed"],["forgive","Hide missed"]),"Display only · saved on this device.")}</SettingsGroup>}
+      {tab==="Goals"&&<SettingsGroup title="Seasonal goal dates">{toggle("showHebrewDatesOnGoals","Show Hebrew date ranges")}{preferences.showHebrewDatesOnGoals&&<>{choose("hebrewDateFormat","Date display",opts(["english","English"],["hebrew","Hebrew"],["both","Both"]))}{toggle("hebrewDateIncludeYear","Include Hebrew year")}</>}</SettingsGroup>}
       {tab === "Security" && (
         <SecurityTab userEmail={user.email} hasGoogleAccount={hasGoogleAccount} hasPassword={hasPassword} />
       )}
-      {(tab==="Calendar"||tab==="Goals"||tab==="Shuls")&&<DevicePreferencesEditor key={tab} scope={storageScope} section={tab}/>}
+      {(tab==="Calendar"||tab==="Planning"||tab==="Goals"||tab==="Shuls")&&<DevicePreferencesEditor key={tab} scope={storageScope} section={tab}/>}
       </main>
     </div>
   );

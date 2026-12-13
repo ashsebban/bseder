@@ -14,6 +14,7 @@ import type { Goal } from "@/features/goals/types/goal";
 import type { RollupProgress } from "@/features/goals/lib/goal-progress";
 
 interface GoalRowProps {
+  showStreaks?:boolean;
   goal: Goal;
   showMenu?: boolean;
   rollupProgress?: RollupProgress;
@@ -36,6 +37,7 @@ interface GoalRowProps {
 
 export function GoalRow({
   goal,
+  showStreaks=true,
   showMenu = false,
   rollupProgress,
   detailOverride,
@@ -74,7 +76,7 @@ export function GoalRow({
     return buildGoalDetailText(goal, detailReferenceDate);
   })();
   const refDate = detailReferenceDate ?? new Date();
-  const streak = isBinaryGoal && goal.cadence === "daily" ? computeCurrentStreak(goal, refDate) : 0;
+  const streak = showStreaks&&isBinaryGoal && goal.cadence === "daily" ? computeCurrentStreak(goal, refDate) : 0;
   const unit = goal.targetUnit ? ` ${goal.targetUnit}` : "";
 
   // Quantified rollups already arrive in display units, so GoalRow should render

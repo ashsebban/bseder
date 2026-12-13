@@ -294,6 +294,7 @@ function EventBlock({
 
 // ─── Left panel: DayTimeline ─────────────────────────────────────────────────
 function DayTimeline({
+  timelineStart="now",showZmanimStripe=true,
   assignments,
   goals,
   isoDate,
@@ -314,6 +315,8 @@ function DayTimeline({
   focusAssignmentId,
   onOpenZmanim,
 }: {
+  timelineStart?:DevicePreferences["timelineStart"];
+  showZmanimStripe?:boolean;
   assignments: DayAssignment[];
   goals: Goal[];
   isoDate: string;
@@ -357,16 +360,16 @@ function DayTimeline({
     const el = scrollRef.current;
     if (!el) return;
     const mobile = window.matchMedia("(max-width: 767px)").matches;
-    if (!mobile && !isToday && !focusedTime) return;
-    const key = isoDate + (focusedTime ? ":" + focusAssignmentId + ":" + focusedTime : isToday ? ":today" : firstScheduledTime ? ":scheduled" : ":empty");
+    if (!mobile && !isToday && !focusedTime && timelineStart==="now") return;
+    const key = isoDate + ":"+timelineStart + (focusedTime ? ":" + focusAssignmentId + ":" + focusedTime : isToday ? ":today" : firstScheduledTime ? ":scheduled" : ":empty");
     if (autoScrollKey.current === key) return;
-    const minutes = focusedTime ? parseHHMM(focusedTime) : isToday ? parseHHMM(nowTime()) : firstScheduledTime ? parseHHMM(firstScheduledTime) : 480;
+    const minutes = focusedTime ? parseHHMM(focusedTime) : timelineStart==="morning"?480:timelineStart==="first-task"?(firstScheduledTime?parseHHMM(firstScheduledTime):480):isToday?parseHHMM(nowTime()):firstScheduledTime?parseHHMM(firstScheduledTime):480;
     let frame=0;
     const apply=()=>{if(!el.clientHeight)return;el.scrollTop=Math.max(0,minutes-30);autoScrollKey.current=key;};
     if(Number.isFinite(minutes)){frame=requestAnimationFrame(()=>{apply();frame=requestAnimationFrame(apply);});}
     if (mobile && focusedTime) el.closest("[data-day-timeline]")?.scrollIntoView({block:"nearest"});
     return()=>cancelAnimationFrame(frame);
-  }, [isoDate, isToday, firstScheduledTime, focusAssignmentId, focusedTime]);
+  }, [isoDate, isToday, firstScheduledTime, focusAssignmentId, focusedTime,timelineStart]);
 
   // Current time position (null until mounted)
   const ctMinsFromStart = currentTime ? parseHHMM(currentTime) - TIMELINE_START_HOUR * 60 : -1;
@@ -499,7 +502,7 @@ function DayTimeline({
             style={{ left: 0, width: LEFT_GUTTER }}
           >
             {/* Zmanim stripe segments */}
-            {zmanim && (
+            {showZmanimStripe&&zmanim && (
               <div className="pointer-events-auto">
                 {getZmanDisplayPeriods(zmanim).map((p,i) => (
                   <button key={i} type="button" aria-label={zmanDisplayLabel(p.name)} title={zmanDisplayLabel(p.name) + (p.boundaryTime ? " " + formatZmanTime(p.boundaryTime,zmanim.tzid,timeFormat) : "")} onClick={() => onOpenZmanim?.(p.name)} className="pointer-events-auto absolute left-0 w-11 touch-manipulation md:w-2" style={{top:p.startHour * PX_PER_HOUR,height:(p.endHour-p.startHour)*PX_PER_HOUR}}>
@@ -680,6 +683,7 @@ function ChecklistSectionHeader({
 
 // ─── Right panel: DayChecklist ────────────────────────────────────────────────
 function DayChecklist({
+  completedInitiallyOpen=true,
   date,
   relativeLabel,
   metadata,
@@ -698,6 +702,7 @@ function DayChecklist({
   backlogEntriesByGoal,
   missedBehavior,
 }: {
+  completedInitiallyOpen?:boolean;
   date: Date;
   relativeLabel: string;
   metadata?: CalendarDayMetadata;
@@ -717,7 +722,8 @@ function DayChecklist({
   missedBehavior?: "punish" | "forgive";
 }) {
   const [now, setNow] = useState(() => new Date());
-  const [showCompleted, setShowCompleted] = useState(true);
+  const [showCompleted, setShowCompleted] = useState(completedInitiallyOpen);
+  useEffect(()=>setShowCompleted(completedInitiallyOpen),[completedInitiallyOpen]);
   const [showMissed, setShowMissed] = useState(true);
   const { setNodeRef: setDropRef, isOver: isOverChecklist } = useDroppable({ id: isoDate });
 
@@ -975,6 +981,7 @@ export function DayFocus({
       </div>
       <div className="order-2 min-w-0 xl:order-none">
         <DayTimeline
+          timelineStart={devicePrefs?.timelineStart} showZmanimStripe={devicePrefs?.showZmanimStripe}
           assignments={assignedItems.map((i) => i.assignment)}
           goals={goals}
           isoDate={isoDate}
@@ -998,6 +1005,7 @@ export function DayFocus({
       </div>
       <div id="mobile-daily-checklist" className={cn("order-1 min-w-0 md:block xl:order-none", !checklistExpanded && "hidden")}>
         <DayChecklist
+          completedInitiallyOpen={devicePrefs?.completedInitiallyOpen}
           date={date}
           relativeLabel={relativeLabel}
           metadata={metadata}

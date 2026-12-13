@@ -20,6 +20,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
     account: "Account",
     "my-judaism": "My Judaism",
     calendar: "Calendar",
+    planning: "Planning",
     goals: "Goals",
     security: "Security",
     shuls: "Shuls",
@@ -44,7 +45,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
       <PageContainer>
         <div className="mb-3">
           <h1 className="text-2xl font-bold text-text">Settings</h1>
-          <p className="mt-1 text-text-muted">Make Beseder work for you.</p>
+          <p className="mt-1 text-text-muted">Personalize your Jewish routine.</p>
         </div>
         <SettingsClient
           user={{

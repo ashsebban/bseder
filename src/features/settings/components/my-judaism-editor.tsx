@@ -43,7 +43,7 @@ const HAVDALAH_LABELS: Record<HavdalahOpinion, string> = {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="pb-0.5 pt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-text-subtle">
+    <p className="pb-0.5 pt-2 text-xs font-semibold text-text-subtle">
       {children}
     </p>
   );
@@ -53,20 +53,20 @@ function SelectRow({
   label,
   description,
   children,
-  widthClassName = "w-[45%]",
+  
 }: {
   label: string;
   description?: string;
   children: React.ReactNode;
-  widthClassName?: string;
+
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-b border-line/50 min-h-12 py-2 last:border-b-0">
+    <div className="flex flex-col gap-2 border-b border-line/50 py-2.5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <p className="text-[12.5px] font-medium text-text">{label}</p>
-        {description ? <p className="text-[10.5px] text-text-subtle">{description}</p> : null}
+        <p className="text-sm font-medium text-text">{label}</p>
+        {description ? <p className="text-xs text-text-muted">{description}</p> : null}
       </div>
-      <div className={`${widthClassName} shrink-0`}>{children}</div>
+      <div className={`w-full shrink-0 sm:w-[48%]`}>{children}</div>
     </div>
   );
 }
