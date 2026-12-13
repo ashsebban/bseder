@@ -91,7 +91,7 @@ export function GoalRow({
 
   function handleUpdateConfirm() {
     const newVal = Number(inputValue);
-    if (isNaN(newVal)) return;
+    if (!inputValue.trim() || !Number.isFinite(newVal) || newVal < 0) return;
     if (goal.ifUnfinished === "kill-streak" && rollupProgress && newVal < rollupProgress.elapsed) {
       setKillStreakOpen(true);
       return;
