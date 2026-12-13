@@ -483,6 +483,7 @@ export function CalendarWorkspace({
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [mobileAddOpen, setMobileAddOpen] = useState(false);
   const [mobileAction, setMobileAction] = useState<"task" | "schedule" | null>(null);
+  const [initialTaskTime,setInitialTaskTime] = useState<string>();
   const [scheduleAssignmentId, setScheduleAssignmentId] = useState<string>();
   const [focusAssignmentId, setFocusAssignmentId] = useState(calendar.focusAssignmentId);
   const [isPhone, setIsPhone] = useState(false);
@@ -873,6 +874,7 @@ export function CalendarWorkspace({
                   timelinePreview={timelinePreview}
                   dragNotice={dragNotice}
                   onOpenSchedule={(id) => { setScheduleAssignmentId(id); setMobileAction("schedule"); }}
+                  onAddAtTime={(time) => { setInitialTaskTime(time); setScheduleAssignmentId(undefined); setMobileAction("task"); }}
                   focusAssignmentId={focusAssignmentId}
                 />
               ) : null}
@@ -1010,6 +1012,7 @@ export function CalendarWorkspace({
           onChoose={(action) => {
             setMobileAddOpen(false);
             setScheduleAssignmentId(undefined);
+            setInitialTaskTime(undefined);
             if (action === "goal") setMobileSheetOpen(true);
             else setMobileAction(action);
           }}
@@ -1021,9 +1024,10 @@ export function CalendarWorkspace({
           date={calendar.selectedDate}
           defaultDuration={preferences.timelineDefaultDurationMins}
           initialAssignmentId={scheduleAssignmentId}
+          initialTaskTime={initialTaskTime}
           options={plannerDayAssignments.filter(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed && (mobileAction !== "schedule" || !!scheduleAssignmentId || !a.scheduledTime)).flatMap(a => {
             const goal = goals.find(g => g.id === a.goalId);
-            return goal ? [{ id: a.id, title: goal.title, time: a.scheduledTime, duration: a.durationMins, canRename: !isPrebuiltGoal(goal.id) && goal.source !== "preset", recurring: !goal.adhoc }] : [];
+            return goal ? [{ id: a.id, title: goal.title, time: a.scheduledTime, duration: a.durationMins, location: a.location, canRename: !isPrebuiltGoal(goal.id) && goal.source !== "preset", recurring: !goal.adhoc }] : [];
           })}
           onClose={() => setMobileAction(null)}
           onAdd={(title, time, duration) => {

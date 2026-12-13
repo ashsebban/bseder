@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CalendarDays, Clock, X } from "lucide-react";
+import { CalendarDays, Clock, X, MapPin } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-type Option = { id: string; title: string; time?: string; duration?: number; canRename: boolean; recurring: boolean };
+type Option = { id: string; title: string; time?: string; duration?: number; location?: string; canRename: boolean; recurring: boolean };
 type Props = {
   mode: "task" | "schedule";
   date: Date;
   defaultDuration: number;
   options: Option[];
   initialAssignmentId?: string;
+  initialTaskTime?: string;
   onClose: () => void;
   onAdd: (title: string, time: string, duration: number) => void;
   onSchedule: (id: string, time: string, duration: number, title: string) => string | null;
@@ -20,13 +21,13 @@ type Props = {
 
 const fieldClass = "mt-1 block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-line bg-white px-3 text-base font-normal text-text";
 const durations = [15, 30, 45, 60, 90, 120];
-export function MobileCalendarActionSheet({ mode, date, defaultDuration, options, initialAssignmentId, onClose, onAdd, onSchedule, onUnschedule, onBackToAdd }: Props) {
+export function MobileCalendarActionSheet({ mode, date, defaultDuration, options, initialAssignmentId, initialTaskTime, onClose, onAdd, onSchedule, onUnschedule, onBackToAdd }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const initial = options.find(a => a.id === initialAssignmentId) ?? options[0];
   const direct = mode === "schedule" && options.some(a => a.id === initialAssignmentId);
   const [assignmentId, setAssignmentId] = useState(initial?.id ?? "");
   const [title, setTitle] = useState(mode === "task" ? "" : initial?.title ?? "");
-  const [time, setTime] = useState(mode === "task" ? "" : initial?.time ?? "");
+  const [time, setTime] = useState(mode === "task" ? initialTaskTime ?? "" : initial?.time ?? "");
   const [duration, setDuration] = useState(mode === "task" ? defaultDuration : initial?.duration ?? defaultDuration);
   const [error, setError] = useState("");
   const selected = options.find(a => a.id === assignmentId);
@@ -62,6 +63,7 @@ export function MobileCalendarActionSheet({ mode, date, defaultDuration, options
           {mode==="schedule"&&!direct&&options.length>0&&<label className="block text-xs font-semibold text-text-muted">Task<select className={fieldClass} value={assignmentId} onChange={e=>select(e.target.value)}>{options.map(a=><option key={a.id} value={a.id}>{a.title}</option>)}</select></label>}
           {mode==="task"||selected ? <>
             {(direct||mode==="task"||canRename)&&<label className="block text-xs font-semibold text-text-muted">Title{canRename?<input className={fieldClass} required maxLength={200} value={title} onChange={e=>{setTitle(e.target.value);setError("");}} placeholder="Task name"/>:<span className="mt-1 block py-1 text-base font-semibold text-text">{title}</span>}{mode==="schedule"&&canRename&&selected?.recurring&&<span className="mt-1 block font-normal">Renaming changes the goal on all dates.</span>}{mode==="schedule"&&!canRename&&<span className="mt-1 block font-normal">Built-in goal title</span>}</label>}
+            {mode==="schedule" && selected?.location && <p className="flex items-start gap-1.5 text-xs text-text-muted"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand"/><span className="break-words">{selected.location}</span></p>}
             <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-3">
               <label className="min-w-0 text-xs font-semibold text-text-muted">Start {mode==="task"&&"(optional)"}<span className="relative mt-1 flex min-h-11 w-full min-w-0 items-center justify-center rounded-lg border border-line bg-white px-2 focus-within:ring-2 focus-within:ring-brand/40"><span aria-hidden="true" className={cn("whitespace-nowrap text-center text-base font-normal leading-none",hasTime?"text-text":"text-text-muted")}>{startLabel}</span><input aria-label="Start time" type="time" value={time} required={mode==="schedule"} onChange={e=>{setTime(e.target.value);setError("");}} className="absolute inset-0 block h-full w-full min-w-0 cursor-pointer opacity-0"/></span>{!time&&<span className="mt-1 block font-normal">{mode==="task"?"Leave blank for checklist":"Choose a start time"}</span>}{mode==="task"&&time&&<button type="button" onClick={()=>{setTime("");setError("");}} className="mt-1 min-h-8 text-xs font-semibold text-brand">Clear time</button>}</label>
               <label className="min-w-0 text-xs font-semibold text-text-muted">Duration (min)<input type="number" inputMode="numeric" min={5} max={1440} step={1} value={duration||""} onChange={e=>{setDuration(Number(e.target.value));setError("");}} className={fieldClass}/></label>
