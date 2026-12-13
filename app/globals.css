@@ -1266,3 +1266,9 @@ html[data-appearance="dark"] .bg-brand.text-white, html[data-appearance="dark"] 
 .theme-secondary { border-color: rgb(var(--color-secondary-line)); }
 .theme-tertiary { border-color: rgb(var(--color-tertiary-line)); }
 ::selection { background: rgb(var(--color-brand-soft)); color: rgb(var(--color-text)); }
+
+/* Expressive dark themes: solid selected controls with paired foreground. */
+html[data-appearance="dark"]:is([data-theme="sababa"],[data-theme="avatiach"],[data-theme="arba minim"],[data-theme="apple & honey"],[data-theme="galaxy"]) .theme-active { background-color: rgb(var(--color-brand)); color: rgb(var(--color-brand-foreground)); }
+html[data-appearance="dark"]:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="jerusalem"],[data-theme="opal"],[data-theme="champagne"]) .theme-active { background-color: rgb(var(--color-secondary-soft)); color: rgb(var(--color-secondary)); box-shadow: inset 0 -2px 0 rgb(var(--color-secondary)); }
+html[data-appearance="dark"]:is([data-theme="sababa"],[data-theme="avatiach"],[data-theme="arba minim"],[data-theme="apple & honey"],[data-theme="galaxy"]) .theme-progress-hero { background-color: rgb(var(--color-brand)); color: rgb(var(--color-brand-foreground)); }
+html[data-appearance="dark"]:is([data-theme="sababa"],[data-theme="avatiach"],[data-theme="arba minim"],[data-theme="apple & honey"],[data-theme="galaxy"]) .theme-progress-hero .theme-progress-label { color: inherit; }
