@@ -96,7 +96,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
     <nav aria-label="Mobile navigation" className="beseder-mobile-nav fixed inset-x-0 bottom-0 z-[39] grid grid-cols-4 border-t border-line bg-white px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-2px_12px_rgba(20,31,58,0.035)] md:hidden">
       {mobileLinks.map(({ href, base, label, Icon }) => {
         const active = pathname === base || pathname.startsWith(base + "/");
-        return <Link key={base} href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold transition-colors", active ? "bg-brand-soft text-brand" : "text-text-muted")}>
+        return <Link key={base} href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold transition-colors", active ? "bg-brand-soft text-brand theme-active" : "text-text-muted")}>
           <Icon className="h-5 w-5" aria-hidden="true" />
           <span>{label}</span>
         </Link>;
