@@ -1,4 +1,5 @@
 import { parseGoDavenV2Response, mapGoDavenNusach, type GoDavenV2Response, type GoDavenV2Shul } from "@/features/shuls/lib/godaven-v2-parser";
+import { consolidateShuls } from "@/features/shuls/lib/consolidate-shuls";
 import type { Prayer, ShulGroup } from "@/features/shuls/types/minyan";
 
 // GoDaven V2 API — reverse-engineered from the GoDaven SPA JS bundle.
@@ -334,8 +335,7 @@ export async function GET(request: Request) {
   }
 
   if (!includeTimes) {
-    const radiusOnlyGroups = Array.from(shulMap.values())
-      .sort((a, b) => a.distanceMiles - b.distanceMiles);
+    const radiusOnlyGroups = consolidateShuls(Array.from(shulMap.values()));
     return Response.json({
       shulGroups: radiusOnlyGroups,
       happeningNow: [],
@@ -382,15 +382,10 @@ export async function GET(request: Request) {
   }
 
   // Sort shul groups by distance
-  const shulGroups = Array.from(shulMap.values())
-    .map((group) => ({
-      ...group,
-      occurrences: group.occurrences.sort((a, b) => a.minutesUntil - b.minutesUntil),
-    }))
-    .sort((a, b) => a.distanceMiles - b.distanceMiles);
+  const shulGroups = consolidateShuls(Array.from(shulMap.values()));
 
   // Flat upcoming occurrences for "Happening Now"
-  const happeningNow = parsedOccurrences
+  const happeningNow = shulGroups.flatMap(group => group.occurrences)
     .filter((o) => o.minutesUntil >= 0 && o.minutesUntil <= 180)
     .sort((a, b) => a.minutesUntil - b.minutesUntil);
 

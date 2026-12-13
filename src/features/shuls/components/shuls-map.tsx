@@ -143,7 +143,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(()=>{const node=containerRef.current;if(!node||!mapReady)return;let frame=0;const observer=new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(!node.clientWidth||!node.clientHeight)return;const map=mapRef.current;map?.invalidateSize({pan:false});const selected=selectedRef.current;if(selected&&map)map.setView([selected.lat,selected.lng],map.getZoom(),{animate:false});});});observer.observe(node);return()=>{observer.disconnect();cancelAnimationFrame(frame);};},[mapReady]);
+  useEffect(()=>{const node=containerRef.current;if(!node||!mapReady)return;let frame=0;const observer=new ResizeObserver(()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{if(!node.clientWidth||!node.clientHeight)return;const map=mapRef.current;map?.invalidateSize({pan:false});const selected=selectedRef.current;if(selected&&map)map.panInside([selected.lat,selected.lng],{padding:[40,40],animate:false});});});observer.observe(node);return()=>{observer.disconnect();cancelAnimationFrame(frame);};},[mapReady]);
 
   // ── Rebuild pins when shul list changes ───────────────────────────────────────
   // Rebuild selected pin styling without fitting the whole search area.
@@ -177,7 +177,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
         const coord=map.unproject([c.x,c.y],map.getZoom());
         const clusterIcon=L.divIcon({className:"",html:makePinHtml("#64748b",32,String(members.length),false,false),iconSize:[32,32],iconAnchor:[16,16]});
         const marker=L.marker(coord,{icon:clusterIcon,zIndexOffset:100,title:members.length+" nearby shuls",alt:members.length+" nearby shuls"}).addTo(map);
-        marker.on("click",()=>{if(map.getZoom()<17)map.setView([anchor.lat,anchor.lng],Math.min(19,map.getZoom()+2));else onClusterRef.current(members.map(member=>member.shulId));});
+        marker.on("click",()=>{if(map.getZoom()<15 && members.some(member=>Math.abs(member.lat-anchor.lat)>0.0003||Math.abs(member.lng-anchor.lng)>0.0003))map.setView([anchor.lat,anchor.lng],Math.min(15,map.getZoom()+1));else onClusterRef.current(members.map(member=>member.shulId));});
         clusterMarkersRef.current.push(marker);
       }
       sorted.filter(s=>singles.has(s.shulId)).forEach((s) => {
@@ -185,15 +185,15 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
         const isSelected = s.shulId === selectedShulId;
         const hasTime = s.nextTime !== undefined;
         const color = isSelected ? "#3569dc" : hasTime ? "#526686" : "#64748b";
-        const size = isSelected ? 30 : 25;
+        const size = isSelected ? 36 : 30;
         const label = s.nextTime ? escapeHtml(timeFormat==="12h"?fmt24to12(s.nextTime):s.nextTime) : "•";
         const width=pinWidth(label,size);
 
         const icon = L.divIcon({
           className: "",
-          html: isSelected?`<div style="position:relative;width:${width}px;display:flex;flex-direction:column;align-items:center;gap:4px"><div style="width:34px;height:40px;filter:drop-shadow(0 2px 4px #172b4d40)"><svg viewBox="0 0 34 40" width="34" height="40"><path d="M17 1C8 1 1 8 1 17c0 10 16 22 16 22s16-12 16-22C33 8 26 1 17 1z" fill="#3569dc" stroke="white" stroke-width="2"/><circle cx="17" cy="16" r="5" fill="white"/></svg></div>${makePinHtml(color,size,label,isFav,true)}</div>`:makePinHtml(color,size,label,isFav,false),
-          iconSize: [width, isSelected?74:size],
-          iconAnchor: [width / 2, isSelected?39:size/2],
+          html: makePinHtml(color,size,label,isFav,isSelected),
+          iconSize: [width,size],
+          iconAnchor: [width/2,size/2],
         });
 
         const marker=L.marker([s.lat,s.lng],{icon,title:s.shulName,alt:s.shulName,zIndexOffset:isSelected?500:0}).addTo(map);
@@ -222,7 +222,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
         .beseder-map-tiles { filter: saturate(0.56) brightness(1.055) contrast(0.92); }
         .beseder-selected-tooltip { max-width: 170px; white-space: normal; font: 600 12px/1.3 system-ui,sans-serif; color:#1e293b; border-radius:7px; padding:5px 8px; box-shadow:0 2px 8px #172b4d18; }
         .leaflet-container .leaflet-control-zoom { border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; box-shadow:0 2px 8px #172b4d15; }
-        .leaflet-container .leaflet-control-zoom a { width:34px;height:34px;line-height:34px;color:#475569;font-size:20px; }
+        .leaflet-container .leaflet-control-zoom a { width:44px;height:44px;line-height:44px;color:#475569;font-size:20px; }
         .leaflet-container .leaflet-control-attribution { font-size:9px; }
       `}</style>
       <div ref={containerRef} className="h-full w-full bg-slate-100" />
