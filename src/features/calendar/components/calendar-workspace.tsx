@@ -1011,8 +1011,8 @@ export function CalendarWorkspace({
       </div>
 
       {!mobileAddOpen && !mobileSheetOpen && !mobileAction && !sidePanelDate && !amountPrompt && !capBlockedGoal && !activeGoalId && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[41] flex items-center justify-end gap-2 px-3 md:hidden" aria-label="Quick calendar actions">
-          <button type="button" onClick={() => setMobileAddOpen(true)} aria-haspopup="dialog" aria-label="Add to calendar" className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-lg active:scale-95"><Plus className="h-7 w-7" aria-hidden="true" /></button>
+        <div className={cn("flex items-center justify-end gap-2 md:hidden",isMonthView?"px-1 pt-1":"pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[41] px-3")} aria-label="Quick calendar actions">
+          <button type="button" onClick={() => setMobileAddOpen(true)} aria-haspopup="dialog" aria-label="Add to calendar" className={cn("pointer-events-auto flex h-12 items-center justify-center gap-2 rounded-lg bg-brand text-white active:scale-95",isMonthView?"px-4 text-sm font-semibold":"w-12 shadow-lg")}><Plus className={isMonthView?"h-5 w-5":"h-7 w-7"} aria-hidden="true" />{isMonthView&&"Add to calendar"}</button>
         </div>
       )}
       {mobileAddOpen && isPhone && (

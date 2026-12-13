@@ -17,3 +17,26 @@ export function compactHebrewDate(label:string):string{return label.trim().split
 export function monthHebrewMonths(month:CalendarMonth):string{
  return [...new Set(month.weeks.flatMap(w=>w.days).filter(d=>d.inCurrentPeriod).map(d=>d.metadata?.hebrewDateLabel?.trim().split(/\s+/).slice(1).join(" ")).filter(Boolean))].join(" – ");
 }
+
+export type MonthEvent=ReturnType<typeof monthWeekEvents>[number];
+export function monthEventLanes(events:MonthEvent[]):MonthEvent[][]{
+ const lanes:MonthEvent[][]=[];
+ for(const event of [...events].sort((a,b)=>a.start-b.start||b.end-a.end||a.label.localeCompare(b.label))){
+  const lane=lanes.find(row=>row.every(item=>item.end<event.start||item.start>event.end));
+  if(lane)lane.push(event);else lanes.push([event]);
+ }
+ return lanes;
+}
+export function monthEventShortLabel(label:string):string{
+ if(/^Rosh Chodesh\b/i.test(label))return "Rosh Chodesh";
+ if(/^(Asara B[’'ʼ]Tevet|Tzom Gedaliah|Ta[’'ʼ]anit Esther|Tzom Tammuz|Shiv[’'ʼ]a Asar B[’'ʼ]Tammuz)/i.test(label))return "Fast";
+ return label;
+}
+export function monthCellHebrewLabel(days:CalendarDay[],index:number,showOutside:boolean):string|undefined{
+ const day=days[index];const label=day?.metadata?.hebrewDateLabel;
+ if(!day||!label||(!day.inCurrentPeriod&&!showOutside))return undefined;
+ const prior=days.slice(0,index).filter(d=>showOutside||d.inCurrentPeriod);
+ const previous=prior[prior.length-1]?.metadata?.hebrewDateLabel;
+ const month=(value:string)=>value.trim().split(/\s+/).slice(1).join(" ");
+ return !previous||month(previous)!==month(label)?label:compactHebrewDate(label);
+}
