@@ -1,10 +1,21 @@
 import type {CalendarDay,CalendarMonth} from "../types/calendar";
+export function monthHolidayFamily(label:string):string {
+ if (/^(?:Chanukah|Hanukkah|Hanukah)(?::|\s|$)/i.test(label)) return "Chanukah";
+ if (/^(?:Pesach|Passover)(?:\s+(?:[IVX]+|[1-8])(?:\s.*)?|$)/i.test(label)) return "Pesach";
+ if (/^(?:Sukkot|Sukkos)(?:\s+(?:[IVX]+|[1-7])(?:\s.*)?|$)/i.test(label)) return "Sukkot";
+ if (/^Shavu(?:ot|os)(?:\s+[IVX]+|$)/i.test(label)) return "Shavuot";
+ if (/^Rosh Hashanah?(?:\s+[IVX]+|$)/i.test(label)) return "Rosh Hashanah";
+ return label;
+}
+export function isMajorMonthHoliday(label:string):boolean {
+ return /^(Chanukah|Pesach|Sukkot|Shavuot|Rosh Hashanah|Yom Kippur|Purim|Shemini Atzeret|Simchat Torah)$/.test(label);
+}
 export function monthWeekEvents(days:CalendarDay[],showOutside:boolean):{label:string;start:number;end:number}[]{
  const result:{label:string;start:number;end:number}[]=[];
  const active=new Map<string,{label:string;start:number;end:number}>();
  for(let i=0;i<days.length;i++){
   const day=days[i]!;
-  const labels=day.inCurrentPeriod||showOutside?[...new Set((day.metadata?.holidays??[]).map(label=>/^(?:Chanukah|Hanukkah|Hanukah)(?::|\s|$)/i.test(label)?"Chanukah":label))]:[];
+  const labels=day.inCurrentPeriod||showOutside?[...new Set((day.metadata?.holidays??[]).map(monthHolidayFamily))]:[];
   for(const label of labels){
    const previous=active.get(label);
    if(previous&&previous.end===i-1){previous.end=i;continue;}
