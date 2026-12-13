@@ -51,3 +51,19 @@ export function monthCellHebrewLabel(days:CalendarDay[],index:number,showOutside
  const month=(value:string)=>value.trim().split(/\s+/).slice(1).join(" ");
  return !previous||month(previous)!==month(label)?label:compactHebrewDate(label);
 }
+
+export function monthObservanceKind(label:string):"festival"|"rosh"|"fast"|"minor"|"omer"|"eve" {
+ if(isMajorMonthHoliday(monthHolidayFamily(label)))return "festival";
+ if(/^Rosh Chodesh/i.test(label))return "rosh";
+ if(monthEventShortLabel(label)==="Fast"||/Tish.a B.Av|Tisha B.Av|Ta.anit Bechorot/i.test(label))return "fast";
+ if(/omer/i.test(label))return "omer";
+ if(/^Erev /i.test(label))return "eve";
+ return "minor";
+}
+export function monthFestivalLane(events:MonthEvent[]):MonthEvent[]{
+ const chosen:MonthEvent[]=[];
+ for(const event of events.filter(e=>isMajorMonthHoliday(e.label)).sort((a,b)=>(b.end-b.start)-(a.end-a.start)||a.start-b.start)){
+ if(chosen.every(e=>e.end<event.start||e.start>event.end))chosen.push(event);
+ }
+ return chosen.sort((a,b)=>a.start-b.start);
+}
