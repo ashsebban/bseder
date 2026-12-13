@@ -12,6 +12,7 @@ import { startOfMonth, endOfMonth, startOfWeek, toIsoDate } from "@/lib/date";
 import { resolveLocation, getCalendarLocationByKey } from "@/features/calendar/lib/locations";
 import { buildMonthView, buildWeekView, getViewTitle } from "@/features/calendar/lib/view-models";
 import { CalendarHeader } from "@/features/calendar/components/calendar-header";
+import { monthHebrewMonths } from "@/features/calendar/lib/month-display";
 import { MonthGrid } from "@/features/calendar/components/month-grid";
 import { WeekGrid } from "@/features/calendar/components/week-grid";
 import { DayFocus } from "@/features/calendar/components/day-focus";
@@ -766,7 +767,7 @@ export function CalendarWorkspace({
           calendar.setSelectedDate(date);
         }}
         title={title.title}
-        subtitle={title.subtitle}
+        subtitle={isMonthView&&preferences.showHebrewDates?[monthHebrewMonths(month),hebrewYear].filter(Boolean).join(" · "):title.subtitle}
         selectedDate={calendar.selectedDate}
         hebrewYear={hebrewYear}
         hebrewDate={preferences.showHebrewDates?metadataByDate.get(selectedIso)?.hebrewDateLabel:undefined}
@@ -820,14 +821,19 @@ export function CalendarWorkspace({
             {/* Calendar content — always fills remaining space */}
             <div className={cn(
               "min-w-0 flex-1 md:rounded-2xl md:border md:border-slate-200/80 md:bg-white md:shadow-sm",
-              calendar.view === "day" ? "md:p-4" : calendar.view === "week" ? "md:p-4" : "rounded-xl border border-line bg-white p-1 md:p-5",
+              calendar.view === "day" ? "md:p-4" : calendar.view === "week" ? "md:p-4" : "rounded-xl border border-line bg-white md:p-0",
             )}>
               {calendar.view === "month" ? (
                 <MonthGrid
                   month={month}
-                  onSelectDate={(d) => { calendar.setSelectedDate(d); setSidePanelDate(d); }}
+                  onSelectDate={(d) => { calendar.setSelectedDate(d); if(window.matchMedia("(min-width: 768px) and (pointer: fine)").matches)setSidePanelDate(d); }}
+                  onOpenDetails={setSidePanelDate}
                   onDoubleClickDate={(d) => { calendar.setDateAndView(d, "day"); }}
                   showOutsideMonthDays={preferences.showOutsideMonthDays}
+                  compactHebrew={devicePrefs.monthCompactHebrew}
+                  highlightShabbos={devicePrefs.monthHighlightShabbos}
+                  showHolidayLabels={devicePrefs.monthHolidayLabels}
+                  showProgress={devicePrefs.monthGoalProgress}
                   weekStartsOn={preferences.weekStartsOn}
                 />
               ) : null}

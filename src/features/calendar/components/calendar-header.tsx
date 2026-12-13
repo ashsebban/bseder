@@ -247,12 +247,12 @@ export function CalendarHeader({
         <div className="flex min-w-0 flex-wrap items-center gap-2 lg:row-start-2 lg:self-center">
           <SegmentedTabs value={view} onValueChange={onViewChange} options={[...options]} size="sm" className="grid w-full grid-cols-3 p-0.5 md:inline-flex md:w-auto md:p-1" />
           {subtitle ? (
-            <p className="min-w-0 text-xs text-text-muted md:text-sm">{subtitle}</p>
+            <p className={cn("min-w-0 text-xs text-text-muted md:text-sm",view==="month"&&"w-full text-center md:w-auto md:text-left")} dir={view==="month"?"rtl":undefined}>{subtitle}</p>
           ) : null}
         </div>
 
         <div className="flex flex-wrap items-center gap-2 lg:row-start-2 lg:justify-end lg:self-center">
-          <div className={cn("inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-lg px-2 text-xs font-medium", ambient.chipClass, !zmanContext?.nextLabel && "hidden md:inline-flex")}>
+          <div className={cn("inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-lg px-2 text-xs font-medium", view==="month"?"text-text-muted":ambient.chipClass, !zmanContext?.nextLabel && "hidden md:inline-flex")}>
             <AmbientIcon className={cn("h-4 w-4", ambient.iconClass)} />
             {zmanContext?.nextLabel ? (
               <span className="min-w-0 whitespace-normal">{zmanContext.nextLabel}</span>

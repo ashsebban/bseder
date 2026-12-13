@@ -38,6 +38,10 @@ const SETTING_INDEX: {tab: Tab; label: string; keywords?: string; fallback?: str
   {tab:"Calendar",label:"First day of the week",keywords:"Sunday Monday week starts"},
   {tab:"Calendar",label:"Show adjacent month dates",keywords:"outside month days"},
   {tab:"Calendar",label:"Hebrew dates"},
+  {tab:"Calendar",label:"Compact Hebrew dates",keywords:"month grid"},
+  {tab:"Calendar",label:"Highlight Shabbos",keywords:"Saturday shading"},
+  {tab:"Calendar",label:"Jewish holiday labels",keywords:"month events"},
+  {tab:"Calendar",label:"Monthly goal progress",keywords:"month bars planned completion"},
   {tab:"Calendar",label:"Weekly parsha"},
   {tab:"Calendar",label:"Rosh Chodesh"},
   {tab:"Calendar",label:"Modern Jewish holidays"},
@@ -172,7 +176,7 @@ export function SettingsClient({
       {tab === "Security" && (
         <SecurityTab userEmail={user.email} hasGoogleAccount={hasGoogleAccount} hasPassword={hasPassword} />
       )}
-      {(tab==="Zmanim"||tab==="Planning"||tab==="Goals"||tab==="Shuls")&&<DevicePreferencesEditor key={tab} scope={storageScope} section={tab}/>}
+      {(tab==="Calendar"||tab==="Zmanim"||tab==="Planning"||tab==="Goals"||tab==="Shuls")&&<DevicePreferencesEditor key={tab} scope={storageScope} section={tab}/>}
       </main>
     </div>
   );
