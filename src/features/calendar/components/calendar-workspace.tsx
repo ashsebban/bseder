@@ -979,7 +979,7 @@ export function CalendarWorkspace({
           initialAssignmentId={scheduleAssignmentId}
           options={plannerDayAssignments.filter(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed).flatMap(a => {
             const goal = goals.find(g => g.id === a.goalId);
-            return goal ? [{ id: a.id, title: goal.title, time: a.scheduledTime }] : [];
+            return goal ? [{ id: a.id, title: goal.title, time: a.scheduledTime, duration: a.durationMins }] : [];
           })}
           onClose={() => setMobileAction(null)}
           onAdd={(title, time) => {
@@ -987,7 +987,7 @@ export function CalendarWorkspace({
             setMobileAction(null);
             calendar.setDateAndView(calendar.selectedDate, "day");
           }}
-          onSchedule={(id, time) => {
+          onSchedule={(id, time, duration) => {
             const assignment = plannerDayAssignments.find(a => a.id === id && a.date === selectedIso && !a.disabled && !a.skipped && !a.completed);
             const goal = assignment && goals.find(g => g.id === assignment.goalId);
             if (!goal) return "This task is no longer available.";
@@ -997,11 +997,16 @@ export function CalendarWorkspace({
             if (placement.kind === "blocked") return "This time is outside the goal’s allowed window. Choose another time.";
             if (placement.caveat) syncTimeCaveatFollowup(selectedIso, placement.caveat);
             else if (goal.id === MAARIV_GOAL_ID) syncTimeCaveatFollowup(selectedIso, null);
+            if (!Number.isInteger(duration) || duration < 5 || duration > 1440) return "Choose a duration of 5–1440 minutes.";
+            const [hour, minute] = time.split(":").map(Number);
+            if (hour * 60 + minute + duration > 1440) return "Choose an end time within this day.";
             setScheduledTime(id, time);
+            setDuration(id, duration);
             setFocusAssignmentId(id);
             setMobileAction(null);
             return null;
           }}
+          onUnschedule={(id) => { if (plannerDayAssignments.some(a => a.id === id && a.date === selectedIso && !a.disabled && !a.skipped && !a.completed)) unscheduleAssignment(id); setMobileAction(null); }}
           onPlanGoal={() => { setMobileAction(null); setMobileSheetOpen(true); }}
         />
       )}

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useDroppable, useDraggable } from "@dnd-kit/core";
-import { Settings, X, Clock, ChevronDown, MapPin } from "lucide-react";
+import { Settings, X, Clock, ChevronDown, MapPin, Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { toIsoDate, todayIso, addDays } from "@/lib/date";
 import type { CalendarDayMetadata } from "@/features/calendar/types/calendar";
@@ -17,7 +17,7 @@ import { EditableGoalTitle } from "@/features/calendar/components/goal-list-row"
 import { Checkbox } from "@/components/ui/checkbox";
 import { isPrebuiltGoal } from "@/features/goals/lib/prebuilt-goals";
 import type { DayZmanim } from "@/features/calendar/lib/zmanim";
-import { getHourZmanInfo, formatZmanTime } from "@/features/calendar/lib/zmanim";
+import { getZmanDisplayTimes, zmanDisplayLabel, formatZmanTime } from "@/features/calendar/lib/zmanim";
 import { getGoalTimeStateForNow, type GoalTimeWindowBand } from "@/features/calendar/lib/goal-time-window";
 import { formatHourLabel, formatMinutesAsTime, formatClockTime, parseHHMM } from "@/features/calendar/lib/time-format";
 import type { CalendarTimeFormat } from "@/features/settings/types/calendar-preferences";
@@ -109,50 +109,6 @@ function layoutEvents(
   return result;
 }
 
-// ─── Zmanim stripe segment (absolute, inside left gutter) ────────────────────
-function ZmanimStripeSegment({
-  hour,
-  zmanim,
-  timeFormat,
-}: {
-  hour: number;
-  zmanim: DayZmanim;
-  timeFormat: CalendarTimeFormat;
-}) {
-  const [mousePos, setMousePos] = useState<{ x: number; y: number } | null>(null);
-  const info = getHourZmanInfo(hour, zmanim);
-  // Only render a tooltip if this period has something interesting to show
-  const hasContent = info.boundaries.length > 0 || info.periodName !== "Night";
-
-  return (
-    <div
-      className="absolute"
-      style={{ left: 0, top: (hour - TIMELINE_START_HOUR) * PX_PER_HOUR, width: 4, height: PX_PER_HOUR }}
-    >
-      <div
-        className="absolute inset-0 cursor-default rounded-[1px] pointer-events-auto"
-        style={{ backgroundColor: info.color }}
-        onMouseEnter={(e) => hasContent && setMousePos({ x: e.clientX, y: e.clientY })}
-        onMouseMove={(e) => hasContent && setMousePos({ x: e.clientX, y: e.clientY })}
-        onMouseLeave={() => setMousePos(null)}
-      />
-      {mousePos && hasContent && (
-        <div
-          className="pointer-events-none fixed z-[9999] min-w-[160px] rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-xl"
-          style={{ left: mousePos.x + 14, top: mousePos.y - 8 }}
-        >
-          <p className="text-[11px] font-bold text-slate-700">{info.periodName}</p>
-          {info.boundaries.map((b) => (
-            <p key={b.label} className="mt-0.5 text-[10px] text-slate-500">
-              {b.label}: {formatZmanTime(b.time, zmanim.tzid, timeFormat)}
-            </p>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
 // ─── Minor grid lines ─────────────────────────────────────────────────────────
 function MinorGridLines({ snapMins }: { snapMins: number }) {
   if (snapMins >= 60) return null;
@@ -213,6 +169,7 @@ function EventBlock({
   onUnschedule,
   onSetDuration,
   onRenameGoal,
+  onOpenSchedule,
 }: {
   assignment: DayAssignment;
   goal: Goal;
@@ -225,6 +182,7 @@ function EventBlock({
   onUnschedule: (id: string) => void;
   onSetDuration: (id: string, mins: number) => void;
   onRenameGoal: (goalId: string, nextTitle: string) => void;
+  onOpenSchedule?: (id: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, isDragging, transform } = useDraggable({
     id: `timeline:${assignment.id}`,
@@ -257,12 +215,15 @@ function EventBlock({
   const endMins = startMins + previewDuration;
   const timeRange = `${formatMinutesAsTime(startMins, timeFormat)}–${formatMinutesAsTime(endMins, timeFormat)}`;
 
-  const RESIZE_H = 8;
+  const RESIZE_H = 12;
 
-  function handleResizePointerDown(e: React.PointerEvent) {
+  function handleResizePointerDown(e: React.PointerEvent<HTMLDivElement>) {
     e.stopPropagation();
     e.preventDefault();
     const startY = e.clientY;
+    const handle = e.currentTarget;
+    const pointerId = e.pointerId;
+    handle.setPointerCapture(pointerId);
     isResizingRef.current = true;
 
     function onMove(ev: PointerEvent) {
@@ -271,16 +232,24 @@ function EventBlock({
 
     function onUp(ev: PointerEvent) {
       isResizingRef.current = false;
-      document.removeEventListener("pointermove", onMove);
-      document.removeEventListener("pointerup", onUp);
+      cleanup();
       const delta = ev.clientY - startY;
-      const newDuration = Math.max(snapMins, Math.round((baseDuration + delta) / snapMins) * snapMins);
+      const newDuration = Math.min(1440 - startMins, Math.max(snapMins, Math.round((baseDuration + delta) / snapMins) * snapMins));
       setResizeDeltaPx(0);
-      onSetDuration(assignment.id, newDuration);
+      if (newDuration > 0) onSetDuration(assignment.id, newDuration);
     }
 
-    document.addEventListener("pointermove", onMove);
-    document.addEventListener("pointerup", onUp);
+    function cleanup() {
+      handle.removeEventListener("pointermove", onMove);
+      handle.removeEventListener("pointerup", onUp);
+      handle.removeEventListener("pointercancel", onCancel);
+      handle.removeEventListener("lostpointercapture", onCancel);
+    }
+    function onCancel() { cleanup(); isResizingRef.current = false; setResizeDeltaPx(0); }
+    handle.addEventListener("pointermove", onMove);
+    handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onCancel);
+    handle.addEventListener("lostpointercapture", onCancel);
   }
 
   return (
@@ -308,7 +277,8 @@ function EventBlock({
       {/* Title + time + optional location */}
       <div className="min-w-0 flex flex-1 flex-col justify-center overflow-hidden">
         <div className="flex items-center gap-1.5">
-          <EditableGoalTitle
+          {onOpenSchedule && !assignment.completed && !assignment.disabled && <button type="button" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onOpenSchedule(assignment.id);}} aria-label={"Edit schedule for " + goal.title} className="min-w-0 flex-1 truncate text-left text-[11px] font-semibold text-slate-800 md:hidden">{goal.title}</button>}
+          <div className={cn("min-w-0 flex-1", onOpenSchedule && !assignment.completed && !assignment.disabled && "hidden md:block")}><EditableGoalTitle
             title={goal.title}
             onRename={isPrebuiltGoal(goal.id) ? undefined : (nextTitle) => onRenameGoal(goal.id, nextTitle)}
             className={cn(
@@ -316,7 +286,7 @@ function EventBlock({
               assignment.completed ? "text-slate-400 line-through decoration-slate-300" : "text-slate-800",
             )}
             inputClassName="text-[10.5px] font-semibold"
-          />
+          /></div>
           <span className="shrink-0 text-[9px] tabular-nums leading-none text-slate-400">
             {timeRange}
           </span>
@@ -341,7 +311,7 @@ function EventBlock({
       {/* Resize handle — absolute, does NOT participate in flex layout */}
       <div
         onPointerDown={handleResizePointerDown}
-        className="absolute bottom-0 left-0 right-0 cursor-s-resize z-20 flex items-center justify-center"
+        className="absolute bottom-0 left-0 right-0 cursor-s-resize touch-none z-20 flex items-end justify-center pb-0.5"
         style={{ height: RESIZE_H }}
       >
         <div className="w-6 h-[2px] rounded-full bg-slate-400/30 group-hover:bg-slate-400/60 transition-colors" />
@@ -367,6 +337,7 @@ function DayTimeline({
   activeDragWindowBands,
   onOpenSchedule,
   timelineExpanded,
+  onOpenZmanim,
 }: {
   assignments: DayAssignment[];
   goals: Goal[];
@@ -381,7 +352,8 @@ function DayTimeline({
   defaultDurationMins: number;
   onPreferenceChange: (key: "timelineSnapMins" | "timelineDefaultDurationMins", value: number) => void;
   activeDragWindowBands?: GoalTimeWindowBand[];
-  onOpenSchedule?: () => void;
+  onOpenSchedule?: (id?: string) => void;
+  onOpenZmanim?: (name?: string) => void;
   timelineExpanded?: boolean;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -451,7 +423,8 @@ function DayTimeline({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">Timeline</p>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+        {zmanim && <button type="button" onClick={() => onOpenZmanim?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Sun className="h-4 w-4"/> Zmanim</button>}
         {onOpenSchedule && <button type="button" onClick={() => onOpenSchedule()} className="flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-soft px-3 text-xs font-semibold text-brand md:hidden"><Clock className="h-4 w-4" aria-hidden="true" /> Set time</button>}
         <button
           type="button"
@@ -535,8 +508,10 @@ function DayTimeline({
             {/* Zmanim stripe segments */}
             {zmanim && (
               <div className="pointer-events-auto">
-                {HOURS.map((hour) => (
-                  <ZmanimStripeSegment key={hour} hour={hour} zmanim={zmanim} timeFormat={timeFormat} />
+                {zmanim.periods.filter(p => p.endHour > p.startHour).map((p,i) => (
+                  <button key={i} type="button" aria-label={zmanDisplayLabel(p.name)} title={zmanDisplayLabel(p.name) + (p.boundaryTime ? " " + formatZmanTime(p.boundaryTime,zmanim.tzid,timeFormat) : "")} onClick={() => onOpenZmanim?.(p.name)} className="pointer-events-auto absolute left-0 w-5 touch-manipulation md:w-2" style={{top:p.startHour * PX_PER_HOUR,height:(p.endHour-p.startHour)*PX_PER_HOUR}}>
+                    <span className="absolute inset-y-0 left-0 w-2 rounded-sm md:w-1" style={{backgroundColor:p.color}} />
+                  </button>
                 ))}
               </div>
             )}
@@ -620,6 +595,7 @@ function DayTimeline({
                   onUnschedule={onUnschedule}
                   onSetDuration={onSetDuration}
                   onRenameGoal={onRenameGoal}
+                  onOpenSchedule={onOpenSchedule}
                 />
               );
             })}
@@ -973,6 +949,11 @@ export function DayFocus({
   const isoDate = toIsoDate(date);
   const [timelineExpanded, setTimelineExpanded] = useState(false);
   const [extrasExpanded, setExtrasExpanded] = useState(false);
+  const [zmanimOpen, setZmanimOpen] = useState(false);
+  const [selectedZman, setSelectedZman] = useState<string>();
+  const zmanDialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const dialog = zmanDialogRef.current; if (!zmanimOpen || !dialog) return; if (!dialog.open) dialog.showModal(); return () => {if (dialog.open) dialog.close();}; }, [zmanimOpen]);
+  const openZmanim = (name?: string) => {setSelectedZman(name);setZmanimOpen(true);};
   const focusedRowRef = useRef<HTMLDivElement>(null);
   const hasFocusedAssignment = !!focusAssignmentId && dayAssignments.some(a => a.id === focusAssignmentId && a.date === isoDate && !!a.scheduledTime);
   useEffect(() => {
@@ -1001,10 +982,11 @@ export function DayFocus({
 
   return (
     <div className="grid grid-cols-1 gap-2 md:gap-4 xl:grid-cols-[minmax(0,27fr)_minmax(0,51fr)_minmax(0,22fr)]">
+      {zmanimOpen && zmanim && <dialog ref={zmanDialogRef} aria-labelledby="zmanim-title" onCancel={e=>{e.preventDefault();setZmanimOpen(false);}} onClick={e=>{if(e.target===e.currentTarget)setZmanimOpen(false);}} className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-2xl border-0 bg-white p-0 text-text shadow-xl backdrop:bg-slate-900/35 md:inset-0 md:m-auto md:max-w-md md:rounded-2xl"><div className="flex max-h-[82dvh] flex-col"><div className="border-b border-line px-4 py-3"><div className="flex items-center justify-between"><h2 id="zmanim-title" className="text-lg font-bold">Zmanim</h2><button type="button" onClick={()=>setZmanimOpen(false)} aria-label="Close zmanim" className="flex h-11 w-11 items-center justify-center"><X className="h-5 w-5"/></button></div><p className="text-xs text-text-muted">{date.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})} · {zmanim.tzid.replaceAll("_"," ")}</p>{selectedZman && <p className="mt-1 text-sm font-semibold text-brand">{zmanDisplayLabel(selectedZman)}</p>}</div><div className="min-h-0 overflow-y-auto overscroll-contain px-4"><p className="py-2 text-xs text-text-muted">Timeline colors and goal deadlines use GRA for morning deadlines. MGA here uses fixed 72-minute dawn/nightfall; other methods exist.</p>{getZmanDisplayTimes(zmanim).map((item,i)=><div key={i} className={cn("flex min-h-11 items-center gap-2 border-t border-line/50 py-2",selectedZman && item.label===zmanDisplayLabel(selectedZman) && "bg-brand-soft")}><span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{backgroundColor:item.color}}/><span className="min-w-0 flex-1 text-sm font-medium">{item.label}</span><span className="shrink-0 text-sm font-semibold tabular-nums">{formatZmanTime(item.time,zmanim.tzid,timeFormat)}</span></div>)}</div><p className="border-t border-line px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-text-muted">Calculated times; follow your local luach and minhag. The 13.5-minute stripe marker is an approximation, not a universal halachic deadline.</p></div></dialog>}
       <section className="order-first min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-1.5 md:hidden" aria-label="Scheduled items">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-bold text-slate-800">Scheduled</h2>
-          <button type="button" onClick={() => onOpenSchedule?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Clock className="h-4 w-4" /> Set time</button>
+          <div className="flex gap-3">{zmanim && <button type="button" onClick={() => openZmanim()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Sun className="h-4 w-4"/> Zmanim</button>}<button type="button" onClick={() => onOpenSchedule?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Clock className="h-4 w-4" /> Set time</button></div>
         </div>
         {assignedItems.filter(({assignment}) => assignment.scheduledTime).length === 0 ? <p className="pb-2 text-xs text-slate-500">No timed tasks yet. Set a time to plan your day.</p> : assignedItems.filter(({assignment}) => assignment.scheduledTime).sort((a,b)=>(a.assignment.scheduledTime ?? "").localeCompare(b.assignment.scheduledTime ?? "")).map(({assignment,goal}) => (
           <div key={assignment.id} ref={assignment.id === focusAssignmentId ? focusedRowRef : undefined} className={cn("flex scroll-mt-20 items-start gap-2 border-t border-slate-100 px-1 py-2", assignment.id === focusAssignmentId && "rounded-lg bg-brand-soft ring-1 ring-brand/30")}>
@@ -1032,6 +1014,7 @@ export function DayFocus({
           activeDragWindowBands={activeDragWindowBands}
           onOpenSchedule={onOpenSchedule}
           timelineExpanded={timelineExpanded}
+          onOpenZmanim={openZmanim}
         />
       </div>
       <div className="order-1 min-w-0 xl:order-none">

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { SegmentedTabs } from "@/components/ui/tabs";
 import { cn } from "@/lib/cn";
 import type { CalendarView } from "@/features/calendar/types/calendar";
-import type { DayZmanim } from "@/features/calendar/lib/zmanim";
+import { zmanDisplayLabel, type DayZmanim } from "@/features/calendar/lib/zmanim";
 import type { CalendarTimeFormat } from "@/features/settings/types/calendar-preferences";
 import { formatTimeInZone } from "@/features/calendar/lib/time-format";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -109,13 +109,13 @@ function getZmanContext(now: Date | null, zmanim: DayZmanim | null | undefined) 
   const currentName =
     zmanim.periods.find((period) => period.startHour <= hour && period.endHour > hour)?.name ?? null;
   const upcoming = zmanim.periods
-    .filter((period) => period.boundaryTime && period.boundaryTime.getTime() > now.getTime())
+    .filter((period) => period.name !== "Bein HaShmashot" && period.boundaryTime && period.boundaryTime.getTime() > now.getTime())
     .sort((a, b) => (a.boundaryTime?.getTime() ?? 0) - (b.boundaryTime?.getTime() ?? 0))[0];
 
   if (upcoming?.boundaryTime) {
     return {
       currentName,
-      nextLabel: `Next: ${upcoming.name} ${formatRelativeZmanTime(upcoming.boundaryTime, now)}`,
+      nextLabel: `Next: ${zmanDisplayLabel(upcoming.name)} ${formatRelativeZmanTime(upcoming.boundaryTime, now)}`,
     };
   }
 

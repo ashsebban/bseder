@@ -6,7 +6,10 @@ import type { CalendarTimeFormat } from "@/features/settings/types/calendar-pref
 export interface DayZmanim {
   periods: ZmanPeriod[];
   tzid: string;
+  alternateTimes?: ZmanDisplayTime[];
 }
+
+export interface ZmanDisplayTime { label: string; time: Date; color?: string; }
 
 export interface ZmanPeriod {
   name: string;
@@ -40,7 +43,7 @@ const PERIOD_COLORS: Record<string, string> = {
 };
 
 function safeCall(fn: () => Date): Date | null {
-  try { return fn(); } catch { return null; }
+  try { const date = fn(); return Number.isFinite(date.getTime()) ? date : null; } catch { return null; }
 }
 
 function toFractionalHour(dt: Date | null, tzid: string): number | null {
@@ -126,7 +129,14 @@ export function computeDayZmanim(
       });
     }
 
-    return { periods, tzid };
+    const alternateTimes: ZmanDisplayTime[] = [];
+    const addAlternate = (label: string, time: Date | null, color: string) => {
+      if (time) alternateTimes.push({ label, time, color });
+    };
+    addAlternate("Sof Zman Shema · MGA (72 min)", safeCall(() => z.sofZmanShmaMGA()), PERIOD_COLORS["Sof Zman Shema"]);
+    addAlternate("Sof Zman Tefilla · MGA (72 min)", safeCall(() => z.sofZmanTfillaMGA()), PERIOD_COLORS["Sof Zman Tefilla"]);
+    addAlternate("Tzeis · 72 min after sunset", shkiya ? new Date(shkiya.getTime() + 72 * 60_000) : null, PERIOD_COLORS["Tzais HaKochavim"]);
+    return { periods, tzid, alternateTimes };
   } catch {
     return null;
   }
@@ -155,4 +165,21 @@ export function getHourZmanInfo(hour: number, dayZmanim: DayZmanim): HourZmanInf
     periodName: period?.name ?? "Night",
     boundaries,
   };
+}
+
+/** UI labels only; preserve stable internal goal-window names. */
+export function zmanDisplayLabel(name: string): string {
+  if (name === "Sof Zman Shema" || name === "Sof Zman Tefilla") return name + " · GRA";
+  if (name === "Tzais HaKochavim") return "Tzeis Hakochavim · 8.5°";
+  if (name === "Bein HaShmashot") return "Sunset + 13.5 min (approx.)";
+  return name;
+}
+
+export function getZmanDisplayTimes(zmanim: DayZmanim): ZmanDisplayTime[] {
+  return [
+    ...zmanim.periods.filter(p => p.boundaryTime && p.name !== "Bein HaShmashot").map(p => ({
+      label: zmanDisplayLabel(p.name), time: p.boundaryTime!, color: p.color,
+    })),
+    ...(zmanim.alternateTimes ?? []),
+  ].sort((a,b) => a.time.getTime() - b.time.getTime());
 }
