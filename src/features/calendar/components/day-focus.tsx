@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useDroppable, useDraggable } from "@dnd-kit/core";
-import { Settings, X } from "lucide-react";
+import { Settings, X, Clock } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { toIsoDate, todayIso, addDays } from "@/lib/date";
 import type { CalendarDayMetadata } from "@/features/calendar/types/calendar";
@@ -48,6 +48,7 @@ interface DayFocusProps {
   timelineDefaultDurationMins: number;
   onTimelinePreferenceChange: (key: "timelineSnapMins" | "timelineDefaultDurationMins", value: number) => void;
   onSetDuration: (assignmentId: string, durationMins: number) => void;
+  onOpenSchedule?: () => void;
   goalOrder?: string[];
   onReorderGoals?: (prevIds: string[], newIds: string[]) => void;
   missedBehavior?: "punish" | "forgive";
@@ -363,6 +364,7 @@ function DayTimeline({
   defaultDurationMins,
   onPreferenceChange,
   activeDragWindowBands,
+  onOpenSchedule,
 }: {
   assignments: DayAssignment[];
   goals: Goal[];
@@ -377,6 +379,7 @@ function DayTimeline({
   defaultDurationMins: number;
   onPreferenceChange: (key: "timelineSnapMins" | "timelineDefaultDurationMins", value: number) => void;
   activeDragWindowBands?: GoalTimeWindowBand[];
+  onOpenSchedule?: () => void;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const isToday = isoDate === todayIso();
@@ -393,11 +396,12 @@ function DayTimeline({
 
   // Auto-scroll to current hour on mount
   useEffect(() => {
-    if (!isToday || !scrollRef.current) return;
-    const hour = new Date().getHours();
+    if (!scrollRef.current) return;
+    if (!isToday && !window.matchMedia("(max-width: 767px)").matches) return;
+    const hour = isToday ? new Date().getHours() : 8;
     const clampedHour = Math.max(TIMELINE_START_HOUR, Math.min(TIMELINE_START_HOUR + TIMELINE_TOTAL_HOURS - 1, hour));
     scrollRef.current.scrollTop = Math.max(0, (clampedHour - TIMELINE_START_HOUR) * PX_PER_HOUR - 120);
-  }, [isToday]);
+  }, [isToday, isoDate]);
 
   // Current time position (null until mounted)
   const ctMinsFromStart = currentTime ? parseHHMM(currentTime) - TIMELINE_START_HOUR * 60 : -1;
@@ -444,8 +448,11 @@ function DayTimeline({
       {/* Header */}
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">Timeline</p>
+        <div className="flex items-center gap-2">
+        {onOpenSchedule && <button type="button" onClick={onOpenSchedule} className="flex min-h-11 items-center gap-1.5 rounded-lg bg-brand-soft px-3 text-xs font-semibold text-brand md:hidden"><Clock className="h-4 w-4" aria-hidden="true" /> Set time</button>}
         <button
           type="button"
+          aria-label="Timeline settings"
           onClick={() => setSettingsOpen((s) => !s)}
           className={cn(
             "rounded-md p-1 transition-colors",
@@ -454,6 +461,7 @@ function DayTimeline({
         >
           <Settings className="h-3.5 w-3.5" />
         </button>
+        </div>
       </div>
 
       {/* Inline settings panel */}
@@ -512,7 +520,7 @@ function DayTimeline({
             <TaskListEmptyState
               message="Nothing is on the calendar yet."
               description="Drag a checklist item here to give it a start time."
-              className="pointer-events-none absolute left-[68px] right-4 top-5 z-10 rounded-xl border border-dashed border-slate-200 bg-slate-50/85 px-4 py-3 shadow-sm"
+              className="pointer-events-none absolute left-[68px] right-4 top-5 z-10 hidden md:block rounded-xl border border-dashed border-slate-200 bg-slate-50/85 px-4 py-3 shadow-sm"
             />
           )}
 
@@ -956,6 +964,7 @@ export function DayFocus({
   onReorderGoals,
   missedBehavior,
   activeDragWindowBands,
+  onOpenSchedule,
 }: DayFocusProps) {
   const isoDate = toIsoDate(date);
   const isToday = isoDate === todayIso();
@@ -995,6 +1004,7 @@ export function DayFocus({
           defaultDurationMins={timelineDefaultDurationMins}
           onPreferenceChange={onTimelinePreferenceChange}
           activeDragWindowBands={activeDragWindowBands}
+          onOpenSchedule={onOpenSchedule}
         />
       </div>
       <div className="order-1 min-w-0 xl:order-none">

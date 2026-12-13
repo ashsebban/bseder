@@ -37,7 +37,8 @@ import {
 } from "@dnd-kit/core";
 import { DrawerGoalTray } from "@/features/planner/components/goal-tray";
 import { MobileGoalSheet } from "@/features/calendar/components/mobile-goal-sheet";
-import { Plus } from "lucide-react";
+import { Plus, Target } from "lucide-react";
+import { MobileCalendarActionSheet } from "@/features/calendar/components/mobile-calendar-action-sheet";
 import { type DayAssignment } from "@/features/planner/lib/day-assignment-store";
 import { parseSessionGroupActionId } from "@/features/planner/lib/day-assignment-groups";
 import type { Goal } from "@/features/goals/types/goal";
@@ -479,10 +480,11 @@ export function CalendarWorkspace({
   // Desktop preference is independent of the transient mobile planning sheet.
   const [trayOpen, setTrayOpen] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [mobileAction, setMobileAction] = useState<"task" | "schedule" | null>(null);
   const [isPhone, setIsPhone] = useState(false);
   useEffect(() => {
     const query = window.matchMedia("(max-width: 767px)");
-    const update = () => { setIsPhone(query.matches); if (!query.matches) setMobileSheetOpen(false); };
+    const update = () => { setIsPhone(query.matches); if (!query.matches) { setMobileSheetOpen(false); setMobileAction(null); } };
     update();
     query.addEventListener("change", update);
     try { setTrayOpen(localStorage.getItem("goal-tray-open") === "true"); } catch { /* storage unavailable */ }
@@ -717,7 +719,7 @@ export function CalendarWorkspace({
   const goalLibraryCount = libraryGoals.length;
 
   return (
-    <div className={isMonthView ? "min-w-0 space-y-3 md:space-y-5" : "min-w-0 space-y-4 md:space-y-8"}>
+    <div className={cn("min-w-0 pb-24 md:pb-0", isMonthView ? "space-y-3 md:space-y-5" : "space-y-4 md:space-y-8")}>
       <CalendarHeader
         view={calendar.view}
         onViewChange={(v) => {
@@ -739,9 +741,6 @@ export function CalendarWorkspace({
         zmanim={headerZmanim}
         actionsSlot={
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => { setSidePanelDate(null); setMobileSheetOpen(true); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand px-3 text-sm font-semibold text-white md:hidden" aria-haspopup="dialog">
-              <Plus className="h-4 w-4" aria-hidden="true" /> Plan a goal
-            </button>
             <button
               type="button"
               onClick={() => { const next = !trayOpen; setTrayOpen(next); localStorage.setItem("goal-tray-open", String(next)); }}
@@ -839,6 +838,7 @@ export function CalendarWorkspace({
                   onRenameGoal={renameGoal}
                   missedBehavior={preferences.missedBehavior}
                   activeDragWindowBands={activeDragWindowBands}
+                  onOpenSchedule={() => setMobileAction("schedule")}
                 />
               ) : null}
             </div>
@@ -961,6 +961,45 @@ export function CalendarWorkspace({
 
         </DndContext>
       </div>
+
+      {!mobileSheetOpen && !mobileAction && !sidePanelDate && !amountPrompt && !capBlockedGoal && !activeGoalId && (
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[41] flex items-center justify-end gap-2 px-4 md:hidden" aria-label="Quick calendar actions">
+          <button type="button" onClick={() => setMobileSheetOpen(true)} aria-haspopup="dialog" aria-label="Open goal library" className="pointer-events-auto flex min-h-12 items-center gap-2 rounded-2xl border border-brand/20 bg-white px-4 text-sm font-semibold text-brand shadow-lg"><Target className="h-5 w-5" aria-hidden="true" /> Goals</button>
+          <button type="button" onClick={() => setMobileAction("task")} aria-haspopup="dialog" aria-label="Add task" className="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-white shadow-lg active:scale-95"><Plus className="h-7 w-7" aria-hidden="true" /></button>
+        </div>
+      )}
+      {mobileAction && isPhone && (
+        <MobileCalendarActionSheet
+          mode={mobileAction}
+          date={calendar.selectedDate}
+          defaultDuration={preferences.timelineDefaultDurationMins}
+          options={plannerDayAssignments.filter(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed).flatMap(a => {
+            const goal = goals.find(g => g.id === a.goalId);
+            return goal ? [{ id: a.id, title: goal.title, time: a.scheduledTime }] : [];
+          })}
+          onClose={() => setMobileAction(null)}
+          onAdd={(title, time) => {
+            addTask(title, selectedIso, time || undefined);
+            setMobileAction(null);
+            calendar.setDateAndView(calendar.selectedDate, "day");
+          }}
+          onSchedule={(id, time) => {
+            const assignment = plannerDayAssignments.find(a => a.id === id && a.date === selectedIso && !a.disabled && !a.skipped && !a.completed);
+            const goal = assignment && goals.find(g => g.id === assignment.goalId);
+            if (!goal) return "This task is no longer available.";
+            const location = resolveLocation(preferences);
+            const zmanim = location ? computeDayZmanim(calendar.selectedDate, location, preferences.timeFormat) : undefined;
+            const placement = getGoalTimePlacementForTime(goal, zmanim ?? undefined, time);
+            if (placement.kind === "blocked") return "This time is outside the goal’s allowed window. Choose another time.";
+            if (placement.caveat) syncTimeCaveatFollowup(selectedIso, placement.caveat);
+            else if (goal.id === MAARIV_GOAL_ID) syncTimeCaveatFollowup(selectedIso, null);
+            setScheduledTime(id, time);
+            setMobileAction(null);
+            return null;
+          }}
+          onPlanGoal={() => { setMobileAction(null); setMobileSheetOpen(true); }}
+        />
+      )}
 
       {mobileSheetOpen && isPhone && (
         <MobileGoalSheet
