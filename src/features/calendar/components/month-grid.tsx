@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import type { CalendarMonth } from "@/features/calendar/types/calendar";
 import { CalendarMetaPills, buildCalendarMetaPills } from "@/features/planner/components/calendar-meta-pills";
@@ -17,6 +17,8 @@ interface MonthGridProps {
 export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideMonthDays, weekStartsOn = 0 }: MonthGridProps) {
   const days = month.weeks.flatMap((week) => week.days);
   const clickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clickedIsoRef = useRef<string | null>(null);
+  useEffect(() => () => { if(clickTimerRef.current) clearTimeout(clickTimerRef.current); }, []);
   const weekdayLabels = weekStartsOn === 1
     ? [...WEEKDAY_LABELS_FROM_SUN.slice(1), WEEKDAY_LABELS_FROM_SUN[0]]
     : WEEKDAY_LABELS_FROM_SUN;
@@ -63,13 +65,14 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                 if (clickTimerRef.current) {
                   clearTimeout(clickTimerRef.current);
                   clickTimerRef.current = null;
-                  onDoubleClickDate(day.date);
-                } else {
-                  clickTimerRef.current = setTimeout(() => {
-                    clickTimerRef.current = null;
-                    onSelectDate(day.date);
-                  }, 250);
+                  if (clickedIsoRef.current === day.iso) { clickedIsoRef.current = null; onDoubleClickDate(day.date); return; }
                 }
+                clickedIsoRef.current = day.iso;
+                clickTimerRef.current = setTimeout(() => {
+                  clickTimerRef.current = null;
+                  clickedIsoRef.current = null;
+                  onSelectDate(day.date);
+                }, 250);
               }}
               className={cn(
                 "group flex min-h-[3.8rem] min-w-0 flex-col items-center rounded-lg border p-1 text-left md:min-h-[7.5rem] md:items-stretch md:rounded-xl md:p-3 transition-all duration-150",
@@ -154,6 +157,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
           );
         })}
       </div>
+      <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-1 py-1 text-[10px] text-slate-600 md:hidden"><span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-brand"/>Jewish date/event</span><span className="flex items-center gap-1"><span className="h-1 w-3 rounded-full bg-success"/>Done</span><span className="flex items-center gap-1"><span className="h-1 w-3 rounded-full bg-planned"/>Planned</span><span className="flex items-center gap-1"><span className="h-1 w-3 rounded-full bg-penalty"/>Missed</span></div>
     </div>
   );
 }

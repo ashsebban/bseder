@@ -29,6 +29,7 @@ import { OccurrenceItem } from "@/features/planner/components/occurrence-item";
 import { DayScratchpad } from "@/features/calendar/components/day-scratchpad";
 import { getDailyEncouragement } from "@/features/goals/lib/encouragement-catalog";
 import type { TimelineDragPreview } from "@/features/calendar/lib/timeline-drag";
+import { layoutEvents } from "@/features/calendar/lib/timeline-layout";
 
 interface DayFocusProps {
   date: Date;
@@ -74,43 +75,6 @@ const HOURS = Array.from({ length: TIMELINE_TOTAL_HOURS }, (_, i) => i + TIMELIN
 function nowTime(): string {
   const now = new Date();
   return `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
-}
-
-interface EventLayout { colIdx: number; totalCols: number; }
-
-function layoutEvents(
-  events: { id: string; startMins: number; endMins: number }[],
-): Map<string, EventLayout> {
-  // Sort by start time; on tie put longer events first
-  const sorted = [...events].sort((a, b) =>
-    a.startMins !== b.startMins
-      ? a.startMins - b.startMins
-      : (b.endMins - b.startMins) - (a.endMins - a.startMins),
-  );
-
-  // Greedy column assignment
-  const colEnds: number[] = []; // last endMins for each column
-  const colAssign = new Map<string, number>();
-  for (const ev of sorted) {
-    let col = colEnds.findIndex((end) => end <= ev.startMins);
-    if (col === -1) col = colEnds.length;
-    colEnds[col] = ev.endMins;
-    colAssign.set(ev.id, col);
-  }
-
-  // Second pass: totalCols = how many columns overlap this event
-  const result = new Map<string, EventLayout>();
-  for (const ev of sorted) {
-    const col = colAssign.get(ev.id) ?? 0;
-    let maxCol = col;
-    for (const other of sorted) {
-      if (other.id === ev.id) continue;
-      const overlaps = other.startMins < ev.endMins && other.endMins > ev.startMins;
-      if (overlaps) maxCol = Math.max(maxCol, colAssign.get(other.id) ?? 0);
-    }
-    result.set(ev.id, { colIdx: col, totalCols: maxCol + 1 });
-  }
-  return result;
 }
 
 // ─── Minor grid lines ─────────────────────────────────────────────────────────

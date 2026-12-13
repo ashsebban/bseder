@@ -41,6 +41,7 @@ import {
 import { syncTimeCaveatFollowup } from "@/features/calendar/lib/time-caveat-followups";
 import { fetchApi, isAbortError } from "@/lib/api-client";
 import { isCompleteSyncSnapshot } from "@/lib/sync-hydration";
+import { validateSchedule } from "@/features/calendar/lib/schedule-rules";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -878,12 +879,8 @@ export function useCalendarData({
 
   const addTask = useCallback((title: string, isoDate: string, scheduledTime?: string, durationMins?: number) => {
     title = title.trim();
-    if (!title || (scheduledTime && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(scheduledTime))) return;
     const duration = durationMins ?? preferences.timelineDefaultDurationMins;
-    if (scheduledTime) {
-      const [h, m] = scheduledTime.split(":").map(Number);
-      if (!Number.isInteger(duration) || duration < 5 || h * 60 + m + duration > 1440) return;
-    }
+    if (!title || (scheduledTime && validateSchedule(scheduledTime, duration))) return;
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     const newGoal: Goal = { id, title, cadence: "one-time", type: "binary", status: "ongoing", adhoc: true };
     setGoals((prev) => {

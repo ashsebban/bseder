@@ -58,6 +58,7 @@ import { TaskListEmptyState } from "@/features/planner/components/inline-add-tas
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { useCalendarData } from "@/features/calendar/hooks/use-calendar-data";
 import { timelineDropStart, type TimelineDragPreview } from "@/features/calendar/lib/timeline-drag";
+import { validateSchedule } from "@/features/calendar/lib/schedule-rules";
 
 
 function getTimelineDropMinutes(event: Pick<DragEndEvent, "active" | "over">, slotMinutes: number, snapMins: number, duration: number): number | null {
@@ -1042,13 +1043,12 @@ export function CalendarWorkspace({
             const nextTitle = title.trim();
             if (!nextTitle || nextTitle.length > 200) return "Enter a title of 1–200 characters.";
             if (nextTitle !== goal.title && (isPrebuiltGoal(goal.id) || goal.source === "preset")) return "The title of this built-in goal cannot be changed here.";
+            const scheduleError = validateSchedule(time, duration);
+            if (scheduleError) return scheduleError;
             const location = resolveLocation(preferences);
             const zmanim = location ? computeDayZmanim(calendar.selectedDate, location, preferences.timeFormat) : undefined;
             const placement = getGoalTimePlacementForTime(goal, zmanim ?? undefined, time);
             if (placement.kind === "blocked") return "This time is outside the goal’s allowed window. Choose another time.";
-            if (!Number.isInteger(duration) || duration < 5 || duration > 1440) return "Choose a duration of 5–1440 minutes.";
-            const [hour, minute] = time.split(":").map(Number);
-            if (hour * 60 + minute + duration > 1440) return "Choose an end time within this day.";
             if (placement.caveat) syncTimeCaveatFollowup(selectedIso, placement.caveat);
             else if (goal.id === MAARIV_GOAL_ID) syncTimeCaveatFollowup(selectedIso, null);
             setScheduledTime(id, time);

@@ -461,11 +461,11 @@ export function WeekGrid({
     <div className="min-w-0">
       <div className="mb-2 rounded-xl border border-line bg-white p-1.5 md:hidden">
         <div className="grid grid-cols-7 gap-0.5" aria-label="Select a day">
-          {week.days.map(day => <button key={day.iso} type="button" onClick={() => { onSelectDate(day.date); setShowFullWeek(false); }} aria-pressed={activeIso === day.iso} aria-label={day.date.toLocaleDateString("en-US", { dateStyle: "full" })} className={cn("flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium", activeIso === day.iso ? "bg-brand text-white" : day.isToday ? "bg-brand-soft text-brand" : "text-text-muted")}>
-            <span>{day.date.toLocaleDateString("en-US", { weekday: "short" })}</span><span className="text-base font-bold">{day.dayNumber}</span>
+          {week.days.map(day => <button key={day.iso} type="button" onClick={() => { onSelectDate(day.date); setShowFullWeek(false); }} aria-pressed={activeIso === day.iso} aria-label={day.date.toLocaleDateString("en-US", { dateStyle: "full" }) + (day.metadata?.progress?.total ? `, ${day.metadata.progress.completed} of ${day.metadata.progress.total} done` : "")} className={cn("flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium", activeIso === day.iso ? "bg-brand text-white" : day.isToday ? "bg-brand-soft text-brand" : "text-text-muted")}>
+            <span>{day.date.toLocaleDateString("en-US", { weekday: "short" })}</span><span className="text-base font-bold">{day.dayNumber}</span><span aria-hidden="true" className={cn("h-1 w-7 overflow-hidden rounded-full",activeIso===day.iso?"bg-white/35":"bg-slate-100")}><span className={cn("block h-full rounded-full",activeIso===day.iso?"bg-white":"bg-emerald-500")} style={{width: (day.metadata?.progress?.total ? Math.min(100,100*day.metadata.progress.completed/day.metadata.progress.total):0)+"%"}}/></span>
           </button>)}
         </div>
-        {!planMode && <button type="button" onClick={() => setShowFullWeek(value => !value)} aria-expanded={showFullWeek} className="mt-1 flex min-h-11 w-full items-center justify-center rounded-lg text-xs font-semibold text-brand">{showFullWeek ? "Show selected day" : "See entire week"}</button>}
+        {!planMode && <button type="button" onClick={() => setShowFullWeek(value => !value)} aria-expanded={showFullWeek} className="flex min-h-10 w-full items-center justify-center rounded-lg text-xs font-semibold text-brand">{showFullWeek ? "Show selected day" : "See entire week"}</button>}
       </div>
       <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 xl:gap-1.5">
         {week.days.map((day) => {

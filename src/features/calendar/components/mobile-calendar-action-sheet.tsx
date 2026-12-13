@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CalendarDays, Clock, X, MapPin } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { isScheduleTime, validateSchedule } from "@/features/calendar/lib/schedule-rules";
 
 type Option = { id: string; title: string; time?: string; duration?: number; location?: string; canRename: boolean; recurring: boolean };
 type Props = {
@@ -32,12 +33,11 @@ export function MobileCalendarActionSheet({ mode, date, defaultDuration, options
   const [error, setError] = useState("");
   const selected = options.find(a => a.id === assignmentId);
   const canRename = mode === "task" || !!selected?.canRename;
-  const hasTime = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time);
-  const validDuration = Number.isInteger(duration) && duration >= 5 && duration <= 1440;
+  const hasTime = isScheduleTime(time);
   const [h,m] = hasTime ? time.split(":").map(Number) : [0,0];
   const startLabel = hasTime ? new Date(2000,0,1,h,m).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) : "Choose time";
   const end = h*60+m+duration;
-  const validEnd = validDuration && end <= 1440;
+  const validEnd = validateSchedule(time, duration) === null;
   const endLabel = hasTime && validEnd ? (end === 1440 ? "12:00 AM (next day)" : new Date(2000,0,1,Math.floor(end/60),end%60).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})) : null;
   const enabled = !!title.trim() && title.trim().length <= 200 && (mode === "task" ? !time || (hasTime && validEnd) : !!selected && hasTime && validEnd);
   useEffect(() => {

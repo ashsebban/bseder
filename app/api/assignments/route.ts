@@ -8,17 +8,16 @@ import { ApiRouteError, readJsonBody, withApiHandler } from "@/lib/api-route";
 import { isoAndHHMMToUtcDateTime, isoToUtcDate } from "@/lib/date";
 import type { Assignment } from "@/features/goals/types/goal";
 import { dbRecordToDayAssignment } from "@/features/goals/lib/goal-db-transform";
+import { isScheduleTime } from "@/features/calendar/lib/schedule-rules";
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const HHMM_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 function isIsoDate(value: unknown): value is string {
   return typeof value === "string" && ISO_DATE_RE.test(value);
 }
 
 function toSafeHHMM(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  return HHMM_RE.test(value) ? value : null;
+  return isScheduleTime(value) ? value : null;
 }
 
 function toSafeInt(value: unknown): number | null {
