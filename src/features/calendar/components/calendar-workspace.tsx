@@ -36,6 +36,8 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { DrawerGoalTray } from "@/features/planner/components/goal-tray";
+import { MobileGoalSheet } from "@/features/calendar/components/mobile-goal-sheet";
+import { Plus } from "lucide-react";
 import { type DayAssignment } from "@/features/planner/lib/day-assignment-store";
 import { parseSessionGroupActionId } from "@/features/planner/lib/day-assignment-groups";
 import type { Goal } from "@/features/goals/types/goal";
@@ -134,6 +136,13 @@ function getPreferredMonthDate(droppedIsoDate: string, preferredMonthDay: "first
   if (preferredMonthDay === "last") return toIsoDate(endOfMonth(dropped));
   const clamped = Math.min(preferredMonthDay as number, endOfMonth(dropped).getDate());
   return toIsoDate(new Date(dropped.getFullYear(), dropped.getMonth(), clamped));
+}
+
+function getLibraryPlanDate(goal: Goal, isoDate: string): string {
+  if (goal.cadence === "monthly" && goal.preferredMonthDay !== undefined && !(goal.type === "quantified" && goal.targetUnit)) {
+    return getPreferredMonthDate(isoDate, goal.preferredMonthDay);
+  }
+  return isoDate;
 }
 
 function AmountPrompt({
@@ -441,6 +450,7 @@ export function CalendarWorkspace({
     assignments: plannerDayAssignments,
     goalOrder,
     metadataByDate,
+    excludedByGoal,
     amountPrompt,
     capBlockedGoal,
     assign,
@@ -466,12 +476,19 @@ export function CalendarWorkspace({
 
   const [sidePanelDate, setSidePanelDate] = useState<Date | null>(null);
 
-  // Start open (matches SSR); sync from localStorage after hydration to avoid mismatch
+  // Desktop preference is independent of the transient mobile planning sheet.
   const [trayOpen, setTrayOpen] = useState(false);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [isPhone, setIsPhone] = useState(false);
   useEffect(() => {
-    const saved = localStorage.getItem("goal-tray-open");
-    if (saved !== null) setTrayOpen(saved === "true");
+    const query = window.matchMedia("(max-width: 767px)");
+    const update = () => { setIsPhone(query.matches); if (!query.matches) setMobileSheetOpen(false); };
+    update();
+    query.addEventListener("change", update);
+    try { setTrayOpen(localStorage.getItem("goal-tray-open") === "true"); } catch { /* storage unavailable */ }
+    return () => query.removeEventListener("change", update);
   }, []);
+  const desktopTrayOpen = trayOpen && !isPhone;
   const [activeGoalId, setActiveGoalId] = useState<string | null>(null);
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
@@ -512,6 +529,40 @@ export function CalendarWorkspace({
     if (!goal) return [];
     return getGoalTimeWindowBands(goal, dayZmanim ?? undefined);
   }, [activeGoalId, goals, plannerDayAssignments, dayZmanim, calendar.view]);
+
+  const planLibraryGoal = useCallback((goalId: string, isoDate: string) => {
+    const goal = goals.find((g) => g.id === goalId);
+    if (!goal) return;
+
+    const periodKey = computePeriodKey(goal.cadence, new Date(isoDate + "T00:00:00"));
+
+    // noGettingAhead: compute remaining capacity for all capped goals
+    if (goal.noGettingAhead && goal.target !== undefined) {
+      const remaining = computeRemainingCapacity(goal, plannerDayAssignments, calendar.selectedDate);
+      if (remaining <= 0) {
+        openCapBlockedModal(goalId);
+        return;
+      }
+      if (goal.type === "quantified" && goal.targetUnit) {
+        openAssignmentModal({ goalId, isoDate, maxAmount: remaining, suggestedAmount: suggestedAssignmentAmount(goal) });
+        return;
+      }
+      if (goal.cadence === "monthly" && goal.preferredMonthDay !== undefined) {
+        assign(goalId, getPreferredMonthDate(isoDate, goal.preferredMonthDay), undefined, periodKey);
+      } else {
+        assign(goalId, isoDate, undefined, periodKey);
+      }
+      return;
+    }
+
+    if (goal.type === "quantified" && goal.targetUnit) {
+      openAssignmentModal({ goalId, isoDate, suggestedAmount: suggestedAssignmentAmount(goal) });
+    } else if (goal.cadence === "monthly" && goal.preferredMonthDay !== undefined) {
+      assign(goalId, getPreferredMonthDate(isoDate, goal.preferredMonthDay), undefined, periodKey);
+    } else {
+      assign(goalId, isoDate, undefined, periodKey);
+    }
+  }, [goals, plannerDayAssignments, calendar.selectedDate, assign, openAssignmentModal, openCapBlockedModal]);
 
   const handleDragEnd = useCallback((event: DragEndEvent) => {
     setActiveGoalId(null);
@@ -630,41 +681,9 @@ export function CalendarWorkspace({
       return;
     }
 
-    // Goal pill drag → create assignment
-    const goalId = activeId;
-    if (!isoDate) return;
-    const goal = goals.find((g) => g.id === goalId);
-    if (!goal) return;
-
-    const periodKey = computePeriodKey(goal.cadence, new Date(isoDate + "T00:00:00"));
-
-    // noGettingAhead: compute remaining capacity for all capped goals
-    if (goal.noGettingAhead && goal.target !== undefined) {
-      const remaining = computeRemainingCapacity(goal, plannerDayAssignments, calendar.selectedDate);
-      if (remaining <= 0) {
-        openCapBlockedModal(goalId);
-        return;
-      }
-      if (goal.type === "quantified" && goal.targetUnit) {
-        openAssignmentModal({ goalId, isoDate, maxAmount: remaining, suggestedAmount: suggestedAssignmentAmount(goal) });
-        return;
-      }
-      if (goal.cadence === "monthly" && goal.preferredMonthDay !== undefined) {
-        assign(goalId, getPreferredMonthDate(isoDate, goal.preferredMonthDay), undefined, periodKey);
-      } else {
-        assign(goalId, isoDate, undefined, periodKey);
-      }
-      return;
-    }
-
-    if (goal.type === "quantified" && goal.targetUnit) {
-      openAssignmentModal({ goalId, isoDate, suggestedAmount: suggestedAssignmentAmount(goal) });
-    } else if (goal.cadence === "monthly" && goal.preferredMonthDay !== undefined) {
-      assign(goalId, getPreferredMonthDate(isoDate, goal.preferredMonthDay), undefined, periodKey);
-    } else {
-      assign(goalId, isoDate, undefined, periodKey);
-    }
-  }, [goals, plannerDayAssignments, preferences, dayZmanim, assign, assignWithTime, assignAlreadyCompleted, moveAssignment, setScheduledTime, openAssignmentModal, openCapBlockedModal, syncTimeCaveatFollowup, calendar.selectedDate]);
+    // Goal pill drag → create assignment using the shared placement action.
+    if (isoDate) planLibraryGoal(activeId, isoDate);
+  }, [goals, plannerDayAssignments, preferences, dayZmanim, assign, assignWithTime, assignAlreadyCompleted, moveAssignment, setScheduledTime, openAssignmentModal, syncTimeCaveatFollowup, calendar.selectedDate, planLibraryGoal]);
 
   const title = getViewTitle(calendar.view, calendar.selectedDate, calendar.selectedDate, preferences.weekStartsOn);
   const month = buildMonthView(calendar.selectedDate, calendar.selectedDate, today, metadataByDate, preferences.weekStartsOn);
@@ -684,7 +703,7 @@ export function CalendarWorkspace({
     ? getHebrewYearLabel(calendar.selectedDate)
     : undefined;
   const selectedIso = toIsoDate(calendar.selectedDate);
-  const goalLibraryCount = goals.filter((goal) => {
+  const libraryGoals = goals.filter((goal) => {
     if (goal.adhoc || goal.status === "paused" || goal.status === "done") return false;
     if (!goal.endDate) return true;
     const todayIsoStr = toIsoDate(today);
@@ -694,7 +713,8 @@ export function CalendarWorkspace({
     if (goal.startDate && selectedIso < goal.startDate) return false;
     if (selectedIso > goal.endDate) return false;
     return true;
-  }).length;
+  });
+  const goalLibraryCount = libraryGoals.length;
 
   return (
     <div className={isMonthView ? "min-w-0 space-y-3 md:space-y-5" : "min-w-0 space-y-4 md:space-y-8"}>
@@ -719,11 +739,14 @@ export function CalendarWorkspace({
         zmanim={headerZmanim}
         actionsSlot={
           <div className="flex items-center gap-2">
+            <button type="button" onClick={() => { setSidePanelDate(null); setMobileSheetOpen(true); }} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand px-3 text-sm font-semibold text-white md:hidden" aria-haspopup="dialog">
+              <Plus className="h-4 w-4" aria-hidden="true" /> Plan a goal
+            </button>
             <button
               type="button"
               onClick={() => { const next = !trayOpen; setTrayOpen(next); localStorage.setItem("goal-tray-open", String(next)); }}
               className={cn(
-                "inline-flex h-10 items-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-colors md:h-9 md:rounded-full md:shadow-soft",
+                "hidden h-9 items-center gap-2 rounded-full border px-3 text-xs font-semibold shadow-soft transition-colors md:inline-flex",
                 trayOpen
                   ? "border-brand bg-brand text-white hover:bg-brand-strong"
                   : "border-line bg-white/80 text-text-muted hover:border-brand/30 hover:bg-white hover:text-brand",
@@ -777,7 +800,7 @@ export function CalendarWorkspace({
                   week={week}
                   goals={goals}
                   onToggleDate={toggleDate}
-                  planMode={trayOpen}
+                  planMode={desktopTrayOpen}
                   dayAssignments={plannerDayAssignments}
                   onToggleAssignment={toggleAssignment}
                   onRemoveAssignment={unassign}
@@ -823,7 +846,7 @@ export function CalendarWorkspace({
             {/* Side drawer — slides in from the right */}
             <div className={cn(
               "min-w-0 shrink-0 transition-all duration-300 ease-in-out xl:overflow-hidden",
-              trayOpen ? "order-first w-full xl:order-none xl:w-72" : "hidden xl:block xl:w-0",
+              desktopTrayOpen ? "hidden md:block md:w-full xl:w-72" : "hidden xl:block xl:w-0",
             )}>
               <div className="flex w-full flex-col rounded-2xl xl:w-72 border border-slate-200/80 bg-white shadow-sm">
                 <div className="flex items-center px-4 py-3">
@@ -871,12 +894,12 @@ export function CalendarWorkspace({
           {amountPrompt && (() => {
             if (amountPrompt.kind === "assignment") {
               const goal = goals.find((g) => g.id === amountPrompt.goalId);
-              const day = week.days.find((d) => d.iso === amountPrompt.isoDate);
-              if (!goal || !day) return null;
+              const day = new Date(amountPrompt.isoDate + "T00:00:00");
+              if (!goal || Number.isNaN(day.getTime())) return null;
               return (
                 <AmountPrompt
                   goal={goal}
-                  dayLabel={day.date.toLocaleDateString("en-US", { weekday: "long" })}
+                  dayLabel={day.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}
                   defaultAmount={amountPrompt.suggestedAmount}
                   maxAmount={amountPrompt.maxAmount}
                   actionLabel="Plan"
@@ -938,6 +961,21 @@ export function CalendarWorkspace({
 
         </DndContext>
       </div>
+
+      {mobileSheetOpen && isPhone && (
+        <MobileGoalSheet
+          goals={libraryGoals}
+          date={calendar.selectedDate}
+          assignments={plannerDayAssignments}
+          excludedByGoal={excludedByGoal}
+          getPlanDate={(goal) => getLibraryPlanDate(goal, selectedIso)}
+          onClose={() => setMobileSheetOpen(false)}
+          onPlan={(goalId) => {
+            setMobileSheetOpen(false);
+            planLibraryGoal(goalId, selectedIso);
+          }}
+        />
+      )}
 
       {/* Day side panel — opens on single-click in month view */}
       <Drawer
