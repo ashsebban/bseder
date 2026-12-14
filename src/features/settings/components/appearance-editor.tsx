@@ -234,43 +234,43 @@ const catalog: Collection[] = [
     "themes": [
       {
         "name": "Techelet",
-        "description": "Powder blue",
+        "description": "Clear sky / deep sapphire",
         "light": [
-          "#EAF2FC",
-          "#FFFFFF",
-          "#3974C7",
-          "#A0BDE8",
-          "#172F54",
-          "#A0BDE8"
+          "#DCEBFD",
+          "#EDF5FF",
+          "#2864B7",
+          "#A5CBF7",
+          "#18375C",
+          "#81A5E7"
         ],
         "dark": [
-          "#101C30",
-          "#1B304C",
-          "#80ADFA",
-          "#456C9C",
-          "#E5EEFF",
-          "#456C9C"
+          "#101C35",
+          "#1B2C4B",
+          "#91B8FA",
+          "#4773B2",
+          "#E3EDFF",
+          "#B9D1F6"
         ],
         "preserve": false
       },
       {
         "name": "Argaman",
-        "description": "Royal purple",
+        "description": "Lilac silk / plum velvet",
         "light": [
-          "#F3EDF9",
-          "#FFFFFF",
-          "#7946AD",
-          "#C1A0DF",
-          "#38204F",
-          "#C1A0DF"
+          "#F0E2F8",
+          "#F8EDF9",
+          "#7544AD",
+          "#E7A5D0",
+          "#422354",
+          "#BBA3EA"
         ],
         "dark": [
-          "#1D142B",
-          "#30213F",
-          "#B18AE5",
-          "#7946AD",
-          "#F3E8FF",
-          "#7946AD"
+          "#201329",
+          "#35203F",
+          "#CBA5F1",
+          "#A95C8B",
+          "#F5E5FA",
+          "#B391DC"
         ],
         "preserve": false
       },
@@ -504,43 +504,43 @@ const catalog: Collection[] = [
     "themes": [
       {
         "name": "Jerusalem",
-        "description": "Golden sandstone and fire",
+        "description": "Golden sandstone / sacred embers",
         "light": [
-          "#F7E8CF",
-          "#FFF9EB",
-          "#A66B27",
-          "#C75D32",
-          "#80532F",
-          "#C75D32"
+          "#F7E8C9",
+          "#FFF0D8",
+          "#A36B21",
+          "#F0BF68",
+          "#64401F",
+          "#D07142"
         ],
         "dark": [
-          "#2B1C15",
-          "#473025",
-          "#E5B35F",
-          "#E46D37",
-          "#FBE6BD",
-          "#E46D37"
+          "#241714",
+          "#3C251E",
+          "#F3AC62",
+          "#CE6044",
+          "#FBE7CC",
+          "#F0CC87"
         ],
         "preserve": false
       },
       {
         "name": "Tzfat",
-        "description": "Turquoise, forest and mountain air",
+        "description": "Turquoise mountain air / cedar forest",
         "light": [
-          "#E9F6F6",
-          "#FAFEFC",
-          "#218C97",
-          "#548B70",
-          "#244F52",
-          "#548B70"
+          "#DDF3F7",
+          "#ECF9F8",
+          "#177D9D",
+          "#8DCAA8",
+          "#204D56",
+          "#74D3D8"
         ],
         "dark": [
-          "#102D32",
-          "#1C4145",
-          "#72D0D3",
-          "#6BA689",
-          "#D9F2F5",
-          "#6BA689"
+          "#102C27",
+          "#1E3C33",
+          "#7BD8D6",
+          "#568D6D",
+          "#E0F2E8",
+          "#ADD4AB"
         ],
         "preserve": false
       },
@@ -1077,21 +1077,23 @@ function applyOriginal(p:Preference){
  for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
 }
 // Reference themes have individually tuned component roles. Never change them in the shared pass.
+const artThemes=new Set(["Techelet","Argaman","Jerusalem","Tzfat"]);
 const referenceThemes=new Set(["Apple & Honey","Sukkos","Matza","Avatiach","Onyx"]);
 function roles(theme:CatalogTheme,dark:boolean){
  const palette=dark?theme.dark:theme.light;
  const [rawCanvas,rawSurface,primary,accent,ink,tertiary]=palette;
  // Keep the canvas quieter than cards and accents. Mix actual RGB colors, not opacity.
- const canvas=mixHex(rawCanvas,dark?"#12151B":"#F8F9FB",dark?.24:.42);
- const surface=mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
+ const canvas=artThemes.has(theme.name)?rawCanvas:mixHex(rawCanvas,dark?"#12151B":"#F8F9FB",dark?.24:.42);
+ const surface=artThemes.has(theme.name)?rawSurface:mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
  // Separate navigation from primary actions; when three colors exist, give the third a real role.
- const nav=theme.name==="Havdalah"||theme.name==="Fig"||theme.name==="Summer"||theme.name==="Autumn"?tertiary:accent;
+ const nav=theme.name==="Havdalah"||theme.name==="Fig"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"?tertiary:accent;
  const progress=theme.name==="Havdalah"?tertiary:accent;
  return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
 }
 function apply(p:Preference){
  const theme=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0];
  const root=document.documentElement;
+ if(artThemes.has(theme.name))root.dataset.themeArt="custom";else delete root.dataset.themeArt;
  if(referenceThemes.has(theme.name)){
  delete root.dataset.colorRoles;
  applyOriginal(p);return;
@@ -1174,7 +1176,7 @@ function MiniPreview({theme,dark}:{theme:CatalogTheme;dark:boolean}){
  const [bg,card,primary,accent,ink,extra]=preview(theme,dark);
  const gradient=theme.name==="Sunrise & Sunset"?(dark?"linear-gradient(110deg,#48203F,#BA355F,#F69B58)":"linear-gradient(110deg,#C6DEFA,#DCCCF6,#F9C5AB)"):theme.name==="Galaxy"?(dark?"linear-gradient(110deg,#302052,#26536A)":"linear-gradient(110deg,#DCCDF4,#B5E6F3)"):undefined;
  return <span className="relative flex min-w-0 flex-1 flex-col gap-1 overflow-hidden rounded-md p-1.5" style={{background:bg,color:ink}}>
- <span className="flex items-center justify-between rounded-sm px-1 py-0.5" style={{background:gradient??card}}><span className="h-1.5 w-5 rounded-full" style={{background:ink,opacity:.7}}/><span className="h-2 w-2 rounded-full" style={{background:primary}}/></span>
+ <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className="beseder-theme-preview-header flex items-center justify-between rounded-sm px-1 py-0.5" style={{background:gradient??card}}><span className="h-1.5 w-5 rounded-full" style={{background:ink,opacity:.7}}/><span className="h-2 w-2 rounded-full" style={{background:primary}}/></span>
  <span className="flex flex-col gap-1 rounded-sm p-1.5" style={{background:card}}><span className="h-1.5 w-3/4 rounded-full" style={{background:ink,opacity:.6}}/><span className="h-1.5 w-full rounded-full" style={{background:accent}}/><span className="flex gap-1"><span className="h-2 flex-1 rounded-sm" style={{background:primary}}/><span className="h-2 flex-1 rounded-sm" style={{background:extra}}/></span></span>
  <span className="flex justify-around rounded-sm py-1" style={{background:card}}>{[primary,ink,ink].map((c,i)=><span key={i} className="h-1.5 w-1.5 rounded-full" style={{background:c,opacity:i? .45:1}}/>)}</span>
  </span>;
