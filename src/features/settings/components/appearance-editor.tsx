@@ -54,9 +54,9 @@ export const themes = [
   [
     "Havdalah",
     "#60418C",
-    "#C2A5F5",
+    "#F4C45D",
     "#F6F0FA",
-    "#171126"
+    "#0D0B16"
   ],
   [
     "Opal",
@@ -89,9 +89,9 @@ export const themes = [
   [
     "Apple & Honey",
     "#A92D43",
-    "#FFCB58",
+    "#FFC65C",
     "#FFF5E2",
-    "#25171F"
+    "#191311"
   ],
   [
     "Sababa",
@@ -140,6 +140,11 @@ function apply(p:Preference){
  }
  values["progress-track"]=mix(canvas,accent,dark?.22:.15);
  values["brand-foreground"]=contrast(rgb(accent),[255,255,255])>=4.5?"255 255 255":"15 18 25";
+ if(dark && (t[0]==="Havdalah" || t[0]==="Apple & Honey")) {
+   const hav=t[0]==="Havdalah";
+   const palette=hav?{surface:"#191426","surface-muted":"#252039",line:"#40344F",text:"#F5EBDD","text-muted":"#C9C1D5","text-subtle":"#ADA4BF","brand-soft":"#30263D", "secondary-soft":"#332447",secondary:"#D0B5EF","secondary-line":"#695184", "tertiary-soft":"#222C49",tertiary:"#B6C8F2","tertiary-line":"#45577D"}:{surface:"#30221E","surface-muted":"#3B2923",line:"#594039",text:"#F5EBDD","text-muted":"#D4C3B8","text-subtle":"#BCA99F","brand-soft":"#493521","secondary-soft":"#52282A",secondary:"#FFA5A5","secondary-line":"#A83236","tertiary-soft":"#303C24",tertiary:"#B6D38A","tertiary-line":"#71864A"};
+   for(const [k,v] of Object.entries(palette)) values[k]=rgb(v).join(" ");
+ }
  for(const [k,v] of Object.entries(values))root.style.setProperty("--color-"+k,v);
 }
 export function AppearanceInitializer(){
