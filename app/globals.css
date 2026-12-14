@@ -1295,3 +1295,13 @@ html[data-theme="avatiach"][data-appearance="dark"] { --avatiach-frame:#304B38; 
 html[data-theme="avatiach"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) { background:var(--avatiach-frame); }
 html[data-theme="avatiach"][data-appearance] nav[aria-label="Main navigation"] > div > div:first-child > span,
 html[data-theme="avatiach"][data-appearance] .beseder-mobile-nav a:not([aria-current="page"]) { color:var(--avatiach-frame-ink); }
+
+/* Royal Sukkah framing; preserve independent popover surfaces. */
+html[data-theme="sukkos"][data-appearance="light"] { --sukkos-frame:#226044; }
+html[data-theme="sukkos"][data-appearance="dark"] { --sukkos-frame:#153D2B; }
+html[data-theme="sukkos"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) { background:var(--sukkos-frame); }
+html[data-theme="sukkos"][data-appearance] nav[aria-label="Main navigation"] > div > div:first-child > span,
+html[data-theme="sukkos"][data-appearance] nav[aria-label="Main navigation"] a:not([aria-current="page"]),
+html[data-theme="sukkos"][data-appearance] .beseder-mobile-nav a:not([aria-current="page"]) { color:#F3E9CF; }
+html[data-theme="sukkos"][data-appearance] nav[aria-label="Main navigation"] a[aria-current="page"] { background:rgb(var(--color-nav-solid)); color:rgb(var(--color-nav-foreground)); }
+html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] a[aria-current="page"] { background:rgb(var(--color-nav-solid)); color:rgb(var(--color-nav-foreground)); }
