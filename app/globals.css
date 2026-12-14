@@ -1533,3 +1533,27 @@ html[data-theme-art="custom"] .beseder-header-art::before { content:""; position
 
 :is(html[data-theme="peony"][data-appearance="dark"],[data-preview-theme="peony"][data-preview-mode="dark"]) { --beseder-custom-header:linear-gradient(110deg,#38242E,#69434B,#96675F); --beseder-custom-art:none; --beseder-custom-feature:linear-gradient(135deg,#50343E,#38242E); --beseder-custom-ink:#FFF0E8; }
 .beseder-theme-preview-header[data-preview-theme="peony"][data-preview-mode="dark"] { background:var(--beseder-custom-header) !important; }
+
+:is(html[data-theme="wheat & barley"][data-appearance="light"],[data-preview-theme="wheat & barley"][data-preview-mode="light"]) { --beseder-custom-header:linear-gradient(110deg,#F5D48A,#FFF0CD,#E9C68B); --beseder-custom-art:none; --beseder-custom-feature:linear-gradient(135deg,#FFF9EA,#FAEBC9); --beseder-custom-ink:#72502B; }
+.beseder-theme-preview-header[data-preview-theme="wheat & barley"][data-preview-mode="light"] { background:var(--beseder-custom-header) !important; }
+
+:is(html[data-theme="wheat & barley"][data-appearance="dark"],[data-preview-theme="wheat & barley"][data-preview-mode="dark"]) { --beseder-custom-header:linear-gradient(110deg,#302319,#634323,#9C713B); --beseder-custom-art:none; --beseder-custom-feature:linear-gradient(135deg,#493725,#302319); --beseder-custom-ink:#FFF1D7; }
+.beseder-theme-preview-header[data-preview-theme="wheat & barley"][data-preview-mode="dark"] { background:var(--beseder-custom-header) !important; }
+
+:is(html[data-theme="fig"][data-appearance="light"],[data-preview-theme="fig"][data-preview-mode="light"]) { --beseder-custom-header:linear-gradient(110deg,#C9E19B,#F1E9D4,#EBA2BD); --beseder-custom-art:none; --beseder-custom-feature:linear-gradient(135deg,#F8FBEF,#E8F1D3); --beseder-custom-ink:#56334F; }
+.beseder-theme-preview-header[data-preview-theme="fig"][data-preview-mode="light"] { background:var(--beseder-custom-header) !important; }
+
+:is(html[data-theme="fig"][data-appearance="dark"],[data-preview-theme="fig"][data-preview-mode="dark"]) { --beseder-custom-header:linear-gradient(110deg,#301C35,#643A60,#667D43); --beseder-custom-art:none; --beseder-custom-feature:linear-gradient(135deg,#49304D,#301C35); --beseder-custom-ink:#FCECF5; }
+.beseder-theme-preview-header[data-preview-theme="fig"][data-preview-mode="dark"] { background:var(--beseder-custom-header) !important; }
+
+:is(html[data-theme="grape & olive"][data-appearance="light"],[data-preview-theme="grape & olive"][data-preview-mode="light"]) { --beseder-custom-header:linear-gradient(110deg,#CCD8B3,#EBE8E1,#C7A5E2); --beseder-custom-art:none; --beseder-custom-feature:linear-gradient(135deg,#F7F8F0,#E9EDDC); --beseder-custom-ink:#483254; }
+.beseder-theme-preview-header[data-preview-theme="grape & olive"][data-preview-mode="light"] { background:var(--beseder-custom-header) !important; }
+
+:is(html[data-theme="grape & olive"][data-appearance="dark"],[data-preview-theme="grape & olive"][data-preview-mode="dark"]) { --beseder-custom-header:linear-gradient(110deg,#252132,#503862,#526344); --beseder-custom-art:none; --beseder-custom-feature:linear-gradient(135deg,#3B3248,#252132); --beseder-custom-ink:#F5EDF9; }
+.beseder-theme-preview-header[data-preview-theme="grape & olive"][data-preview-mode="dark"] { background:var(--beseder-custom-header) !important; }
+
+:is(html[data-theme="pomegranate & date"][data-appearance="light"],[data-preview-theme="pomegranate & date"][data-preview-mode="light"]) { --beseder-custom-header:linear-gradient(110deg,#F4CDA5,#F9E1CE,#E397A4); --beseder-custom-art:none; --beseder-custom-feature:linear-gradient(135deg,#FFF6EB,#F9E5D7); --beseder-custom-ink:#70373D; }
+.beseder-theme-preview-header[data-preview-theme="pomegranate & date"][data-preview-mode="light"] { background:var(--beseder-custom-header) !important; }
+
+:is(html[data-theme="pomegranate & date"][data-appearance="dark"],[data-preview-theme="pomegranate & date"][data-preview-mode="dark"]) { --beseder-custom-header:linear-gradient(110deg,#351820,#793140,#95613D); --beseder-custom-art:none; --beseder-custom-feature:linear-gradient(135deg,#502831,#351820); --beseder-custom-ink:#FFF0DF; }
+.beseder-theme-preview-header[data-preview-theme="pomegranate & date"][data-preview-mode="dark"] { background:var(--beseder-custom-header) !important; }
