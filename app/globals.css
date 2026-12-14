@@ -1354,3 +1354,23 @@ html[data-theme="day & night"][data-appearance="dark"] nav[aria-label="Main navi
 html[data-theme="day & night"][data-appearance="dark"] .theme-progress-hero {
  background:radial-gradient(circle at 14px 12px,#D9DEF5 0 0.65px,transparent 1.3px) 0 0/57px 43px,radial-gradient(circle at 22px 30px,#829CEB 0 0.65px,transparent 1.4px) 0 0/79px 61px,linear-gradient(120deg,#080F27,#172345);
 }
+
+/* Balanced color roles: solid accent fills, independently contrasted text, neutral surfaces.
+   Only opt-in themes use these rules. Preserve individually approved reference themes. */
+html[data-color-roles="balanced"][data-appearance] .theme-secondary {
+ background:rgb(var(--color-secondary-solid));color:rgb(var(--color-secondary-foreground));border-color:rgb(var(--color-secondary-solid));
+}
+html[data-color-roles="balanced"][data-appearance] .theme-tertiary {
+ background:rgb(var(--color-tertiary-solid));color:rgb(var(--color-tertiary-foreground));border-color:rgb(var(--color-tertiary-solid));
+}
+html[data-color-roles="balanced"][data-appearance] .theme-secondary .theme-secondary-icon,
+html[data-color-roles="balanced"][data-appearance] .theme-tertiary .theme-tertiary-icon {color:inherit;}
+html[data-color-roles="balanced"][data-appearance] .theme-secondary-icon {color:rgb(var(--color-secondary-ink,var(--color-secondary)));}
+html[data-color-roles="balanced"][data-appearance] .theme-tertiary-icon {color:rgb(var(--color-tertiary-ink,var(--color-tertiary)));}
+html[data-color-roles="balanced"][data-appearance] nav[aria-label="Main navigation"] a[aria-current="page"],
+html[data-color-roles="balanced"][data-appearance] .beseder-mobile-nav a[aria-current="page"] {
+ background:rgb(var(--color-nav-solid));color:rgb(var(--color-nav-foreground));
+}
+html[data-color-roles="balanced"][data-appearance] .beseder-goal-progress-track {background:rgb(var(--color-progress-track));}
+html[data-color-roles="balanced"][data-appearance] .beseder-goal-progress-fill {background:rgb(var(--color-progress-solid));}
+html[data-color-roles="balanced"][data-appearance] button.bg-brand.text-white {color:rgb(var(--color-brand-foreground));}

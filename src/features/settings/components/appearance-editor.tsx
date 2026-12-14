@@ -1050,7 +1050,7 @@ function safeAgainst(hex:string,bgs:string[],dark:boolean){
  for(let i=0;i<40&&bgs.some(bg=>contrast(v,bg.split(" ").map(Number))<4.5);i++)v=v.map(n=>Math.round(n+(target-n)*.16));
  return v.join(" ");
 }
-function apply(p:Preference){
+function applyOriginal(p:Preference){
  const theme=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0];
  if(theme.preserve){applyLegacy(p);return;}
  const dark=resolvedDark(p), [canvas,surface,primary,accent,ink,tertiary]=dark?theme.dark:theme.light;
@@ -1074,6 +1074,62 @@ function apply(p:Preference){
  values[name+"-solid"]=rgbString(color);values[name+"-foreground"]=foreground(color);
  values[name+"-soft"]=background;values[name]=readable(color,background,dark);values[name+"-line"]=mix(canvas,color,dark?.48:.38);
  }
+ for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
+}
+// Reference themes have individually tuned component roles. Never change them in the shared pass.
+const referenceThemes=new Set(["Apple & Honey","Sukkos","Matza","Avatiach","Onyx"]);
+function roles(theme:CatalogTheme,dark:boolean){
+ const palette=dark?theme.dark:theme.light;
+ const [rawCanvas,rawSurface,primary,accent,ink,tertiary]=palette;
+ // Keep the canvas quieter than cards and accents. Mix actual RGB colors, not opacity.
+ const canvas=mixHex(rawCanvas,dark?"#12151B":"#F8F9FB",dark?.24:.42);
+ const surface=mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
+ // Separate navigation from primary actions; when three colors exist, give the third a real role.
+ const nav=theme.name==="Havdalah"||theme.name==="Fig"||theme.name==="Summer"||theme.name==="Autumn"?tertiary:accent;
+ const progress=theme.name==="Havdalah"?tertiary:accent;
+ return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
+}
+function apply(p:Preference){
+ const theme=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0];
+ const root=document.documentElement;
+ if(referenceThemes.has(theme.name)){
+ delete root.dataset.colorRoles;
+ applyOriginal(p);return;
+ }else root.dataset.colorRoles="balanced";
+ const dark=resolvedDark(p);
+ // Keep the established bespoke Galaxy and Sababa framing and gradients.
+ if(theme.preserve&&(theme.name==="Galaxy"||theme.name==="Sababa")){
+ applyLegacy(p);
+ // These legacy themes already have solid secondary and navigation roles.
+ const color=root.style.getPropertyValue("--color-tertiary-solid").trim().split(" ").map(Number);
+ root.style.setProperty("--color-tertiary-foreground",contrast(color,[255,255,255])>=4.5?"255 255 255":"0 0 0");
+ return;
+ }
+ const [rawCanvas,rawSurface,rawPrimary,rawAccent,rawInk,rawTertiary]=dark?theme.dark:theme.light;
+ const {canvas,surface,primary,accent,ink,tertiary,nav,progress}=referenceThemes.has(theme.name)?
+ {canvas:rawCanvas,surface:rawSurface,primary:rawPrimary,accent:rawAccent,ink:rawInk,tertiary:rawTertiary,nav:rawPrimary,progress:rawAccent}:roles(theme,dark);
+ root.dataset.appearance=dark?"dark":"light";root.dataset.theme=theme.name.toLowerCase();
+ const muted=mix(surface,ink,dark?.065:.035),soft=mix(canvas,primary,dark?.19:.11);
+ const backgrounds=[rgbString(canvas),rgbString(surface),muted,soft];
+ const values:Record<string,string>={
+ canvas:rgbString(canvas),surface:rgbString(surface),"surface-muted":muted,
+ line:mix(canvas,ink,dark?.26:.17),text:safeAgainst(ink,backgrounds,dark),
+ "text-muted":safeAgainst(mixHex(ink,canvas,.24),backgrounds,dark),"text-subtle":safeAgainst(mixHex(ink,canvas,.34),backgrounds,dark),
+ brand:rgbString(primary),"brand-strong":mix(primary,dark?"#FFFFFF":"#000000",.12),"brand-soft":soft,
+ "brand-text":safeAgainst(primary,backgrounds,dark),"brand-foreground":foreground(primary),
+ "progress-track":mix(surface,ink,dark?.22:.13),
+ };
+ for(const [name,color] of [["nav",nav],["selection",primary],["progress",progress]]){
+ values[name+"-solid"]=rgbString(color);values[name+"-foreground"]=foreground(color);
+ }
+ for(const [name,color] of [["secondary",accent],["tertiary",tertiary]]){
+ const background=mix(canvas,color,dark?.20:.16);
+ values[name+"-solid"]=rgbString(color);values[name+"-foreground"]=foreground(color);
+ values[name+"-soft"]=background;values[name]=readable(color,background,dark);values[name+"-line"]=mix(canvas,color,dark?.48:.38);
+ }
+ // Standalone accent icons need their own contrast against ordinary surfaces.
+ values["secondary-ink"]=safeAgainst(accent,backgrounds,dark);
+ values["tertiary-ink"]=safeAgainst(tertiary,backgrounds,dark);
  for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
 }
 function mixHex(a:string,b:string,w:number){return "#"+mix(a,b,w).split(" ").map(n=>Number(n).toString(16).padStart(2,"0")).join("");}
@@ -1104,6 +1160,10 @@ export function AppearanceModeToggle(){
  </button>;
 }
 function preview(theme:CatalogTheme,dark:boolean):Palette{
+ if(!referenceThemes.has(theme.name)&&theme.name!=="Galaxy"&&theme.name!=="Sababa"){
+ const r=roles(theme,dark);
+ return [r.canvas,r.surface,r.primary,r.accent,r.ink,r.nav];
+ }
  if(!theme.preserve)return dark?theme.dark:theme.light;
  const index=legacyThemes.findIndex(t=>t[0]===theme.name);
  if(index<0)return dark?theme.dark:theme.light;
