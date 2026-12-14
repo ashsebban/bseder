@@ -54,9 +54,9 @@ export const themes = [
   [
     "Havdalah",
     "#60418C",
-    "#F4C45D",
+    "#FFC857",
     "#F6F0FA",
-    "#0D0B16"
+    "#1A0F2E"
   ],
   [
     "Opal",
@@ -109,6 +109,7 @@ export const themes = [
   ]
 ] as const;
 const accents = [["#398BC4","#54B6C6"],["#858992","#A7B0C2"],["#B9A2D8","#D98D9D"],["#A4B9E9","#E1B4DF"],["#85B776","#B5CF91"],["#C9AF87","#DDBB69"],["#A77C99","#B87560"],["#A38BD1","#E6BD72"],["#C0E1DB","#EAC3D9"],["#C8B6A6","#E5C9A4"],["#80B95B","#F7A3B5"],["#9CB75B","#E9D45E"],["#F47778","#FFCB58"],["#8ED7D7","#EF9953"],["#D098F5","#55E1ED"]] as const;
+const layeredPalettes = [["#203D59","#54B6C6","#398BC4"],["#292C33","#8494AC","#A7B0C2"],["#51263E","#D98D9D","#B9A2D8"],["#3C2D58","#A4B9E9","#E1B4DF"],["#294535","#D6C27E","#85B776"],["#453B2C","#91A9C5","#DDBB69"],["#512337","#C9A46C","#A77C99"],["#3A1E62","#5B2E86","#24325B"],["#424055","#C0E1DB","#EAC3D9"],["#514333","#BBA18C","#E5C9A4"],["#285B3B","#80B95B","#C93C56"],["#40552B","#E9D45E","#A47C4B"],["#30221E","#A83236","#8DA65B"],["#126F79","#8ED7D7","#EF9953"],["#292D65","#D098F5","#55E1ED"]] as const;
 const collections = ["Essentials", "Signature", "Imagination"] as const;
 const legacy: Record<string,string> = {Blue:"Techelet",Blossom:"Rose",Evergreen:"Eden",Ocean:"Techelet",Pomegranate:"Apple & Honey",Sefarim:"Kiddush"};
 type Mode = "light" | "dark" | "system";
@@ -131,7 +132,13 @@ function apply(p:Preference){
  root.dataset.theme=t[0].toLowerCase();
  const accent=dark?t[2]:t[1], canvas=dark?t[4]:t[3];
  const values:Record<string,string>={canvas:rgb(canvas).join(" "),surface:dark?mix(canvas,"#FFFFFF",.055):"255 255 255","surface-muted":mix(canvas,accent,dark?.13:.08),line:mix(canvas,dark?"#FFFFFF":"#000000",dark?.19:.13),text:dark?"241 243 247":"26 37 58","text-muted":dark?"190 199 212":"83 98 121","text-subtle":dark?"167 178 195":"96 110 132",brand:rgb(accent).join(" "),"brand-strong":mix(accent,dark?"#FFFFFF":"#000000",.15),"brand-soft":mix(canvas,accent,dark?.20:.10),"brand-foreground":dark?rgb(canvas).join(" "):"255 255 255"};
- const pair=accents[themes.indexOf(t)]||accents[0];
+ const layer=layeredPalettes[themes.indexOf(t)]||layeredPalettes[0];
+ const pair=[layer[1],layer[2]];
+ values.surface=dark?mix(canvas,layer[0],.55):mix("#FFFFFF",canvas,.45);
+ values["surface-muted"]=dark?rgb(layer[0]).join(" "):mix(canvas,layer[0],.08);
+ values["secondary-solid"]=rgb(pair[0]).join(" ");
+ values["secondary-foreground"]=contrast(rgb(pair[0]),[255,255,255])>=4.5?"255 255 255":"0 0 0";
+ values["tertiary-solid"]=rgb(pair[1]).join(" ");
  for(const [i,name] of ["secondary","tertiary"].entries()){
    const soft=mix(canvas,pair[i],dark?.18:.12);
    values[name+"-soft"]=soft;
@@ -139,10 +146,10 @@ function apply(p:Preference){
    values[name+"-line"]=mix(canvas,pair[i],dark?.45:.35);
  }
  values["progress-track"]=mix(canvas,accent,dark?.22:.15);
- values["brand-foreground"]=contrast(rgb(accent),[255,255,255])>=4.5?"255 255 255":"15 18 25";
+ values["brand-foreground"]=contrast(rgb(accent),[255,255,255])>=4.5?"255 255 255":"0 0 0";
  if(dark && (t[0]==="Havdalah" || t[0]==="Apple & Honey")) {
    const hav=t[0]==="Havdalah";
-   const palette=hav?{surface:"#191426","surface-muted":"#252039",line:"#40344F",text:"#F5EBDD","text-muted":"#C9C1D5","text-subtle":"#ADA4BF","brand-soft":"#30263D", "secondary-soft":"#332447",secondary:"#D0B5EF","secondary-line":"#695184", "tertiary-soft":"#222C49",tertiary:"#B6C8F2","tertiary-line":"#45577D"}:{surface:"#30221E","surface-muted":"#3B2923",line:"#594039",text:"#F5EBDD","text-muted":"#D4C3B8","text-subtle":"#BCA99F","brand-soft":"#493521","secondary-soft":"#52282A",secondary:"#FFA5A5","secondary-line":"#A83236","tertiary-soft":"#303C24",tertiary:"#B6D38A","tertiary-line":"#71864A"};
+   const palette=hav?{surface:"#29163F","surface-muted":"#3A1E62",line:"#695184",text:"#F5EBDD","text-muted":"#C9C1D5","text-subtle":"#ADA4BF","brand-soft":"#3A1E62", "secondary-soft":"#3A1E62",secondary:"#D0B5EF","secondary-line":"#695184", "tertiary-soft":"#24325B",tertiary:"#B6C8F2","tertiary-line":"#45577D"}:{surface:"#30221E","surface-muted":"#3B2923",line:"#594039",text:"#F5EBDD","text-muted":"#D4C3B8","text-subtle":"#BCA99F","brand-soft":"#493521","secondary-soft":"#52282A",secondary:"#FFA5A5","secondary-line":"#A83236","tertiary-soft":"#303C24",tertiary:"#B6D38A","tertiary-line":"#71864A"};
    for(const [k,v] of Object.entries(palette)) values[k]=rgb(v).join(" ");
  }
  for(const [k,v] of Object.entries(values))root.style.setProperty("--color-"+k,v);
