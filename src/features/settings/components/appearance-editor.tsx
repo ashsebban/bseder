@@ -88,10 +88,10 @@ export const themes = [
   ],
   [
     "Apple & Honey",
-    "#A92D43",
-    "#FFC65C",
-    "#FFF5E2",
-    "#191311"
+    "#B52D3D",
+    "#FFCA60",
+    "#FFF8E9",
+    "#211518"
   ],
   [
     "Sababa",
@@ -109,7 +109,7 @@ export const themes = [
   ]
 ] as const;
 const accents = [["#398BC4","#54B6C6"],["#858992","#A7B0C2"],["#B9A2D8","#D98D9D"],["#A4B9E9","#E1B4DF"],["#85B776","#B5CF91"],["#C9AF87","#DDBB69"],["#A77C99","#B87560"],["#A38BD1","#E6BD72"],["#C0E1DB","#EAC3D9"],["#C8B6A6","#E5C9A4"],["#80B95B","#F7A3B5"],["#9CB75B","#E9D45E"],["#F47778","#FFCB58"],["#8ED7D7","#EF9953"],["#D098F5","#55E1ED"]] as const;
-const layeredPalettes = [["#203D59","#54B6C6","#398BC4"],["#292C33","#8494AC","#A7B0C2"],["#51263E","#D98D9D","#B9A2D8"],["#3C2D58","#A4B9E9","#E1B4DF"],["#294535","#D6C27E","#85B776"],["#453B2C","#91A9C5","#DDBB69"],["#512337","#C9A46C","#A77C99"],["#3A1E62","#5B2E86","#24325B"],["#424055","#C0E1DB","#EAC3D9"],["#514333","#BBA18C","#E5C9A4"],["#285B3B","#80B95B","#C93C56"],["#40552B","#E9D45E","#A47C4B"],["#30221E","#A83236","#8DA65B"],["#126F79","#8ED7D7","#EF9953"],["#292D65","#D098F5","#55E1ED"]] as const;
+const layeredPalettes = [["#203D59","#54B6C6","#398BC4"],["#292C33","#8494AC","#A7B0C2"],["#51263E","#D98D9D","#B9A2D8"],["#3C2D58","#A4B9E9","#E1B4DF"],["#294535","#D6C27E","#85B776"],["#453B2C","#91A9C5","#DDBB69"],["#512337","#C9A46C","#A77C99"],["#3A1E62","#5B2E86","#24325B"],["#424055","#C0E1DB","#EAC3D9"],["#514333","#BBA18C","#E5C9A4"],["#285B3B","#80B95B","#C93C56"],["#40552B","#E9D45E","#A47C4B"],["#382024","#B93440","#FFCA60"],["#126F79","#8ED7D7","#EF9953"],["#292D65","#D098F5","#55E1ED"]] as const;
 const collections = ["Essentials", "Signature", "Imagination"] as const;
 const legacy: Record<string,string> = {Blue:"Techelet",Blossom:"Rose",Evergreen:"Eden",Ocean:"Techelet",Pomegranate:"Apple & Honey",Sefarim:"Kiddush"};
 type Mode = "light" | "dark" | "system";
@@ -151,6 +151,10 @@ function apply(p:Preference){
    const hav=t[0]==="Havdalah";
    const palette=hav?{surface:"#29163F","surface-muted":"#3A1E62",line:"#695184",text:"#F5EBDD","text-muted":"#C9C1D5","text-subtle":"#ADA4BF","brand-soft":"#3A1E62", "secondary-soft":"#3A1E62",secondary:"#D0B5EF","secondary-line":"#695184", "tertiary-soft":"#24325B",tertiary:"#B6C8F2","tertiary-line":"#45577D"}:{surface:"#30221E","surface-muted":"#3B2923",line:"#594039",text:"#F5EBDD","text-muted":"#D4C3B8","text-subtle":"#BCA99F","brand-soft":"#493521","secondary-soft":"#52282A",secondary:"#FFA5A5","secondary-line":"#A83236","tertiary-soft":"#303C24",tertiary:"#B6D38A","tertiary-line":"#71864A"};
    for(const [k,v] of Object.entries(palette)) values[k]=rgb(v).join(" ");
+ }
+ if(t[0]==="Apple & Honey"){
+ const palette=dark?{surface:"#382024","surface-muted":"#50252D",line:"#60343A",text:"#F9E8CF","text-muted":"#D9B9B2","text-subtle":"#D9B9B2",brand:"#FFCA60","brand-foreground":"#49272A","brand-soft":"#50252D","secondary-solid":"#B93440","secondary-foreground":"#FFFFFF",secondary:"#FFADB4","secondary-soft":"#50252D","secondary-line":"#B93440","tertiary-solid":"#FFCA60","progress-track":"#60343A"}:{surface:"#FFFCF5","surface-muted":"#FCE8C0",line:"#EBD4BA",text:"#49272A","text-muted":"#86605A","text-subtle":"#86605A",brand:"#B52D3D","brand-foreground":"#FFFFFF","brand-soft":"#FCE8C0","secondary-solid":"#B52D3D","secondary-foreground":"#FFFFFF",secondary:"#B52D3D","secondary-soft":"#FBE0DD","secondary-line":"#B52D3D","tertiary-solid":"#F5C451","progress-track":"#EBD4BA"};
+ for(const [k,v] of Object.entries(palette)) values[k]=rgb(v).join(" ");
  }
  for(const [k,v] of Object.entries(values))root.style.setProperty("--color-"+k,v);
 }
