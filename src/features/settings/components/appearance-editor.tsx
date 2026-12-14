@@ -190,6 +190,11 @@ function apply(p:Preference){
  if(t[0]==="Apple & Honey"){
  const orchard=dark?{surface:"#49292F","surface-muted":"#65433B",line:"#65433B","brand-soft":"#65433B",secondary:"#EDC275","secondary-soft":"#65433B","secondary-solid":"#EDC275","secondary-foreground":"#51331F","progress-solid":"#EDC275","progress-track":"#65433B","progress-foreground":"#51331F"}:{surface:"#FFFAEF","surface-muted":"#F5E2B8",line:"#EBD4BA","brand-soft":"#FBE0DD",secondary:"#70491E","secondary-soft":"#F4D38D","secondary-solid":"#F4D38D","secondary-foreground":"#70491E","progress-solid":"#D6A13F","progress-track":"#F5E2B8","progress-foreground":"#51331F"};
  for(const [k,v] of Object.entries(orchard))values[k]=rgb(v).join(" ");
+ values["nav-solid"]=rgb(dark?"#EDC275":"#F4D38D").join(" ");
+ values["nav-foreground"]=rgb("#51331F").join(" ");
+ values["secondary-soft"]=values["secondary-solid"];
+ values.secondary=values["secondary-foreground"];
+ values["secondary-line"]=values["secondary-solid"];
  }
  if(t[0]==="Sukkos"){
  const garden=dark?{surface:"#153D2B","surface-muted":"#226044",line:"#315A43","brand-soft":"#226044","secondary-soft":"#226044",secondary:"#E7CB89","secondary-solid":"#226044","secondary-foreground":"#F3E9CF","progress-solid":"#E7CB89","progress-track":"#226044","nav-solid":"#BD994D","nav-foreground":"#0D241B","selection-foreground":"#0D241B","brand-foreground":"#0D241B"}:{surface:"#FFFCF3","surface-muted":"#E1EAD7",line:"#D6DFCE","brand-soft":"#DCE8D6","secondary-soft":"#E7CB89",secondary:"#514226","secondary-solid":"#E7CB89","secondary-foreground":"#514226","progress-solid":"#BD994D","progress-track":"#E9E4D1","nav-solid":"#E7CB89","nav-foreground":"#153D2B","selection-foreground":"#FFFFFF","brand-foreground":"#FFFFFF"};
