@@ -1288,3 +1288,20 @@ html[data-appearance="dark"] .leaflet-control-attribution a { color: rgb(var(--c
 html[data-appearance="dark"] .leaflet-tile-pane .beseder-map-tiles { filter: invert(1) hue-rotate(180deg) saturate(.45) brightness(.85) contrast(.92); }
 html[data-appearance="dark"][data-theme="havdalah"] .leaflet-tile-pane .beseder-map-tiles { filter: invert(1) hue-rotate(205deg) saturate(.65) brightness(.82) contrast(.92); }
 html[data-appearance="dark"][data-theme="apple & honey"] .leaflet-tile-pane .beseder-map-tiles { filter: invert(1) hue-rotate(155deg) saturate(.55) brightness(.85) contrast(.92); }
+
+/* Shared selection hierarchy in both appearances. Semantic status colors remain separate. */
+html[data-appearance] .theme-active,
+html[data-appearance] .shuls-primary[aria-pressed="true"],
+html[data-appearance] .shuls-prayer[aria-pressed="true"] {
+ background: rgb(var(--color-brand)); color: rgb(var(--color-brand-foreground)); box-shadow: none;
+}
+html[data-appearance] .bg-brand.text-white { color: rgb(var(--color-brand-foreground)); }
+html[data-appearance="dark"][data-theme="apple & honey"] .shuls-prayer[aria-pressed="true"],
+html[data-appearance="dark"][data-theme="havdalah"] .shuls-prayer[aria-pressed="true"] {
+ background: rgb(var(--color-secondary-solid)); color: rgb(var(--color-secondary-foreground));
+}
+html[data-appearance="dark"][data-theme="havdalah"] .beseder-mobile-nav { background: #24325B; }
+html[data-appearance] .theme-progress-hero { background: rgb(var(--color-brand)); color: rgb(var(--color-brand-foreground)); }
+html[data-appearance] .theme-progress-hero .theme-progress-label { color: inherit; }
+html[data-appearance="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(.5) brightness(.88); }
+html[data-appearance="dark"] .leaflet-tile-pane .beseder-map-tiles { filter: none; }
