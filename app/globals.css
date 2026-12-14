@@ -1305,3 +1305,31 @@ html[data-appearance] .theme-progress-hero { background: rgb(var(--color-brand))
 html[data-appearance] .theme-progress-hero .theme-progress-label { color: inherit; }
 html[data-appearance="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(.5) brightness(.88); }
 html[data-appearance="dark"] .leaflet-tile-pane .beseder-map-tiles { filter: none; }
+
+/* Explicit theme roles, independent of the brand and semantic status colors. */
+html[data-appearance] .theme-active,
+html[data-appearance] .shuls-primary[aria-pressed="true"],
+html[data-appearance] .shuls-prayer[aria-pressed="true"],
+html[data-appearance] .theme-date-selected {
+ background: rgb(var(--color-selection-solid)); color: rgb(var(--color-selection-foreground)); box-shadow:none;
+}
+html[data-appearance] a.theme-active[aria-current="page"] {
+ background: rgb(var(--color-nav-solid)); color: rgb(var(--color-nav-foreground));
+}
+html[data-appearance] .theme-progress-hero {
+ background: rgb(var(--color-progress-solid)); color: rgb(var(--color-progress-foreground));
+}
+html[data-appearance] .theme-progress-fill { background: rgb(var(--color-progress-solid)); }
+html[data-appearance="dark"][data-theme="apple & honey"] .theme-active:not(a),
+html[data-appearance="dark"][data-theme="havdalah"] .theme-active:not(a) {
+ background: rgb(var(--color-selection-solid)); color: rgb(var(--color-selection-foreground));
+}
+html[data-appearance="dark"][data-theme="apple & honey"] .shuls-primary[aria-pressed="true"],
+html[data-appearance="dark"][data-theme="havdalah"] .shuls-primary[aria-pressed="true"] {
+ background: rgb(var(--color-selection-solid)); color: rgb(var(--color-selection-foreground));
+}
+html[data-appearance="dark"][data-theme="apple & honey"] .shuls-prayer[aria-pressed="true"],
+html[data-appearance="dark"][data-theme="havdalah"] .shuls-prayer[aria-pressed="true"] {
+ background: rgb(var(--color-selection-solid)); color: rgb(var(--color-selection-foreground));
+}
+html[data-appearance="dark"] .leaflet-tile-pane .beseder-map-tiles { filter:none !important; }
