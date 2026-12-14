@@ -1288,3 +1288,10 @@ html[data-appearance] .text-brand:not(.theme-active):not([aria-pressed="true"]) 
 html[data-appearance] .bg-brand.text-white { color:rgb(var(--color-brand-foreground)); }
 
 html[data-appearance] a.theme-active[aria-current="page"] { color:rgb(var(--color-nav-foreground)); }
+
+/* Approved Avatiach rind framing. Keep menu popovers on their own surfaces. */
+html[data-theme="avatiach"][data-appearance="light"] { --avatiach-frame:#C1DDB4; --avatiach-frame-ink:#34563E; }
+html[data-theme="avatiach"][data-appearance="dark"] { --avatiach-frame:#304B38; --avatiach-frame-ink:#F8E1E9; }
+html[data-theme="avatiach"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) { background:var(--avatiach-frame); }
+html[data-theme="avatiach"][data-appearance] nav[aria-label="Main navigation"] > div > div:first-child > span,
+html[data-theme="avatiach"][data-appearance] .beseder-mobile-nav a:not([aria-current="page"]) { color:var(--avatiach-frame-ink); }
