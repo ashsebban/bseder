@@ -18,6 +18,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   const tab = Array.isArray(params.tab) ? params.tab[0] : params.tab;
   const TAB_MAP: Record<string, string> = {
     account: "Account",
+    appearance: "Appearance",
     "my-judaism": "My Judaism",
     location: "Location",
     zmanim: "Zmanim",

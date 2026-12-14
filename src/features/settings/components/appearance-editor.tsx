@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Check, ChevronDown, Moon, Sun, Monitor } from "lucide-react";
 
-export const themes = [
+const legacyThemes = [
   [
     "Techelet",
     "#195AA6",
@@ -112,29 +113,30 @@ const layeredPalettes = [["#203D59","#54B6C6","#398BC4"],["#292C33","#8494AC","#
 const rolePalettes = [["#195AA6","#218D9C","#398BC4","#92C9F4","#54B6C6","#398BC4"],["#34363C","#64748B","#858992","#E0E3EA","#8494AC","#A7B0C2"],["#A03E73","#B65B77","#9865A8","#F3A6D0","#D98D9D","#B9A2D8"],["#8054B3","#718BC5","#8054B3","#C3A1F2","#A4B9E9","#C3A1F2"],["#296449","#568044","#B59A50","#A8D4A1","#85B776","#D6C27E"],["#A17C35","#597A9E","#A17C35","#E5C47E","#91A9C5","#E5C47E"],["#702D43","#963F59","#B18A49","#E3A5B6","#963F59","#C9A46C"],["#D9A63D","#60418C","#344A80","#FFC857","#5B2E86","#91A9E5"],["#716487","#9AC8BC","#D9A9C4","#E5D7F5","#C0E1DB","#EAC3D9"],["#B18A55","#806342","#B18A55","#E5C9A4","#BBA18C","#E5C9A4"],["#C93C56","#458C50","#C93C56","#FF829C","#80B95B","#FF829C"],["#D9BE36","#566D27","#718C36","#E9D45E","#40552B","#A8D477"],["#F5C451","#B52D3D","#F5C451","#FFCA60","#B93440","#FFCA60"],["#FFD477","#126F79","#D77B38","#FFD477","#126F79","#EF9953"],["#36B8D8","#4C53A8","#36B8D8","#8DDEFF","#D098F5","#55E1ED"]] as const;
 const refinedPalettes = [["#F0F5FA","#151F2B","#195AA6","#A5CFF0"],["#F5F5F6","#17181C","#414650","#D3D7E0"],["#FCF2F6","#251C25","#963C69","#E9A4C7"],["#F7F3FC","#211B2C","#7650A3","#C7A9EB"],["#F3F6ED","#19241D","#34664B","#A9CDA8"],["#FAF6ED","#25221D","#806024","#E5C58A"],["#FAF1F3","#281B22","#823A50","#E7A9B9"],["#F7F2FB","#21182E","#684596","#C6A5EA"],["#F5F3F8","#292833","#716487","#D6C7EB"],["#FBF5EC","#2B251F","#806342","#E5C9A4"],["#F9DDE4","#192D23","#B94B70","#D96B92"],["#F0F4E8","#0D241B","#226044","#BD994D"],["#FFF3DB","#25171C","#B5444D","#C44E59"],["#F8EBD2","#152C43","#3D789F","#F1C36C"],["#E5E9FA","#101126","#6654B5","#B69AF4"]] as const;
 const textPalettes = [["#20384D","#536D80","#EDF6FF","#B9D3E6"],["#25262B","#555B65","#F1F2F5","#BBC1CC"],["#49273B","#80546C","#FCEBF4","#DDB8CB"],["#392B50","#6D5A85","#F4EDFF","#D0C1E5"],["#243C2C","#526A50","#F0F5E8","#B7CBB4"],["#403426","#78664D","#FAF0DC","#D4C4A9"],["#482634","#795465","#FBEAF0","#DDB9C9"],["#38284E","#6C5A83","#F7EEDD","#C9C1D5"],["#393348","#6D637D","#F5EFFB","#D4C9E2"],["#48382B","#79644F","#FAEBD8","#D9C4AC"],["#633044","#89606D","#F8DCE6","#C7B4BC"],["#153D2B","#526B50","#F3E9CF","#B7CDB7"],["#743039","#88613B","#FFF0D8","#CBB0A2"],["#294D69","#687B80","#FFF0D1","#B5CDE0"],["#35366B","#69688D","#F2EEFF","#ACA9CB"]] as const;
-const collections = ["Essentials", "Signature", "Imagination"] as const;
-const legacy: Record<string,string> = {Blue:"Techelet",Blossom:"Rose",Evergreen:"Eden",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush"};
+const legacy: Record<string,string> = {Blue:"Techelet",Blossom:"Rose",Evergreen:"Bareket",Eden:"Bareket",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush",Champagne:"Matza","Shabbos Queen":"Shabbos Candles",Midnight:"Day & Night",Moonlight:"Day & Night","Sunrise, Sunset":"Sunrise & Sunset",Bougainvillea:"Choco B\'Sakit",Shuk:"Choco B\'Sakit","Cherry Blossom":"Opal",Wheat:"Wheat & Barley",Barley:"Wheat & Barley",Grape:"Grape & Pomegranate",Olive:"Olive & Date",Date:"Olive & Date"};
 type Mode = "light" | "dark" | "system";
 type Preference = { theme: string; mode: Mode };
 const key = "beseder.appearance.v1";
 const defaults: Preference = {theme:"Techelet",mode:"light"};
+let sessionPreference: Preference | undefined;
 function read(): Preference {
- try { const p=JSON.parse(localStorage.getItem(key)||"null"); const theme=typeof p?.theme==="string"?(Object.prototype.hasOwnProperty.call(legacy,p.theme)?legacy[p.theme]:p.theme):""; return {theme:themes.some(t=>t[0]===theme)?theme:"Techelet",mode:["light","dark","system"].includes(p?.mode)?p.mode:"light"}; } catch {return defaults;}
+ if(sessionPreference) return sessionPreference;
+ try { const p=JSON.parse(localStorage.getItem(key)||"null"); const theme=typeof p?.theme==="string"?(Object.prototype.hasOwnProperty.call(legacy,p.theme)?legacy[p.theme]:p.theme):""; return {theme:catalogThemes.some(t=>t.name===theme)?theme:"Techelet",mode:["light","dark","system"].includes(p?.mode)?p.mode:"light"}; } catch {return defaults;}
 }
 const rgb=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const mix=(a:string,b:string,w:number)=>rgb(a).map((v,i)=>Math.round(v*(1-w)+rgb(b)[i]*w)).join(" ");
 const luminance=(v:number[])=>v.map(n=>{const x=n/255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4);}).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
 const contrast=(a:number[],b:number[])=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
 function readable(hex:string,bg:string,dark:boolean){let v=rgb(hex);const b=bg.split(" ").map(Number);const target=dark?255:0;for(let i=0;i<30&&contrast(v,b)<4.5;i++)v=v.map(n=>Math.round(n+(target-n)*.12));return v.join(" ");}
-function apply(p:Preference){
- const t=themes.find(t=>t[0]===p.theme)||themes[0];
+function applyLegacy(p:Preference){
+ const t=legacyThemes.find(t=>t[0]===p.theme)||legacyThemes[0];
  const dark=p.mode==="dark"||(p.mode==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);
  const root=document.documentElement;
  root.dataset.appearance=dark?"dark":"light";
  root.dataset.theme=t[0].toLowerCase();
  const accent=dark?t[2]:t[1], canvas=dark?t[4]:t[3];
  const values:Record<string,string>={canvas:rgb(canvas).join(" "),surface:dark?mix(canvas,"#FFFFFF",.055):"255 255 255","surface-muted":mix(canvas,accent,dark?.13:.08),line:mix(canvas,dark?"#FFFFFF":"#000000",dark?.19:.13),text:dark?"241 243 247":"26 37 58","text-muted":dark?"190 199 212":"83 98 121","text-subtle":dark?"167 178 195":"96 110 132",brand:rgb(accent).join(" "),"brand-strong":mix(accent,dark?"#FFFFFF":"#000000",.15),"brand-soft":mix(canvas,accent,dark?.20:.10),"brand-foreground":dark?rgb(canvas).join(" "):"255 255 255"};
- const layer=layeredPalettes[themes.indexOf(t)]||layeredPalettes[0];
+ const layer=layeredPalettes[legacyThemes.indexOf(t)]||layeredPalettes[0];
  const pair=[layer[1],layer[2]];
  values.surface=dark?mix(canvas,layer[0],.55):mix("#FFFFFF",canvas,.45);
  values["surface-muted"]=dark?rgb(layer[0]).join(" "):mix(canvas,layer[0],.08);
@@ -158,13 +160,13 @@ function apply(p:Preference){
  const palette=dark?{surface:"#382024","surface-muted":"#50252D",line:"#60343A",text:"#F9E8CF","text-muted":"#D9B9B2","text-subtle":"#D9B9B2",brand:"#FFCA60","brand-foreground":"#49272A","brand-soft":"#50252D","secondary-solid":"#B93440","secondary-foreground":"#FFFFFF",secondary:"#FFADB4","secondary-soft":"#50252D","secondary-line":"#B93440","tertiary-solid":"#FFCA60","progress-track":"#60343A"}:{surface:"#FFFCF5","surface-muted":"#FCE8C0",line:"#EBD4BA",text:"#49272A","text-muted":"#86605A","text-subtle":"#86605A",brand:"#B52D3D","brand-foreground":"#FFFFFF","brand-soft":"#FCE8C0","secondary-solid":"#B52D3D","secondary-foreground":"#FFFFFF",secondary:"#B52D3D","secondary-soft":"#FBE0DD","secondary-line":"#B52D3D","tertiary-solid":"#F5C451","progress-track":"#EBD4BA"};
  for(const [k,v] of Object.entries(palette)) values[k]=rgb(v).join(" ");
  }
- const role=rolePalettes[themes.indexOf(t)]||rolePalettes[0];
+ const role=rolePalettes[legacyThemes.indexOf(t)]||rolePalettes[0];
  for(const [i,name] of ["nav","selection","progress"].entries()){
  const color=rgb(role[i+(dark?3:0)]);
  values[name+"-solid"]=color.join(" ");
  values[name+"-foreground"]=contrast(color,[255,255,255])>=4.5?"255 255 255":"0 0 0";
  }
- const refined=refinedPalettes[themes.indexOf(t)]||refinedPalettes[0];
+ const refined=refinedPalettes[legacyThemes.indexOf(t)]||refinedPalettes[0];
  const base=refined[dark?1:0], primary=refined[dark?3:2];
  const complementary=role[dark?5:2];
  values.canvas=rgb(base).join(" ");
@@ -208,7 +210,7 @@ function apply(p:Preference){
  const galaxy=dark?{surface:"#20213B","surface-muted":"#292744",line:"#343451","brand-soft":"#292744","secondary-solid":"#8EDDF0","secondary-soft":"#8EDDF0","secondary-foreground":"#18374B",secondary:"#18374B","secondary-line":"#8EDDF0","nav-solid":"#E5A5DB","nav-foreground":"#42264F","progress-solid":"#8EDDF0","progress-track":"#383653","brand-foreground":"#24183F","selection-foreground":"#24183F"}:{surface:"#F3F8FF","surface-muted":"#EAD5F2",line:"#DCE0F0","brand-soft":"#EAD5F2","secondary-solid":"#B5E6F3","secondary-soft":"#B5E6F3","secondary-foreground":"#285A79",secondary:"#285A79","secondary-line":"#B5E6F3","nav-solid":"#EABCE8","nav-foreground":"#713D78","progress-solid":"#50BCD9","progress-track":"#DCE5F4","brand-foreground":"#FFFFFF","selection-foreground":"#FFFFFF"};
  for(const [k,v] of Object.entries(galaxy))values[k]=rgb(v).join(" ");
  }
- const typography=textPalettes[themes.indexOf(t)]||textPalettes[0];
+ const typography=textPalettes[legacyThemes.indexOf(t)]||textPalettes[0];
  const backgrounds=[values.canvas,values.surface,values["surface-muted"],values["brand-soft"]];
  const safeText=(hex:string,bgs:string[])=>{
  let v=rgb(hex);const target=dark?255:0;
@@ -221,17 +223,932 @@ function apply(p:Preference){
  values["brand-text"]=safeText(t[0]==="Apple & Honey"?(dark?"#EBC477":"#86551E"):primary,backgrounds);
  for(const [k,v] of Object.entries(values))root.style.setProperty("--color-"+k,v);
 }
+
+type Palette = readonly [string,string,string,string,string,string];
+type CatalogTheme = {name:string;description:string;light:Palette;dark:Palette;preserve:boolean};
+type Collection = {name:string;description:string;themes:CatalogTheme[]};
+const catalog: Collection[] = [
+  {
+    "name": "Essentials",
+    "description": "Four foundational colors",
+    "themes": [
+      {
+        "name": "Techelet",
+        "description": "Powder blue",
+        "light": [
+          "#EAF2FC",
+          "#FFFFFF",
+          "#3974C7",
+          "#A0BDE8",
+          "#172F54",
+          "#A0BDE8"
+        ],
+        "dark": [
+          "#101C30",
+          "#1B304C",
+          "#80ADFA",
+          "#456C9C",
+          "#E5EEFF",
+          "#456C9C"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Argaman",
+        "description": "Royal purple",
+        "light": [
+          "#F3EDF9",
+          "#FFFFFF",
+          "#7946AD",
+          "#C1A0DF",
+          "#38204F",
+          "#C1A0DF"
+        ],
+        "dark": [
+          "#1D142B",
+          "#30213F",
+          "#B18AE5",
+          "#7946AD",
+          "#F3E8FF",
+          "#7946AD"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Onyx",
+        "description": "Timeless graphite",
+        "light": [
+          "#F0F1F3",
+          "#FFFFFF",
+          "#27292E",
+          "#9298A2",
+          "#17181C",
+          "#9298A2"
+        ],
+        "dark": [
+          "#101113",
+          "#212327",
+          "#D5D8DF",
+          "#747982",
+          "#F6F7F9",
+          "#747982"
+        ],
+        "preserve": true
+      },
+      {
+        "name": "Bareket",
+        "description": "Emerald green",
+        "light": [
+          "#EAF4ED",
+          "#FFFFFF",
+          "#28734F",
+          "#9BC8A9",
+          "#173D2B",
+          "#9BC8A9"
+        ],
+        "dark": [
+          "#10271D",
+          "#1D382A",
+          "#70C99C",
+          "#376D50",
+          "#E5F5EA",
+          "#376D50"
+        ],
+        "preserve": false
+      }
+    ]
+  },
+  {
+    "name": "Shabbos",
+    "description": "Warmth and holiness",
+    "themes": [
+      {
+        "name": "Kiddush",
+        "description": "Wine, purple and gold",
+        "light": [
+          "#F8EEF2",
+          "#FFFBF7",
+          "#762747",
+          "#C5A05D",
+          "#43203D",
+          "#C5A05D"
+        ],
+        "dark": [
+          "#251329",
+          "#3C203C",
+          "#B65E81",
+          "#D7B575",
+          "#F8EAF2",
+          "#D7B575"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Havdalah",
+        "description": "Night violet and flame",
+        "light": [
+          "#EEE7F6",
+          "#FFF9F1",
+          "#513078",
+          "#B83D49",
+          "#38204F",
+          "#E8AC58"
+        ],
+        "dark": [
+          "#140D25",
+          "#251638",
+          "#9465D1",
+          "#DA5250",
+          "#F7EBDD",
+          "#FFBE65"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Shabbos Candles",
+        "description": "Ivory and candlelight",
+        "light": [
+          "#F8F5ED",
+          "#FFFFFF",
+          "#927648",
+          "#D9CDB4",
+          "#4B4030",
+          "#D9CDB4"
+        ],
+        "dark": [
+          "#20201F",
+          "#31312E",
+          "#D8CCB3",
+          "#F4CB77",
+          "#FFF1D0",
+          "#F4CB77"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Challah",
+        "description": "Buttery golden braid",
+        "light": [
+          "#FFF3D6",
+          "#FFFCF2",
+          "#A76A20",
+          "#F0CB7F",
+          "#765123",
+          "#F0CB7F"
+        ],
+        "dark": [
+          "#352717",
+          "#49351E",
+          "#E7B45A",
+          "#F2D89F",
+          "#FFF0CE",
+          "#F2D89F"
+        ],
+        "preserve": false
+      }
+    ]
+  },
+  {
+    "name": "Chagim",
+    "description": "The Jewish year",
+    "themes": [
+      {
+        "name": "Apple & Honey",
+        "description": "Apple red and honey",
+        "light": [
+          "#FFF2D5",
+          "#FFFBEE",
+          "#B83B42",
+          "#E3AE42",
+          "#62312A",
+          "#E3AE42"
+        ],
+        "dark": [
+          "#32151D",
+          "#49222C",
+          "#D56D72",
+          "#EAC16B",
+          "#FFF1D4",
+          "#EAC16B"
+        ],
+        "preserve": true
+      },
+      {
+        "name": "Sukkos",
+        "description": "Forest green and gold",
+        "light": [
+          "#F3F1DF",
+          "#FFFDF5",
+          "#245740",
+          "#C5A151",
+          "#263D30",
+          "#C5A151"
+        ],
+        "dark": [
+          "#10291E",
+          "#203D2D",
+          "#79AA83",
+          "#D5B367",
+          "#F3EAD0",
+          "#D5B367"
+        ],
+        "preserve": true
+      },
+      {
+        "name": "Matza",
+        "description": "Rustic toasted wheat",
+        "light": [
+          "#F1E4D4",
+          "#FFF9EF",
+          "#93633F",
+          "#C3A17B",
+          "#60432E",
+          "#C3A17B"
+        ],
+        "dark": [
+          "#241A15",
+          "#3D2B21",
+          "#BD8B60",
+          "#D8B696",
+          "#F3E0CA",
+          "#D8B696"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Chanukah",
+        "description": "Blue and candlelight",
+        "light": [
+          "#EAF0FA",
+          "#FFFFFF",
+          "#294F9E",
+          "#D5AE4D",
+          "#203763",
+          "#D5AE4D"
+        ],
+        "dark": [
+          "#101C3B",
+          "#1D2D53",
+          "#8FAFF1",
+          "#F2CF70",
+          "#EDF3FF",
+          "#F2CF70"
+        ],
+        "preserve": false
+      }
+    ]
+  },
+  {
+    "name": "Four Holy Cities",
+    "description": "Fire, air, earth and water",
+    "themes": [
+      {
+        "name": "Jerusalem",
+        "description": "Golden sandstone and fire",
+        "light": [
+          "#F7E8CF",
+          "#FFF9EB",
+          "#A66B27",
+          "#C75D32",
+          "#80532F",
+          "#C75D32"
+        ],
+        "dark": [
+          "#2B1C15",
+          "#473025",
+          "#E5B35F",
+          "#E46D37",
+          "#FBE6BD",
+          "#E46D37"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Tzfat",
+        "description": "Turquoise, forest and mountain air",
+        "light": [
+          "#E9F6F6",
+          "#FAFEFC",
+          "#218C97",
+          "#548B70",
+          "#244F52",
+          "#548B70"
+        ],
+        "dark": [
+          "#102D32",
+          "#1C4145",
+          "#72D0D3",
+          "#6BA689",
+          "#D9F2F5",
+          "#6BA689"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Chevron",
+        "description": "Ancient warm earth",
+        "light": [
+          "#F2E7DD",
+          "#FFF9F2",
+          "#925C43",
+          "#BBA181",
+          "#52382C",
+          "#BBA181"
+        ],
+        "dark": [
+          "#2C201B",
+          "#443027",
+          "#CB987C",
+          "#BFA780",
+          "#F3E4D8",
+          "#BFA780"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Tiberias",
+        "description": "Luminous lake water",
+        "light": [
+          "#E5F3F4",
+          "#F9FFFF",
+          "#258B9F",
+          "#8FCBC9",
+          "#214F60",
+          "#8FCBC9"
+        ],
+        "dark": [
+          "#102C39",
+          "#1B4351",
+          "#75C9DE",
+          "#84C5B8",
+          "#E5F8FA",
+          "#84C5B8"
+        ],
+        "preserve": false
+      }
+    ]
+  },
+  {
+    "name": "Shamayim",
+    "description": "From sunrise to the stars",
+    "themes": [
+      {
+        "name": "Sunrise & Sunset",
+        "description": "Pastel dawn / dramatic dusk",
+        "light": [
+          "#E7EDFF",
+          "#FFF4EE",
+          "#7169AC",
+          "#F6BAAB",
+          "#514B7D",
+          "#F6BAAB"
+        ],
+        "dark": [
+          "#241329",
+          "#48203F",
+          "#E66083",
+          "#F69B58",
+          "#FFE7EC",
+          "#F69B58"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Day & Night",
+        "description": "Sunny blue / starry midnight",
+        "light": [
+          "#E1F2FF",
+          "#FFFFFF",
+          "#397FB8",
+          "#F8D96E",
+          "#395D84",
+          "#F8D96E"
+        ],
+        "dark": [
+          "#080F27",
+          "#172345",
+          "#829CEB",
+          "#E7D9A1",
+          "#EEF3FF",
+          "#E7D9A1"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Heaven & Earth",
+        "description": "Heavenly white / rich soil",
+        "light": [
+          "#F4F8FF",
+          "#FFFFFF",
+          "#6288AD",
+          "#EEDB91",
+          "#47627D",
+          "#EEDB91"
+        ],
+        "dark": [
+          "#281C17",
+          "#422D23",
+          "#84A36A",
+          "#BA926D",
+          "#F1E4CE",
+          "#BA926D"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Galaxy",
+        "description": "Lavender, indigo and aqua",
+        "light": [
+          "#EDE8FF",
+          "#F8FCFF",
+          "#9376DA",
+          "#7CDDDC",
+          "#574075",
+          "#7CDDDC"
+        ],
+        "dark": [
+          "#1B1038",
+          "#302052",
+          "#B597F5",
+          "#71DCD9",
+          "#F4E6FF",
+          "#71DCD9"
+        ],
+        "preserve": true
+      }
+    ]
+  },
+  {
+    "name": "Bloom",
+    "description": "Soft floral and pearlescent hues",
+    "themes": [
+      {
+        "name": "Rose",
+        "description": "Romantic rose",
+        "light": [
+          "#FCEBF0",
+          "#FFF9FB",
+          "#C36B8D",
+          "#E9ABB9",
+          "#69374A",
+          "#E9ABB9"
+        ],
+        "dark": [
+          "#321B29",
+          "#4A293B",
+          "#E69DB8",
+          "#B56B85",
+          "#FCE8F0",
+          "#B56B85"
+        ],
+        "preserve": true
+      },
+      {
+        "name": "Lavender",
+        "description": "Soft lavender",
+        "light": [
+          "#F1ECFA",
+          "#FEFCFF",
+          "#9B82C4",
+          "#B7C2E0",
+          "#51416D",
+          "#B7C2E0"
+        ],
+        "dark": [
+          "#252036",
+          "#39304F",
+          "#C3AAED",
+          "#8D96CB",
+          "#F1E9FF",
+          "#8D96CB"
+        ],
+        "preserve": true
+      },
+      {
+        "name": "Daisy",
+        "description": "White petals and butter yellow",
+        "light": [
+          "#FFF9DF",
+          "#FFFFFF",
+          "#A47A15",
+          "#FFF0A3",
+          "#66531E",
+          "#FFF0A3"
+        ],
+        "dark": [
+          "#28261C",
+          "#3B3828",
+          "#F2D66D",
+          "#FFF0B4",
+          "#FAF5DB",
+          "#FFF0B4"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Opal",
+        "description": "Iridescent pearl",
+        "light": [
+          "#F6F1FA",
+          "#FFFEFF",
+          "#8A6BAF",
+          "#B4DDD8",
+          "#514261",
+          "#F1C6D8"
+        ],
+        "dark": [
+          "#252237",
+          "#39344D",
+          "#C6B0E7",
+          "#91D0CB",
+          "#F3E7F6",
+          "#E6ADCD"
+        ],
+        "preserve": false
+      }
+    ]
+  },
+  {
+    "name": "Israeli Summer",
+    "description": "Sunny Mediterranean nostalgia",
+    "themes": [
+      {
+        "name": "Avatiach",
+        "description": "Watermelon pink and green",
+        "light": [
+          "#FCE5E9",
+          "#FFF5F6",
+          "#348365",
+          "#F3839C",
+          "#285344",
+          "#F3839C"
+        ],
+        "dark": [
+          "#12382B",
+          "#224C3C",
+          "#F38CA4",
+          "#78BB91",
+          "#FFE5EC",
+          "#78BB91"
+        ],
+        "preserve": true
+      },
+      {
+        "name": "Sababa",
+        "description": "Sand, coastal blue and gold",
+        "light": [
+          "#F6EBD7",
+          "#FFFCF5",
+          "#347C9C",
+          "#F2BF53",
+          "#305568",
+          "#F2BF53"
+        ],
+        "dark": [
+          "#102C43",
+          "#20445D",
+          "#F4C86C",
+          "#83B8D0",
+          "#FFF2D6",
+          "#83B8D0"
+        ],
+        "preserve": true
+      },
+      {
+        "name": "Limonana",
+        "description": "Icy mint and lemon",
+        "light": [
+          "#E2F8EE",
+          "#FAFFFC",
+          "#268B73",
+          "#F6E46B",
+          "#28584B",
+          "#F6E46B"
+        ],
+        "dark": [
+          "#12352E",
+          "#20493E",
+          "#7AD8BA",
+          "#F5E16C",
+          "#D9F7E7",
+          "#F5E16C"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Choco B'Sakit",
+        "description": "Chocolate milk and playful blue",
+        "light": [
+          "#F4E6D9",
+          "#FFF9F1",
+          "#895B42",
+          "#68AEE0",
+          "#5B3D2D",
+          "#68AEE0"
+        ],
+        "dark": [
+          "#2D1B16",
+          "#493026",
+          "#D5A27E",
+          "#83C8F3",
+          "#FBE8D7",
+          "#83C8F3"
+        ],
+        "preserve": false
+      }
+    ]
+  },
+  {
+    "name": "Four Seasons",
+    "description": "The changing natural world",
+    "themes": [
+      {
+        "name": "Spring",
+        "description": "Fresh leaves and blossoms",
+        "light": [
+          "#EAF5DA",
+          "#FCFFF7",
+          "#5A8737",
+          "#EDAFC9",
+          "#3C6542",
+          "#EDAFC9"
+        ],
+        "dark": [
+          "#1D3021",
+          "#30452D",
+          "#A9D477",
+          "#EBA2C4",
+          "#DFEECF",
+          "#EBA2C4"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Summer",
+        "description": "Ocean, sunshine and coral",
+        "light": [
+          "#E2F7FC",
+          "#FFFFFF",
+          "#167EA7",
+          "#FF896B",
+          "#245965",
+          "#FFD36A"
+        ],
+        "dark": [
+          "#092D45",
+          "#16465F",
+          "#4EC8EF",
+          "#FF997C",
+          "#E5FAFF",
+          "#FFDB76"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Autumn",
+        "description": "Copper, maple and burgundy",
+        "light": [
+          "#F7E7D3",
+          "#FFF8ED",
+          "#BC5A2D",
+          "#D5A13E",
+          "#67412D",
+          "#843D38"
+        ],
+        "dark": [
+          "#2C1918",
+          "#472A22",
+          "#E58C49",
+          "#D7AD51",
+          "#FCE9D3",
+          "#B96061"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Winter",
+        "description": "Snow, frost and slate",
+        "light": [
+          "#EEF5FA",
+          "#FFFFFF",
+          "#547B9C",
+          "#C9D8E6",
+          "#34475A",
+          "#C9D8E6"
+        ],
+        "dark": [
+          "#14212E",
+          "#253748",
+          "#ADCBE4",
+          "#D5E2EF",
+          "#EDF5FF",
+          "#D5E2EF"
+        ],
+        "preserve": false
+      }
+    ]
+  },
+  {
+    "name": "Seven Species",
+    "description": "Seven species in four paired themes",
+    "themes": [
+      {
+        "name": "Wheat & Barley",
+        "description": "Golden harvest fields",
+        "light": [
+          "#F9F0D7",
+          "#FFFDF5",
+          "#957632",
+          "#E0CB8B",
+          "#68532D",
+          "#E0CB8B"
+        ],
+        "dark": [
+          "#30291C",
+          "#453B28",
+          "#DCC17F",
+          "#A9935D",
+          "#F7EDD5",
+          "#A9935D"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Fig",
+        "description": "Plum skin, green and rosy flesh",
+        "light": [
+          "#F0E5EE",
+          "#FFF9FC",
+          "#895674",
+          "#A5B58B",
+          "#4D2941",
+          "#DA91A4"
+        ],
+        "dark": [
+          "#291828",
+          "#432A3D",
+          "#CA8BB1",
+          "#A6BD86",
+          "#F5E4F0",
+          "#E3A0AA"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Grape & Pomegranate",
+        "description": "Violet grapes / crimson pomegranate",
+        "light": [
+          "#EFE8FA",
+          "#FCF9FF",
+          "#8154A8",
+          "#B83858",
+          "#5D3A7B",
+          "#B89AD8"
+        ],
+        "dark": [
+          "#310D20",
+          "#4D182C",
+          "#E35176",
+          "#B89AD8",
+          "#FFD6DF",
+          "#B72849"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Olive & Date",
+        "description": "Silvery olive / caramel date",
+        "light": [
+          "#EDF0DE",
+          "#FBFCF4",
+          "#687644",
+          "#AD7950",
+          "#4E5939",
+          "#BBC5A0"
+        ],
+        "dark": [
+          "#302017",
+          "#493124",
+          "#C68B50",
+          "#A5A76D",
+          "#F4EDD9",
+          "#DFB47D"
+        ],
+        "preserve": false
+      }
+    ]
+  }
+];
+const catalogThemes=catalog.flatMap(c=>c.themes);
+export const themes=catalogThemes.map(t=>[t.name,t.light[2],t.dark[2],t.light[0],t.dark[0]] as const);
+const eventName="beseder:appearance";
+const resolvedDark=(p:Preference)=>p.mode==="dark"||(p.mode==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+const rgbString=(hex:string)=>rgb(hex).join(" ");
+const foreground=(color:string)=>contrast(rgb(color),[255,255,255])>=4.5?"255 255 255":"0 0 0";
+function safeAgainst(hex:string,bgs:string[],dark:boolean){
+ let v=rgb(hex);const target=dark?255:0;
+ for(let i=0;i<40&&bgs.some(bg=>contrast(v,bg.split(" ").map(Number))<4.5);i++)v=v.map(n=>Math.round(n+(target-n)*.16));
+ return v.join(" ");
+}
+function apply(p:Preference){
+ const theme=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0];
+ if(theme.preserve){applyLegacy(p);return;}
+ const dark=resolvedDark(p), [canvas,surface,primary,accent,ink,tertiary]=dark?theme.dark:theme.light;
+ const root=document.documentElement;
+ root.dataset.appearance=dark?"dark":"light";root.dataset.theme=theme.name.toLowerCase();
+ const muted=mix(canvas,primary,dark?.12:.06),soft=mix(canvas,primary,dark?.19:.11);
+ const backgrounds=[rgbString(canvas),rgbString(surface),muted,soft];
+ const values:Record<string,string>={
+ canvas:rgbString(canvas),surface:rgbString(surface),"surface-muted":muted,
+ line:mix(canvas,ink,dark?.22:.15),text:safeAgainst(ink,backgrounds,dark),
+ "text-muted":safeAgainst(mixHex(ink,canvas,.24),backgrounds,dark),"text-subtle":safeAgainst(mixHex(ink,canvas,.34),backgrounds,dark),
+ brand:rgbString(primary),"brand-strong":mix(primary,dark?"#FFFFFF":"#000000",.12),"brand-soft":soft,
+ "brand-text":safeAgainst(primary,backgrounds,dark),"brand-foreground":foreground(primary),
+ "progress-track":mix(canvas,primary,dark?.25:.13),
+ };
+ for(const [name,color] of [["nav",primary],["selection",primary],["progress",accent]]){
+ values[name+"-solid"]=rgbString(color);values[name+"-foreground"]=foreground(color);
+ }
+ for(const [name,color] of [["secondary",accent],["tertiary",tertiary]]){
+ const background=mix(canvas,color,dark?.20:.16);
+ values[name+"-solid"]=rgbString(color);values[name+"-foreground"]=foreground(color);
+ values[name+"-soft"]=background;values[name]=readable(color,background,dark);values[name+"-line"]=mix(canvas,color,dark?.48:.38);
+ }
+ for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
+}
+function mixHex(a:string,b:string,w:number){return "#"+mix(a,b,w).split(" ").map(n=>Number(n).toString(16).padStart(2,"0")).join("");}
+function save(next:Preference){
+ sessionPreference=next;
+ apply(next);
+ let persisted=true;
+ try{localStorage.setItem(key,JSON.stringify(next));sessionPreference=undefined;}catch{persisted=false;}
+ window.dispatchEvent(new Event(eventName));
+ return persisted;
+}
+function subscribe(sync:()=>void){
+ const media=window.matchMedia("(prefers-color-scheme: dark)");
+ const storage=(e:StorageEvent)=>{if(e.key===key||e.key===null){sessionPreference=undefined;sync();}};
+ window.addEventListener(eventName,sync);window.addEventListener("storage",storage);media.addEventListener("change",sync);
+ return()=>{window.removeEventListener(eventName,sync);window.removeEventListener("storage",storage);media.removeEventListener("change",sync);};
+}
 export function AppearanceInitializer(){
- useEffect(()=>{const media=matchMedia("(prefers-color-scheme: dark)");const sync=()=>apply(read());sync();media.addEventListener("change",sync);window.addEventListener("storage",sync);return()=>{media.removeEventListener("change",sync);window.removeEventListener("storage",sync);};},[]);
+ useEffect(()=>{const sync=()=>apply(read());sync();return subscribe(sync);},[]);
  return null;
+}
+export function AppearanceModeToggle(){
+ const [dark,setDark]=useState(false);
+ useEffect(()=>{const sync=()=>setDark(resolvedDark(read()));sync();return subscribe(sync);},[]);
+ const label=dark?"Switch to light mode":"Switch to dark mode";
+ return <button type="button" aria-label={label} title={label} onClick={()=>{const p=read();save({...p,mode:resolvedDark(p)?"light":"dark"});}} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-text transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+ {dark?<Sun className="h-5 w-5" aria-hidden="true"/>:<Moon className="h-5 w-5" aria-hidden="true"/>}
+ </button>;
+}
+function preview(theme:CatalogTheme,dark:boolean):Palette{
+ if(!theme.preserve)return dark?theme.dark:theme.light;
+ const index=legacyThemes.findIndex(t=>t[0]===theme.name);
+ if(index<0)return dark?theme.dark:theme.light;
+ const base=refinedPalettes[index][dark?1:0],primary=refinedPalettes[index][dark?3:2],accent=rolePalettes[index][dark?5:2];
+ return [base,dark?mixHex(base,"#FFFFFF",.045):mixHex("#FFFFFF",base,.18),primary,accent,textPalettes[index][dark?2:0],layeredPalettes[index][2]];
+}
+function MiniPreview({theme,dark}:{theme:CatalogTheme;dark:boolean}){
+ const [bg,card,primary,accent,ink,extra]=preview(theme,dark);
+ const gradient=theme.name==="Sunrise & Sunset"?(dark?"linear-gradient(110deg,#48203F,#BA355F,#F69B58)":"linear-gradient(110deg,#C6DEFA,#DCCCF6,#F9C5AB)"):theme.name==="Galaxy"?(dark?"linear-gradient(110deg,#302052,#26536A)":"linear-gradient(110deg,#DCCDF4,#B5E6F3)"):undefined;
+ return <span className="relative flex min-w-0 flex-1 flex-col gap-1 overflow-hidden rounded-md p-1.5" style={{background:bg,color:ink}}>
+ <span className="flex items-center justify-between rounded-sm px-1 py-0.5" style={{background:gradient??card}}><span className="h-1.5 w-5 rounded-full" style={{background:ink,opacity:.7}}/><span className="h-2 w-2 rounded-full" style={{background:primary}}/></span>
+ <span className="flex flex-col gap-1 rounded-sm p-1.5" style={{background:card}}><span className="h-1.5 w-3/4 rounded-full" style={{background:ink,opacity:.6}}/><span className="h-1.5 w-full rounded-full" style={{background:accent}}/><span className="flex gap-1"><span className="h-2 flex-1 rounded-sm" style={{background:primary}}/><span className="h-2 flex-1 rounded-sm" style={{background:extra}}/></span></span>
+ <span className="flex justify-around rounded-sm py-1" style={{background:card}}>{[primary,ink,ink].map((c,i)=><span key={i} className="h-1.5 w-1.5 rounded-full" style={{background:c,opacity:i? .45:1}}/>)}</span>
+ </span>;
 }
 export function AppearanceEditor(){
  const [p,setP]=useState<Preference>(defaults);
+ const [expanded,setExpanded]=useState("Essentials");
  const [status,setStatus]=useState("");
- useEffect(()=>setP(read()),[]);
- function update(next:Preference){setP(next);apply(next);try{localStorage.setItem(key,JSON.stringify(next));setStatus("Saved on this device");}catch{setStatus("Applied for this session only");}}
+ useEffect(()=>{const initial=read();setP(initial);setExpanded(catalog.find(c=>c.themes.some(t=>t.name===initial.theme))?.name??"Essentials");return subscribe(()=>setP(read()));},[]);
+ function update(next:Preference){setP(next);setStatus(save(next)?"Saved on this device":"Applied for this session only");}
+ const active=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0];
  return <div className="space-y-4">
- <section className="rounded-xl border border-line bg-surface p-4" data-setting-label="Display mode"><h3 className="font-semibold">Display mode</h3><div className="mt-3 grid grid-cols-3 gap-2">{(["light","dark","system"] as const).map(mode=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>update({...p,mode})} className={"min-h-11 rounded-lg border border-line capitalize "+(p.mode===mode?"bg-brand-soft text-brand font-semibold":"bg-surface text-text")}>{mode}</button>)}</div></section>
- {[0,5,10].map(start=><section key={start} className="rounded-xl border border-line bg-surface p-4" data-setting-label={start?"Premium themes":"Color theme"}><h3 className="font-semibold">{collections[start/5]}</h3>{start>0&&<p className="mt-1 text-xs text-text-muted">Premium collection · Unlocked during beta</p>}<div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">{themes.slice(start,start+5).map(t=><button key={t[0]} type="button" aria-pressed={p.theme===t[0]} onClick={()=>update({...p,theme:t[0]})} className={"min-w-0 rounded-xl border p-2 text-left "+(p.theme===t[0]?"border-brand ring-2 ring-brand":"border-line")}><span className="flex h-14 overflow-hidden rounded-lg" aria-hidden="true">{[false,true].map(d=><span key={String(d)} className="flex flex-1 flex-col justify-center gap-1 p-1.5" style={{background:refinedPalettes[themes.indexOf(t)][d?1:0]}}>{[refinedPalettes[themes.indexOf(t)][d?3:2],rolePalettes[themes.indexOf(t)][d?5:2]].map((color,i)=><span key={i} className="block h-2 rounded" style={{background:color}}/>)}</span>)}</span><span className="mt-2 block text-sm font-medium">{t[0]}{p.theme===t[0]?" ✓":""}</span></button>)}</div></section>)}
- <button type="button" className="min-h-11 text-sm font-medium text-brand" onClick={()=>update(defaults)}>Reset appearance</button><p role="status" className="text-xs text-text-muted">{status}</p></div>;
+ <section className="rounded-2xl border border-line bg-surface p-4" data-setting-label="Display mode">
+ <h3 className="font-semibold">Display mode</h3><p className="mt-1 text-xs text-text-muted">Choose a look, or follow your device.</p>
+ <div className="mt-3 grid grid-cols-3 gap-2">{([{mode:"light",Icon:Sun},{mode:"dark",Icon:Moon},{mode:"system",Icon:Monitor}] as const).map(({mode,Icon})=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>update({...p,mode})} className={"flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-semibold capitalize "+(p.mode===mode?"border-brand bg-brand-soft text-text":"border-line bg-surface text-text-muted")}><Icon className="h-5 w-5" aria-hidden="true"/>{mode}</button>)}</div>
+ </section>
+ <section className="rounded-2xl border border-line bg-surface p-4" data-setting-label="Color theme">
+ <div className="flex items-center gap-3"><div className="min-w-0 flex-1"><p className="text-xs font-medium text-text-muted">Current theme</p><h3 className="mt-1 font-semibold">{active.name}</h3><p className="mt-1 text-xs text-text-muted">{active.description}</p></div><div className="flex w-28 shrink-0 gap-1" aria-hidden="true"><MiniPreview theme={active} dark={false}/><MiniPreview theme={active} dark/></div></div>
+ </section>
+ <div className="px-1"><h3 className="font-semibold">Theme collections</h3><p className="mt-1 text-xs text-text-muted">36 themes · all available during beta</p></div>
+ {catalog.map((collection,index)=>{
+ const open=expanded===collection.name,selected=collection.themes.some(t=>t.name===p.theme),id="appearance-collection-"+index;
+ return <section key={collection.name} className="overflow-hidden rounded-2xl border border-line bg-surface" data-setting-label={collection.name}>
+ <button type="button" aria-expanded={open} aria-controls={id} onClick={()=>setExpanded(open?"":collection.name)} className="flex min-h-16 w-full items-center gap-3 p-4 text-left">
+ <span className="flex w-10 shrink-0 flex-wrap overflow-hidden rounded-lg" aria-hidden="true">{collection.themes.map(t=><span key={t.name} className="h-5 w-1/2" style={{background:preview(t,false)[2]}}/>)}</span>
+ <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{collection.name}{selected&&<Check className="ml-1 inline h-4 w-4 text-brand" aria-label="Contains current theme"/>}</span><span className="mt-1 block text-xs text-text-muted">{collection.description} · 4 themes{index===0?" · Free":""}</span></span>
+ <ChevronDown aria-hidden="true" className={"h-5 w-5 shrink-0 text-text-muted transition-transform "+(open?"rotate-180":"")}/>
+ </button>
+ <div id={id} hidden={!open} className="border-t border-line p-3">
+ <div className="mb-2 flex justify-end gap-3 text-[11px] text-text-muted"><span>Light / Dark previews</span></div>
+ <div className="grid grid-cols-2 gap-2">{collection.themes.map(t=><button type="button" key={t.name} aria-pressed={p.theme===t.name} onClick={()=>update({...p,theme:t.name})} className={"min-w-0 rounded-xl border p-2 text-left "+(p.theme===t.name?"border-brand ring-1 ring-brand":"border-line")}><span className="flex gap-1" aria-hidden="true"><MiniPreview theme={t} dark={false}/><MiniPreview theme={t} dark/></span><span className="mt-2 flex items-start justify-between gap-1"><span className="min-w-0 text-xs font-semibold leading-snug break-words">{t.name}</span>{p.theme===t.name&&<Check className="h-4 w-4 shrink-0 text-brand" aria-hidden="true"/>}</span><span className="mt-1 block text-[11px] leading-snug text-text-muted">{t.description}</span></button>)}</div>
+ </div>
+ </section>;
+ })}
+ <button type="button" className="min-h-11 w-full rounded-xl border border-line bg-surface text-sm font-medium text-text" onClick={()=>{update(defaults);setExpanded("Essentials");}}>Reset appearance</button><p role="status" className="text-xs text-text-muted">{status}</p>
+ </div>;
 }

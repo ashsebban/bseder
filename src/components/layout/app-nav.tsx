@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { BesederLogo } from "@/components/ui/beseder-logo";
 import { UserMenu } from "@/components/layout/user-menu";
+import { AppearanceModeToggle } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/cn";
 import {
@@ -90,6 +91,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
 
         {/* User avatar + dropdown */}
         {session?.user?.isAdmin && <Link href="/admin" className="text-xs font-semibold text-brand md:hidden">Admin</Link>}
+        <AppearanceModeToggle />
         <UserMenu />
       </div>
     </nav>

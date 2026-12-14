@@ -1342,3 +1342,15 @@ html[data-theme="galaxy"][data-appearance] .theme-secondary { background:rgb(var
 html[data-theme="galaxy"][data-appearance] .theme-progress-fill { background:var(--galaxy-gradient); }
 html[data-theme="galaxy"][data-appearance] .theme-progress-hero { background:var(--galaxy-feature); }
 html[data-theme="galaxy"][data-appearance] button[aria-label="User menu"] > * { color:var(--galaxy-aqua); }
+
+/* Atmospheric themes: gradients are applied to real app surfaces, not just previews. */
+html[data-theme="sunrise & sunset"][data-appearance="light"] { --beseder-atmosphere:linear-gradient(115deg,#C6DEFA 0%,#E2D1F5 44%,#F9C5AB 100%); --beseder-feature:linear-gradient(125deg,#EFF3FF,#FCE5DA); }
+html[data-theme="sunrise & sunset"][data-appearance="dark"] { --beseder-atmosphere:linear-gradient(115deg,#351B45 0%,#692747 48%,#9D4B37 100%); --beseder-feature:linear-gradient(125deg,#38213D,#713645); }
+html[data-theme="sunrise & sunset"][data-appearance] nav[aria-label="Main navigation"] { background:var(--beseder-atmosphere); }
+html[data-theme="sunrise & sunset"][data-appearance] .theme-progress-hero { background:var(--beseder-feature); }
+html[data-theme="sunrise & sunset"][data-appearance="light"] .theme-progress-fill { background:linear-gradient(90deg,#7169AC,#D8899D,#E5A36F); }
+html[data-theme="sunrise & sunset"][data-appearance="dark"] .theme-progress-fill { background:linear-gradient(90deg,#B15C9A,#E66083,#F69B58); }
+html[data-theme="day & night"][data-appearance="dark"] nav[aria-label="Main navigation"],
+html[data-theme="day & night"][data-appearance="dark"] .theme-progress-hero {
+ background:radial-gradient(circle at 14px 12px,#D9DEF5 0 0.65px,transparent 1.3px) 0 0/57px 43px,radial-gradient(circle at 22px 30px,#829CEB 0 0.65px,transparent 1.4px) 0 0/79px 61px,linear-gradient(120deg,#080F27,#172345);
+}
