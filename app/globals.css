@@ -1272,3 +1272,19 @@ html[data-appearance="dark"]:is([data-theme="sababa"],[data-theme="avatiach"],[d
 html[data-appearance="dark"]:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="jerusalem"],[data-theme="opal"],[data-theme="champagne"]) .theme-active { background-color: rgb(var(--color-secondary-soft)); color: rgb(var(--color-secondary)); box-shadow: inset 0 -2px 0 rgb(var(--color-secondary)); }
 html[data-appearance="dark"]:is([data-theme="sababa"],[data-theme="avatiach"],[data-theme="arba minim"],[data-theme="apple & honey"],[data-theme="galaxy"]) .theme-progress-hero { background-color: rgb(var(--color-brand)); color: rgb(var(--color-brand-foreground)); }
 html[data-appearance="dark"]:is([data-theme="sababa"],[data-theme="avatiach"],[data-theme="arba minim"],[data-theme="apple & honey"],[data-theme="galaxy"]) .theme-progress-hero .theme-progress-label { color: inherit; }
+
+/* Distinct, flat selection roles for the two refined dark themes. */
+html[data-appearance="dark"]:is([data-theme="havdalah"],[data-theme="apple & honey"]) .theme-active,
+html[data-appearance="dark"]:is([data-theme="havdalah"],[data-theme="apple & honey"]) .shuls-primary[aria-pressed="true"] {
+  background: rgb(var(--color-brand)); color: rgb(var(--color-brand-foreground)); box-shadow: none;
+}
+html[data-appearance="dark"][data-theme="apple & honey"] .shuls-prayer[aria-pressed="true"] { background: #A83236; color: #FFF5E2; box-shadow: none; }
+html[data-appearance="dark"][data-theme="havdalah"] .shuls-prayer[aria-pressed="true"] { background: #F4C45D; color: #0D0B16; box-shadow: none; }
+html[data-appearance="dark"][data-theme="havdalah"] .beseder-mobile-nav { background: #151A2C; }
+html[data-appearance="dark"] .leaflet-container { background: rgb(var(--color-canvas)); }
+html[data-appearance="dark"] .leaflet-control-zoom a { background: rgb(var(--color-surface)); color: rgb(var(--color-text)); border-color: rgb(var(--color-line)); }
+html[data-appearance="dark"] .leaflet-control-attribution { background: rgb(var(--color-surface)); color: rgb(var(--color-text-muted)); }
+html[data-appearance="dark"] .leaflet-control-attribution a { color: rgb(var(--color-brand)); }
+html[data-appearance="dark"] .leaflet-tile-pane .beseder-map-tiles { filter: invert(1) hue-rotate(180deg) saturate(.45) brightness(.85) contrast(.92); }
+html[data-appearance="dark"][data-theme="havdalah"] .leaflet-tile-pane .beseder-map-tiles { filter: invert(1) hue-rotate(205deg) saturate(.65) brightness(.82) contrast(.92); }
+html[data-appearance="dark"][data-theme="apple & honey"] .leaflet-tile-pane .beseder-map-tiles { filter: invert(1) hue-rotate(155deg) saturate(.55) brightness(.85) contrast(.92); }
