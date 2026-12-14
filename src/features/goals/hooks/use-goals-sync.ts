@@ -25,6 +25,8 @@ export function useGoalsSync(storageScope: string) {
   const [hydratedScope, setHydratedScope] = useState<string | null>(null);
   const serverHydrated = Boolean(storageScope) && hydratedScope === storageScope;
 
+  const activeScope = useRef(storageScope);
+  activeScope.current = storageScope;
   const goalRevision = useRef<string | null>(null);
   const assignmentRevision = useRef<string | null>(null);
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
@@ -62,6 +64,10 @@ export function useGoalsSync(storageScope: string) {
   useEffect(() => {
     if (storageLoaded && storageScope) saveGoals(storageScope, goals);
   }, [goals, storageLoaded, storageScope]);
+
+  useEffect(() => {
+    if (storageLoaded && storageScope) saveDayAssignments(storageScope, dayAssignments);
+  }, [dayAssignments, storageLoaded, storageScope]);
 
   useEffect(() => {
     if (!storageScope) return;
@@ -169,15 +175,17 @@ export function useGoalsSync(storageScope: string) {
         try {
           if (goalSnapshot !== acknowledgedGoals.current) {
             const result = await fetchApi<{ revision: string }>("/api/goals", { method: "PUT", headers: { "X-Sync-Revision": goalRevision.current! }, body: JSON.stringify({ goals }), signal: controller.signal });
-            if (!cancelled) goalRevision.current = result.revision;
-            if (cancelled) return;
+            if (activeScope.current !== storageScope) return;
+            goalRevision.current = result.revision;
             acknowledgedGoals.current = goalSnapshot;
+            if (cancelled) return;
           }
           if (assignmentSnapshot !== acknowledgedAssignments.current) {
             const result = await fetchApi<{ revision: string }>("/api/assignments", { method: "PUT", headers: { "X-Sync-Revision": assignmentRevision.current! }, body: JSON.stringify({ assignments }), signal: controller.signal });
-            if (!cancelled) assignmentRevision.current = result.revision;
-            if (cancelled) return;
+            if (activeScope.current !== storageScope) return;
+            assignmentRevision.current = result.revision;
             acknowledgedAssignments.current = assignmentSnapshot;
+            if (cancelled) return;
           }
           if (!cancelled) setSyncError(null);
         } catch (err) {
