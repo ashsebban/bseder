@@ -113,7 +113,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
       const addFallback=()=>L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:osmAttribution,maxZoom:19,className:"beseder-map-tiles"}).addTo(map);
       const key=process.env.NEXT_PUBLIC_MAPTILER_KEY?.trim();
       if(key){
-        const layer=L.tileLayer("https://api.maptiler.com/maps/base-v4-light/256/{z}/{x}/{y}.png?key="+encodeURIComponent(key),{attribution:'&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> '+osmAttribution,maxZoom:19}).addTo(map);
+        const layer=L.tileLayer("https://api.maptiler.com/maps/base-v4-light/256/{z}/{x}/{y}.png?key="+encodeURIComponent(key),{attribution:'&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> '+osmAttribution,maxZoom:19,className:"beseder-map-tiles"}).addTo(map);
         let failures=0;let fellBack=false;
         layer.on("tileerror",()=>{if(!fellBack&&++failures>=3){fellBack=true;map.removeLayer(layer);addFallback();}});
       }else addFallback();
