@@ -110,6 +110,7 @@ export const themes = [
 ] as const;
 const layeredPalettes = [["#203D59","#54B6C6","#398BC4"],["#292C33","#8494AC","#A7B0C2"],["#51263E","#D98D9D","#B9A2D8"],["#3C2D58","#A4B9E9","#E1B4DF"],["#294535","#D6C27E","#85B776"],["#453B2C","#91A9C5","#DDBB69"],["#512337","#C9A46C","#A77C99"],["#3A1E62","#5B2E86","#24325B"],["#424055","#C0E1DB","#EAC3D9"],["#514333","#BBA18C","#E5C9A4"],["#285B3B","#80B95B","#C93C56"],["#40552B","#E9D45E","#A47C4B"],["#382024","#B93440","#FFCA60"],["#126F79","#8ED7D7","#EF9953"],["#292D65","#D098F5","#55E1ED"]] as const;
 const rolePalettes = [["#195AA6","#218D9C","#398BC4","#92C9F4","#54B6C6","#398BC4"],["#34363C","#64748B","#858992","#E0E3EA","#8494AC","#A7B0C2"],["#A03E73","#B65B77","#9865A8","#F3A6D0","#D98D9D","#B9A2D8"],["#8054B3","#718BC5","#8054B3","#C3A1F2","#A4B9E9","#C3A1F2"],["#296449","#568044","#B59A50","#A8D4A1","#85B776","#D6C27E"],["#A17C35","#597A9E","#A17C35","#E5C47E","#91A9C5","#E5C47E"],["#702D43","#963F59","#B18A49","#E3A5B6","#963F59","#C9A46C"],["#D9A63D","#60418C","#344A80","#FFC857","#5B2E86","#91A9E5"],["#716487","#9AC8BC","#D9A9C4","#E5D7F5","#C0E1DB","#EAC3D9"],["#B18A55","#806342","#B18A55","#E5C9A4","#BBA18C","#E5C9A4"],["#C93C56","#458C50","#C93C56","#FF829C","#80B95B","#FF829C"],["#D9BE36","#566D27","#718C36","#E9D45E","#40552B","#A8D477"],["#F5C451","#B52D3D","#F5C451","#FFCA60","#B93440","#FFCA60"],["#FFD477","#126F79","#D77B38","#FFD477","#126F79","#EF9953"],["#36B8D8","#4C53A8","#36B8D8","#8DDEFF","#D098F5","#55E1ED"]] as const;
+const textPalettes = [["#20384D","#536D80","#EDF6FF","#B9D3E6"],["#25262B","#555B65","#F1F2F5","#BBC1CC"],["#49273B","#80546C","#FCEBF4","#DDB8CB"],["#392B50","#6D5A85","#F4EDFF","#D0C1E5"],["#243C2C","#526A50","#F0F5E8","#B7CBB4"],["#403426","#78664D","#FAF0DC","#D4C4A9"],["#482634","#795465","#FBEAF0","#DDB9C9"],["#38284E","#6C5A83","#F7EEDD","#C9C1D5"],["#393348","#6D637D","#F5EFFB","#D4C9E2"],["#48382B","#79644F","#FAEBD8","#D9C4AC"],["#4C2935","#805561","#FBEAF0","#C4D9BD"],["#343D20","#626C42","#F4F3DB","#D1D7AE"],["#49272A","#86605A","#F9E8CF","#D9B9B2"],["#23434A","#526D70","#FFF5DC","#B5D9DA"],["#30345D","#62678B","#F0EEFF","#B7BDE5"]] as const;
 const collections = ["Essentials", "Signature", "Imagination"] as const;
 const legacy: Record<string,string> = {Blue:"Techelet",Blossom:"Rose",Evergreen:"Eden",Ocean:"Techelet",Pomegranate:"Apple & Honey",Sefarim:"Kiddush"};
 type Mode = "light" | "dark" | "system";
@@ -162,6 +163,17 @@ function apply(p:Preference){
  values[name+"-solid"]=color.join(" ");
  values[name+"-foreground"]=contrast(color,[255,255,255])>=4.5?"255 255 255":"0 0 0";
  }
+ const typography=textPalettes[themes.indexOf(t)]||textPalettes[0];
+ const backgrounds=[values.canvas,values.surface,values["surface-muted"],values["brand-soft"]];
+ const safeText=(hex:string,bgs:string[])=>{
+ let v=rgb(hex);const target=dark?255:0;
+ for(let i=0;i<40&&bgs.some(bg=>contrast(v,bg.split(" ").map(Number))<4.5);i++)v=v.map(n=>Math.round(n+(target-n)*.16));
+ return v.join(" ");
+ };
+ values.text=safeText(typography[dark?2:0],backgrounds);
+ values["text-muted"]=safeText(typography[dark?3:1],backgrounds);
+ values["text-subtle"]=safeText(typography[dark?3:1],backgrounds);
+ values["brand-text"]=safeText(accent,backgrounds);
  for(const [k,v] of Object.entries(values))root.style.setProperty("--color-"+k,v);
 }
 export function AppearanceInitializer(){
