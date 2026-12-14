@@ -1267,78 +1267,24 @@ html[data-appearance="dark"] .bg-brand.text-white, html[data-appearance="dark"] 
 .theme-tertiary { border-color: rgb(var(--color-tertiary-line)); }
 ::selection { background: rgb(var(--color-brand-soft)); color: rgb(var(--color-text)); }
 
-/* Expressive dark themes: solid selected controls with paired foreground. */
-html[data-appearance="dark"]:is([data-theme="sababa"],[data-theme="avatiach"],[data-theme="arba minim"],[data-theme="apple & honey"],[data-theme="galaxy"]) .theme-active { background-color: rgb(var(--color-brand)); color: rgb(var(--color-brand-foreground)); }
-html[data-appearance="dark"]:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="jerusalem"],[data-theme="opal"],[data-theme="champagne"]) .theme-active { background-color: rgb(var(--color-secondary-soft)); color: rgb(var(--color-secondary)); box-shadow: inset 0 -2px 0 rgb(var(--color-secondary)); }
-html[data-appearance="dark"]:is([data-theme="sababa"],[data-theme="avatiach"],[data-theme="arba minim"],[data-theme="apple & honey"],[data-theme="galaxy"]) .theme-progress-hero { background-color: rgb(var(--color-brand)); color: rgb(var(--color-brand-foreground)); }
-html[data-appearance="dark"]:is([data-theme="sababa"],[data-theme="avatiach"],[data-theme="arba minim"],[data-theme="apple & honey"],[data-theme="galaxy"]) .theme-progress-hero .theme-progress-label { color: inherit; }
-
-/* Distinct, flat selection roles for the two refined dark themes. */
-html[data-appearance="dark"]:is([data-theme="havdalah"],[data-theme="apple & honey"]) .theme-active,
-html[data-appearance="dark"]:is([data-theme="havdalah"],[data-theme="apple & honey"]) .shuls-primary[aria-pressed="true"] {
-  background: rgb(var(--color-brand)); color: rgb(var(--color-brand-foreground)); box-shadow: none;
+/* One selection system for every theme and appearance. */
+html[data-appearance][data-theme] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"]) {
+ background:rgb(var(--color-selection-solid)); color:rgb(var(--color-selection-foreground)); box-shadow:none;
 }
-html[data-appearance="dark"][data-theme="apple & honey"] .shuls-prayer[aria-pressed="true"] { background: #A83236; color: #FFF5E2; box-shadow: none; }
-html[data-appearance="dark"][data-theme="havdalah"] .shuls-prayer[aria-pressed="true"] { background: #F4C45D; color: #0D0B16; box-shadow: none; }
-html[data-appearance="dark"][data-theme="havdalah"] .beseder-mobile-nav { background: #151A2C; }
-html[data-appearance="dark"] .leaflet-container { background: rgb(var(--color-canvas)); }
-html[data-appearance="dark"] .leaflet-control-zoom a { background: rgb(var(--color-surface)); color: rgb(var(--color-text)); border-color: rgb(var(--color-line)); }
-html[data-appearance="dark"] .leaflet-control-attribution { background: rgb(var(--color-surface)); color: rgb(var(--color-text-muted)); }
-html[data-appearance="dark"] .leaflet-control-attribution a { color: rgb(var(--color-brand)); }
-html[data-appearance="dark"] .leaflet-tile-pane .beseder-map-tiles { filter: invert(1) hue-rotate(180deg) saturate(.45) brightness(.85) contrast(.92); }
-html[data-appearance="dark"][data-theme="havdalah"] .leaflet-tile-pane .beseder-map-tiles { filter: invert(1) hue-rotate(205deg) saturate(.65) brightness(.82) contrast(.92); }
-html[data-appearance="dark"][data-theme="apple & honey"] .leaflet-tile-pane .beseder-map-tiles { filter: invert(1) hue-rotate(155deg) saturate(.55) brightness(.85) contrast(.92); }
-
-/* Shared selection hierarchy in both appearances. Semantic status colors remain separate. */
-html[data-appearance] .theme-active,
-html[data-appearance] .shuls-primary[aria-pressed="true"],
-html[data-appearance] .shuls-prayer[aria-pressed="true"] {
- background: rgb(var(--color-brand)); color: rgb(var(--color-brand-foreground)); box-shadow: none;
-}
-html[data-appearance] .bg-brand.text-white { color: rgb(var(--color-brand-foreground)); }
-html[data-appearance="dark"][data-theme="apple & honey"] .shuls-prayer[aria-pressed="true"],
-html[data-appearance="dark"][data-theme="havdalah"] .shuls-prayer[aria-pressed="true"] {
- background: rgb(var(--color-secondary-solid)); color: rgb(var(--color-secondary-foreground));
-}
-html[data-appearance="dark"][data-theme="havdalah"] .beseder-mobile-nav { background: #24325B; }
-html[data-appearance] .theme-progress-hero { background: rgb(var(--color-brand)); color: rgb(var(--color-brand-foreground)); }
-html[data-appearance] .theme-progress-hero .theme-progress-label { color: inherit; }
-html[data-appearance="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) saturate(.5) brightness(.88); }
-html[data-appearance="dark"] .leaflet-tile-pane .beseder-map-tiles { filter: none; }
-
-/* Explicit theme roles, independent of the brand and semantic status colors. */
-html[data-appearance] .theme-active,
-html[data-appearance] .shuls-primary[aria-pressed="true"],
-html[data-appearance] .shuls-prayer[aria-pressed="true"],
-html[data-appearance] .theme-date-selected {
- background: rgb(var(--color-selection-solid)); color: rgb(var(--color-selection-foreground)); box-shadow:none;
-}
-html[data-appearance] a.theme-active[aria-current="page"] {
- background: rgb(var(--color-nav-solid)); color: rgb(var(--color-nav-foreground));
-}
-html[data-appearance] .theme-progress-hero {
- background: rgb(var(--color-progress-solid)); color: rgb(var(--color-progress-foreground));
-}
-html[data-appearance] .theme-progress-fill { background: rgb(var(--color-progress-solid)); }
-html[data-appearance="dark"][data-theme="apple & honey"] .theme-active:not(a),
-html[data-appearance="dark"][data-theme="havdalah"] .theme-active:not(a) {
- background: rgb(var(--color-selection-solid)); color: rgb(var(--color-selection-foreground));
-}
-html[data-appearance="dark"][data-theme="apple & honey"] .shuls-primary[aria-pressed="true"],
-html[data-appearance="dark"][data-theme="havdalah"] .shuls-primary[aria-pressed="true"] {
- background: rgb(var(--color-selection-solid)); color: rgb(var(--color-selection-foreground));
-}
-html[data-appearance="dark"][data-theme="apple & honey"] .shuls-prayer[aria-pressed="true"],
-html[data-appearance="dark"][data-theme="havdalah"] .shuls-prayer[aria-pressed="true"] {
- background: rgb(var(--color-selection-solid)); color: rgb(var(--color-selection-foreground));
-}
-html[data-appearance="dark"] .leaflet-tile-pane .beseder-map-tiles { filter:none !important; }
-
+html[data-appearance][data-theme] a.theme-active[aria-current="page"] { background:rgb(var(--color-nav-solid)); color:rgb(var(--color-nav-foreground)); }
+html[data-appearance][data-theme] .theme-progress-hero { background:rgb(var(--color-surface)); color:rgb(var(--color-text)); }
+html[data-appearance] .theme-progress-hero .theme-progress-label { color:rgb(var(--color-text-muted)); }
+html[data-appearance] .theme-progress-fill { background:rgb(var(--color-progress-solid)); }
+html[data-appearance] .beseder-mobile-nav { background:rgb(var(--color-surface)); }
+html[data-appearance="dark"] .leaflet-container { background:rgb(var(--color-canvas)); }
+html[data-appearance="dark"] .leaflet-control-zoom a { background:rgb(var(--color-surface)); color:rgb(var(--color-text)); border-color:rgb(var(--color-line)); }
+html[data-appearance="dark"] .leaflet-control-attribution { background:rgb(var(--color-surface)); color:rgb(var(--color-text-muted)); }
+html[data-appearance="dark"] .leaflet-tile-pane { filter:invert(1) grayscale(.85) brightness(.88); }
 /* Theme typography: neutral utility compatibility in light mode, readable accent labels. */
 html[data-appearance="light"] :is(.text-slate-700,.text-slate-800,.text-slate-900,.text-slate-950,.text-gray-700,.text-gray-800,.text-gray-900,.text-zinc-800,.text-zinc-900) { color:rgb(var(--color-text)); }
 html[data-appearance="light"] :is(.text-slate-400,.text-slate-500,.text-slate-600,.text-gray-400,.text-gray-500,.text-gray-600,.text-zinc-400,.text-zinc-500,.text-zinc-600) { color:rgb(var(--color-text-muted)); }
 html[data-appearance] :is(input,textarea)::placeholder { color:rgb(var(--color-text-subtle)); opacity:1; }
 html[data-appearance] .text-brand:not(.theme-active):not([aria-pressed="true"]) { color:rgb(var(--color-brand-text,var(--color-brand))); }
 html[data-appearance] .bg-brand.text-white { color:rgb(var(--color-brand-foreground)); }
-html[data-appearance] .theme-active { color:rgb(var(--color-selection-foreground)); }
+
 html[data-appearance] a.theme-active[aria-current="page"] { color:rgb(var(--color-nav-foreground)); }
