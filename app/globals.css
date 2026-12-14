@@ -1333,3 +1333,12 @@ html[data-appearance="dark"][data-theme="havdalah"] .shuls-prayer[aria-pressed="
  background: rgb(var(--color-selection-solid)); color: rgb(var(--color-selection-foreground));
 }
 html[data-appearance="dark"] .leaflet-tile-pane .beseder-map-tiles { filter:none !important; }
+
+/* Theme typography: neutral utility compatibility in light mode, readable accent labels. */
+html[data-appearance="light"] :is(.text-slate-700,.text-slate-800,.text-slate-900,.text-slate-950,.text-gray-700,.text-gray-800,.text-gray-900,.text-zinc-800,.text-zinc-900) { color:rgb(var(--color-text)); }
+html[data-appearance="light"] :is(.text-slate-400,.text-slate-500,.text-slate-600,.text-gray-400,.text-gray-500,.text-gray-600,.text-zinc-400,.text-zinc-500,.text-zinc-600) { color:rgb(var(--color-text-muted)); }
+html[data-appearance] :is(input,textarea)::placeholder { color:rgb(var(--color-text-subtle)); opacity:1; }
+html[data-appearance] .text-brand:not(.theme-active):not([aria-pressed="true"]) { color:rgb(var(--color-brand-text,var(--color-brand))); }
+html[data-appearance] .bg-brand.text-white { color:rgb(var(--color-brand-foreground)); }
+html[data-appearance] .theme-active { color:rgb(var(--color-selection-foreground)); }
+html[data-appearance] a.theme-active[aria-current="page"] { color:rgb(var(--color-nav-foreground)); }
