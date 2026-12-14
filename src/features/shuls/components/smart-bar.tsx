@@ -20,6 +20,7 @@ function getDateLabel(offset:number){
  return d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
 }
 interface SmartBarProps {
+  mobileSearch?: React.ReactNode;
   detectedPrayer: Prayer;
   activePrayer: Prayer;
   davenedToday: Record<Prayer, boolean>;
@@ -56,13 +57,13 @@ export function SmartBar(p:SmartBarProps){
  function applyFilters(){p.onDistanceChange(draft.distance);p.onNusachChange(draft.nusach);p.onShowShulsWithoutTimesChange(draft.show);setOpen(false);}
  const filterChanged=p.distanceMi!==5||p.nusach!=="all"||!p.showShulsWithoutTimes;
  const done=p.dateOffset===0&&p.davenedToday[p.activePrayer];
- return <div className="relative min-w-0 space-y-2 lg:rounded-xl lg:border lg:border-line lg:bg-white lg:p-3">
-   <div className="flex min-w-0 items-center justify-between gap-1.5 lg:gap-4">
+ return <div className="relative min-w-0 space-y-2 rounded-xl bg-surface p-3 lg:border lg:border-line">
+   <div className="flex min-w-0 flex-wrap items-center justify-between gap-1.5 lg:flex-nowrap lg:gap-4">
      <button type="button" onClick={p.onOpenLocation} className="flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-1 text-left" title="Change search location">
        <MapPin className="h-4 w-4 shrink-0 text-brand"/><span className="min-w-0"><span className="block break-words text-sm font-semibold text-slate-900 lg:text-base">{p.locationLabel}</span><span className="hidden truncate text-[10px] font-medium text-slate-500 lg:block">{p.locationSource==="gps"?"Current location":p.locationSource==="manual"?"Search location":"Saved location"}</span></span><ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400"/>
      </button>
      {!p.loading&&p.totalShuls>0&&<span className="hidden shrink-0 text-xs text-slate-500 lg:inline">{p.totalShuls} nearby</span>}
-     <div className="flex shrink-0 items-center rounded-lg bg-slate-100">
+     <div className="flex w-full items-center justify-between rounded-lg bg-canvas lg:w-auto lg:shrink-0">
        <button type="button" onClick={p.onPrevDate} aria-label="Previous day" className="flex h-11 w-11 items-center justify-center text-slate-500"><ChevronLeft className="h-4 w-4"/></button>
        <button type="button" onClick={p.onToday} aria-label={getDateLabel(p.dateOffset)+", reset to today"} className="min-h-11 whitespace-nowrap px-1.5 text-sm font-semibold text-slate-700">{getDateLabel(p.dateOffset)}</button>
        <button type="button" onClick={p.onNextDate} aria-label="Next day" className="flex h-11 w-11 items-center justify-center text-slate-500"><ChevronRight className="h-4 w-4"/></button>
@@ -70,14 +71,15 @@ export function SmartBar(p:SmartBarProps){
      <Link href={p.calendarHref} title="Open calendar" className="hidden min-h-11 items-center gap-1.5 px-2 text-sm font-semibold text-brand lg:flex"><CalendarDays className="h-4 w-4"/> Calendar</Link>
    </div>
    <div className="flex items-center gap-1.5">
-     <div className="grid min-w-0 flex-1 grid-cols-3 gap-0.5 rounded-lg bg-slate-100 p-0.5 lg:max-w-md">
+     <div className="grid min-w-0 flex-1 grid-cols-3 gap-0.5 rounded-lg bg-canvas p-0.5 lg:max-w-md">
        {(["shacharit","mincha","maariv"] as Prayer[]).map(prayer=>{
         const Icon=PRAYER_ICONS[prayer];return <button key={prayer} type="button" aria-pressed={p.activePrayer===prayer} onClick={()=>p.onPrayerChange(prayer)} className={cn("shuls-prayer flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-md px-1 text-xs font-semibold sm:text-sm",p.activePrayer===prayer?"bg-white text-brand shadow-sm":"text-slate-600 hover:text-brand")}><Icon className="hidden h-4 w-4 shrink-0 lg:block"/>{getPrayerLabel(prayer)}</button>;
        })}
      </div>
-     <button type="button" onClick={toggleFilters} aria-expanded={open} aria-label="Filters" title={p.distanceMi+" mi · "+NUSACH_LABELS[p.nusach]} className={cn("relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-line px-2.5 text-sm font-semibold text-slate-600",open&&"bg-brand/10 text-brand")}><SlidersHorizontal className="h-[18px] w-[18px] text-brand"/><span className="hidden lg:inline">Filters</span>{filterChanged&&<span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brand"/>}</button>
+
      <span className="hidden text-xs text-slate-500 lg:inline">{p.distanceMi} mi · {NUSACH_LABELS[p.nusach]}</span>
    </div>
+   <div className="flex min-w-0 items-center gap-2">{p.mobileSearch}     <button type="button" onClick={toggleFilters} aria-expanded={open} aria-label="Filters" title={p.distanceMi+" mi · "+NUSACH_LABELS[p.nusach]} className={cn("relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-canvas px-2.5 text-sm font-semibold text-slate-600",open&&"bg-brand/10 text-brand")}><SlidersHorizontal className="h-[18px] w-[18px] text-brand"/><span className="hidden lg:inline">Filters</span>{filterChanged&&<span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-brand"/>}</button></div>
    {(done||p.weatherInsight?.tone==="alert"||p.upcomingCount>0)&&<div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-1 text-xs text-slate-600">{done&&<span className="inline-flex items-center gap-1 text-green-700"><CheckCircle2 className="h-3.5 w-3.5"/> Already davened</span>}{p.upcomingCount>0&&!p.loading&&<span>{p.upcomingCount} minyanim within 90 min</span>}{p.weatherInsight?.tone==="alert"&&<span title={p.weatherInsight.detail} className="inline-flex items-center gap-1 text-amber-800"><CloudRain className="h-3.5 w-3.5"/>{p.weatherInsight.label}</span>}</div>}
    {(p.travelNudge||p.currentWeather)&&<div className="hidden flex-wrap items-center gap-3 px-1 text-xs text-slate-500 lg:flex">{p.travelNudge&&<button type="button" onClick={p.onTravelNudgeClick} className="max-w-full truncate text-left hover:text-brand">{p.travelNudge}{p.travelProvider==="estimate"?" (estimate)":""}</button>}{p.currentWeather&&<span>{p.currentWeather.label}</span>}</div>}
    <ResponsiveDialog open={open} onClose={()=>setOpen(false)} title="Minyan filters" footer={<div className="flex gap-2"><button type="button" onClick={()=>setDraft({distance:5,nusach:"all",show:true})} className="flex min-h-12 flex-1 items-center justify-center gap-1 rounded-lg border border-line text-sm font-semibold text-text-muted"><RotateCcw className="h-4 w-4"/> Reset</button><button type="button" onClick={applyFilters} className="min-h-12 flex-[2] rounded-lg bg-brand text-sm font-semibold text-white">Apply filters</button></div>}>
