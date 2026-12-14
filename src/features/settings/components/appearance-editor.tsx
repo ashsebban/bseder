@@ -636,14 +636,14 @@ const catalog: Collection[] = [
       },
       {
         "name": "Earth & Heaven",
-        "description": "Pastel living landscapes / luminous heavens",
+        "description": "Pastel woodland / luminous heavens",
         "light": [
-          "#E2F0F7",
-          "#EAF3DF",
-          "#36765E",
-          "#DAB995",
-          "#294B43",
-          "#9BC9E5"
+          "#DFEFFB",
+          "#E5F2E5",
+          "#477D59",
+          "#704735",
+          "#344C3D",
+          "#A9D6F5"
         ],
         "dark": [
           "#080E1E",
