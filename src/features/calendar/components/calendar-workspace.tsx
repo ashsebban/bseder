@@ -783,7 +783,7 @@ export function CalendarWorkspace({
               className={cn(
                 "hidden h-9 items-center gap-2 rounded-full border px-3 text-xs font-semibold shadow-soft transition-colors md:inline-flex",
                 trayOpen
-                  ? "border-brand bg-brand text-white hover:bg-brand-strong"
+                  ? "border-brand bg-brand text-white theme-active"
                   : "border-line bg-white/80 text-text-muted hover:border-brand/30 hover:bg-white hover:text-brand",
               )}
             >
