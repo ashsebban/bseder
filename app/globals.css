@@ -1320,3 +1320,14 @@ html[data-theme="apple & honey"][data-appearance] .theme-secondary { background:
 html[data-theme="apple & honey"][data-appearance="light"] .beseder-mobile-nav a:not([aria-current="page"]) { color:#86551E; }
 html[data-theme="apple & honey"][data-appearance="light"] button[aria-label="User menu"] > * { color:#743039; border-color:#B58B49; }
 html[data-theme="apple & honey"][data-appearance="light"] :is(.theme-primary,.theme-primary-icon) { color:#86551E; }
+
+/* Sababa coastal framing. */
+html[data-theme="sababa"][data-appearance="light"] { --sababa-frame:#B8D8EB; --sababa-ink:#294D69; }
+html[data-theme="sababa"][data-appearance="dark"] { --sababa-frame:#294F70; --sababa-ink:#FFF0D1; }
+html[data-theme="sababa"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) { background:var(--sababa-frame); }
+html[data-theme="sababa"][data-appearance] nav[aria-label="Main navigation"] > div > div:first-child > span,
+html[data-theme="sababa"][data-appearance] .beseder-mobile-nav a:not([aria-current="page"]) { color:var(--sababa-ink); }
+html[data-theme="sababa"][data-appearance] .theme-secondary { background:rgb(var(--color-secondary-solid)); color:rgb(var(--color-secondary-foreground)); border-color:rgb(var(--color-secondary-solid)); }
+html[data-theme="sababa"][data-appearance="light"] button:is([aria-label="Create goal"],[aria-label="Add task"]) { background:#E8B958; color:#294D69; }
+html[data-theme="sababa"][data-appearance="light"] button[aria-label="User menu"] > * { color:#327E82; }
+html[data-theme="sababa"][data-appearance="dark"] button[aria-label="User menu"] > * { color:#8BD4CA; }
