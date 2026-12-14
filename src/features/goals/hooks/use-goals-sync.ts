@@ -120,7 +120,7 @@ export function useGoalsSync(storageScope: string) {
         fetchApi<{ assignments: DayAssignment[]; revision: string }>("/api/assignments"),
       ]);
 
-      if (cancelled) return;
+      if (cancelled || activeScope.current !== storageScope) return;
 
       if (goalsResult.status !== "fulfilled" || assignmentsResult.status !== "fulfilled" ||
           !isCompleteSyncSnapshot(goalsResult, assignmentsResult) ||
@@ -172,7 +172,7 @@ export function useGoalsSync(storageScope: string) {
     const controller = new AbortController();
     const t = setTimeout(() => {
       saveQueue.current = saveQueue.current.catch(() => {}).then(async () => {
-        if (cancelled) return;
+        if (cancelled || activeScope.current !== storageScope) return;
         const goalSnapshot = JSON.stringify(goals);
         const goalIds = new Set(goals.map(g => g.id));
         const assignments = getPersistableDayAssignments(dayAssignments).filter(a => goalIds.has(a.goalId));
@@ -196,7 +196,10 @@ export function useGoalsSync(storageScope: string) {
           }
           if (!cancelled) setSyncError(null);
         } catch (err) {
-          if (!cancelled && !isAbortError(err)) setSyncError("Changes could not be synced. Retry when connected.");
+          if (activeScope.current === storageScope && !isAbortError(err)) {
+            setSyncError("Changes could not be synced. Retry when connected.");
+            setHydratedScope(null);
+          }
         }
       });
     }, 750);
