@@ -55,9 +55,9 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
   return (
     <>
     <nav aria-label="Main navigation" className="sticky top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm">
-      <div className={cn("mx-auto flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-1.5 md:flex-nowrap md:gap-6 md:px-8 md:py-3", maxWidthClassName)}>
+      <div className={cn("mx-auto flex flex-nowrap items-center gap-x-2 gap-y-1 px-4 py-1.5 md:flex-nowrap md:gap-6 md:px-8 md:py-3", maxWidthClassName)}>
         {/* Logo */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <BesederLogo className="h-6 w-6" />
           <span className="text-base font-bold tracking-tight text-text">{siteConfig.name}</span>
         </div>
@@ -87,12 +87,14 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
           })}
         </div>
 
-        <div className="flex-1" />
+        <div className="beseder-header-art min-w-0 flex-1 self-stretch" aria-hidden="true" />
 
         {/* User avatar + dropdown */}
         {session?.user?.isAdmin && <Link href="/admin" className="text-xs font-semibold text-brand md:hidden">Admin</Link>}
-        <AppearanceModeToggle />
-        <UserMenu />
+        <div className="flex shrink-0 items-center gap-2">
+          <AppearanceModeToggle />
+          <UserMenu />
+        </div>
       </div>
     </nav>
     <nav aria-label="Mobile navigation" className="beseder-mobile-nav fixed inset-x-0 bottom-0 z-[39] grid grid-cols-4 border-t border-line bg-white px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-2px_12px_rgba(20,31,58,0.035)] md:hidden">
