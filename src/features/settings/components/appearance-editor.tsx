@@ -649,7 +649,7 @@ const catalog: Collection[] = [
           "#080E1E",
           "#142441",
           "#91B9FF",
-          "#F1D68A",
+          "#F4F9FF",
           "#EDF5FF",
           "#DCEBFF"
         ],
