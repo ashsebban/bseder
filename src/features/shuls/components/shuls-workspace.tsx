@@ -858,7 +858,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
                 className={cn(
                   "min-h-11 flex-1 rounded-lg px-2.5 text-sm font-semibold transition",
                   mapMode === mode
-                    ? "bg-brand/10 text-brand"
+                    ? "bg-brand/10 text-brand theme-active"
                     : "text-slate-500 hover:bg-slate-100 hover:text-slate-700",
                 )}
               >
