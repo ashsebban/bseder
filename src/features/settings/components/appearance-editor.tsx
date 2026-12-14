@@ -1046,20 +1046,20 @@ const catalog: Collection[] = [
         "name": "Spring",
         "description": "Fresh leaves and blossoms",
         "light": [
-          "#EAF5DA",
-          "#FCFFF7",
-          "#5A8737",
-          "#EDAFC9",
-          "#3C6542",
-          "#EDAFC9"
+          "#EAF3E2",
+          "#F7FBF0",
+          "#528343",
+          "#E9ABC4",
+          "#344D32",
+          "#B4CD83"
         ],
         "dark": [
-          "#1D3021",
-          "#30452D",
-          "#A9D477",
-          "#EBA2C4",
-          "#DFEECF",
-          "#EBA2C4"
+          "#15271F",
+          "#23392C",
+          "#A4CE88",
+          "#D99AB9",
+          "#E7F1DF",
+          "#D1D99D"
         ],
         "preserve": false
       },
@@ -1067,20 +1067,20 @@ const catalog: Collection[] = [
         "name": "Summer",
         "description": "Ocean, sunshine and coral",
         "light": [
-          "#E2F7FC",
-          "#FFFFFF",
-          "#167EA7",
-          "#FF896B",
-          "#245965",
-          "#FFD36A"
+          "#FFF2C6",
+          "#FFFAE8",
+          "#237FC1",
+          "#F8D34F",
+          "#304E68",
+          "#F6A04D"
         ],
         "dark": [
-          "#092D45",
-          "#16465F",
-          "#4EC8EF",
-          "#FF997C",
-          "#E5FAFF",
-          "#FFDB76"
+          "#10223E",
+          "#1D3452",
+          "#80C5FA",
+          "#F8C65C",
+          "#FFF2DA",
+          "#F39B53"
         ],
         "preserve": false
       },
@@ -1088,20 +1088,20 @@ const catalog: Collection[] = [
         "name": "Autumn",
         "description": "Copper, maple and burgundy",
         "light": [
-          "#F7E7D3",
-          "#FFF8ED",
-          "#BC5A2D",
-          "#D5A13E",
-          "#67412D",
-          "#843D38"
+          "#F8E8D9",
+          "#FFF5E8",
+          "#AA4138",
+          "#E7A34F",
+          "#60352B",
+          "#CE793E"
         ],
         "dark": [
-          "#2C1918",
-          "#472A22",
-          "#E58C49",
-          "#D7AD51",
-          "#FCE9D3",
-          "#B96061"
+          "#2D1919",
+          "#432724",
+          "#E38B6C",
+          "#DDB05E",
+          "#F9E8D9",
+          "#C75A52"
         ],
         "preserve": false
       },
@@ -1109,20 +1109,20 @@ const catalog: Collection[] = [
         "name": "Winter",
         "description": "Snow, frost and slate",
         "light": [
-          "#EEF5FA",
-          "#FFFFFF",
-          "#547B9C",
-          "#C9D8E6",
-          "#34475A",
-          "#C9D8E6"
+          "#E7EFF8",
+          "#F8FBFF",
+          "#527EAE",
+          "#C3D8ED",
+          "#344C68",
+          "#A6B8D1"
         ],
         "dark": [
-          "#14212E",
-          "#253748",
-          "#ADCBE4",
-          "#D5E2EF",
+          "#121E32",
+          "#23354C",
+          "#A4C6ED",
+          "#CBD9EB",
           "#EDF5FF",
-          "#D5E2EF"
+          "#849FC5"
         ],
         "preserve": false
       }
@@ -1257,7 +1257,7 @@ function applyOriginal(p:Preference){
  for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
 }
 // Reference themes have individually tuned component roles. Never change them in the shared pass.
-const artThemes=new Set(["Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah","Malchus","Precious Metals","Shoham","Choshen","Bigdei Kehunah","Tola'at Shani"]);
+const artThemes=new Set(["Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah","Malchus","Precious Metals","Shoham","Choshen","Bigdei Kehunah","Tola'at Shani","Spring","Summer","Autumn","Winter"]);
 const referenceThemes=new Set(["Apple & Honey","Sukkos","Matza","Avatiach"]);
 const essentials=new Set(["Default Blue","Default Green","Default Purple","Default Black"]);
 function roles(theme:CatalogTheme,dark:boolean){
@@ -1268,7 +1268,7 @@ function roles(theme:CatalogTheme,dark:boolean){
  const surface=(artThemes.has(theme.name)||essentials.has(theme.name))?rawSurface:mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
  // Separate navigation from primary actions; when three colors exist, give the third a real role.
  const nav=essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Fig"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||(theme.name==="Earth & Heaven"&&!dark)?tertiary:accent;
- const progress=["Malchus","Techelet","Argaman","Tola\'at Shani"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
+ const progress=["Spring","Summer","Autumn","Winter","Malchus","Techelet","Argaman","Tola\'at Shani"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
  return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
 }
 function apply(p:Preference){
