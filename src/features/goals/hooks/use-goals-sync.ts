@@ -174,7 +174,8 @@ export function useGoalsSync(storageScope: string) {
       saveQueue.current = saveQueue.current.catch(() => {}).then(async () => {
         if (cancelled) return;
         const goalSnapshot = JSON.stringify(goals);
-        const assignments = getPersistableDayAssignments(dayAssignments);
+        const goalIds = new Set(goals.map(g => g.id));
+        const assignments = getPersistableDayAssignments(dayAssignments).filter(a => goalIds.has(a.goalId));
         const assignmentSnapshot = JSON.stringify(assignments);
         try {
           if (goalSnapshot !== acknowledgedGoals.current) {
