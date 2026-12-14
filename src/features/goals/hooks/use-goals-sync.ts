@@ -17,6 +17,35 @@ import { fetchApi, isAbortError } from "@/lib/api-client";
 import { isCompleteSyncSnapshot } from "@/lib/sync-hydration";
 import type { Goal } from "@/features/goals/types/goal";
 
+
+// Reconcile only changes made since the last acknowledged snapshot.
+// Concurrent edits to the same record are deliberately not auto-merged.
+function reconcile<T extends { id: string }>(base: T[], local: T[], remote: T[]): { rows: T[]; conflict: boolean } {
+  const b = new Map(base.map(x => [x.id, x]));
+  const l = new Map(local.map(x => [x.id, x]));
+  const r = new Map(remote.map(x => [x.id, x]));
+  const rows: T[] = [];
+  let conflict = false;
+  for (const id of new Set([...b.keys(), ...l.keys(), ...r.keys()])) {
+    const before = b.get(id), mine = l.get(id), theirs = r.get(id);
+    const same = (a: T | undefined, c: T | undefined) => JSON.stringify(a) === JSON.stringify(c);
+    const changed = !same(before, mine);
+    if (changed && !same(before, theirs) && !same(mine, theirs)) conflict = true;
+    const chosen = changed ? mine : theirs;
+    if (chosen) rows.push(chosen);
+  }
+  return { rows, conflict };
+}
+function readBaseline<T>(scope: string, kind: string): T[] | null {
+  try {
+    const value = JSON.parse(localStorage.getItem("beseder.sync.v1:" + scope + ":" + kind) ?? "null");
+    return Array.isArray(value) ? value : null;
+  } catch { return null; }
+}
+function writeBaseline(scope: string, kind: string, snapshot: string) {
+  try { localStorage.setItem("beseder.sync.v1:" + scope + ":" + kind, snapshot); } catch {}
+}
+
 export function useGoalsSync(storageScope: string) {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [dayAssignments, setDayAssignments] = useState<DayAssignment[]>([]);
@@ -109,51 +138,42 @@ export function useGoalsSync(storageScope: string) {
 
       if (cancelled) return;
 
-      if (goalsResult.status === "fulfilled" && Array.isArray(goalsResult.value?.goals)) {
-        const serverGoals = goalsResult.value.goals;
-        goalRevision.current = goalsResult.value.revision ?? null;
-        acknowledgedGoals.current = JSON.stringify(serverGoals);
-        setGoals((current) => {
-          const serverMap = new Map(serverGoals.map((g) => [g.id, g]));
-          const localOnly = current.filter((g) => !serverMap.has(g.id));
-          const merged = serverGoals.map((serverG) => {
-            const localG = current.find((g) => g.id === serverG.id);
-            if (!localG) return serverG;
-            const serverDates = serverG.completedDates ?? [];
-            const localDates = localG.completedDates ?? [];
-            const localAhead = localDates.filter((d) => !serverDates.includes(d));
-            if (localAhead.length === 0) return serverG;
-            return { ...serverG, completedDates: [...serverDates, ...localAhead] };
-          });
-          return localOnly.length > 0 ? [...localOnly, ...merged] : merged;
-        });
-      } else if (goalsResult.status === "rejected") {
-        console.error("[goals-workspace] fetch goals failed:", goalsResult.reason);
-      }
-
-      if (assignmentsResult.status === "fulfilled" && Array.isArray(assignmentsResult.value?.assignments)) {
-        const serverAssignments = assignmentsResult.value.assignments;
-        assignmentRevision.current = assignmentsResult.value.revision ?? null;
-        acknowledgedAssignments.current = JSON.stringify(getPersistableDayAssignments(serverAssignments));
-        setDayAssignments((current) => {
-          const serverIds = new Set(serverAssignments.map((a) => a.id));
-          const localOnly = current.filter((a) => !serverIds.has(a.id));
-          const merged = serverAssignments.map((serverA) => {
-            const localA = current.find((a) => a.id === serverA.id);
-            return localA?.completed && !serverA.completed ? localA : serverA;
-          });
-          return localOnly.length > 0 ? [...localOnly, ...merged] : merged;
-        });
-      } else if (assignmentsResult.status === "rejected") {
-        console.error("[goals-workspace] fetch assignments failed:", assignmentsResult.reason);
-      }
-
-      if (isCompleteSyncSnapshot(goalsResult, assignmentsResult) && goalRevision.current && assignmentRevision.current) {
-        setHydratedScope(storageScope);
-      } else {
-        // A failed or malformed GET must never enable destructive snapshot PUTs.
+      if (goalsResult.status !== "fulfilled" || assignmentsResult.status !== "fulfilled" ||
+          !isCompleteSyncSnapshot(goalsResult, assignmentsResult) ||
+          !goalsResult.value.revision || !assignmentsResult.value.revision) {
         setHydratedScope(null);
+        setSyncError("Could not load server data. Local changes are retained.");
+        return;
       }
+      const serverGoals = goalsResult.value.goals;
+      const serverAssignments = assignmentsResult.value.assignments;
+      const localGoals = loadGoals(storageScope);
+      const localAssignments = getPersistableDayAssignments(loadDayAssignments(storageScope));
+      const baseGoals = readBaseline<Goal>(storageScope, "goals");
+      const baseAssignments = readBaseline<DayAssignment>(storageScope, "assignments");
+      // Without a baseline, retain legacy local data but do not automatically
+      // overwrite a nonempty server snapshot with an ambiguous cache.
+      const g = reconcile(baseGoals ?? serverGoals, localGoals, serverGoals);
+      const a = reconcile(baseAssignments ?? serverAssignments, localAssignments, serverAssignments);
+      const ambiguous = (!baseGoals && localGoals.length > 0 && serverGoals.length > 0 && JSON.stringify(localGoals) !== JSON.stringify(serverGoals))
+        || (!baseAssignments && localAssignments.length > 0 && serverAssignments.length > 0 && JSON.stringify(localAssignments) !== JSON.stringify(serverAssignments));
+      if (g.conflict || a.conflict || ambiguous) {
+        setSyncError("Local and server changes differ. Synchronization paused to protect your data.");
+        setHydratedScope(null);
+        return;
+      }
+      const nextGoals = !baseGoals && localGoals.length === 0 ? serverGoals : g.rows;
+      const nextAssignments = !baseAssignments && localAssignments.length === 0 ? serverAssignments : a.rows;
+      goalRevision.current = goalsResult.value.revision;
+      assignmentRevision.current = assignmentsResult.value.revision;
+      acknowledgedGoals.current = JSON.stringify(serverGoals);
+      acknowledgedAssignments.current = JSON.stringify(serverAssignments);
+      writeBaseline(storageScope, "goals", acknowledgedGoals.current);
+      writeBaseline(storageScope, "assignments", acknowledgedAssignments.current);
+      setGoals(nextGoals);
+      setDayAssignments(nextAssignments);
+      setSyncError(null);
+      setHydratedScope(storageScope);
     })();
 
     return () => {
@@ -178,6 +198,7 @@ export function useGoalsSync(storageScope: string) {
             if (activeScope.current !== storageScope) return;
             goalRevision.current = result.revision;
             acknowledgedGoals.current = goalSnapshot;
+            writeBaseline(storageScope, "goals", goalSnapshot);
             if (cancelled) return;
           }
           if (assignmentSnapshot !== acknowledgedAssignments.current) {
@@ -185,6 +206,7 @@ export function useGoalsSync(storageScope: string) {
             if (activeScope.current !== storageScope) return;
             assignmentRevision.current = result.revision;
             acknowledgedAssignments.current = assignmentSnapshot;
+            writeBaseline(storageScope, "assignments", assignmentSnapshot);
             if (cancelled) return;
           }
           if (!cancelled) setSyncError(null);
