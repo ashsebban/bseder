@@ -324,22 +324,22 @@ const catalog: Collection[] = [
     "themes": [
       {
         "name": "Kiddush",
-        "description": "Purple velvet and polished silver",
+        "description": "Rich wine, merlot velvet and polished silver",
         "light": [
-          "#EDE3F7",
-          "#F3EEF9",
-          "#7143A4",
-          "#CED2E0",
-          "#3D2857",
-          "#A3AED1"
+          "#F6EEF3",
+          "#FFF8FB",
+          "#7C2F57",
+          "#C9CFDA",
+          "#45243F",
+          "#5E2744"
         ],
         "dark": [
-          "#21142F",
-          "#332344",
-          "#C5A1ED",
-          "#C8D2E4",
-          "#F3ECFC",
-          "#A7B9D6"
+          "#1E1223",
+          "#322036",
+          "#B85C88",
+          "#D4D9E6",
+          "#F8EBF1",
+          "#6B3552"
         ],
         "preserve": false
       },
