@@ -121,7 +121,7 @@ const defaults: Preference = {theme:"Beseder Default",mode:"light"};
 let sessionPreference: Preference | undefined;
 function read(): Preference {
  if(sessionPreference) return sessionPreference;
- try { const p=JSON.parse(localStorage.getItem(key)||"null"); const theme=typeof p?.theme==="string"?(Object.prototype.hasOwnProperty.call(legacy,p.theme)?legacy[p.theme]:p.theme):""; return {theme:catalogThemes.some(t=>t.name===theme)?theme:theme==="Bareket"?"Green":"Beseder Default",mode:["light","dark","system"].includes(p?.mode)?p.mode:"light"}; } catch {return defaults;}
+ try { const p=JSON.parse(localStorage.getItem(key)||"null"); const theme=typeof p?.theme==="string"?(Object.prototype.hasOwnProperty.call(legacy,p.theme)?legacy[p.theme]:p.theme):""; return {theme:catalogThemes.some(t=>t.name===theme)?theme:theme==="Bareket"?"Green":theme==="Shesh"?"Malchus":"Beseder Default",mode:["light","dark","system"].includes(p?.mode)?p.mode:"light"}; } catch {return defaults;}
 }
 const rgb=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const mix=(a:string,b:string,w:number)=>rgb(a).map((v,i)=>Math.round(v*(1-w)+rgb(b)[i]*w)).join(" ");
@@ -340,8 +340,8 @@ const catalog: Collection[] = [
     ]
   },
   {
-    "name": "Colors of the Mishkan",
-    "description": "Sacred textiles and colors",
+    "name": "Sacred Colors",
+    "description": "Sacred dyes and royal splendor",
     "themes": [
       {
         "name": "Techelet",
@@ -407,23 +407,113 @@ const catalog: Collection[] = [
         "preserve": false
       },
       {
-        "name": "Shesh",
-        "description": "Fine linen",
+        "name": "Malchus",
+        "description": "Imperial velvet and antique gold",
         "light": [
-          "#F4EFE4",
-          "#FFFBF4",
-          "#8A795E",
-          "#D8CBB5",
-          "#51483B",
-          "#B5A58C"
+          "#E9E5F0",
+          "#F6F1F7",
+          "#62417F",
+          "#91A9CD",
+          "#392B4B",
+          "#963E53"
         ],
         "dark": [
-          "#25241F",
-          "#38362E",
-          "#DED0B5",
-          "#B5A58C",
-          "#F8F1E3",
-          "#C9BCA5"
+          "#171426",
+          "#292039",
+          "#9978C4",
+          "#6488BD",
+          "#F2E8F6",
+          "#A94660"
+        ],
+        "preserve": false
+      }
+    ]
+  },
+  {
+    "name": "Mishkan",
+    "description": "Sacred craftsmanship and splendor",
+    "themes": [
+      {
+        "name": "Precious Metals",
+        "description": "Gold, silver and copper",
+        "light": [
+          "#F8E8BE",
+          "#FFF5E3",
+          "#B58A42",
+          "#D9DFE9",
+          "#51402E",
+          "#C88965"
+        ],
+        "dark": [
+          "#28252D",
+          "#3B3439",
+          "#E7C67C",
+          "#C6CFDF",
+          "#FFF1DB",
+          "#C18462"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Shoham",
+        "description": "Pearlescent stone and polished darkness",
+        "light": [
+          "#F4F0EB",
+          "#FAF7F5",
+          "#777184",
+          "#C9C3CE",
+          "#413B4B",
+          "#9893A6"
+        ],
+        "dark": [
+          "#13131B",
+          "#292631",
+          "#A99BBF",
+          "#777083",
+          "#F0EAF5",
+          "#C9C3CE"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Choshen",
+        "description": "Twelve precious stones",
+        "light": [
+          "#E8DFF6",
+          "#F7F1FC",
+          "#7654A8",
+          "#83B8AB",
+          "#443452",
+          "#D98B9B"
+        ],
+        "dark": [
+          "#201D35",
+          "#352D49",
+          "#B398E5",
+          "#43B29B",
+          "#F6ECFF",
+          "#E5BD67"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Bigdei Kehunah",
+        "description": "Royal blue and embroidered gold",
+        "light": [
+          "#F8F0DF",
+          "#FFF9EF",
+          "#4269AE",
+          "#D5AF5B",
+          "#344362",
+          "#A05A85"
+        ],
+        "dark": [
+          "#172441",
+          "#293A56",
+          "#7599DE",
+          "#E7C36F",
+          "#F9EBD6",
+          "#B87AAE"
         ],
         "preserve": false
       }
@@ -1188,7 +1278,7 @@ function applyOriginal(p:Preference){
  for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
 }
 // Reference themes have individually tuned component roles. Never change them in the shared pass.
-const artThemes=new Set(["Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah"]);
+const artThemes=new Set(["Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah","Malchus","Precious Metals","Shoham","Choshen","Bigdei Kehunah"]);
 const referenceThemes=new Set(["Apple & Honey","Sukkos","Matza","Avatiach","Onyx"]);
 const essentials=new Set(["Beseder Default","Blue","Green","Purple"]);
 function roles(theme:CatalogTheme,dark:boolean){
@@ -1199,7 +1289,7 @@ function roles(theme:CatalogTheme,dark:boolean){
  const surface=artThemes.has(theme.name)?rawSurface:mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
  // Separate navigation from primary actions; when three colors exist, give the third a real role.
  const nav=essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Fig"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||(theme.name==="Earth & Heaven"&&!dark)?tertiary:accent;
- const progress=essentials.has(theme.name)?accent:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
+ const progress=theme.name==="Malchus"?tertiary:essentials.has(theme.name)?accent:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
  return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
 }
 function apply(p:Preference){
