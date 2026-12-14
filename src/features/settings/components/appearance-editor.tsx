@@ -345,64 +345,64 @@ const catalog: Collection[] = [
     "themes": [
       {
         "name": "Techelet",
-        "description": "Clear sky / deep sapphire",
+        "description": "Celestial silk",
         "light": [
-          "#DCEBFD",
-          "#EDF5FF",
-          "#2864B7",
-          "#A5CBF7",
-          "#18375C",
-          "#81A5E7"
+          "#E0EAFB",
+          "#EFF4FF",
+          "#4269B4",
+          "#B0BCE9",
+          "#293E6C",
+          "#8BB9E7"
         ],
         "dark": [
-          "#101C35",
-          "#1B2C4B",
-          "#91B8FA",
-          "#4773B2",
-          "#E3EDFF",
-          "#B9D1F6"
+          "#111D38",
+          "#202F50",
+          "#91B6F4",
+          "#9294D2",
+          "#E8F0FF",
+          "#C4DDFB"
         ],
         "preserve": false
       },
       {
         "name": "Argaman",
-        "description": "Lilac silk / plum velvet",
+        "description": "Imperial amethyst and reddish royal purple",
         "light": [
-          "#F0E2F8",
-          "#F8EDF9",
-          "#7544AD",
-          "#E7A5D0",
-          "#422354",
-          "#BBA3EA"
+          "#EEE2F5",
+          "#F8EFFA",
+          "#80457F",
+          "#D6A6CE",
+          "#4E305F",
+          "#B6A0DE"
         ],
         "dark": [
-          "#201329",
-          "#35203F",
-          "#CBA5F1",
-          "#A95C8B",
-          "#F5E5FA",
-          "#B391DC"
+          "#231329",
+          "#39213F",
+          "#C99DDB",
+          "#C17EA9",
+          "#F5E6F9",
+          "#A89BDD"
         ],
         "preserve": false
       },
       {
         "name": "Tola'at Shani",
-        "description": "Sacred scarlet",
+        "description": "Sacred scarlet silk",
         "light": [
-          "#F9E2E4",
-          "#FFF1F2",
-          "#A52D46",
-          "#E78D96",
-          "#572437",
-          "#D5A4AC"
+          "#F7E5E3",
+          "#FFF2EF",
+          "#B43B43",
+          "#EBA49C",
+          "#652B35",
+          "#D2A38B"
         ],
         "dark": [
-          "#30141F",
-          "#492333",
-          "#EF91A0",
-          "#C54C65",
-          "#FFE9ED",
-          "#E9B4BE"
+          "#2A101A",
+          "#401D28",
+          "#E47779",
+          "#C34A53",
+          "#FCE7E5",
+          "#E2B09B"
         ],
         "preserve": false
       },
@@ -1278,7 +1278,7 @@ function applyOriginal(p:Preference){
  for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
 }
 // Reference themes have individually tuned component roles. Never change them in the shared pass.
-const artThemes=new Set(["Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah","Malchus","Precious Metals","Shoham","Choshen","Bigdei Kehunah"]);
+const artThemes=new Set(["Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah","Malchus","Precious Metals","Shoham","Choshen","Bigdei Kehunah","Tola'at Shani"]);
 const referenceThemes=new Set(["Apple & Honey","Sukkos","Matza","Avatiach","Onyx"]);
 const essentials=new Set(["Beseder Default","Blue","Green","Purple"]);
 function roles(theme:CatalogTheme,dark:boolean){
@@ -1289,7 +1289,7 @@ function roles(theme:CatalogTheme,dark:boolean){
  const surface=artThemes.has(theme.name)?rawSurface:mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
  // Separate navigation from primary actions; when three colors exist, give the third a real role.
  const nav=essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Fig"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||(theme.name==="Earth & Heaven"&&!dark)?tertiary:accent;
- const progress=theme.name==="Malchus"?tertiary:essentials.has(theme.name)?accent:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
+ const progress=["Malchus","Techelet","Argaman","Tola\'at Shani"].includes(theme.name)?tertiary:essentials.has(theme.name)?accent:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
  return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
 }
 function apply(p:Preference){
