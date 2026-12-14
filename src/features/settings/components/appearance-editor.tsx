@@ -345,43 +345,43 @@ const catalog: Collection[] = [
       },
       {
         "name": "Havdalah",
-        "description": "Night violet and flame",
+        "description": "Lavender besamim and sacred flame",
         "light": [
-          "#EEE7F6",
-          "#FFF9F1",
-          "#513078",
-          "#B83D49",
-          "#38204F",
-          "#E8AC58"
+          "#EFE6F6",
+          "#F5EDF9",
+          "#79549D",
+          "#D3AD91",
+          "#50365F",
+          "#A8B79B"
         ],
         "dark": [
-          "#140D25",
-          "#251638",
-          "#9465D1",
-          "#DA5250",
-          "#F7EBDD",
-          "#FFBE65"
+          "#190D32",
+          "#302047",
+          "#B49AEF",
+          "#F58B63",
+          "#F5E9FF",
+          "#F6D28C"
         ],
         "preserve": false
       },
       {
         "name": "Shabbos Candles",
-        "description": "Ivory and candlelight",
+        "description": "Pearlescent silver, champagne and glowing amber",
         "light": [
-          "#F8F5ED",
-          "#FFFFFF",
-          "#927648",
-          "#D9CDB4",
-          "#4B4030",
-          "#D9CDB4"
+          "#F1F0F5",
+          "#FAF8F3",
+          "#EBD396",
+          "#D5D8E5",
+          "#4A4657",
+          "#E9AA76"
         ],
         "dark": [
-          "#20201F",
-          "#31312E",
-          "#D8CCB3",
-          "#F4CB77",
-          "#FFF1D0",
-          "#F4CB77"
+          "#191A24",
+          "#292B39",
+          "#F5D99D",
+          "#BFC7DF",
+          "#FFF3DC",
+          "#E9A16C"
         ],
         "preserve": false
       },
@@ -1077,7 +1077,7 @@ function applyOriginal(p:Preference){
  for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
 }
 // Reference themes have individually tuned component roles. Never change them in the shared pass.
-const artThemes=new Set(["Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana"]);
+const artThemes=new Set(["Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles"]);
 const referenceThemes=new Set(["Apple & Honey","Sukkos","Matza","Avatiach","Onyx"]);
 function roles(theme:CatalogTheme,dark:boolean){
  const palette=dark?theme.dark:theme.light;
@@ -1087,7 +1087,7 @@ function roles(theme:CatalogTheme,dark:boolean){
  const surface=artThemes.has(theme.name)?rawSurface:mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
  // Separate navigation from primary actions; when three colors exist, give the third a real role.
  const nav=theme.name==="Havdalah"||theme.name==="Fig"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||(theme.name==="Earth & Heaven"&&!dark)?tertiary:accent;
- const progress=theme.name==="Havdalah"?tertiary:accent;
+ const progress=theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
  return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
 }
 function apply(p:Preference){
