@@ -387,22 +387,22 @@ const catalog: Collection[] = [
       },
       {
         "name": "Challah",
-        "description": "Buttery golden braid",
+        "description": "Golden braids and porcelain blue",
         "light": [
-          "#FFF3D6",
-          "#FFFCF2",
-          "#A76A20",
-          "#F0CB7F",
-          "#765123",
-          "#F0CB7F"
+          "#F7ECD8",
+          "#FFF7E8",
+          "#D8A15D",
+          "#BDD7ED",
+          "#514333",
+          "#91B6D7"
         ],
         "dark": [
-          "#352717",
-          "#49351E",
-          "#E7B45A",
-          "#F2D89F",
-          "#FFF0CE",
-          "#F2D89F"
+          "#192A40",
+          "#293E56",
+          "#F1C789",
+          "#A9C9E8",
+          "#FFF1DC",
+          "#D99A58"
         ],
         "preserve": false
       }
@@ -477,22 +477,22 @@ const catalog: Collection[] = [
       },
       {
         "name": "Chanukah",
-        "description": "Blue and candlelight",
+        "description": "Royal sapphire and miraculous golden light",
         "light": [
-          "#EAF0FA",
-          "#FFFFFF",
-          "#294F9E",
-          "#D5AE4D",
-          "#203763",
-          "#D5AE4D"
+          "#E2ECFC",
+          "#F0F5FF",
+          "#365CA8",
+          "#F0CE7E",
+          "#233E75",
+          "#A9C4F0"
         ],
         "dark": [
-          "#101C3B",
-          "#1D2D53",
-          "#8FAFF1",
-          "#F2CF70",
-          "#EDF3FF",
-          "#F2CF70"
+          "#101B38",
+          "#1D3056",
+          "#8DB5F5",
+          "#F4CE79",
+          "#E9F1FF",
+          "#E9F1FF"
         ],
         "preserve": false
       }
@@ -1077,7 +1077,7 @@ function applyOriginal(p:Preference){
  for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
 }
 // Reference themes have individually tuned component roles. Never change them in the shared pass.
-const artThemes=new Set(["Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles"]);
+const artThemes=new Set(["Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah"]);
 const referenceThemes=new Set(["Apple & Honey","Sukkos","Matza","Avatiach","Onyx"]);
 function roles(theme:CatalogTheme,dark:boolean){
  const palette=dark?theme.dark:theme.light;
