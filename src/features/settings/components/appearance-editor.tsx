@@ -117,11 +117,11 @@ const legacy: Record<string,string> = {"Heaven & Earth":"Earth & Heaven",Blue:"T
 type Mode = "light" | "dark" | "system";
 type Preference = { theme: string; mode: Mode };
 const key = "beseder.appearance.v1";
-const defaults: Preference = {theme:"Techelet",mode:"light"};
+const defaults: Preference = {theme:"Beseder Default",mode:"light"};
 let sessionPreference: Preference | undefined;
 function read(): Preference {
  if(sessionPreference) return sessionPreference;
- try { const p=JSON.parse(localStorage.getItem(key)||"null"); const theme=typeof p?.theme==="string"?(Object.prototype.hasOwnProperty.call(legacy,p.theme)?legacy[p.theme]:p.theme):""; return {theme:catalogThemes.some(t=>t.name===theme)?theme:"Techelet",mode:["light","dark","system"].includes(p?.mode)?p.mode:"light"}; } catch {return defaults;}
+ try { const p=JSON.parse(localStorage.getItem(key)||"null"); const theme=typeof p?.theme==="string"?(Object.prototype.hasOwnProperty.call(legacy,p.theme)?legacy[p.theme]:p.theme):""; return {theme:catalogThemes.some(t=>t.name===theme)?theme:theme==="Bareket"?"Green":"Beseder Default",mode:["light","dark","system"].includes(p?.mode)?p.mode:"light"}; } catch {return defaults;}
 }
 const rgb=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const mix=(a:string,b:string,w:number)=>rgb(a).map((v,i)=>Math.round(v*(1-w)+rgb(b)[i]*w)).join(" ");
@@ -230,7 +230,118 @@ type Collection = {name:string;description:string;themes:CatalogTheme[]};
 const catalog: Collection[] = [
   {
     "name": "Essentials",
-    "description": "Four foundational colors",
+    "description": "Clean everyday design",
+    "themes": [
+      {
+        "name": "Beseder Default",
+        "description": "Balanced functional colors",
+        "light": [
+          "#F1F4F8",
+          "#FFFFFF",
+          "#5579BA",
+          "#40936C",
+          "#28384C",
+          "#D6A24C"
+        ],
+        "dark": [
+          "#151B24",
+          "#232D3B",
+          "#88A7E0",
+          "#79C4A1",
+          "#EDF2FA",
+          "#E4BB76"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Blue",
+        "description": "Classic blue accent",
+        "light": [
+          "#F1F4F8",
+          "#FFFFFF",
+          "#3979CE",
+          "#40936C",
+          "#28384C",
+          "#D6A24C"
+        ],
+        "dark": [
+          "#151B24",
+          "#232D3B",
+          "#8CB8F5",
+          "#79C4A1",
+          "#EDF2FA",
+          "#E4BB76"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Green",
+        "description": "Calm green accent",
+        "light": [
+          "#F1F4F8",
+          "#FFFFFF",
+          "#348565",
+          "#40936C",
+          "#28384C",
+          "#D6A24C"
+        ],
+        "dark": [
+          "#151B24",
+          "#232D3B",
+          "#80C9A5",
+          "#79C4A1",
+          "#EDF2FA",
+          "#E4BB76"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Purple",
+        "description": "Soft purple accent",
+        "light": [
+          "#F1F4F8",
+          "#FFFFFF",
+          "#8965BE",
+          "#40936C",
+          "#28384C",
+          "#D6A24C"
+        ],
+        "dark": [
+          "#151B24",
+          "#232D3B",
+          "#C4A8EF",
+          "#79C4A1",
+          "#EDF2FA",
+          "#E4BB76"
+        ],
+        "preserve": false
+      },
+      {
+        "name": "Onyx",
+        "description": "Timeless graphite",
+        "light": [
+          "#F0F1F3",
+          "#FFFFFF",
+          "#27292E",
+          "#9298A2",
+          "#17181C",
+          "#9298A2"
+        ],
+        "dark": [
+          "#101113",
+          "#212327",
+          "#D5D8DF",
+          "#747982",
+          "#F6F7F9",
+          "#747982"
+        ],
+        "preserve": true
+      }
+    ]
+  },
+  {
+    "name": "Colors of the Mishkan",
+    "description": "Sacred textiles and colors",
     "themes": [
       {
         "name": "Techelet",
@@ -275,44 +386,44 @@ const catalog: Collection[] = [
         "preserve": false
       },
       {
-        "name": "Onyx",
-        "description": "Timeless graphite",
+        "name": "Tola'at Shani",
+        "description": "Sacred scarlet",
         "light": [
-          "#F0F1F3",
-          "#FFFFFF",
-          "#27292E",
-          "#9298A2",
-          "#17181C",
-          "#9298A2"
+          "#F9E2E4",
+          "#FFF1F2",
+          "#A52D46",
+          "#E78D96",
+          "#572437",
+          "#D5A4AC"
         ],
         "dark": [
-          "#101113",
-          "#212327",
-          "#D5D8DF",
-          "#747982",
-          "#F6F7F9",
-          "#747982"
+          "#30141F",
+          "#492333",
+          "#EF91A0",
+          "#C54C65",
+          "#FFE9ED",
+          "#E9B4BE"
         ],
-        "preserve": true
+        "preserve": false
       },
       {
-        "name": "Bareket",
-        "description": "Emerald green",
+        "name": "Shesh",
+        "description": "Fine linen",
         "light": [
-          "#EAF4ED",
-          "#FFFFFF",
-          "#28734F",
-          "#9BC8A9",
-          "#173D2B",
-          "#9BC8A9"
+          "#F4EFE4",
+          "#FFFBF4",
+          "#8A795E",
+          "#D8CBB5",
+          "#51483B",
+          "#B5A58C"
         ],
         "dark": [
-          "#10271D",
-          "#1D382A",
-          "#70C99C",
-          "#376D50",
-          "#E5F5EA",
-          "#376D50"
+          "#25241F",
+          "#38362E",
+          "#DED0B5",
+          "#B5A58C",
+          "#F8F1E3",
+          "#C9BCA5"
         ],
         "preserve": false
       }
@@ -1079,6 +1190,7 @@ function applyOriginal(p:Preference){
 // Reference themes have individually tuned component roles. Never change them in the shared pass.
 const artThemes=new Set(["Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah"]);
 const referenceThemes=new Set(["Apple & Honey","Sukkos","Matza","Avatiach","Onyx"]);
+const essentials=new Set(["Beseder Default","Blue","Green","Purple"]);
 function roles(theme:CatalogTheme,dark:boolean){
  const palette=dark?theme.dark:theme.light;
  const [rawCanvas,rawSurface,primary,accent,ink,tertiary]=palette;
@@ -1086,8 +1198,8 @@ function roles(theme:CatalogTheme,dark:boolean){
  const canvas=artThemes.has(theme.name)?rawCanvas:mixHex(rawCanvas,dark?"#12151B":"#F8F9FB",dark?.24:.42);
  const surface=artThemes.has(theme.name)?rawSurface:mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
  // Separate navigation from primary actions; when three colors exist, give the third a real role.
- const nav=theme.name==="Havdalah"||theme.name==="Fig"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||(theme.name==="Earth & Heaven"&&!dark)?tertiary:accent;
- const progress=theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
+ const nav=essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Fig"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||(theme.name==="Earth & Heaven"&&!dark)?tertiary:accent;
+ const progress=essentials.has(theme.name)?accent:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
  return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
 }
 function apply(p:Preference){
@@ -1196,13 +1308,13 @@ export function AppearanceEditor(){
  <section className="rounded-2xl border border-line bg-surface p-4" data-setting-label="Color theme">
  <div className="flex items-center gap-3"><div className="min-w-0 flex-1"><p className="text-xs font-medium text-text-muted">Current theme</p><h3 className="mt-1 font-semibold">{active.name}</h3><p className="mt-1 text-xs text-text-muted">{active.description}</p></div><div className="flex w-28 shrink-0 gap-1" aria-hidden="true"><MiniPreview theme={active} dark={false}/><MiniPreview theme={active} dark/></div></div>
  </section>
- <div className="px-1"><h3 className="font-semibold">Theme collections</h3><p className="mt-1 text-xs text-text-muted">36 themes · all available during beta</p></div>
+ <div className="px-1"><h3 className="font-semibold">Theme collections</h3><p className="mt-1 text-xs text-text-muted">{catalogThemes.length} themes · all available during beta</p></div>
  {catalog.map((collection,index)=>{
  const open=expanded===collection.name,selected=collection.themes.some(t=>t.name===p.theme),id="appearance-collection-"+index;
  return <section key={collection.name} className="overflow-hidden rounded-2xl border border-line bg-surface" data-setting-label={collection.name}>
  <button type="button" aria-expanded={open} aria-controls={id} onClick={()=>setExpanded(open?"":collection.name)} className="flex min-h-16 w-full items-center gap-3 p-4 text-left">
  <span className="flex w-10 shrink-0 flex-wrap overflow-hidden rounded-lg" aria-hidden="true">{collection.themes.map(t=><span key={t.name} className="h-5 w-1/2" style={{background:preview(t,false)[2]}}/>)}</span>
- <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{collection.name}{selected&&<Check className="ml-1 inline h-4 w-4 text-brand" aria-label="Contains current theme"/>}</span><span className="mt-1 block text-xs text-text-muted">{collection.description} · 4 themes{index===0?" · Free":""}</span></span>
+ <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{collection.name}{selected&&<Check className="ml-1 inline h-4 w-4 text-brand" aria-label="Contains current theme"/>}</span><span className="mt-1 block text-xs text-text-muted">{collection.description} · {collection.themes.length} themes{index===0?" · Free":""}</span></span>
  <ChevronDown aria-hidden="true" className={"h-5 w-5 shrink-0 text-text-muted transition-transform "+(open?"rotate-180":"")}/>
  </button>
  <div id={id} hidden={!open} className="border-t border-line p-3">
