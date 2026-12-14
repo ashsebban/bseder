@@ -188,9 +188,9 @@ function apply(p:Preference){
  values["brand-foreground"]=rgb(dark?"#351524":"#FFFFFF").join(" ");values["selection-foreground"]=values["brand-foreground"];
  }
  if(t[0]==="Apple & Honey"){
- const orchard=dark?{surface:"#3E222B","surface-muted":"#50323A",line:"#50323A","brand-soft":"#50323A",secondary:"#EBC477","secondary-soft":"#50323A","secondary-solid":"#EBC477","secondary-foreground":"#442B20","progress-solid":"#EBC477","progress-track":"#78583F","progress-foreground":"#442B20"}:{surface:"#FFFAEF","surface-muted":"#F5E2B8",line:"#EBD4BA","brand-soft":"#FBE0DD",secondary:"#70491E","secondary-soft":"#F4D38D","secondary-solid":"#F4D38D","secondary-foreground":"#70491E","progress-solid":"#D6A13F","progress-track":"#F5E2B8","progress-foreground":"#442B20"};
+ const orchard=dark?{surface:"#3E222B","surface-muted":"#50323A",line:"#50323A","brand-soft":"#50323A",secondary:"#EBC477","secondary-soft":"#50323A","secondary-solid":"#EBC477","secondary-foreground":"#442B20","progress-solid":"#EBC477","progress-track":"#78583F","progress-foreground":"#442B20"}:{surface:"#FFFAEF","surface-muted":"#F7E7C8",line:"#E7D2B5","brand-soft":"#FBE0DD",secondary:"#70491E","secondary-soft":"#E8BA62","secondary-solid":"#E8BA62","secondary-foreground":"#70491E","progress-solid":"#D6A13F","progress-track":"#F5E2B8","progress-foreground":"#442B20"};
  for(const [k,v] of Object.entries(orchard))values[k]=rgb(v).join(" ");
- values["nav-solid"]=rgb(dark?"#EBC477":"#F4D38D").join(" ");
+ values["nav-solid"]=rgb(dark?"#EBC477":"#E8BA62").join(" ");
  values["nav-foreground"]=rgb("#442B20").join(" ");
  values["secondary-soft"]=values["secondary-solid"];
  values.secondary=values["secondary-foreground"];
@@ -210,7 +210,7 @@ function apply(p:Preference){
  values.text=safeText(typography[dark?2:0],backgrounds);
  values["text-muted"]=safeText(typography[dark?3:1],backgrounds);
  values["text-subtle"]=safeText(typography[dark?3:1],backgrounds);
- values["brand-text"]=safeText(t[0]==="Apple & Honey"&&dark?"#EBC477":primary,backgrounds);
+ values["brand-text"]=safeText(t[0]==="Apple & Honey"?(dark?"#EBC477":"#86551E"):primary,backgrounds);
  for(const [k,v] of Object.entries(values))root.style.setProperty("--color-"+k,v);
 }
 export function AppearanceInitializer(){
