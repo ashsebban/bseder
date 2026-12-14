@@ -1331,3 +1331,14 @@ html[data-theme="sababa"][data-appearance] .theme-secondary { background:rgb(var
 html[data-theme="sababa"][data-appearance="light"] button:is([aria-label="Create goal"],[aria-label="Add task"]) { background:#E8B958; color:#294D69; }
 html[data-theme="sababa"][data-appearance="light"] button[aria-label="User menu"] > * { color:#327E82; }
 html[data-theme="sababa"][data-appearance="dark"] button[aria-label="User menu"] > * { color:#8BD4CA; }
+
+/* Galaxy: restrained aurora accents. */
+html[data-theme="galaxy"][data-appearance="light"] { --galaxy-frame:#DCCDF4; --galaxy-ink:#35366B; --galaxy-aqua:#327F9C; --galaxy-gradient:linear-gradient(90deg,#6654B5,#EABCE8,#50BCD9); --galaxy-feature:linear-gradient(135deg,#F3F8FF,#D6F0FA); }
+html[data-theme="galaxy"][data-appearance="dark"] { --galaxy-frame:#252447; --galaxy-ink:#F2EEFF; --galaxy-aqua:#8EDDF0; --galaxy-gradient:linear-gradient(90deg,#B69AF4,#E5A5DB,#8EDDF0); --galaxy-feature:linear-gradient(135deg,#20213B,#183B50); }
+html[data-theme="galaxy"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) { background:var(--galaxy-frame); }
+html[data-theme="galaxy"][data-appearance] nav[aria-label="Main navigation"] > div > div:first-child > span,
+html[data-theme="galaxy"][data-appearance] .beseder-mobile-nav a:not([aria-current="page"]) { color:var(--galaxy-ink); }
+html[data-theme="galaxy"][data-appearance] .theme-secondary { background:rgb(var(--color-secondary-solid)); color:rgb(var(--color-secondary-foreground)); border-color:rgb(var(--color-secondary-solid)); }
+html[data-theme="galaxy"][data-appearance] .theme-progress-fill { background:var(--galaxy-gradient); }
+html[data-theme="galaxy"][data-appearance] .theme-progress-hero { background:var(--galaxy-feature); }
+html[data-theme="galaxy"][data-appearance] button[aria-label="User menu"] > * { color:var(--galaxy-aqua); }
