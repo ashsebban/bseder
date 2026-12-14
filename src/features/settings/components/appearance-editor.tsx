@@ -887,20 +887,20 @@ const catalog: Collection[] = [
         "name": "Lavender",
         "description": "Dreamy lavender",
         "light": [
-          "#F0E6F8",
-          "#FBF6FF",
-          "#8654AE",
-          "#D6B9EA",
-          "#55376D",
-          "#B6C8AB"
+          "#F6E6F4",
+          "#FFF7FC",
+          "#9860B5",
+          "#EDB5D8",
+          "#62406F",
+          "#B9AFE8"
         ],
         "dark": [
-          "#291B37",
-          "#3D294E",
-          "#D4ADEE",
-          "#B78DCF",
-          "#F6E9FF",
-          "#B8C9AD"
+          "#2D1D3C",
+          "#44304F",
+          "#D5A8F0",
+          "#E8A3CA",
+          "#FCEAF8",
+          "#ABA5E6"
         ],
         "preserve": false
       },
