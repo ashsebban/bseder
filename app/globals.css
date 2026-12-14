@@ -1306,11 +1306,13 @@ html[data-theme="sukkos"][data-appearance] .beseder-mobile-nav a:not([aria-curre
 html[data-theme="sukkos"][data-appearance] nav[aria-label="Main navigation"] a[aria-current="page"] { background:rgb(var(--color-nav-solid)); color:rgb(var(--color-nav-foreground)); }
 html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] a[aria-current="page"] { background:rgb(var(--color-nav-solid)); color:rgb(var(--color-nav-foreground)); }
 
-/* Apple & Honey: persistent honey framing, independent of goal progress. */
-html[data-theme="apple & honey"][data-appearance="light"] { --orchard-frame:#F4D38D; --orchard-ink:#51331F; }
-html[data-theme="apple & honey"][data-appearance="dark"] { --orchard-frame:#EDC275; --orchard-ink:#51331F; }
-html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] { background:var(--orchard-frame); }
+/* Apple & Honey: wine framing with honey accents. */
+html[data-theme="apple & honey"][data-appearance="dark"] { --orchard-frame:#3E222B; --orchard-ink:#EBC477; }
+html[data-theme="apple & honey"][data-appearance="light"] { --orchard-frame:#FFFAEF; --orchard-ink:#743039; }
+html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] { background:var(--orchard-frame); border-bottom-color:#B58B49; }
 html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] > div > div:first-child > span,
 html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] a:not([aria-current="page"]) { color:var(--orchard-ink); }
-html[data-theme="apple & honey"][data-appearance] .beseder-mobile-nav a[aria-current="page"] { background:var(--orchard-frame); color:var(--orchard-ink); }
-html[data-theme="apple & honey"][data-appearance] .theme-secondary { background:var(--orchard-frame); color:var(--orchard-ink); border-color:var(--orchard-frame); }
+html[data-theme="apple & honey"][data-appearance="dark"] .beseder-mobile-nav a:not([aria-current="page"]) { color:#D1A760; }
+html[data-theme="apple & honey"][data-appearance="dark"] button[aria-label="User menu"] > * { color:#EBC477; border-color:#D1A760; }
+html[data-theme="apple & honey"][data-appearance="dark"] :is(.theme-primary,.theme-primary-icon) { color:#EBC477; }
+html[data-theme="apple & honey"][data-appearance] .theme-secondary { background:rgb(var(--color-secondary-solid)); color:rgb(var(--color-secondary-foreground)); border-color:rgb(var(--color-secondary-solid)); }
