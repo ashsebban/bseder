@@ -1316,3 +1316,7 @@ html[data-theme="apple & honey"][data-appearance="dark"] .beseder-mobile-nav a:n
 html[data-theme="apple & honey"][data-appearance="dark"] button[aria-label="User menu"] > * { color:#EBC477; border-color:#D1A760; }
 html[data-theme="apple & honey"][data-appearance="dark"] :is(.theme-primary,.theme-primary-icon) { color:#EBC477; }
 html[data-theme="apple & honey"][data-appearance] .theme-secondary { background:rgb(var(--color-secondary-solid)); color:rgb(var(--color-secondary-foreground)); border-color:rgb(var(--color-secondary-solid)); }
+
+html[data-theme="apple & honey"][data-appearance="light"] .beseder-mobile-nav a:not([aria-current="page"]) { color:#86551E; }
+html[data-theme="apple & honey"][data-appearance="light"] button[aria-label="User menu"] > * { color:#743039; border-color:#B58B49; }
+html[data-theme="apple & honey"][data-appearance="light"] :is(.theme-primary,.theme-primary-icon) { color:#86551E; }
