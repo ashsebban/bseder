@@ -80,11 +80,11 @@ export const themes = [
     "#19271F"
   ],
   [
-    "Arba Minim",
-    "#566D27",
-    "#D8DF8A",
-    "#F7F7DF",
-    "#252C19"
+    "Sukkos",
+    "#226044",
+    "#BD994D",
+    "#F0F4E8",
+    "#0D241B"
   ],
   [
     "Apple & Honey",
@@ -110,10 +110,10 @@ export const themes = [
 ] as const;
 const layeredPalettes = [["#203D59","#54B6C6","#398BC4"],["#292C33","#8494AC","#A7B0C2"],["#51263E","#D98D9D","#B9A2D8"],["#3C2D58","#A4B9E9","#E1B4DF"],["#294535","#D6C27E","#85B776"],["#453B2C","#91A9C5","#DDBB69"],["#512337","#C9A46C","#A77C99"],["#3A1E62","#5B2E86","#24325B"],["#424055","#C0E1DB","#EAC3D9"],["#514333","#BBA18C","#E5C9A4"],["#285B3B","#80B95B","#C93C56"],["#40552B","#E9D45E","#A47C4B"],["#382024","#B93440","#FFCA60"],["#126F79","#8ED7D7","#EF9953"],["#292D65","#D098F5","#55E1ED"]] as const;
 const rolePalettes = [["#195AA6","#218D9C","#398BC4","#92C9F4","#54B6C6","#398BC4"],["#34363C","#64748B","#858992","#E0E3EA","#8494AC","#A7B0C2"],["#A03E73","#B65B77","#9865A8","#F3A6D0","#D98D9D","#B9A2D8"],["#8054B3","#718BC5","#8054B3","#C3A1F2","#A4B9E9","#C3A1F2"],["#296449","#568044","#B59A50","#A8D4A1","#85B776","#D6C27E"],["#A17C35","#597A9E","#A17C35","#E5C47E","#91A9C5","#E5C47E"],["#702D43","#963F59","#B18A49","#E3A5B6","#963F59","#C9A46C"],["#D9A63D","#60418C","#344A80","#FFC857","#5B2E86","#91A9E5"],["#716487","#9AC8BC","#D9A9C4","#E5D7F5","#C0E1DB","#EAC3D9"],["#B18A55","#806342","#B18A55","#E5C9A4","#BBA18C","#E5C9A4"],["#C93C56","#458C50","#C93C56","#FF829C","#80B95B","#FF829C"],["#D9BE36","#566D27","#718C36","#E9D45E","#40552B","#A8D477"],["#F5C451","#B52D3D","#F5C451","#FFCA60","#B93440","#FFCA60"],["#FFD477","#126F79","#D77B38","#FFD477","#126F79","#EF9953"],["#36B8D8","#4C53A8","#36B8D8","#8DDEFF","#D098F5","#55E1ED"]] as const;
-const refinedPalettes = [["#F0F5FA","#151F2B","#195AA6","#A5CFF0"],["#F5F5F6","#17181C","#414650","#D3D7E0"],["#FCF2F6","#251C25","#963C69","#E9A4C7"],["#F7F3FC","#211B2C","#7650A3","#C7A9EB"],["#F3F6ED","#19241D","#34664B","#A9CDA8"],["#FAF6ED","#25221D","#806024","#E5C58A"],["#FAF1F3","#281B22","#823A50","#E7A9B9"],["#F7F2FB","#21182E","#684596","#C6A5EA"],["#F5F3F8","#292833","#716487","#D6C7EB"],["#FBF5EC","#2B251F","#806342","#E5C9A4"],["#F9DDE4","#192D23","#B94B70","#D96B92"],["#F7F7E9","#252A1D","#596B32","#D5DB91"],["#FFF3DB","#301E24","#B5444D","#B94D59"],["#FFF8E7","#192B30","#126F79","#8ED7D7"],["#F0F1FC","#15182C","#5058A5","#AEB7FA"]] as const;
-const textPalettes = [["#20384D","#536D80","#EDF6FF","#B9D3E6"],["#25262B","#555B65","#F1F2F5","#BBC1CC"],["#49273B","#80546C","#FCEBF4","#DDB8CB"],["#392B50","#6D5A85","#F4EDFF","#D0C1E5"],["#243C2C","#526A50","#F0F5E8","#B7CBB4"],["#403426","#78664D","#FAF0DC","#D4C4A9"],["#482634","#795465","#FBEAF0","#DDB9C9"],["#38284E","#6C5A83","#F7EEDD","#C9C1D5"],["#393348","#6D637D","#F5EFFB","#D4C9E2"],["#48382B","#79644F","#FAEBD8","#D9C4AC"],["#633044","#89606D","#F8DCE6","#C7B4BC"],["#343D20","#626C42","#F4F3DB","#D1D7AE"],["#743039","#88613B","#F8E6C8","#D6B59D"],["#23434A","#526D70","#FFF5DC","#B5D9DA"],["#30345D","#62678B","#F0EEFF","#B7BDE5"]] as const;
+const refinedPalettes = [["#F0F5FA","#151F2B","#195AA6","#A5CFF0"],["#F5F5F6","#17181C","#414650","#D3D7E0"],["#FCF2F6","#251C25","#963C69","#E9A4C7"],["#F7F3FC","#211B2C","#7650A3","#C7A9EB"],["#F3F6ED","#19241D","#34664B","#A9CDA8"],["#FAF6ED","#25221D","#806024","#E5C58A"],["#FAF1F3","#281B22","#823A50","#E7A9B9"],["#F7F2FB","#21182E","#684596","#C6A5EA"],["#F5F3F8","#292833","#716487","#D6C7EB"],["#FBF5EC","#2B251F","#806342","#E5C9A4"],["#F9DDE4","#192D23","#B94B70","#D96B92"],["#F0F4E8","#0D241B","#226044","#BD994D"],["#FFF3DB","#301E24","#B5444D","#B94D59"],["#FFF8E7","#192B30","#126F79","#8ED7D7"],["#F0F1FC","#15182C","#5058A5","#AEB7FA"]] as const;
+const textPalettes = [["#20384D","#536D80","#EDF6FF","#B9D3E6"],["#25262B","#555B65","#F1F2F5","#BBC1CC"],["#49273B","#80546C","#FCEBF4","#DDB8CB"],["#392B50","#6D5A85","#F4EDFF","#D0C1E5"],["#243C2C","#526A50","#F0F5E8","#B7CBB4"],["#403426","#78664D","#FAF0DC","#D4C4A9"],["#482634","#795465","#FBEAF0","#DDB9C9"],["#38284E","#6C5A83","#F7EEDD","#C9C1D5"],["#393348","#6D637D","#F5EFFB","#D4C9E2"],["#48382B","#79644F","#FAEBD8","#D9C4AC"],["#633044","#89606D","#F8DCE6","#C7B4BC"],["#153D2B","#526B50","#F3E9CF","#B7CDB7"],["#743039","#88613B","#F8E6C8","#D6B59D"],["#23434A","#526D70","#FFF5DC","#B5D9DA"],["#30345D","#62678B","#F0EEFF","#B7BDE5"]] as const;
 const collections = ["Essentials", "Signature", "Imagination"] as const;
-const legacy: Record<string,string> = {Blue:"Techelet",Blossom:"Rose",Evergreen:"Eden",Ocean:"Techelet",Pomegranate:"Apple & Honey",Sefarim:"Kiddush"};
+const legacy: Record<string,string> = {Blue:"Techelet",Blossom:"Rose",Evergreen:"Eden",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush"};
 type Mode = "light" | "dark" | "system";
 type Preference = { theme: string; mode: Mode };
 const key = "beseder.appearance.v1";
@@ -190,6 +190,10 @@ function apply(p:Preference){
  if(t[0]==="Apple & Honey"){
  const orchard=dark?{surface:"#49292F","surface-muted":"#65433B",line:"#65433B","brand-soft":"#65433B",secondary:"#EDC275","secondary-soft":"#65433B","secondary-solid":"#EDC275","secondary-foreground":"#51331F","progress-solid":"#EDC275","progress-track":"#65433B","progress-foreground":"#51331F"}:{surface:"#FFFAEF","surface-muted":"#F5E2B8",line:"#EBD4BA","brand-soft":"#FBE0DD",secondary:"#70491E","secondary-soft":"#F4D38D","secondary-solid":"#F4D38D","secondary-foreground":"#70491E","progress-solid":"#D6A13F","progress-track":"#F5E2B8","progress-foreground":"#51331F"};
  for(const [k,v] of Object.entries(orchard))values[k]=rgb(v).join(" ");
+ }
+ if(t[0]==="Sukkos"){
+ const garden=dark?{surface:"#153D2B","surface-muted":"#226044",line:"#315A43","brand-soft":"#226044","secondary-soft":"#226044",secondary:"#E7CB89","secondary-solid":"#226044","secondary-foreground":"#F3E9CF","progress-solid":"#E7CB89","progress-track":"#226044","nav-solid":"#BD994D","nav-foreground":"#0D241B","selection-foreground":"#0D241B","brand-foreground":"#0D241B"}:{surface:"#FFFCF3","surface-muted":"#E1EAD7",line:"#D6DFCE","brand-soft":"#DCE8D6","secondary-soft":"#E7CB89",secondary:"#514226","secondary-solid":"#E7CB89","secondary-foreground":"#514226","progress-solid":"#BD994D","progress-track":"#E9E4D1","nav-solid":"#E7CB89","nav-foreground":"#153D2B","selection-foreground":"#FFFFFF","brand-foreground":"#FFFFFF"};
+ for(const [k,v] of Object.entries(garden))values[k]=rgb(v).join(" ");
  }
  const typography=textPalettes[themes.indexOf(t)]||textPalettes[0];
  const backgrounds=[values.canvas,values.surface,values["surface-muted"],values["brand-soft"]];
