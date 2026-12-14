@@ -130,15 +130,21 @@ export const GET = withApiHandler(async () => {
   const { user: currentUser } = await requireAuth();
   const userId = currentUser.id;
 
-  const records = await db.assignment.findMany({
+  const { records, revision } = await db.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+    const records = await tx.assignment.findMany({
     where: { userId, deletedAt: null, goal: { userId, deletedAt: null }, ...PERSISTED_ASSIGNMENT_WHERE },
     include: { goal: { select: { id: true, clientId: true } } },
     orderBy: { date: "asc" },
   });
 
+    const revision = revisionOf(await tx.assignment.findMany({ where: { userId, deletedAt: null, ...PERSISTED_ASSIGNMENT_WHERE }, select: { id: true, updatedAt: true } }));
+    return { records, revision };
+  });
+
   const assignments = records.map(record => ({ ...dbRecordToDayAssignment(record), id: clientIdentity(record), goalId: clientIdentity(record.goal) }));
 
-  return NextResponse.json({ assignments, revision: revisionOf(records) });
+  return NextResponse.json({ assignments, revision });
 }, { label: "api/assignments GET" });
 
 // ─── PUT /api/assignments ─────────────────────────────────────────────────────
@@ -163,7 +169,7 @@ export const PUT = withApiHandler(async (request: Request) => {
     .sort((a, b) => a.id.localeCompare(b.id));
   const syncAssignments = () => db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
-    const before = await tx.assignment.findMany({ where: { userId, deletedAt: null, goal: { userId, deletedAt: null }, ...PERSISTED_ASSIGNMENT_WHERE }, select: { id: true, updatedAt: true } });
+    const before = await tx.assignment.findMany({ where: { userId, deletedAt: null, ...PERSISTED_ASSIGNMENT_WHERE }, select: { id: true, updatedAt: true } });
     if (expectedRevision !== null && expectedRevision !== revisionOf(before)) throw new ApiRouteError("Sync conflict: server data changed", 409);
     const ownGoals = indexClientIds(await tx.goal.findMany({
       where: { userId, deletedAt: null }, select: { id: true, clientId: true },
@@ -203,10 +209,10 @@ export const PUT = withApiHandler(async (request: Request) => {
     }
     // Any failed write rolls the entire snapshot back; never silently discard rows.
     await tx.assignment.updateMany({
-      where: { userId, deletedAt: null, ...PERSISTED_ASSIGNMENT_WHERE, id: { notIn: incomingDbIds } },
+      where: { userId, deletedAt: null, goal: { userId, deletedAt: null }, ...PERSISTED_ASSIGNMENT_WHERE, id: { notIn: incomingDbIds } },
       data: { deletedAt: new Date() },
     });
-    return revisionOf(await tx.assignment.findMany({ where: { userId, deletedAt: null, goal: { userId, deletedAt: null }, ...PERSISTED_ASSIGNMENT_WHERE }, select: { id: true, updatedAt: true } }));
+    return revisionOf(await tx.assignment.findMany({ where: { userId, deletedAt: null, ...PERSISTED_ASSIGNMENT_WHERE }, select: { id: true, updatedAt: true } }));
   }, { maxWait: 10_000, timeout: 30_000 });
 
   let revision: string | undefined;
