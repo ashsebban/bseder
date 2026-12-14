@@ -110,6 +110,7 @@ export const themes = [
 ] as const;
 const layeredPalettes = [["#203D59","#54B6C6","#398BC4"],["#292C33","#8494AC","#A7B0C2"],["#51263E","#D98D9D","#B9A2D8"],["#3C2D58","#A4B9E9","#E1B4DF"],["#294535","#D6C27E","#85B776"],["#453B2C","#91A9C5","#DDBB69"],["#512337","#C9A46C","#A77C99"],["#3A1E62","#5B2E86","#24325B"],["#424055","#C0E1DB","#EAC3D9"],["#514333","#BBA18C","#E5C9A4"],["#285B3B","#80B95B","#C93C56"],["#40552B","#E9D45E","#A47C4B"],["#382024","#B93440","#FFCA60"],["#126F79","#8ED7D7","#EF9953"],["#292D65","#D098F5","#55E1ED"]] as const;
 const rolePalettes = [["#195AA6","#218D9C","#398BC4","#92C9F4","#54B6C6","#398BC4"],["#34363C","#64748B","#858992","#E0E3EA","#8494AC","#A7B0C2"],["#A03E73","#B65B77","#9865A8","#F3A6D0","#D98D9D","#B9A2D8"],["#8054B3","#718BC5","#8054B3","#C3A1F2","#A4B9E9","#C3A1F2"],["#296449","#568044","#B59A50","#A8D4A1","#85B776","#D6C27E"],["#A17C35","#597A9E","#A17C35","#E5C47E","#91A9C5","#E5C47E"],["#702D43","#963F59","#B18A49","#E3A5B6","#963F59","#C9A46C"],["#D9A63D","#60418C","#344A80","#FFC857","#5B2E86","#91A9E5"],["#716487","#9AC8BC","#D9A9C4","#E5D7F5","#C0E1DB","#EAC3D9"],["#B18A55","#806342","#B18A55","#E5C9A4","#BBA18C","#E5C9A4"],["#C93C56","#458C50","#C93C56","#FF829C","#80B95B","#FF829C"],["#D9BE36","#566D27","#718C36","#E9D45E","#40552B","#A8D477"],["#F5C451","#B52D3D","#F5C451","#FFCA60","#B93440","#FFCA60"],["#FFD477","#126F79","#D77B38","#FFD477","#126F79","#EF9953"],["#36B8D8","#4C53A8","#36B8D8","#8DDEFF","#D098F5","#55E1ED"]] as const;
+const refinedPalettes = [["#F0F5FA","#151F2B","#195AA6","#A5CFF0"],["#F5F5F6","#17181C","#414650","#D3D7E0"],["#FCF2F6","#251C25","#963C69","#E9A4C7"],["#F7F3FC","#211B2C","#7650A3","#C7A9EB"],["#F3F6ED","#19241D","#34664B","#A9CDA8"],["#FAF6ED","#25221D","#806024","#E5C58A"],["#FAF1F3","#281B22","#823A50","#E7A9B9"],["#F7F2FB","#21182E","#684596","#C6A5EA"],["#F5F3F8","#292833","#716487","#D6C7EB"],["#FBF5EC","#2B251F","#806342","#E5C9A4"],["#FFF2F5","#151F1A","#AD3454","#F18DA5"],["#F7F7E9","#252A1D","#596B32","#D5DB91"],["#FFF8EB","#25191C","#B52D3D","#F2A0A5"],["#FFF8E7","#192B30","#126F79","#8ED7D7"],["#F0F1FC","#15182C","#5058A5","#AEB7FA"]] as const;
 const textPalettes = [["#20384D","#536D80","#EDF6FF","#B9D3E6"],["#25262B","#555B65","#F1F2F5","#BBC1CC"],["#49273B","#80546C","#FCEBF4","#DDB8CB"],["#392B50","#6D5A85","#F4EDFF","#D0C1E5"],["#243C2C","#526A50","#F0F5E8","#B7CBB4"],["#403426","#78664D","#FAF0DC","#D4C4A9"],["#482634","#795465","#FBEAF0","#DDB9C9"],["#38284E","#6C5A83","#F7EEDD","#C9C1D5"],["#393348","#6D637D","#F5EFFB","#D4C9E2"],["#48382B","#79644F","#FAEBD8","#D9C4AC"],["#4C2935","#805561","#FBEAF0","#C4D9BD"],["#343D20","#626C42","#F4F3DB","#D1D7AE"],["#49272A","#86605A","#F9E8CF","#D9B9B2"],["#23434A","#526D70","#FFF5DC","#B5D9DA"],["#30345D","#62678B","#F0EEFF","#B7BDE5"]] as const;
 const collections = ["Essentials", "Signature", "Imagination"] as const;
 const legacy: Record<string,string> = {Blue:"Techelet",Blossom:"Rose",Evergreen:"Eden",Ocean:"Techelet",Pomegranate:"Apple & Honey",Sefarim:"Kiddush"};
@@ -163,6 +164,23 @@ function apply(p:Preference){
  values[name+"-solid"]=color.join(" ");
  values[name+"-foreground"]=contrast(color,[255,255,255])>=4.5?"255 255 255":"0 0 0";
  }
+ const refined=refinedPalettes[themes.indexOf(t)]||refinedPalettes[0];
+ const base=refined[dark?1:0], primary=refined[dark?3:2];
+ const complementary=role[dark?5:2];
+ values.canvas=rgb(base).join(" ");
+ values.surface=dark?mix(base,"#FFFFFF",.045):mix("#FFFFFF",base,.18);
+ values["surface-muted"]=dark?mix(base,"#FFFFFF",.085):mix(base,primary,.045);
+ values.line=mix(base,dark?"#FFFFFF":"#000000",dark?.13:.10);
+ values.brand=rgb(primary).join(" ");
+ values["brand-soft"]=mix(base,primary,dark?.16:.09);
+ values["brand-strong"]=mix(primary,dark?"#FFFFFF":"#000000",.12);
+ const ink=dark?mix(base,"#000000",.20):"255 255 255";
+ const fg=contrast(rgb(primary),ink.split(" ").map(Number))>=4.5?ink:contrast(rgb(primary),[255,255,255])>=4.5?"255 255 255":"0 0 0";
+ values["brand-foreground"]=fg;
+ for(const name of ["nav","selection"]){values[name+"-solid"]=values.brand;values[name+"-foreground"]=fg;}
+ values["progress-solid"]=rgb(complementary).join(" ");
+ values["progress-foreground"]=contrast(rgb(complementary),[255,255,255])>=4.5?"255 255 255":ink;
+ values["progress-track"]=mix(base,primary,dark?.16:.10);
  const typography=textPalettes[themes.indexOf(t)]||textPalettes[0];
  const backgrounds=[values.canvas,values.surface,values["surface-muted"],values["brand-soft"]];
  const safeText=(hex:string,bgs:string[])=>{
@@ -173,7 +191,7 @@ function apply(p:Preference){
  values.text=safeText(typography[dark?2:0],backgrounds);
  values["text-muted"]=safeText(typography[dark?3:1],backgrounds);
  values["text-subtle"]=safeText(typography[dark?3:1],backgrounds);
- values["brand-text"]=safeText(accent,backgrounds);
+ values["brand-text"]=safeText(primary,backgrounds);
  for(const [k,v] of Object.entries(values))root.style.setProperty("--color-"+k,v);
 }
 export function AppearanceInitializer(){
@@ -187,6 +205,6 @@ export function AppearanceEditor(){
  function update(next:Preference){setP(next);apply(next);try{localStorage.setItem(key,JSON.stringify(next));setStatus("Saved on this device");}catch{setStatus("Applied for this session only");}}
  return <div className="space-y-4">
  <section className="rounded-xl border border-line bg-surface p-4" data-setting-label="Display mode"><h3 className="font-semibold">Display mode</h3><div className="mt-3 grid grid-cols-3 gap-2">{(["light","dark","system"] as const).map(mode=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>update({...p,mode})} className={"min-h-11 rounded-lg border border-line capitalize "+(p.mode===mode?"bg-brand-soft text-brand font-semibold":"bg-surface text-text")}>{mode}</button>)}</div></section>
- {[0,5,10].map(start=><section key={start} className="rounded-xl border border-line bg-surface p-4" data-setting-label={start?"Premium themes":"Color theme"}><h3 className="font-semibold">{collections[start/5]}</h3>{start>0&&<p className="mt-1 text-xs text-text-muted">Premium collection · Unlocked during beta</p>}<div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">{themes.slice(start,start+5).map(t=><button key={t[0]} type="button" aria-pressed={p.theme===t[0]} onClick={()=>update({...p,theme:t[0]})} className={"min-w-0 rounded-xl border p-2 text-left "+(p.theme===t[0]?"border-brand ring-2 ring-brand":"border-line")}><span className="flex h-14 overflow-hidden rounded-lg" aria-hidden="true">{[false,true].map(d=><span key={String(d)} className="flex flex-1 flex-col justify-center gap-1 p-1.5" style={{background:d?t[4]:t[3]}}>{rolePalettes[themes.indexOf(t)].slice(d?3:0,d?6:3).map((color,i)=><span key={i} className="block h-2 rounded" style={{background:color}}/>)}</span>)}</span><span className="mt-2 block text-sm font-medium">{t[0]}{p.theme===t[0]?" ✓":""}</span></button>)}</div></section>)}
+ {[0,5,10].map(start=><section key={start} className="rounded-xl border border-line bg-surface p-4" data-setting-label={start?"Premium themes":"Color theme"}><h3 className="font-semibold">{collections[start/5]}</h3>{start>0&&<p className="mt-1 text-xs text-text-muted">Premium collection · Unlocked during beta</p>}<div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">{themes.slice(start,start+5).map(t=><button key={t[0]} type="button" aria-pressed={p.theme===t[0]} onClick={()=>update({...p,theme:t[0]})} className={"min-w-0 rounded-xl border p-2 text-left "+(p.theme===t[0]?"border-brand ring-2 ring-brand":"border-line")}><span className="flex h-14 overflow-hidden rounded-lg" aria-hidden="true">{[false,true].map(d=><span key={String(d)} className="flex flex-1 flex-col justify-center gap-1 p-1.5" style={{background:refinedPalettes[themes.indexOf(t)][d?1:0]}}>{[refinedPalettes[themes.indexOf(t)][d?3:2],rolePalettes[themes.indexOf(t)][d?5:2]].map((color,i)=><span key={i} className="block h-2 rounded" style={{background:color}}/>)}</span>)}</span><span className="mt-2 block text-sm font-medium">{t[0]}{p.theme===t[0]?" ✓":""}</span></button>)}</div></section>)}
  <button type="button" className="min-h-11 text-sm font-medium text-brand" onClick={()=>update(defaults)}>Reset appearance</button><p role="status" className="text-xs text-text-muted">{status}</p></div>;
 }
