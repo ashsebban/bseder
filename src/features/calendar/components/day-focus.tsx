@@ -813,6 +813,8 @@ function DayChecklist({
         </div>
       </div>
 
+      <ChoshenDailyProgress completed={completedCount} total={totalCount} />
+
       {/* All-done banner */}
       {allDone && (
         <CompletionBanner message="All done for today - great work!" className="mx-4 mt-4" />
@@ -901,6 +903,30 @@ function DayChecklist({
             Plan Tomorrow →
           </button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+// Theme-only supplement: use the same occurrence counts as the daily checklist.
+function ChoshenDailyProgress({ completed, total }: { completed: number; total: number }) {
+  const rate = total > 0 ? Math.max(0, Math.min(1, completed / total)) : 0;
+  const illuminated = Math.floor(rate * 12);
+  const percent = Math.round(rate * 100);
+  return (
+    <div className="beseder-choshen-daily mx-3 mt-3 items-center gap-3 rounded-xl border border-line p-3 md:mx-5">
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-semibold text-text">Daily completion</p>
+        <p className="my-1 text-xl font-semibold tabular-nums text-text">{percent}%</p>
+        <div role="progressbar" aria-label="Daily completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="beseder-goal-progress-track h-2 w-full overflow-hidden rounded-full">
+          <div className="beseder-goal-progress-fill h-full rounded-full transition-[width] duration-300" style={{ width: `${rate * 100}%` }} />
+        </div>
+        <p className="mt-1 text-xs text-text-muted">{completed}/{total} goals and tasks complete</p>
+      </div>
+      <div className="beseder-choshen-gems" aria-hidden="true">
+        {Array.from({ length: 12 }, (_, i) => (
+          <span key={i} className="beseder-choshen-gem" data-lit={i < illuminated ? "true" : "false"} />
+        ))}
       </div>
     </div>
   );

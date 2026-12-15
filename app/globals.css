@@ -1682,3 +1682,46 @@ html[data-theme="galaxy"][data-appearance="light"] :is(button,a).bg-brand.text-w
 html[data-theme="galaxy"][data-appearance="dark"] :is(button,a).bg-brand.text-white { color:#100920; }
 html[data-theme="galaxy"][data-appearance] :is(.theme-progress-hero,.rounded-xl.border.bg-white,.rounded-2xl.border.bg-surface) { border-color:#A081CC; }
 html[data-theme="earth & heaven"][data-appearance="dark"] .theme-progress-fill { box-shadow:0 0 9px #DCEBFF55; }
+
+/* Choshen: twelve artistic gemstone colors; illumination follows actual daily completion. */
+.beseder-choshen-daily { display:none; }
+html[data-theme="choshen"][data-appearance] .beseder-choshen-daily { display:flex; background:var(--beseder-custom-feature); }
+.beseder-choshen-gems { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:3px; width:clamp(54px, 20vw, 82px); padding:5px; flex-shrink:0; background:linear-gradient(135deg,#F8E2A4,#A77B32,#E6C581); border:1px solid #A77B32; border-radius:7px; }
+.beseder-choshen-gem { position:relative; display:block; aspect-ratio:1; border:1px solid #BCA15B; border-radius:3px; background:#756D80; opacity:.62; transition:background .25s,box-shadow .25s,opacity .25s; }
+.beseder-choshen-gem::before { content:""; position:absolute; inset:0; background:conic-gradient(from 45deg,#FFFFFF65,#FFFFFF05 25%,#00000035 50%,#FFFFFF40 75%,#FFFFFF65); clip-path:polygon(0 0,100% 0,100% 100%,0 100%,25% 75%,75% 75%,75% 25%,25% 25%,0 0); }
+.beseder-choshen-gem[data-lit="true"] { opacity:1; background:var(--gem); box-shadow:0 0 5px var(--gem),inset 0 0 3px #FFFFFF99; }
+.beseder-choshen-gem[data-lit="true"]::after { content:""; position:absolute; top:2px; left:2px; width:35%; height:35%; background:#FFFFFFBB; clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); }
+html[data-theme="choshen"][data-appearance="light"] .beseder-choshen-gem:nth-child(1) { --gem:#D98C9D; }
+html[data-theme="choshen"][data-appearance="light"] .beseder-choshen-gem:nth-child(2) { --gem:#E7C17B; }
+html[data-theme="choshen"][data-appearance="light"] .beseder-choshen-gem:nth-child(3) { --gem:#A6C68F; }
+html[data-theme="choshen"][data-appearance="light"] .beseder-choshen-gem:nth-child(4) { --gem:#83C9C5; }
+html[data-theme="choshen"][data-appearance="light"] .beseder-choshen-gem:nth-child(5) { --gem:#94A9DF; }
+html[data-theme="choshen"][data-appearance="light"] .beseder-choshen-gem:nth-child(6) { --gem:#B49AD9; }
+html[data-theme="choshen"][data-appearance="light"] .beseder-choshen-gem:nth-child(7) { --gem:#EAC2DC; }
+html[data-theme="choshen"][data-appearance="light"] .beseder-choshen-gem:nth-child(8) { --gem:#9AC9E4; }
+html[data-theme="choshen"][data-appearance="light"] .beseder-choshen-gem:nth-child(9) { --gem:#A9D8BC; }
+html[data-theme="choshen"][data-appearance="light"] .beseder-choshen-gem:nth-child(10) { --gem:#D8B6E9; }
+html[data-theme="choshen"][data-appearance="light"] .beseder-choshen-gem:nth-child(11) { --gem:#F0D6A4; }
+html[data-theme="choshen"][data-appearance="light"] .beseder-choshen-gem:nth-child(12) { --gem:#D8D5E9; }
+html[data-theme="choshen"][data-appearance="dark"] .beseder-choshen-gem:nth-child(1) { --gem:#D65377; }
+html[data-theme="choshen"][data-appearance="dark"] .beseder-choshen-gem:nth-child(2) { --gem:#F1AD54; }
+html[data-theme="choshen"][data-appearance="dark"] .beseder-choshen-gem:nth-child(3) { --gem:#79C86F; }
+html[data-theme="choshen"][data-appearance="dark"] .beseder-choshen-gem:nth-child(4) { --gem:#31C8AC; }
+html[data-theme="choshen"][data-appearance="dark"] .beseder-choshen-gem:nth-child(5) { --gem:#547FDE; }
+html[data-theme="choshen"][data-appearance="dark"] .beseder-choshen-gem:nth-child(6) { --gem:#A279E1; }
+html[data-theme="choshen"][data-appearance="dark"] .beseder-choshen-gem:nth-child(7) { --gem:#E878B1; }
+html[data-theme="choshen"][data-appearance="dark"] .beseder-choshen-gem:nth-child(8) { --gem:#53B6E6; }
+html[data-theme="choshen"][data-appearance="dark"] .beseder-choshen-gem:nth-child(9) { --gem:#50B47D; }
+html[data-theme="choshen"][data-appearance="dark"] .beseder-choshen-gem:nth-child(10) { --gem:#BE85DF; }
+html[data-theme="choshen"][data-appearance="dark"] .beseder-choshen-gem:nth-child(11) { --gem:#F2CF79; }
+html[data-theme="choshen"][data-appearance="dark"] .beseder-choshen-gem:nth-child(12) { --gem:#D7E0F4; }
+html[data-appearance]:is([data-theme="day & night"],[data-theme="earth & heaven"],[data-theme="galaxy"],[data-theme="precious metals"],[data-theme="atzei shittim"],[data-theme="choshen"],[data-theme="bigdei kehunah"]) .beseder-goal-progress-completed { background:var(--beseder-approved-progress); }
+html[data-theme="precious metals"][data-appearance] .beseder-goal-progress-completed { box-shadow:inset 0 1px 2px #FFFFFF99; }
+html[data-theme="earth & heaven"][data-appearance="dark"] .beseder-goal-progress-completed { box-shadow:inset 0 0 4px #FFFFFF; }
+/* Preserve the gradient hues; an optical veil keeps labels readable at every stop. */
+html[data-theme="galaxy"][data-appearance="light"] :is(button,a).bg-brand.text-white { color:#FFFFFF; background:linear-gradient(#00000030,#00000030),var(--beseder-approved-primary); }
+html[data-theme="precious metals"][data-appearance] :is(button,a).bg-brand.text-white,
+html[data-theme="precious metals"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] { color:#211810; background-image:linear-gradient(#FFFFFF30,#FFFFFF30),var(--beseder-approved-primary); }
+html[data-theme="precious metals"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] { background-image:linear-gradient(#FFFFFF30,#FFFFFF30),var(--beseder-approved-nav); }
+html[data-theme="atzei shittim"][data-appearance="light"] :is(button,a).bg-brand.text-white { color:#FFFFFF; background:linear-gradient(#00000026,#00000026),var(--beseder-approved-primary); }
+@media(prefers-reduced-motion:reduce){.beseder-choshen-gem { transition:none; }}
