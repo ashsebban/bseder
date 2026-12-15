@@ -929,7 +929,7 @@ function ThemedDailyProgress({ completed, total }: { completed: number; total: n
           <span className="beseder-kiddush-cup-reflection" />
         </div>
         <span className="beseder-kiddush-cup-rim" />
-        <span className="beseder-kiddush-cup-stem" />
+        <span className="beseder-kiddush-cup-engraving" />
         <span className="beseder-kiddush-cup-foot" />
       </div>
       <div className="beseder-choshen-gems" aria-hidden="true">
