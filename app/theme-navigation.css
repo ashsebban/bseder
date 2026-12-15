@@ -163,3 +163,28 @@ html[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-act
  border:1px solid rgb(var(--color-line));box-sizing:border-box;
 }
 html[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art{pointer-events:none;}
+
+/* Approved Malchus composition: wide embroidery continues behind the controls.
+   The flex artwork slot is retained for layout; its decorative pseudo-element
+   spans the remaining header from the brand's right edge to the row edge. */
+html[data-theme="malchus"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-row{position:relative;}
+html[data-theme="malchus"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art{position:static;overflow:visible;}
+html[data-theme="malchus"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before{
+ inset:0 0 0 31%;width:auto;height:auto;max-width:none;margin:0;
+ background:var(--malchus-art) center / auto 100% repeat-x;
+ mask-image:linear-gradient(90deg,transparent,#000 25%,#000 85%,#0006);
+}
+html[data-theme="malchus"][data-theme-art="custom"] nav[aria-label="Main navigation"] :is(.beseder-nav-brand,.beseder-nav-links,.beseder-nav-actions){position:relative;z-index:2;}
+html[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-actions button:is([aria-label="User menu"],[aria-label^="Switch to"]){
+ position:relative;background:transparent;border:0;isolation:isolate;
+}
+html[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-actions button:is([aria-label="User menu"],[aria-label^="Switch to"])::before{
+ content:"";position:absolute;inset:5px;border-radius:50%;z-index:-1;
+ background:rgb(var(--color-surface));border:1.3px solid rgb(var(--color-text) / .68);
+ pointer-events:none;
+}
+html[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-actions button:is([aria-label="User menu"],[aria-label^="Switch to"]):hover::before{background:rgb(var(--color-surface-muted));}
+@media(min-width:768px){
+ html[data-theme="malchus"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art{position:relative;overflow:hidden;}
+ html[data-theme="malchus"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before{inset:0;}
+}
