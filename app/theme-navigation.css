@@ -1,12 +1,12 @@
 /* Shared artwork contract: one fixed navigation band, naturally scaled SVG.
    Only the Four Seasons collection has a separate scenery layer.
    Never stretch the illustration, crop the artwork to fill, or overlap controls. */
-html { --beseder-nav-height:68px; --beseder-art-height:58px; --beseder-art-width:220px; }
-@media(max-width:380px){html{--beseder-nav-height:60px;--beseder-art-height:50px;--beseder-art-width:170px;}}
-@media(min-width:768px){html{--beseder-nav-height:76px;--beseder-art-height:64px;--beseder-art-width:256px;}}
+html { --beseder-nav-height:68px; --beseder-art-height:64px; --beseder-art-width:260px; }
+@media(max-width:380px){html{--beseder-nav-height:60px;--beseder-art-height:56px;--beseder-art-width:200px;}}
+@media(min-width:768px){html{--beseder-nav-height:76px;--beseder-art-height:72px;--beseder-art-width:300px;}}
 html[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-row{
   height:var(--beseder-nav-height);min-height:var(--beseder-nav-height);
-  padding-block:4px;gap:8px;
+  padding-block:2px;gap:6px;
 }
 html[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art{
   flex:1 1 0;min-width:0;min-height:0;height:var(--beseder-art-height);
@@ -25,13 +25,13 @@ html[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-
 }
 /* Portrait pieces use the full safe height; wide illustrations use the available width.
    Aspect ratio is always intrinsic. */
-html:is([data-theme="choshen"],[data-theme="shabbos candles"]) {--beseder-art-width:106px;}
+html:is([data-theme="choshen"],[data-theme="shabbos candles"]) {--beseder-art-width:120px;}
 /* Botanical illustrations have a background, unlike the transparent object SVGs.
    Feather the sides of their own image bounds to blend into the navigation band. */
 html[data-theme-art="custom"]:is([data-theme="wheat & barley"],[data-theme="fig"],[data-theme="vineyard"],[data-theme="orchard"]) nav[aria-label="Main navigation"] .beseder-header-art::before{
-  width:min(100%,calc(var(--beseder-art-height) * 1.8));max-width:none;
+  width:min(100%,calc(var(--beseder-art-height) * 2.15));max-width:none;
   background:var(--species-art) center / contain no-repeat;
-  mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
 }
 html[data-theme-art="custom"]:is([data-theme="wheat & barley"],[data-theme="fig"],[data-theme="vineyard"],[data-theme="orchard"]) nav[aria-label="Main navigation"]{
   background:var(--species-canvas);
