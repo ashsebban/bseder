@@ -113,7 +113,7 @@ const layeredPalettes = [["#203D59","#54B6C6","#398BC4"],["#292C33","#8494AC","#
 const rolePalettes = [["#195AA6","#218D9C","#398BC4","#92C9F4","#54B6C6","#398BC4"],["#34363C","#64748B","#858992","#E0E3EA","#8494AC","#A7B0C2"],["#A03E73","#B65B77","#9865A8","#F3A6D0","#D98D9D","#B9A2D8"],["#8054B3","#718BC5","#8054B3","#C3A1F2","#A4B9E9","#C3A1F2"],["#296449","#568044","#B59A50","#A8D4A1","#85B776","#D6C27E"],["#A17C35","#597A9E","#A17C35","#E5C47E","#91A9C5","#E5C47E"],["#702D43","#963F59","#B18A49","#E3A5B6","#963F59","#C9A46C"],["#D9A63D","#60418C","#344A80","#FFC857","#5B2E86","#91A9E5"],["#716487","#9AC8BC","#D9A9C4","#E5D7F5","#C0E1DB","#EAC3D9"],["#B18A55","#806342","#B18A55","#E5C9A4","#BBA18C","#E5C9A4"],["#C93C56","#458C50","#C93C56","#FF829C","#80B95B","#FF829C"],["#D9BE36","#566D27","#718C36","#E9D45E","#40552B","#A8D477"],["#F5C451","#B52D3D","#F5C451","#FFCA60","#B93440","#FFCA60"],["#FFD477","#126F79","#D77B38","#FFD477","#126F79","#EF9953"],["#36B8D8","#4C53A8","#36B8D8","#8DDEFF","#D098F5","#55E1ED"]] as const;
 const refinedPalettes = [["#F0F5FA","#151F2B","#195AA6","#A5CFF0"],["#F5F5F6","#17181C","#414650","#D3D7E0"],["#FCF2F6","#251C25","#963C69","#E9A4C7"],["#F7F3FC","#211B2C","#7650A3","#C7A9EB"],["#F3F6ED","#19241D","#34664B","#A9CDA8"],["#FAF6ED","#25221D","#806024","#E5C58A"],["#FAF1F3","#281B22","#823A50","#E7A9B9"],["#F7F2FB","#21182E","#684596","#C6A5EA"],["#F5F3F8","#292833","#716487","#D6C7EB"],["#FBF5EC","#2B251F","#806342","#E5C9A4"],["#F9DDE4","#192D23","#B94B70","#D96B92"],["#F0F4E8","#0D241B","#226044","#BD994D"],["#FFF3DB","#25171C","#B5444D","#C44E59"],["#F8EBD2","#152C43","#3D789F","#F1C36C"],["#E5E9FA","#101126","#6654B5","#B69AF4"]] as const;
 const textPalettes = [["#20384D","#536D80","#EDF6FF","#B9D3E6"],["#25262B","#555B65","#F1F2F5","#BBC1CC"],["#49273B","#80546C","#FCEBF4","#DDB8CB"],["#392B50","#6D5A85","#F4EDFF","#D0C1E5"],["#243C2C","#526A50","#F0F5E8","#B7CBB4"],["#403426","#78664D","#FAF0DC","#D4C4A9"],["#482634","#795465","#FBEAF0","#DDB9C9"],["#38284E","#6C5A83","#F7EEDD","#C9C1D5"],["#393348","#6D637D","#F5EFFB","#D4C9E2"],["#48382B","#79644F","#FAEBD8","#D9C4AC"],["#633044","#89606D","#F8DCE6","#C7B4BC"],["#153D2B","#526B50","#F3E9CF","#B7CDB7"],["#743039","#88613B","#FFF0D8","#CBB0A2"],["#294D69","#687B80","#FFF0D1","#B5CDE0"],["#35366B","#69688D","#F2EEFF","#ACA9CB"]] as const;
-const legacy: Record<string,string> = {"Heaven & Earth":"Earth & Heaven",Blue:"Default Blue",Green:"Default Green",Purple:"Default Purple",Onyx:"Default Black","Beseder Default":"Default Blue",Blossom:"Rose",Evergreen:"Bareket",Eden:"Bareket",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush",Champagne:"Matza","Shabbos Queen":"Shabbos Candles",Midnight:"Day & Night",Moonlight:"Day & Night","Sunrise, Sunset":"Sunrise & Sunset",Bougainvillea:"Choco B\'Sakit",Shuk:"Choco B\'Sakit","Cherry Blossom":"Peony",Opal:"Peony",Wheat:"Wheat & Barley",Barley:"Wheat & Barley",Grape:"Grape & Olive",Olive:"Grape & Olive",Date:"Pomegranate & Date","Grape & Pomegranate":"Grape & Olive","Olive & Date":"Pomegranate & Date"};
+const legacy: Record<string,string> = {Shoham:"Atzei Shittim","Heaven & Earth":"Earth & Heaven",Blue:"Default Blue",Green:"Default Green",Purple:"Default Purple",Onyx:"Default Black","Beseder Default":"Default Blue",Blossom:"Rose",Evergreen:"Bareket",Eden:"Bareket",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush",Champagne:"Matza","Shabbos Queen":"Shabbos Candles",Midnight:"Day & Night",Moonlight:"Day & Night","Sunrise, Sunset":"Sunrise & Sunset",Bougainvillea:"Choco B\'Sakit",Shuk:"Choco B\'Sakit","Cherry Blossom":"Peony",Opal:"Peony",Wheat:"Wheat & Barley",Barley:"Wheat & Barley",Grape:"Grape & Olive",Olive:"Grape & Olive",Date:"Pomegranate & Date","Grape & Pomegranate":"Grape & Olive","Olive & Date":"Pomegranate & Date"};
 type Mode = "light" | "dark" | "system";
 type Preference = { theme: string; mode: Mode };
 const key = "beseder.appearance.v1";
@@ -414,85 +414,85 @@ const catalog: Collection[] = [
     "themes": [
       {
         "name": "Precious Metals",
-        "description": "Gold, silver and copper",
+        "description": "Brushed gold, silver and copper",
         "light": [
-          "#F8E8BE",
-          "#FFF5E3",
-          "#B58A42",
-          "#D9DFE9",
-          "#51402E",
-          "#C88965"
+          "#F5EAD3",
+          "#FFF8EA",
+          "#A77B32",
+          "#D5DCE5",
+          "#59452E",
+          "#C58A68"
         ],
         "dark": [
-          "#28252D",
-          "#3B3439",
-          "#E7C67C",
-          "#C6CFDF",
-          "#FFF1DB",
-          "#C18462"
+          "#1D1C23",
+          "#302D35",
+          "#E8C77D",
+          "#C7D1E0",
+          "#FFF1D9",
+          "#D19777"
         ],
         "preserve": false
       },
       {
-        "name": "Shoham",
-        "description": "Pearlescent stone and polished darkness",
+        "name": "Atzei Shittim",
+        "description": "Golden acacia and midnight woodwork",
         "light": [
-          "#F4F0EB",
-          "#FAF7F5",
-          "#777184",
-          "#C9C3CE",
-          "#413B4B",
-          "#9893A6"
+          "#F0DFC4",
+          "#FFF6E8",
+          "#986333",
+          "#DAB582",
+          "#65432D",
+          "#C68A49"
         ],
         "dark": [
-          "#13131B",
-          "#292631",
-          "#A99BBF",
-          "#777083",
-          "#F0EAF5",
-          "#C9C3CE"
+          "#241710",
+          "#40291E",
+          "#E2B37B",
+          "#B87950",
+          "#F5E5CF",
+          "#C58C55"
         ],
         "preserve": false
       },
       {
         "name": "Choshen",
-        "description": "Twelve precious stones",
+        "description": "Opalescent and royal gemstones",
         "light": [
-          "#E8DFF6",
-          "#F7F1FC",
-          "#7654A8",
-          "#83B8AB",
-          "#443452",
-          "#D98B9B"
+          "#EEE7F5",
+          "#FFFAFD",
+          "#7955A5",
+          "#B6DFD9",
+          "#48375F",
+          "#E8B0CA"
         ],
         "dark": [
-          "#201D35",
-          "#352D49",
-          "#B398E5",
-          "#43B29B",
-          "#F6ECFF",
-          "#E5BD67"
+          "#17152C",
+          "#29243E",
+          "#B69AE9",
+          "#55C4AC",
+          "#F8EDF9",
+          "#EAC17B"
         ],
         "preserve": false
       },
       {
         "name": "Bigdei Kehunah",
-        "description": "Royal blue and embroidered gold",
+        "description": "White linen and the blue Me’il",
         "light": [
-          "#F8F0DF",
-          "#FFF9EF",
-          "#4269AE",
-          "#D5AF5B",
-          "#344362",
-          "#A05A85"
+          "#F3F0E8",
+          "#FFFFFF",
+          "#285A98",
+          "#E3C78C",
+          "#34435B",
+          "#A43D50"
         ],
         "dark": [
-          "#172441",
-          "#293A56",
-          "#7599DE",
-          "#E7C36F",
-          "#F9EBD6",
-          "#B87AAE"
+          "#142B55",
+          "#203D6B",
+          "#E6C581",
+          "#80B1E8",
+          "#FFF7E7",
+          "#C45B79"
         ],
         "preserve": false
       }
@@ -795,14 +795,14 @@ const catalog: Collection[] = [
       },
       {
         "name": "Day & Night",
-        "description": "Sunny blue / starry midnight",
+        "description": "Radiant daylight and a golden moon",
         "light": [
           "#E1F2FF",
           "#FFFFFF",
           "#397FB8",
           "#F8D96E",
           "#395D84",
-          "#F8D96E"
+          "#91D0F3"
         ],
         "dark": [
           "#080F27",
@@ -810,13 +810,13 @@ const catalog: Collection[] = [
           "#829CEB",
           "#E7D9A1",
           "#EEF3FF",
-          "#E7D9A1"
+          "#B7C8F4"
         ],
         "preserve": false
       },
       {
         "name": "Earth & Heaven",
-        "description": "Pastel woodland / luminous heavens",
+        "description": "Living woodland and luminous heavens",
         "light": [
           "#DFEFFB",
           "#E5F2E5",
@@ -837,24 +837,24 @@ const catalog: Collection[] = [
       },
       {
         "name": "Galaxy",
-        "description": "Lavender, indigo and aqua",
+        "description": "Spiral galaxies and translucent nebulae",
         "light": [
-          "#EDE8FF",
-          "#F8FCFF",
-          "#9376DA",
-          "#7CDDDC",
-          "#574075",
-          "#7CDDDC"
+          "#DDF3F6",
+          "#F4EDFF",
+          "#7952B9",
+          "#91E1E3",
+          "#45335F",
+          "#EAB3E6"
         ],
         "dark": [
-          "#1B1038",
-          "#302052",
-          "#B597F5",
-          "#71DCD9",
-          "#F4E6FF",
-          "#71DCD9"
+          "#0D0925",
+          "#24183F",
+          "#B99AFB",
+          "#70E4DE",
+          "#F3E9FF",
+          "#E9A4F1"
         ],
-        "preserve": true
+        "preserve": false
       }
     ]
   },
@@ -1257,7 +1257,7 @@ function applyOriginal(p:Preference){
  for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
 }
 // Reference themes have individually tuned component roles. Never change them in the shared pass.
-const artThemes=new Set(["Sunrise & Sunset","Chevron","Tiberias","Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah","Malchus","Precious Metals","Shoham","Choshen","Bigdei Kehunah","Tola'at Shani","Spring","Summer","Autumn","Winter","Rose","Lavender","Daisy","Peony","Wheat & Barley","Fig","Grape & Olive","Pomegranate & Date"]);
+const artThemes=new Set(["Day & Night","Galaxy","Sunrise & Sunset","Chevron","Tiberias","Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah","Malchus","Precious Metals","Atzei Shittim","Choshen","Bigdei Kehunah","Tola'at Shani","Spring","Summer","Autumn","Winter","Rose","Lavender","Daisy","Peony","Wheat & Barley","Fig","Grape & Olive","Pomegranate & Date"]);
 const referenceThemes=new Set(["Apple & Honey","Sukkos","Matza","Avatiach"]);
 const essentials=new Set(["Default Blue","Default Green","Default Purple","Default Black"]);
 function roles(theme:CatalogTheme,dark:boolean){
@@ -1267,8 +1267,8 @@ function roles(theme:CatalogTheme,dark:boolean){
  const canvas=(artThemes.has(theme.name)||essentials.has(theme.name))?rawCanvas:mixHex(rawCanvas,dark?"#12151B":"#F8F9FB",dark?.24:.42);
  const surface=(artThemes.has(theme.name)||essentials.has(theme.name))?rawSurface:mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
  // Separate navigation from primary actions; when three colors exist, give the third a real role.
- const nav=essentials.has(theme.name)?primary:theme.name==="Sunrise & Sunset"||theme.name==="Havdalah"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||theme.name==="Tzfat"||(theme.name==="Earth & Heaven"&&!dark)?(theme.name==="Jerusalem"?primary:tertiary):accent;
- const progress=["Wheat & Barley","Fig","Grape & Olive","Pomegranate & Date","Rose","Lavender","Daisy","Peony","Spring","Summer","Autumn","Winter","Malchus","Techelet","Argaman","Tola\'at Shani"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
+ const nav=["Galaxy","Precious Metals","Choshen","Earth & Heaven"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Sunrise & Sunset"||theme.name==="Havdalah"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||theme.name==="Tzfat"||(theme.name==="Earth & Heaven"&&!dark)?(theme.name==="Jerusalem"?primary:tertiary):accent;
+ const progress=["Earth & Heaven","Bigdei Kehunah"].includes(theme.name)?primary:["Galaxy","Precious Metals","Atzei Shittim","Choshen","Day & Night"].includes(theme.name)?tertiary:["Wheat & Barley","Fig","Grape & Olive","Pomegranate & Date","Rose","Lavender","Daisy","Peony","Spring","Summer","Autumn","Winter","Malchus","Techelet","Argaman","Tola\'at Shani"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
  return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
 }
 function apply(p:Preference){
@@ -1280,8 +1280,8 @@ function apply(p:Preference){
  applyOriginal(p);return;
  }else root.dataset.colorRoles="balanced";
  const dark=resolvedDark(p);
- // Keep the established bespoke Galaxy and Sababa framing and gradients.
- if(theme.preserve&&(theme.name==="Galaxy"||theme.name==="Sababa")){
+ // Keep the established bespoke Sababa framing and gradients.
+ if(theme.preserve&&theme.name==="Sababa"){
  applyLegacy(p);
  // These legacy themes already have solid secondary and navigation roles.
  const color=root.style.getPropertyValue("--color-tertiary-solid").trim().split(" ").map(Number);
@@ -1343,7 +1343,7 @@ export function AppearanceModeToggle(){
  </button>;
 }
 function preview(theme:CatalogTheme,dark:boolean):Palette{
- if(!referenceThemes.has(theme.name)&&theme.name!=="Galaxy"&&theme.name!=="Sababa"){
+ if(!referenceThemes.has(theme.name)&&theme.name!=="Sababa"){
  const r=roles(theme,dark);
  return [r.canvas,r.surface,r.primary,r.accent,r.ink,r.nav];
  }
@@ -1356,10 +1356,10 @@ function preview(theme:CatalogTheme,dark:boolean):Palette{
 function MiniPreview({theme,dark}:{theme:CatalogTheme;dark:boolean}){
  const [bg,card,primary,accent,ink,extra]=preview(theme,dark);
  const gradient=theme.name==="Sunrise & Sunset"?(dark?"linear-gradient(110deg,#48203F,#BA355F,#F69B58)":"linear-gradient(110deg,#C6DEFA,#DCCCF6,#F9C5AB)"):theme.name==="Galaxy"?(dark?"linear-gradient(110deg,#302052,#26536A)":"linear-gradient(110deg,#DCCDF4,#B5E6F3)"):undefined;
- return <span className="relative flex min-w-0 flex-1 flex-col gap-1 overflow-hidden rounded-md p-1.5" style={{background:bg,color:ink}}>
+ return <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className="beseder-theme-mini relative flex min-w-0 flex-1 flex-col gap-1 overflow-hidden rounded-md p-1.5" style={{background:bg,color:ink}}>
  <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className="beseder-theme-preview-header flex items-center justify-between rounded-sm px-1 py-0.5" style={{background:gradient??card}}><span className="h-1.5 w-5 rounded-full" style={{background:ink,opacity:.7}}/><span className="h-2 w-2 rounded-full" style={{background:primary}}/></span>
- <span className="flex flex-col gap-1 rounded-sm p-1.5" style={{background:card}}><span className="h-1.5 w-3/4 rounded-full" style={{background:ink,opacity:.6}}/><span className="h-1.5 w-full rounded-full" style={{background:accent}}/><span className="flex gap-1"><span className="h-2 flex-1 rounded-sm" style={{background:primary}}/><span className="h-2 flex-1 rounded-sm" style={{background:extra}}/></span></span>
- <span className="flex justify-around rounded-sm py-1" style={{background:card}}>{[primary,ink,ink].map((c,i)=><span key={i} className="h-1.5 w-1.5 rounded-full" style={{background:c,opacity:i? .45:1}}/>)}</span>
+ <span className="beseder-preview-card flex flex-col gap-1 rounded-sm p-1.5" style={{background:card}}><span className="h-1.5 w-3/4 rounded-full" style={{background:ink,opacity:.6}}/><span className="beseder-preview-progress h-1.5 w-full rounded-full" style={{background:accent}}/><span className="flex gap-1"><span className="beseder-preview-primary h-2 flex-1 rounded-sm" style={{background:primary}}/><span className="beseder-preview-secondary h-2 flex-1 rounded-sm" style={{background:accent}}/></span></span>
+ <span className="flex justify-around rounded-sm py-1" style={{background:card}}>{[extra,ink,ink].map((c,i)=><span key={i} className="h-1.5 w-1.5 rounded-full" style={{background:c,opacity:i? .45:1}}/>)}</span>
  </span>;
 }
 export function AppearanceEditor(){
