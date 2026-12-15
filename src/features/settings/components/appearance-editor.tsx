@@ -776,20 +776,20 @@ const catalog: Collection[] = [
         "name": "Sunrise & Sunset",
         "description": "Pastel dawn / dramatic dusk",
         "light": [
-          "#E7EDFF",
-          "#FFF4EE",
-          "#7169AC",
-          "#F6BAAB",
-          "#514B7D",
-          "#F6BAAB"
+          "#E3EDFC",
+          "#FFF5EB",
+          "#7664AD",
+          "#F4B6A5",
+          "#51436C",
+          "#F5D18D"
         ],
         "dark": [
-          "#241329",
-          "#48203F",
-          "#E66083",
-          "#F69B58",
-          "#FFE7EC",
-          "#F69B58"
+          "#25152F",
+          "#47243E",
+          "#EF87A6",
+          "#F6AD60",
+          "#FFF0E8",
+          "#C09AE2"
         ],
         "preserve": false
       },
@@ -1257,7 +1257,7 @@ function applyOriginal(p:Preference){
  for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
 }
 // Reference themes have individually tuned component roles. Never change them in the shared pass.
-const artThemes=new Set(["Chevron","Tiberias","Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah","Malchus","Precious Metals","Shoham","Choshen","Bigdei Kehunah","Tola'at Shani","Spring","Summer","Autumn","Winter","Rose","Lavender","Daisy","Peony","Wheat & Barley","Fig","Grape & Olive","Pomegranate & Date"]);
+const artThemes=new Set(["Sunrise & Sunset","Chevron","Tiberias","Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah","Malchus","Precious Metals","Shoham","Choshen","Bigdei Kehunah","Tola'at Shani","Spring","Summer","Autumn","Winter","Rose","Lavender","Daisy","Peony","Wheat & Barley","Fig","Grape & Olive","Pomegranate & Date"]);
 const referenceThemes=new Set(["Apple & Honey","Sukkos","Matza","Avatiach"]);
 const essentials=new Set(["Default Blue","Default Green","Default Purple","Default Black"]);
 function roles(theme:CatalogTheme,dark:boolean){
@@ -1267,7 +1267,7 @@ function roles(theme:CatalogTheme,dark:boolean){
  const canvas=(artThemes.has(theme.name)||essentials.has(theme.name))?rawCanvas:mixHex(rawCanvas,dark?"#12151B":"#F8F9FB",dark?.24:.42);
  const surface=(artThemes.has(theme.name)||essentials.has(theme.name))?rawSurface:mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
  // Separate navigation from primary actions; when three colors exist, give the third a real role.
- const nav=essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||theme.name==="Tzfat"||(theme.name==="Earth & Heaven"&&!dark)?(theme.name==="Jerusalem"?primary:tertiary):accent;
+ const nav=essentials.has(theme.name)?primary:theme.name==="Sunrise & Sunset"||theme.name==="Havdalah"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||theme.name==="Tzfat"||(theme.name==="Earth & Heaven"&&!dark)?(theme.name==="Jerusalem"?primary:tertiary):accent;
  const progress=["Wheat & Barley","Fig","Grape & Olive","Pomegranate & Date","Rose","Lavender","Daisy","Peony","Spring","Summer","Autumn","Winter","Malchus","Techelet","Argaman","Tola\'at Shani"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
  return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
 }
