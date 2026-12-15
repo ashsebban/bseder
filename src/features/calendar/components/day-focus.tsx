@@ -813,7 +813,7 @@ function DayChecklist({
         </div>
       </div>
 
-      <ChoshenDailyProgress completed={completedCount} total={totalCount} />
+      <ThemedDailyProgress completed={completedCount} total={totalCount} />
 
       {/* All-done banner */}
       {allDone && (
@@ -908,8 +908,8 @@ function DayChecklist({
   );
 }
 
-// Theme-only supplement: use the same occurrence counts as the daily checklist.
-function ChoshenDailyProgress({ completed, total }: { completed: number; total: number }) {
+// Theme-only supplements use the same occurrence counts as the daily checklist.
+function ThemedDailyProgress({ completed, total }: { completed: number; total: number }) {
   const rate = total > 0 ? Math.max(0, Math.min(1, completed / total)) : 0;
   const illuminated = Math.floor(rate * 12);
   const percent = rate === 1 ? 100 : Math.min(99, Math.round(rate * 100));
@@ -922,6 +922,15 @@ function ChoshenDailyProgress({ completed, total }: { completed: number; total: 
           <div className="beseder-goal-progress-fill h-full rounded-full transition-[width] duration-300" style={{ width: `${rate * 100}%` }} />
         </div>
         <p className="mt-1 text-xs text-text-muted">{completed}/{total} goals and tasks complete</p>
+      </div>
+      <div className="beseder-kiddush-cup" aria-hidden="true">
+        <div className="beseder-kiddush-cup-bowl">
+          <div className="beseder-kiddush-cup-liquid" data-empty={rate === 0 ? "true" : "false"} style={{ height: `${rate * 100}%` }} />
+          <span className="beseder-kiddush-cup-reflection" />
+        </div>
+        <span className="beseder-kiddush-cup-rim" />
+        <span className="beseder-kiddush-cup-stem" />
+        <span className="beseder-kiddush-cup-foot" />
       </div>
       <div className="beseder-choshen-gems" aria-hidden="true">
         {Array.from({ length: 12 }, (_, i) => (
