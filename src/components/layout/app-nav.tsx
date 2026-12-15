@@ -55,15 +55,15 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
   return (
     <>
     <nav aria-label="Main navigation" className="sticky top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm">
-      <div className={cn("mx-auto flex flex-nowrap items-center gap-x-2 gap-y-1 px-4 py-1.5 md:flex-nowrap md:gap-6 md:px-8 md:py-3", maxWidthClassName)}>
+      <div className={cn("beseder-nav-row mx-auto flex flex-nowrap items-center gap-x-2 gap-y-1 px-4 py-1.5 md:flex-nowrap md:gap-6 md:px-8 md:py-3", maxWidthClassName)}>
         {/* Logo */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="beseder-nav-brand flex shrink-0 items-center gap-2">
           <BesederLogo className="h-6 w-6" />
           <span className="text-base font-bold tracking-tight text-text">{siteConfig.name}</span>
         </div>
 
         {/* Nav links */}
-        <div className="hidden min-w-0 items-center gap-1 md:flex">
+        <div className="beseder-nav-links hidden min-w-0 items-center gap-1 md:flex">
           {navLinks.map(({ href, base, label }) => {
             const active = pathname === base || pathname.startsWith(base + "/");
             return (
@@ -91,14 +91,13 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
 
         {/* User avatar + dropdown */}
         {session?.user?.isAdmin && <Link href="/admin" className="text-xs font-semibold text-brand md:hidden">Admin</Link>}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="beseder-nav-actions flex shrink-0 items-center gap-2">
           <AppearanceModeToggle />
           <UserMenu />
         </div>
       </div>
     </nav>
     <div className="beseder-season-scene" aria-hidden="true"><span className="beseder-season-night"/><span className="beseder-season-sun"/><span className="beseder-season-moon"/><span className="beseder-season-land"/><span className="beseder-season-motion"><i style={{"--x":"7%","--y":"20%","--gx":"50%","--glint":"0px","--duration":"19s","--delay":"-0s"} as React.CSSProperties}/><i style={{"--x":"79%","--y":"27%","--gx":"53%","--glint":"7px","--duration":"22s","--delay":"-3.1s"} as React.CSSProperties}/><i style={{"--x":"15%","--y":"34%","--gx":"56%","--glint":"14px","--duration":"25s","--delay":"-6.2s"} as React.CSSProperties}/><i style={{"--x":"73%","--y":"41%","--gx":"59%","--glint":"21px","--duration":"28s","--delay":"-9.3s"} as React.CSSProperties}/><i style={{"--x":"7%","--y":"20%","--gx":"62%","--glint":"0px","--duration":"31s","--delay":"-12.4s"} as React.CSSProperties}/><i style={{"--x":"79%","--y":"27%","--gx":"65%","--glint":"7px","--duration":"19s","--delay":"-15.5s"} as React.CSSProperties}/><i style={{"--x":"15%","--y":"34%","--gx":"68%","--glint":"14px","--duration":"22s","--delay":"-18.6s"} as React.CSSProperties}/><i style={{"--x":"73%","--y":"41%","--gx":"71%","--glint":"21px","--duration":"25s","--delay":"-21.7s"} as React.CSSProperties}/><i style={{"--x":"7%","--y":"20%","--gx":"74%","--glint":"0px","--duration":"28s","--delay":"-24.8s"} as React.CSSProperties}/><i style={{"--x":"79%","--y":"27%","--gx":"77%","--glint":"7px","--duration":"31s","--delay":"-27.900000000000002s"} as React.CSSProperties}/><i style={{"--x":"15%","--y":"34%","--gx":"80%","--glint":"14px","--duration":"19s","--delay":"-31s"} as React.CSSProperties}/><i style={{"--x":"73%","--y":"41%","--gx":"83%","--glint":"21px","--duration":"22s","--delay":"-34.1s"} as React.CSSProperties}/></span><span className="beseder-season-fade"/></div>
-    <div className="beseder-species-art" aria-hidden="true"/>
     <nav aria-label="Mobile navigation" className="beseder-mobile-nav fixed inset-x-0 bottom-0 z-[39] grid grid-cols-4 border-t border-line bg-white px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-2px_12px_rgba(20,31,58,0.035)] md:hidden">
       {mobileLinks.map(({ href, base, label, Icon }) => {
         const active = pathname === base || pathname.startsWith(base + "/");
