@@ -1725,3 +1725,6 @@ html[data-theme="precious metals"][data-appearance] :is(nav[aria-label="Main nav
 html[data-theme="precious metals"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] { background-image:linear-gradient(#FFFFFF30,#FFFFFF30),var(--beseder-approved-nav); }
 html[data-theme="atzei shittim"][data-appearance="light"] :is(button,a).bg-brand.text-white { color:#FFFFFF; background:linear-gradient(#00000026,#00000026),var(--beseder-approved-primary); }
 @media(prefers-reduced-motion:reduce){.beseder-choshen-gem { transition:none; }}
+
+/* Small contrast correction on Galaxy dark; preserve the approved gradient itself. */
+html[data-theme="galaxy"][data-appearance="dark"] :is(button,a).bg-brand.text-white { color:#000000; background:linear-gradient(#FFFFFF0D,#FFFFFF0D),var(--beseder-approved-primary); }

@@ -912,7 +912,7 @@ function DayChecklist({
 function ChoshenDailyProgress({ completed, total }: { completed: number; total: number }) {
   const rate = total > 0 ? Math.max(0, Math.min(1, completed / total)) : 0;
   const illuminated = Math.floor(rate * 12);
-  const percent = Math.round(rate * 100);
+  const percent = rate === 1 ? 100 : Math.min(99, Math.round(rate * 100));
   return (
     <div className="beseder-choshen-daily mx-3 mt-3 items-center gap-3 rounded-xl border border-line p-3 md:mx-5">
       <div className="min-w-0 flex-1">

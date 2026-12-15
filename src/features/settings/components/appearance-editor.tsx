@@ -1355,11 +1355,12 @@ function preview(theme:CatalogTheme,dark:boolean):Palette{
 }
 function MiniPreview({theme,dark}:{theme:CatalogTheme;dark:boolean}){
  const [bg,card,primary,accent,ink,extra]=preview(theme,dark);
+ const approved=["Day & Night","Earth & Heaven","Galaxy","Precious Metals","Atzei Shittim","Choshen","Bigdei Kehunah"].includes(theme.name);
  const gradient=theme.name==="Sunrise & Sunset"?(dark?"linear-gradient(110deg,#48203F,#BA355F,#F69B58)":"linear-gradient(110deg,#C6DEFA,#DCCCF6,#F9C5AB)"):theme.name==="Galaxy"?(dark?"linear-gradient(110deg,#302052,#26536A)":"linear-gradient(110deg,#DCCDF4,#B5E6F3)"):undefined;
  return <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className="beseder-theme-mini relative flex min-w-0 flex-1 flex-col gap-1 overflow-hidden rounded-md p-1.5" style={{background:bg,color:ink}}>
  <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className="beseder-theme-preview-header flex items-center justify-between rounded-sm px-1 py-0.5" style={{background:gradient??card}}><span className="h-1.5 w-5 rounded-full" style={{background:ink,opacity:.7}}/><span className="h-2 w-2 rounded-full" style={{background:primary}}/></span>
- <span className="beseder-preview-card flex flex-col gap-1 rounded-sm p-1.5" style={{background:card}}><span className="h-1.5 w-3/4 rounded-full" style={{background:ink,opacity:.6}}/><span className="beseder-preview-progress h-1.5 w-full rounded-full" style={{background:accent}}/><span className="flex gap-1"><span className="beseder-preview-primary h-2 flex-1 rounded-sm" style={{background:primary}}/><span className="beseder-preview-secondary h-2 flex-1 rounded-sm" style={{background:accent}}/></span></span>
- <span className="flex justify-around rounded-sm py-1" style={{background:card}}>{[extra,ink,ink].map((c,i)=><span key={i} className="h-1.5 w-1.5 rounded-full" style={{background:c,opacity:i? .45:1}}/>)}</span>
+ <span className="beseder-preview-card flex flex-col gap-1 rounded-sm p-1.5" style={{background:card}}><span className="h-1.5 w-3/4 rounded-full" style={{background:ink,opacity:.6}}/><span className="beseder-preview-progress h-1.5 w-full rounded-full" style={{background:accent}}/><span className="flex gap-1"><span className="beseder-preview-primary h-2 flex-1 rounded-sm" style={{background:primary}}/><span className="beseder-preview-secondary h-2 flex-1 rounded-sm" style={{background:approved?accent:extra}}/></span></span>
+ <span className="flex justify-around rounded-sm py-1" style={{background:card}}>{[approved?extra:primary,ink,ink].map((c,i)=><span key={i} className="h-1.5 w-1.5 rounded-full" style={{background:c,opacity:i? .45:1}}/>)}</span>
  </span>;
 }
 export function AppearanceEditor(){
