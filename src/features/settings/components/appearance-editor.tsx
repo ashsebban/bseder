@@ -516,7 +516,7 @@ const catalog: Collection[] = [
         "dark": [
           "#1E1223",
           "#322036",
-          "#B85C88",
+          "#D08AAF",
           "#D4D9E6",
           "#F8EBF1",
           "#E4C483"
@@ -532,7 +532,7 @@ const catalog: Collection[] = [
           "#79549D",
           "#D3AD91",
           "#50365F",
-          "#A8B79B"
+          "#D3AD91"
         ],
         "dark": [
           "#190D32",
@@ -550,7 +550,7 @@ const catalog: Collection[] = [
         "light": [
           "#F1F0F5",
           "#FAF8F3",
-          "#EBD396",
+          "#9A692B",
           "#D5D8E5",
           "#4A4657",
           "#E9AA76"
@@ -571,7 +571,7 @@ const catalog: Collection[] = [
         "light": [
           "#F7ECD8",
           "#FFF7E8",
-          "#D8A15D",
+          "#96602B",
           "#BDD7ED",
           "#514333",
           "#91B6D7"
@@ -582,7 +582,7 @@ const catalog: Collection[] = [
           "#F1C789",
           "#A9C9E8",
           "#FFF1DC",
-          "#D99A58"
+          "#A9C9E8"
         ],
         "preserve": false
       }
@@ -1267,7 +1267,7 @@ function roles(theme:CatalogTheme,dark:boolean){
  const canvas=(artThemes.has(theme.name)||essentials.has(theme.name))?rawCanvas:mixHex(rawCanvas,dark?"#12151B":"#F8F9FB",dark?.24:.42);
  const surface=(artThemes.has(theme.name)||essentials.has(theme.name))?rawSurface:mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
  // Separate navigation from primary actions; when three colors exist, give the third a real role.
- const nav=["Kiddush","Galaxy","Precious Metals","Choshen","Earth & Heaven"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Sunrise & Sunset"||theme.name==="Havdalah"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||theme.name==="Tzfat"||(theme.name==="Earth & Heaven"&&!dark)?(theme.name==="Jerusalem"?primary:tertiary):accent;
+ const nav=["Kiddush","Havdalah","Shabbos Candles","Challah","Galaxy","Precious Metals","Choshen","Earth & Heaven"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Sunrise & Sunset"||theme.name==="Havdalah"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||theme.name==="Tzfat"||(theme.name==="Earth & Heaven"&&!dark)?(theme.name==="Jerusalem"?primary:tertiary):accent;
  const progress=["Kiddush","Earth & Heaven","Bigdei Kehunah"].includes(theme.name)?primary:["Galaxy","Precious Metals","Atzei Shittim","Choshen","Day & Night"].includes(theme.name)?tertiary:["Wheat & Barley","Fig","Grape & Olive","Pomegranate & Date","Rose","Lavender","Daisy","Peony","Spring","Summer","Autumn","Winter","Malchus","Techelet","Argaman","Tola\'at Shani"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
  return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
 }
@@ -1355,7 +1355,7 @@ function preview(theme:CatalogTheme,dark:boolean):Palette{
 }
 function MiniPreview({theme,dark}:{theme:CatalogTheme;dark:boolean}){
  const [bg,card,primary,accent,ink,extra]=preview(theme,dark);
- const approved=["Kiddush","Day & Night","Earth & Heaven","Galaxy","Precious Metals","Atzei Shittim","Choshen","Bigdei Kehunah"].includes(theme.name);
+ const approved=["Kiddush","Havdalah","Shabbos Candles","Challah","Day & Night","Earth & Heaven","Galaxy","Precious Metals","Atzei Shittim","Choshen","Bigdei Kehunah"].includes(theme.name);
  const gradient=theme.name==="Sunrise & Sunset"?(dark?"linear-gradient(110deg,#48203F,#BA355F,#F69B58)":"linear-gradient(110deg,#C6DEFA,#DCCCF6,#F9C5AB)"):theme.name==="Galaxy"?(dark?"linear-gradient(110deg,#302052,#26536A)":"linear-gradient(110deg,#DCCDF4,#B5E6F3)"):undefined;
  return <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className="beseder-theme-mini relative flex min-w-0 flex-1 flex-col gap-1 overflow-hidden rounded-md p-1.5" style={{background:bg,color:ink}}>
  <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className="beseder-theme-preview-header flex items-center justify-between rounded-sm px-1 py-0.5" style={{background:gradient??card}}><span className="h-1.5 w-5 rounded-full" style={{background:ink,opacity:.7}}/><span className="h-2 w-2 rounded-full" style={{background:primary}}/></span>

@@ -932,6 +932,23 @@ function ThemedDailyProgress({ completed, total }: { completed: number; total: n
         <span className="beseder-kiddush-cup-engraving" />
         <span className="beseder-kiddush-cup-foot" />
       </div>
+      <svg className="beseder-shabbos-flame" viewBox="0 0 64 84" aria-hidden="true">
+        <circle className="beseder-shabbos-flame-light" cx="32" cy="22" r="20" fill="#F6C66D" style={{ opacity: rate * .22 }} />
+        <rect x="22" y="40" width="20" height="30" rx="4" fill="#E9D5AD" stroke="#B8A27E" />
+        <path d="M26 43v22" stroke="#FFF3D6" strokeWidth="3" strokeLinecap="round" />
+        <path d="M32 40v-5" stroke="#77513A" strokeWidth="2" />
+        <g className="beseder-shabbos-flame-light" style={{ opacity: rate > 0 ? .5 + rate * .5 : 0, transform: `scale(${.65 + rate * .35})` }}>
+          <path d="M32 5Q49 25 38 34Q25 42 22 28Q21 20 32 5Z" fill="#EBA64D" />
+          <path d="M32 18Q41 28 35 33Q28 37 28 28Z" fill="#FFF2C8" />
+        </g>
+        <ellipse cx="32" cy="74" rx="17" ry="5" fill="#AAB6C6" stroke="#8190A3" />
+      </svg>
+      <svg className="beseder-challah-progress" viewBox="0 0 88 64" aria-hidden="true">
+        <ellipse cx="44" cy="52" rx="40" ry="6" fill="#A67448" opacity=".35" />
+        {Array.from({ length: 5 }, (_, i) => (
+          <ellipse key={i} className="beseder-challah-segment" cx={15 + i * 14} cy={32} rx="12" ry="19" transform={`rotate(26 ${15 + i * 14} 32)`} fill={i < Math.floor(rate * 5) ? "#DCA15D" : "#B4A18A"} stroke="#A97749" strokeWidth="1" />
+        ))}
+      </svg>
       <div className="beseder-choshen-gems" aria-hidden="true">
         {Array.from({ length: 12 }, (_, i) => (
           <span key={i} className="beseder-choshen-gem" data-lit={i < illuminated ? "true" : "false"} />
