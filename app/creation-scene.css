@@ -1,0 +1,6 @@
+.beseder-creation-scene{display:none}
+html[data-theme="earth & heaven"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-creation-scene[data-ready]{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+html[data-theme="earth & heaven"][data-theme-art="custom"] nav[aria-label="Main navigation"]:has(.beseder-creation-scene[data-ready])::before{content:none!important}
+.beseder-creation-scene>svg{display:block;width:100%;height:100%}
+.beseder-theme-preview-header[data-preview-theme="earth & heaven"][data-preview-mode="light"]{background:url("/themes/creation/earth.svg") center / 100% 100% no-repeat!important}
+.beseder-theme-preview-header[data-preview-theme="earth & heaven"][data-preview-mode="dark"]{background:url("/themes/creation/heaven.svg") center / 100% 100% no-repeat!important}

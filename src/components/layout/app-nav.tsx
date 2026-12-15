@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { BesederLogo } from "@/components/ui/beseder-logo";
 import { UserMenu } from "@/components/layout/user-menu";
+import { CreationScene } from "@/components/layout/creation-scene";
 import { AppearanceModeToggle } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/cn";
@@ -55,6 +56,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
   return (
     <>
     <nav aria-label="Main navigation" className="sticky top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm">
+      <CreationScene />
       <div className={cn("beseder-nav-row mx-auto flex flex-nowrap items-center gap-x-2 gap-y-1 px-4 py-1.5 md:flex-nowrap md:gap-6 md:px-8 md:py-3", maxWidthClassName)}>
         {/* Logo */}
         <div className="beseder-nav-brand flex shrink-0 items-center gap-2">
