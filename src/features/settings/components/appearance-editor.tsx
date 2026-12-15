@@ -795,7 +795,7 @@ const catalog: Collection[] = [
       },
       {
         "name": "Day & Night",
-        "description": "Radiant daylight and a golden moon",
+        "description": "Shemesh & Yareach — energizing sunlight and tranquil moonlight",
         "light": [
           "#E1F2FF",
           "#FFFFFF",

@@ -5,6 +5,7 @@ import "./species.css";
 import "./theme-navigation.css";
 import "./creation-scene.css";
 import "./ohr-scene.css";
+import "./sun-moon-scene.css";
 import { AppearanceInitializer } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { SessionProvider } from "next-auth/react";
