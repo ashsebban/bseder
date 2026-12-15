@@ -1274,6 +1274,10 @@ function roles(theme:CatalogTheme,dark:boolean){
 function apply(p:Preference){
  const theme=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0];
  const root=document.documentElement;
+ const nextTheme=theme.name.toLowerCase(),nextMode=resolvedDark(p)?"dark":"light";
+ const sameTheme=root.dataset.theme===nextTheme;
+ if(!sameTheme||!root.dataset.appearance)delete root.dataset.celestialMotion;
+ else if(root.dataset.appearance!==nextMode)root.dataset.celestialMotion="on";
  if(artThemes.has(theme.name))root.dataset.themeArt="custom";else delete root.dataset.themeArt;
  if(referenceThemes.has(theme.name)){
  delete root.dataset.colorRoles;
