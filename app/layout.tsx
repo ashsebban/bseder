@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./seasons.css";
 import { AppearanceInitializer } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { SessionProvider } from "next-auth/react";
