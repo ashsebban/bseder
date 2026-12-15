@@ -949,6 +949,23 @@ function ThemedDailyProgress({ completed, total }: { completed: number; total: n
           <ellipse key={i} className="beseder-challah-segment" cx={15 + i * 14} cy={32} rx="12" ry="19" transform={`rotate(26 ${15 + i * 14} 32)`} fill={i < Math.floor(rate * 5) ? "#DCA15D" : "#B4A18A"} stroke="#A97749" strokeWidth="1" />
         ))}
       </svg>
+      <svg className="beseder-chanukah-progress" viewBox="0 0 120 100" aria-hidden="true">
+        <path d="M60 23V83M42 91H78M60 83L42 91M60 83L78 91" fill="none" stroke="#B68A44" strokeWidth="4" strokeLinecap="round" />
+        {[12,24,36,48,72,84,96,108].map((x, i) => {
+          const y = 75 - Math.min(i, 7 - i) * 9;
+          return (
+            <g key={x}>
+              <path d={`M60 ${y}C${x} ${y} ${x} 51 ${x} 38`} fill="none" stroke="#B68A44" strokeWidth="3" strokeLinecap="round" />
+              <path d={`M${x-3} 37h6v-12h-6Z`} fill="#F4DCAD" stroke="#BDA477" strokeWidth=".6" />
+              <g className="beseder-chanukah-progress-flame" style={{ opacity: i >= 8 - Math.floor(rate * 8) ? 1 : 0 }}>
+                <path d={`M${x} 10Q${x+7} 19 ${x} 23Q${x-7} 21 ${x} 10Z`} fill="#F3B856" />
+              </g>
+            </g>
+          );
+        })}
+        <rect x="57" y="13" width="6" height="13" rx="1" fill="#F4DCAD" stroke="#BDA477" strokeWidth=".6" />
+        <path className="beseder-chanukah-progress-flame" d="M60 0Q68 8 60 12Q52 10 60 0Z" fill="#F3B856" style={{ opacity: rate > 0 ? 1 : 0 }} />
+      </svg>
       <div className="beseder-choshen-gems" aria-hidden="true">
         {Array.from({ length: 12 }, (_, i) => (
           <span key={i} className="beseder-choshen-gem" data-lit={i < illuminated ? "true" : "false"} />

@@ -1257,7 +1257,7 @@ function applyOriginal(p:Preference){
  for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
 }
 // Reference themes have individually tuned component roles. Never change them in the shared pass.
-const artThemes=new Set(["Day & Night","Galaxy","Sunrise & Sunset","Chevron","Tiberias","Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah","Malchus","Precious Metals","Atzei Shittim","Choshen","Bigdei Kehunah","Tola'at Shani","Spring","Summer","Autumn","Winter","Rose","Lavender","Daisy","Peony","Wheat & Barley","Fig","Grape & Olive","Pomegranate & Date"]);
+const artThemes=new Set(["Apple & Honey","Matza","Day & Night","Galaxy","Sunrise & Sunset","Chevron","Tiberias","Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah","Malchus","Precious Metals","Atzei Shittim","Choshen","Bigdei Kehunah","Tola'at Shani","Spring","Summer","Autumn","Winter","Rose","Lavender","Daisy","Peony","Wheat & Barley","Fig","Grape & Olive","Pomegranate & Date"]);
 const referenceThemes=new Set(["Apple & Honey","Sukkos","Matza","Avatiach"]);
 const essentials=new Set(["Default Blue","Default Green","Default Purple","Default Black"]);
 function roles(theme:CatalogTheme,dark:boolean){
@@ -1355,7 +1355,7 @@ function preview(theme:CatalogTheme,dark:boolean):Palette{
 }
 function MiniPreview({theme,dark}:{theme:CatalogTheme;dark:boolean}){
  const [bg,card,primary,accent,ink,extra]=preview(theme,dark);
- const approved=["Kiddush","Havdalah","Shabbos Candles","Challah","Day & Night","Earth & Heaven","Galaxy","Precious Metals","Atzei Shittim","Choshen","Bigdei Kehunah"].includes(theme.name);
+ const approved=["Apple & Honey","Matza","Chanukah","Kiddush","Havdalah","Shabbos Candles","Challah","Day & Night","Earth & Heaven","Galaxy","Precious Metals","Atzei Shittim","Choshen","Bigdei Kehunah"].includes(theme.name);
  const gradient=theme.name==="Sunrise & Sunset"?(dark?"linear-gradient(110deg,#48203F,#BA355F,#F69B58)":"linear-gradient(110deg,#C6DEFA,#DCCCF6,#F9C5AB)"):theme.name==="Galaxy"?(dark?"linear-gradient(110deg,#302052,#26536A)":"linear-gradient(110deg,#DCCDF4,#B5E6F3)"):undefined;
  return <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className="beseder-theme-mini relative flex min-w-0 flex-1 flex-col gap-1 overflow-hidden rounded-md p-1.5" style={{background:bg,color:ink}}>
  <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className="beseder-theme-preview-header flex items-center justify-between rounded-sm px-1 py-0.5" style={{background:gradient??card}}><span className="h-1.5 w-5 rounded-full" style={{background:ink,opacity:.7}}/><span className="h-2 w-2 rounded-full" style={{background:primary}}/></span>
