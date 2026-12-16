@@ -10,6 +10,7 @@ import "./kochavim-scene.css";
 import "./sunrise-scene.css";
 import "./vineyard-scene.css";
 import "./orchard-scene.css";
+import "./harvest-scene.css";
 import { AppearanceInitializer } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { SessionProvider } from "next-auth/react";

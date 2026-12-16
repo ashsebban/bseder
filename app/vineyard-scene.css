@@ -8,3 +8,8 @@ html[data-theme="vineyard"][data-theme-art="custom"] nav[aria-label="Main naviga
 @media(prefers-reduced-motion:reduce){.beseder-vineyard-scene .vy-leaves{animation:none}}
 html[data-celestial-motion="off"] .beseder-vineyard-scene .vy-leaves{animation:none}
 .beseder-theme-preview-header[data-preview-theme="vineyard"][data-preview-mode]{background-size:contain!important}
+
+.beseder-vineyard-scene .species-cloud,.beseder-orchard-scene .species-cloud,.beseder-harvest-scene .species-cloud{animation:species-cloud-drift 24s ease-in-out infinite alternate}
+@keyframes species-cloud-drift{from{transform:translateX(-8px)}to{transform:translateX(12px)}}
+@media(prefers-reduced-motion:reduce){.species-cloud{animation:none!important}}
+html[data-celestial-motion="off"] .species-cloud{animation:none!important}
