@@ -9,7 +9,7 @@ function mix(a:string,b:string,t:number){const x=parseInt(a.slice(1),16),y=parse
 export function AvatiachScene(){
  const ref=useRef<HTMLDivElement>(null);
  useEffect(()=>{
- const el=ref.current;if(!el)return;
+ const mounted=ref.current;if(!mounted)return;const el:HTMLDivElement=mounted;
  const root=document.documentElement,media=matchMedia("(prefers-reduced-motion: reduce)");
  let p=0,target=0,raf=0,last=0,active=false,initialized=false;
  let changes:Array<(q:number)=>void>=[];

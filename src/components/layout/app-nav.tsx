@@ -66,7 +66,10 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
 
   return (
     <>
-    <nav aria-label="Main navigation" className="sticky top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm">
+    <nav aria-label="Main navigation" className="sticky top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm touch-pan-y"
+      onTouchStart={e=>{if(e.touches.length!==1||(e.target instanceof Element&&e.target.closest("button,a,input,select,textarea,[role=button],[role=menuitem]"))){swipe.current=null;return;}const p=e.touches[0];swipe.current={x:p.clientX,y:p.clientY,id:p.identifier};}}
+      onTouchCancel={()=>{swipe.current=null;}}
+      onTouchEnd={e=>{const start=swipe.current;swipe.current=null;if(!start)return;const p=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!p)return;const dx=p.clientX-start.x,dy=p.clientY-start.y;if(Math.abs(dx)>=36&&Math.abs(dx)>Math.abs(dy)*1.5)cycleAppearanceTheme(dx<0?1:-1);}}>
       <CreationScene />
       <OhrScene />
       <SunMoonScene />
@@ -111,10 +114,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
         </div>
 
         <div className="beseder-header-art min-w-0 flex-1 self-stretch touch-pan-y" aria-hidden="true"
-          onPointerDown={e=>{if(e.pointerType!=="touch"&&e.pointerType!=="pen")return;if(!e.isPrimary)return;swipe.current={x:e.clientX,y:e.clientY,id:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId);}}
-          onPointerCancel={()=>{swipe.current=null;}}
-          onLostPointerCapture={()=>{swipe.current=null;}}
-          onPointerUp={e=>{const start=swipe.current;swipe.current=null;if(!start||start.id!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>=36&&Math.abs(dx)>Math.abs(dy)*1.5)cycleAppearanceTheme(dx<0?1:-1);}}
+
         />
 
         {/* User avatar + dropdown */}
