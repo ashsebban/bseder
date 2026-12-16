@@ -39,7 +39,31 @@ html[data-theme-art="custom"]:is([data-theme="wheat & barley"],[data-theme="fig"
 /* Seasons now share the compact navigation band. Controls remain above the landscape. */
 html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"]{isolation:isolate;}
 html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-header-art::after,html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"]::before,html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"]::after{content:none!important;}
-html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) :is(.beseder-nav-brand,.beseder-nav-links,.beseder-nav-actions){background:rgb(var(--color-surface) / .88);border-radius:10px;padding:2px 5px;}
+/* Seasons keep the full touch area while the scenery shows through. */
+html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-nav-actions {
+  gap: 0;
+}
+html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-nav-actions button:is([aria-label="User menu"],[aria-label^="Switch to"]) {
+  background: transparent;
+  border: 0;
+  color: rgb(var(--color-text));
+}
+html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-nav-actions button:is([aria-label="User menu"],[aria-label^="Switch to"])::before {
+  content: none;
+}
+html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-nav-actions button:is([aria-label="User menu"],[aria-label^="Switch to"]) > svg,
+html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-nav-actions button[aria-label="User menu"] > div > span {
+  filter: drop-shadow(0 0 1px rgb(var(--color-surface))) drop-shadow(0 0 2px rgb(var(--color-surface)));
+}
+html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-nav-actions button[aria-label="User menu"] > div {
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+}
+html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-nav-actions button:is([aria-label="User menu"],[aria-label^="Switch to"]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
 /* Miniatures share a compact aspect-ratio-safe header without individual size caps. */
 .beseder-theme-preview-header[data-preview-theme][data-preview-mode]{
   min-height:24px;background-size:contain,cover!important;background-position:center!important;background-repeat:no-repeat!important;
