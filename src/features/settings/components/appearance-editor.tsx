@@ -1151,7 +1151,7 @@ const catalog: Collection[] = [
   },
   {
     "name": "Seven Species",
-    "description": "Vineyard, orchard and golden harvest",
+    "description": "Grapes, olives, pomegranates, dates and golden harvest",
     "themes": [
       {
         "name": "Wheat & Barley",
@@ -1409,7 +1409,7 @@ export function AppearanceEditor(){
  <div className="mt-3 grid grid-cols-3 gap-2">{([{mode:"light",Icon:Sun},{mode:"dark",Icon:Moon},{mode:"system",Icon:Monitor}] as const).map(({mode,Icon})=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>update({...p,mode})} className={"flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-semibold capitalize "+(p.mode===mode?"border-brand bg-brand-soft text-text":"border-line bg-surface text-text-muted")}><Icon className="h-5 w-5" aria-hidden="true"/>{mode}</button>)}</div>
  </section>
  <section className="rounded-2xl border border-line bg-surface p-4" data-setting-label="Color theme">
- <div className="flex items-center gap-3"><div className="min-w-0 flex-1"><p className="text-xs font-medium text-text-muted">Current theme</p><h3 className="mt-1 font-semibold">{active.name}</h3><p className="mt-1 text-xs text-text-muted">{active.description}</p></div><div className="flex w-28 shrink-0 gap-1" aria-hidden="true"><MiniPreview theme={active} dark={false}/><MiniPreview theme={active} dark/></div></div>
+ <div className="flex items-center gap-3"><div className="min-w-0 flex-1"><p className="text-xs font-medium text-text-muted">Current theme</p><h3 className="mt-1 font-semibold">{active.name==="Vineyard"?"Grapes & Olives":active.name==="Orchard"?"Pomegranates & Dates":active.name}</h3><p className="mt-1 text-xs text-text-muted">{active.description}</p></div><div className="flex w-28 shrink-0 gap-1" aria-hidden="true"><MiniPreview theme={active} dark={false}/><MiniPreview theme={active} dark/></div></div>
  </section>
  <div className="px-1"><h3 className="font-semibold">Theme collections</h3><p className="mt-1 text-xs text-text-muted">{catalogThemes.length} themes · all available during beta</p></div>
  {catalog.map((collection,index)=>{
@@ -1422,7 +1422,7 @@ export function AppearanceEditor(){
  </button>
  <div id={id} hidden={!open} className="border-t border-line p-3">
  <div className="mb-2 flex justify-end gap-3 text-[11px] text-text-muted"><span>Light / Dark previews</span></div>
- <div className="grid grid-cols-2 gap-2">{collection.themes.map(t=><button type="button" key={t.name} aria-pressed={p.theme===t.name} onClick={()=>update({...p,theme:t.name})} className={"min-w-0 rounded-xl border p-2 text-left "+(p.theme===t.name?"border-brand ring-1 ring-brand":"border-line")}><span className="flex gap-1" aria-hidden="true"><MiniPreview theme={t} dark={false}/><MiniPreview theme={t} dark/></span><span className="mt-2 flex items-start justify-between gap-1"><span className="min-w-0 text-xs font-semibold leading-snug break-words">{t.name}</span>{p.theme===t.name&&<Check className="h-4 w-4 shrink-0 text-brand" aria-hidden="true"/>}</span><span className="mt-1 block text-[11px] leading-snug text-text-muted">{t.description}</span></button>)}</div>
+ <div className="grid grid-cols-2 gap-2">{collection.themes.map(t=><button type="button" key={t.name} aria-pressed={p.theme===t.name} onClick={()=>update({...p,theme:t.name})} className={"min-w-0 rounded-xl border p-2 text-left "+(p.theme===t.name?"border-brand ring-1 ring-brand":"border-line")}><span className="flex gap-1" aria-hidden="true"><MiniPreview theme={t} dark={false}/><MiniPreview theme={t} dark/></span><span className="mt-2 flex items-start justify-between gap-1"><span className="min-w-0 text-xs font-semibold leading-snug break-words">{t.name==="Vineyard"?"Grapes & Olives":t.name==="Orchard"?"Pomegranates & Dates":t.name}</span>{p.theme===t.name&&<Check className="h-4 w-4 shrink-0 text-brand" aria-hidden="true"/>}</span><span className="mt-1 block text-[11px] leading-snug text-text-muted">{t.description}</span></button>)}</div>
  </div>
  </section>;
  })}

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { BesederLogo } from "@/components/ui/beseder-logo";
 import { UserMenu } from "@/components/layout/user-menu";
+import { OrchardScene } from "@/components/layout/orchard-scene";
 import { VineyardScene } from "@/components/layout/vineyard-scene";
 import { SunriseScene } from "@/components/layout/sunrise-scene";
 import { KochavimScene } from "@/components/layout/kochavim-scene";
@@ -68,6 +69,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
       <KochavimScene />
       <SunriseScene />
       <VineyardScene />
+      <OrchardScene />
       <div className={cn("beseder-nav-row mx-auto flex flex-nowrap items-center gap-x-2 gap-y-1 px-4 py-1.5 md:flex-nowrap md:gap-6 md:px-8 md:py-3", maxWidthClassName)}>
         {/* Logo */}
         <div className="beseder-nav-brand flex shrink-0 items-center gap-2">
