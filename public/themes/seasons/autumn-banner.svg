@@ -1,18 +1,18 @@
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1950" height="72" viewBox="-780 0 1950 72">
 <defs>
 <linearGradient id="lake" x2="0" y2="1">
-<stop offset="0.0" stop-color="#ffd58a"/>
-<stop offset="0.5" stop-color="#eba56f"/>
-<stop offset="1.0" stop-color="#a94a31"/>
+<stop offset="0.0" stop-color="#ffe3b2"/>
+<stop offset="0.5" stop-color="#acc6c5"/>
+<stop offset="1.0" stop-color="#678f9b"/>
 </linearGradient>
 </defs>
-<path d="M-780 52H0L105 45 132 36 143 37 158 31 163 32 177 27 181 28 194 21 204 29 210 30 220 36 230 33 245 24 255 30 260 29 278 38 390 41H1170V53H-780Z" fill="#c87d60"/>
-<path d="M194 21L204 29 210 30 228 41 206 40 198 32 195 31 197 30ZM245 24L255 30 260 29 278 38 249 39 252 34Z" fill="#a65a43"/>
+<path d="M-780 52H0L105 45 132 36 143 37 158 31 163 32 177 27 181 28 194 21 204 29 210 30 220 36 230 33 245 24 255 30 260 29 278 38 390 41H1170V53H-780Z" fill="#b39d88"/>
+<path d="M194 21L204 29 210 30 228 41 206 40 198 32 195 31 197 30ZM245 24L255 30 260 29 278 38 249 39 252 34Z" fill="#907e70"/>
 <path d="M181 28L194 21 204 29 210 30 202 30 196 26 194 28 191 26 185 29ZM233 31L245 24 255 30 248 28 246 29 244 27Z" fill="#ffdfaf"/>
 <path d="M-780 52H0Q101 50 136 40T197 42L218 48 239 41Q278 26 322 36L390 42H1170V52H-780Z" fill="#ba6140"/>
 <path d="M113 49Q145 37 172 43L204 49H113M228 49Q256 43 273 40T327 44V50Z" fill="#873c29"/>
 <path fill="url(#lake)" d="M0 49H390V72H0Z"/>
-<path d="M120 49H207L178 52 193 53 155 55 166 56 130 61ZM230 49H320V61L250 55 267 54Z" fill="#cd9173"/>
+<path d="M120 49H207L178 52 193 53 155 55 166 56 130 61ZM230 49H320V61L250 55 267 54Z" fill="#bb9c79"/>
 <path fill="#092f522e" transform="translate(245.2 67.3) scale(5.7 0.68)" d="M-1 0Q-.5-.85 .1-.3L1 0Q.3.8-.3.35Z"/>
 <path fill="#ffffff60" transform="translate(195.4 61.6) scale(6.3 0.74)" d="M-1 0Q-.5-.85 .1-.3L1 0Q.3.8-.3.35Z"/>
 <path fill="#092f522e" transform="translate(182.3 57.2) scale(3.4 0.42)" d="M-1 0Q-.5-.85 .1-.3L1 0Q.3.8-.3.35Z"/>
