@@ -1,0 +1,20 @@
+.beseder-shoko-scene{display:none}
+html[data-theme="choco b'sakit"][data-theme-art="custom"] nav[aria-label="Main navigation"]{isolation:isolate}
+html[data-theme="choco b'sakit"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-shoko-scene{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#F4E6D9}
+.beseder-shoko-scene>div{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
+.beseder-shoko-scene .lim-day{background-image:url("/themes/shoko-day.svg");background-color:#F4E6D9}
+.beseder-shoko-scene .lim-night{background-image:url("/themes/shoko-night.svg");background-color:#2D1B16;opacity:0;transition:opacity 1.4s ease-in-out}
+html[data-appearance="dark"] .beseder-shoko-scene .lim-night{opacity:1}
+html[data-celestial-motion="off"] .beseder-shoko-scene .lim-night{transition:none}
+@media(prefers-reduced-motion:reduce){.beseder-shoko-scene .lim-night{transition:none}}
+html[data-theme="choco b'sakit"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme="choco b'sakit"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after{content:none!important}
+html[data-theme="choco b'sakit"][data-theme-art="custom"] nav[aria-label="Main navigation"]::before,html[data-theme="choco b'sakit"][data-theme-art="custom"] nav[aria-label="Main navigation"]::after{content:none!important}
+html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance="light"] .beseder-nav-brand>span{color:#5B3D2D;text-shadow:0 0 4px #F4E6D9}
+html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance="dark"] .beseder-nav-brand>span{color:#FBE8D7}
+[data-preview-theme="choco b'sakit"][data-preview-mode="light"]{--beseder-custom-art:url("/themes/shoko-day.svg")!important}
+[data-preview-theme="choco b'sakit"][data-preview-mode="dark"]{--beseder-custom-art:url("/themes/shoko-night.svg")!important}
+.beseder-theme-preview-header[data-preview-theme="choco b'sakit"][data-preview-mode]{background-size:cover!important;background-position:center!important}
+
+/* Expand the scene's horizontal viewport rather than stretching or vertically cropping its artwork. */
+.beseder-shoko-scene[data-inline-ready="true"]>div{background-image:none}
+.beseder-shoko-scene>div>svg{display:block;width:100%;height:100%}

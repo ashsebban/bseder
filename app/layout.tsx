@@ -15,6 +15,7 @@ import "./fig-scene.css";
 import "./avatiach-scene.css";
 import "./sababa-scene.css";
 import "./limonana-scene.css";
+import "./shoko-scene.css";
 import { AppearanceInitializer } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { SessionProvider } from "next-auth/react";
