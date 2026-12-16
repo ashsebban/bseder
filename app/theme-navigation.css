@@ -1,5 +1,5 @@
 /* Shared artwork contract: one fixed navigation band, naturally scaled SVG.
-   Only the Four Seasons collection has a separate scenery layer.
+   All collections use the same compact navigation band.
    Never stretch the illustration, crop the artwork to fill, or overlap controls. */
 html { --beseder-nav-height:68px; --beseder-art-height:64px; --beseder-art-width:260px; }
 @media(max-width:380px){html{--beseder-nav-height:60px;--beseder-art-height:56px;--beseder-art-width:200px;}}
@@ -36,29 +36,10 @@ html[data-theme-art="custom"]:is([data-theme="wheat & barley"],[data-theme="fig"
 html[data-theme-art="custom"]:is([data-theme="wheat & barley"],[data-theme="fig"],[data-theme="vineyard"],[data-theme="orchard"]) nav[aria-label="Main navigation"]{
   background:var(--species-canvas);
 }
-/* Seasonal exception: retain sticky functional navigation but render it as floating
-   control groups over the actual landscape rather than an opaque second header. */
-html:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"]{
-  background:transparent!important;border:0;backdrop-filter:none;box-shadow:none;
-}
-html:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-header-art::before{
-  content:none;background:none!important;
-}
-html:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) :is(.beseder-nav-brand,.beseder-nav-links,.beseder-nav-actions){
-  background:rgb(var(--color-surface) / .94);border-radius:12px;padding:3px 7px;
-  box-shadow:0 1px 5px #19293a12;backdrop-filter:blur(8px);
-}
-html:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) .beseder-season-scene{
-  margin-top:calc(-1 * var(--beseder-nav-height));height:clamp(200px,67vw,270px);
-}
-@media(min-width:768px){
-  html:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) .beseder-season-scene{height:340px;}
-  .beseder-season-land{background-size:auto 100%;mask-image:linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%);width:min(100%,560px);margin-inline:auto;}
-  .beseder-season-scene>.beseder-season-sun,.beseder-season-scene>.beseder-season-moon{left:calc(50% + 90px);}
-}
-@media(prefers-reduced-motion:reduce){
-  .beseder-season-scene *{transition:none!important;animation:none!important;}
-}
+/* Seasons now share the compact navigation band. Controls remain above the landscape. */
+html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"]{isolation:isolate;}
+html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-header-art::after,html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"]::before,html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"]::after{content:none!important;}
+html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) :is(.beseder-nav-brand,.beseder-nav-links,.beseder-nav-actions){background:rgb(var(--color-surface) / .88);border-radius:10px;padding:2px 5px;}
 /* Miniatures share a compact aspect-ratio-safe header without individual size caps. */
 .beseder-theme-preview-header[data-preview-theme][data-preview-mode]{
   min-height:24px;background-size:contain,cover!important;background-position:center!important;background-repeat:no-repeat!important;
