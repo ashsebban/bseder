@@ -1065,43 +1065,43 @@ const catalog: Collection[] = [
     "themes": [
       {
         "name": "Spring",
-        "description": "Fresh leaves and blossoms",
+        "description": "Blossom pink and fresh meadow green",
         "light": [
-          "#EAF3E2",
-          "#F7FBF0",
-          "#528343",
-          "#E9ABC4",
-          "#344D32",
-          "#B4CD83"
+          "#FFF1F4",
+          "#FFFBFC",
+          "#AB3964",
+          "#589A5B",
+          "#48263C",
+          "#E08BA7"
         ],
         "dark": [
-          "#15271F",
-          "#23392C",
-          "#A4CE88",
-          "#D99AB9",
-          "#E7F1DF",
-          "#D1D99D"
+          "#291C2D",
+          "#3C293E",
+          "#FF9EC1",
+          "#91D49D",
+          "#FFEAF2",
+          "#E081A4"
         ],
         "preserve": false
       },
       {
         "name": "Summer",
-        "description": "Ocean, sunshine and coral",
+        "description": "Sunlit gold and turquoise water",
         "light": [
-          "#FFF2C6",
-          "#FFFAE8",
-          "#237FC1",
-          "#F8D34F",
-          "#304E68",
-          "#F6A04D"
+          "#FFF4C9",
+          "#FFFCF0",
+          "#006DAD",
+          "#00B6C4",
+          "#0D4059",
+          "#F6B920"
         ],
         "dark": [
-          "#10223E",
-          "#1D3452",
-          "#80C5FA",
-          "#F8C65C",
-          "#FFF2DA",
-          "#F39B53"
+          "#05283C",
+          "#0C394F",
+          "#51DCE5",
+          "#FFD660",
+          "#ECFBFF",
+          "#FFBD3E"
         ],
         "preserve": false
       },
@@ -1109,41 +1109,41 @@ const catalog: Collection[] = [
         "name": "Autumn",
         "description": "Copper, maple and burgundy",
         "light": [
-          "#F8E8D9",
-          "#FFF5E8",
-          "#AA4138",
-          "#E7A34F",
-          "#60352B",
-          "#CE793E"
+          "#FBE9D9",
+          "#FFF7ED",
+          "#993315",
+          "#E3952B",
+          "#5A291B",
+          "#B44020"
         ],
         "dark": [
-          "#2D1919",
-          "#432724",
-          "#E38B6C",
-          "#DDB05E",
-          "#F9E8D9",
-          "#C75A52"
+          "#30161F",
+          "#47222A",
+          "#FF945F",
+          "#F6B54E",
+          "#FFF0E0",
+          "#DD5540"
         ],
         "preserve": false
       },
       {
         "name": "Winter",
-        "description": "Snow, frost and slate",
+        "description": "Snow, silver and alpine blue",
         "light": [
-          "#E7EFF8",
-          "#F8FBFF",
-          "#527EAE",
-          "#C3D8ED",
-          "#344C68",
-          "#A6B8D1"
+          "#E9F3FF",
+          "#FAFCFF",
+          "#41649F",
+          "#98BCE3",
+          "#1C3556",
+          "#6F8FBE"
         ],
         "dark": [
-          "#121E32",
-          "#23354C",
-          "#A4C6ED",
-          "#CBD9EB",
-          "#EDF5FF",
-          "#849FC5"
+          "#101A38",
+          "#1C2D54",
+          "#BDD8FF",
+          "#8FA9E8",
+          "#F1F6FF",
+          "#9FC6ED"
         ],
         "preserve": false
       }
@@ -1406,7 +1406,7 @@ export function AppearanceEditor(){
  return <div className="space-y-4">
  <section className="rounded-2xl border border-line bg-surface p-4" data-setting-label="Display mode">
  <h3 className="font-semibold">Display mode</h3><p className="mt-1 text-xs text-text-muted">Choose a look, or follow your device.</p>
- <div className="mt-3 grid grid-cols-3 gap-2">{([{mode:"light",Icon:Sun},{mode:"dark",Icon:Moon},{mode:"system",Icon:Monitor}] as const).map(({mode,Icon})=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>update({...p,mode})} className={"flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-semibold capitalize "+(p.mode===mode?"border-brand bg-brand-soft text-text":"border-line bg-surface text-text-muted")}><Icon className="h-5 w-5" aria-hidden="true"/>{mode}</button>)}</div>
+ <div className="mt-3 grid grid-cols-3 gap-2">{([{mode:"light",Icon:Sun},{mode:"dark",Icon:Moon},{mode:"system",Icon:Monitor}] as const).map(({mode,Icon})=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>update({...read(),mode})} className={"flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-semibold capitalize "+(p.mode===mode?"border-brand bg-brand-soft text-text":"border-line bg-surface text-text-muted")}><Icon className="h-5 w-5" aria-hidden="true"/>{mode}</button>)}</div>
  </section>
  <section className="rounded-2xl border border-line bg-surface p-4" data-setting-label="Color theme">
  <div className="flex items-center gap-3"><div className="min-w-0 flex-1"><p className="text-xs font-medium text-text-muted">Current theme</p><h3 className="mt-1 font-semibold">{active.name==="Vineyard"?"Grapes & Olives":active.name==="Orchard"?"Pomegranates & Dates":active.name}</h3><p className="mt-1 text-xs text-text-muted">{active.description}</p></div><div className="flex w-28 shrink-0 gap-1" aria-hidden="true"><MiniPreview theme={active} dark={false}/><MiniPreview theme={active} dark/></div></div>
@@ -1422,7 +1422,7 @@ export function AppearanceEditor(){
  </button>
  <div id={id} hidden={!open} className="border-t border-line p-3">
  <div className="mb-2 flex justify-end gap-3 text-[11px] text-text-muted"><span>Light / Dark previews</span></div>
- <div className="grid grid-cols-2 gap-2">{collection.themes.map(t=><button type="button" key={t.name} aria-pressed={p.theme===t.name} onClick={()=>update({...p,theme:t.name})} className={"min-w-0 rounded-xl border p-2 text-left "+(p.theme===t.name?"border-brand ring-1 ring-brand":"border-line")}><span className="flex gap-1" aria-hidden="true"><MiniPreview theme={t} dark={false}/><MiniPreview theme={t} dark/></span><span className="mt-2 flex items-start justify-between gap-1"><span className="min-w-0 text-xs font-semibold leading-snug break-words">{t.name==="Vineyard"?"Grapes & Olives":t.name==="Orchard"?"Pomegranates & Dates":t.name}</span>{p.theme===t.name&&<Check className="h-4 w-4 shrink-0 text-brand" aria-hidden="true"/>}</span><span className="mt-1 block text-[11px] leading-snug text-text-muted">{t.description}</span></button>)}</div>
+ <div className="grid grid-cols-2 gap-2">{collection.themes.map(t=><button type="button" key={t.name} aria-pressed={p.theme===t.name} onClick={()=>update({...read(),theme:t.name})} className={"min-w-0 rounded-xl border p-2 text-left "+(p.theme===t.name?"border-brand ring-1 ring-brand":"border-line")}><span className="flex gap-1" aria-hidden="true"><MiniPreview theme={t} dark={false}/><MiniPreview theme={t} dark/></span><span className="mt-2 flex items-start justify-between gap-1"><span className="min-w-0 text-xs font-semibold leading-snug break-words">{t.name==="Vineyard"?"Grapes & Olives":t.name==="Orchard"?"Pomegranates & Dates":t.name}</span>{p.theme===t.name&&<Check className="h-4 w-4 shrink-0 text-brand" aria-hidden="true"/>}</span><span className="mt-1 block text-[11px] leading-snug text-text-muted">{t.description}</span></button>)}</div>
  </div>
  </section>;
  })}
