@@ -9,8 +9,8 @@ html[data-theme="avatiach"][data-theme-art="custom"] nav[aria-label="Main naviga
 .beseder-avatiach-scene [data-av-motion="moon"]{transform:translateY(125px)}
 .beseder-avatiach-scene[data-av-mode="dark"] [data-av-motion="sun"]{transform:translateY(125px)}
 .beseder-avatiach-scene[data-av-mode="dark"] [data-av-motion="moon"]{transform:translateY(0px)}
-.beseder-avatiach-scene[data-ready="true"] .av-night{transition:opacity 1.4s ease-in-out}
-.beseder-avatiach-scene[data-ready="true"] [data-av-motion="sun"],.beseder-avatiach-scene[data-ready="true"] [data-av-motion="moon"]{transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+.beseder-avatiach-scene[data-ready="true"] .av-night{transition:opacity 1.6s cubic-bezier(.4,0,.2,1)}
+.beseder-avatiach-scene[data-ready="true"] [data-av-motion="sun"],.beseder-avatiach-scene[data-ready="true"] [data-av-motion="moon"]{transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
 html[data-celestial-motion="off"] .beseder-avatiach-scene :is(.av-night,[data-av-motion="sun"],[data-av-motion="moon"]){transition:none!important}
 @media(prefers-reduced-motion:reduce){.beseder-avatiach-scene :is(.av-night,[data-av-motion="sun"],[data-av-motion="moon"]){transition:none!important}}
 html[data-theme="avatiach"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme="avatiach"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after{content:none!important}
@@ -34,6 +34,14 @@ html[data-celestial-motion="off"] .beseder-avatiach-scene :is(.av-breeze,.lim-gl
 .beseder-avatiach-scene [data-av-body="setting"]{transform:translateY(-42px)}
 .beseder-avatiach-scene[data-av-mode="dark"] [data-av-body="rising"]{transform:translateY(85px)}
 .beseder-avatiach-scene[data-av-mode="dark"] [data-av-body="setting"]{transform:translateY(0)}
-.beseder-avatiach-scene[data-ready="true"] .av-celestial{transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+.beseder-avatiach-scene[data-ready="true"] .av-celestial{transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
 html[data-celestial-motion="off"] .beseder-avatiach-scene .av-celestial{transition:none!important}
 @media(prefers-reduced-motion:reduce){.beseder-avatiach-scene .av-celestial{transition:none!important}}
+
+.beseder-avatiach-scene [data-av-body="shared"]{transform:translateY(0px)}
+.beseder-avatiach-scene[data-av-mode="dark"] [data-av-body="shared"]{transform:translateY(23px)}
+.beseder-avatiach-scene .av-solar-disc{fill:#FFD8C9}.beseder-avatiach-scene .av-solar-halo{fill:#FFD2CB;opacity:.4}
+.beseder-avatiach-scene[data-av-mode="dark"] .av-solar-disc{fill:#FFAA91}.beseder-avatiach-scene[data-av-mode="dark"] .av-solar-halo{fill:#FF997D;opacity:.18}
+.beseder-avatiach-scene[data-ready="true"] :is(.av-solar-disc,.av-solar-halo){transition:fill 1.6s cubic-bezier(.4,0,.2,1),opacity 1.6s cubic-bezier(.4,0,.2,1)}
+html[data-celestial-motion="off"] .beseder-avatiach-scene :is(.av-solar-disc,.av-solar-halo){transition:none!important}
+@media(prefers-reduced-motion:reduce){.beseder-avatiach-scene :is(.av-solar-disc,.av-solar-halo){transition:none!important}}

@@ -3,7 +3,7 @@ html[data-theme="limonana"][data-theme-art="custom"] nav[aria-label="Main naviga
 html[data-theme="limonana"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-limonana-scene{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#D9F5E5}
 .beseder-limonana-scene>div{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
 .beseder-limonana-scene .lim-day{background-image:url("/themes/limonana-day.svg");background-color:#D9F5E5}
-.beseder-limonana-scene .lim-night{background-image:url("/themes/limonana-night.svg");background-color:#102D28;opacity:0;transition:opacity 1.4s ease-in-out}
+.beseder-limonana-scene .lim-night{background-image:url("/themes/limonana-night.svg");background-color:#102D28;opacity:0;transition:opacity 1.6s cubic-bezier(.4,0,.2,1)}
 html[data-appearance="dark"] .beseder-limonana-scene .lim-night{opacity:1}
 html[data-celestial-motion="off"] .beseder-limonana-scene .lim-night{transition:none}
 @media(prefers-reduced-motion:reduce){.beseder-limonana-scene .lim-night{transition:none}}
@@ -23,7 +23,7 @@ html[data-theme="limonana"][data-theme-art="custom"][data-appearance="dark"] .be
 html[data-celestial-motion="off"] .beseder-limonana-scene :is(.lim-sway,.lim-glimmer,.av-twinkle){animation:none!important}@media(prefers-reduced-motion:reduce){.beseder-limonana-scene :is(.lim-sway,.lim-glimmer,.av-twinkle){animation:none!important}}
 
 /* Celestial bodies are inside the window clip and behind the street geometry. */
-.beseder-limonana-scene .lim-celestial{transform:translateY(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+.beseder-limonana-scene .lim-celestial{transform:translateY(0);transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
 .beseder-limonana-scene [data-lim-body="moon"]{transform:translateY(105px)}
 html[data-appearance="dark"] .beseder-limonana-scene [data-lim-body="sun"]{transform:translateY(105px)}
 html[data-appearance="dark"] .beseder-limonana-scene [data-lim-body="moon"]{transform:translateY(0)}
