@@ -1882,12 +1882,12 @@ html[data-appearance]:is([data-theme="avatiach"],[data-theme="sababa"],[data-the
 
 /* Bloom — Tulip Fields */
 :is(html[data-theme="tulip fields"], [data-preview-theme="tulip fields"]) {
-  --tulip-field: url("/themes/bloom/tulip-day.svg");
-  --beseder-custom-ink: #50232b;
+  --tulip-field: url("/themes/bloom/tulip-day.svg?v=2");
+  --beseder-custom-ink: #482a24;
 }
 :is(html[data-theme="tulip fields"][data-appearance="dark"], [data-preview-theme="tulip fields"][data-preview-mode="dark"]) {
-  --tulip-field: url("/themes/bloom/tulip-night.svg");
-  --beseder-custom-ink: #fff1e8;
+  --tulip-field: url("/themes/bloom/tulip-night.svg?v=2");
+  --beseder-custom-ink: #f7ece0;
 }
 html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"],
 .beseder-theme-preview-header[data-preview-theme="tulip fields"][data-preview-mode] {

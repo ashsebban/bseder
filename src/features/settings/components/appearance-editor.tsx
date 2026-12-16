@@ -950,20 +950,20 @@ const catalog: Collection[] = [
         "name": "Tulip Fields",
         "description": "Coral tulips, apricot and meadow green",
         "light": [
-          "#FFF0E7",
-          "#FFFAF4",
-          "#C03342",
-          "#FFA76D",
-          "#50232B",
-          "#397458"
+          "#F9EFE7",
+          "#FFFBF6",
+          "#A4443B",
+          "#D89060",
+          "#482A24",
+          "#526C4E"
         ],
         "dark": [
-          "#251D29",
-          "#3B2934",
-          "#FF8890",
-          "#FFB57C",
-          "#FFF1E8",
-          "#86C7A3"
+          "#1D252D",
+          "#2C343D",
+          "#E9907C",
+          "#E2AC76",
+          "#F7ECE0",
+          "#91AE91"
         ],
         "preserve": false
       }
