@@ -9,6 +9,10 @@ html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main nav
 html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-brand>svg text{fill:white!important}
 html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-actions button[aria-label^="Switch to"],html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-actions button[aria-label="User menu"]{color:var(--sy-ink)!important;background:var(--sy-surface)!important;border:1px solid var(--sy-edge)!important;transition:background .7s,border-color .7s,color .7s}
 html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-actions button[aria-label="User menu"]>div{color:var(--sy-ink)!important;background:transparent!important;box-shadow:none!important}
-.beseder-theme-preview-header[data-preview-theme="day & night"][data-preview-mode="light"]{background:url("/themes/creation/shemesh.svg") center / 100% 100% no-repeat!important}
-.beseder-theme-preview-header[data-preview-theme="day & night"][data-preview-mode="dark"]{background:url("/themes/creation/yareach.svg") center / 100% 100% no-repeat!important}
+.beseder-theme-preview-header[data-preview-theme="day & night"][data-preview-mode="light"]{background:url("/themes/creation/shemesh.svg") center / cover no-repeat!important}
+.beseder-theme-preview-header[data-preview-theme="day & night"][data-preview-mode="dark"]{background:url("/themes/creation/yareach.svg") center / cover no-repeat!important}
 @media(prefers-reduced-motion:reduce){html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-brand>span,html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-actions button{transition:none!important}}
+
+/* Keep celestial artwork proportional and the reading surface calm. */
+html[data-theme="day & night"][data-theme-art="custom"][data-appearance="dark"] body{background:linear-gradient(160deg,#080F27,#182A54,#344C80)!important;background-attachment:fixed!important}
+.beseder-theme-mini[data-preview-theme="day & night"][data-preview-mode="dark"]{background:linear-gradient(160deg,#080F27,#182A54,#344C80)!important}
