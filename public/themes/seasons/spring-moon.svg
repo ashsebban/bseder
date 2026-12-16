@@ -1,1 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="72" height="72"><defs><radialGradient id="halo"><stop stop-color="#fff1dc" stop-opacity=".21"/><stop offset="1" stop-color="#fff1dc" stop-opacity="0"/></radialGradient></defs><circle cx="18" cy="18" r="18" fill="url(#halo)"/><path fill="#fff1dc" d="M19 7A11 11 0 1 0 29 20C19 25 11 14 19 7Z"/><path fill="#fffbe4" d="M26 8Q26.5 12 30 12Q26.5 12 26 16Q25.5 12 22 12Q25.5 12 26 8Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="72" height="72">
+  <defs><radialGradient id="glow"><stop stop-color="#ffebe4" stop-opacity=".17"/><stop offset=".6" stop-color="#fffafa" stop-opacity=".17"/><stop offset="1" stop-color="#ffebe4" stop-opacity="0"/></radialGradient>
+  <linearGradient id="disc" x2="0" y2="1"><stop stop-color="#fffafa"/><stop offset="1" stop-color="#ffebe4"/></linearGradient></defs>
+  <circle cx="18" cy="18" r="18" fill="url(#glow)"/><path fill="url(#disc)" d="M21 7.4A10.9 10.9 0 1 0 28.8 19.5C23 24.6 13.8 15.8 21 7.4Z"/><circle cx="26" cy="11.5" r=".92" fill="#fffafa"/><circle cx="30" cy="8" r=".46" fill="#fffafa"/></svg>

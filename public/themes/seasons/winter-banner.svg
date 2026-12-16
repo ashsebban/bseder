@@ -133,16 +133,16 @@
 <path fill="#fbfeff" d="M0 60Q85 56 145 71L156 72H0ZM265 72Q313 56 390 61V72Z"/>
 <path fill="#edfaff" d="M127 55L188 55 171 57 191 58 140 62ZM296 57L249 58 259 60 240 62 280 63Z"/>
 <g id="lakeside-cherry" fill="#534752"><path d="M292 69C314 64 303 51 298 39Q272 34 261 18L249 14Q267 17 270 24Q279 30 294 32C288 23 279 20 277 8L272 1Q281 8 281 13Q286 20 294 23L292 7 289 -3Q298 5 298 21L303 30Q321 23 327 9L328 -2 331 6 345 -4Q338 5 333 8L326 19Q342 16 349 7L362 2 348 11Q342 20 323 23L305 37C307 57 323 62 338 66Q325 65 315 63L323 70 309 65Z"/><path d="M269 25Q264 19 266 12L261 5 267 9 272 2 268 13 272 25ZM281 30L269 28 259 23 247 24 258 22 267 25 263 20ZM294 19L305 9 310 -3 307 9 316 5 305 12 296 23ZM314 26L319 11 313 0 321 10 322 4 324 8 318 24ZM337 19L356 17 369 9 356 19 331 22ZM-20 18Q6 6 29 7L52 -4 37 6 68 1 43 9Q14 7 -20 23ZM12 10L21 0 20 6 31 0 25 8ZM387 -4L378 5 361 8 375 8 368 14 385 5 397 7Z"/><path fill="none" stroke="#534752" stroke-width=".87" d="M259 18L254 8 247 5M254 8L254 1M277 12L286 4 286 -2M302 13L302 1M317 17L310 15 305 18M336 16L341 7 349 3M341 7L341 1M350 18L358 12 364 13M28 8Q35 13 42 12L47 10M38 12L40 16M7 12L4 2M379 8L389 15 395 12M266 26Q260 31 253 29L250 27M260 30L257 33"/><path fill="#796876" d="M299 36Q302 54 309 60L306 59 301 63Q306 55 299 36M273 28Q287 34 296 33L299 37Q280 33 273 28M307 30L324 19 310 30 305 35Z"/></g>
-<path fill="none" stroke="#ffffff" stroke-width="1.85" stroke-linecap="round" d="M250 14Q260 15 266 18M270 24Q279 30 292 31M280 13Q284 18 292 22M305 29Q321 22 327 10M328 18Q341 15 347 9M343 18L356 16 365 11M-6 13Q9 6 29 6L43 0M37 6L61 2M363 7L378 5 386 -2"/><path fill="#ffffff" d="M-30 69Q38 57 98 72H-30ZM262 72Q318 58 347 66Q370 69 415 60V72Z"/>
-<g id="season-detail"><g transform="translate(125 65)">
-   <ellipse cy="1" rx="13" ry="2" fill="#356085" opacity=".45"/>
+<path fill="none" stroke="#ffffff" stroke-width="1.85" stroke-linecap="round" d="M250 14Q260 15 266 18M270 24Q279 30 292 31M280 13Q284 18 292 22M305 29Q321 22 327 10M328 18Q341 15 347 9M343 18L356 16 365 11M-6 13Q9 6 29 6L43 0M37 6L61 2M363 7L378 5 386 -2"/><path d="M295 65Q304 61 311 64T331 66L338 68 294 69Z" fill="#c7deed"/><path fill="#ffffff" d="M-30 69Q38 57 98 72H-30ZM262 72Q318 58 347 66Q370 69 415 60V72Z"/>
+<g id="season-detail"><g transform="translate(94 69) scale(1.25 1.08)">
+   <ellipse cy=".55" rx="12.3" ry="1.65" fill="#356085" opacity=".30"/>
    <path fill="none" stroke="#533f43" stroke-width="1.3" stroke-linecap="round" d="M-5-7L-13-13M-10-11L-10-15M5-7L13-12M10-10L12-15"/>
    <g fill="#ffffff" stroke="#7593af" stroke-width=".7"><ellipse cy="-6" rx="8" ry="7"/><circle cy="-16" r="5.7"/></g>
    <path fill="#d0e7f4" d="M3-12Q10-4 0 0Q12 0 6-10ZM2-21Q6-16 2-11Q9-16 2-21"/>
-   <path fill="#c72539" d="M-6-13Q0-11 6-13L7-10 3-9 6-3 3-2 0-9-6-10Z"/>
-   <path stroke="#ef4856" stroke-width="1.6" fill="none" d="M-5-12Q1-10 6-12"/>
-   <path fill="#203650" d="M-6-18Q-5-26 2-24Q6-23 6-19Z"/>
-   <path d="M-6-18L6-19" stroke="#d92d43" stroke-width="2.5" stroke-linecap="round"/>
-   <circle cx="0" cy="-25" r="2" fill="#e23845"/>
+   <path fill="#315b98" d="M-6-13Q0-11 6-13L7-10 3-9 6-3 3-2 0-9-6-10Z"/>
+   <path stroke="#72a8da" stroke-width="1.6" fill="none" d="M-5-12Q1-10 6-12"/>
+   <path fill="#1c3556" d="M-6-18Q-5-24 2-23Q6-22 6-19Z"/>
+   <path d="M-6-18L6-19" stroke="#6193c5" stroke-width="2.5" stroke-linecap="round"/>
+   <circle cx="0" cy="-23.5" r="1.7" fill="#a2cffa"/>
    <g fill="#243249"><circle cx="-1" cy="-16" r=".85"/><circle cx="3" cy="-16" r=".85"/><circle cx="-1" cy="-7" r="1"/><circle cx="-1" cy="-3.5" r="1"/></g>
-   <path fill="#f37a13" d="M1-15L8-14 1-13Z"/></g></g></svg>
+   <path fill="#f37a13" d="M1-15L8-14 1-13Z"/></g><path d="M69 72Q78 67 94 69Q108 69 124 72Z" fill="#ffffff"/><path d="M75 70Q82 68 91 69L82 69.5Z" fill="#d0e3fa"/></g></svg>
