@@ -542,19 +542,4 @@
 <circle cx="69" cy="70" r="1" fill="#cc7799"/>
 <circle cx="61" cy="71" r="1" fill="#cc7799"/>
 <circle cx="57" cy="66" r="0.5" fill="#cc7799"/>
-<ellipse cx="215" cy="44" rx="2.1" ry=".95" transform="rotate(0 215 44)" fill="#ffa6c2"/>
-<ellipse cx="293" cy="62" rx="2.1" ry=".95" transform="rotate(37 293 62)" fill="#ffa6c2"/>
-<ellipse cx="135" cy="19" rx="2.1" ry=".95" transform="rotate(74 135 19)" fill="#ffa6c2"/>
-<ellipse cx="183" cy="43" rx="2.1" ry=".95" transform="rotate(222 183 43)" fill="#ffa6c2"/>
-<ellipse cx="183" cy="9" rx="2.1" ry=".95" transform="rotate(259 183 9)" fill="#ffa6c2"/>
-<ellipse cx="132" cy="31" rx="2.1" ry=".95" transform="rotate(296 132 31)" fill="#ffa6c2"/>
-<ellipse cx="246" cy="6" rx="2.1" ry=".95" transform="rotate(333 246 6)" fill="#ffa6c2"/>
-<ellipse cx="154" cy="55" rx="2.1" ry=".95" transform="rotate(370 154 55)" fill="#ffa6c2"/>
-<ellipse cx="155" cy="6" rx="2.1" ry=".95" transform="rotate(407 155 6)" fill="#ffa6c2"/>
-<ellipse cx="157" cy="39" rx="2.1" ry=".95" transform="rotate(481 157 39)" fill="#ffa6c2"/>
-<ellipse cx="119" cy="3" rx="2.1" ry=".95" transform="rotate(518 119 3)" fill="#ffa6c2"/>
-<ellipse cx="186" cy="15" rx="2.1" ry=".95" transform="rotate(555 186 15)" fill="#ffa6c2"/>
-<ellipse cx="195" cy="38" rx="2.1" ry=".95" transform="rotate(592 195 38)" fill="#ffa6c2"/>
-<ellipse cx="236" cy="19" rx="2.1" ry=".95" transform="rotate(666 236 19)" fill="#ffa6c2"/>
-<ellipse cx="239" cy="61" rx="2.1" ry=".95" transform="rotate(703 239 61)" fill="#ffa6c2"/>
 </svg>

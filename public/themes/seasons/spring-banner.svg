@@ -513,20 +513,4 @@
 <circle cx="58" cy="70" r="0.8" fill="#ffd5ce"/>
 <circle cx="356" cy="67" r="1" fill="#ffd5ce"/>
 <circle cx="62" cy="67" r="0.5" fill="#ffd5ce"/>
-<ellipse cx="222" cy="42" rx="2.1" ry=".95" transform="rotate(0 222 42)" fill="#fa8fa8"/>
-<ellipse cx="266" cy="62" rx="2.1" ry=".95" transform="rotate(148 266 62)" fill="#fa8fa8"/>
-<ellipse cx="298" cy="9" rx="2.1" ry=".95" transform="rotate(185 298 9)" fill="#fa8fa8"/>
-<ellipse cx="290" cy="19" rx="2.1" ry=".95" transform="rotate(222 290 19)" fill="#fa8fa8"/>
-<ellipse cx="242" cy="28" rx="2.1" ry=".95" transform="rotate(259 242 28)" fill="#fa8fa8"/>
-<ellipse cx="253" cy="43" rx="2.1" ry=".95" transform="rotate(296 253 43)" fill="#fa8fa8"/>
-<ellipse cx="279" cy="63" rx="2.1" ry=".95" transform="rotate(333 279 63)" fill="#fa8fa8"/>
-<ellipse cx="244" cy="50" rx="2.1" ry=".95" transform="rotate(370 244 50)" fill="#fa8fa8"/>
-<ellipse cx="190" cy="24" rx="2.1" ry=".95" transform="rotate(407 190 24)" fill="#fa8fa8"/>
-<ellipse cx="197" cy="47" rx="2.1" ry=".95" transform="rotate(481 197 47)" fill="#fa8fa8"/>
-<ellipse cx="283" cy="35" rx="2.1" ry=".95" transform="rotate(518 283 35)" fill="#fa8fa8"/>
-<ellipse cx="266" cy="63" rx="2.1" ry=".95" transform="rotate(555 266 63)" fill="#fa8fa8"/>
-<ellipse cx="159" cy="33" rx="2.1" ry=".95" transform="rotate(592 159 33)" fill="#fa8fa8"/>
-<ellipse cx="181" cy="40" rx="2.1" ry=".95" transform="rotate(629 181 40)" fill="#fa8fa8"/>
-<ellipse cx="167" cy="40" rx="2.1" ry=".95" transform="rotate(666 167 40)" fill="#fa8fa8"/>
-<ellipse cx="183" cy="28" rx="2.1" ry=".95" transform="rotate(703 183 28)" fill="#fa8fa8"/>
 </svg>

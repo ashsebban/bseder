@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-const seasons = new Set(["summer","autumn","winter"]);
+const seasons = new Set(["summer","winter"]);
 const assets = new Map<string, Promise<string>>();
 function load(season: string) {
  let task=assets.get(season);
