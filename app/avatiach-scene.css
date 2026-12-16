@@ -1,7 +1,18 @@
 .beseder-avatiach-scene{display:none}
 html[data-theme="avatiach"][data-theme-art="custom"] nav[aria-label="Main navigation"]{isolation:isolate}
 html[data-theme="avatiach"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-avatiach-scene{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--summer-canvas)}
-.beseder-avatiach-scene>svg{display:block;width:100%;height:100%}
+.beseder-avatiach-scene .av-layer{position:absolute;inset:0;pointer-events:none}
+.beseder-avatiach-scene .av-layer>svg{display:block;width:100%;height:100%}
+.beseder-avatiach-scene .av-night{opacity:0}
+.beseder-avatiach-scene[data-av-mode="dark"] .av-night{opacity:1}
+.beseder-avatiach-scene [data-av-motion="sun"]{transform:translateY(0px)}
+.beseder-avatiach-scene [data-av-motion="moon"]{transform:translateY(125px)}
+.beseder-avatiach-scene[data-av-mode="dark"] [data-av-motion="sun"]{transform:translateY(125px)}
+.beseder-avatiach-scene[data-av-mode="dark"] [data-av-motion="moon"]{transform:translateY(0px)}
+.beseder-avatiach-scene[data-ready="true"] .av-night{transition:opacity 1.4s ease-in-out}
+.beseder-avatiach-scene[data-ready="true"] [data-av-motion="sun"],.beseder-avatiach-scene[data-ready="true"] [data-av-motion="moon"]{transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+html[data-celestial-motion="off"] .beseder-avatiach-scene :is(.av-night,[data-av-motion="sun"],[data-av-motion="moon"]){transition:none!important}
+@media(prefers-reduced-motion:reduce){.beseder-avatiach-scene :is(.av-night,[data-av-motion="sun"],[data-av-motion="moon"]){transition:none!important}}
 html[data-theme="avatiach"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme="avatiach"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after{content:none!important}
 html[data-theme="avatiach"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"] > div > div:first-child > span{color:#204D3E;text-shadow:0 0 4px #E3F2E9}
 html[data-theme="avatiach"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"] > div > div:first-child > span{color:#FFF1F3}
