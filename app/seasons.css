@@ -27,9 +27,32 @@ html[data-theme="summer"] .beseder-season-motion i {display:block;top:calc(57% +
 @keyframes beseder-season-glint {0%,100%{opacity:.15}50%{opacity:.7}}
 @media(prefers-reduced-motion:reduce){.beseder-season-scene *{animation:none!important;transition:none!important;}}
 
-:is(html[data-theme="spring"],[data-preview-theme="spring"]) {--season-art:url("/themes/seasons/spring-banner.svg");--season-sky:#98CBE3;--season-horizon:#F4E8DB;--season-night:#203950;--season-ground:#EAF3E2;--season-dark:#15271F;}
-.beseder-theme-preview-header[data-preview-theme="spring"] {background:var(--season-art) center / cover no-repeat,linear-gradient(#98CBE3,#F4E8DB)!important;}
-.beseder-theme-preview-header[data-preview-theme="spring"][data-preview-mode="dark"] {background:linear-gradient(#182b494d,#182b4966),var(--season-art) center / cover no-repeat,linear-gradient(#203950,#667D94)!important;}
+:is(html[data-theme="spring"],[data-preview-theme="spring"]) {
+  --spring-day: url("/themes/seasons/spring-banner.svg");
+  --spring-night: url("/themes/seasons/spring-night.svg");
+}
+.beseder-theme-preview-header[data-preview-theme="spring"] {
+  background: var(--spring-day) center / cover no-repeat !important;
+}
+.beseder-theme-preview-header[data-preview-theme="spring"][data-preview-mode="dark"] {
+  background-image: var(--spring-night) !important;
+}
+/* Both spring illustrations include the sky, celestial body and reflection. */
+html[data-theme="spring"][data-theme-art="custom"] .beseder-season-scene {
+  background: var(--spring-day) center / cover no-repeat;
+}
+html[data-theme="spring"] .beseder-season-night {
+  background: var(--spring-night) center / cover no-repeat;
+  transition-duration: 1.4s;
+}
+html[data-theme="spring"] .beseder-season-night::after,
+html[data-theme="spring"] :is(.beseder-season-sun,.beseder-season-moon,.beseder-season-fade) {
+  display: none;
+}
+html[data-theme="spring"] .beseder-season-motion {
+  inset: 0 25% 0 30%;
+  overflow: hidden;
+}
 
 :is(html[data-theme="summer"],[data-preview-theme="summer"]) {--season-art:url("/themes/seasons/summer-banner.svg");--season-sky:#73BFE5;--season-horizon:#E6EBD0;--season-night:#172F51;--season-ground:#FFF2C6;--season-dark:#10223E;}
 .beseder-theme-preview-header[data-preview-theme="summer"] {background:var(--season-art) center / cover no-repeat,linear-gradient(#73BFE5,#E6EBD0)!important;}

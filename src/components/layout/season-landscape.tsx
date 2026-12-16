@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-const seasons = new Set(["spring","summer","autumn","winter"]);
+const seasons = new Set(["summer","autumn","winter"]);
 const assets = new Map<string, Promise<string>>();
 function load(season: string) {
  let task=assets.get(season);
@@ -27,5 +27,6 @@ export function SeasonLandscape(){
   void load(season).then(source=>{if(cancelled)return;const svg=new DOMParser().parseFromString(source,"image/svg+xml").documentElement;if(svg.localName!=="svg")return;el.replaceChildren(document.importNode(svg,true));fit();el.dataset.ready="true";}).catch(()=>{});
   return()=>{cancelled=true;resize.disconnect();};
  },[season]);
+ if (!season) return null;
  return <span ref={ref} className="beseder-season-land" aria-hidden="true"/>;
 }
