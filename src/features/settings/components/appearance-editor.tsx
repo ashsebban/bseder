@@ -1355,6 +1355,14 @@ function subscribe(sync:()=>void){
  window.addEventListener(eventName,sync);window.addEventListener("storage",storage);media.addEventListener("change",sync);
  return()=>{window.removeEventListener(eventName,sync);window.removeEventListener("storage",storage);media.removeEventListener("change",sync);};
 }
+export function cycleAppearanceTheme(direction: -1 | 1){
+ const p=read();
+ const collection=catalog.find(c=>c.themes.some(t=>t.name===p.theme));
+ if(!collection || collection.themes.length<2)return;
+ const index=collection.themes.findIndex(t=>t.name===p.theme);
+ const next=collection.themes[(index+direction+collection.themes.length)%collection.themes.length];
+ save({...p,theme:next.name});
+}
 export function AppearanceInitializer(){
  useEffect(()=>{const sync=()=>apply(read());sync();return subscribe(sync);},[]);
  return null;

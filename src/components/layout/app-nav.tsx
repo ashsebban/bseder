@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { CalendarDays, Target, MapPin, Settings } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { BesederLogo } from "@/components/ui/beseder-logo";
 import { UserMenu } from "@/components/layout/user-menu";
@@ -11,7 +11,7 @@ import { KochavimScene } from "@/components/layout/kochavim-scene";
 import { SunMoonScene } from "@/components/layout/sun-moon-scene";
 import { OhrScene } from "@/components/layout/ohr-scene";
 import { CreationScene } from "@/components/layout/creation-scene";
-import { AppearanceModeToggle } from "@/features/settings/components/appearance-editor";
+import { AppearanceModeToggle, cycleAppearanceTheme } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/cn";
 import {
@@ -19,6 +19,7 @@ import {
 } from "@/features/settings/lib/calendar-preferences";
 
 export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClassName?: string } = {}) {
+  const swipe=useRef<{x:number;y:number;id:number}|null>(null);
   const pathname = usePathname();
   const { data: session } = useSession();
 
@@ -95,7 +96,12 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
           })}
         </div>
 
-        <div className="beseder-header-art min-w-0 flex-1 self-stretch" aria-hidden="true" />
+        <div className="beseder-header-art min-w-0 flex-1 self-stretch touch-pan-y" aria-hidden="true"
+          onPointerDown={e=>{if(e.pointerType!=="touch"&&e.pointerType!=="pen")return;if(!e.isPrimary)return;swipe.current={x:e.clientX,y:e.clientY,id:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId);}}
+          onPointerCancel={()=>{swipe.current=null;}}
+          onLostPointerCapture={()=>{swipe.current=null;}}
+          onPointerUp={e=>{const start=swipe.current;swipe.current=null;if(!start||start.id!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;if(Math.abs(dx)>=36&&Math.abs(dx)>Math.abs(dy)*1.5)cycleAppearanceTheme(dx<0?1:-1);}}
+        />
 
         {/* User avatar + dropdown */}
         {session?.user?.isAdmin && <Link href="/admin" className="text-xs font-semibold text-brand md:hidden">Admin</Link>}
