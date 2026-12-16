@@ -1,0 +1,10 @@
+.beseder-vineyard-scene{display:none}
+html[data-theme="vineyard"][data-theme-art="custom"] nav[aria-label="Main navigation"]{isolation:isolate}
+html[data-theme="vineyard"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-vineyard-scene{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--species-canvas)}
+.beseder-vineyard-scene>svg{display:block;width:100%;height:100%}
+html[data-theme="vineyard"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme="vineyard"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after{content:none!important}
+.beseder-vineyard-scene .vy-leaves{transform-origin:360px 20px;animation:vy-sway 8s ease-in-out infinite alternate}
+@keyframes vy-sway{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+@media(prefers-reduced-motion:reduce){.beseder-vineyard-scene .vy-leaves{animation:none}}
+html[data-celestial-motion="off"] .beseder-vineyard-scene .vy-leaves{animation:none}
+.beseder-theme-preview-header[data-preview-theme="vineyard"][data-preview-mode]{background-size:contain!important}
