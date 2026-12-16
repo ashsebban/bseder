@@ -18,3 +18,6 @@ html[data-theme="limonana"][data-theme-art="custom"][data-appearance="dark"] .be
 /* Expand the scene's horizontal viewport rather than stretching or vertically cropping its artwork. */
 .beseder-limonana-scene[data-inline-ready="true"]>div{background-image:none}
 .beseder-limonana-scene>div>svg{display:block;width:100%;height:100%}
+
+.lim-sway{transform-box:fill-box;transform-origin:50% 0%;animation:lim-sway 6s ease-in-out infinite alternate}.lim-glimmer{animation:lim-glimmer 5s ease-in-out infinite alternate}@keyframes lim-sway{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}@keyframes lim-glimmer{from{opacity:.82}to{opacity:1}}
+html[data-celestial-motion="off"] .beseder-limonana-scene :is(.lim-sway,.lim-glimmer,.av-twinkle){animation:none!important}@media(prefers-reduced-motion:reduce){.beseder-limonana-scene :is(.lim-sway,.lim-glimmer,.av-twinkle){animation:none!important}}

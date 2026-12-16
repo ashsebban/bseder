@@ -18,3 +18,6 @@ html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance="dark"
 /* Expand the scene's horizontal viewport rather than stretching or vertically cropping its artwork. */
 .beseder-shoko-scene[data-inline-ready="true"]>div{background-image:none}
 .beseder-shoko-scene>div>svg{display:block;width:100%;height:100%}
+
+.shoko-awning{transform-box:fill-box;transform-origin:50% 0%;animation:shoko-awning 7s ease-in-out infinite alternate}@keyframes shoko-awning{from{transform:scaleY(1)}to{transform:scaleY(1.035)}}
+html[data-celestial-motion="off"] .beseder-shoko-scene :is(.shoko-awning,.lim-glimmer,.av-twinkle){animation:none!important}@media(prefers-reduced-motion:reduce){.beseder-shoko-scene :is(.shoko-awning,.lim-glimmer,.av-twinkle){animation:none!important}}
