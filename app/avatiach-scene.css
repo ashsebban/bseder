@@ -28,3 +28,12 @@ html[data-celestial-motion="off"] .beseder-avatiach-scene :is(.av-wave,.av-shine
 
 .av-breeze{transform-box:fill-box;transform-origin:50% 0%;animation:av-breeze 7s ease-in-out infinite alternate}.av-twinkle{animation:av-twinkle 5s ease-in-out infinite alternate}@keyframes av-breeze{from{transform:rotate(-.65deg)}to{transform:rotate(.65deg)}}@keyframes av-twinkle{from{opacity:.8}to{opacity:1}}
 html[data-celestial-motion="off"] .beseder-avatiach-scene :is(.av-breeze,.lim-glimmer,.av-twinkle){animation:none!important}@media(prefers-reduced-motion:reduce){.beseder-avatiach-scene :is(.av-breeze,.lim-glimmer,.av-twinkle){animation:none!important}}
+
+/* Sunrise rises out of the hills; the sunset descends to its low horizon position. */
+.beseder-avatiach-scene [data-av-body="rising"]{transform:translateY(0)}
+.beseder-avatiach-scene [data-av-body="setting"]{transform:translateY(-42px)}
+.beseder-avatiach-scene[data-av-mode="dark"] [data-av-body="rising"]{transform:translateY(85px)}
+.beseder-avatiach-scene[data-av-mode="dark"] [data-av-body="setting"]{transform:translateY(0)}
+.beseder-avatiach-scene[data-ready="true"] .av-celestial{transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+html[data-celestial-motion="off"] .beseder-avatiach-scene .av-celestial{transition:none!important}
+@media(prefers-reduced-motion:reduce){.beseder-avatiach-scene .av-celestial{transition:none!important}}

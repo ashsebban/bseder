@@ -21,3 +21,11 @@ html[data-theme="limonana"][data-theme-art="custom"][data-appearance="dark"] .be
 
 .lim-sway{transform-box:fill-box;transform-origin:50% 0%;animation:lim-sway 6s ease-in-out infinite alternate}.lim-glimmer{animation:lim-glimmer 5s ease-in-out infinite alternate}@keyframes lim-sway{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}@keyframes lim-glimmer{from{opacity:.82}to{opacity:1}}
 html[data-celestial-motion="off"] .beseder-limonana-scene :is(.lim-sway,.lim-glimmer,.av-twinkle){animation:none!important}@media(prefers-reduced-motion:reduce){.beseder-limonana-scene :is(.lim-sway,.lim-glimmer,.av-twinkle){animation:none!important}}
+
+/* Celestial bodies are inside the window clip and behind the street geometry. */
+.beseder-limonana-scene .lim-celestial{transform:translateY(0);transition:transform 1.4s cubic-bezier(.4,0,.2,1)}
+.beseder-limonana-scene [data-lim-body="moon"]{transform:translateY(105px)}
+html[data-appearance="dark"] .beseder-limonana-scene [data-lim-body="sun"]{transform:translateY(105px)}
+html[data-appearance="dark"] .beseder-limonana-scene [data-lim-body="moon"]{transform:translateY(0)}
+html[data-celestial-motion="off"] .beseder-limonana-scene .lim-celestial{transition:none!important}
+@media(prefers-reduced-motion:reduce){.beseder-limonana-scene .lim-celestial{transition:none!important}}
