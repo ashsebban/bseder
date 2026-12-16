@@ -21,3 +21,9 @@ html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance="dark"
 
 .shoko-awning{transform-box:fill-box;transform-origin:50% 0%;animation:shoko-awning 7s ease-in-out infinite alternate}@keyframes shoko-awning{from{transform:scaleY(1)}to{transform:scaleY(1.035)}}
 html[data-celestial-motion="off"] .beseder-shoko-scene :is(.shoko-awning,.lim-glimmer,.av-twinkle){animation:none!important}@media(prefers-reduced-motion:reduce){.beseder-shoko-scene :is(.shoko-awning,.lim-glimmer,.av-twinkle){animation:none!important}}
+
+/* A gentle breeze bends the flag fabric while its pole stays fixed. */
+.beseder-shoko-scene .shoko-flag-fabric{transform-box:fill-box;transform-origin:left center;animation:shoko-flag-breeze 4.8s ease-in-out infinite alternate}
+@keyframes shoko-flag-breeze{0%{transform:skewY(-3deg) scaleX(.97)}45%{transform:skewY(1deg) scaleX(1)}100%{transform:skewY(3deg) scaleX(.96)}}
+html[data-celestial-motion="off"] .beseder-shoko-scene .shoko-flag-fabric{animation:none!important}
+@media(prefers-reduced-motion:reduce){.beseder-shoko-scene .shoko-flag-fabric{animation:none!important}}
