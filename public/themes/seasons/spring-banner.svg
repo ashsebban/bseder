@@ -670,4 +670,9 @@
 <path d="M375 72q-1-5 -4-6q4 1 5 5q0-4 3-7l-2 8Z" fill="#448a50"/>
 <use xlink:href="#f" fill="#fff6ec" transform="translate(372 66) scale(.32)"/>
 <circle cx="372" cy="66" r="0.75" fill="#ffcb61"/>
-</svg>
+<g id="season-detail"><g transform="translate(114 52) rotate(-19) scale(.82)" stroke="#502b52" stroke-width=".9" stroke-linejoin="round">
+   <path d="M0 1C-13-2-10-15-2-6L0-2Q6-13 9-8Q10-2 3 0C10 3 4 10 0 3Q-6 10-7 4Q-7 1-3 0Z" fill="#ff9445"/>
+   <path fill="#ffca4b" d="M-1 0Q-6-2-6-6L-1-3ZM1 0L6-6Q6-2 1 0Z"/>
+   <path fill="#502b52" d="M0 5Q-2-4 0-4Q2-4 0 5"/>
+   <path fill="none" stroke-width=".6" d="M0-3Q0-6-3-8M0-3L2-8"/>
+   <g fill="#fffbdb" stroke="none"><circle cx="7" cy="-6" r=".9"/><circle cx="-7" cy="-6" r=".9"/><circle cx="-5" cy="4" r=".8"/><circle cx="4" cy="4" r=".8"/></g></g></g></svg>

@@ -866,4 +866,10 @@
 <path d="M381 72q-1-5 -4-6q4 1 5 5q0-4 3-7l-2 8Z" fill="#b87c19"/>
 <use xlink:href="#f" fill="#fff2a3" transform="translate(378 66) scale(.32)"/>
 <circle cx="378" cy="66" r="0.75" fill="#975119"/>
-</svg>
+<g id="season-detail"><g transform="matrix(1 .08 -.78 .76 101 56)">
+   <rect y="2" width="32" height="14" rx="1" fill="#52291e" opacity=".45"/>
+   <path d="M-2 1H34M-2 4H34M-2 7H34M-2 10H34M-2 13H34" stroke="#fff3dd" stroke-width="1.5"/>
+   <rect width="32" height="14" fill="#fff6dd"/>
+   <g stroke="#df3028" stroke-width="4" stroke-opacity=".68">
+   <path d="M2 0V14M10 0V14M18 0V14M26 0V14"/>
+   <path d="M0 2H32M0 10H32"/></g></g></g></svg>

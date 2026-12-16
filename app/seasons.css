@@ -61,35 +61,43 @@ html[data-theme="summer"] .beseder-season-motion i:nth-child(-n+6) {
 @media(prefers-reduced-motion:reduce){.beseder-season-scene *{animation:none!important;transition:none!important;}}
 
 :is(html[data-theme="spring"],[data-preview-theme="spring"]) {
-  --landscape-day: url("/themes/seasons/spring-banner.svg?v=6");
+  --landscape-day: url("/themes/seasons/spring-banner.svg?v=7");
+  --season-sun-art: url("/themes/seasons/spring-sun.svg");
   --sky-day: linear-gradient(#89c9e8 0%, #d4ecf4 31%, #fff0df 56%, #fff1df 80%);
-  --landscape-night: url("/themes/seasons/spring-night.svg?v=6");
+  --landscape-night: url("/themes/seasons/spring-night.svg?v=7");
+  --season-moon-art: url("/themes/seasons/spring-moon.svg");
   --sky-night: linear-gradient(#10253e 0%, #294563 31%, #8e949e 56%, #e7bba5 80%);
 }
 :is(html[data-theme="summer"],[data-preview-theme="summer"]) {
-  --landscape-day: url("/themes/seasons/summer-banner.svg?v=6");
+  --landscape-day: url("/themes/seasons/summer-banner.svg?v=7");
+  --season-sun-art: url("/themes/seasons/summer-sun.svg");
   --sky-day: linear-gradient(#459fdc 0%, #a6daf1 31%, #e1f2f4 56%, #fff3d8 80%);
-  --landscape-night: url("/themes/seasons/summer-night.svg?v=6");
+  --landscape-night: url("/themes/seasons/summer-night.svg?v=7");
+  --season-moon-art: url("/themes/seasons/summer-moon.svg");
   --sky-night: linear-gradient(#081d37 0%, #17476c 31%, #52809d 56%, #91acbf 80%);
 }
 :is(html[data-theme="autumn"],[data-preview-theme="autumn"]) {
-  --landscape-day: url("/themes/seasons/autumn-banner.svg?v=6");
+  --landscape-day: url("/themes/seasons/autumn-banner.svg?v=7");
+  --season-sun-art: url("/themes/seasons/autumn-sun.svg");
   --sky-day: linear-gradient(#89b5d3 0%, #d9e2e0 31%, #ffe1b4 56%, #ffd7a2 80%);
-  --landscape-night: url("/themes/seasons/autumn-night.svg?v=6");
+  --landscape-night: url("/themes/seasons/autumn-night.svg?v=7");
+  --season-moon-art: url("/themes/seasons/autumn-moon.svg");
   --sky-night: linear-gradient(#101d30 0%, #35465d 31%, #b18068 56%, #f5b377 80%);
 }
 :is(html[data-theme="winter"],[data-preview-theme="winter"]) {
-  --landscape-day: url("/themes/seasons/winter-banner.svg?v=6");
+  --landscape-day: url("/themes/seasons/winter-banner.svg?v=7");
+  --season-sun-art: url("/themes/seasons/winter-sun.svg");
   --sky-day: linear-gradient(#91aec9 0%, #d6e6f0 31%, #f5f9fd 56%, #f8fcff 80%);
-  --landscape-night: url("/themes/seasons/winter-night.svg?v=6");
+  --landscape-night: url("/themes/seasons/winter-night.svg?v=7");
+  --season-moon-art: url("/themes/seasons/winter-moon.svg");
   --sky-night: linear-gradient(#091a31 0%, #233e59 31%, #597795 56%, #9fb5c7 80%);
 }
 
 .beseder-theme-preview-header:is([data-preview-theme="spring"],[data-preview-theme="autumn"],[data-preview-theme="summer"],[data-preview-theme="winter"]) {
-  background: var(--landscape-day) center / cover no-repeat, radial-gradient(circle at 56% 32%, #fffef0 0 8px, transparent 9px), var(--sky-day) !important;
+  background: var(--landscape-day) center / cover no-repeat, var(--season-sun-art) 56% 14% / auto 50% no-repeat, var(--sky-day) !important;
 }
 .beseder-theme-preview-header:is([data-preview-theme="spring"],[data-preview-theme="autumn"],[data-preview-theme="summer"],[data-preview-theme="winter"])[data-preview-mode="dark"] {
-  background: var(--landscape-night) center / cover no-repeat, radial-gradient(circle at 56% 32%, #fff4dc 0 8px, transparent 9px), var(--sky-night) !important;
+  background: var(--landscape-night) center / cover no-repeat, var(--season-moon-art) 56% 14% / auto 50% no-repeat, var(--sky-night) !important;
 }
 html:is([data-theme="spring"],[data-theme="autumn"],[data-theme="summer"],[data-theme="winter"])[data-theme-art="custom"] .beseder-season-scene {
   background: var(--sky-day);
@@ -106,15 +114,14 @@ html[data-appearance="dark"] .season-shore-night { opacity: 1; }
 
 /* Match the lake reflection at x=218 in the 390 by 72 scene. */
 html:is([data-theme="spring"],[data-theme="autumn"],[data-theme="summer"],[data-theme="winter"]) .beseder-season-scene > :is(.beseder-season-sun,.beseder-season-moon) {
-  left: calc(50% + 16.667cqh);
-  top: 16.667%;
-  width: 30.556cqh;
-  box-shadow: 0 0 0 8cqh #ffffff30;
-  background: #fffef0;
+  left: calc(50% + 6.944cqh);
+  top: 6.944%;
+  width: 50cqh;
+  box-shadow: none;
+  background: var(--season-sun-art) center / contain no-repeat;
 }
 html:is([data-theme="spring"],[data-theme="autumn"],[data-theme="summer"],[data-theme="winter"]) .beseder-season-scene > .beseder-season-moon {
-  background: #fff4dc;
-  box-shadow: 0 0 0 8cqh #ffe6e819;
+  background-image: var(--season-moon-art);
 }
 html:is([data-theme="spring"],[data-theme="autumn"]) .beseder-season-motion {
   inset: 0 23% 0 30%;
