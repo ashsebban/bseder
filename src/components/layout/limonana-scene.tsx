@@ -29,8 +29,13 @@ export function LimonanaScene(){
   let cancelled=false;
   const fit=()=>{
    if(!el.clientWidth||!el.clientHeight)return;
-   const w=Math.max(750,150*el.clientWidth/el.clientHeight);
-   for(const svg of el.querySelectorAll("svg"))svg.setAttribute("viewBox",String(360-w/2)+" 0 "+String(w)+" 150");
+   const visibleWidth=150*el.clientWidth/el.clientHeight;
+   const w=Math.max(750,visibleWidth);
+   for(const svg of el.querySelectorAll("svg")){
+    svg.setAttribute("viewBox",String(360-w/2)+" 0 "+String(w)+" 150");
+    svg.querySelector('[data-lim-edge="left"]')?.setAttribute("transform","translate("+String(360-visibleWidth/2)+" 0)");
+    svg.querySelector('[data-lim-edge="right"]')?.setAttribute("transform","translate("+String(360+visibleWidth/2)+" 0) scale(-1 1)");
+   }
   };
   const resize=new ResizeObserver(fit);
   resize.observe(el);
