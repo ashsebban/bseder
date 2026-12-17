@@ -908,20 +908,20 @@ const catalog: Collection[] = [
         "name": "Lavender Hills",
         "description": "Valensole, Provence · Blush skies and violet fields",
         "light": [
-          "#F6E6F4",
-          "#FFF7FC",
-          "#9860B5",
-          "#EDB5D8",
-          "#62406F",
-          "#B9AFE8"
+          "#F0E5F4",
+          "#FDF8FC",
+          "#784C98",
+          "#D0C8E8",
+          "#4F4365",
+          "#708A78"
         ],
         "dark": [
-          "#2D1D3C",
-          "#44304F",
-          "#D5A8F0",
-          "#E8A3CA",
-          "#FCEAF8",
-          "#ABA5E6"
+          "#24213F",
+          "#3D3558",
+          "#D7B1E5",
+          "#C1A1E7",
+          "#EFE3F5",
+          "#F2DAAA"
         ],
         "preserve": false
       },

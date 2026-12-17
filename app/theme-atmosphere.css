@@ -179,3 +179,113 @@ html:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-
   content: ""; position: absolute; right: -6px; top: 50%; width: 13px; height: 13px; transform: translateY(-50%);
   background: var(--atmo-tip) center / contain no-repeat;
 }
+
+/* ---------- Lavender Hills: approved Provence colour study ----------
+   Lilac atmosphere, violet flower stalks, sage leaves and warm window light.
+   These rules are scoped to Lavender in both modes; no changes to other themes. */
+html[data-theme="lavender hills"][data-appearance="light"] {
+  --lavender-page-top: #D0C8E8;
+  --atmo-canvas: linear-gradient(180deg, #D0C8E8 0%, #D0C8E8 var(--beseder-nav-height), #E5DDF0 30%, #F0E5F4 52%, #F8F5F2 100%);
+  --atmo-card: linear-gradient(160deg, #FDF8FC, #FDF8FC 72%, #FAF5F8);
+  --atmo-card-line: #DCD1E6;
+  --atmo-hero: linear-gradient(125deg, #F6E8EB, #FDF8FC);
+  --atmo-ring: #784C98;
+  --atmo-primary: linear-gradient(120deg, #8659A8, #784C98);
+  --atmo-primary-ink: #FDF8FC;
+  --atmo-active: linear-gradient(120deg, #D0C8E8, #DDD2EF);
+  --atmo-active-ink: #4F4365;
+  --atmo-progress: linear-gradient(90deg, #BEA2D0, #8659A8 64%, #784C98);
+  --atmo-progress-v: linear-gradient(0deg, #708A78 0 29%, #8659A8 30%, #BEA2D0 100%);
+  --atmo-track: #E4D8EB;
+  --atmo-complete: #708A78;
+  --lavender-success-ink: #4F695A;
+  --lavender-check-ink: #FDF8FC;
+  --lavender-nav: #FDF8FC;
+  --beseder-custom-ink: #4F4365;
+  --color-success: 112 138 120;
+  --color-success-soft: 227 235 227;
+  --color-text-muted: 90 76 111 !important;
+  --color-text-subtle: 90 76 111 !important;
+}
+html[data-theme="lavender hills"][data-appearance="dark"] {
+  --lavender-page-top: #24213F;
+  --atmo-canvas: linear-gradient(180deg, #24213F 0%, #24213F var(--beseder-nav-height), #292944 40%, #1D2239 100%);
+  --atmo-card: linear-gradient(160deg, #3D3558, #39334F);
+  --atmo-card-line: #52426C;
+  --atmo-hero: linear-gradient(125deg, #3D3558, #292944);
+  --atmo-ring: #D7B1E5;
+  --atmo-primary: linear-gradient(120deg, #D7B1E5, #C1A1E7);
+  --atmo-primary-ink: #24213F;
+  --atmo-active: linear-gradient(120deg, #C1A1E7, #D7B1E5);
+  --atmo-active-ink: #24213F;
+  --atmo-progress: linear-gradient(90deg, #8D77CA, #C1A1E7 65%, #D7B1E5);
+  --atmo-progress-v: linear-gradient(0deg, #3D3558 0 29%, #8D77CA 30%, #D7B1E5 100%);
+  --atmo-track: #52426C;
+  --atmo-complete: #F2DAAA;
+  --lavender-success-ink: #F2DAAA;
+  --lavender-check-ink: #24213F;
+  --lavender-nav: #24213F;
+  --beseder-custom-ink: #EFE3F5;
+  --color-success: 242 218 170;
+  --color-success-soft: 75 59 76;
+  --color-text-muted: 194 177 210 !important;
+  --color-text-subtle: 194 177 210 !important;
+}
+html[data-theme="lavender hills"][data-appearance] {
+  --atmo-tip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cg transform='translate(8 9) rotate(24)'%3E%3Cpath d='M0 8Q-1 0 1-8' fill='none' stroke='%23708A78' stroke-width='1.5'/%3E%3Cg fill='%23BEA2D0' stroke='%23784C98' stroke-width='.35'%3E%3Cellipse cx='-2' cy='-5' rx='2.4' ry='1.7' transform='rotate(35 -2 -5)'/%3E%3Cellipse cx='2.5' cy='-6.5' rx='2.4' ry='1.7' transform='rotate(-35 2.5 -6.5)'/%3E%3Cellipse cx='-2' cy='-1' rx='2.4' ry='1.7' transform='rotate(35 -2 -1)'/%3E%3Cellipse cx='2.5' cy='-2.5' rx='2.4' ry='1.7' transform='rotate(-35 2.5 -2.5)'/%3E%3Cellipse cx='-2' cy='3' rx='2.4' ry='1.7' transform='rotate(35 -2 3)'/%3E%3Cellipse cx='2.5' cy='1.5' rx='2.4' ry='1.7' transform='rotate(-35 2.5 1.5)'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  --color-progress-track: var(--lavender-track-rgb, 228 216 235) !important;
+}
+html[data-theme="lavender hills"][data-appearance="dark"] { --lavender-track-rgb: 82 66 108; }
+html[data-theme="lavender hills"][data-appearance] body { background: var(--atmo-canvas); background-attachment: fixed; }
+html[data-theme="lavender hills"][data-appearance] .min-h-screen.bg-canvas { background: transparent; }
+html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  border-bottom-color: transparent;
+  background: linear-gradient(180deg, transparent 73%, var(--lavender-page-top) 100%), var(--lavender-day) center / auto 100% repeat-x;
+}
+html[data-theme="lavender hills"][data-appearance] nav[aria-label="Main navigation"]::before {
+  background: linear-gradient(180deg, transparent 73%, var(--lavender-page-top) 100%), var(--lavender-night) center / auto 100% repeat-x;
+}
+html[data-theme="lavender hills"][data-appearance] .beseder-nav-brand {
+  background: rgb(var(--color-surface) / .93);
+  border-radius: 12px;
+  padding: 4px 8px 4px 5px;
+}
+html[data-theme="lavender hills"][data-appearance] :is(.rounded-xl.border.bg-white,.rounded-2xl.border.bg-white,.rounded-xl.border.bg-surface,.rounded-2xl.border.bg-surface) {
+  background: var(--atmo-card); border-color: var(--atmo-card-line);
+}
+html[data-theme="lavender hills"][data-appearance] :is(.theme-week-card.rounded-xl.border,.theme-progress-hero) { background: var(--atmo-hero); }
+html[data-theme="lavender hills"][data-appearance] .theme-progress-hero svg { color: var(--atmo-ring); }
+html[data-theme="lavender hills"][data-appearance] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand):not([aria-current="page"]) {
+  background: var(--atmo-primary); color: var(--atmo-primary-ink);
+}
+html[data-theme="lavender hills"][data-appearance] .beseder-mobile-nav { background: var(--lavender-nav); }
+html[data-theme="lavender hills"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {
+  background: var(--atmo-active); color: var(--atmo-active-ink);
+}
+html[data-theme="lavender hills"][data-appearance] :is(.theme-progress-fill,.beseder-goal-progress-fill,.flex.h-2.w-full.overflow-hidden > .bg-success) { background: var(--atmo-progress); }
+html[data-theme="lavender hills"][data-appearance] :not(.beseder-goal-progress-track) > .beseder-goal-progress-fill,
+html[data-theme="lavender hills"][data-appearance] .theme-week-day-column > .bg-success {
+  background: var(--atmo-progress-v);
+}
+html[data-theme="lavender hills"][data-appearance] .theme-week-day-column:not(.border-brand) { background: var(--atmo-track); }
+html[data-theme="lavender hills"][data-appearance] .beseder-goal-progress-completed { background: var(--atmo-complete); }
+html[data-theme="lavender hills"][data-appearance] .text-success { color: var(--lavender-success-ink); }
+html[data-theme="lavender hills"][data-appearance] .bg-success.text-white { color: var(--lavender-check-ink); }
+html[data-theme="lavender hills"][data-appearance] .h-2.beseder-goal-progress-track { overflow: visible; }
+html[data-theme="lavender hills"][data-appearance] .h-2.beseder-goal-progress-track > :is(.beseder-goal-progress-fill,.beseder-goal-progress-completed) { position: relative; }
+html[data-theme="lavender hills"][data-appearance] .h-2.beseder-goal-progress-track > :is(.beseder-goal-progress-fill,.beseder-goal-progress-completed)::after {
+  content: ""; position: absolute; inset-block-start: 50%; inset-inline-end: -6px; width: 15px; height: 15px;
+  transform: translateY(-50%); background: var(--atmo-tip) center / contain no-repeat; pointer-events: none;
+}
+/* The weekly summary already exposes its percent as a CSS custom property. */
+html[data-theme="lavender hills"][data-appearance] .beseder-species-progress {
+  display: block; position: relative; height: 17px; margin-top: 8px;
+}
+html[data-theme="lavender hills"][data-appearance] .beseder-species-progress::before {
+  inset: 5px 0; background: var(--atmo-track); border-radius: 99px; filter: none; opacity: 1;
+}
+html[data-theme="lavender hills"][data-appearance] .beseder-species-progress::after {
+  inset: 0 auto 0 0; width: var(--species-percent, 0%); clip-path: none;
+  background: var(--atmo-tip) right center / 15px 15px no-repeat, var(--atmo-progress) left center / 100% 7px no-repeat;
+  border-radius: 99px; transition: none;
+}
