@@ -273,16 +273,15 @@ def wedge(cx, cy, r, a0, a1):
     p1 = (cx + r * math.sin(math.radians(a1)), cy - r * math.cos(math.radians(a1)))
     return f'M{cx} {cy}L{p0[0]:.2f} {p0[1]:.2f}A{r} {r} 0 0 1 {p1[0]:.2f} {p1[1]:.2f}Z'
 
-def sun_svg(core, edge, ray):
-    # Sababa by day: a warm sun with a ring of short rays inside the rim.
-    rays = "".join(f'<path d="{wedge(24, 24, 22.5, a - 4, a + 4)}" fill="{ray}"/>' for a in range(0, 360, 30))
-    return svg(f'<defs><radialGradient id="s"><stop offset="0" stop-color="{core}"/><stop offset="1" stop-color="{edge}"/></radialGradient></defs>'
-               f'<circle cx="24" cy="24" r="24" fill="{edge}"/>{rays}<circle cx="24" cy="24" r="15.5" fill="url(#s)"/>')
-
-def moon_svg(face, shade, crater):
-    # Sababa by night: the full moon over the sea, with soft craters.
-    return svg(f'<defs><radialGradient id="m" cx=".4" cy=".38" r=".75"><stop offset="0" stop-color="{face}"/><stop offset="1" stop-color="{shade}"/></radialGradient></defs>'
-               f'<circle cx="24" cy="24" r="24" fill="url(#m)"/><g fill="{crater}" fill-opacity=".45"><circle cx="14" cy="15" r="3.4"/><circle cx="34" cy="31" r="4.2"/><circle cx="31" cy="12" r="2"/><circle cx="13" cy="33" r="2.4"/></g>')
+def umbrella_svg(panel_a, panel_b, seam, water):
+    # Sababa: the beach umbrella seen from above, over the water. Eight panels
+    # alternate the art's gold and cream; each edge dips between the ribs.
+    def panel(k):
+        a0, a1, mid = k * 45, k * 45 + 45, k * 45 + 22.5
+        pt = lambda r, a: (24 + r * math.sin(math.radians(a)), 24 - r * math.cos(math.radians(a)))
+        (x0, y0), (x1, y1), (cx, cy) = pt(22, a0), pt(22, a1), pt(17.5, mid)
+        return f'<path d="M24 24L{x0:.2f} {y0:.2f}Q{cx:.2f} {cy:.2f} {x1:.2f} {y1:.2f}Z" fill="{panel_a if k % 2 else panel_b}" stroke="{seam}" stroke-width=".7" stroke-linejoin="round"/>'
+    return svg(f'<circle cx="24" cy="24" r="24" fill="{water}"/><g>{"".join(panel(k) for k in range(8))}</g>')
 
 def lemon_svg(rind, pith, flesh, segment):
     # Lemon slice: rind, pith, eight segments and a pale centre for the +.
@@ -318,12 +317,12 @@ EXTRAS = {
   "sababa": {
     "light": dict(missed_bg=None, missed_line=None, missed_ink=None, done_bg=None,
                   edge="wave", edge_a="#FFFFFF", edge_b=None,
-                  fab_art=sun_svg("#FFF1B4", "#F7D27A", "#E8AD39"),
-                  fab_fill="#F7D27A", fab_ink="#3B2A08", fab_ring=("#FFFFFF", "#7CC4DC")),
+                  fab_art=umbrella_svg("#F2BF53", "#FFFDF3", "#D4D8D1", "#7CC4DC"),
+                  fab_fill="#7CC4DC", fab_ink="#3B2A08", fab_ring=("#FFFFFF", "#E1BD87")),
     "dark":  dict(missed_bg="#1D3D55", missed_line="#C76F63", missed_ink="#FFB4A8", done_bg="#24496A",
                   edge="wave", edge_a="#E9F7FA", edge_b=None,
-                  fab_art=moon_svg("#F4F7FF", "#C5DEFF", "#9DB4D6"),
-                  fab_fill="#E3EEFF", fab_ink="#1A2A3A", fab_ring=("#0D2236", "#C5DEFF")),
+                  fab_art=umbrella_svg("#D8B87F", "#EDE1C4", "#9B7947", "#31597E"),
+                  fab_fill="#31597E", fab_ink="#1A2A3A", fab_ring=("#0D2236", "#D8B87F")),
   },
   "limonana": {
     "light": dict(missed_bg=None, missed_line=None, missed_ink=None, done_bg=None,
