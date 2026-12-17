@@ -18,8 +18,10 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const SUN_IDS = ["circle127", "circle128"];
 const MOON_IDS = ["circle133", "circle134", "circle135"];
 const STAR_IDS = ["circle126", "circle127", "circle128", "circle129", "circle130", "circle131", "circle132"];
-// The warm light the candles throw on the room and the table.
-const GLOW_IDS = ["ellipse236", "ellipse237", "ellipse291", "ellipse393", "ellipse394"];
+// The warm light the candles throw: around each candle (left, right), and on the room and table.
+const CANDLE_GLOW_IDS = ["ellipse393", "ellipse394"];
+const ROOM_GLOW_IDS = ["ellipse236", "ellipse237", "ellipse291"];
+const GLOW_IDS = [...ROOM_GLOW_IDS, ...CANDLE_GLOW_IDS];
 
 let sceneAssets: Promise<string[]> | undefined;
 function loadScenes() {
@@ -39,6 +41,19 @@ function wrap(svg: Element, ids: string[], className: string) {
   group.setAttribute("class", className);
   nodes[0].before(group);
   for (const node of nodes) group.append(node);
+}
+
+/** Wrap each element in its own group that lights up with the given candle (0 = first). */
+function wrapLit(svg: Element, ids: string[], candle: number) {
+  for (const id of ids) {
+    const node = svg.querySelector(`[id="${id}"]`);
+    if (!node) continue;
+    const group = svg.ownerDocument.createElementNS(SVG_NS, "g");
+    group.setAttribute("class", "lichter-lit");
+    group.setAttribute("style", `--lichter-candle: ${candle}`);
+    node.before(group);
+    group.append(node);
+  }
 }
 
 /** Give each matching element its own class, staggering the animation. */
@@ -81,12 +96,20 @@ function prepare(svg: Element, layer: "day" | "night") {
     wrap(svg, MOON_IDS, "lichter-moon");
     mark(svg, STAR_IDS, "lichter-star");
     mark(svg, GLOW_IDS, "lichter-glow");
-    for (const flame of svg.querySelectorAll(".shabbos-flame, .shabbos-halo")) {
+    // The glow around each candle appears with its own flame; the warmth on the
+    // room and table builds between the first and the second candle.
+    CANDLE_GLOW_IDS.forEach((id, candle) => wrapLit(svg, [id], candle));
+    wrapLit(svg, ROOM_GLOW_IDS, 0.5);
+    // Each candle has a halo and a flame, in order from left to right. Number
+    // them per candle so they light one after the other, like someone lighting
+    // them in turn.
+    svg.querySelectorAll(".shabbos-flame, .shabbos-halo").forEach((flame, i) => {
       const ignite = svg.ownerDocument.createElementNS(SVG_NS, "g");
       ignite.setAttribute("class", "lichter-ignite");
+      ignite.setAttribute("style", `--lichter-candle: ${Math.floor(i / 2)}`);
       flame.before(ignite);
       ignite.append(flame);
-    }
+    });
   }
   scopeIds(svg, `lichter-${layer}`);
   svg.setAttribute("width", "100%");
