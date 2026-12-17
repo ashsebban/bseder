@@ -683,7 +683,7 @@ html[data-appearance="dark"] .beseder-bloom-continuation-night { opacity: 1; }
 }
 /* Match the existing scene crossfade, without introducing additional motion. */
 @media (prefers-reduced-motion: no-preference) {
-  html:is([data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-celestial-motion="on"] .beseder-bloom-continuation-night {
+  html:is([data-theme="lavender hills"],[data-theme="cherry blossom lake"])[data-celestial-motion="on"] .beseder-bloom-continuation-night {
     transition: opacity 1.65s ease-in-out;
   }
   html[data-theme="rose garden"][data-celestial-motion="on"] .beseder-bloom-continuation-night {

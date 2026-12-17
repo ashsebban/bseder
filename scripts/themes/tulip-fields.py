@@ -3,10 +3,12 @@
 python3 scripts/themes/tulip-fields.py
 
 Works on the Apricot & Orchid art. Reads the approved scenes in public/themes/bloom/tulip-day.svg and tulip-night.svg and writes
-public/themes/bloom/tulip/: day.webp, night.webp, sun.svg, moon.svg.
+public/themes/bloom/tulip/: day.webp, night.webp, land.webp, sun.svg, moon.svg.
 
-* The sun and moon are taken out of the painted scenes and shipped as small sprites, so CSS can
-  set the sun and raise the moon when the appearance changes, as in Cherry Blossom Lake.
+* The sun, moon and their glows are taken out of the painted scenes. As in Rose Garden, CSS draws
+  them as gradients that travel along an arc, masked by land.webp (the land with a transparent
+  sky), so the sun sets behind the tree line, windmills and cottages. sun.svg and moon.svg are
+  only for the static previews in Settings.
 * The night is a real blue hour: deep indigo overhead, a soft pink afterglow on the horizon,
   a pearly moon with a gentle halo, and rose-gold window lights.
 * The canal is painted as water: it mirrors the sky (bright at the far end, deeper close by),
@@ -58,6 +60,7 @@ def stops(id_, pairs):
         f'<stop offset="{o}" stop-color="{c}"/>' for o, c in pairs) + "</linearGradient>"
 
 def no_sun(svg):
+    svg = re.sub(r'<ellipse cx="147.00" cy="19.00" rx="34.00" ry="29.00" fill="url\(#glow\)"[^>]*/>', "", svg, count=1)
     svg = re.sub(r'<ellipse cx="147.00" cy="17.00" rx="(?:4.50|5.10)"[^>]*/>', "", svg, count=1)
     return re.sub(r'<ellipse cx="149.00" cy="15.00" rx="4.50"[^>]*/>', "", svg, count=1)  # crescent shadow
 
@@ -123,6 +126,11 @@ def sky_only(svg):
     """The scene up to the first hill: sky, glow, clouds and stars."""
     return svg[:svg.index('<rect x="-780.00" y="34.00"')] + "</svg>"
 
+def land(svg):
+    """Everything from the tree line down, on a transparent sky."""
+    d = svg.index("</defs>") + len("</defs>")
+    return svg[:d] + svg[svg.index('<rect x="-780.00" y="34.00"'):]
+
 def horizon(svg):
     """Top of the land for each scene x across the window, from y = 20 down."""
     s = 4
@@ -166,13 +174,12 @@ def main():
     render(n).save(OUT / "night.webp", quality=86, method=6)
     for t in OUT.glob("*.tmp"):
         t.unlink()
+    png = subprocess.run(["rsvg-convert", "-z", str(SCALE)], input=land(d).encode(), capture_output=True, check=True).stdout
+    alpha = Image.open(io.BytesIO(png)).convert("RGBA").getchannel("A")
+    mask = Image.new("RGBA", alpha.size, (0, 0, 0, 0))
+    mask.putalpha(alpha)  # only the shape matters to a mask, so keep it flat black: tiny file
+    mask.save(OUT / "land.webp", lossless=True, method=6)
     sprites()
-    # Clip to the highest land seen by day or by night (the scenes share geometry).
-    xs, yd = horizon(d)
-    _, yn = horizon(n)
-    ys = [min(a, b) for a, b in zip(yd, yn)]
-    pts = ",".join(f"{x / WIN_W * 100:.1f}% {y / 68 * 100:.1f}%" for x, y in zip(reversed(xs), reversed(ys)))
-    print(f"clip-path: polygon(0 0,100% 0,{pts});")
 
 if __name__ == "__main__":
     main()
