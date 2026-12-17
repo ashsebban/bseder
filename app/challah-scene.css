@@ -19,8 +19,8 @@ html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-la
 }
 .beseder-challah-scene > div { position: absolute; inset: 0; }
 .beseder-challah-scene > div > svg { display: block; width: 100%; height: 100%; }
-.beseder-challah-scene .challah-day { background: #F3E4C9; }
-.beseder-challah-scene .challah-night { background: #33251E; opacity: 0; transition: opacity 1.6s cubic-bezier(.4,0,.2,1); }
+.beseder-challah-scene .challah-day { background: #F6EAD3; }
+.beseder-challah-scene .challah-night { background: #1F3047; opacity: 0; transition: opacity 1.6s cubic-bezier(.4,0,.2,1); }
 html[data-appearance="dark"] .beseder-challah-scene .challah-night { opacity: 1; }
 
 /* The sun sinks below the rooftops as the moon rises in the window. */
@@ -86,4 +86,23 @@ html[data-celestial-motion="off"] .beseder-challah-scene .cs-steam { opacity: .4
 
 /* Keep the app name legible over the shelf and flour bowl. */
 html[data-theme="challah"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #4A3523; text-shadow: 0 0 4px #F8EEDC, 0 0 10px #F8EEDC; }
-html[data-theme="challah"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #FFF1DC; text-shadow: 0 0 5px #2C211C, 0 0 10px #2C211C; }
+html[data-theme="challah"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #FFF1DC; text-shadow: 0 0 5px #1A2940, 0 0 10px #1A2940; }
+
+/* Challah colours follow the kitchen: cream and honey wood by day; moonlit navy
+   with honey and golden crust at night (replaces the older brown night palette). */
+html[data-theme="challah"][data-appearance="dark"],[data-preview-theme="challah"][data-preview-mode="dark"] {
+  --challah-final-band: linear-gradient(110deg,#15223A,#24374F 55%,#1A2940);
+  --shabbos-canvas: radial-gradient(ellipse at 50% 0%,#F1C7891A,transparent 60%),linear-gradient(160deg,#15223A,#1B2B46);
+  --beseder-custom-feature: #1E2F49;
+  --shabbos-primary: linear-gradient(115deg,#E9C58D,#F6D9A8);
+  --shabbos-primary-ink: #15223A;
+  --shabbos-progress: linear-gradient(90deg,#D99A4E,#F1C789);
+  --shabbos-nav: linear-gradient(120deg,#E9C58D,#F6D9A8);
+  --shabbos-secondary: linear-gradient(120deg,#9DBBDA,#C9DBEE);
+}
+html[data-theme="challah"][data-appearance="light"],[data-preview-theme="challah"][data-preview-mode="light"] {
+  --shabbos-canvas: radial-gradient(ellipse at 50% 0%,#FCE3B640,transparent 60%),linear-gradient(160deg,#F8EEDC,#F4E7D0);
+  --beseder-custom-feature: #FFFAF1;
+  --shabbos-progress: linear-gradient(90deg,#9A632C,#D08A42);
+  --shabbos-secondary: linear-gradient(120deg,#C9DBEE,#E8F0F8);
+}

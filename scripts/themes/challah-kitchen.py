@@ -30,41 +30,45 @@ FAR_L, FAR_R = -2200, 2920  # wall/counter extent for very wide headers
 COUNTER_Y = 106             # top of the counter surface
 
 PALETTES = {
+    # Day: the app's light Challah colours: cream, honey wood and the soft blue of its nav.
     "day": dict(
-        wall_top="#F8EEDC", wall_bot="#EFDDBF",
-        tile="#FBF5EA", tile_line="#E6D6BC", tile_motif="#6F95B5", tile_motif2="#D9A45B",
-        counter_top="#E2BC86", counter_edge="#B98B55", cab="#C79B66", cab_dark="#A97A45", cab_line="#9C6E3E",
-        frame="#FFFDF8", frame_shadow="#D9C7A8", sill="#F3E6CF",
-        sky_top="#9ED3EE", sky_bot="#FCE8C6",
-        roofs="#EAD3A8", roofs_dark="#D7BC8E", lit_window=None,
-        board="#DDB47C", board_edge="#B88A52", flour="#FFFDF7",
-        loaf_a="#FCEFD2", loaf_b="#F1D6A6", loaf_c="#DDB884", loaf_line="#D2AC77",
+        wall_top="#FBF3E4", wall_bot="#F3E5CB",
+        tile="#FCF8F0", tile_line="#ECDFC8", tile_motif="#8EAFCD", tile_motif2="#E3B877",
+        counter_top="#E8C38E", counter_edge="#B4834C", cab="#CDA06A", cab_dark="#AE7F48", cab_line="#9A6C3B",
+        frame="#FFFFFF", frame_shadow="#D8C6A6", sill="#F4E8D3",
+        sky_top="#9CCBEB", sky_bot="#FDEBCB",
+        roofs="#EBD5AA", roofs_dark="#D9BE8F", lit_window=None,
+        board="#DDB47C", board_edge="#B88A52", flour="#FFFFFF",
+        loaf_a="#FCEFD2", loaf_b="#F1D6A6", loaf_c="#DDB884", loaf_line="#CFA66D",
         sack="#D9BF92", sack_dark="#B99A68", sack_tie="#8A6A43",
-        bowl="#5E89AE", bowl_dark="#3F6A8F", bowl_rim="#8DB3D2",
-        pin="#E0B77E", pin_dark="#B98A50",
-        egg="#FFF6E8", egg_shade="#EAD8BC", eggbowl="#F6EFE4", eggbowl_dark="#D7C8B0", yolk="#F7C64C",
-        oven="#F3E7D1", oven_dark="#D6C3A3", oven_trim="#8C7357", knob="#5B4A3A",
-        oven_glass_a="#4A3D35", oven_glass_b="#2F2622",
+        bowl="#4F7FAA", bowl_dark="#355F86", bowl_rim="#8DB3D2",
+        pin="#E0B77E", pin_dark="#A8773F",
+        egg="#FFF8EC", egg_shade="#E7D3B3", eggbowl="#FFFFFF", eggbowl_dark="#D9CBB2", yolk="#F5BE3C",
+        oven="#F5EBD8", oven_dark="#D9C7A6", oven_trim="#8C7357", knob="#5B4A3A",
+        oven_glass_a="#4A3D35", oven_glass_b="#2A221E",
         pan="#C98450", pan_dark="#9E5F33",
         plant="#7FA466", plant_dark="#5D8249", pot="#C9764B",
+        shadow="#7A5226", pool=None,
     ),
+    # Night: the app's dark Challah colours: moonlit navy, walnut wood and honey light.
     "night": dict(
-        wall_top="#2C211C", wall_bot="#3A2B22",
-        tile="#45372E", tile_line="#382C25", tile_motif="#6C819A", tile_motif2="#9C7445",
-        counter_top="#7A5636", counter_edge="#553A24", cab="#5C412A", cab_dark="#47321F", cab_line="#3B2918",
-        frame="#8C7B68", frame_shadow="#5E5040", sill="#6E5E4D",
-        sky_top="#0F1C38", sky_bot="#2E3B60",
-        roofs="#24263C", roofs_dark="#1B1C2E", lit_window="#F6C46A",
-        board="#8A6440", board_edge="#634529", flour="#C9B9A0",
-        loaf_a="#F6C26E", loaf_b="#D7893D", loaf_c="#9C531F", loaf_line="#7E3F17",
-        sack="#7A6447", sack_dark="#5D4B33", sack_tie="#3E2F1E",
-        bowl="#3F5D79", bowl_dark="#2C445C", bowl_rim="#5E7F9C",
-        pin="#8C6A44", pin_dark="#6B4E2F",
+        wall_top="#1A2940", wall_bot="#24374F",
+        tile="#22344B", tile_line="#1B2B40", tile_motif="#3F5A79", tile_motif2="#8A6C45",
+        counter_top="#9A7048", counter_edge="#5C3F28", cab="#4A3424", cab_dark="#36261B", cab_line="#2A1D14",
+        frame="#5F7795", frame_shadow="#2E4058", sill="#4F6582",
+        sky_top="#081226", sky_bot="#1D2F52",
+        roofs="#142036", roofs_dark="#0E182A", lit_window="#F6C46A",
+        board="#A87A4C", board_edge="#6E4C2D", flour="#C9B9A0",
+        loaf_a="#FFD486", loaf_b="#E2964A", loaf_c="#A65A22", loaf_line="#7E3F17",
+        sack="#5B5A60", sack_dark="#44454E", sack_tie="#2A2B33",
+        bowl="#4C76A0", bowl_dark="#34597F", bowl_rim="#7EA2C6",
+        pin="#A47E54", pin_dark="#77562F",
         egg="#BFAE96", egg_shade="#9E8D75", eggbowl="#A69882", eggbowl_dark="#7F725F", yolk="#C99A3A",
-        oven="#57483D", oven_dark="#40342C", oven_trim="#B39A78", knob="#2A211B",
+        oven="#3A4A60", oven_dark="#2A374A", oven_trim="#8FA3BD", knob="#141C28",
         oven_glass_a="#FFC45E", oven_glass_b="#E2611E",
-        pan="#8F5A35", pan_dark="#6B4024",
-        plant="#4E6A45", plant_dark="#3A5134", pot="#83503A",
+        pan="#B07648", pan_dark="#7C4F2D",
+        plant="#4E7356", plant_dark="#3A5843", pot="#8A5A42",
+        shadow="#050A14", pool="#F1C789",
     ),
 }
 
@@ -111,16 +115,16 @@ def wall_and_tiles(s: Svg, c):
     s.lin("wall", [(0, c["wall_top"]), (1, c["wall_bot"])])
     s.add(f'<rect x="{FAR_L}" y="0" width="{FAR_R - FAR_L}" height="150" fill="{s.ref("wall")}"/>')
     # Backsplash: a band of painted tiles behind the counter.
-    top, size = 80, 13
+    top, size = 80, 16
     s.add(f'<rect x="{FAR_L}" y="{top}" width="{FAR_R - FAR_L}" height="{COUNTER_Y - top}" fill="{c["tile"]}"/>')
     pat = s.id("tilepat")
     m1, m2 = c["tile_motif"], c["tile_motif2"]
     s.defs.append(
         f'<pattern id="{pat}" x="0" y="{top}" width="{size}" height="{size}" patternUnits="userSpaceOnUse">'
         f'<rect width="{size}" height="{size}" fill="none" stroke="{c["tile_line"]}" stroke-width=".8"/>'
-        f'<path d="M{size/2} 2.6 L{size-2.6} {size/2} L{size/2} {size-2.6} L2.6 {size/2}Z" fill="none" stroke="{m1}" stroke-width=".9" opacity=".75"/>'
-        f'<circle cx="{size/2}" cy="{size/2}" r="1.3" fill="{m2}" opacity=".85"/>'
-        f'<path d="M0 0h1.6M0 0v1.6M{size} 0h-1.6M{size} 0v1.6M0 {size}h1.6M0 {size}v-1.6M{size} {size}h-1.6M{size} {size}v-1.6" stroke="{m1}" stroke-width=".9" opacity=".6"/>'
+        f'<path d="M{size/2} 2.6 L{size-2.6} {size/2} L{size/2} {size-2.6} L2.6 {size/2}Z" fill="none" stroke="{m1}" stroke-width=".8" opacity=".55"/>'
+        f'<circle cx="{size/2}" cy="{size/2}" r="1.2" fill="{m2}" opacity=".7"/>'
+        f'<path d="M0 0h1.6M0 0v1.6M{size} 0h-1.6M{size} 0v1.6M0 {size}h1.6M0 {size}v-1.6M{size} {size}h-1.6M{size} {size}v-1.6" stroke="{m1}" stroke-width=".8" opacity=".4"/>'
         f'</pattern>')
     s.add(f'<rect x="{FAR_L}" y="{top}" width="{FAR_R - FAR_L}" height="{COUNTER_Y - top}" fill="url(#{pat})"/>')
     # Soft shadow line where the tiles meet the plaster.
@@ -289,6 +293,9 @@ def baking_station(s: Svg, c, rng: random.Random):
     s.add(f'<ellipse cx="276" cy="{y - 14.2}" rx="7.5" ry="2" fill="#FFFDF5"/>')
     s.add(f'<ellipse cx="277" cy="{y - 14.4}" rx="3.2" ry="1.6" fill="{c["yolk"]}"/>')
     # Big mixing bowl with the dough ball and a wooden spoon.
+    for cx, rx in ((360, 30), (449, 12), (419, 8), (209, 24), (276, 30)):
+        contact_shadow(s, c, cx, rx, .18)
+    s.add('<g transform="translate(72 21.2) scale(.8)">')
     s.lin("mixbowl", [(0, "#FFF8EC"), (1, "#E6D8C0")])
     s.add(f'<path d="M330 {y - 27} C334 {y - 40} 346 {y - 44} 360 {y - 44} C374 {y - 44} 386 {y - 40} 390 {y - 27} Z" fill="{c["loaf_a"]}"/>')
     s.add(f'<path d="M340 {y - 36} q8 -5 18 -4" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity=".7"/>')
@@ -298,6 +305,7 @@ def baking_station(s: Svg, c, rng: random.Random):
     s.add(f'<rect x="320" y="{y - 30}" width="80" height="3.6" rx="1.8" fill="#FFFDF7"/>')
     s.add(f'<path d="M325 {y - 19} H395" stroke="{c["bowl"]}" stroke-width="2.4"/>')
     s.add(f'<path d="M327 {y - 14.5} H393" stroke="{c["tile_motif2"]}" stroke-width="1"/>')
+    s.add('</g>')
     # Glass measuring cup with oil.
     s.add(f'<path d="M412 {y} V{y - 18} H426 V{y} Z" fill="#E8F2F6" opacity=".75"/>')
     s.add(f'<path d="M412.6 {y - .5} V{y - 9} H425.4 V{y - .5} Z" fill="#F2C75C" opacity=".85"/>')
@@ -317,6 +325,7 @@ def baking_station(s: Svg, c, rng: random.Random):
 def left_props(s: Svg, c, rng: random.Random, night: bool):
     y = COUNTER_Y
     # Flour sack.
+    s.add('<g transform="translate(-230 0)">')
     s.lin("sack", [(0, c["sack"]), (1, c["sack_dark"])], 0, 0, 1, 0)
     s.add(f'<path d="M78 {y} C72 {y - 10} 74 {y - 26} 84 {y - 32} L86 {y - 36} H112 L114 {y - 32} C124 {y - 26} 126 {y - 10} 120 {y} Z" fill="{s.ref("sack")}"/>')
     s.add(f'<path d="M84 {y - 33} H114" stroke="{c["sack_tie"]}" stroke-width="2.2" stroke-linecap="round"/>')
@@ -324,7 +333,9 @@ def left_props(s: Svg, c, rng: random.Random, night: bool):
         s.add(f'<path d="M88 {y - 36} q11 -7 22 0" fill="{c["flour"]}" opacity=".95"/>')
     s.add(f'<path d="M90 {y - 20} h18 M92 {y - 15} h14" stroke="{c["sack_tie"]}" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>')
     s.add(f'<path d="M96 {y - 27} l3 -3 l3 3 l-3 3Z" fill="{c["sack_tie"]}" opacity=".55"/>')
+    s.add('</g>')
     # Blue bowl: a sifter full of flour by day; washed and turned over to dry at night.
+    s.add('<g transform="translate(78 26.5) scale(.75)">')
     s.lin("bowl", [(0, c["bowl"]), (1, c["bowl_dark"])])
     if night:
         s.add(f'<rect x="136" y="{y - 2}" width="76" height="2" rx="1" fill="#E9DCC6"/>')
@@ -336,16 +347,19 @@ def left_props(s: Svg, c, rng: random.Random, night: bool):
         for k in range(5):
             s.add(f'<circle cx="{150 + k * 11.5}" cy="{y - 11}" r="1.5" fill="#FFFFFF" opacity=".35"/>')
         s.add(f'<path d="M146 {y - 22} C154 {y - 32} 166 {y - 36} 175 {y - 34} C186 {y - 33} 197 {y - 28} 202 {y - 22} Z" fill="{c["flour"]}"/>')
+    s.add('</g>')
     # Rolling pin: out on the counter by day, hung up at night.
     s.lin("pin", [(0, c["pin"]), (1, c["pin_dark"])])
     if not night:
+        s.add('<g transform="translate(296 0)">')
         s.add(f'<rect x="196" y="{y - 6}" width="40" height="6" rx="3" fill="{s.ref("pin")}"/>')
         s.add(f'<rect x="188" y="{y - 4.3}" width="9" height="2.6" rx="1.3" fill="{c["pin_dark"]}"/>')
         s.add(f'<rect x="235" y="{y - 4.3}" width="9" height="2.6" rx="1.3" fill="{c["pin_dark"]}"/>')
+        s.add('</g>')
     # Wall shelf with jars (mostly visible on wider screens).
-    s.add(f'<rect x="20" y="52" width="150" height="3.4" rx="1" fill="{c["counter_edge"]}"/>')
-    for (jx, jw, jh, col) in ((30, 16, 20, c["bowl_rim"]), (52, 14, 16, c["sack"]), (72, 18, 23, c["tile_motif2"]),
-                              (98, 14, 18, c["bowl"]), (120, 20, 14, c["egg"]), (146, 15, 21, c["tile_motif"])):
+    s.add(f'<rect x="-260" y="52" width="150" height="3.4" rx="1" fill="{c["counter_edge"]}"/>')
+    for (jx, jw, jh, col) in ((-250, 16, 20, c["bowl_rim"]), (-228, 14, 16, c["sack"]), (-208, 18, 23, c["tile_motif2"]),
+                              (-182, 14, 18, c["bowl"]), (-160, 20, 14, c["egg"]), (-134, 15, 21, c["tile_motif"])):
         s.add(f'<rect x="{jx}" y="{52 - jh}" width="{jw}" height="{jh}" rx="3" fill="{col}" opacity=".9"/>')
         s.add(f'<rect x="{jx + 1.5}" y="{52 - jh - 3}" width="{jw - 3}" height="3.4" rx="1" fill="{c["oven_trim"]}"/>')
 
@@ -357,6 +371,8 @@ def right_props(s: Svg, c, night: bool):
     s.add(f'<ellipse cx="564" cy="{y - 45}" rx="3" ry="5" fill="none" stroke="{c["oven_trim"]}" stroke-width="1.2"/>')
     s.add(f'<path d="M546 {y} V{y - 24} H568 V{y} Z" fill="{c["pot"]}"/>')
     s.add(f'<rect x="545" y="{y - 26}" width="24" height="3" rx="1.5" fill="{c["pan_dark"]}"/>')
+    for cx, rx in ((557, 12), (610, 20), (668, 10)):
+        contact_shadow(s, c, cx, rx, .2 if night else .14)
     s.lin("kettle", [(0, c["oven"]), (1, c["oven_dark"])])
     s.add(f'<path d="M590 {y} C588 {y - 14} 594 {y - 26} 610 {y - 26} C626 {y - 26} 632 {y - 14} 630 {y} Z" fill="{s.ref("kettle")}"/>')
     s.add(f'<path d="M628 {y - 16} l12 -8" stroke="{c["oven_dark"]}" stroke-width="3" stroke-linecap="round"/>')
@@ -422,6 +438,26 @@ def embroidered_cover(s: Svg, c):
     s.add('</g>')
 
 
+def contact_shadow(s: Svg, c, cx: float, rx: float, opacity: float = .22):
+    s.add(f'<ellipse cx="{fmt(cx)}" cy="{COUNTER_Y + .4}" rx="{fmt(rx)}" ry="2.2" fill="{c["shadow"]}" opacity="{fmt(opacity)}"/>')
+
+
+def night_light(s: Svg, c):
+    """Moonlight falls through the window; a warm lamp pools over the bread board."""
+    s.lin("moonbeam", [(0, "#BFD6F5", .22), (1, "#BFD6F5", 0)])
+    s.add(f'<path d="M304 74 H416 L462 {COUNTER_Y} H258 Z" fill="{s.ref("moonbeam")}"/>')
+    s.defs.append(f'<radialGradient id="{s.id("pool")}" gradientUnits="userSpaceOnUse" cx="360" cy="100" r="190" gradientTransform="translate(0 66) scale(1 .34)">'
+                  f'<stop offset="0" stop-color="{c["pool"]}" stop-opacity=".34"/><stop offset=".6" stop-color="{c["pool"]}" stop-opacity=".1"/>'
+                  f'<stop offset="1" stop-color="{c["pool"]}" stop-opacity="0"/></radialGradient>')
+    s.add(f'<rect class="cs-pool" x="140" y="40" width="440" height="110" fill="{s.ref("pool")}"/>')
+
+
+def vignette(s: Svg, c, strength: float):
+    s.defs.append(f'<radialGradient id="{s.id("vig")}" gradientUnits="userSpaceOnUse" cx="360" cy="92" r="470" gradientTransform="translate(0 55) scale(1 .4)">'
+                  f'<stop offset=".45" stop-color="{c["shadow"]}" stop-opacity="0"/><stop offset="1" stop-color="{c["shadow"]}" stop-opacity="{fmt(strength)}"/></radialGradient>')
+    s.add(f'<rect x="{FAR_L}" y="0" width="{FAR_R - FAR_L}" height="150" fill="{s.ref("vig")}"/>')
+
+
 def build(mode: str) -> str:
     night = mode == "night"
     c = PALETTES[mode]
@@ -434,12 +470,15 @@ def build(mode: str) -> str:
     counter(s, c)
     oven(s, c, rng, night)
     if night:
+        night_light(s, c)
+        contact_shadow(s, c, 360, 126, .35)
         board(s, c)
         resting_challahs(s, c, rng)
         embroidered_cover(s, c)
     else:
         sunbeam(s, rng)
         baking_station(s, c, rng)
+    vignette(s, c, .55 if night else .12)
     return s.render()
 
 
