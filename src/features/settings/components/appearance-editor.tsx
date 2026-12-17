@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Check, ChevronDown, Moon, Sun, Monitor } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Moon, Sun, Monitor } from "lucide-react";
 
 const legacyThemes = [
   [
@@ -329,7 +329,7 @@ const catalog: Collection[] = [
           "#E0EAFB",
           "#EFF4FF",
           "#4269B4",
-          "#B0BCE9",
+          "#93B8EC",
           "#293E6C",
           "#8BB9E7"
         ],
@@ -337,7 +337,7 @@ const catalog: Collection[] = [
           "#111D38",
           "#202F50",
           "#91B6F4",
-          "#9294D2",
+          "#6FA2E8",
           "#E8F0FF",
           "#C4DDFB"
         ],
@@ -392,7 +392,7 @@ const catalog: Collection[] = [
           "#E9E5F0",
           "#F6F1F7",
           "#62417F",
-          "#91A9CD",
+          "#D6B25A",
           "#392B4B",
           "#963E53"
         ],
@@ -400,7 +400,7 @@ const catalog: Collection[] = [
           "#171426",
           "#292039",
           "#9978C4",
-          "#6488BD",
+          "#D9B866",
           "#F2E8F6",
           "#A94660"
         ],
@@ -546,43 +546,43 @@ const catalog: Collection[] = [
       },
       {
         "name": "Shabbos Candles",
-        "description": "Pearlescent silver, champagne and glowing amber",
+        "description": "Polished silver and wax by day, candlelight by night",
         "light": [
-          "#F1F0F5",
-          "#FAF8F3",
-          "#9A692B",
+          "#EEF0F3",
+          "#FFFEFB",
+          "#4E5565",
           "#D5D8E5",
-          "#4A4657",
-          "#E9AA76"
+          "#2F3440",
+          "#C6A56E"
         ],
         "dark": [
-          "#191A24",
-          "#292B39",
-          "#F5D99D",
+          "#18130F",
+          "#241D17",
+          "#F5C66A",
           "#BFC7DF",
           "#FFF3DC",
-          "#E9A16C"
+          "#F0A847"
         ],
         "preserve": false
       },
       {
         "name": "Challah",
-        "description": "Golden braids and porcelain blue",
+        "description": "Golden braids, honey and warm crust",
         "light": [
           "#F7ECD8",
           "#FFF7E8",
           "#96602B",
-          "#BDD7ED",
+          "#E2AE5C",
           "#514333",
-          "#91B6D7"
+          "#B9772F"
         ],
         "dark": [
-          "#192A40",
-          "#293E56",
+          "#211812",
+          "#30241A",
           "#F1C789",
-          "#A9C9E8",
+          "#E3AE62",
           "#FFF1DC",
-          "#A9C9E8"
+          "#D79A57"
         ],
         "preserve": false
       }
@@ -887,20 +887,20 @@ const catalog: Collection[] = [
         "name": "Rose Garden",
         "description": "Sissinghurst, England · Blush pink and crimson",
         "light": [
-          "#FFF0F2",
-          "#FFFBFA",
-          "#B5284B",
-          "#F7D8DF",
+          "#FCEEF0",
+          "#FFFAF9",
+          "#B62D4E",
+          "#F3B8C5",
           "#552636",
           "#638166"
         ],
         "dark": [
-          "#241521",
-          "#38202E",
-          "#FF9CAF",
-          "#583040",
-          "#FFF1F1",
-          "#AACBAF"
+          "#321932",
+          "#44283E",
+          "#E4A0AE",
+          "#C1878D",
+          "#F4E3E8",
+          "#D7BC91"
         ],
         "preserve": false
       },
@@ -908,20 +908,20 @@ const catalog: Collection[] = [
         "name": "Lavender Hills",
         "description": "Valensole, Provence · Blush skies and violet fields",
         "light": [
-          "#F6E6F4",
-          "#FFF7FC",
-          "#9860B5",
-          "#EDB5D8",
-          "#62406F",
-          "#B9AFE8"
+          "#F0E5F4",
+          "#FDF8FC",
+          "#784C98",
+          "#D0C8E8",
+          "#4F4365",
+          "#708A78"
         ],
         "dark": [
-          "#2D1D3C",
-          "#44304F",
-          "#D5A8F0",
-          "#E8A3CA",
-          "#FCEAF8",
-          "#ABA5E6"
+          "#24213F",
+          "#3D3558",
+          "#D7B1E5",
+          "#C1A1E7",
+          "#EFE3F5",
+          "#F2DAAA"
         ],
         "preserve": false
       },
@@ -929,41 +929,41 @@ const catalog: Collection[] = [
         "name": "Cherry Blossom Lake",
         "description": "Lake Kawaguchi, Japan · Sakura, Fuji and still blue water",
         "light": [
-          "#F4F1F8",
-          "#FFFBFD",
-          "#A24D74",
-          "#EDC3D3",
-          "#2E2D4A",
-          "#5D7BAD"
+          "#E7EAF2",
+          "#FFF8F9",
+          "#EDC3D4",
+          "#DEDCEA",
+          "#3A3650",
+          "#A2B0CB"
         ],
         "dark": [
-          "#171D3B",
-          "#252C52",
-          "#EAA9C6",
-          "#4A3A63",
-          "#EEF0FB",
-          "#9CB1E2"
+          "#1A2448",
+          "#2B385A",
+          "#E4B5D0",
+          "#BDA9D0",
+          "#F5EBF1",
+          "#ABC4E4"
         ],
         "preserve": false
       },
       {
         "name": "Tulip Fields",
-        "description": "Coral tulips, apricot and meadow green",
+        "description": "Apricot and orchid tulips beside a Dutch canal",
         "light": [
-          "#F9EFE7",
-          "#FFFBF6",
-          "#A4443B",
-          "#D89060",
-          "#482A24",
-          "#526C4E"
+          "#FAF7FB",
+          "#FFFFFF",
+          "#F1C3B4",
+          "#EAE0F1",
+          "#493244",
+          "#D7B6D8"
         ],
         "dark": [
-          "#1D252D",
-          "#2C343D",
-          "#E9907C",
-          "#E2AC76",
-          "#F7ECE0",
-          "#91AE91"
+          "#25213F",
+          "#3A335F",
+          "#F1BEAA",
+          "#F3DBFB",
+          "#F5EDF8",
+          "#DBB9E0"
         ],
         "preserve": false
       }
@@ -1065,22 +1065,22 @@ const catalog: Collection[] = [
     "themes": [
       {
         "name": "Spring",
-        "description": "Blossom pink and fresh meadow green",
+        "description": "Blossom, sky, lake and meadow in harmony",
         "light": [
-          "#FFF1F4",
-          "#FFFBFC",
-          "#AB3964",
-          "#589A5B",
-          "#48263C",
-          "#E08BA7"
+          "#F8F4EC",
+          "#FFFEFB",
+          "#3B7A45",
+          "#FFB0C3",
+          "#3B2A2F",
+          "#73B4AC"
         ],
         "dark": [
-          "#291C2D",
-          "#3C293E",
-          "#FF9EC1",
-          "#91D49D",
-          "#FFEAF2",
-          "#E081A4"
+          "#172840",
+          "#1E2F48",
+          "#FF9AC0",
+          "#8FBFC9",
+          "#EEF3FF",
+          "#6F9FBE"
         ],
         "preserve": false
       },
@@ -1088,20 +1088,20 @@ const catalog: Collection[] = [
         "name": "Summer",
         "description": "Sunlit gold and turquoise water",
         "light": [
-          "#FFF4C9",
-          "#FFFCF0",
-          "#006DAD",
-          "#00B6C4",
-          "#0D4059",
-          "#F6B920"
+          "#FFF7E6",
+          "#FFFFFF",
+          "#14B3CB",
+          "#F4A62A",
+          "#3E2A1C",
+          "#26CBDD"
         ],
         "dark": [
-          "#05283C",
-          "#0C394F",
-          "#51DCE5",
-          "#FFD660",
-          "#ECFBFF",
-          "#FFBD3E"
+          "#0B2136",
+          "#102B45",
+          "#FFC76E",
+          "#F5B54A",
+          "#EAF3FA",
+          "#6FAEDB"
         ],
         "preserve": false
       },
@@ -1109,20 +1109,20 @@ const catalog: Collection[] = [
         "name": "Autumn",
         "description": "Copper, maple and burgundy",
         "light": [
-          "#FBE9D9",
-          "#FFF7ED",
-          "#993315",
-          "#E3952B",
-          "#5A291B",
-          "#B44020"
+          "#FFF6EC",
+          "#FFFCF8",
+          "#B6381B",
+          "#FFB321",
+          "#4A2219",
+          "#ED5312"
         ],
         "dark": [
-          "#30161F",
-          "#47222A",
-          "#FF945F",
-          "#F6B54E",
+          "#1E1A28",
+          "#2A2030",
+          "#FFB352",
+          "#FF7A45",
           "#FFF0E0",
-          "#DD5540"
+          "#DC421E"
         ],
         "preserve": false
       },
@@ -1130,20 +1130,20 @@ const catalog: Collection[] = [
         "name": "Winter",
         "description": "Snow, silver and alpine blue",
         "light": [
-          "#E9F3FF",
-          "#FAFCFF",
-          "#41649F",
-          "#98BCE3",
-          "#1C3556",
-          "#6F8FBE"
+          "#F4F8FC",
+          "#FFFFFF",
+          "#3D6480",
+          "#B9DCEE",
+          "#1F3A52",
+          "#518BAB"
         ],
         "dark": [
-          "#101A38",
-          "#1C2D54",
-          "#BDD8FF",
-          "#8FA9E8",
-          "#F1F6FF",
-          "#9FC6ED"
+          "#0E2440",
+          "#152C4A",
+          "#A2CFFA",
+          "#F2D7BD",
+          "#EAF3FF",
+          "#498AB0"
         ],
         "preserve": false
       }
@@ -1386,46 +1386,63 @@ function preview(theme:CatalogTheme,dark:boolean):Palette{
  const base=refinedPalettes[index][dark?1:0],primary=refinedPalettes[index][dark?3:2],accent=rolePalettes[index][dark?5:2];
  return [base,dark?mixHex(base,"#FFFFFF",.045):mixHex("#FFFFFF",base,.18),primary,accent,textPalettes[index][dark?2:0],layeredPalettes[index][2]];
 }
-function MiniPreview({theme,dark}:{theme:CatalogTheme;dark:boolean}){
- const [bg,card,primary,accent,ink,extra]=preview(theme,dark);
- const approved=["Ohr & Choshech","Wheat & Barley","Fig","Vineyard","Orchard","Avatiach","Sababa","Limonana","Choco B'Sakit","Sukkos","Apple & Honey","Matza","Chanukah","Kiddush","Havdalah","Shabbos Candles","Challah","Day & Night","Earth & Heaven","Galaxy","Precious Metals","Atzei Shittim","Choshen","Bigdei Kehunah"].includes(theme.name);
- const gradient=theme.name==="Sunrise & Sunset"?(dark?"linear-gradient(110deg,#48203F,#BA355F,#F69B58)":"linear-gradient(110deg,#C6DEFA,#DCCCF6,#F9C5AB)"):theme.name==="Galaxy"?(dark?"linear-gradient(110deg,#302052,#26536A)":"linear-gradient(110deg,#DCCDF4,#B5E6F3)"):undefined;
- return <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className="beseder-theme-mini relative flex min-w-0 flex-1 flex-col gap-1 overflow-hidden rounded-md p-1.5" style={{background:bg,color:ink}}>
- <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className="beseder-theme-preview-header flex items-center justify-between rounded-sm px-1 py-0.5" style={{background:gradient??card}}><span className="h-1.5 w-5 rounded-full" style={{background:ink,opacity:.7}}/><span className="h-2 w-2 rounded-full" style={{background:primary}}/></span>
- <span className="beseder-preview-card flex flex-col gap-1 rounded-sm p-1.5" style={{background:card}}><span className="h-1.5 w-3/4 rounded-full" style={{background:ink,opacity:.6}}/><span className="beseder-preview-progress h-1.5 w-full rounded-full" style={{background:accent}}/><span className="flex gap-1"><span className="beseder-preview-primary h-2 flex-1 rounded-sm" style={{background:primary}}/><span className="beseder-preview-secondary h-2 flex-1 rounded-sm" style={{background:approved?accent:extra}}/></span></span>
- <span className="flex justify-around rounded-sm py-1" style={{background:card}}>{[approved?extra:primary,ink,ink].map((c,i)=><span key={i} className="h-1.5 w-1.5 rounded-full" style={{background:c,opacity:i? .45:1}}/>)}</span>
- </span>;
+const displayName=(name:string)=>name==="Vineyard"?"Grapes & Olives":name==="Orchard"?"Pomegranates & Dates":name;
+/* A theme's own banner art, as large as the card. Themes with painted art get it from the
+   same [data-preview-theme] styles as the small previews; the rest show a soft blend of their
+   own colours. The banner height is passed in so art drawn in banner units scales with it. */
+function ThemeArt({theme,dark,height,className=""}:{theme:CatalogTheme;dark:boolean;height:number;className?:string}){
+ const [bg,,primary,accent]=preview(theme,dark);
+ const fallback=`radial-gradient(120% 90% at 85% 10%, ${accent}cc, transparent 60%), radial-gradient(90% 80% at 10% 100%, ${bg}, transparent 70%), linear-gradient(135deg, ${primary}, ${accent})`;
+ return <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className={"beseder-theme-preview-header beseder-gallery-art block overflow-hidden "+className} style={{background:fallback,["--gallery-art-height" as string]:height+"px",["--beseder-nav-height" as string]:height+"px"}} aria-hidden="true"/>;
+}
+function ThemeCard({theme,dark,selected,onSelect}:{theme:CatalogTheme;dark:boolean;selected:boolean;onSelect:()=>void}){
+ return <button type="button" aria-pressed={selected} aria-label={displayName(theme.name)+(selected?", current theme":"")} data-selected={selected||undefined} onClick={onSelect}
+  className="beseder-gallery-card group flex w-[40%] flex-col justify-start min-w-36 max-w-48 shrink-0 snap-start text-left">
+  <span className={"relative block rounded-2xl p-[3px] transition-shadow "+(selected?"bg-brand shadow-md":"bg-transparent")}>
+   <ThemeArt theme={theme} dark={dark} height={88} className="rounded-[13px] ring-1 ring-black/5"/>
+   {selected&&<span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-surface text-brand shadow"><Check className="h-4 w-4" aria-hidden="true"/></span>}
+  </span>
+  <span className="mt-2 block truncate px-1 text-sm font-semibold">{displayName(theme.name)}</span>
+  <span className="block px-1 text-[11px] leading-snug text-text-muted line-clamp-2">{theme.description}</span>
+ </button>;
+}
+function ThemeRow({collection,free,dark,current,onSelect}:{collection:Collection;free:boolean;dark:boolean;current:string;onSelect:(name:string)=>void}){
+ const row=useRef<HTMLDivElement>(null);
+ // Bring the current theme into view inside its row, without moving the page.
+ useEffect(()=>{const el=row.current,card=el?.querySelector<HTMLElement>("[data-selected]");if(el&&card)el.scrollLeft=Math.max(0,card.offsetLeft-el.offsetLeft-16);},[current]);
+ return <section data-setting-label={collection.name} aria-label={collection.name}>
+  <div className="flex items-baseline justify-between gap-3 px-1"><h4 className="text-sm font-semibold">{collection.name}{collection.themes.some(t=>t.name===current)&&<Check className="ml-1 inline h-4 w-4 text-brand" aria-label="Contains current theme"/>}</h4><span className="shrink-0 text-[11px] text-text-muted">{collection.themes.length} themes{free?" · Free":""}</span></div>
+  <p className="mt-0.5 px-1 text-xs text-text-muted">{collection.description}</p>
+  <div ref={row} className="beseder-gallery-row -mx-4 mt-2 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
+   {collection.themes.map(t=><ThemeCard key={t.name} theme={t} dark={dark} selected={t.name===current} onSelect={()=>onSelect(t.name)}/>)}
+  </div>
+ </section>;
 }
 export function AppearanceEditor(){
  const [p,setP]=useState<Preference>(defaults);
- const [expanded,setExpanded]=useState("Essentials");
+ const [previewDark,setPreviewDark]=useState(false);
  const [status,setStatus]=useState("");
- useEffect(()=>{const initial=read();setP(initial);setExpanded(catalog.find(c=>c.themes.some(t=>t.name===initial.theme))?.name??"Essentials");return subscribe(()=>setP(read()));},[]);
+ useEffect(()=>{const initial=read();setP(initial);setPreviewDark(resolvedDark(initial));return subscribe(()=>setP(read()));},[]);
  function update(next:Preference){setP(next);setStatus(save(next)?"Saved on this device":"Applied for this session only");}
  const active=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0];
  return <div className="space-y-4">
  <section className="rounded-2xl border border-line bg-surface p-4" data-setting-label="Display mode">
  <h3 className="font-semibold">Display mode</h3><p className="mt-1 text-xs text-text-muted">Choose a look, or follow your device.</p>
- <div className="mt-3 grid grid-cols-3 gap-2">{([{mode:"light",Icon:Sun},{mode:"dark",Icon:Moon},{mode:"system",Icon:Monitor}] as const).map(({mode,Icon})=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>update({...read(),mode})} className={"flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-semibold capitalize "+(p.mode===mode?"border-brand bg-brand-soft text-text":"border-line bg-surface text-text-muted")}><Icon className="h-5 w-5" aria-hidden="true"/>{mode}</button>)}</div>
+ <div className="mt-3 grid grid-cols-3 gap-2">{([{mode:"light",Icon:Sun},{mode:"dark",Icon:Moon},{mode:"system",Icon:Monitor}] as const).map(({mode,Icon})=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>{const next={...read(),mode};update(next);setPreviewDark(resolvedDark(next));}} className={"flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-semibold capitalize "+(p.mode===mode?"border-brand bg-brand-soft text-text":"border-line bg-surface text-text-muted")}><Icon className="h-5 w-5" aria-hidden="true"/>{mode}</button>)}</div>
  </section>
- <section className="rounded-2xl border border-line bg-surface p-4" data-setting-label="Color theme">
- <div className="flex items-center gap-3"><div className="min-w-0 flex-1"><p className="text-xs font-medium text-text-muted">Current theme</p><h3 className="mt-1 font-semibold">{active.name==="Vineyard"?"Grapes & Olives":active.name==="Orchard"?"Pomegranates & Dates":active.name}</h3><p className="mt-1 text-xs text-text-muted">{active.description}</p></div><div className="flex w-28 shrink-0 gap-1" aria-hidden="true"><MiniPreview theme={active} dark={false}/><MiniPreview theme={active} dark/></div></div>
+ <section className="overflow-hidden rounded-2xl border border-line bg-surface" data-setting-label="Color theme">
+ <ThemeArt theme={active} dark={previewDark} height={96}/>
+ <div className="p-4"><p className="text-xs font-medium text-text-muted">Current theme</p><h3 className="mt-1 font-semibold">{displayName(active.name)}</h3><p className="mt-1 text-xs text-text-muted">{active.description}</p></div>
  </section>
- <div className="px-1"><h3 className="font-semibold">Theme collections</h3><p className="mt-1 text-xs text-text-muted">{catalogThemes.length} themes · all available during beta</p></div>
- {catalog.map((collection,index)=>{
- const open=expanded===collection.name,selected=collection.themes.some(t=>t.name===p.theme),id="appearance-collection-"+index;
- return <section key={collection.name} className="overflow-hidden rounded-2xl border border-line bg-surface" data-setting-label={collection.name}>
- <button type="button" aria-expanded={open} aria-controls={id} onClick={()=>setExpanded(open?"":collection.name)} className="flex min-h-16 w-full items-center gap-3 p-4 text-left">
- <span className="flex w-10 shrink-0 flex-wrap overflow-hidden rounded-lg" aria-hidden="true">{collection.themes.map(t=><span key={t.name} className="h-5 w-1/2" style={{background:preview(t,false)[2]}}/>)}</span>
- <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{collection.name}{selected&&<Check className="ml-1 inline h-4 w-4 text-brand" aria-label="Contains current theme"/>}</span><span className="mt-1 block text-xs text-text-muted">{collection.description} · {collection.themes.length} themes{index===0?" · Free":""}</span></span>
- <ChevronDown aria-hidden="true" className={"h-5 w-5 shrink-0 text-text-muted transition-transform "+(open?"rotate-180":"")}/>
- </button>
- <div id={id} hidden={!open} className="border-t border-line p-3">
- <div className="mb-2 flex justify-end gap-3 text-[11px] text-text-muted"><span>Light / Dark previews</span></div>
- <div className="grid grid-cols-2 gap-2">{collection.themes.map(t=><button type="button" key={t.name} aria-pressed={p.theme===t.name} onClick={()=>update({...read(),theme:t.name})} className={"min-w-0 rounded-xl border p-2 text-left "+(p.theme===t.name?"border-brand ring-1 ring-brand":"border-line")}><span className="flex gap-1" aria-hidden="true"><MiniPreview theme={t} dark={false}/><MiniPreview theme={t} dark/></span><span className="mt-2 flex items-start justify-between gap-1"><span className="min-w-0 text-xs font-semibold leading-snug break-words">{t.name==="Vineyard"?"Grapes & Olives":t.name==="Orchard"?"Pomegranates & Dates":t.name}</span>{p.theme===t.name&&<Check className="h-4 w-4 shrink-0 text-brand" aria-hidden="true"/>}</span><span className="mt-1 block text-[11px] leading-snug text-text-muted">{t.description}</span></button>)}</div>
+ <div className="flex items-end justify-between gap-3 px-1">
+  <div><h3 className="font-semibold">Themes</h3><p className="mt-1 text-xs text-text-muted">{catalogThemes.length} themes · swipe each row · all free during beta</p></div>
+  <div role="group" aria-label="Preview themes in" className="flex shrink-0 rounded-full border border-line bg-surface p-0.5">
+   {([[false,Sun,"Light"],[true,Moon,"Dark"]] as const).map(([dark,Icon,label])=><button key={label} type="button" aria-pressed={previewDark===dark} onClick={()=>setPreviewDark(dark)} className={"flex min-h-9 items-center gap-1 rounded-full px-3 text-xs font-semibold "+(previewDark===dark?"bg-brand-soft text-text":"text-text-muted")}><Icon className="h-4 w-4" aria-hidden="true"/>{label}</button>)}
+  </div>
  </div>
- </section>;
- })}
- <button type="button" className="min-h-11 w-full rounded-xl border border-line bg-surface text-sm font-medium text-text" onClick={()=>{update(defaults);setExpanded("Essentials");}}>Reset appearance</button><p role="status" className="text-xs text-text-muted">{status}</p>
+ <div className="space-y-6">
+ {catalog.map((collection,index)=><ThemeRow key={collection.name} collection={collection} free={index===0} dark={previewDark} current={p.theme} onSelect={name=>update({...read(),theme:name})}/>)}
+ </div>
+ <button type="button" className="min-h-11 w-full rounded-xl border border-line bg-surface text-sm font-medium text-text" onClick={()=>{update(defaults);setPreviewDark(resolvedDark(defaults));}}>Reset appearance</button><p role="status" className="text-xs text-text-muted">{status}</p>
  </div>;
 }

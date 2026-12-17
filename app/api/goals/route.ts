@@ -84,6 +84,10 @@ export const PUT = withApiHandler(async (request: Request) => {
     if ([goal.startDate, goal.endDate, goal.dueDate].some(d => d != null && (typeof d !== "string" || !parseIsoDate(d)))) throw new ApiRouteError("Invalid goal date", 400);
     const ids = (goal.milestones ?? []).map(m => m.id);
     if (new Set(ids).size !== ids.length) throw new ApiRouteError("Duplicate milestone identifier", 400);
+    if ((goal.milestones ?? []).some(m => (m.completedAt != null && (typeof m.completedAt !== "string" || Number.isNaN(new Date(m.completedAt).getTime())))
+      || (m.completedDate != null && (typeof m.completedDate !== "string" || !parseIsoDate(m.completedDate))))) {
+      throw new ApiRouteError("Invalid milestone date", 400);
+    }
     if (goal.parentGoalId && (!incomingIds.has(goal.parentGoalId) || goal.parentGoalId === goal.id)) {
       throw new ApiRouteError("Invalid parent goal", 409);
     }

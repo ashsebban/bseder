@@ -70,6 +70,8 @@ export default async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  // Run on page routes only — skip static files, Next.js internals, and all API routes
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|api/|.*\\.png$).*)"],
+  // Run on page routes only — skip static files, Next.js internals, and all API routes.
+  // Public files (theme art, robots.txt) must load on the sign-in and onboarding
+  // pages too, so they are never redirected.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|api/|.*\\.(?:png|svg|webp|jpe?g|gif|ico|txt)$).*)"],
 };

@@ -1,0 +1,107 @@
+/* Tulip Fields · Apricot & Orchid. Painted once from scripts/themes/tulip-fields.py.
+   As in Rose Garden: the painted scenes never depend on an animated value. Day is the nav's
+   own background and night fades in over it by opacity. Only a sky layer of gradients follows
+   --tulip-time, masked by the land's own silhouette, so the sun sets behind the tree line,
+   windmills and cottages, and the moon rises once the sun is down.
+   Night is a blue hour: indigo sky, pink afterglow, pearl moon, rose-gold windows and a
+   canal that mirrors the sky.
+   Colours of the interface live in theme-atmosphere.css. */
+@property --tulip-time {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: false;
+}
+:is(html[data-theme="tulip fields"], [data-preview-theme="tulip fields"]) {
+  --tulip-day: url("/themes/bloom/tulip/day.webp?v=2");
+  --tulip-night: url("/themes/bloom/tulip/night.webp?v=2");
+  --tulip-land: url("/themes/bloom/tulip/land.webp?v=2");
+  --tulip-sun: url("/themes/bloom/tulip/sun.svg?v=2");
+  --tulip-moon: url("/themes/bloom/tulip/moon.svg?v=2");
+}
+html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  isolation: isolate;
+  background: #cfe3f3 var(--tulip-day) center / auto 100% no-repeat !important;
+}
+html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::before,
+html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::before {
+  background: #1f2752 var(--tulip-night) center / auto 100% no-repeat;
+  opacity: 0;
+}
+html[data-theme="tulip fields"][data-appearance="dark"] nav[aria-label="Main navigation"]::before {
+  opacity: 1;
+}
+/* Sun and moon: gradients only, drawn in scene units (the banner is 68 units high and the
+   scene's centre is x 195). Light to dark, --tulip-time runs 0 -> 1:
+   - 0 to .6: the sun slides down and right along a curve, warming, and sets behind the
+     trees at x ~187 while a blush of afterglow lights the horizon;
+   - .45 to 1: the moon rises from behind the fields to its place at (147, 17).
+   Dark to light plays the same path backwards. */
+html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::after {
+  --tulip-time: 0;
+  --u: calc(var(--beseder-nav-height) / 68);
+  --sun: clamp(0, var(--tulip-time) / .6, 1);
+  --moon: clamp(0, (var(--tulip-time) - .45) / .55, 1);
+  --glow: clamp(0, min(var(--tulip-time), .75 - var(--tulip-time)) * 3.2, 1);
+  --sun-x: calc(50% + (-48 + 40 * var(--sun)) * var(--u));
+  --sun-y: calc((17 + 34 * var(--sun) * var(--sun)) * 100% / 68);
+  --moon-x: calc(50% + (-30 - 18 * var(--moon)) * var(--u));
+  --moon-y: calc((50 - 33 * var(--moon) * (2 - var(--moon))) * 100% / 68);
+  --sun-core: color-mix(in srgb, #ffd29a calc(var(--sun) * 100%), #fff8db);
+  --sun-halo: color-mix(in srgb, #ffa46e calc(var(--sun) * 100%), #fff1c4);
+  background:
+    radial-gradient(circle calc(4.5 * var(--u)) at var(--sun-x) var(--sun-y), var(--sun-core) 88%, transparent 100%),
+    radial-gradient(circle calc(17 * var(--u)) at var(--sun-x) var(--sun-y),
+      color-mix(in srgb, var(--sun-halo) calc(clamp(0, (1 - var(--sun)) * 3, 1) * 85%), transparent), transparent),
+    radial-gradient(circle calc(5.1 * var(--u)) at var(--moon-x) var(--moon-y),
+      color-mix(in srgb, #fdf7fd calc(clamp(0, var(--moon) * 4, 1) * 100%), transparent) 88%, transparent 100%),
+    radial-gradient(circle calc(16 * var(--u)) at var(--moon-x) var(--moon-y),
+      color-mix(in srgb, #ece2f6 calc(var(--moon) * 55%), transparent), transparent),
+    radial-gradient(ellipse calc(70 * var(--u)) calc(16 * var(--u)) at calc(50% - 8 * var(--u)) calc(34 * 100% / 68),
+      color-mix(in srgb, #ffb08c calc(var(--glow) * 55%), transparent), transparent);
+  -webkit-mask: linear-gradient(#000 0 0), var(--tulip-land) center / auto 100% no-repeat;
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) exclude, var(--tulip-land) center / auto 100% no-repeat;
+}
+html[data-theme="tulip fields"][data-appearance="dark"] nav[aria-label="Main navigation"]::after {
+  --tulip-time: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Going dark, night arrives once the sun is nearly down; going light, it leaves first. */
+  html[data-theme="tulip fields"][data-celestial-motion="on"] nav[aria-label="Main navigation"]::before,
+  html[data-theme="tulip fields"][data-celestial-motion="on"] .beseder-bloom-continuation-night {
+    transition: opacity .95s ease-in-out;
+  }
+  html[data-theme="tulip fields"][data-celestial-motion="on"][data-appearance="dark"] nav[aria-label="Main navigation"]::before,
+  html[data-theme="tulip fields"][data-celestial-motion="on"][data-appearance="dark"] .beseder-bloom-continuation-night {
+    transition-delay: .85s;
+  }
+  html[data-theme="tulip fields"][data-celestial-motion="on"] nav[aria-label="Main navigation"]::after {
+    transition: --tulip-time 2.1s ease-in-out;
+  }
+}
+html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,
+html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
+  content: none !important;
+}
+/* Settings previews are static. */
+.beseder-theme-preview-header[data-preview-theme="tulip fields"][data-preview-mode] {
+  background: var(--tulip-sun) center / auto 100% no-repeat,
+    var(--tulip-day) center / auto 100% no-repeat !important;
+}
+.beseder-theme-preview-header[data-preview-theme="tulip fields"][data-preview-mode="dark"] {
+  background: var(--tulip-moon) center / auto 100% no-repeat,
+    var(--tulip-night) center / auto 100% no-repeat !important;
+}
+@media (min-width: 768px) {
+  html[data-theme="tulip fields"] .beseder-nav-links {
+    background: rgb(var(--color-surface) / .92);
+    border-radius: 10px;
+  }
+}

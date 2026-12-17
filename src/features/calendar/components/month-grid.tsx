@@ -38,7 +38,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
         {weekdayLabels.map((weekday) => (
           <div
             key={weekday}
-            className={cn("py-2.5 text-[11px] font-medium text-text-muted md:text-xs",highlightShabbos&&weekday==="Sat"&&"bg-slate-100") }
+            className={cn("py-2.5 text-[11px] font-medium text-text-muted md:text-xs",highlightShabbos&&weekday==="Sat"&&"calendar-shabbos") }
           >
             {weekday}
           </div>
@@ -75,7 +75,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
               disabled={!showMeta}
               aria-pressed={day.isSelected}
               aria-current={day.isToday?"date":undefined}
-              aria-label={[day.date.toLocaleDateString("en-US", { dateStyle: "full" }), meta?.hebrewDateLabel, ...(meta?.holidays??[]),meta?.parsha,progress&&progress.total>0?progress.completed+" of "+progress.total+" goals complete":null, ...timeSlots.map(slot => `${slot.label} ${slot.time}`)].filter(Boolean).join(", ")}
+              aria-label={[day.date.toLocaleDateString("en-US", { dateStyle: "full" }), meta?.hebrewDateLabel, ...(meta?.holidays??[]),meta?.parsha,progress&&progress.total>0?progress.completed+" of "+progress.total+" goals complete"+(progress.missed?", "+progress.missed+" missed":""):null, ...timeSlots.map(slot => `${slot.label} ${slot.time}`)].filter(Boolean).join(", ")}
               onClick={() => {
                 if (window.matchMedia("(pointer: coarse)").matches) { onSelectDate(day.date); return; }
                 if (clickTimerRef.current) {
@@ -92,8 +92,8 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
               }}
               className={cn(
                 "group relative flex h-[64px] md:h-auto min-w-0 flex-col items-center px-0.5 py-2 text-center transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand md:min-h-[110px] md:items-stretch md:px-3 md:py-2.5 md:text-left",
-                highlightShabbos && day.date.getDay()===6 && "bg-slate-100",
-                day.isSelected && "rounded-lg bg-brand-soft",
+                highlightShabbos && day.date.getDay()===6 && "calendar-shabbos",
+                day.isSelected && "rounded-lg bg-brand-soft ring-1 ring-inset ring-brand/30",
                 showMeta && !day.isSelected && "hover:bg-surface-muted",
                 !showMeta && "cursor-default",
               )}
@@ -122,8 +122,8 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                   )}
                 </div>
 
-                {minor&&<span className="absolute bottom-1 left-1 h-1.5 w-1.5 rounded-full bg-emerald-500 md:hidden" aria-hidden="true"/>}
-                {fast&&<span className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-violet-500 md:hidden" aria-hidden="true"/>}
+                {minor&&<span className="absolute bottom-1 left-1 h-1.5 w-1.5 rounded-full calendar-observance-minor md:hidden" aria-hidden="true"/>}
+                {fast&&<span className="absolute bottom-1 right-1 h-1.5 w-1.5 rotate-45 rounded-[1px] calendar-observance-fast md:hidden" aria-hidden="true"/>}
                 {/* Time pills — stacked, compact */}
                 <CalendarMetaPills pills={timeSlots} density="compact" orientation="vertical" align="end" className="hidden md:flex" />
               </div>
@@ -133,7 +133,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                 <p
                   className={cn(
                     "mt-1 hidden break-words text-xs leading-tight md:mt-2 md:block",
-                    isParsha ? "text-text-muted font-medium" : "text-amber-800 font-medium",
+                    isParsha ? "text-text-muted font-medium" : "calendar-festival-label font-medium",
                   )}
                 >
                   {eventLabel}
@@ -148,18 +148,18 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
               {/* ── Progress bar — thin, anchored to bottom ── */}
               {hasProgress && (completedPct>0||missedPct>0||day.isSelected) && (
                 <div aria-hidden="true" className="mt-auto w-5 max-w-full pt-1 md:w-10 md:pt-2.5">
-                  {completedPct===0&&missedPct===0?<div className="mx-auto h-[2px] w-2 rounded-full bg-slate-300 md:w-full"/>:<SegmentedProgressBar
+                  {completedPct===0&&missedPct===0?<div className="mx-auto h-[2px] w-2 rounded-full calendar-progress-track md:w-full"/>:<SegmentedProgressBar
                     segments={
                       allDone
-                        ? [{ key: "done", widthPct: 100, className: "bg-success" }]
+                        ? [{ key: "done", widthPct: 100, className: "calendar-progress-done" }]
                         : completedPct === 0 && missedPct === 0
-                          ? [{ key: "planned", widthPct: 100, className: "bg-planned" }]
+                          ? [{ key: "planned", widthPct: 100, className: "calendar-progress-track" }]
                           : [
-                              { key: "done", widthPct: completedPct, className: "bg-success" },
-                              { key: "missed", widthPct: missedPct, className: "bg-penalty" },
+                              { key: "done", widthPct: completedPct, className: "calendar-progress-done" },
+                              { key: "missed", widthPct: missedPct, className: "calendar-progress-missed" },
                             ]
                     }
-                    heightClassName="h-[3px]" trackClassName="bg-slate-200/60"
+                    heightClassName="h-[3px]" trackClassName="calendar-progress-track"
                   />}
                 </div>
               )}
@@ -168,7 +168,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
         })}
       </div>
         {showHolidayLabels&&<div className="grid h-5 grid-cols-7 items-center px-1 md:hidden">
-          {monthFestivalLane(monthWeekEvents(week.days,showOutsideMonthDays)).map(event=><span key={`${event.label}-${event.start}`} title={event.label} style={{gridColumn:(event.start+1)+" / "+(event.end+2)}} className="mx-0.5 block min-w-0 truncate whitespace-nowrap rounded bg-amber-50 px-0.5 py-0.5 text-center text-[10px] font-medium text-amber-900">{event.label}</span>)}
+          {monthFestivalLane(monthWeekEvents(week.days,showOutsideMonthDays)).map(event=><span key={`${event.label}-${event.start}`} title={event.label} style={{gridColumn:(event.start+1)+" / "+(event.end+2)}} className="mx-0.5 block min-w-0 truncate whitespace-nowrap rounded calendar-festival-ribbon px-0.5 py-0.5 text-center text-[10px] font-medium">{event.label}</span>)}
         </div>}
       </div>)}
       {selected&&<div className="flex flex-wrap items-center gap-2 px-3 py-2 md:px-4">

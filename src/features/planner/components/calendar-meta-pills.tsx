@@ -52,21 +52,21 @@ export function CalendarMetaPills({
   );
 
   const pillClassName = cn(
-    "flex items-center rounded-full border border-brand/15 bg-brand/[0.06]",
+    "flex items-center rounded-full border calendar-observance-pill",
     density === "compact" && "gap-1 px-1.5 py-[3px]",
     density === "comfortable" && "gap-1.5 px-2.5 py-1",
     density === "inline" && "gap-1.5 px-2 py-0.5",
   );
 
   const labelClassName = cn(
-    "font-bold uppercase tracking-wide text-brand/65",
+    "font-bold uppercase tracking-wide",
     density === "compact" && "text-[7.5px]",
     density === "comfortable" && "text-[9px]",
     density === "inline" && "text-[9px]",
   );
 
   const timeClassName = cn(
-    "tabular-nums font-semibold text-slate-700",
+    "tabular-nums font-semibold",
     density === "compact" && "whitespace-nowrap text-[9.5px]",
     density === "comfortable" && "text-[11px]",
     density === "inline" && "text-[11px]",
@@ -75,7 +75,7 @@ export function CalendarMetaPills({
   return (
     <div className={containerClassName}>
       {pills.map((pill) => (
-        <div key={pill.key} className={pillClassName}>
+        <div key={pill.key} className={cn(pillClassName,pill.key==="fast"&&"calendar-observance-pill-fast")}>
           <span className={labelClassName}>{pill.label}</span>
           <span className={timeClassName}>{pill.time}</span>
         </div>
