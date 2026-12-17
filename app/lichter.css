@@ -60,6 +60,7 @@
   --beseder-custom-feature: var(--lichter-hero);
   --beseder-custom-ink: var(--lichter-ink);
   --candles-final-art: var(--lichter-art);
+  --shabbos-textile: none;
   --candles-final-band: var(--lichter-header-fill);
   --shabbos-canvas: var(--lichter-page);
   --shabbos-primary: var(--lichter-primary);
@@ -99,7 +100,10 @@ html[data-theme="shabbos candles"][data-appearance="dark"] {
 
 /* Header: contain the complete panorama instead of stretching the old small
    portrait-art slot. Always leave controls on their original interactive layers. */
-html[data-theme="shabbos candles"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
+/* Beat the legacy Shabbos textile header (which also matches data-appearance
+   and used an !important background). The body qualifier gives this rule
+   strictly greater specificity even if CSS chunks change order. */
+html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance] body nav[aria-label="Main navigation"] {
   isolation: isolate;
   background: var(--lichter-art) center / contain no-repeat,var(--lichter-header-fill) !important;
   border-bottom: 0 !important;
