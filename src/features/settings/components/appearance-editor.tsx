@@ -1090,10 +1090,10 @@ const catalog: Collection[] = [
         "light": [
           "#FFF7E6",
           "#FFFFFF",
-          "#2286CF",
+          "#14B3CB",
           "#F4A62A",
-          "#16324A",
-          "#6FB8EA"
+          "#3E2A1C",
+          "#26CBDD"
         ],
         "dark": [
           "#0B2136",

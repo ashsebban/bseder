@@ -67,13 +67,13 @@ html[data-theme="summer"][data-appearance="light"] {
   --atmo-card-line: #EFDFB8;
   --atmo-hero: radial-gradient(ellipse 55% 85% at 84% 0%, #FFF0A8 0%, transparent 62%), linear-gradient(180deg, #E4F2FC 0%, #FFF4D6 100%);
   --atmo-ring: #E8920F;
-  --atmo-primary: linear-gradient(135deg, #48A6E8 0%, #2286CF 100%);
-  --atmo-primary-ink: #FFFFFF;
+  --atmo-primary: linear-gradient(180deg, #5ADCEA 0%, #26CBDD 55%, #14B3CB 100%);
+  --atmo-primary-ink: #06323D;
   --atmo-active: linear-gradient(120deg, #FFD15C 0%, #F4A62A 100%);
   --atmo-active-ink: #3E2404;
-  --atmo-progress: linear-gradient(90deg, #6FB8EA 0%, #FFD36B 60%, #F4AE40 100%);
+  --atmo-progress: linear-gradient(90deg, #26CBDD 0%, #FFD36B 60%, #F4AE40 100%);
   --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-6%20-6%2012%2012%22%3E%3Cg%20fill%3D%22%23FFFFFF%22%20stroke%3D%22%23E2C35A%22%20stroke-width%3D%22.45%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-3%22%20rx%3D%221.15%22%20ry%3D%222.5%22%20transform%3D%22rotate%280%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-3%22%20rx%3D%221.15%22%20ry%3D%222.5%22%20transform%3D%22rotate%2845%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-3%22%20rx%3D%221.15%22%20ry%3D%222.5%22%20transform%3D%22rotate%2890%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-3%22%20rx%3D%221.15%22%20ry%3D%222.5%22%20transform%3D%22rotate%28135%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-3%22%20rx%3D%221.15%22%20ry%3D%222.5%22%20transform%3D%22rotate%28180%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-3%22%20rx%3D%221.15%22%20ry%3D%222.5%22%20transform%3D%22rotate%28225%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-3%22%20rx%3D%221.15%22%20ry%3D%222.5%22%20transform%3D%22rotate%28270%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-3%22%20rx%3D%221.15%22%20ry%3D%222.5%22%20transform%3D%22rotate%28315%29%22/%3E%3C/g%3E%3Ccircle%20r%3D%221.5%22%20fill%3D%22%23FFB321%22/%3E%3C/svg%3E");
-  --atmo-glow: 0 1px 2px #2286CF2E;
+  --atmo-glow: 0 1px 2px #14B3CB33;
   --atmo-progress-v: linear-gradient(0deg, #F4AE40 0%, #FFD36B 45%, #A9D6F4 100%);
   --atmo-complete: linear-gradient(90deg, #FFD36B 0%, #F4AE40 100%);
 }
@@ -161,6 +161,8 @@ html:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-
 html:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"])[data-appearance] :is(.theme-progress-fill,.beseder-goal-progress-fill) { background: var(--atmo-progress); box-shadow: var(--atmo-glow); }
 /* Summer by day: no dividing line; the banner's golden meadow carries on into the page. */
 html[data-theme="summer"][data-appearance="light"] nav[aria-label="Main navigation"] { border-bottom-color: transparent; }
+/* Summer by day: buttons are the banner's lake water; text is the warm brown of its tree and rowboat. */
+html[data-theme="summer"][data-appearance="light"] { --beseder-custom-ink: #3E2A1C; }
 /* Day columns: a small landscape, ground rising into sky, where a season defines one. */
 html:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"])[data-appearance] :not(.beseder-goal-progress-track) > .beseder-goal-progress-fill { background: var(--atmo-progress-v, var(--atmo-progress)); }
 /* Summer: a finished goal is full sunlight and keeps its daisy. */
