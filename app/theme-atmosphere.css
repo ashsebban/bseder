@@ -358,7 +358,7 @@ html[data-theme="cherry blossom lake"][data-appearance="light"] {
   --atmo-progress: linear-gradient(90deg, #8B98B4, #A2B0CB 45%, #E9A7C0);
   --atmo-progress-v: linear-gradient(0deg, #8B98B4 0 49%, #C9D9EA 50%, #E9A7C0 100%);
   --atmo-track: #DEDCEA;
-  --atmo-ring: #8B98B4;
+  --atmo-ring: #777D92;
   --atmo-complete: #A2B0CB;
   --bloom-success-ink: #4D5670;
   --bloom-check-ink: #3A3650;
@@ -443,10 +443,10 @@ html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-appe
   background: var(--atmo-active); color: var(--atmo-active-ink);
 }
 html[data-theme="cherry blossom lake"][data-appearance="light"] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand):not([aria-current="page"]) {
-  box-shadow: inset 0 0 0 1px #A2B0CB;
+  box-shadow: inset 0 0 0 1px #777D92;
 }
 html[data-theme="cherry blossom lake"][data-appearance="light"] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {
-  box-shadow: inset 0 0 0 1px #A2B0CB;
+  box-shadow: inset 0 0 0 1px #777D92;
 }
 html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-appearance] :is(.theme-progress-fill,.beseder-goal-progress-fill,.flex.h-2.w-full.overflow-hidden > .bg-success) { background: var(--atmo-progress); }
 html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-appearance] :not(.beseder-goal-progress-track) > .beseder-goal-progress-fill,
@@ -479,4 +479,17 @@ html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-appe
 }
 html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-appearance] .beseder-shul-pin--selected {
   background: var(--atmo-primary) !important; color: var(--atmo-primary-ink) !important; border-color: var(--bloom-pin-ink) !important;
+}
+
+/* The ring is artwork; its percentage is ordinary readable text. */
+html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-appearance] .theme-progress-hero svg text {
+  fill: rgb(var(--color-text));
+}
+html[data-theme="rose garden"][data-appearance="light"] {
+  --color-nav-foreground: 85 38 54 !important;
+}
+html[data-theme="rose garden"][data-appearance="dark"] {
+  --color-brand-foreground: 50 25 50 !important;
+  --color-selection-foreground: 50 25 50 !important;
+  --color-nav-foreground: 50 25 50 !important;
 }
