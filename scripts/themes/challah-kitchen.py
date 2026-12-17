@@ -32,9 +32,9 @@ COUNTER_Y = 106             # top of the counter surface
 PALETTES = {
     # Day: the app's light Challah colours: cream, honey wood and the soft blue of its nav.
     "day": dict(
-        wall_top="#FBF3E4", wall_bot="#F3E5CB",
-        tile="#FCF8F0", tile_line="#ECDFC8", tile_motif="#8EAFCD", tile_motif2="#E3B877",
-        counter_top="#E8C38E", counter_edge="#B4834C", cab="#CDA06A", cab_dark="#AE7F48", cab_line="#9A6C3B",
+        wall_top="#F6E8CF", wall_bot="#EFDDBB",
+        tile="#F9F1E3", tile_line="#E6D5B8", tile_motif="#7FA3C6", tile_motif2="#E3B877",
+        counter_top="#D9AE72", counter_edge="#A8763F", cab="#CDA06A", cab_dark="#AE7F48", cab_line="#9A6C3B",
         frame="#FFFFFF", frame_shadow="#D8C6A6", sill="#F4E8D3",
         sky_top="#9CCBEB", sky_bot="#FDEBCB",
         roofs="#EBD5AA", roofs_dark="#D9BE8F", lit_window=None,
@@ -43,7 +43,7 @@ PALETTES = {
         sack="#D9BF92", sack_dark="#B99A68", sack_tie="#8A6A43",
         bowl="#4F7FAA", bowl_dark="#355F86", bowl_rim="#8DB3D2",
         pin="#E0B77E", pin_dark="#A8773F",
-        egg="#FFF8EC", egg_shade="#E7D3B3", eggbowl="#FFFFFF", eggbowl_dark="#D9CBB2", yolk="#F5BE3C",
+        egg="#FFF8EC", egg_shade="#E7D3B3", eggbowl="#C9764B", eggbowl_dark="#A65B35", yolk="#F5BE3C",
         oven="#F5EBD8", oven_dark="#D9C7A6", oven_trim="#8C7357", knob="#5B4A3A",
         oven_glass_a="#4A3D35", oven_glass_b="#2A221E",
         pan="#C98450", pan_dark="#9E5F33",
@@ -283,31 +283,34 @@ def resting_challahs(s: Svg, c, rng: random.Random):
 def baking_station(s: Svg, c, rng: random.Random):
     """Daytime: the dough is being made. Flour well, mixing bowl, eggs, oil."""
     y = COUNTER_Y
-    # Flour scattered over the counter.
+    # A dark walnut pastry board so the flour, dough and eggs read against it.
+    s.add(f'<rect x="232" y="{y - 3.6}" width="258" height="5" rx="2" fill="#93602F"/>')
+    s.add(f'<rect x="232" y="{y - 3.6}" width="258" height="1.2" rx=".6" fill="#B98244"/>')
+    # Flour scattered over the board.
     for _ in range(34):
         fx = rng.uniform(236, 486)
-        s.add(f'<ellipse cx="{fmt(fx)}" cy="{fmt(y + .3 + rng.uniform(0, .8))}" rx="{fmt(rng.uniform(1.5, 5.5))}" ry=".6" fill="{c["flour"]}" opacity="{fmt(rng.uniform(.5, .9))}"/>')
+        s.add(f'<ellipse cx="{fmt(fx)}" cy="{fmt(y - 3.2 + rng.uniform(0, .8))}" rx="{fmt(rng.uniform(1.5, 5.5))}" ry=".6" fill="{c["flour"]}" opacity="{fmt(rng.uniform(.5, .9))}"/>')
     # A mound of flour with a well and a cracked egg in it.
-    s.add(f'<path d="M244 {y} C252 {y - 9} 262 {y - 15} 276 {y - 15} C290 {y - 15} 300 {y - 9} 308 {y} Z" fill="{c["flour"]}"/>')
-    s.add(f'<ellipse cx="276" cy="{y - 14}" rx="12" ry="3" fill="#EDE3D2"/>')
+    s.add(f'<path d="M244 {y} C252 {y - 9} 262 {y - 15} 276 {y - 15} C290 {y - 15} 300 {y - 9} 308 {y} Z" fill="{c["flour"]}" stroke="#D8C6A6" stroke-width=".8"/>')
+    s.add(f'<ellipse cx="276" cy="{y - 14}" rx="12" ry="3" fill="#DCCBAE"/>')
     s.add(f'<ellipse cx="276" cy="{y - 14.2}" rx="7.5" ry="2" fill="#FFFDF5"/>')
     s.add(f'<ellipse cx="277" cy="{y - 14.4}" rx="3.2" ry="1.6" fill="{c["yolk"]}"/>')
     # Big mixing bowl with the dough ball and a wooden spoon.
     for cx, rx in ((360, 30), (449, 12), (419, 8), (209, 24), (276, 30)):
         contact_shadow(s, c, cx, rx, .18)
     s.add('<g transform="translate(72 21.2) scale(.8)">')
-    s.lin("mixbowl", [(0, "#FFF8EC"), (1, "#E6D8C0")])
-    s.add(f'<path d="M330 {y - 27} C334 {y - 40} 346 {y - 44} 360 {y - 44} C374 {y - 44} 386 {y - 40} 390 {y - 27} Z" fill="{c["loaf_a"]}"/>')
+    s.lin("mixbowl", [(0, c["bowl"]), (1, c["bowl_dark"])])
+    s.add(f'<path d="M330 {y - 27} C334 {y - 40} 346 {y - 44} 360 {y - 44} C374 {y - 44} 386 {y - 40} 390 {y - 27} Z" fill="{c["loaf_a"]}" stroke="{c["loaf_line"]}" stroke-width="1.2"/>')
     s.add(f'<path d="M340 {y - 36} q8 -5 18 -4" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity=".7"/>')
     s.add(f'<path d="M376 {y - 30} L398 {y - 56}" stroke="{c["pin_dark"]}" stroke-width="3" stroke-linecap="round"/>')
     s.add(f'<ellipse cx="373" cy="{y - 27}" rx="5" ry="2.6" transform="rotate(-50 373 {y - 27})" fill="{c["pin"]}"/>')
     s.add(f'<path d="M322 {y - 28} H398 C396 {y - 10} 384 {y} 360 {y} C336 {y} 324 {y - 10} 322 {y - 28} Z" fill="{s.ref("mixbowl")}"/>')
-    s.add(f'<rect x="320" y="{y - 30}" width="80" height="3.6" rx="1.8" fill="#FFFDF7"/>')
-    s.add(f'<path d="M325 {y - 19} H395" stroke="{c["bowl"]}" stroke-width="2.4"/>')
-    s.add(f'<path d="M327 {y - 14.5} H393" stroke="{c["tile_motif2"]}" stroke-width="1"/>')
+    s.add(f'<rect x="320" y="{y - 30}" width="80" height="3.6" rx="1.8" fill="{c["bowl_rim"]}"/>')
+    s.add(f'<path d="M325 {y - 19} H395" stroke="#FBF3E4" stroke-width="2.2" opacity=".85"/>')
+    s.add(f'<path d="M327 {y - 14.5} H393" stroke="{c["tile_motif2"]}" stroke-width="1.2"/>')
     s.add('</g>')
     # Glass measuring cup with oil.
-    s.add(f'<path d="M412 {y} V{y - 18} H426 V{y} Z" fill="#E8F2F6" opacity=".75"/>')
+    s.add(f'<path d="M412 {y} V{y - 18} H426 V{y} Z" fill="#E8F2F6" stroke="#7E9CB0" stroke-width=".8" opacity=".9"/>')
     s.add(f'<path d="M412.6 {y - .5} V{y - 9} H425.4 V{y - .5} Z" fill="#F2C75C" opacity=".85"/>')
     s.add(f'<path d="M426 {y - 15} h3 v9 h-3" fill="none" stroke="#CFE0E8" stroke-width="1.4"/>')
     for k in range(3):
@@ -346,7 +349,7 @@ def left_props(s: Svg, c, rng: random.Random, night: bool):
         s.add(f'<rect x="138" y="{y - 22}" width="70" height="3.4" rx="1.7" fill="{c["bowl_rim"]}"/>')
         for k in range(5):
             s.add(f'<circle cx="{150 + k * 11.5}" cy="{y - 11}" r="1.5" fill="#FFFFFF" opacity=".35"/>')
-        s.add(f'<path d="M146 {y - 22} C154 {y - 32} 166 {y - 36} 175 {y - 34} C186 {y - 33} 197 {y - 28} 202 {y - 22} Z" fill="{c["flour"]}"/>')
+        s.add(f'<path d="M146 {y - 22} C154 {y - 32} 166 {y - 36} 175 {y - 34} C186 {y - 33} 197 {y - 28} 202 {y - 22} Z" fill="{c["flour"]}" stroke="#D8C6A6" stroke-width="1"/>')
     s.add('</g>')
     # Rolling pin: out on the counter by day, hung up at night.
     s.lin("pin", [(0, c["pin"]), (1, c["pin_dark"])])

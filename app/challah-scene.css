@@ -98,11 +98,48 @@ html[data-theme="challah"][data-appearance="dark"],[data-preview-theme="challah"
   --shabbos-primary-ink: #15223A;
   --shabbos-progress: linear-gradient(90deg,#D99A4E,#F1C789);
   --shabbos-nav: linear-gradient(120deg,#E9C58D,#F6D9A8);
-  --shabbos-secondary: linear-gradient(120deg,#9DBBDA,#C9DBEE);
+  --shabbos-secondary: linear-gradient(120deg,#2C4566,#3A5677);
 }
 html[data-theme="challah"][data-appearance="light"],[data-preview-theme="challah"][data-preview-mode="light"] {
   --shabbos-canvas: radial-gradient(ellipse at 50% 0%,#FCE3B640,transparent 60%),linear-gradient(160deg,#F8EEDC,#F4E7D0);
   --beseder-custom-feature: #FFFAF1;
   --shabbos-progress: linear-gradient(90deg,#9A632C,#D08A42);
-  --shabbos-secondary: linear-gradient(120deg,#C9DBEE,#E8F0F8);
+  --shabbos-secondary: linear-gradient(120deg,#D6E2EE,#EEF3F8);
 }
+
+/* Status and secondary colours come from the kitchen too, so nothing in the app is
+   foreign to the illustration: missed = terracotta pot, done = herb green,
+   due soon = honey, secondary chips = blue tile. All text pairs meet WCAG AA 4.5:1.
+   (!important because the theme engine writes these as inline styles.) */
+html[data-theme="challah"][data-appearance="light"] {
+  --color-destructive: 176 88 47 !important;
+  --color-destructive-strong: 142 63 30 !important;
+  --color-destructive-soft: 245 226 209 !important;
+  --color-destructive-line: 233 197 174 !important;
+  --color-success: 74 108 54 !important;
+  --color-success-soft: 231 230 211 !important;
+  --color-warning: 168 106 30 !important;
+  --color-warning-strong: 126 78 18 !important;
+  --color-warning-soft: 249 233 209 !important;
+  --color-warning-line: 243 214 172 !important;
+  --color-secondary: 55 95 134 !important;
+  --color-secondary-soft: 226 234 241 !important;
+  --color-secondary-line: 183 198 208 !important;
+}
+html[data-theme="challah"][data-appearance="dark"] {
+  --color-destructive: 229 140 104 !important;
+  --color-destructive-strong: 238 180 157 !important;
+  --color-destructive-soft: 75 47 43 !important;
+  --color-destructive-line: 122 74 60 !important;
+  --color-success: 157 195 156 !important;
+  --color-success-soft: 36 63 53 !important;
+  --color-warning: 226 150 74 !important;
+  --color-warning-strong: 236 187 137 !important;
+  --color-warning-soft: 69 53 31 !important;
+  --color-warning-line: 118 93 73 !important;
+  --color-secondary: 169 196 222 !important;
+  --color-secondary-soft: 44 69 102 !important;
+  --color-secondary-line: 78 104 136 !important;
+}
+html[data-theme="challah"][data-appearance] .theme-secondary { color: rgb(var(--color-secondary)); }
+html[data-theme="challah"][data-appearance] :is(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) { color: rgb(var(--color-warning-strong)); }
