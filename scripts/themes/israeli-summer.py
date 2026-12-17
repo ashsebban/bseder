@@ -247,58 +247,151 @@ html{S}[data-appearance] .beseder-shul-pin--selected {{
 """)
 
 # ---------------------------------------------------------------------------
-# Avatiach extras: make it read as a watermelon, not just red-on-green.
-# The base Avatiach palette (appearance-editor.tsx) still carries the old wine
-# and pink accents; these override them for this theme only.
-AV = {
-  "light": dict(brand="#C82E42", brand_text="#B32A3B", brand_soft="#FFDCD5", muted_surface="#EAF3E4",
-                rind="#3E7A55", pith="#F4FBEF", seed="#2A1A1E",
-                fab=("#E24E52", "#C82E42"), missed_bg="#FFE7E2", missed_line="#F5B9AE", missed_ink="#A8303D"),
-  "dark":  dict(brand="#FF8976", brand_text="#FF9A8A", brand_soft="#4A3330", muted_surface="#2A4B3B",
-                rind="#78BB91", pith="#F4FBEF", seed="#2A1A1E",
-                fab=("#FF9A8A", "#F75B59"), missed_bg="#244536", missed_line="#C0605A", missed_ink="#FFB2A6"),
-}
-for mode, a in AV.items():
-    c = THEMES["avatiach"][mode]
-    for bg in c["card"] + (c["mid"], a["muted_surface"]):
-        check(f"avatiach {mode} link text", a["brand_text"], bg)
-    check(f"avatiach {mode} missed label", a["missed_ink"], a["missed_bg"])
-    check(f"avatiach {mode} text on muted rows", "#FFFFFF" if mode == "dark" else "#1F2A24", a["muted_surface"])
+# Signature details: each theme's "+" button becomes the thing in its picture,
+# and the selected day, active tab and active bottom-bar item share one small
+# edge detail. Status rows (missed, done, not yet) get theme colours instead
+# of the generic grey slabs.
+import math
+
+def svg(body, view="0 0 48 48"):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view}">{body}</svg>'
+
+def url(markup):
+    return f'url("data:image/svg+xml,{quote(markup, safe="")}")'
 
 def seeds_svg(color):
-    # A ring of 8 teardrop seeds around the centre, for the round "+" button.
-    import math
+    # Watermelon: a ring of 8 teardrop seeds around the centre.
     parts = []
     for i in range(8):
         ang = i * 45 + 22.5
         x = 24 + 15.5 * math.sin(math.radians(ang)); y = 24 - 15.5 * math.cos(math.radians(ang))
         parts.append(f'<ellipse cx="{x:.2f}" cy="{y:.2f}" rx="1.25" ry="2.1" transform="rotate({ang:.1f} {x:.2f} {y:.2f})"/>')
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="{color}" fill-opacity=".72">{"".join(parts)}</g></svg>'
+    return svg(f'<g fill="{color}" fill-opacity=".72">{"".join(parts)}</g>')
 
-for mode, a in AV.items():
-    sel = f'html[data-theme="avatiach"][data-appearance="{mode}"]'
-    seeds = quote(seeds_svg(a["seed"]), safe="")
-    out.append(f"""
-/* Avatiach {mode}: watermelon details */
-{sel} {{
-  --color-brand: {rgb(a['brand'])} !important;
-  --color-brand-text: {rgb(a['brand_text'])} !important;
-  --color-brand-soft: {rgb(a['brand_soft'])} !important;
-  --color-surface-muted: {rgb(a['muted_surface'])} !important;
-  --av-rind: inset 0 -3px 0 {a['rind']}, inset 0 -5px 0 {a['pith']};
-}}
-/* Selected day, the active tab and the active bottom-bar item end in a rind, like a slice. */
-{sel} :is(button.bg-brand[aria-pressed="true"],.theme-active,.beseder-mobile-nav a[aria-current="page"]) {{ box-shadow: var(--av-rind); }}
-/* The round + button is a watermelon cross-section: seeds, pith and rind. */
-{sel} :is(button[aria-label="Add to calendar"].w-12,button[aria-label="Create goal"]) {{
+def wedge(cx, cy, r, a0, a1):
+    p0 = (cx + r * math.sin(math.radians(a0)), cy - r * math.cos(math.radians(a0)))
+    p1 = (cx + r * math.sin(math.radians(a1)), cy - r * math.cos(math.radians(a1)))
+    return f'M{cx} {cy}L{p0[0]:.2f} {p0[1]:.2f}A{r} {r} 0 0 1 {p1[0]:.2f} {p1[1]:.2f}Z'
+
+def sun_svg(core, edge, ray):
+    # Sababa by day: a warm sun with a ring of short rays inside the rim.
+    rays = "".join(f'<path d="{wedge(24, 24, 22.5, a - 4, a + 4)}" fill="{ray}"/>' for a in range(0, 360, 30))
+    return svg(f'<defs><radialGradient id="s"><stop offset="0" stop-color="{core}"/><stop offset="1" stop-color="{edge}"/></radialGradient></defs>'
+               f'<circle cx="24" cy="24" r="24" fill="{edge}"/>{rays}<circle cx="24" cy="24" r="15.5" fill="url(#s)"/>')
+
+def moon_svg(face, shade, crater):
+    # Sababa by night: the full moon over the sea, with soft craters.
+    return svg(f'<defs><radialGradient id="m" cx=".4" cy=".38" r=".75"><stop offset="0" stop-color="{face}"/><stop offset="1" stop-color="{shade}"/></radialGradient></defs>'
+               f'<circle cx="24" cy="24" r="24" fill="url(#m)"/><g fill="{crater}" fill-opacity=".45"><circle cx="14" cy="15" r="3.4"/><circle cx="34" cy="31" r="4.2"/><circle cx="31" cy="12" r="2"/><circle cx="13" cy="33" r="2.4"/></g>')
+
+def lemon_svg(rind, pith, flesh, segment):
+    # Lemon slice: rind, pith, eight segments and a pale centre for the +.
+    segs = "".join(f'<path d="{wedge(24, 24, 19, i * 45 + 3, i * 45 + 42)}" fill="{segment}"/>' for i in range(8))
+    return svg(f'<circle cx="24" cy="24" r="24" fill="{rind}"/><circle cx="24" cy="24" r="21.5" fill="{pith}"/><circle cx="24" cy="24" r="20" fill="{flesh}"/>{segs}<circle cx="24" cy="24" r="10.5" fill="{pith}" fill-opacity=".92"/>')
+
+def choco_svg(choc, deep, milk):
+    # A glossy chocolate drop: darker edge, lighter middle, a milky shine.
+    return svg(f'<defs><radialGradient id="c" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="{choc}"/><stop offset="1" stop-color="{deep}"/></radialGradient></defs>'
+               f'<circle cx="24" cy="24" r="24" fill="url(#c)"/><path d="M11 17a14 14 0 0 1 11-8" fill="none" stroke="{milk}" stroke-width="3" stroke-linecap="round" stroke-opacity=".6"/><circle cx="10" cy="22" r="1.6" fill="{milk}" fill-opacity=".6"/>')
+
+def wave_edge(color):
+    # Sea-foam scallops along the bottom edge, repeated sideways.
+    return url(svg(f'<path d="M0 6V3.2C4 0 8 0 12 3.2S20 6.4 24 3.2V6Z" fill="{color}"/>', "0 0 24 6"))
+
+def drip_edge(color):
+    # Drips hanging from the top edge, repeated sideways.
+    return url(svg(f'<path d="M0 0H28V1.6C25 1.6 24.4 2.6 24.4 4.4S23.2 6.4 22.4 6.4 20.6 5.6 20.6 4.2 19.4 1.8 16 1.8 12.8 2.4 12.8 3.4 12 4.6 11.2 4.6 9.8 3.6 9.6 2.6 7 1.6 4 1.6 0 1.6 0 1.6Z" fill="{color}"/>', "0 0 28 7"))
+
+EXTRAS = {
+  "avatiach": {
+    "light": dict(brand="#C82E42", brand_text="#B32A3B", brand_soft="#FFDCD5", muted_surface="#EAF3E4",
+                  missed_bg="#FFE7E2", missed_line="#F5B9AE", missed_ink="#A8303D", done_bg=None,
+                  edge="box", edge_a="#3E7A55", edge_b="#F4FBEF",
+                  fab_art=seeds_svg("#2A1A1E"), fab_fill="radial-gradient(circle, #E24E52 0 55%, #C82E42 100%)",
+                  fab_ink="#FFFFFF", fab_ring=("#F4FBEF", "#3E7A55")),
+    "dark":  dict(brand="#FF8976", brand_text="#FF9A8A", brand_soft="#4A3330", muted_surface="#2A4B3B",
+                  missed_bg="#244536", missed_line="#C0605A", missed_ink="#FFB2A6", done_bg="#29503E",
+                  edge="box", edge_a="#78BB91", edge_b="#F4FBEF",
+                  fab_art=seeds_svg("#2A1A1E"), fab_fill="radial-gradient(circle, #FF9A8A 0 55%, #F75B59 100%)",
+                  fab_ink="#2A1012", fab_ring=("#F4FBEF", "#78BB91")),
+  },
+  "sababa": {
+    "light": dict(missed_bg=None, missed_line=None, missed_ink=None, done_bg=None,
+                  edge="wave", edge_a="#FFFFFF", edge_b=None,
+                  fab_art=sun_svg("#FFF1B4", "#F7D27A", "#E8AD39"),
+                  fab_fill="#F7D27A", fab_ink="#3B2A08", fab_ring=("#FFFFFF", "#7CC4DC")),
+    "dark":  dict(missed_bg="#1D3D55", missed_line="#C76F63", missed_ink="#FFB4A8", done_bg="#24496A",
+                  edge="wave", edge_a="#E9F7FA", edge_b=None,
+                  fab_art=moon_svg("#F4F7FF", "#C5DEFF", "#9DB4D6"),
+                  fab_fill="#E3EEFF", fab_ink="#1A2A3A", fab_ring=("#0D2236", "#C5DEFF")),
+  },
+  "limonana": {
+    "light": dict(missed_bg=None, missed_line=None, missed_ink=None, done_bg=None,
+                  edge="box", edge_a="#E9B92F", edge_b="#FFFBE0",
+                  fab_art=lemon_svg("#E9B92F", "#FFFBE0", "#FFF5A0", "#F9DF6E"), fab_fill="#FFF5A0",
+                  fab_ink="#1F6B49", fab_ring=("#FFFFFF", "#91CB76")),
+    "dark":  dict(missed_bg="#1C4035", missed_line="#C9786A", missed_ink="#FFB8A8", done_bg="#24503F",
+                  edge="box", edge_a="#F3E08A", edge_b="#FFFBE0",
+                  fab_art=lemon_svg("#E2C254", "#FFF8D8", "#F8EBB0", "#F3E08A"), fab_fill="#F8EBB0",
+                  fab_ink="#0F2B25", fab_ring=("#FFF8D8", "#91CB76")),
+  },
+  "choco b'sakit": {
+    "light": dict(missed_bg=None, missed_line=None, missed_ink=None, done_bg=None,
+                  edge="drip", edge_a="#F6E3D2", edge_b=None,
+                  fab_art=choco_svg("#8E5F45", "#5B3826", "#F6E3D2"), fab_fill="#7A4E36",
+                  fab_ink="#FFFFFF", fab_ring=("#FFF9F1", "#58A0C8")),
+    "dark":  dict(missed_bg="#3F2A23", missed_line="#C77A6A", missed_ink="#FFB8A8", done_bg="#4A322A",
+                  edge="drip", edge_a="#7A4E36", edge_b=None,
+                  fab_art=choco_svg("#E0B28F", "#B98262", "#FFF4E8"), fab_fill="#D5A27E",
+                  fab_ink="#2D1B16", fab_ring=("#FBE8D7", "#83C8F3")),
+  },
+}
+
+for theme, modes in EXTRAS.items():
+    for mode, a in modes.items():
+        c = THEMES[theme][mode]
+        if a.get("brand_text"):
+            for bg in c["card"] + (c["mid"], a["muted_surface"]):
+                check(f"{theme} {mode} link text", a["brand_text"], bg)
+        if a.get("muted_surface"):
+            check(f"{theme} {mode} text on muted rows", "#FFFFFF" if mode == "dark" else "#1F2A24", a["muted_surface"])
+        if a["missed_ink"]:
+            check(f"{theme} {mode} missed label", a["missed_ink"], a["missed_bg"])
+        if a["done_bg"]:
+            check(f"{theme} {mode} text on done rows", c["muted"], a["done_bg"])
+
+        sel = f'html[data-theme="{theme}"][data-appearance="{mode}"]'
+        vars_ = []
+        if a.get("brand"):
+            vars_ += [f"--color-brand: {rgb(a['brand'])} !important;", f"--color-brand-text: {rgb(a['brand_text'])} !important;",
+                      f"--color-brand-soft: {rgb(a['brand_soft'])} !important;"]
+        if a.get("muted_surface"):
+            vars_.append(f"--color-surface-muted: {rgb(a['muted_surface'])} !important;")
+        block = [f"\n/* {theme} {mode}: signature details */"]
+        if vars_:
+            block.append(f"{sel} {{\n  " + "\n  ".join(vars_) + "\n}")
+        chips = f'{sel} :is(button.bg-brand[aria-pressed="true"],.theme-active,.beseder-mobile-nav a[aria-current="page"])'
+        if a["edge"] == "box":
+            # A two-tone rind along the bottom, like the edge of a slice.
+            block.append(f"{chips} {{ box-shadow: inset 0 -3px 0 {a['edge_a']}, inset 0 -5px 0 {a['edge_b']}; }}")
+        elif a["edge"] == "wave":
+            block.append(f"{chips} {{ background-image: {wave_edge(a['edge_a'])}, var(--atmo-active) !important; background-size: 16px 4px, auto !important; background-position: left bottom, center !important; background-repeat: repeat-x, no-repeat !important; }}")
+            block.append(f"{sel} :is(button.bg-brand[aria-pressed=\"true\"],.theme-active):not([aria-current=\"page\"]) {{ background-image: {wave_edge(a['edge_a'])}, var(--atmo-primary) !important; }}")
+        elif a["edge"] == "drip":
+            block.append(f"{chips} {{ background-image: {drip_edge(a['edge_a'])}, var(--atmo-active) !important; background-size: 22px 6px, auto !important; background-position: left top, center !important; background-repeat: repeat-x, no-repeat !important; }}")
+            block.append(f"{sel} :is(button.bg-brand[aria-pressed=\"true\"],.theme-active):not([aria-current=\"page\"]) {{ background-image: {drip_edge(a['edge_a'])}, var(--atmo-primary) !important; }}")
+        ring = a["fab_ring"]
+        block.append(f"""{sel} :is(button[aria-label="Add to calendar"].w-12,button[aria-label="Create goal"]) {{
   border-radius: 9999px;
-  background: url("data:image/svg+xml,{seeds}") center / 100% 100% no-repeat, radial-gradient(circle, {a['fab'][0]} 0 55%, {a['fab'][1]} 100%) !important;
-  color: var(--atmo-primary-ink) !important;
-  box-shadow: 0 0 0 2.5px {a['pith']}, 0 0 0 5px {a['rind']}, 0 8px 18px rgb(0 0 0 / .22);
-}}
-/* Missed: a soft red tint instead of a grey slab. */
-{sel} .border-rose-100\\/70.bg-rose-50\\/20 {{ background: {a['missed_bg']}; border-color: {a['missed_line']}; }}
-""")
+  background: {url(a['fab_art'])} center / 100% 100% no-repeat, {a['fab_fill']} !important;
+  color: {a['fab_ink']} !important;
+  box-shadow: 0 0 0 2.5px {ring[0]}, 0 0 0 5px {ring[1]}, 0 8px 18px rgb(0 0 0 / .22);
+}}""")
+        if a["missed_bg"]:
+            block.append(f"{sel} .border-rose-100\\/70.bg-rose-50\\/20 {{ background: {a['missed_bg']}; border-color: {a['missed_line']}; }}")
+        if a["done_bg"]:
+            block.append(f"{sel} .bg-emerald-50\\/30 {{ background: {a['done_bg']}; }}")
+        out.append("\n".join(block))
 
 if problems:
     raise SystemExit("Contrast below 4.5:1:\n  " + "\n  ".join(problems))
