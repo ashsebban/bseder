@@ -1,0 +1,75 @@
+/* Lavender Hills · Valensole. One reversible timeline for the whole scene. */
+@property --lavender-phase {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: true;
+}
+
+:is(html[data-theme="lavender hills"], [data-preview-theme="lavender hills"]) {
+  --lavender-day: url("/themes/bloom/lavender/dayField.svg"),
+    url("/themes/bloom/lavender/sun.svg"), url("/themes/bloom/lavender/daySky.svg");
+  --lavender-night: url("/themes/bloom/lavender/nightField.svg"),
+    url("/themes/bloom/lavender/moon.svg"), url("/themes/bloom/lavender/nightSky.svg");
+  --beseder-custom-ink: #42274f;
+}
+html[data-theme="lavender hills"][data-appearance="dark"] {
+  --beseder-custom-ink: #fff4ff;
+}
+
+html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  isolation: isolate;
+  --lavender-phase: 0;
+  --sun-drop: clamp(0, calc(var(--lavender-phase) * 2.04), 1);
+  --moon-drop: clamp(0, calc((1 - var(--lavender-phase)) * 2.04), 1);
+  background-color: #c8bde7;
+  background-image: var(--lavender-day);
+  background-position: center, center calc(var(--beseder-nav-height) * .46 * var(--sun-drop)), center;
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+}
+html[data-theme="lavender hills"][data-appearance="dark"] nav[aria-label="Main navigation"] {
+  --lavender-phase: 1;
+}
+
+html[data-theme="lavender hills"] nav[aria-label="Main navigation"]::before,
+html[data-theme="lavender hills"] nav[aria-label="Main navigation"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-theme="lavender hills"] nav[aria-label="Main navigation"]::before {
+  background-image: var(--lavender-night);
+  background-position: center, center calc(var(--beseder-nav-height) * .46 * var(--moon-drop)), center;
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+  opacity: var(--lavender-phase);
+}
+html[data-theme="lavender hills"] nav[aria-label="Main navigation"]::after {
+  background: linear-gradient(transparent, #ff9b9c 29%, #ffce9b 37%, transparent 53%);
+  opacity: min(calc(var(--lavender-phase) * 1.32), calc((1 - var(--lavender-phase)) * 1.32));
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="lavender hills"][data-celestial-motion="on"] nav[aria-label="Main navigation"] {
+    transition: --lavender-phase 3.4s ease-in-out;
+  }
+}
+html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,
+html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
+  content: none !important;
+}
+.beseder-theme-preview-header[data-preview-theme="lavender hills"][data-preview-mode] {
+  background: var(--lavender-day) !important;
+  background-position: center !important;
+  background-size: auto 100% !important;
+}
+.beseder-theme-preview-header[data-preview-theme="lavender hills"][data-preview-mode="dark"] {
+  background-image: var(--lavender-night) !important;
+}
+@media (min-width: 768px) {
+  html[data-theme="lavender hills"] .beseder-nav-links {
+    background: rgb(var(--color-surface) / .92);
+    border-radius: 10px;
+  }
+}
