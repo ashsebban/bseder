@@ -675,10 +675,10 @@ export function TodaysFocusWidget({ storageScope }: { storageScope: string }) {
               <button
                 type="button"
                 onClick={() => setShowMissed((v) => !v)}
-                className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11px] font-semibold text-red-400 transition hover:bg-red-50 hover:text-red-500"
+                className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11px] font-semibold text-destructive-strong transition hover:bg-destructive-soft"
               >
                 <span>{showMissed ? "Hide" : "Show"} missed</span>
-                <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold tabular-nums text-red-500">
+                <span className="rounded-full bg-destructive-soft px-2 py-0.5 text-[10px] font-bold tabular-nums text-destructive-strong">
                   {missedOccurrences.length}
                 </span>
               </button>
@@ -705,10 +705,10 @@ export function TodaysFocusWidget({ storageScope }: { storageScope: string }) {
               <button
                 type="button"
                 onClick={() => setShowCompleted((value) => !value)}
-                className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11px] font-semibold text-emerald-600 transition hover:bg-emerald-50 hover:text-emerald-700"
+                className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11px] font-semibold text-success transition hover:bg-success-soft"
               >
                 <span>{showCompleted ? "Hide" : "Show"} completed</span>
-                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold tabular-nums text-emerald-600">
+                <span className="rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-bold tabular-nums text-success">
                   {completedOccurrences.length}
                 </span>
               </button>

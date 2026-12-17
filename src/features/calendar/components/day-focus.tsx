@@ -653,16 +653,16 @@ function ChecklistSectionHeader({
 }) {
   const colorClass =
     tone === "missed"
-      ? "text-red-400 hover:bg-red-50 hover:text-red-500"
+      ? "text-destructive-strong hover:bg-destructive-soft"
       : tone === "completed"
-        ? "text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
-        : "text-slate-400";
+        ? "text-success hover:bg-success-soft"
+        : "text-text-subtle";
   const countClass =
     tone === "missed"
-      ? "bg-red-50 text-red-500"
+      ? "bg-destructive-soft text-destructive-strong"
       : tone === "completed"
-        ? "bg-emerald-50 text-emerald-600"
-        : "bg-slate-100 text-slate-500";
+        ? "bg-success-soft text-success"
+        : "bg-surface-muted text-text-muted";
 
   const content = (
     <>
@@ -835,7 +835,7 @@ function DayChecklist({
         ) : null}
 
         {missedOccurrences.length > 0 ? (
-          <div className={cn("mt-2", activeOccurrences.length > 0 && "border-t border-red-100 pt-2")}>
+          <div className={cn("mt-2", activeOccurrences.length > 0 && "border-t border-line pt-2")}>
             <ChecklistSectionHeader
               label="Missed"
               count={missedOccurrences.length}
@@ -844,7 +844,7 @@ function DayChecklist({
               onToggle={() => setShowMissed((value) => !value)}
             />
             {showMissed ? (
-              <div className="mt-1 space-y-px rounded-2xl border border-red-100 bg-red-50/30 p-1">
+              <div className="mt-1 space-y-1">
                 {missedOccurrences.map(renderOccurrence)}
               </div>
             ) : null}
@@ -852,7 +852,7 @@ function DayChecklist({
         ) : null}
 
         {completedOccurrences.length > 0 ? (
-          <div className={cn("mt-2", (activeOccurrences.length > 0 || missedOccurrences.length > 0) && "border-t border-emerald-100 pt-2")}>
+          <div className={cn("mt-2", (activeOccurrences.length > 0 || missedOccurrences.length > 0) && "border-t border-line pt-2")}>
             <ChecklistSectionHeader
               label="Completed"
               count={completedOccurrences.length}
@@ -861,7 +861,7 @@ function DayChecklist({
               onToggle={() => setShowCompleted((value) => !value)}
             />
             {showCompleted ? (
-              <div className="mt-1 space-y-px rounded-2xl bg-emerald-50/45 p-1">
+              <div className="mt-1 space-y-1">
                 {completedOccurrences.map(renderOccurrence)}
               </div>
             ) : null}

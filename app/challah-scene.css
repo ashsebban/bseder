@@ -1,0 +1,146 @@
+/* Challah animated header, mounted by src/components/layout/challah-scene.tsx.
+   A Friday kitchen: by day the dough is being made while flour dust drifts in the
+   sunbeam; as night falls the challahs rise and brown in the oven, then rest on
+   the board, steaming, and stars come out over the rooftops.
+   Everything holds still for reduced motion or when celestial motion is off. */
+.beseder-challah-scene { display: none; }
+html[data-theme="challah"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-challah-scene[data-inline-ready="true"] {
+  display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+}
+/* Once the kitchen is in place it replaces the static loaf, textile and band. */
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] body nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) {
+  background: none !important; isolation: isolate;
+}
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-header-art::before,
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-header-art::after,
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"])::before,
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"])::after {
+  content: none !important;
+}
+.beseder-challah-scene > div { position: absolute; inset: 0; }
+.beseder-challah-scene > div > svg { display: block; width: 100%; height: 100%; }
+.beseder-challah-scene .challah-day { background: #F6EAD3; }
+.beseder-challah-scene .challah-night { background: #1F3047; opacity: 0; transition: opacity 1.6s cubic-bezier(.4,0,.2,1); }
+html[data-appearance="dark"] .beseder-challah-scene .challah-night { opacity: 1; }
+
+/* The sun sinks below the rooftops as the moon rises in the window. */
+.beseder-challah-scene .cs-celestial { transition: transform 1.6s cubic-bezier(.4,0,.2,1); }
+.beseder-challah-scene [data-cs-body="sun"] { transform: translateY(0); }
+.beseder-challah-scene [data-cs-body="moon"] { transform: translateY(46px); }
+html[data-appearance="dark"] .beseder-challah-scene [data-cs-body="sun"] { transform: translateY(46px); }
+html[data-appearance="dark"] .beseder-challah-scene [data-cs-body="moon"] { transform: translateY(0); }
+
+/* Flour dust floats up through the morning light. */
+.beseder-challah-scene .cs-dust { animation: cs-dust 9s ease-in-out infinite; }
+.beseder-challah-scene .cs-beam { animation: cs-beam 7s ease-in-out infinite alternate; }
+
+/* Evening: the oven lights and we watch the braids rise and brown through its
+   window. Then they come out: the oven dims and the challahs rest on the board.
+   Going back to day resets quickly; the night layer is fading out anyway. */
+.beseder-challah-scene :is(.cs-oven-rise, .cs-rest) { transform-box: fill-box; transform-origin: 50% 100%; }
+.beseder-challah-scene .cs-oven-rise { transform: scale(.9, .55); transition: transform .3s; }
+.beseder-challah-scene .cs-oven-crust { opacity: 0; transition: opacity .3s; }
+.beseder-challah-scene .cs-oven-load { opacity: 1; transition: opacity .3s; }
+.beseder-challah-scene :is(.cs-oven-glow, .cs-oven-spill, .cs-oven-light) { opacity: 1; transition: opacity .3s; }
+.beseder-challah-scene .cs-rest { opacity: 0; transform: translateY(3px); transition: opacity .3s, transform .3s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-oven-rise { transform: scale(1); transition: transform 2.6s cubic-bezier(.3,.7,.3,1) .6s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-oven-crust { opacity: 1; transition: opacity 1.6s ease-in 1.6s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-oven-load { opacity: 0; transition: opacity .5s 3.6s; }
+html[data-appearance="dark"] .beseder-challah-scene :is(.cs-oven-glow, .cs-oven-spill) { opacity: .35; transition: opacity 1.4s 3.8s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-oven-light { opacity: 0; transition: opacity .4s 3.8s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-rest { opacity: 1; transform: translateY(0); transition: opacity .8s 3.9s, transform .8s cubic-bezier(.2,.8,.3,1) 3.9s; }
+
+/* Fresh from the oven. */
+.beseder-challah-scene .cs-steam { opacity: 0; animation: cs-steam 3.6s ease-out infinite; }
+.beseder-challah-scene .cs-twinkle { animation: cs-twinkle 3.4s ease-in-out infinite alternate; }
+.beseder-challah-scene .cs-lit { animation: cs-lit 6s ease-in-out infinite alternate; }
+
+/* Only the visible layer animates. */
+html[data-appearance="light"] .beseder-challah-scene .challah-night *,
+html[data-appearance="dark"] .beseder-challah-scene .challah-day * { animation-play-state: paused; }
+
+@keyframes cs-dust {
+  0% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: .9; }
+  50% { transform: translate(5px, -6px); }
+  80% { opacity: .7; }
+  100% { transform: translate(-3px, -13px); opacity: 0; }
+}
+@keyframes cs-beam { from { opacity: .75; } to { opacity: 1; } }
+@keyframes cs-steam {
+  0% { transform: translateY(4px); opacity: 0; }
+  30% { opacity: .55; }
+  100% { transform: translateY(-9px); opacity: 0; }
+}
+@keyframes cs-twinkle { from { opacity: .35; } to { opacity: 1; } }
+@keyframes cs-lit { 0%, 70% { opacity: 1; } 100% { opacity: .55; } }
+
+html[data-celestial-motion="off"] .beseder-challah-scene :is(.challah-night, .cs-celestial, .cs-oven-rise, .cs-oven-crust, .cs-oven-load, .cs-oven-glow, .cs-oven-spill, .cs-oven-light, .cs-rest) { transition: none !important; }
+html[data-celestial-motion="off"] .beseder-challah-scene * { animation: none !important; }
+html[data-celestial-motion="off"] .beseder-challah-scene .cs-steam { opacity: .4; }
+@media (prefers-reduced-motion: reduce) {
+  .beseder-challah-scene :is(.challah-night, .cs-celestial, .cs-oven-rise, .cs-oven-crust, .cs-oven-load, .cs-oven-glow, .cs-oven-spill, .cs-oven-light, .cs-rest) { transition: none !important; }
+  .beseder-challah-scene * { animation: none !important; }
+  .beseder-challah-scene .cs-steam { opacity: .4; }
+}
+
+/* Keep the app name legible over the shelf and flour bowl. */
+html[data-theme="challah"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #4A3523; text-shadow: 0 0 4px #F8EEDC, 0 0 10px #F8EEDC; }
+html[data-theme="challah"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #FFF1DC; text-shadow: 0 0 5px #1A2940, 0 0 10px #1A2940; }
+
+/* Challah colours follow the kitchen: cream and honey wood by day; moonlit navy
+   with honey and golden crust at night (replaces the older brown night palette). */
+html[data-theme="challah"][data-appearance="dark"],[data-preview-theme="challah"][data-preview-mode="dark"] {
+  --challah-final-band: linear-gradient(110deg,#15223A,#24374F 55%,#1A2940);
+  --shabbos-canvas: radial-gradient(ellipse at 50% 0%,#F1C7891A,transparent 60%),linear-gradient(160deg,#15223A,#1B2B46);
+  --beseder-custom-feature: #1E2F49;
+  --shabbos-primary: linear-gradient(115deg,#E9C58D,#F6D9A8);
+  --shabbos-primary-ink: #15223A;
+  --shabbos-progress: linear-gradient(90deg,#D99A4E,#F1C789);
+  --shabbos-nav: linear-gradient(120deg,#E9C58D,#F6D9A8);
+  --shabbos-secondary: linear-gradient(120deg,#2C4566,#3A5677);
+}
+html[data-theme="challah"][data-appearance="light"],[data-preview-theme="challah"][data-preview-mode="light"] {
+  --shabbos-canvas: radial-gradient(ellipse at 50% 0%,#FCE3B640,transparent 60%),linear-gradient(160deg,#F8EEDC,#F4E7D0);
+  --beseder-custom-feature: #FFFAF1;
+  --shabbos-progress: linear-gradient(90deg,#9A632C,#D08A42);
+  --shabbos-secondary: linear-gradient(120deg,#D6E2EE,#EEF3F8);
+}
+
+/* Status and secondary colours come from the kitchen's main colours, so the
+   illustration's palette is the app's palette: done = honey and golden crust,
+   missed = blue tile (terracotta only for the small label, as in the art),
+   due soon = honey, secondary chips = blue tile. All text pairs meet WCAG AA 4.5:1.
+   (!important because the theme engine writes these as inline styles.) */
+html[data-theme="challah"][data-appearance="light"] {
+  --color-destructive: 176 88 47 !important;
+  --color-destructive-strong: 142 63 30 !important;
+  --color-destructive-soft: 228 236 243 !important;
+  --color-destructive-line: 185 204 221 !important;
+  --color-success: 122 74 28 !important;
+  --color-success-soft: 246 227 194 !important;
+  --color-warning: 168 106 30 !important;
+  --color-warning-strong: 126 78 18 !important;
+  --color-warning-soft: 249 233 209 !important;
+  --color-warning-line: 243 214 172 !important;
+  --color-secondary: 55 95 134 !important;
+  --color-secondary-soft: 226 234 241 !important;
+  --color-secondary-line: 183 198 208 !important;
+}
+html[data-theme="challah"][data-appearance="dark"] {
+  --color-destructive: 229 140 104 !important;
+  --color-destructive-strong: 242 180 154 !important;
+  --color-destructive-soft: 44 69 102 !important;
+  --color-destructive-line: 78 104 136 !important;
+  --color-success: 241 199 137 !important;
+  --color-success-soft: 58 46 34 !important;
+  --color-warning: 226 150 74 !important;
+  --color-warning-strong: 236 187 137 !important;
+  --color-warning-soft: 69 53 31 !important;
+  --color-warning-line: 118 93 73 !important;
+  --color-secondary: 169 196 222 !important;
+  --color-secondary-soft: 44 69 102 !important;
+  --color-secondary-line: 78 104 136 !important;
+}
+html[data-theme="challah"][data-appearance] .theme-secondary { color: rgb(var(--color-secondary)); }
+html[data-theme="challah"][data-appearance] :is(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) { color: rgb(var(--color-warning-strong)); }

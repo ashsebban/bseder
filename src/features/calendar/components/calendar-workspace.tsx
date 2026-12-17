@@ -821,7 +821,7 @@ export function CalendarWorkspace({
             {/* Calendar content — always fills remaining space */}
             <div className={cn(
               "min-w-0 flex-1 md:rounded-2xl md:border md:border-slate-200/80 md:bg-white md:shadow-sm",
-              calendar.view === "day" ? "md:p-4" : calendar.view === "week" ? "md:p-4" : "rounded-xl border border-line bg-white md:p-0",
+              calendar.view === "day" ? "md:p-4" : calendar.view === "week" ? "md:p-4" : "overflow-hidden rounded-xl border border-line bg-white md:p-0",
             )}>
               {calendar.view === "month" ? (
                 <MonthGrid

@@ -567,22 +567,22 @@ const catalog: Collection[] = [
       },
       {
         "name": "Challah",
-        "description": "Golden braids, honey and warm crust",
+        "description": "Friday kitchen · golden braids, honey wood and blue tiles",
         "light": [
-          "#F7ECD8",
-          "#FFF7E8",
-          "#96602B",
-          "#E2AE5C",
-          "#514333",
-          "#B9772F"
+          "#F8EEDC",
+          "#FFFAF1",
+          "#8F5A26",
+          "#E3A64F",
+          "#4A3523",
+          "#8EAFCD"
         ],
         "dark": [
-          "#211812",
-          "#30241A",
+          "#15223A",
+          "#1E2F49",
           "#F1C789",
-          "#E3AE62",
+          "#E3A64F",
           "#FFF1DC",
-          "#D79A57"
+          "#9DBBDA"
         ],
         "preserve": false
       }

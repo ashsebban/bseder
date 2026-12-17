@@ -388,9 +388,9 @@ for theme, modes in EXTRAS.items():
   {f"box-shadow: 0 0 0 2.5px {ring[0]}, 0 0 0 5px {ring[1]}, 0 8px 18px rgb(0 0 0 / .22);" if ring else "box-shadow: none; filter: drop-shadow(0 5px 8px rgb(0 0 0 / .28));"}
 }}""")
         if a["missed_bg"]:
-            block.append(f"{sel} .border-rose-100\\/70.bg-rose-50\\/20 {{ background: {a['missed_bg']}; border-color: {a['missed_line']}; }}")
+            block.append(f"{sel} .goal-row-missed {{ background: {a['missed_bg']}; border-color: {a['missed_line']}; }}")
         if a["done_bg"]:
-            block.append(f"{sel} .bg-emerald-50\\/30 {{ background: {a['done_bg']}; }}")
+            block.append(f"{sel} .goal-row-done {{ background: {a['done_bg']}; }}")
         out.append("\n".join(block))
 
 if problems:
