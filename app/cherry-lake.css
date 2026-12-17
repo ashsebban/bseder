@@ -1,0 +1,82 @@
+/* Cherry Blossom Lake · Lake Kawaguchi. Painted once from scripts/themes/cherry-blossom-lake.py.
+   Day and night are static images that cross-fade by opacity; only the small sun and
+   moon move, clipped to the sky so they set behind Fuji's eastern slope. */
+@property --sakura-orbit {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: false;
+}
+:is(html[data-theme="cherry blossom lake"], [data-preview-theme="cherry blossom lake"]) {
+  --sakura-day: url("/themes/bloom/cherry/day.webp");
+  --sakura-night: url("/themes/bloom/cherry/night.webp");
+  --sakura-sun: url("/themes/bloom/cherry/sun.svg");
+  --sakura-moon: url("/themes/bloom/cherry/moon.svg");
+  --beseder-custom-ink: #2e2d4a;
+}
+html[data-theme="cherry blossom lake"][data-appearance="dark"] {
+  --beseder-custom-ink: #eef0fb;
+}
+html[data-theme="cherry blossom lake"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  isolation: isolate;
+  background: #f3e6ea var(--sakura-day) center / auto 100% no-repeat !important;
+}
+html[data-theme="cherry blossom lake"] nav[aria-label="Main navigation"]::before,
+html[data-theme="cherry blossom lake"] nav[aria-label="Main navigation"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-theme="cherry blossom lake"] nav[aria-label="Main navigation"]::before {
+  background: #3b4a78 var(--sakura-night) center / auto 100% no-repeat;
+  opacity: 0;
+}
+html[data-theme="cherry blossom lake"][data-appearance="dark"] nav[aria-label="Main navigation"]::before {
+  opacity: 1;
+}
+/* A one-banner-high window over the sun's column (scene x 161–229). The variable
+   belongs only to this pseudo-element, never the navigation subtree. */
+html[data-theme="cherry blossom lake"] nav[aria-label="Main navigation"]::after {
+  --sakura-orbit: 0;
+  --sun-y: calc(var(--sakura-orbit) * var(--beseder-nav-height) * .62);
+  --moon-y: calc((1 - var(--sakura-orbit)) * var(--beseder-nav-height) * .62);
+  margin-inline: auto;
+  width: var(--beseder-nav-height);
+  background-image: var(--sakura-sun), var(--sakura-moon);
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-position: center var(--sun-y), center var(--moon-y);
+  clip-path: polygon(0 0,100% 0,100% 35.9%,94.1% 37.8%,88.2% 40.4%,82.4% 43.2%,76.5% 46.3%,70.6% 49.6%,64.7% 52.1%,58.8% 50%,52.9% 47.9%,47.1% 45.6%,41.2% 43.2%,35.3% 40.9%,29.4% 38.3%,23.5% 35.6%,17.6% 32.8%,11.8% 29.8%,5.9% 26.9%,0 23.5%);
+}
+html[data-theme="cherry blossom lake"][data-appearance="dark"] nav[aria-label="Main navigation"]::after {
+  --sakura-orbit: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="cherry blossom lake"][data-celestial-motion="on"] nav[aria-label="Main navigation"]::before {
+    transition: opacity 1.65s ease-in-out;
+  }
+  html[data-theme="cherry blossom lake"][data-celestial-motion="on"] nav[aria-label="Main navigation"]::after {
+    transition: --sakura-orbit 1.65s ease-in-out;
+  }
+}
+html[data-theme="cherry blossom lake"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,
+html[data-theme="cherry blossom lake"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
+  content: none !important;
+}
+/* Settings previews are static. */
+.beseder-theme-preview-header[data-preview-theme="cherry blossom lake"][data-preview-mode] {
+  background: var(--sakura-sun), var(--sakura-day) !important;
+  background-position: center !important;
+  background-size: auto 100% !important;
+  background-repeat: no-repeat !important;
+}
+.beseder-theme-preview-header[data-preview-theme="cherry blossom lake"][data-preview-mode="dark"] {
+  background-image: var(--sakura-moon), var(--sakura-night) !important;
+}
+@media (min-width: 768px) {
+  html[data-theme="cherry blossom lake"] .beseder-nav-links {
+    background: rgb(var(--color-surface) / .92);
+    border-radius: 10px;
+  }
+}
