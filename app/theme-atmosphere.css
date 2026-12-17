@@ -493,3 +493,135 @@ html[data-theme="rose garden"][data-appearance="dark"] {
   --color-selection-foreground: 50 25 50 !important;
   --color-nav-foreground: 50 25 50 !important;
 }
+
+/* ---------- Bloom polish from real mobile calendar screenshots ---------- */
+
+/* The sticky banner has no border at all, including its transparent border box.
+   Clip the Rose celestial overlay above the lower fade so translucent pixels
+   in the field cannot expose a one-pixel light line along the bottom. */
+html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  background-clip: padding-box;
+}
+html[data-theme="rose garden"][data-appearance] nav[aria-label="Main navigation"]::after {
+  clip-path: inset(0 0 20% 0);
+}
+html[data-theme="rose garden"][data-appearance="light"] {
+  --atmo-canvas: linear-gradient(180deg, #F8D8DC 0 var(--beseder-nav-height), #FCEEF0 calc(var(--beseder-nav-height) + 180px), #FFF8F6 calc(var(--beseder-nav-height) + 620px));
+}
+html[data-theme="rose garden"][data-appearance="dark"] {
+  --atmo-canvas: linear-gradient(180deg, #321932 0 var(--beseder-nav-height), #332132 calc(var(--beseder-nav-height) + 180px), #251D2A calc(var(--beseder-nav-height) + 620px));
+}
+/* iOS may size a fixed body gradient to the entire 24-hour schedule.
+   Put the short, explicitly sized transition on the page shell instead. */
+html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-appearance] body {
+  background: var(--atmo-canvas); background-attachment: scroll;
+}
+html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-appearance] .min-h-screen.bg-canvas {
+  background: var(--atmo-canvas); background-attachment: scroll;
+}
+
+/* Sakura: a hint of lake mist that quickly dissolves into pearl-petal paper.
+   Keep pink for the action and a lavender-grey petal shadow for the active tab. */
+html[data-theme="cherry blossom lake"][data-appearance="light"] {
+  --bloom-page-top: #DEE5F0;
+  --atmo-canvas: linear-gradient(180deg, #DEE5F0 0 var(--beseder-nav-height), #EBEAF1 calc(var(--beseder-nav-height) + 86px), #F7EFF4 calc(var(--beseder-nav-height) + 260px), #FBF6F8 calc(var(--beseder-nav-height) + 540px));
+  --atmo-primary: linear-gradient(125deg, #F4DCE6, #EAC5D6);
+  --atmo-active: linear-gradient(125deg, #E7EAF2, #DEDCEA);
+  --bloom-chip-ink: #51435F;
+  --bloom-chip-surface: #F6EAF0;
+  --bloom-control-line: #C5ACC0;
+  --bloom-tab-line: #C6BFD1;
+}
+html[data-theme="cherry blossom lake"][data-appearance="dark"] {
+  --atmo-canvas: linear-gradient(180deg, #354466 0 var(--beseder-nav-height), #253256 calc(var(--beseder-nav-height) + 180px), #1A2448 calc(var(--beseder-nav-height) + 580px));
+  --atmo-active: linear-gradient(125deg, #BDA9D0, #D6BFD9);
+  --bloom-chip-ink: #F5EBF1;
+  --bloom-chip-surface: #3E426A;
+}
+html[data-theme="rose garden"][data-appearance="light"] {
+  --bloom-chip-ink: #805565;
+  --bloom-chip-surface: #FBE9EB;
+}
+html[data-theme="rose garden"][data-appearance="dark"] {
+  --bloom-chip-ink: #F4E3E8;
+  --bloom-chip-surface: #513141;
+}
+html[data-theme="cherry blossom lake"][data-appearance="light"] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand):not([aria-current="page"]) {
+  box-shadow: inset 0 0 0 1px var(--bloom-control-line);
+}
+html[data-theme="cherry blossom lake"][data-appearance="light"] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {
+  box-shadow: inset 0 0 0 1px var(--bloom-tab-line);
+}
+
+/* A primary fill is not necessarily a readable text color (e.g. pastel pink).
+   The countdown uses the contrasted text token for every theme. Its icon
+   inherits the label color, including on monthly views. */
+html[data-appearance] .calendar-zman-countdown.theme-primary {
+  color: rgb(var(--color-brand-text, var(--color-text)));
+}
+html[data-appearance] .calendar-zman-countdown > svg { color: inherit; }
+html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-appearance] .calendar-zman-countdown:is(.theme-primary,.theme-secondary,.theme-tertiary) {
+  color: var(--bloom-chip-ink);
+  background: var(--bloom-chip-surface);
+}
+html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="lavender hills"])[data-appearance] :is(.theme-primary,.theme-primary-icon) {
+  color: rgb(var(--color-brand-text, var(--color-text)));
+}
+html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="lavender hills"])[data-appearance] .theme-primary .theme-primary-icon { color: inherit; }
+/* Preserve the Bloom countdown's own contrast-tested chip ink after the shared rule. */
+html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-appearance] .calendar-zman-countdown:is(.theme-primary,.theme-secondary,.theme-tertiary),
+html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-appearance] .calendar-zman-countdown:is(.theme-primary,.theme-secondary,.theme-tertiary) > svg { color: var(--bloom-chip-ink); }
+html[data-appearance] .calendar-zman-countdown.text-text-muted > svg { color: inherit; }
+
+/* Zmanim use their original semantic phase mapping, repainted with scene colors.
+   Their labels, times, hit targets and dialog correspondence are unchanged. */
+html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#1e2d5e"] { background-color: #805565 !important; }
+html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#5b21b6"] { background-color: #A45A76 !important; }
+html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#7c3aed"] { background-color: #B96B83 !important; }
+html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#f59e0b"] { background-color: #AD7755 !important; }
+html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#ef4444"] { background-color: #B62D4E !important; }
+html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#f97316"] { background-color: #B96B83 !important; }
+html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#eab308"] { background-color: #A88A59 !important; }
+html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#22c55e"] { background-color: #638166 !important; }
+html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#16a34a"] { background-color: #506E55 !important; }
+html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#fb923c"] { background-color: #B87C68 !important; }
+html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#dc2626"] { background-color: #A81A3C !important; }
+html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#b91c1c"] { background-color: #805565 !important; }
+html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#1e2d5e"] { background-color: #C1878D !important; }
+html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#5b21b6"] { background-color: #D78592 !important; }
+html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#7c3aed"] { background-color: #E4A0AE !important; }
+html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#f59e0b"] { background-color: #D7BC91 !important; }
+html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#ef4444"] { background-color: #DE6883 !important; }
+html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#f97316"] { background-color: #F9AAA0 !important; }
+html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#eab308"] { background-color: #D7BC91 !important; }
+html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#22c55e"] { background-color: #AACBAF !important; }
+html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#16a34a"] { background-color: #89A990 !important; }
+html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#fb923c"] { background-color: #D7BC91 !important; }
+html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#dc2626"] { background-color: #E4A0AE !important; }
+html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#b91c1c"] { background-color: #C1878D !important; }
+html[data-theme="cherry blossom lake"][data-appearance="light"] .calendar-zman-color[data-zman-color="#1e2d5e"] { background-color: #777D92 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="light"] .calendar-zman-color[data-zman-color="#5b21b6"] { background-color: #A05B72 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="light"] .calendar-zman-color[data-zman-color="#7c3aed"] { background-color: #91768F !important; }
+html[data-theme="cherry blossom lake"][data-appearance="light"] .calendar-zman-color[data-zman-color="#f59e0b"] { background-color: #A88676 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="light"] .calendar-zman-color[data-zman-color="#ef4444"] { background-color: #B27C96 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="light"] .calendar-zman-color[data-zman-color="#f97316"] { background-color: #9D7991 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="light"] .calendar-zman-color[data-zman-color="#eab308"] { background-color: #AD897B !important; }
+html[data-theme="cherry blossom lake"][data-appearance="light"] .calendar-zman-color[data-zman-color="#22c55e"] { background-color: #80919D !important; }
+html[data-theme="cherry blossom lake"][data-appearance="light"] .calendar-zman-color[data-zman-color="#16a34a"] { background-color: #6C8396 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="light"] .calendar-zman-color[data-zman-color="#fb923c"] { background-color: #B38AA0 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="light"] .calendar-zman-color[data-zman-color="#dc2626"] { background-color: #A05B72 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="light"] .calendar-zman-color[data-zman-color="#b91c1c"] { background-color: #777D92 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#1e2d5e"] { background-color: #8DA5D1 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#5b21b6"] { background-color: #C38EBB !important; }
+html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#7c3aed"] { background-color: #BDA9D0 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#f59e0b"] { background-color: #E4C4B6 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#ef4444"] { background-color: #E4B5D0 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#f97316"] { background-color: #D6BFD9 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#eab308"] { background-color: #F0C7D5 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#22c55e"] { background-color: #ABC4E4 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#16a34a"] { background-color: #8DA5D1 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#fb923c"] { background-color: #D6BFD9 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#dc2626"] { background-color: #E4B5D0 !important; }
+html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#b91c1c"] { background-color: #BDA9D0 !important; }
