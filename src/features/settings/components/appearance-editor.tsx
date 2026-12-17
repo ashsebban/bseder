@@ -1067,20 +1067,20 @@ const catalog: Collection[] = [
         "name": "Spring",
         "description": "Blossom, sky, lake and meadow in harmony",
         "light": [
-          "#F2F7F3",
-          "#FFFFFF",
-          "#2C7B55",
-          "#F49ABA",
-          "#20343A",
-          "#5BB0CF"
+          "#F8F4EC",
+          "#FFFEFB",
+          "#3B7A45",
+          "#FFB0C3",
+          "#3B2A2F",
+          "#73B4AC"
         ],
         "dark": [
-          "#14213A",
-          "#1E2E4A",
-          "#8FD6B8",
-          "#FF9EC1",
+          "#172840",
+          "#1E2F48",
+          "#FF9AC0",
+          "#8FBFC9",
           "#EEF3FF",
-          "#8EC9F0"
+          "#6F9FBE"
         ],
         "preserve": false
       },

@@ -29,34 +29,51 @@ html[data-theme="shabbos candles"][data-appearance="dark"] .theme-progress-hero 
   box-shadow: inset 0 0 0 1px #F5C66A1F, 0 10px 30px -18px #F5B95A88;
 }
 
-/* ---------- Spring: sky, blossom, lake and meadow in harmony ---------- */
+/* ---------- Spring: the near shore of the lake, married to the scene ----------
+   Every colour is taken from the Spring banner itself (public/themes/seasons/spring-*.svg):
+   sky #89C9E8 → horizon cream #FFF0DF, lake #B5DCD9/#73B4AC, meadow #CDE781/#8EC14D/#448A50,
+   blossom #FFC4CE/#FF95AF/#E9618B, cherry bark #593239; at night sky #10253E, lake #45657D,
+   hills #547058/#193936, blossom #FF9AC0/#E5699A, moonlight #FFEBDF. */
 html[data-theme="spring"][data-appearance="light"] {
-  --atmo-canvas: radial-gradient(circle at 0% 0%, #FCE4EC 0%, transparent 38%), radial-gradient(circle at 100% 100%, #E5F3DC 0%, transparent 45%), linear-gradient(180deg, #EDF5FB 0%, #F6F7F1 55%, #F1F7EC 100%);
-  --atmo-card: linear-gradient(165deg, #FFFFFF 0%, #FBFCF8 100%);
-  --atmo-hero: linear-gradient(125deg, #EAF4FB 0%, #FBEFF3 50%, #EEF7E8 100%);
-  --atmo-primary: linear-gradient(135deg, #3E9466 0%, #2C7B55 60%, #2F7F6C 100%);
+  --atmo-canvas: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22390%22%20height%3D%22170%22%3E%3Cg%20fill%3D%22%23FF95AF%22%20fill-opacity%3D%220.55%22%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2214%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%2825%2038%2014%29%22/%3E%3Cellipse%20cx%3D%2292%22%20cy%3D%2246%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%28-30%2092%2046%29%22/%3E%3Cellipse%20cx%3D%22171%22%20cy%3D%2222%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%2860%20171%2022%29%22/%3E%3Cellipse%20cx%3D%22248%22%20cy%3D%2258%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%2810%20248%2058%29%22/%3E%3Cellipse%20cx%3D%22330%22%20cy%3D%2230%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%28-50%20330%2030%29%22/%3E%3Cellipse%20cx%3D%22366%22%20cy%3D%2284%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%2835%20366%2084%29%22/%3E%3Cellipse%20cx%3D%22132%22%20cy%3D%2296%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%28-15%20132%2096%29%22/%3E%3Cellipse%20cx%3D%22286%22%20cy%3D%22118%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%2870%20286%20118%29%22/%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%22140%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%2840%2020%20140%29%22/%3E%3Cellipse%20cx%3D%22210%22%20cy%3D%22150%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%28-40%20210%20150%29%22/%3E%3C/g%3E%3C/svg%3E") 50% 0 / 390px 170px no-repeat, linear-gradient(180deg, #E6F2F0 0%, #F8F4EC 22%, #FFF8F0 55%, #F3F7E8 100%);
+  --atmo-card: linear-gradient(170deg, #FFFEFB 0%, #FFFBF6 100%);
+  --atmo-card-line: #F2DDE2;
+  --atmo-hero: radial-gradient(ellipse 60% 70% at 78% 10%, #FFF6D9 0%, transparent 70%), linear-gradient(180deg, #FFF3E6 0%, #E4F1EE 100%);
+  --atmo-ring: #E9618B;
+  --atmo-primary: linear-gradient(135deg, #4E9152 0%, #3B7A45 100%);
   --atmo-primary-ink: #FFFFFF;
-  --atmo-active: linear-gradient(120deg, #F8B5CB 0%, #F49ABA 100%);
-  --atmo-active-ink: #4A1E31;
-  --atmo-progress: linear-gradient(90deg, #6FB8DD 0%, #5DBBA9 50%, #7CC266 100%);
-  --atmo-glow: 0 1px 2px #2C7B5522;
+  --atmo-active: linear-gradient(120deg, #FFD3DB 0%, #FFB0C3 100%);
+  --atmo-active-ink: #4A2430;
+  --atmo-progress: linear-gradient(90deg, #73B4AC 0%, #8EC14D 100%);
+  --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-6%20-6%2012%2012%22%3E%3Cg%20fill%3D%22%23FFC4CE%22%20stroke%3D%22%23E9618B%22%20stroke-width%3D%22.6%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-2.6%22%20rx%3D%221.9%22%20ry%3D%222.6%22%20transform%3D%22rotate%280%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-2.6%22%20rx%3D%221.9%22%20ry%3D%222.6%22%20transform%3D%22rotate%2872%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-2.6%22%20rx%3D%221.9%22%20ry%3D%222.6%22%20transform%3D%22rotate%28144%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-2.6%22%20rx%3D%221.9%22%20ry%3D%222.6%22%20transform%3D%22rotate%28216%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-2.6%22%20rx%3D%221.9%22%20ry%3D%222.6%22%20transform%3D%22rotate%28288%29%22/%3E%3C/g%3E%3Ccircle%20r%3D%221.1%22%20fill%3D%22%23F3C45F%22/%3E%3C/svg%3E");
+  --atmo-glow: 0 1px 2px #3B7A4526;
 }
 html[data-theme="spring"][data-appearance="dark"] {
-  --atmo-canvas: radial-gradient(circle at 0% 0%, #F29BBE1F 0%, transparent 40%), radial-gradient(ellipse 80% 40% at 50% 100%, #1F4A3A88 0%, transparent 75%), linear-gradient(180deg, #121E36 0%, #15243C 55%, #142A33 100%);
-  --atmo-card: linear-gradient(165deg, #1F2E4A 0%, #1B2A42 100%);
-  --atmo-hero: linear-gradient(125deg, #1D3150 0%, #2A2846 50%, #1C3A3A 100%);
-  --atmo-primary: linear-gradient(135deg, #A8E3C2 0%, #84D3B4 55%, #7ACBC9 100%);
-  --atmo-primary-ink: #10251E;
-  --atmo-active: linear-gradient(120deg, #FFC1D6 0%, #FF9EC1 100%);
-  --atmo-active-ink: #3D1428;
-  --atmo-progress: linear-gradient(90deg, #8EC9F0 0%, #7FD3C4 50%, #A6DE8C 100%);
-  --atmo-glow: 0 0 14px -5px #8FD6B899;
+  --atmo-canvas: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22390%22%20height%3D%22170%22%3E%3Cg%20fill%3D%22%23FF9AC0%22%20fill-opacity%3D%220.4%22%3E%3Cellipse%20cx%3D%2238%22%20cy%3D%2214%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%2825%2038%2014%29%22/%3E%3Cellipse%20cx%3D%2292%22%20cy%3D%2246%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%28-30%2092%2046%29%22/%3E%3Cellipse%20cx%3D%22171%22%20cy%3D%2222%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%2860%20171%2022%29%22/%3E%3Cellipse%20cx%3D%22248%22%20cy%3D%2258%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%2810%20248%2058%29%22/%3E%3Cellipse%20cx%3D%22330%22%20cy%3D%2230%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%28-50%20330%2030%29%22/%3E%3Cellipse%20cx%3D%22366%22%20cy%3D%2284%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%2835%20366%2084%29%22/%3E%3Cellipse%20cx%3D%22132%22%20cy%3D%2296%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%28-15%20132%2096%29%22/%3E%3Cellipse%20cx%3D%22286%22%20cy%3D%22118%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%2870%20286%20118%29%22/%3E%3Cellipse%20cx%3D%2220%22%20cy%3D%22140%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%2840%2020%20140%29%22/%3E%3Cellipse%20cx%3D%22210%22%20cy%3D%22150%22%20rx%3D%223.2%22%20ry%3D%221.7%22%20transform%3D%22rotate%28-40%20210%20150%29%22/%3E%3C/g%3E%3C/svg%3E") 50% 0 / 390px 170px no-repeat, linear-gradient(180deg, #1F3550 0%, #172840 25%, #14233A 60%, #15292D 100%);
+  --atmo-card: linear-gradient(170deg, #1E2F48 0%, #1A2A41 100%);
+  --atmo-card-line: #2E4260;
+  --atmo-hero: radial-gradient(ellipse 55% 75% at 80% 0%, #FFEBDF26 0%, transparent 70%), linear-gradient(180deg, #24385A 0%, #1E3A48 100%);
+  --atmo-ring: #FF9AC0;
+  --atmo-primary: linear-gradient(135deg, #FFB3CF 0%, #FF9AC0 50%, #E5699A 100%);
+  --atmo-primary-ink: #2A1020;
+  --atmo-active: linear-gradient(120deg, #8FBFC9 0%, #6E9FB3 100%);
+  --atmo-active-ink: #0F2233;
+  --atmo-progress: linear-gradient(90deg, #6F9FBE 0%, #7FB98A 100%);
+  --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-6%20-6%2012%2012%22%3E%3Cg%20fill%3D%22%23FFC4CE%22%20stroke%3D%22%23E9618B%22%20stroke-width%3D%22.6%22%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-2.6%22%20rx%3D%221.9%22%20ry%3D%222.6%22%20transform%3D%22rotate%280%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-2.6%22%20rx%3D%221.9%22%20ry%3D%222.6%22%20transform%3D%22rotate%2872%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-2.6%22%20rx%3D%221.9%22%20ry%3D%222.6%22%20transform%3D%22rotate%28144%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-2.6%22%20rx%3D%221.9%22%20ry%3D%222.6%22%20transform%3D%22rotate%28216%29%22/%3E%3Cellipse%20cx%3D%220%22%20cy%3D%22-2.6%22%20rx%3D%221.9%22%20ry%3D%222.6%22%20transform%3D%22rotate%28288%29%22/%3E%3C/g%3E%3Ccircle%20r%3D%221.1%22%20fill%3D%22%23F3C45F%22/%3E%3C/svg%3E");
+  --atmo-glow: 0 0 14px -5px #FF9AC088;
 }
 html[data-theme="spring"][data-appearance] body { background: var(--atmo-canvas); background-attachment: fixed; }
 html[data-theme="spring"][data-appearance] .min-h-screen.bg-canvas { background: transparent; }
-html[data-theme="spring"][data-appearance] :is(.rounded-xl.border.bg-white,.rounded-2xl.border.bg-white,.rounded-xl.border.bg-surface,.rounded-2xl.border.bg-surface) { background: var(--atmo-card); }
+html[data-theme="spring"][data-appearance] :is(.rounded-xl.border.bg-white,.rounded-2xl.border.bg-white,.rounded-xl.border.bg-surface,.rounded-2xl.border.bg-surface) { background: var(--atmo-card); border-color: var(--atmo-card-line); }
 html[data-theme="spring"][data-appearance] .theme-progress-hero { background: var(--atmo-hero); }
+html[data-theme="spring"][data-appearance] .theme-progress-hero svg { color: var(--atmo-ring); }
 html[data-theme="spring"][data-appearance] :is(button,a).bg-brand.text-white { background: var(--atmo-primary); color: var(--atmo-primary-ink); box-shadow: var(--atmo-glow); }
-html[data-theme="spring"][data-appearance] :is(.theme-active):not(a) { background: var(--atmo-active); color: var(--atmo-active-ink); }
 html[data-theme="spring"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a.theme-active[aria-current="page"] { background: var(--atmo-active); color: var(--atmo-active-ink); }
 html[data-theme="spring"][data-appearance] :is(.theme-progress-fill,.beseder-goal-progress-fill) { background: var(--atmo-progress); box-shadow: var(--atmo-glow); }
+/* Growth ends in a blossom: a small flower at the tip of each horizontal goal bar. */
+html[data-theme="spring"][data-appearance] .h-2.beseder-goal-progress-track { overflow: visible; }
+html[data-theme="spring"][data-appearance] .h-2.beseder-goal-progress-track > .beseder-goal-progress-fill { position: relative; }
+html[data-theme="spring"][data-appearance] .h-2.beseder-goal-progress-track > .beseder-goal-progress-fill::after {
+  content: ""; position: absolute; right: -6px; top: 50%; width: 13px; height: 13px; transform: translateY(-50%);
+  background: var(--atmo-tip) center / contain no-repeat;
+}
