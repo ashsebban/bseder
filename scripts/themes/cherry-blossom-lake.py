@@ -1,6 +1,8 @@
 """Cherry Blossom Lake banner, day and night, from one shared geometry.
 
-python3 cherry.py <out dir> [--bridge]
+python3 scripts/themes/cherry-blossom-lake.py <out dir> --bridge   (the shipped version has the bridge)
+Ship as WebP: render each SVG at 3x (5970 x 204), save at quality 86 into
+public/themes/bloom/cherry/, as for Lavender Hills and Rose Garden.
 Scene core is 390 x 68 (the phone banner, matching the approved reference);
 the viewBox extends both ways so wide screens see more lake and shore.
 """
