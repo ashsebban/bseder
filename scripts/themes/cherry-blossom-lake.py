@@ -135,8 +135,17 @@ def build(mode):
 
     # Far left shore: soft out-of-focus blossom clumps behind the branch
     far = random.Random(3)
-    far_left = "".join(blob(x, far.uniform(31.5, 34.5), far.uniform(3.2, 6), far) for x in range(-780, 128, 7))
+    far_cl = [(x, far.uniform(31.5, 34.5), far.uniform(3.2, 6)) for x in range(-780, 128, 7)]
+    far_left = "".join(blob(x, y, r, far) for x, y, r in far_cl)
     out.append(f'<path d="{far_left}" fill="{c["farPink2"]}"/>')
+    # far trees: dark trunks under the clumps, florets along each crown
+    out.append(f'<path d="{"".join(f"M{x:.1f} {y+r*.5:.1f}V37" for x, y, r in far_cl[::2])}" stroke="{c["trunk"]}" stroke-width=".6" opacity=".7"/>')
+    ffl = []
+    for x, y, r in far_cl:
+        for _ in range(7):
+            a = far.uniform(math.pi, 2 * math.pi); d = r * far.uniform(.5, .98)
+            ffl.append(f'<use href="#ck-flower-back" transform="translate({x + d*math.cos(a):.1f} {y + d*math.sin(a)*.8:.1f}) scale({far.uniform(.45, .7):.2f})"/>')
+    out.append(f'<g opacity=".75">{"".join(ffl)}</g>')
     far_left2 = "".join(blob(x + 3, far.uniform(32.5, 35.5), far.uniform(2.6, 4.6), far) for x in range(-780, 124, 8))
     out.append(f'<path d="{far_left2}" fill="{c["farPink"]}"/>')
     left_shore = f"M{X0} 36.5L-200 36Q40 35.4 104 36.6Q121 37.4 133 40.2Q120 41.2 90 41.1L{X0} 41.2Z"
@@ -152,7 +161,7 @@ def build(mode):
     shrubs_hi = "".join(blob(x + 1, shr.uniform(36.9, 37.8), shr.uniform(.9, 1.5), shr, 6) for x in range(232, X1, 6) if not gap(x))
     right.append(f'<path d="{shrubs_hi}" fill="{c["shrubHi"]}" opacity=".8"/>')
     T = random.Random(9)
-    trunks, canopy_sh, canopy, canopy_hi = [], [], [], []
+    trunks, canopy_sh, canopy, canopy_hi, clusters, limbs = [], [], [], [], [], []
     tree_x = [305, 330.5, 355.5, 382] + [x for x in range(408, X1 + 30, 24)]
     for i, tx in enumerate(tree_x):
         h = T.uniform(7, 9.5)
@@ -163,27 +172,64 @@ def build(mode):
         top = 37.4 - h - 1
         for k in range(16):
             bx, by = tx + T.uniform(-14, 14), top - T.uniform(0, 17) + abs(T.uniform(-2, 2))
-            canopy_sh.append(blob(bx, by + 2.6, T.uniform(5.5, 8.5), T))
-            canopy.append(blob(bx, by, T.uniform(5, 8), T))
+            r = T.uniform(5, 8)
+            canopy_sh.append(blob(bx, by + 2.6, r + .6, T))
+            canopy.append(blob(bx, by, r, T))
             canopy_hi.append(blob(bx - 1.2, by - 2.4, T.uniform(2.2, 3.8), T))
+            clusters.append((bx, by, r))
+            # a limb from the trunk fork toward this cluster, glimpsed between blossoms
+            fx, fy = tx + lean, top + 1.2
+            if abs(bx - tx) < 9 and by < top - 2: limbs.append(f"M{fx:.1f} {fy:.1f}Q{(fx+bx)/2 + T.uniform(-2,2):.1f} {(fy+by)/2 + 1.5:.1f} {bx:.1f} {by + r*.35:.1f}")
     right.append(f'<path d="{"".join(canopy_sh)}" fill="{c["canopyShade"]}"/>')
-    right.append(f'<path d="{"".join(canopy)}" fill="{c["canopy"]}"/>')
-    right.append(f'<path d="{"".join(canopy_hi)}" fill="{c["canopyHi"]}" opacity=".85"/>')
+    right.append(f'<path d="{"".join(limbs)}" fill="none" stroke="{c["trunk"]}" stroke-width=".55" stroke-linecap="round" opacity=".85"/>')
+    right.append(f'<path d="{"".join(canopy)}" fill="{c["canopy"]}" opacity=".88"/>')
+    # Blossom texture that follows each cluster: dense muted florets inside, a scalloped
+    # rim of florets around the edge, deeper tone on the shaded underside.
+    tex_shade, tex, rim_fl = [], [], []
+    for bx, by, r in clusters:
+        for _ in range(26):
+            a = T.uniform(0, 2 * math.pi); d = r * math.sqrt(T.random()) * .92
+            x, y = bx + d * math.cos(a), by + d * math.sin(a) * .8
+            (tex_shade if y > by + r * .25 else tex).append(f'<use href="#ck-flower-back" transform="translate({x:.1f} {y:.1f}) rotate({T.uniform(0,72):.0f}) scale({T.uniform(.55, .95):.2f})"/>')
+        for k in range(12):
+            a = 2 * math.pi * k / 12 + T.uniform(-.15, .15)
+            if math.sin(a) > .55: continue          # the underside sits in shadow, no rim
+            x, y = bx + r * .98 * math.cos(a), by + r * .78 * math.sin(a)
+            rim_fl.append(f'<use href="#ck-flower-back" transform="translate({x:.1f} {y:.1f}) rotate({T.uniform(0,72):.0f}) scale({T.uniform(.7, 1.05):.2f})"/>')
+    right.append(f'<g opacity=".55" style="mix-blend-mode:multiply">{"".join(tex_shade)}</g>')
+    right.append(f'<g opacity=".9">{"".join(tex)}{"".join(rim_fl)}</g>')
+    right.append(f'<path d="{"".join(canopy_hi)}" fill="{c["canopyHi"]}" opacity=".55"/>')
     right.append(f'<path d="{"".join(trunks)}" fill="{c["trunk"]}"/>')
-    back = "".join(f'<use href="#ck-flower-back" transform="translate({T.uniform(288, X1):.1f} {T.uniform(3, 33):.1f}) rotate({T.uniform(0,72):.0f}) scale({T.uniform(.7, 1.15):.2f})"/>' for _ in range(1500))
-    right.append(f'<g opacity=".85">{back}</g>')
-    dots = "".join(f'<use href="#ck-flower" transform="translate({T.uniform(288, X1):.1f} {T.uniform(3, 32):.1f}) rotate({T.uniform(0,72):.0f}) scale({T.uniform(.8, 1.3):.2f})"/>' for _ in range(520))
-    right.append(f'<g opacity=".9">{dots}</g>')
+    right.append(f'<path d="{"".join(t.replace("Z","") for t in trunks)}" fill="none" stroke="{c["branchHi"]}" stroke-width=".25" opacity=".6"/>')
+    def inside(k):
+        bx, by, r = clusters[T.randrange(len(clusters))]
+        a = T.uniform(0, 2 * math.pi); d = r * math.sqrt(T.random()) * .8
+        return bx + d * math.cos(a), by + d * math.sin(a) * .8 - r * .1
+    dots = "".join('<use href="#ck-flower" transform="translate({0:.1f} {1:.1f}) rotate({2:.0f}) scale({3:.2f})"/>'.format(*inside(k), T.uniform(0, 72), T.uniform(.8, 1.25)) for k in range(560))
+    right.append(f'<g opacity=".92">{dots}</g>')
+    # Fallen petals on the bank under the trees
+    fallen = "".join(f'<ellipse cx="{T.uniform(286, X1):.1f}" cy="{T.uniform(36.6, 39.6):.1f}" rx="{T.uniform(.3,.55):.2f}" ry=".18"/>' for _ in range(500))
+    right.append(f'<g fill="{c["petalMid"]}" opacity=".9">{fallen}</g>')
 
     # Pink bushes left of the pagoda
     B = random.Random(13)
-    bush = "".join(blob(B.uniform(229, 274), B.uniform(29.5, 37), B.uniform(3.2, 5.6), B) for _ in range(22))
+    bush_cl = [(B.uniform(229, 274), B.uniform(29.5, 37), B.uniform(3.2, 5.6)) for _ in range(22)]
+    bush = "".join(blob(x, y, r, B) for x, y, r in bush_cl)
     bush += "".join(blob(B.uniform(292, 300), B.uniform(32, 37), B.uniform(2.2, 3.4), B) for _ in range(4))
     right.append(f'<path d="{bush}" fill="{c["bush"]}"/>')
     bush_hi = "".join(blob(B.uniform(229, 270), B.uniform(30, 34.5), B.uniform(1.2, 2.2), B) for _ in range(14))
     right.append(f'<path d="{bush_hi}" fill="{c["bushHi"]}"/>')
     bdots = "".join(f'<use href="#ck-flower" transform="translate({B.uniform(228, 274):.1f} {B.uniform(27.5, 37):.1f}) rotate({B.uniform(0,72):.0f}) scale({B.uniform(.7, 1.1):.2f})"/>' for _ in range(110))
-    bback = "".join(f'<use href="#ck-flower-back" transform="translate({B.uniform(228, 274):.1f} {B.uniform(28, 37.5):.1f}) rotate({B.uniform(0,72):.0f}) scale({B.uniform(.6, 1):.2f})"/>' for _ in range(180))
+    bpts = []
+    for x, y, r in bush_cl:
+        for _ in range(16):
+            a = B.uniform(0, 2 * math.pi); d = r * math.sqrt(B.random())
+            bpts.append((x + d * math.cos(a), y + d * math.sin(a) * .8))
+        for k in range(9):
+            a = 2 * math.pi * k / 9
+            if math.sin(a) > .5: continue
+            bpts.append((x + r * .95 * math.cos(a), y + r * .76 * math.sin(a)))
+    bback = "".join(f'<use href="#ck-flower-back" transform="translate({x:.1f} {y:.1f}) rotate({B.uniform(0,72):.0f}) scale({B.uniform(.55, .9):.2f})"/>' for x, y in bpts)
     right.append(f'<g opacity=".85">{bback}</g><g opacity=".85">{bdots}</g>')
 
     # Pagoda: four upturned roofs, red walls, gold trim, sorin spire
