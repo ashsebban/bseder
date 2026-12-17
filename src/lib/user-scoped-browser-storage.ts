@@ -14,6 +14,8 @@ const SCOPED_PLANNER_STORAGE_BASE_KEYS = [
   "steinberg_day_assignments.v1",
   "steinberg_goal_order.v1",
   "planner.calendar-preferences.v1",
+  "beseder.device-preferences.v1",
+  "beseder.shuls.settings.v1",
 ] as const;
 
 function isBrowser() {

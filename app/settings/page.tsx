@@ -18,11 +18,16 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
   const tab = Array.isArray(params.tab) ? params.tab[0] : params.tab;
   const TAB_MAP: Record<string, string> = {
     account: "Account",
+    appearance: "Appearance",
     "my-judaism": "My Judaism",
+    location: "Location",
+    zmanim: "Zmanim",
+    tradition: "My Judaism",
     calendar: "Calendar",
+    planning: "Planning",
     goals: "Goals",
     security: "Security",
-    other: "Other",
+    shuls: "Shuls",
   };
   const initialTab = tab ? TAB_MAP[tab] : undefined;
 
@@ -42,9 +47,9 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
     <PageShell>
       <AppNav />
       <PageContainer>
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-text">Settings</h1>
-          <p className="mt-1 text-text-muted">Manage your account and preferences.</p>
+        <div className="mb-3 lg:block">
+          <h1 className="text-2xl font-bold text-text">Settings</h1>
+          <p className="mt-1 text-text-muted">Personalize your Jewish routine.</p>
         </div>
         <SettingsClient
           user={{

@@ -1,0 +1,31 @@
+.beseder-limonana-scene{display:none}
+html[data-theme="limonana"][data-theme-art="custom"] nav[aria-label="Main navigation"]{isolation:isolate}
+html[data-theme="limonana"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-limonana-scene{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#D9F5E5}
+.beseder-limonana-scene>div{position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat}
+.beseder-limonana-scene .lim-day{background-image:url("/themes/limonana-day.svg");background-color:#D9F5E5}
+.beseder-limonana-scene .lim-night{background-image:url("/themes/limonana-night.svg");background-color:#102D28;opacity:0;transition:opacity 1.6s cubic-bezier(.4,0,.2,1)}
+html[data-appearance="dark"] .beseder-limonana-scene .lim-night{opacity:1}
+html[data-celestial-motion="off"] .beseder-limonana-scene .lim-night{transition:none}
+@media(prefers-reduced-motion:reduce){.beseder-limonana-scene .lim-night{transition:none}}
+html[data-theme="limonana"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme="limonana"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after{content:none!important}
+html[data-theme="limonana"][data-theme-art="custom"] nav[aria-label="Main navigation"]::before,html[data-theme="limonana"][data-theme-art="custom"] nav[aria-label="Main navigation"]::after{content:none!important}
+html[data-theme="limonana"][data-theme-art="custom"][data-appearance="light"] .beseder-nav-brand>span{color:#235649;text-shadow:0 0 4px #D9F5E5}
+html[data-theme="limonana"][data-theme-art="custom"][data-appearance="dark"] .beseder-nav-brand>span{color:#D5F4E7}
+[data-preview-theme="limonana"][data-preview-mode="light"]{--beseder-custom-art:url("/themes/limonana-day.svg")!important}
+[data-preview-theme="limonana"][data-preview-mode="dark"]{--beseder-custom-art:url("/themes/limonana-night.svg")!important}
+.beseder-theme-preview-header[data-preview-theme="limonana"][data-preview-mode]{background-size:cover!important;background-position:center!important}
+
+/* Expand the scene's horizontal viewport rather than stretching or vertically cropping its artwork. */
+.beseder-limonana-scene[data-inline-ready="true"]>div{background-image:none}
+.beseder-limonana-scene>div>svg{display:block;width:100%;height:100%}
+
+.lim-sway{transform-box:fill-box;transform-origin:50% 0%;animation:lim-sway 6s ease-in-out infinite alternate}.lim-glimmer{animation:lim-glimmer 5s ease-in-out infinite alternate}@keyframes lim-sway{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}@keyframes lim-glimmer{from{opacity:.82}to{opacity:1}}
+html[data-celestial-motion="off"] .beseder-limonana-scene :is(.lim-sway,.lim-glimmer,.av-twinkle){animation:none!important}@media(prefers-reduced-motion:reduce){.beseder-limonana-scene :is(.lim-sway,.lim-glimmer,.av-twinkle){animation:none!important}}
+
+/* Celestial bodies are inside the window clip and behind the street geometry. */
+.beseder-limonana-scene .lim-celestial{transform:translateY(0);transition:transform 1.6s cubic-bezier(.4,0,.2,1)}
+.beseder-limonana-scene [data-lim-body="moon"]{transform:translateY(105px)}
+html[data-appearance="dark"] .beseder-limonana-scene [data-lim-body="sun"]{transform:translateY(105px)}
+html[data-appearance="dark"] .beseder-limonana-scene [data-lim-body="moon"]{transform:translateY(0)}
+html[data-celestial-motion="off"] .beseder-limonana-scene .lim-celestial{transition:none!important}
+@media(prefers-reduced-motion:reduce){.beseder-limonana-scene .lim-celestial{transition:none!important}}

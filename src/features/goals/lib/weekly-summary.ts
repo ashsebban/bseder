@@ -11,6 +11,7 @@ interface WeeklyGoalOccurrence {
   goalId: string;
   date: string;
   completed: boolean;
+  futureCompletion?: boolean;
 }
 
 export interface WeeklyGoalsSummary {
@@ -23,6 +24,8 @@ export interface WeeklyGoalsSummary {
   remaining: number;
   dueToday: number;
   completionRate: number;
+  futureCompletionDates: string[];
+  days: { date: string; total: number; completed: number; missed: number }[];
 }
 
 function occurrenceKey(goalId: string, isoDate: string): string {
@@ -37,6 +40,7 @@ export function buildWeeklyGoalsSummary({
   goals,
   assignments,
   today,
+  weekOf = today,
   now = today,
   todayZmanim = null,
   weekStartsOn,
@@ -45,12 +49,13 @@ export function buildWeeklyGoalsSummary({
   goals: Goal[];
   assignments: DayAssignment[];
   today: Date;
+  weekOf?: Date;
   now?: Date;
   todayZmanim?: DayZmanim | null;
   weekStartsOn: 0 | 1;
   excludedByGoal?: Map<string, Set<string>>;
 }): WeeklyGoalsSummary {
-  const weekStart = startOfWeek(today, weekStartsOn);
+  const weekStart = startOfWeek(weekOf, weekStartsOn);
   const weekEndExclusive = addDays(weekStart, 7);
   const weekEnd = addDays(weekEndExclusive, -1);
   const weekStartIso = toIsoDate(weekStart);
@@ -88,11 +93,11 @@ export function buildWeeklyGoalsSummary({
       const occurrenceDate = getAssignmentOccurrenceDate(group.representative);
       const key = occurrenceKey(goal.id, occurrenceDate);
       existingOccurrenceKeys.add(key);
-      occurrences.push({
-        goalId: goal.id,
-        date: occurrenceDate,
-        completed: group.assignments.every((assignment) => assignment.completed),
-      });
+      const recorded=group.assignments.every(assignment=>assignment.completed);
+      // A scheduled future civil date is not an actual completion yet. A Jewish-day
+      // occurrence can legitimately have tomorrow's label on today's planner date.
+      const future=recorded&&group.assignments.some(assignment=>assignment.date>todayIso);
+      occurrences.push({goalId:goal.id,date:occurrenceDate,completed:recorded&&!future,futureCompletion:future});
     }
 
     for (const goal of goalsById.values()) {
@@ -111,7 +116,8 @@ export function buildWeeklyGoalsSummary({
       occurrences.push({
         goalId: goal.id,
         date: occurrenceDate,
-        completed: goal.completedDates?.includes(occurrenceDate) ?? false,
+        completed: occurrenceDate<=todayIso&&(goal.completedDates?.includes(occurrenceDate)??false),
+        futureCompletion: occurrenceDate>todayIso&&(goal.completedDates?.includes(occurrenceDate)??false),
       });
       existingOccurrenceKeys.add(key);
     }
@@ -147,5 +153,7 @@ export function buildWeeklyGoalsSummary({
     remaining,
     dueToday,
     completionRate: total > 0 ? completed / total : 0,
+    futureCompletionDates: [...new Set(occurrences.filter(o=>o.futureCompletion).map(o=>o.date))].sort(),
+    days: Array.from({length:7},(_,i)=>{const date=toIsoDate(addDays(weekStart,i));const day=occurrences.filter(o=>o.date===date);return {date,total:day.length,completed:day.filter(o=>o.completed).length,missed:day.filter(isMissedOccurrence).length};}),
   };
 }

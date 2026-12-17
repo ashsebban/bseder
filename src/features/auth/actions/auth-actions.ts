@@ -4,7 +4,9 @@
 
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
+import { isValidPasswordInput, isValidEmailInput, hashResetToken } from "@/lib/auth-security";
 import { db } from "@/lib/db";
+import { consumeAuthAttempt } from "@/lib/auth-rate-limit";
 import { sendPasswordResetEmail } from "@/lib/mail";
 import {
   findActiveUserByEmail,
@@ -17,15 +19,24 @@ export async function signUpWithEmail(
   displayName: string,
   email: string,
   password: string,
+  inviteCode?: string,
 ): Promise<{ error?: string }> {
-  const normalizedEmail = normalizeEmail(email);
-  if (!normalizedEmail || !password || !displayName) {
+  if (!isValidEmailInput(email) || typeof displayName !== "string" || !displayName.trim() || displayName.length > 100) {
     return { error: "All fields are required." };
   }
-  if (password.length < 8) {
-    return { error: "Password must be at least 8 characters." };
+  if (!isValidPasswordInput(password)) {
+    return { error: "Use at least 12 characters and at most 72 UTF-8 bytes." };
   }
+  const normalizedEmail = normalizeEmail(email);
 
+  if (!(await consumeAuthAttempt("signup", normalizedEmail))) return { error: "Unable to create an account right now. Please try again later." };
+  const expectedInvite = process.env.BETA_INVITE_CODE;
+  if (process.env.BETA_INVITE_ONLY === "true" || expectedInvite) {
+    const supplied = typeof inviteCode === "string" && inviteCode.length <= 256 ? inviteCode : "";
+    if (!expectedInvite || !crypto.timingSafeEqual(crypto.createHash("sha256").update(supplied).digest(), crypto.createHash("sha256").update(expectedInvite).digest())) {
+      return { error: "A valid beta invitation code is required." };
+    }
+  }
   await releaseDeletedEmailIfNeeded(normalizedEmail);
   const existing = await findActiveUserByEmail(normalizedEmail);
   if (existing) {
@@ -58,8 +69,11 @@ export async function signUpWithEmail(
 export async function requestPasswordReset(
   email: string,
 ): Promise<{ error?: string }> {
+  // Do not issue reset tokens when email delivery or the canonical URL is unavailable.
+  if (!isValidEmailInput(email) || !process.env.RESEND_API_KEY || !process.env.NEXTAUTH_URL) return {};
   // Always return success even if email not found — prevents email enumeration
   const normalizedEmail = normalizeEmail(email);
+  if (!(await consumeAuthAttempt("resetRequest", normalizedEmail))) return {};
   const user = await findActiveUserByEmail(normalizedEmail);
   if (!user) return {};
 
@@ -70,7 +84,7 @@ export async function requestPasswordReset(
   const expires = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
 
   await db.verificationToken.create({
-    data: { identifier: normalizedEmail, token, expires },
+    data: { identifier: normalizedEmail, token: hashResetToken(token), expires },
   });
 
   const resetUrl = `${process.env.NEXTAUTH_URL ?? "http://localhost:3000"}/auth/reset-password?token=${token}&email=${encodeURIComponent(normalizedEmail)}`;
@@ -89,30 +103,36 @@ export async function resetPassword(
   token: string,
   newPassword: string,
 ): Promise<{ error?: string }> {
+  if (!isValidEmailInput(email) || typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return { error: "Invalid or expired reset link." };
   const normalizedEmail = normalizeEmail(email);
-  if (newPassword.length < 8) {
-    return { error: "Password must be at least 8 characters." };
-  }
+  if (!isValidPasswordInput(newPassword)) return { error: "Use at least 12 characters and at most 72 UTF-8 bytes." };
+  if (!(await consumeAuthAttempt("resetSubmit", normalizedEmail))) return { error: "Unable to reset password right now. Please try again later." };
+  const tokenHash = hashResetToken(token);
 
   const record = await db.verificationToken.findFirst({
-    where: { identifier: normalizedEmail, token },
+    where: { identifier: normalizedEmail, token: tokenHash },
   });
 
   if (!record) return { error: "Invalid or expired reset link." };
   if (record.expires < new Date()) {
-    await db.verificationToken.delete({ where: { token } });
+    await db.verificationToken.deleteMany({ where: { identifier: normalizedEmail, token: tokenHash } });
     return { error: "This reset link has expired. Please request a new one." };
   }
 
   const user = await findActiveUserByEmail(normalizedEmail);
   if (!user) {
-    await db.verificationToken.delete({ where: { token } });
+    await db.verificationToken.deleteMany({ where: { identifier: normalizedEmail, token: tokenHash } });
     return { error: "Invalid or expired reset link." };
   }
 
   const passwordHash = await bcrypt.hash(newPassword, 12);
-  await db.user.update({ where: { id: user.id }, data: { passwordHash } });
-  await db.verificationToken.delete({ where: { token } });
+  const consumed = await db.$transaction(async (tx) => {
+    const deleted = await tx.verificationToken.deleteMany({ where: { identifier: normalizedEmail, token: tokenHash, expires: { gt: new Date() } } });
+    if (deleted.count !== 1) return false;
+    await tx.user.update({ where: { id: user.id, deletedAt: null }, data: { passwordHash } });
+    return true;
+  });
+  if (!consumed) return { error: "Invalid or expired reset link." };
 
   return {};
 }

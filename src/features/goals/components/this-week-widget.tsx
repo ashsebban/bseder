@@ -82,7 +82,7 @@ function SummaryStat({
   return (
     <div className="min-w-0">
       <p className={cn("text-[13px] font-bold tabular-nums", className)}>{value}</p>
-      <p className="mt-0.5 truncate text-[9.5px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+      <p className="mt-0.5 break-words text-[9.5px] font-semibold uppercase tracking-[0.12em] text-slate-400">
         {label}
       </p>
     </div>
@@ -96,7 +96,7 @@ function WeekProgressBar({ summary }: { summary: WeeklyGoalsSummary }) {
 
   return (
     <div
-      className="flex h-2 overflow-hidden rounded-full bg-slate-100"
+      className="flex h-2 shrink-0 overflow-hidden rounded-full bg-slate-100"
       title={`${summary.completed} done · ${summary.missed} missed · ${summary.remaining} left`}
     >
       {completedPct > 0 ? <div className="bg-emerald-500" style={{ width: `${completedPct}%` }} /> : null}
@@ -155,9 +155,9 @@ export function ThisWeekWidget({ storageScope }: { storageScope: string }) {
   const todayIso = toIsoDate(today);
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+    <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white shadow-sm">
       <div className="border-b border-slate-100 px-5 py-4">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[13px] font-semibold text-slate-700">This Week</p>
           <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">{summary.label}</span>
         </div>
@@ -172,7 +172,7 @@ export function ThisWeekWidget({ storageScope }: { storageScope: string }) {
           <p className="text-center text-[11px] font-medium text-slate-300">Nothing scheduled this week.</p>
         </div>
       ) : (
-        <div className="flex h-24 flex-col justify-between px-5 py-3">
+        <div className="flex min-h-24 flex-col justify-between gap-2 px-4 py-3 xl:px-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-end gap-1.5">
               <p className="text-3xl font-black leading-none tracking-tight text-slate-900">{summary.completed}</p>

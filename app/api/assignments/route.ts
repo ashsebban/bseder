@@ -1,22 +1,23 @@
 import { NextResponse } from "next/server";
+import { randomUUID, createHash } from "node:crypto";
+import { validClientId, clientIdentity, indexClientIds } from "@/lib/scoped-client-id";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/require-auth";
 import { ApiRouteError, readJsonBody, withApiHandler } from "@/lib/api-route";
-import { isoAndHHMMToUtcDateTime, isoToUtcDate } from "@/lib/date";
+import { isoAndHHMMToUtcDateTime, isoToUtcDate, parseIsoDate } from "@/lib/date";
 import type { Assignment } from "@/features/goals/types/goal";
 import { dbRecordToDayAssignment } from "@/features/goals/lib/goal-db-transform";
+import { isScheduleTime } from "@/features/calendar/lib/schedule-rules";
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const HHMM_RE = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
 function isIsoDate(value: unknown): value is string {
-  return typeof value === "string" && ISO_DATE_RE.test(value);
+  return typeof value === "string" && ISO_DATE_RE.test(value) && parseIsoDate(value) !== null;
 }
 
 function toSafeHHMM(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  return HHMM_RE.test(value) ? value : null;
+  return isScheduleTime(value) ? value : null;
 }
 
 function toSafeInt(value: unknown): number | null {
@@ -36,6 +37,7 @@ const PERSISTED_ASSIGNMENT_WHERE: Prisma.AssignmentWhereInput = {
     { durationMins: { not: null } },
     { periodKey: { not: null } },
     { occurrenceDate: { not: null } },
+    { originalDate: { not: null } },
   ],
 };
 
@@ -86,16 +88,17 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
   const byId = new Map<string, NormalizedAssignment>();
 
   for (const item of assignments) {
-    if (!item || typeof item !== "object") continue;
-    const a = item as Partial<Assignment>;
+    if (!item || typeof item !== "object") throw new ApiRouteError("Invalid assignment entry", 400);
+    const a = item as Partial<Assignment> & { skipped?: boolean; replacedAutoDate?: string };
 
     // Skip generated virtual assignments — they have no id or have "virtual:" prefix
-    if (typeof a.id !== "string" || a.id.length === 0) continue;
+    if (!validClientId(a.id)) throw new ApiRouteError("Invalid assignment identifier", 400);
     if (a.id.startsWith("virtual:") || a.id.startsWith("generated:")) continue;
-    if (typeof a.goalId !== "string" || a.goalId.length === 0) continue;
-    if (!isIsoDate(a.date)) continue;
+    if (!validClientId(a.goalId) || !isIsoDate(a.date)) throw new ApiRouteError("Invalid assignment", 400);
+    if (byId.has(a.id)) throw new ApiRouteError("Duplicate assignment identifier", 400);
 
-    const completed = a.completed === true;
+    const skipped = a.skipped === true || a.status === "skipped";
+    const completed = !skipped && a.completed === true;
 
     byId.set(a.id, {
       id: a.id,
@@ -108,9 +111,9 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
       durationMins: toSafeInt(a.durationMins),
       completed,
       completedAt: completed ? toSafeHHMM(a.completedAt) : null,
-      status: typeof a.status === "string" ? a.status : completed ? "completed" : "planned",
+      status: skipped ? "skipped" : completed ? "completed" : "planned",
       materializedReason: typeof a.materializedReason === "string" ? a.materializedReason : null,
-      originalDate: isIsoDate(a.originalDate) ? a.originalDate : null,
+      originalDate: isIsoDate(a.replacedAutoDate) ? a.replacedAutoDate : isIsoDate(a.originalDate) ? a.originalDate : null,
       note: typeof a.note === "string" ? a.note.slice(0, 1000) : null,
     });
   }
@@ -118,19 +121,30 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
   return [...byId.values()];
 }
 
+function revisionOf(rows: { id: string; updatedAt: Date }[]): string {
+  return createHash("sha256").update(JSON.stringify(rows.map(r => [r.id, r.updatedAt.toISOString()]).sort((a,b) => a[0].localeCompare(b[0])))).digest("hex");
+}
+
 // ─── GET /api/assignments ─────────────────────────────────────────────────────
 export const GET = withApiHandler(async () => {
   const { user: currentUser } = await requireAuth();
   const userId = currentUser.id;
 
-  const records = await db.assignment.findMany({
-    where: { userId, deletedAt: null, ...PERSISTED_ASSIGNMENT_WHERE },
+  const { records, revision } = await db.$transaction(async tx => {
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+    const records = await tx.assignment.findMany({
+    where: { userId, deletedAt: null, goal: { userId, deletedAt: null }, ...PERSISTED_ASSIGNMENT_WHERE },
+    include: { goal: { select: { id: true, clientId: true } } },
     orderBy: { date: "asc" },
   });
 
-  const assignments = records.map(dbRecordToDayAssignment);
+    const revision = revisionOf(await tx.assignment.findMany({ where: { userId, deletedAt: null, ...PERSISTED_ASSIGNMENT_WHERE }, select: { id: true, updatedAt: true } }));
+    return { records, revision };
+  });
 
-  return NextResponse.json({ assignments });
+  const assignments = records.map(record => ({ ...dbRecordToDayAssignment(record), id: clientIdentity(record), goalId: clientIdentity(record.goal) }));
+
+  return NextResponse.json({ assignments, revision });
 }, { label: "api/assignments GET" });
 
 // ─── PUT /api/assignments ─────────────────────────────────────────────────────
@@ -138,6 +152,7 @@ export const GET = withApiHandler(async () => {
 export const PUT = withApiHandler(async (request: Request) => {
   const { user: currentUser } = await requireAuth();
   const raw = await readJsonBody(request);
+  const expectedRevision = request.headers.get("X-Sync-Revision");
 
   const userId = currentUser.id;
   const rawAssignments: unknown[] | null = Array.isArray(raw)
@@ -152,100 +167,58 @@ export const PUT = withApiHandler(async (request: Request) => {
 
   const assignments = normalizeAssignments(rawAssignments)
     .sort((a, b) => a.id.localeCompare(b.id));
-  const incomingIds = new Set(assignments.map((a) => a.id));
-
   const syncAssignments = () => db.$transaction(async (tx) => {
-    // Soft-delete assignments no longer in the client snapshot
-    await tx.assignment.updateMany({
-      where: {
-        userId,
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
+    const before = await tx.assignment.findMany({ where: { userId, deletedAt: null, ...PERSISTED_ASSIGNMENT_WHERE }, select: { id: true, updatedAt: true } });
+    if (expectedRevision !== null && expectedRevision !== revisionOf(before)) throw new ApiRouteError("Sync conflict: server data changed", 409);
+    const ownGoals = indexClientIds(await tx.goal.findMany({
+      where: { userId, deletedAt: null }, select: { id: true, clientId: true },
+    }));
+    const existing = indexClientIds(await tx.assignment.findMany({
+      where: { userId }, select: { id: true, clientId: true, goalId: true },
+    }));
+    const incomingDbIds: string[] = [];
+    for (const a of assignments) {
+      const goal = ownGoals.get(a.goalId);
+      if (!goal) throw new ApiRouteError("Unknown goal in assignment snapshot", 409);
+      const old = existing.get(a.id);
+      if (old && old.goalId !== goal.id) throw new ApiRouteError("Assignment goal conflict", 409);
+      const id = old?.id ?? randomUUID();
+      const values = {
+        clientId: a.id,
+        date: isoToUtcDate(a.date),
+        occurrenceDate: a.occurrenceDate ? isoToUtcDate(a.occurrenceDate) : null,
+        periodKey: a.periodKey,
+        targetAmount: a.targetAmount,
+        scheduledTime: a.scheduledTime,
+        durationMins: a.durationMins,
+        completed: a.completed,
+        completedAt: a.completed && a.completedAt ? isoAndHHMMToUtcDateTime(a.date, a.completedAt) : null,
+        status: a.status,
+        materializedReason: a.materializedReason,
+        originalDate: a.originalDate ? isoToUtcDate(a.originalDate) : null,
+        note: a.note,
         deletedAt: null,
-        ...PERSISTED_ASSIGNMENT_WHERE,
-        id: { notIn: [...incomingIds] },
-      },
+      };
+      await tx.assignment.upsert({
+        where: { id, userId, goalId: goal.id },
+        create: { id, userId, goalId: goal.id, ...values },
+        update: values,
+      });
+      incomingDbIds.push(id);
+    }
+    // Any failed write rolls the entire snapshot back; never silently discard rows.
+    await tx.assignment.updateMany({
+      where: { userId, deletedAt: null, goal: { userId, deletedAt: null }, ...PERSISTED_ASSIGNMENT_WHERE, id: { notIn: incomingDbIds } },
       data: { deletedAt: new Date() },
     });
+    return revisionOf(await tx.assignment.findMany({ where: { userId, deletedAt: null, ...PERSISTED_ASSIGNMENT_WHERE }, select: { id: true, updatedAt: true } }));
+  }, { maxWait: 10_000, timeout: 30_000 });
 
-    for (const a of assignments) {
-      try {
-        const existing = await tx.assignment.findUnique({
-          where: { id: a.id },
-          select: { id: true, userId: true },
-        });
-
-        if (!existing) {
-          // Verify the goal exists before creating the assignment
-          const goalExists = await tx.goal.findFirst({
-            where: { id: a.goalId, userId, deletedAt: null },
-            select: { id: true },
-          });
-          if (!goalExists) {
-            console.warn(
-              `[api/assignments PUT] skipping ${a.id}: goal ${a.goalId} not found for user ${userId}`,
-            );
-            continue;
-          }
-
-          await tx.assignment.create({
-            data: {
-              id: a.id,
-              goalId: a.goalId,
-              userId,
-              date: isoToUtcDate(a.date),
-              occurrenceDate: a.occurrenceDate ? isoToUtcDate(a.occurrenceDate) : null,
-              periodKey: a.periodKey,
-              targetAmount: a.targetAmount,
-              scheduledTime: a.scheduledTime,
-              durationMins: a.durationMins,
-              completed: a.completed,
-              completedAt: a.completed && a.completedAt
-                ? isoAndHHMMToUtcDateTime(a.date, a.completedAt)
-                : null,
-              status: a.status,
-              materializedReason: a.materializedReason,
-              originalDate: a.originalDate ? isoToUtcDate(a.originalDate) : null,
-              note: a.note,
-            },
-          });
-        } else {
-          if (existing.userId !== userId) {
-            console.warn(
-              `[api/assignments PUT] skipping ${a.id}: ownership mismatch for user ${userId}`,
-            );
-            continue;
-          }
-
-          await tx.assignment.update({
-            where: { id: a.id },
-            data: {
-              date: isoToUtcDate(a.date),
-              occurrenceDate: a.occurrenceDate ? isoToUtcDate(a.occurrenceDate) : null,
-              periodKey: a.periodKey,
-              targetAmount: a.targetAmount,
-              scheduledTime: a.scheduledTime,
-              durationMins: a.durationMins,
-              completed: a.completed,
-              completedAt: a.completed && a.completedAt
-                ? isoAndHHMMToUtcDateTime(a.date, a.completedAt)
-                : null,
-              status: a.status,
-              materializedReason: a.materializedReason,
-              originalDate: a.originalDate ? isoToUtcDate(a.originalDate) : null,
-              note: a.note,
-              deletedAt: null,
-            },
-          });
-        }
-      } catch (rowErr) {
-        if (isRetryableTransactionError(rowErr)) throw rowErr;
-        console.warn(`[api/assignments PUT] skipping ${a.id} after DB error`, rowErr);
-      }
-    }
-  }, { maxWait: 10_000, timeout: 20_000 });
-
+  let revision: string | undefined;
   for (let attempt = 1; attempt <= MAX_TRANSACTION_ATTEMPTS; attempt += 1) {
     try {
-      await syncAssignments();
+      revision = await syncAssignments();
       break;
     } catch (error) {
       if (attempt === MAX_TRANSACTION_ATTEMPTS || !isRetryableTransactionError(error)) {
@@ -260,7 +233,7 @@ export const PUT = withApiHandler(async (request: Request) => {
     }
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, revision });
 }, { label: "api/assignments PUT" });
 
 export const POST = PUT;

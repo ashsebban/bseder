@@ -2,10 +2,11 @@
 // Used for password reset emails.
 import { Resend } from "resend";
 
-export const resend = new Resend(process.env.RESEND_API_KEY);
+
 
 export async function sendPasswordResetEmail(email: string, resetUrl: string) {
-  await resend.emails.send({
+  const resend = new Resend(process.env.RESEND_API_KEY);
+  const result = await resend.emails.send({
     from: process.env.RESEND_FROM ?? "B'Seder <noreply@beseder.app>",
     to: email,
     subject: "Reset your B'Seder password",
@@ -26,4 +27,5 @@ export async function sendPasswordResetEmail(email: string, resetUrl: string) {
       </div>
     `,
   });
+  if (result.error) throw new Error("Password reset email delivery failed");
 }

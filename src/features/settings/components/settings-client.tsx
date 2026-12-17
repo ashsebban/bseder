@@ -1,24 +1,80 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, ChevronRight, ChevronLeft, BookOpen, CalendarDays, Target, MapPin, ShieldCheck, UserRound, LogOut, Search, ListChecks, Globe, Sunset } from "lucide-react";
+import { AppearanceEditor } from "./appearance-editor";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { SegmentedTabs } from "@/components/ui/tabs";
+import { DevicePreferencesEditor } from "@/features/settings/components/device-preferences-editor";
 import { Card } from "@/components/ui/card";
 import { updateProfile, changePassword, deleteAccount } from "@/features/settings/actions/settings-actions";
-import { CalendarPreferencesEditor } from "@/features/settings/components/calendar-preferences-editor";
+import {SettingsChoice,SettingsToggle,SettingsGroup} from "@/features/settings/components/settings-fields";
+import { CalendarLocationField } from "@/features/settings/components/calendar-location-field";
 import { MyJudaismEditor } from "@/features/settings/components/my-judaism-editor";
-import { GoalsPreferencesEditor } from "@/features/settings/components/goals-preferences-editor";
+
 import { useSyncedCalendarPreferences } from "@/features/settings/hooks/use-synced-calendar-preferences";
 import { cn } from "@/lib/cn";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { clearScopedPlannerStorage } from "@/lib/user-scoped-browser-storage";
 
-const TABS = ["Account", "My Judaism", "Calendar", "Goals", "Security", "Other"] as const;
+const TABS = ["Account","Appearance","Location","My Judaism","Zmanim","Calendar","Planning","Goals","Shuls","Security"] as const;
+const MENU={Appearance:{title:"Appearance",icon:Sunset,description:"Color themes & display mode",tone:"bg-brand-soft text-brand"},Account:{title:"Your account",icon:UserRound,description:"Profile and account",tone:"bg-brand-soft text-brand"},Location:{title:"Location & time",icon:Globe,description:"Calendar city, GPS, ZIP & clock format",tone:"theme-secondary"},"My Judaism":{title:"Minhag & tradition",icon:BookOpen,description:"Your prayer tradition",tone:"theme-tertiary"},Zmanim:{title:"Zmanim & Shabbos",icon:Sunset,description:"Havdalah and halachic time display",tone:"theme-tertiary"},Calendar:{title:"Calendar",icon:CalendarDays,description:"Dates, holidays & week layout",tone:"bg-brand-soft text-brand"},Planning:{title:"Daily planning",icon:ListChecks,description:"Schedule, tasks, notebook & inspiration",tone:"theme-secondary"},Goals:{title:"Progress & motivation",icon:Target,description:"Streaks, progress, goals layout & dates",tone:"theme-secondary"},Shuls:{title:"Finding a minyan",icon:MapPin,description:"Search, map, prayer & travel preferences",tone:"theme-secondary"},Security:{title:"Security & sign-in",icon:ShieldCheck,description:"Password and sign-in methods",tone:"bg-slate-100 text-slate-600"}};
 type Tab = (typeof TABS)[number];
+
+const SETTING_INDEX: {tab: Tab; label: string; keywords?: string; fallback?: string}[] = [
+  {tab:"Appearance",label:"Display mode",keywords:"dark light system"},
+  {tab:"Appearance",label:"Color theme",keywords:"palette colors premium"},
+  {tab:"Account",label:"Profile",keywords:"display name email account"},
+  {tab:"Account",label:"Danger zone",keywords:"delete account"},
+  {tab:"Security",label:"Sign-in methods",keywords:"Google login"},
+  {tab:"Security",label:"Password",keywords:"change reset security"},
+  {tab:"Location",label:"Planning location",keywords:"city GPS ZIP timezone time zone address home"},
+  {tab:"Location",label:"Clock format",keywords:"12-hour 24-hour time AM PM"},
+  {tab:"My Judaism",label:"Nusach",keywords:"minhag tradition Sephardi Ashkenaz Chabad Sfard"},
+  {tab:"Zmanim",label:"Calculation method",keywords:"Havdalah Shabbos Shabbat sunset nightfall"},
+  {tab:"Zmanim",label:"End of Shabbos",keywords:"Havdalah 42 50 72 minutes nightfall",fallback:"Shabbos ends"},
+  {tab:"Zmanim",label:"Next zman countdown",keywords:"prayer times"},
+  {tab:"Zmanim",label:"Show halachic time periods",keywords:"timeline colors"},
+  {tab:"Calendar",label:"Open calendar on",keywords:"default view day week month"},
+  {tab:"Calendar",label:"First day of the week",keywords:"Sunday Monday week starts"},
+  {tab:"Calendar",label:"Show adjacent month dates",keywords:"outside month days"},
+  {tab:"Calendar",label:"Hebrew dates"},
+  {tab:"Calendar",label:"Compact Hebrew dates",keywords:"month grid"},
+  {tab:"Calendar",label:"Highlight Shabbos",keywords:"Saturday shading"},
+  {tab:"Calendar",label:"Jewish holiday labels",keywords:"month events"},
+  {tab:"Calendar",label:"Monthly goal progress",keywords:"month bars planned completion"},
+  {tab:"Calendar",label:"Weekly parsha"},
+  {tab:"Calendar",label:"Rosh Chodesh"},
+  {tab:"Calendar",label:"Modern Jewish holidays"},
+  {tab:"Planning",label:"Time grid interval",keywords:"snap timeline"},
+  {tab:"Planning",label:"New task duration",keywords:"schedule minutes"},
+  {tab:"Planning",label:"Missed tasks",keywords:"forgive hide"},
+  {tab:"Planning",label:"Open schedule at",keywords:"now morning first task jump"},
+  {tab:"Planning",label:"Expand daily checklist"},
+  {tab:"Planning",label:"Expand completed tasks"},
+  {tab:"Planning",label:"Daily notebook",keywords:"notes"},
+  {tab:"Planning",label:"Daily inspiration"},
+  {tab:"Goals",label:"Show Hebrew date ranges",keywords:"seasonal"},
+  {tab:"Goals",label:"Date display",keywords:"Hebrew English",fallback:"Seasonal goal dates"},
+  {tab:"Goals",label:"Include Hebrew year",fallback:"Seasonal goal dates"},
+  {tab:"Goals",label:"Show streaks",keywords:"motivation"},
+  {tab:"Goals",label:"Goal group progress bars"},
+  {tab:"Goals",label:"Open Goals on",keywords:"progress default view"},
+  {tab:"Goals",label:"Focus on daily goals",keywords:"collapse long term"},
+  {tab:"Shuls",label:"Mobile opening view",keywords:"map list"},
+  {tab:"Shuls",label:"Prioritize results by",keywords:"nearest soonest sort"},
+  {tab:"Shuls",label:"Prayer on opening",keywords:"automatic minyan"},
+  {tab:"Shuls",label:"Remember search filters"},
+  {tab:"Shuls",label:"Default search radius",keywords:"distance",fallback:"Finding a minyan"},
+  {tab:"Shuls",label:"Default nusach filter",fallback:"Finding a minyan"},
+  {tab:"Shuls",label:"Include shuls without times",fallback:"Finding a minyan"},
+  {tab:"Shuls",label:"Map starting zoom"},
+  {tab:"Shuls",label:"Directions preference",keywords:"walk drive travel"},
+  {tab:"Shuls",label:"Driving time suggestions"},
+  {tab:"Shuls",label:"Arrive early by",keywords:"buffer",fallback:"Map and getting there"},
+];
 
 interface Props {
   user: {
@@ -43,72 +99,89 @@ export function SettingsClient({
   storageScope,
   initialTab,
 }: Props) {
-  const [tab, setTab] = useState<Tab>(
-    TABS.find((t) => t === initialTab) ?? "Account",
-  );
+  const [tab, setTab] = useState<Tab>(TABS.find(t=>t===initialTab)??"Account");
+  const [detail,setDetail]=useState(!!TABS.find(t=>t===initialTab));
+  const [query,setQuery]=useState("");
+  const listScroll = useRef(0);
+  const detailRef = useRef<HTMLElement>(null);
+  const [target, setTarget] = useState<{label: string; fallback?: string} | null>(null);
+  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const results = terms.length ? SETTING_INDEX.filter(item => {
+    const haystack = (item.label + " " + item.tab + " " + (item.keywords ?? "")).toLowerCase();
+    return terms.every(word => haystack.includes(word));
+  }) : [];
+  function open(t: Tab, label?: string, fallback?: string) {
+    if (!detail && window.innerWidth < 1024) listScroll.current = window.scrollY;
+    setTab(t); setDetail(true);
+    setTarget(label ? { label, fallback } : null);
+    window.scrollTo({top: 0});
+  }
+  function backToSettings() {
+    setTarget(null); setDetail(false);
+    requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({top: listScroll.current})));
+  }
+  useEffect(() => {
+    if (!detail || !target) return;
+    let frame = 0;
+    let attempts = 0;
+    const find = () => {
+      const fields = Array.from(detailRef.current?.querySelectorAll<HTMLElement>("[data-setting-label]") ?? []);
+      const exact = fields.find(field => field.dataset.settingLabel === target.label);
+      if (!exact && attempts++ < 12) { frame = requestAnimationFrame(find); return; }
+      const node = exact ?? fields.find(field => field.dataset.settingLabel === target.fallback);
+      if (node) {
+        node.focus({preventScroll: true});
+        node.scrollIntoView({block: "start"});
+      }
+    };
+    frame = requestAnimationFrame(find);
+    return () => cancelAnimationFrame(frame);
+  }, [tab, detail, target]);
 
-  const { preferences, updatePreference, resetPreferences, saveState } = useSyncedCalendarPreferences(
+  const { preferences, updatePreference, saveState } = useSyncedCalendarPreferences(
     initialCalendarPreferences,
     storageScope,
   );
 
+  const opts=(...pairs:[string,string][])=>pairs.map(([value,label])=>({value,label}));
+  const choose=<K extends keyof CalendarPreferences>(key:K,label:string,options:{value:string;label:string}[],description?:string)=><SettingsChoice label={label} description={description} value={String(preferences[key])} options={options} onChange={v=>updatePreference(key,(typeof preferences[key]==="number"?Number(v):v) as CalendarPreferences[K])}/>;
+  const toggle=<K extends keyof CalendarPreferences>(key:K,label:string,description?:string)=><SettingsToggle label={label} description={description} value={Boolean(preferences[key])} onChange={v=>updatePreference(key,v as CalendarPreferences[K])}/>;
   return (
-    <div className="space-y-6">
-      <SegmentedTabs
-        value={tab}
-        onValueChange={(t) => setTab(t as Tab)}
-        options={TABS.map((t) => ({ label: t, value: t }))}
-      />
-
+    <div className="grid min-w-0 gap-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
+      <aside className={cn("space-y-3",detail&&"hidden lg:block")}>
+        {!terms.length && <button type="button" onClick={()=>open("Account")} className={cn("flex min-h-[76px] w-full items-center gap-3 rounded-xl border border-line bg-white p-3 text-left",tab==="Account"&&"lg:border-brand/40")}><Avatar name={user.displayName||user.email} imageUrl={user.avatarUrl} size="lg"/><span className="min-w-0 flex-1"><span className="block truncate font-semibold">{user.displayName||"My account"}</span><span className="block truncate text-xs text-text-muted">{user.email}</span></span><ChevronRight className="h-4 w-4 shrink-0 text-text-muted"/></button>}
+        <label className="flex min-h-12 items-center gap-2 rounded-lg border border-line bg-white px-3"><Search className="h-4 w-4 shrink-0 text-text-muted"/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a setting" aria-label="Search settings" className="min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm"/></label>
+        {terms.length ? <section aria-label="Matching settings" className="space-y-2">
+          <p role="status" className="px-1 text-xs text-text-muted">{results.length ? results.length + " matching settings" : "No matching settings. Try a different word."}</p>
+          {results.length > 0 && <div className="divide-y divide-line/60 rounded-xl border border-line bg-white px-2">
+            {results.map(item => <button key={item.tab+":"+item.label} type="button" onClick={()=>open(item.tab,item.label,item.fallback)} className="flex min-h-14 w-full items-center gap-3 px-2 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+              <span className="min-w-0 flex-1"><span className="block break-words text-sm font-semibold">{item.label}</span><span className="block text-xs text-text-muted">{MENU[item.tab].title}{item.fallback ? " · More options may be conditional" : ""}</span></span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-text-muted"/>
+            </button>)}
+          </div>}
+        </section> : <>
+        {([{name:"General",tabs:["Location","Appearance"]},{name:"Jewish life",tabs:["My Judaism","Zmanim"]},{name:"Your routine",tabs:["Calendar","Planning","Goals","Shuls"]}] as {name:string;tabs:Tab[]}[]).map(group=>{const visible=group.tabs;return visible.length>0&&<div key={group.name} className="space-y-1.5"><p className="px-1 text-xs font-semibold text-text-muted">{group.name}</p><div className="divide-y divide-line/60 rounded-xl border border-line bg-white px-2">{visible.map(t=>{const item=MENU[t];const Icon=item.icon;return <button type="button" key={t} onClick={()=>open(t)} aria-current={tab===t?"page":undefined} className={cn("flex min-h-[62px] w-full items-center gap-3 rounded-lg px-2 py-2 text-left",tab===t&&"lg:bg-brand-soft")}><span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",item.tone)}><Icon className="h-5 w-5"/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{item.title}</span><span className="mt-0.5 block text-xs leading-snug text-text-muted">{item.description}</span></span><ChevronRight className="h-4 w-4 shrink-0 text-text-muted"/></button>})}</div></div>})}
+        <p className="px-1 text-xs font-semibold text-text-muted">Account</p>
+        <div className="divide-y divide-line/60 rounded-xl border border-line bg-white px-2"><button type="button" onClick={()=>open("Security")} className={cn("flex min-h-14 w-full items-center gap-3 rounded-lg px-2 text-left",tab==="Security"&&"lg:bg-brand-soft")}><ShieldCheck className="h-5 w-5 text-text-muted"/><span className="flex-1 text-sm font-semibold">Security &amp; sign-in</span><ChevronRight className="h-4 w-4 text-text-muted"/></button><button type="button" onClick={()=>signOut({callbackUrl:"/auth/sign-in"})} className="flex min-h-14 w-full items-center gap-3 px-2 text-left text-sm font-medium"><LogOut className="h-5 w-5 text-text-muted"/>Sign out</button></div>
+        </>}
+        <p className="py-2 text-center text-xs text-text-muted">Beseder · Beta</p>
+      </aside>
+      <main ref={detailRef} className={cn("min-w-0 space-y-4",!detail&&"hidden lg:block")}>
+        <button type="button" onClick={backToSettings} className="flex min-h-11 items-center gap-1 text-sm font-semibold text-brand lg:hidden"><ChevronLeft className="h-5 w-5"/> Settings</button>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-semibold tracking-tight">{MENU[tab].title}</h2><SaveStateLabel saveState={saveState}/></div>
+      {tab === "Appearance" && <AppearanceEditor />}
       {tab === "Account" && <AccountTab user={user} storageScope={storageScope} />}
-      {tab === "My Judaism" && (
-        <Card className="max-w-2xl border-line/70 p-5 shadow-soft">
-          <div className="flex items-center justify-between border-b border-line/60 pb-2">
-            <div>
-              <h3 className="text-sm font-bold text-text">My Judaism</h3>
-              <p className="mt-0.5 text-[11px] text-text-subtle">
-                Your tradition and observance level. Used for halachic defaults.
-              </p>
-            </div>
-            <SaveStateLabel saveState={saveState} />
-          </div>
-          <MyJudaismEditor preferences={preferences} onPreferenceChange={updatePreference} />
-        </Card>
-      )}
-      {tab === "Calendar" && (
-        <Card className="max-w-2xl border-line/70 p-5 shadow-soft">
-          <CalendarPreferencesEditor
-            preferences={preferences}
-            onPreferenceChange={updatePreference}
-            onReset={resetPreferences}
-            saveState={saveState}
-            variant="page"
-            subtitle="Display preferences for your calendar."
-          />
-        </Card>
-      )}
-      {tab === "Goals" && (
-        <Card className="max-w-2xl border-line/70 p-5 shadow-soft">
-          <div className="flex items-center justify-between border-b border-line/60 pb-2">
-            <div>
-              <h3 className="text-sm font-bold text-text">Goals Settings</h3>
-              <p className="mt-0.5 text-[11px] text-text-subtle">
-                How goals and date ranges are displayed.
-              </p>
-            </div>
-            <SaveStateLabel saveState={saveState} />
-          </div>
-          <GoalsPreferencesEditor preferences={preferences} onPreferenceChange={updatePreference} />
-        </Card>
-      )}
+      {tab==="Location"&&<><SettingsGroup title="Calendar location" description="Used for calendar dates and zmanim. Shuls uses current GPS when available, or its own search location."><div data-setting-label="Planning location" tabIndex={-1} className="min-w-0 scroll-mt-24 py-3"><CalendarLocationField label="Planning location" value={{locationKey:preferences.locationKey,customLocation:preferences.customLocation}} onChange={next=>{updatePreference("customLocation",next.customLocation);updatePreference("locationKey",next.locationKey);}} variant="comfortable" searchableCities/><p className="mt-2 text-xs text-text-muted">City selection syncs to your account. GPS and ZIP coordinates are stored on this device.</p></div></SettingsGroup><SettingsGroup title="Time display">{choose("timeFormat","Clock format",opts(["12h","12-hour"],["24h","24-hour"]))}</SettingsGroup></>}
+      {tab==="My Judaism"&&<MyJudaismEditor preferences={preferences} onPreferenceChange={updatePreference}/>}
+      {tab==="Zmanim"&&<MyJudaismEditor section="zmanim" preferences={preferences} onPreferenceChange={updatePreference}/>}
+      {tab==="Calendar"&&<><SettingsGroup title="Calendar layout">{choose("defaultView","Open calendar on",opts(["day","Day"],["week","Week"],["month","Month"]))}{choose("weekStartsOn","First day of the week",opts(["0","Sunday"],["1","Monday"]))}{toggle("showOutsideMonthDays","Show adjacent month dates","Display days from the previous and next months in Month view.")}</SettingsGroup><SettingsGroup title="Jewish calendar overlays">{toggle("showHebrewDates","Hebrew dates")}{toggle("showParsha","Weekly parsha")}{toggle("showRoshChodesh","Rosh Chodesh")}{toggle("showModernHolidays","Modern Jewish holidays","Yom HaAtzma’ut, Yom HaShoah and Yom Yerushalayim.")}</SettingsGroup></>}
+      {tab==="Planning"&&<SettingsGroup title="Scheduling defaults">{choose("timelineSnapMins","Time grid interval",opts(...[5,15,30,60].map(n=>[String(n),n+" min"] as [string,string])),"How precisely tasks snap to the schedule.")}{choose("timelineDefaultDurationMins","New task duration",opts(...[15,30,45,60,90,120].map(n=>[String(n),n+" min"] as [string,string])))}{choose("missedBehavior","Missed tasks",opts(["punish","Show missed"],["forgive","Hide missed"]),"Display only · saved on this device.")}</SettingsGroup>}
+      {tab==="Goals"&&<SettingsGroup title="Seasonal goal dates">{toggle("showHebrewDatesOnGoals","Show Hebrew date ranges")}{preferences.showHebrewDatesOnGoals&&<>{choose("hebrewDateFormat","Date display",opts(["english","English"],["hebrew","Hebrew"],["both","Both"]))}{toggle("hebrewDateIncludeYear","Include Hebrew year")}</>}</SettingsGroup>}
       {tab === "Security" && (
         <SecurityTab userEmail={user.email} hasGoogleAccount={hasGoogleAccount} hasPassword={hasPassword} />
       )}
-      {tab === "Other" && (
-        <Card className="max-w-2xl border-line/70 p-5 shadow-soft">
-          <p className="py-6 text-center text-sm text-text-subtle">More settings coming soon.</p>
-        </Card>
-      )}
+      {(tab==="Calendar"||tab==="Zmanim"||tab==="Planning"||tab==="Goals"||tab==="Shuls")&&<DevicePreferencesEditor key={tab} scope={storageScope} section={tab}/>}
+      </main>
     </div>
   );
 }
@@ -149,15 +222,15 @@ function AccountTab({ user, storageScope }: { user: Props["user"]; storageScope:
   }
 
   return (
-    <div className="max-w-md space-y-6">
+    <div className="max-w-2xl space-y-3">
       {/* Profile */}
-      <Card className="border-line/60 p-5">
-        <h3 className="mb-4 text-sm font-semibold text-text">Profile</h3>
+      <Card className="rounded-xl border-line bg-white p-4 shadow-none">
+        <h3 data-setting-label="Profile" tabIndex={-1} className="scroll-mt-24 mb-4 text-sm font-semibold text-text">Profile</h3>
         <div className="space-y-4">
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 items-center gap-3">
             <Avatar name={name || user.email} imageUrl={user.avatarUrl} size="lg" />
             <div>
-              <p className="text-sm font-medium text-text">{name || user.email}</p>
+              <p className="break-all text-sm font-medium text-text">{name || user.email}</p>
               <p className="text-xs text-text-subtle">
                 {user.avatarUrl ? "Profile photo from Google" : "Avatar uses your initials"}
               </p>
@@ -186,7 +259,7 @@ function AccountTab({ user, storageScope }: { user: Props["user"]; storageScope:
       </Card>
 
       {/* Subscription */}
-      <Card className="border-line/60 p-5">
+      <Card className="rounded-xl border-line bg-white p-4 shadow-none">
         <div className="flex items-center justify-between">
           <div>
             <p className="text-sm font-semibold text-text">Current plan</p>
@@ -197,15 +270,13 @@ function AccountTab({ user, storageScope }: { user: Props["user"]; storageScope:
           </Badge>
         </div>
         {user.subscriptionStatus === "free" && (
-          <Button variant="secondary" size="sm" className="mt-4 w-full" onClick={() => {}}>
-            Upgrade to Pro (coming soon)
-          </Button>
+          <p className="mt-3 text-xs text-text-muted">Pro is not available during this beta.</p>
         )}
       </Card>
 
       {/* Danger zone */}
-      <div className="rounded-2xl border border-red-200 p-5">
-        <h3 className="mb-1 text-sm font-semibold text-red-700">Danger zone</h3>
+      <div className="rounded-xl border border-red-200 bg-white p-4">
+        <h3 data-setting-label="Danger zone" tabIndex={-1} className="scroll-mt-24 mb-1 text-sm font-semibold text-red-700">Danger zone</h3>
         <p className="mb-4 text-xs text-text-subtle">
           Deleting your account is permanent. Your email becomes reusable, and this account&apos;s local planner data will be cleared from this browser.
         </p>
@@ -221,7 +292,7 @@ function AccountTab({ user, storageScope }: { user: Props["user"]; storageScope:
         ) : (
           <div className="space-y-2">
             <p className="text-sm font-medium text-red-700">Are you absolutely sure?</p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>Cancel</Button>
               <Button
                 size="sm"
@@ -284,12 +355,12 @@ function SecurityTab({
       : "Set a password to enable email/password sign-in.";
 
   return (
-    <div className="max-w-md space-y-6">
+    <div className="max-w-2xl space-y-3">
       <div>
-        <h3 className="mb-1 text-sm font-semibold text-text">Sign-in methods</h3>
+        <h3 data-setting-label="Sign-in methods" tabIndex={-1} className="scroll-mt-24 mb-1 text-sm font-semibold text-text">Sign-in methods</h3>
         <p className="mb-3 text-xs text-text-subtle">These are the ways you can access this account.</p>
         <div className="space-y-3">
-          <div className="flex items-center justify-between rounded-2xl border border-line/60 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line/60 px-3 py-3">
             <div className="flex items-center gap-3">
               <GoogleIcon />
               <div>
@@ -301,10 +372,10 @@ function SecurityTab({
               ? <Badge tone="success">Connected</Badge>
               : <Badge tone="neutral">Not connected</Badge>}
           </div>
-          <div className="flex items-center justify-between rounded-2xl border border-line/60 px-4 py-3">
+          <div className="flex items-center justify-between rounded-xl border border-line/60 px-3 py-3">
             <div>
               <p className="text-sm font-medium text-text">Email + password</p>
-              <p className="text-xs text-text-subtle">{userEmail}</p>
+              <p className="break-all text-xs text-text-subtle">{userEmail}</p>
             </div>
             <Badge tone={passwordEnabled ? "success" : "neutral"}>{passwordStatusLabel}</Badge>
           </div>
@@ -312,7 +383,7 @@ function SecurityTab({
       </div>
 
       <div>
-        <h3 className="mb-3 text-sm font-semibold text-text">Password</h3>
+        <h3 data-setting-label="Password" tabIndex={-1} className="scroll-mt-24 mb-3 text-sm font-semibold text-text">Password</h3>
         <p className="mb-3 rounded-xl bg-brand-soft px-4 py-2.5 text-sm text-brand">
           {passwordIntro}
         </p>
@@ -367,13 +438,13 @@ function SecurityTab({
 // ─── Shared ───────────────────────────────────────────────────────────────────
 function SaveStateLabel({ saveState }: { saveState?: "idle" | "saving" | "saved" | "error" }) {
   if (saveState === "saving") return <span className="text-[11px] text-text-subtle">Saving…</span>;
-  if (saveState === "saved") return <span className="text-[11px] text-success">Saved</span>;
+  if (saveState === "saved") return <span className="text-[11px] text-success">Saved to account</span>;
   if (saveState === "error") return <span className="text-[11px] text-red-500">Couldn&apos;t save</span>;
   return null;
 }
 
 const inputClass = cn(
-  "h-12 w-full rounded-2xl border px-4 text-sm text-text placeholder:text-text-subtle",
+  "min-h-11 w-full min-w-0 rounded-lg border px-3 text-base md:text-sm text-text placeholder:text-text-subtle",
   "bg-surface outline-none transition-colors",
   "focus:border-brand focus:ring-2 focus:ring-brand/20 border-line/80",
 );

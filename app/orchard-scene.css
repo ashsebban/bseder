@@ -1,0 +1,10 @@
+.beseder-orchard-scene{display:none}
+html[data-theme="orchard"][data-theme-art="custom"] nav[aria-label="Main navigation"]{isolation:isolate}
+html[data-theme="orchard"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-orchard-scene{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--species-canvas)}
+.beseder-orchard-scene>svg{display:block;width:100%;height:100%}
+html[data-theme="orchard"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme="orchard"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after{content:none!important}
+.beseder-orchard-scene .pd-frond{transform-origin:535px 13px;animation:pd-sway 8s ease-in-out infinite alternate}
+@keyframes pd-sway{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+@media(prefers-reduced-motion:reduce){.beseder-orchard-scene .pd-frond{animation:none}}
+html[data-celestial-motion="off"] .beseder-orchard-scene .pd-frond{animation:none}
+.beseder-theme-preview-header[data-preview-theme="orchard"][data-preview-mode]{background-size:contain!important}

@@ -39,6 +39,7 @@ interface WeekGridProps {
   goalOrder?: string[];
   onReorderGoals?: (prevIds: string[], newIds: string[]) => void;
   todayZmanim?: DayZmanim;
+  onSelectDate: (date: Date) => void;
   onDoubleClickDate: (date: Date) => void;
   onRenameGoal: (goalId: string, nextTitle: string) => void;
   missedBehavior?: "punish" | "forgive";
@@ -321,7 +322,7 @@ function DayColumn({
         onDoubleClickDate(day.date);
       }}
       className={cn(
-        "flex min-h-[22rem] flex-col rounded-[1.2rem] border transition-all duration-200",
+        "flex min-w-0 flex-col rounded-xl border transition-all duration-200 xl:min-h-[22rem] xl:rounded-[1.2rem]",
         day.isToday
           ? "border-brand/30 bg-white shadow-[0_2px_14px_rgba(0,0,0,0.07)]"
           : "border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]",
@@ -329,15 +330,16 @@ function DayColumn({
       )}
     >
       {/* Header */}
-      <div className="border-b border-slate-100 p-3">
-        <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+      <div className="border-b border-slate-100 px-3 py-2 md:p-3">
+        <button type="button" onClick={() => onDoubleClickDate(day.date)} className="mb-1 flex min-h-11 w-full items-center justify-between text-left text-sm font-semibold text-slate-700 xl:hidden"><span>{day.date.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}</span><span className="text-[11px] normal-case tracking-normal text-brand">Open day →</span></button>
+        <p className="mb-2 hidden text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 xl:block">
           {weekdayLabel}
         </p>
-        <div className="flex items-start justify-between gap-1">
+        <div className="flex flex-wrap items-start justify-between gap-2 xl:flex-nowrap xl:gap-1">
           <div className="flex flex-col gap-1">
             <div
               className={cn(
-                "flex h-9 w-9 items-center justify-center rounded-full text-[1.5rem] font-black leading-none tracking-tight",
+                "hidden h-9 w-9 items-center justify-center rounded-full text-[1.5rem] font-black leading-none tracking-tight xl:flex",
                 day.isToday ? "bg-brand text-white" : "text-slate-900",
               )}
             >
@@ -351,14 +353,14 @@ function DayColumn({
           </div>
           <CalendarMetaPills pills={pills} density="compact" orientation="vertical" align="end" className="pt-[1px]" />
         </div>
-        {/* Fixed-height holiday zone — 1 line max, always reserves space so all columns align */}
-        <div className="mt-1.5 h-[14px] overflow-hidden">
+        {/* Holiday details — show every observance */}
+        <div className="mt-0.5 xl:mt-1.5">
           {meta?.holidays?.[0] ? (
-            <p className="truncate text-[10px] font-semibold leading-none text-slate-700">
-              {meta.holidays[0]}
+            <p className="break-words text-xs font-semibold leading-tight text-text xl:text-[10px]">
+              {[...new Set([...meta.holidays,meta.parsha].filter(Boolean))].join(" · ")}
             </p>
           ) : meta?.parsha ? (
-            <p className="truncate text-[10px] font-medium leading-none text-brand/85">
+            <p className="break-words text-xs font-medium leading-tight text-brand/85 xl:truncate xl:text-[10px] xl:leading-none">
               {meta.parsha}
             </p>
           ) : null}
@@ -366,7 +368,7 @@ function DayColumn({
       </div>
 
       {/* Task list — this is the drop zone */}
-      <div className="flex flex-1 flex-col gap-px p-2">
+      <div className="flex flex-1 flex-col gap-0.5 px-2 py-1 xl:gap-px xl:p-2">
         {occurrences.map((item) => (
           <SortableWeekGoalItem
             key={item.id}
@@ -441,19 +443,31 @@ export function WeekGrid({
   goalOrder = [],
   onReorderGoals,
   todayZmanim,
+  onSelectDate,
   onDoubleClickDate,
   onRenameGoal,
   missedBehavior,
 }: WeekGridProps) {
   const backlogToday = todayIso();
+  const [showFullWeek, setShowFullWeek] = useState(false);
+  const activeIso = (week.days.find(day => day.isSelected) ?? week.days.find(day => day.isToday) ?? week.days[0])?.iso;
+  const showAll = showFullWeek || planMode;
   const backlogEntriesByGoal = useMemo(
     () => new Map(goals.map((goal) => [goal.id, getDailyBacklogEntries(goal, new Date())])),
     [goals, backlogToday],
   );
 
   return (
-    <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:overflow-visible md:px-0">
-      <div className="grid min-w-[48rem] grid-cols-7 gap-1.5 md:gap-2">
+    <div className="min-w-0">
+      <div className="mb-2 rounded-xl border border-line bg-white p-1.5 md:hidden">
+        <div className="grid grid-cols-7 gap-0.5" aria-label="Select a day">
+          {week.days.map(day => <button key={day.iso} type="button" onClick={() => { onSelectDate(day.date); setShowFullWeek(false); }} aria-pressed={activeIso === day.iso} aria-label={day.date.toLocaleDateString("en-US", { dateStyle: "full" }) + (day.metadata?.progress?.total ? `, ${day.metadata.progress.completed} of ${day.metadata.progress.total} done` : "")} className={cn("flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium", activeIso === day.iso ? "bg-brand text-white" : day.isToday ? "bg-brand-soft text-brand" : "text-text-muted")}>
+            <span>{day.date.toLocaleDateString("en-US", { weekday: "short" })}</span><span className="text-base font-bold">{day.dayNumber}</span><span aria-hidden="true" className={cn("h-1 w-7 overflow-hidden rounded-full",activeIso===day.iso?"bg-white/35":"bg-slate-100")}><span className={cn("block h-full rounded-full",activeIso===day.iso?"bg-white":"bg-emerald-500")} style={{width: (day.metadata?.progress?.total ? Math.min(100,100*day.metadata.progress.completed/day.metadata.progress.total):0)+"%"}}/></span>
+          </button>)}
+        </div>
+        {!planMode && <button type="button" onClick={() => setShowFullWeek(value => !value)} aria-expanded={showFullWeek} className="flex min-h-11 w-full items-center justify-center rounded-lg text-sm font-semibold text-brand">{showFullWeek ? "Show selected day" : "See entire week"}</button>}
+      </div>
+      <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 xl:gap-1.5">
         {week.days.map((day) => {
           const occurrences = sortGoalOccurrences(
             buildGoalOccurrencesForDate({
@@ -465,8 +479,8 @@ export function WeekGrid({
           );
 
           return (
+            <div key={day.iso} className={cn("min-w-0 md:contents", !showAll && activeIso !== day.iso && "hidden")}>
             <DayColumn
-              key={day.iso}
               day={day}
               goals={goals}
               onToggleDate={onToggleDate}
@@ -482,6 +496,7 @@ export function WeekGrid({
               backlogEntriesByGoal={backlogEntriesByGoal}
               missedBehavior={missedBehavior}
             />
+            </div>
           );
         })}
       </div>

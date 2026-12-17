@@ -131,9 +131,9 @@ function buildSummary(fields: {
 
 // Shared input class
 const inputClass =
-  "h-12 w-full rounded-2xl border border-line bg-white px-4 text-base font-medium text-text shadow-soft transition placeholder:text-text-subtle focus:border-brand/40 focus:outline-none focus:ring-4 focus:ring-brand/15";
+  "min-h-11 w-full min-w-0 rounded-lg border border-line bg-white px-3 text-base text-text transition placeholder:text-text-subtle focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15";
 
-const labelClass = "text-xs font-semibold uppercase tracking-[0.2em] text-text-muted";
+const labelClass = "text-sm font-semibold text-text-muted";
 
 interface NewGoalFormProps {
   defaultCadence: GoalCadence;
@@ -190,7 +190,8 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3 pb-4">
+      <p className="text-xs text-text-muted">Choose what you want to do and how often. Fine-tune the schedule below.</p>
       {/* Goal title */}
       <div className="space-y-1.5">
         <label className={labelClass}>Goal title</label>
@@ -207,7 +208,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
       {allowCadenceChange && !isEditing ? (
         <div className="space-y-1.5">
           <label className={labelClass}>Repeats</label>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-3 gap-1.5">
             {CADENCE_OPTIONS.map((opt) => (
               <button
                 key={opt.value}
@@ -218,7 +219,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
                   if (opt.value === "daily") setActiveDays(DEFAULT_ACTIVE_DAYS);
                 }}
                 className={cn(
-                  "rounded-full border px-4 py-1.5 text-sm font-semibold transition",
+                  "min-h-11 rounded-lg border px-2 py-1.5 text-sm font-semibold transition",
                   cadence === opt.value
                     ? "border-brand/50 bg-brand-soft text-brand"
                     : "border-line bg-white text-text-muted hover:border-brand/30 hover:text-text",
@@ -239,46 +240,6 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
           <option value="quantified">Numeric target</option>
         </Select>
       </div>
-
-      {/* Calendar system — not shown for one-time goals */}
-      {!isOneTime ? (
-        <div className="space-y-1.5">
-          <label className={labelClass}>Calendar</label>
-          <div className="flex gap-2">
-            {(["civil", "jewish"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setDayModel(value === "civil" ? undefined : value)}
-                className={cn(
-                  "flex-1 rounded-2xl border px-4 py-3 text-left transition",
-                  (dayModel ?? "civil") === value
-                    ? "border-brand/50 bg-brand-soft"
-                    : "border-line bg-white hover:border-brand/30",
-                )}
-              >
-                <div className={cn("text-sm font-semibold", (dayModel ?? "civil") === value ? "text-brand" : "text-text")}>
-                  {value === "civil" ? "Gregorian" : "Jewish"}
-                </div>
-                <div className="mt-0.5 text-xs text-text-muted">
-                  {value === "civil"
-                    ? "Days run midnight to midnight"
-                    : cadence === "monthly"
-                    ? "Hebrew months · days start at nightfall"
-                    : cadence === "yearly"
-                    ? "Hebrew year (Rosh Hashana) · days start at nightfall"
-                    : "Days start at nightfall (Tzais)"}
-                </div>
-              </button>
-            ))}
-          </div>
-          {dayModel === "jewish" && (
-            <p className="text-xs text-amber-700">
-              Sunset times use your location from Settings. Without a location, nightfall defaults to 6 PM.
-            </p>
-          )}
-        </div>
-      ) : null}
 
       {/* Numeric target fields */}
       {isNumeric ? (
@@ -406,11 +367,55 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
         </div>
       ) : null}
 
-      {/* Change 3: Unified Duration row — no new rows on end condition change */}
+      <details className="rounded-xl border border-line bg-white p-3" open={isEditing||undefined}>
+        <summary className="cursor-pointer py-1 text-sm font-semibold">Advanced schedule & rules</summary>
+        <div className="mt-3 space-y-3">
+      {/* Calendar system — not shown for one-time goals */}
+      {!isOneTime ? (
+        <div className="space-y-1.5">
+          <label className={labelClass}>Calendar</label>
+          <div className="flex gap-2">
+            {(["civil", "jewish"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setDayModel(value === "civil" ? undefined : value)}
+                className={cn(
+                  "flex-1 rounded-2xl border px-4 py-3 text-left transition",
+                  (dayModel ?? "civil") === value
+                    ? "border-brand/50 bg-brand-soft"
+                    : "border-line bg-white hover:border-brand/30",
+                )}
+              >
+                <div className={cn("text-sm font-semibold", (dayModel ?? "civil") === value ? "text-brand" : "text-text")}>
+                  {value === "civil" ? "Gregorian" : "Jewish"}
+                </div>
+                <div className="mt-0.5 text-xs text-text-muted">
+                  {value === "civil"
+                    ? "Days run midnight to midnight"
+                    : cadence === "monthly"
+                    ? "Hebrew months · days start at nightfall"
+                    : cadence === "yearly"
+                    ? "Hebrew year (Rosh Hashana) · days start at nightfall"
+                    : "Days start at nightfall (Tzais)"}
+                </div>
+              </button>
+            ))}
+          </div>
+          {dayModel === "jewish" && (
+            <p className="text-xs text-amber-700">
+              Sunset times use your location from Settings. Without a location, nightfall defaults to 6 PM.
+            </p>
+          )}
+        </div>
+      ) : null}
+
+
+      {/* Duration */}
       {!isOneTime ? (
         <div className="space-y-1.5">
           <label className={labelClass}>Duration</label>
-          <div className="flex min-h-12 items-center gap-2 rounded-2xl border border-line bg-white px-4 shadow-soft">
+          <div className="flex flex-wrap min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-2 py-1">
             {/* Start date */}
             <input
               type="date"
@@ -507,6 +512,8 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
         </div>
       ) : null}
 
+        </div>
+      </details>
       <Modal
         open={timeWindowModalOpen}
         onClose={() => setTimeWindowModalOpen(false)}
@@ -560,6 +567,9 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
       </Modal>
 
       {/* Live summary */}
+      {isNumeric&&(!Number.isFinite(Number(target))||Number(target)<=0)&&<p className="text-xs text-red-600">Enter a positive target amount.</p>}
+      {isDaily&&activeDays.length===0&&<p className="text-xs text-red-600">Choose at least one active day.</p>}
+      {endType==="date"&&(!endDate||endDate<startDate)&&<p className="text-xs text-red-600">Choose an end date on or after the start date.</p>}
       <div className="rounded-2xl border border-brand/20 bg-brand-soft/40 px-4 py-3">
         <p className="text-sm font-medium leading-relaxed text-text">{summary}</p>
       </div>
@@ -568,7 +578,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
         variant="primary"
         className="w-full"
         onClick={handleSave}
-        disabled={!title.trim()}
+        disabled={!title.trim() || (isNumeric&&(!Number.isFinite(Number(target))||Number(target)<=0)) || (isDaily&&activeDays.length===0) || (endType==="date"&&(!endDate||endDate<startDate)) || (endType==="count"&&(!Number.isInteger(Number(endCount))||Number(endCount)<1)) || (cadence==="monthly"&&monthDayType==="specific"&&(!Number.isInteger(Number(specificMonthDay))||Number(specificMonthDay)<1||Number(specificMonthDay)>31))}
         title={!title.trim() ? "Enter a goal title to save" : undefined}
       >
         {isEditing ? "Update Goal" : "Save Goal"}

@@ -1,0 +1,78 @@
+/* Painted once from the approved SVGs. No moving parts while the theme is idle. */
+@property --lavender-orbit {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: false;
+}
+:is(html[data-theme="lavender hills"], [data-preview-theme="lavender hills"]) {
+  --lavender-day: url("/themes/bloom/lavender/day.webp");
+  --lavender-night: url("/themes/bloom/lavender/night.webp");
+  --lavender-sun: url("/themes/bloom/lavender/sun.svg");
+  --lavender-moon: url("/themes/bloom/lavender/moon.svg");
+  --beseder-custom-ink: #42274f;
+}
+html[data-theme="lavender hills"][data-appearance="dark"] {
+  --beseder-custom-ink: #fff4ff;
+}
+html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  isolation: isolate;
+  background: #c8bde7 var(--lavender-day) center / auto 100% repeat-x;
+}
+html[data-theme="lavender hills"] nav[aria-label="Main navigation"]::before,
+html[data-theme="lavender hills"] nav[aria-label="Main navigation"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-theme="lavender hills"] nav[aria-label="Main navigation"]::before {
+  background: var(--lavender-night) center / auto 100% repeat-x;
+  opacity: 0;
+}
+html[data-theme="lavender hills"][data-appearance="dark"] nav[aria-label="Main navigation"]::before {
+  opacity: 1;
+}
+/* Restrict position changes to a small sky window. Clip at the Valensole ridge.
+   The variable belongs only to this pseudo-element, never the navigation subtree. */
+html[data-theme="lavender hills"] nav[aria-label="Main navigation"]::after {
+  --lavender-orbit: 0;
+  --sun-y: clamp(0px, calc(var(--lavender-orbit) * var(--beseder-nav-height) * .60), var(--beseder-nav-height));
+  --moon-y: clamp(0px, calc((1 - var(--lavender-orbit)) * var(--beseder-nav-height) * .60), var(--beseder-nav-height));
+  margin-inline: auto;
+  width: calc(2 * var(--beseder-nav-height));
+  background-image: var(--lavender-sun), var(--lavender-moon);
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-position: center var(--sun-y), center var(--moon-y);
+  clip-path: polygon(0 0,100% 0,100% 34%,67% 47%,42.65% 33.82%,25.74% 36.76%,18.38% 27.94%,13.24% 25%,0 35%);
+}
+html[data-theme="lavender hills"][data-appearance="dark"] nav[aria-label="Main navigation"]::after {
+  --lavender-orbit: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="lavender hills"][data-celestial-motion="on"] nav[aria-label="Main navigation"]::before {
+    transition: opacity 1.65s ease-in-out;
+  }
+  html[data-theme="lavender hills"][data-celestial-motion="on"] nav[aria-label="Main navigation"]::after {
+    transition: --lavender-orbit 1.65s ease-in-out;
+  }
+}
+html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,
+html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
+  content: none !important;
+}
+.beseder-theme-preview-header[data-preview-theme="lavender hills"][data-preview-mode] {
+  background: var(--lavender-sun), var(--lavender-day) !important;
+  background-position: center !important;
+  background-size: auto 100% !important;
+}
+.beseder-theme-preview-header[data-preview-theme="lavender hills"][data-preview-mode="dark"] {
+  background-image: var(--lavender-moon), var(--lavender-night) !important;
+}
+@media (min-width: 768px) {
+  html[data-theme="lavender hills"] .beseder-nav-links {
+    background: rgb(var(--color-surface) / .92);
+    border-radius: 10px;
+  }
+}

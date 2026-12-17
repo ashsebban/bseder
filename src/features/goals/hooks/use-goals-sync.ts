@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   GOALS_STORAGE_UPDATED_EVENT,
   loadGoals,
@@ -14,47 +14,73 @@ import {
   type DayAssignment,
 } from "@/features/planner/lib/day-assignment-store";
 import { fetchApi, isAbortError } from "@/lib/api-client";
+import { isCompleteSyncSnapshot } from "@/lib/sync-hydration";
 import type { Goal } from "@/features/goals/types/goal";
+
+
+import { canonical, reconcile } from "@/lib/sync-reconcile";
+
+function readBaseline<T>(scope: string, kind: string): T[] | null {
+  try {
+    const value = JSON.parse(localStorage.getItem("beseder.sync.v1:" + scope + ":" + kind) ?? "null");
+    return Array.isArray(value) ? value : null;
+  } catch { return null; }
+}
+function writeBaseline(scope: string, kind: string, snapshot: string) {
+  try { localStorage.setItem("beseder.sync.v1:" + scope + ":" + kind, snapshot); } catch {}
+}
 
 export function useGoalsSync(storageScope: string) {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [dayAssignments, setDayAssignments] = useState<DayAssignment[]>([]);
-  const [storageLoaded, setStorageLoaded] = useState(false);
-  const [serverHydrated, setServerHydrated] = useState(false);
+  const [loadedScope, setLoadedScope] = useState<string | null>(null);
+  const storageLoaded = Boolean(storageScope) && loadedScope === storageScope;
+  const [hydratedScope, setHydratedScope] = useState<string | null>(null);
+  const serverHydrated = Boolean(storageScope) && hydratedScope === storageScope;
 
-  const goalsSaveControllerRef = useRef<AbortController | null>(null);
-  const assignmentsSaveControllerRef = useRef<AbortController | null>(null);
+  const activeScope = useRef(storageScope);
+  activeScope.current = storageScope;
+  const goalRevision = useRef<string | null>(null);
+  const assignmentRevision = useRef<string | null>(null);
+  const saveQueue = useRef<Promise<void>>(Promise.resolve());
+  const [syncError, setSyncError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
   const goalsSnapshotRef = useRef("[]");
+  const acknowledgedGoals = useRef<string | null>(null);
+  const acknowledgedAssignments = useRef<string | null>(null);
   const assignmentsSnapshotRef = useRef("[]");
-  const goalsRef = useRef<Goal[]>([]);
-  const storageLoadedRef = useRef(false);
-  const serverHydratedRef = useRef(false);
 
   useEffect(() => { goalsSnapshotRef.current = JSON.stringify(goals); }, [goals]);
   useEffect(() => { assignmentsSnapshotRef.current = JSON.stringify(dayAssignments); }, [dayAssignments]);
-  useLayoutEffect(() => { goalsRef.current = goals; });
-  useLayoutEffect(() => { storageLoadedRef.current = storageLoaded; });
-  useLayoutEffect(() => { serverHydratedRef.current = serverHydrated; });
 
   // Load from localStorage after mount
   useEffect(() => {
+    setSyncError(null);
+    goalRevision.current = null;
+    assignmentRevision.current = null;
+    acknowledgedGoals.current = null;
+    acknowledgedAssignments.current = null;
     if (!storageScope) {
       setGoals([]);
       setDayAssignments([]);
-      setStorageLoaded(false);
-      setServerHydrated(false);
+      setLoadedScope(null);
+      setHydratedScope(null);
       return;
     }
     setGoals(loadGoals(storageScope));
     setDayAssignments(loadDayAssignments(storageScope));
-    setStorageLoaded(true);
-    setServerHydrated(false);
+    setLoadedScope(storageScope);
+    setHydratedScope(null);
   }, [storageScope]);
 
   // Persist goals whenever they change (after initial load)
   useEffect(() => {
     if (storageLoaded && storageScope) saveGoals(storageScope, goals);
   }, [goals, storageLoaded, storageScope]);
+
+  useEffect(() => {
+    if (storageLoaded && storageScope) saveDayAssignments(storageScope, dayAssignments);
+  }, [dayAssignments, storageLoaded, storageScope]);
 
   useEffect(() => {
     if (!storageScope) return;
@@ -85,141 +111,105 @@ export function useGoalsSync(storageScope: string) {
 
   // On mount: fetch from server after localStorage hydration — server wins
   useEffect(() => {
-    if (!storageLoaded || !storageScope) return;
+    if (!storageLoaded || !storageScope || serverHydrated) return;
     let cancelled = false;
 
     (async () => {
       const [goalsResult, assignmentsResult] = await Promise.allSettled([
-        fetchApi<{ goals: Goal[] }>("/api/goals"),
-        fetchApi<{ assignments: DayAssignment[] }>("/api/assignments"),
+        fetchApi<{ goals: Goal[]; revision: string }>("/api/goals"),
+        fetchApi<{ assignments: DayAssignment[]; revision: string }>("/api/assignments"),
       ]);
 
-      if (cancelled) return;
+      if (cancelled || activeScope.current !== storageScope) return;
 
-      if (goalsResult.status === "fulfilled" && Array.isArray(goalsResult.value.goals)) {
-        const serverGoals = goalsResult.value.goals;
-        setGoals((current) => {
-          const serverMap = new Map(serverGoals.map((g) => [g.id, g]));
-          const localOnly = current.filter((g) => !serverMap.has(g.id));
-          const merged = serverGoals.map((serverG) => {
-            const localG = current.find((g) => g.id === serverG.id);
-            if (!localG) return serverG;
-            const serverDates = serverG.completedDates ?? [];
-            const localDates = localG.completedDates ?? [];
-            const localAhead = localDates.filter((d) => !serverDates.includes(d));
-            if (localAhead.length === 0) return serverG;
-            return { ...serverG, completedDates: [...serverDates, ...localAhead] };
-          });
-          return localOnly.length > 0 ? [...localOnly, ...merged] : merged;
-        });
-      } else if (goalsResult.status === "rejected") {
-        console.error("[goals-workspace] fetch goals failed:", goalsResult.reason);
+      if (goalsResult.status !== "fulfilled" || assignmentsResult.status !== "fulfilled" ||
+          !isCompleteSyncSnapshot(goalsResult, assignmentsResult) ||
+          !goalsResult.value.revision || !assignmentsResult.value.revision) {
+        setHydratedScope(null);
+        setSyncError("Could not load server data. Local changes are retained.");
+        return;
       }
-
-      if (assignmentsResult.status === "fulfilled" && Array.isArray(assignmentsResult.value.assignments)) {
-        const serverAssignments = assignmentsResult.value.assignments;
-        setDayAssignments((current) => {
-          const serverIds = new Set(serverAssignments.map((a) => a.id));
-          const localOnly = current.filter((a) => !serverIds.has(a.id));
-          const merged = serverAssignments.map((serverA) => {
-            const localA = current.find((a) => a.id === serverA.id);
-            return localA?.completed && !serverA.completed ? localA : serverA;
-          });
-          return localOnly.length > 0 ? [...localOnly, ...merged] : merged;
-        });
-      } else if (assignmentsResult.status === "rejected") {
-        console.error("[goals-workspace] fetch assignments failed:", assignmentsResult.reason);
+      const serverGoals = goalsResult.value.goals;
+      const serverAssignments = assignmentsResult.value.assignments;
+      const localGoals = loadGoals(storageScope);
+      const localAssignments = getPersistableDayAssignments(loadDayAssignments(storageScope));
+      const baseGoals = readBaseline<Goal>(storageScope, "goals");
+      const baseAssignments = readBaseline<DayAssignment>(storageScope, "assignments");
+      // Without a baseline, retain legacy local data but do not automatically
+      // overwrite a nonempty server snapshot with an ambiguous cache.
+      const g = reconcile(baseGoals ?? serverGoals, localGoals, serverGoals);
+      const a = reconcile(baseAssignments ?? serverAssignments, localAssignments, serverAssignments);
+      const ambiguous = (!baseGoals && localGoals.length > 0 && serverGoals.length > 0 && canonical(localGoals) !== canonical(serverGoals))
+        || (!baseAssignments && localAssignments.length > 0 && serverAssignments.length > 0 && canonical(localAssignments) !== canonical(serverAssignments));
+      if (g.conflict || a.conflict || ambiguous) {
+        setSyncError("Local and server changes differ. Synchronization paused to protect your data.");
+        setHydratedScope(null);
+        return;
       }
-
-      setServerHydrated(true);
+      const nextGoals = !baseGoals && localGoals.length === 0 ? serverGoals : g.rows;
+      const nextAssignments = !baseAssignments && localAssignments.length === 0 ? serverAssignments : a.rows;
+      goalRevision.current = goalsResult.value.revision;
+      assignmentRevision.current = assignmentsResult.value.revision;
+      acknowledgedGoals.current = JSON.stringify(serverGoals);
+      acknowledgedAssignments.current = JSON.stringify(serverAssignments);
+      writeBaseline(storageScope, "goals", acknowledgedGoals.current);
+      writeBaseline(storageScope, "assignments", acknowledgedAssignments.current);
+      setGoals(nextGoals);
+      setDayAssignments(nextAssignments);
+      setSyncError(null);
+      setHydratedScope(storageScope);
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [storageLoaded, storageScope]);
+  }, [storageLoaded, storageScope, retryCount]);
 
-  // On goals change: debounced save to server
+  // Serialize writes: a new assignment must never arrive before its goal.
   useEffect(() => {
-    if (!storageLoaded) return;
+    if (!storageLoaded || !serverHydrated) return;
+    let cancelled = false;
+    const controller = new AbortController();
     const t = setTimeout(() => {
-      goalsSaveControllerRef.current?.abort();
-      const controller = new AbortController();
-      goalsSaveControllerRef.current = controller;
-      fetchApi("/api/goals", {
-        method: "PUT",
-        body: JSON.stringify({ goals }),
-        signal: controller.signal,
-      })
-        .catch((err) => {
-          if (!isAbortError(err)) {
-            console.error("[goals-workspace] save goals failed:", err);
+      saveQueue.current = saveQueue.current.catch(() => {}).then(async () => {
+        if (cancelled || activeScope.current !== storageScope) return;
+        const goalSnapshot = JSON.stringify(goals);
+        const goalIds = new Set(goals.map(g => g.id));
+        const assignments = getPersistableDayAssignments(dayAssignments).filter(a => goalIds.has(a.goalId));
+        const assignmentSnapshot = JSON.stringify(assignments);
+        try {
+          if (goalSnapshot !== acknowledgedGoals.current) {
+            const result = await fetchApi<{ revision: string }>("/api/goals", { method: "PUT", headers: { "X-Sync-Revision": goalRevision.current! }, body: JSON.stringify({ goals }), signal: controller.signal });
+            if (activeScope.current !== storageScope) return;
+            goalRevision.current = result.revision;
+            acknowledgedGoals.current = goalSnapshot;
+            writeBaseline(storageScope, "goals", goalSnapshot);
+            if (cancelled) return;
           }
-        })
-        .finally(() => {
-          if (goalsSaveControllerRef.current === controller) {
-            goalsSaveControllerRef.current = null;
+          if (assignmentSnapshot !== acknowledgedAssignments.current) {
+            const result = await fetchApi<{ revision: string }>("/api/assignments", { method: "PUT", headers: { "X-Sync-Revision": assignmentRevision.current! }, body: JSON.stringify({ assignments }), signal: controller.signal });
+            if (activeScope.current !== storageScope) return;
+            assignmentRevision.current = result.revision;
+            acknowledgedAssignments.current = assignmentSnapshot;
+            writeBaseline(storageScope, "assignments", assignmentSnapshot);
+            if (cancelled) return;
           }
-        });
-    }, 2000);
-    return () => clearTimeout(t);
-  }, [goals, storageLoaded]);
+          if (!cancelled) setSyncError(null);
+        } catch (err) {
+          if (activeScope.current === storageScope && !isAbortError(err)) {
+            setSyncError("Changes could not be synced. Retry when connected.");
+            setHydratedScope(null);
+          }
+        }
+      });
+    }, 750);
+    return () => { cancelled = true; clearTimeout(t); };
+  }, [goals, dayAssignments, storageLoaded, serverHydrated, retryCount]);
 
-  // Flush pending saves when the page is hidden or about to unload.
-  // Registered once — uses refs to always read current values, no serverHydrated guard.
   useEffect(() => {
-    function flushGoals() {
-      if (!storageLoadedRef.current) return;
-      goalsSaveControllerRef.current?.abort();
-      fetch("/api/goals", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ goals: goalsRef.current }),
-        keepalive: true,
-      }).catch(() => {});
-    }
-    function handleVisibilityChange() {
-      if (document.visibilityState === "hidden") flushGoals();
-    }
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    // pagehide fires on hard reload / back-forward navigation where visibilitychange may not
-    window.addEventListener("pagehide", flushGoals);
-    return () => {
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("pagehide", flushGoals);
-    };
-  }, []);
-
-  // On assignments change: debounced save to server
-  useEffect(() => {
-    if (!storageLoaded) return;
-    const t = setTimeout(() => {
-      const persistableAssignments = getPersistableDayAssignments(dayAssignments);
-      assignmentsSaveControllerRef.current?.abort();
-      const controller = new AbortController();
-      assignmentsSaveControllerRef.current = controller;
-      fetchApi("/api/assignments", {
-        method: "PUT",
-        body: JSON.stringify({ assignments: persistableAssignments }),
-        signal: controller.signal,
-      })
-        .catch((err) => {
-          if (!isAbortError(err)) {
-            console.error("[goals-workspace] save assignments failed:", err);
-          }
-        })
-        .finally(() => {
-          if (assignmentsSaveControllerRef.current === controller) {
-            assignmentsSaveControllerRef.current = null;
-          }
-        });
-    }, 2000);
-    return () => clearTimeout(t);
-  }, [dayAssignments, storageLoaded]);
-
-  useEffect(() => () => {
-    goalsSaveControllerRef.current?.abort();
-    assignmentsSaveControllerRef.current?.abort();
+    const retry = () => setRetryCount(n => n + 1);
+    window.addEventListener("online", retry);
+    return () => window.removeEventListener("online", retry);
   }, []);
 
   return {
@@ -229,5 +219,7 @@ export function useGoalsSync(storageScope: string) {
     setDayAssignments,
     storageLoaded,
     serverHydrated,
+    syncError,
+    retrySync: () => setRetryCount(n => n + 1),
   };
 }

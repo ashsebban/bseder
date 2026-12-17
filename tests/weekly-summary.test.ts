@@ -110,3 +110,11 @@ test("weekly summary respects moved assignments replacing preferred auto occurre
   assert.equal(summary.missed, 0);
   assert.equal(summary.remaining, 0);
 });
+
+test("past week uses actual current date when classifying misses and includes day totals",()=>{
+ const today=new Date(2026,3,15);
+ const summary=buildWeeklyGoalsSummary({goals:[makeGoal({completedDates:["2026-04-05"]})],assignments:[],today,weekOf:new Date(2026,3,8),weekStartsOn:0});
+ assert.equal(summary.total,7);assert.equal(summary.completed,1);assert.equal(summary.missed,6);assert.equal(summary.remaining,0);assert.equal(summary.days.length,7);assert.equal(summary.days[0].completed,1);
+});
+
+ test("future-dated records are preserved but not credited in current week progress",()=>{const goals=[makeGoal({completedDates:["2026-04-09"]})];const assignments=[makeAssignment({date:"2026-04-10",completed:true})];const summary=buildWeeklyGoalsSummary({goals,assignments,today:new Date(2026,3,8),weekStartsOn:0});assert.equal(summary.completed,0);assert.deepEqual(summary.futureCompletionDates,["2026-04-09","2026-04-10"]);assert.equal(summary.days[4].completed,0);assert.equal(summary.remaining+summary.missed+summary.completed,summary.total);assert.equal(assignments[0].completed,true);assert.deepEqual(goals[0].completedDates,["2026-04-09"]);});

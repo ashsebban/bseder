@@ -14,15 +14,15 @@ export function Switch({ checked, onCheckedChange, className, ...props }: Switch
       aria-checked={checked}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        "relative inline-flex h-7 w-12 items-center rounded-full border transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/15",
-        checked ? "border-brand/30 bg-brand" : "border-line bg-surfaceMuted",
+        "relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/15",
+        checked ? "border-brand/30 bg-brand" : "border-line bg-slate-200",
         className,
       )}
       {...props}
     >
       <span
         className={cn(
-          "absolute left-1 h-5 w-5 rounded-full bg-white shadow-soft transition-transform",
+          "absolute left-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform",
           checked && "translate-x-5",
         )}
       />

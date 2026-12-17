@@ -1,5 +1,25 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./seasons.css";
+import "./species.css";
+import "./theme-navigation.css";
+import "./creation-scene.css";
+import "./ohr-scene.css";
+import "./sun-moon-scene.css";
+import "./kochavim-scene.css";
+import "./sunrise-scene.css";
+import "./vineyard-scene.css";
+import "./orchard-scene.css";
+import "./harvest-scene.css";
+import "./fig-scene.css";
+import "./avatiach-scene.css";
+import "./sababa-scene.css";
+import "./limonana-scene.css";
+import "./shoko-scene.css";
+import "./lavender-scene.css";
+import "./rose-garden.css";
+import "./cherry-lake.css";
+import { AppearanceInitializer } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { SessionProvider } from "next-auth/react";
 
@@ -13,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <AppearanceInitializer />
         <SessionProvider>{children}</SessionProvider>
       </body>
     </html>

@@ -8,7 +8,7 @@ import { Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
-export function SignInForm() {
+export function SignInForm({ googleEnabled = false, resetEnabled = false }: { googleEnabled?: boolean; resetEnabled?: boolean } = {}) {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") ?? "/planner";
 
@@ -21,11 +21,14 @@ export function SignInForm() {
 
   // Show error from URL param (e.g. ?error=CredentialsSignin after failed attempt)
   const urlError = searchParams.get("error");
-  const displayError = error ?? (urlError === "CredentialsSignin" ? "Incorrect email or password." : null);
+  const displayError = error ?? (urlError === "CredentialsSignin" ? "Incorrect email or password." : urlError ? "Sign-in could not be completed. Check that you are using the invited or linked account." : null);
 
   async function handleGoogleSignIn() {
     setGoogleLoading(true);
-    await signIn("google", { callbackUrl });
+    setError(null);
+    try { await signIn("google", { callbackUrl }); }
+    catch { setError("Google sign-in could not start. Please try again."); }
+    finally { setGoogleLoading(false); }
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -54,7 +57,7 @@ export function SignInForm() {
       <h1 className="mb-1 text-2xl font-bold text-text">Sign in</h1>
       <p className="mb-6 text-sm text-text-muted">Welcome back to B&apos;Seder.</p>
 
-      {/* Google */}
+      {googleEnabled && <>
       <Button
         variant="secondary"
         className="mb-4 w-full gap-3"
@@ -71,6 +74,7 @@ export function SignInForm() {
         <div className="h-px flex-1 bg-line/60" />
       </div>
 
+      </>}
       {/* Email + Password */}
       <form onSubmit={handleSubmit} className="space-y-3">
         <input
@@ -112,7 +116,7 @@ export function SignInForm() {
 
         <div className="flex justify-end">
           <Link href="/auth/forgot-password" className="text-xs text-brand hover:underline">
-            Forgot password?
+            {resetEnabled ? "Forgot password?" : "Account recovery"}
           </Link>
         </div>
 

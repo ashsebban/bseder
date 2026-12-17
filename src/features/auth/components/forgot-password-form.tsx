@@ -31,7 +31,7 @@ export function ForgotPasswordForm() {
         <div className="mb-3 text-4xl">📬</div>
         <h1 className="mb-2 text-xl font-bold text-text">Check your email</h1>
         <p className="mb-6 text-sm text-text-muted">
-          We sent a password reset link to <strong>{email}</strong>.
+          If an account exists for <strong>{email}</strong>, a reset link has been requested.
           The link expires in 1 hour.
         </p>
         <Link href="/auth/sign-in" className="text-sm font-medium text-brand hover:underline">

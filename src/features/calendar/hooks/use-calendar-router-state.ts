@@ -48,6 +48,7 @@ export function useCalendarRouterState() {
 
   const viewFromUrl = searchParams.has("view");
   const dateFromUrl = searchParams.has("date");
+  const initialFocus = useRef(searchParams.get("focus"));
 
   // On mount: use URL params if present (deep links / "Open Today"), else localStorage.
   // After mount, all state is local — no router.replace() on view switches.
@@ -102,6 +103,7 @@ export function useCalendarRouterState() {
 
   return {
     view,
+    focusAssignmentId: initialFocus.current,
     viewFromUrl: initialViewFromUrl.current,
     dateFromUrl: initialDateFromUrl.current,
     selectedDate,

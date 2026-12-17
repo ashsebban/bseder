@@ -1,4 +1,6 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import { ChevronRight } from "lucide-react";
+import { monthCellHebrewLabel,monthWeekEvents,monthObservanceKind,monthFestivalLane } from "@/features/calendar/lib/month-display";
 import { cn } from "@/lib/cn";
 import type { CalendarMonth } from "@/features/calendar/types/calendar";
 import { CalendarMetaPills, buildCalendarMetaPills } from "@/features/planner/components/calendar-meta-pills";
@@ -12,23 +14,31 @@ interface MonthGridProps {
   onDoubleClickDate: (date: Date) => void;
   showOutsideMonthDays: boolean;
   weekStartsOn?: 0 | 1;
+  onOpenDetails: (date: Date) => void;
+  compactHebrew?: boolean;
+  highlightShabbos?: boolean;
+  showHolidayLabels?: boolean;
+  showProgress?: boolean;
 }
 
-export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideMonthDays, weekStartsOn = 0 }: MonthGridProps) {
-  const days = month.weeks.flatMap((week) => week.days);
+export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideMonthDays, weekStartsOn = 0, onOpenDetails, compactHebrew=true, highlightShabbos=true, showHolidayLabels=true, showProgress=true }: MonthGridProps) {
+  const days=month.weeks.flatMap(week=>week.days);
+  const selected = days.find(day=>day.isSelected);
   const clickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clickedIsoRef = useRef<string | null>(null);
+  useEffect(() => () => { if(clickTimerRef.current) clearTimeout(clickTimerRef.current); }, []);
   const weekdayLabels = weekStartsOn === 1
     ? [...WEEKDAY_LABELS_FROM_SUN.slice(1), WEEKDAY_LABELS_FROM_SUN[0]]
     : WEEKDAY_LABELS_FROM_SUN;
 
   return (
-    <div className="space-y-2">
+    <div className="min-w-0">
       {/* Column headers */}
-      <div className="grid grid-cols-7 gap-1.5 text-center">
+      <div className="grid grid-cols-7 border-b border-line/60 text-center">
         {weekdayLabels.map((weekday) => (
           <div
             key={weekday}
-            className="py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400"
+            className={cn("py-2.5 text-[11px] font-medium text-text-muted md:text-xs",highlightShabbos&&weekday==="Sat"&&"bg-slate-100") }
           >
             {weekday}
           </div>
@@ -36,13 +46,14 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
       </div>
 
       {/* Day grid */}
-      <div className="grid grid-cols-7 gap-2.5">
-        {days.map((day) => {
+      {month.weeks.map(week=><div key={week.key} className="border-b border-line/60">
+        <div className="grid min-w-0 grid-cols-7">
+        {week.days.map((day) => {
           const showMeta = showOutsideMonthDays || day.inCurrentPeriod;
           const meta = day.metadata;
           const timeSlots = showMeta ? buildCalendarMetaPills(meta, { candleLabel: "Light" }) : [];
           const progress = showMeta ? meta?.progress : undefined;
-          const hasProgress = !!(progress && progress.total > 0);
+          const hasProgress = !!(showProgress && progress && progress.total > 0);
           const completedPct = hasProgress ? (progress!.completed / progress!.total) * 100 : 0;
           const missedPct = hasProgress && progress!.missed ? (progress!.missed / progress!.total) * 100 : 0;
           const allDone = hasProgress && progress!.completed >= progress!.total;
@@ -51,88 +62,93 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
           const eventLabel = showMeta
             ? (meta?.holidays?.[0] ?? meta?.parsha ?? null)
             : null;
+          const rosh=showHolidayLabels&&showMeta&&meta?.holidays?.some(h=>/^Rosh Chodesh/i.test(h));
+          const kinds=showHolidayLabels&&showMeta?(meta?.holidays??[]).map(monthObservanceKind):[];
+          const fast=kinds.includes("fast");
+          const minor=kinds.includes("minor")||kinds.includes("eve");
           const isParsha = !meta?.holidays?.[0] && !!meta?.parsha;
 
           return (
             <button
               key={day.iso}
               type="button"
+              disabled={!showMeta}
+              aria-pressed={day.isSelected}
+              aria-current={day.isToday?"date":undefined}
+              aria-label={[day.date.toLocaleDateString("en-US", { dateStyle: "full" }), meta?.hebrewDateLabel, ...(meta?.holidays??[]),meta?.parsha,progress&&progress.total>0?progress.completed+" of "+progress.total+" goals complete":null, ...timeSlots.map(slot => `${slot.label} ${slot.time}`)].filter(Boolean).join(", ")}
               onClick={() => {
+                if (window.matchMedia("(pointer: coarse)").matches) { onSelectDate(day.date); return; }
                 if (clickTimerRef.current) {
                   clearTimeout(clickTimerRef.current);
                   clickTimerRef.current = null;
-                  onDoubleClickDate(day.date);
-                } else {
-                  clickTimerRef.current = setTimeout(() => {
-                    clickTimerRef.current = null;
-                    onSelectDate(day.date);
-                  }, 250);
+                  if (clickedIsoRef.current === day.iso) { clickedIsoRef.current = null; onDoubleClickDate(day.date); return; }
                 }
+                clickedIsoRef.current = day.iso;
+                clickTimerRef.current = setTimeout(() => {
+                  clickTimerRef.current = null;
+                  clickedIsoRef.current = null;
+                  onSelectDate(day.date);
+                }, 250);
               }}
               className={cn(
-                "group flex min-h-[7.5rem] flex-col rounded-xl border p-3 text-left transition-all duration-150",
-                // Default in-period
-                !day.isSelected && day.inCurrentPeriod &&
-                  "border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:border-brand/30 hover:shadow-[0_3px_10px_rgba(0,0,0,0.08)]",
-                // Today (not selected)
-                day.isToday && !day.isSelected && "border-brand/30",
-                // Selected
-                day.isSelected &&
-                  "border-brand/40 bg-brand-soft shadow-[0_2px_10px_rgba(0,0,0,0.07)] ring-1 ring-brand/20",
-                // Outside month
-                !day.inCurrentPeriod && "border-slate-100/60 bg-slate-50/40 shadow-none",
-                !showOutsideMonthDays && !day.inCurrentPeriod && "pointer-events-none opacity-25",
+                "group relative flex h-[64px] md:h-auto min-w-0 flex-col items-center px-0.5 py-2 text-center transition-colors focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand md:min-h-[110px] md:items-stretch md:px-3 md:py-2.5 md:text-left",
+                highlightShabbos && day.date.getDay()===6 && "bg-slate-100",
+                day.isSelected && "rounded-lg bg-brand-soft",
+                showMeta && !day.isSelected && "hover:bg-surface-muted",
+                !showMeta && "cursor-default",
               )}
             >
               {/* ── Top row: day number + time pills ── */}
-              <div className="flex items-start justify-between gap-1">
+              <div className="flex w-full min-w-0 flex-col items-center justify-between gap-0.5 md:flex-row md:items-start md:gap-1">
                 {/* Day number + Hebrew date stacked */}
                 <div>
                   <div
                     className={cn(
-                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[1.3rem] font-black leading-none",
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base md:h-8 md:w-8 md:text-lg font-semibold tabular-nums leading-none",
                       day.isToday && day.inCurrentPeriod
-                        ? "bg-brand text-white"
+                        ? "bg-brand text-white theme-date-selected"
                         : day.inCurrentPeriod
-                          ? "text-slate-900"
-                          : "text-slate-400/50",
+                          ? "text-text"
+                          : "text-text-subtle",
                       !showOutsideMonthDays && !day.inCurrentPeriod && "invisible",
                     )}
                   >
                     {day.dayNumber}
                   </div>
                   {showMeta && meta?.hebrewDateLabel && (
-                    <p className="mt-1 whitespace-nowrap text-[10px] font-semibold leading-none text-slate-400">
-                      {meta.hebrewDateLabel}
+                    <p lang="he" dir="rtl" className={cn("mt-1 text-center text-[11px] leading-tight md:text-left md:text-xs",rosh?"font-semibold text-brand":"text-text-muted")}>
+                      {compactHebrew?<><span className="md:hidden">{monthCellHebrewLabel(days,days.indexOf(day),showOutsideMonthDays)}</span><span className="hidden md:inline">{meta.hebrewDateLabel}</span></>:meta.hebrewDateLabel}
                     </p>
                   )}
                 </div>
 
+                {minor&&<span className="absolute bottom-1 left-1 h-1.5 w-1.5 rounded-full bg-emerald-500 md:hidden" aria-hidden="true"/>}
+                {fast&&<span className="absolute bottom-1 right-1 h-1.5 w-1.5 rounded-full bg-violet-500 md:hidden" aria-hidden="true"/>}
                 {/* Time pills — stacked, compact */}
-                <CalendarMetaPills pills={timeSlots} density="compact" orientation="vertical" align="end" />
+                <CalendarMetaPills pills={timeSlots} density="compact" orientation="vertical" align="end" className="hidden md:flex" />
               </div>
 
               {/* ── Event label: holiday primary, parsha secondary ── */}
-              {eventLabel && (
+              {eventLabel && (showHolidayLabels||isParsha) && (
                 <p
                   className={cn(
-                    "mt-2 truncate text-[11px] leading-tight",
-                    isParsha ? "text-brand/70 font-medium" : "text-slate-700 font-semibold",
+                    "mt-1 hidden break-words text-xs leading-tight md:mt-2 md:block",
+                    isParsha ? "text-text-muted font-medium" : "text-amber-800 font-medium",
                   )}
                 >
                   {eventLabel}
                 </p>
               )}
               {!isParsha && meta?.parsha && showMeta && (
-                <p className="truncate text-[10px] font-medium leading-tight text-brand/60 mt-0.5">
+                <p className="mt-0.5 hidden truncate text-[10px] font-medium leading-tight text-brand/60 md:block">
                   {meta.parsha}
                 </p>
               )}
 
               {/* ── Progress bar — thin, anchored to bottom ── */}
-              {hasProgress && (
-                <div className="mt-auto pt-2.5">
-                  <SegmentedProgressBar
+              {hasProgress && (completedPct>0||missedPct>0||day.isSelected) && (
+                <div aria-hidden="true" className="mt-auto w-5 max-w-full pt-1 md:w-10 md:pt-2.5">
+                  {completedPct===0&&missedPct===0?<div className="mx-auto h-[2px] w-2 rounded-full bg-slate-300 md:w-full"/>:<SegmentedProgressBar
                     segments={
                       allDone
                         ? [{ key: "done", widthPct: 100, className: "bg-success" }]
@@ -143,14 +159,26 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                               { key: "missed", widthPct: missedPct, className: "bg-penalty" },
                             ]
                     }
-                    heightClassName="h-[4px]"
-                  />
+                    heightClassName="h-[3px]" trackClassName="bg-slate-200/60"
+                  />}
                 </div>
               )}
             </button>
           );
         })}
       </div>
+        {showHolidayLabels&&<div className="grid h-5 grid-cols-7 items-center px-1 md:hidden">
+          {monthFestivalLane(monthWeekEvents(week.days,showOutsideMonthDays)).map(event=><span key={`${event.label}-${event.start}`} title={event.label} style={{gridColumn:(event.start+1)+" / "+(event.end+2)}} className="mx-0.5 block min-w-0 truncate whitespace-nowrap rounded bg-amber-50 px-0.5 py-0.5 text-center text-[10px] font-medium text-amber-900">{event.label}</span>)}
+        </div>}
+      </div>)}
+      {selected&&<div className="flex flex-wrap items-center gap-2 px-3 py-2 md:px-4">
+        <button type="button" onClick={()=>onOpenDetails(selected.date)} className="min-h-11 min-w-0 flex-[1_1_140px] rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+          <span className="block text-sm font-semibold text-text">{selected.date.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}</span>
+          {selected.metadata?.hebrewDateLabel&&<span lang="he" dir="rtl" className="mt-0.5 block w-fit text-xs text-text-muted">{selected.metadata.hebrewDateLabel}</span>}
+          <span className="mt-0.5 block break-words text-xs leading-relaxed text-text-muted">{[selected.metadata?.holidays?.join(" · "),selected.metadata?.parsha,selected.metadata?.progress?.total?selected.metadata.progress.completed+" of "+selected.metadata.progress.total+" goals complete":null].filter(Boolean).join(" · ")||"Day details"}</span>
+        </button>
+        <button type="button" onClick={()=>onDoubleClickDate(selected.date)} className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-brand">View day<ChevronRight className="h-4 w-4"/></button>
+      </div>}
     </div>
   );
 }

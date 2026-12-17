@@ -77,3 +77,11 @@ test("on-track summary flags period goals that are behind pace", () => {
   assert.equal(summary.offTrack, 1);
   assert.equal(summary.items[0]?.reason, "behind pace");
 });
+
+test("binary monthly commitments are not behind pace halfway through the month",()=>{
+ const goals=[makeGoal({cadence:"monthly",type:"binary"})];
+ const middle=new Date(2026,3,15);
+ const nearEnd=new Date(2026,3,28);
+ assert.equal(buildOnTrackSummary({goals,assignments:[],today:middle,now:middle,weekStartsOn:0}).items[0]?.status,"on-track");
+ assert.equal(buildOnTrackSummary({goals,assignments:[],today:nearEnd,now:nearEnd,weekStartsOn:0}).items[0]?.reason,"period ends soon");
+});

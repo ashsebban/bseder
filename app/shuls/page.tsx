@@ -12,10 +12,10 @@ export default async function ShulsPage() {
   return (
     <PageShell>
       <AppNav />
-      <PageContainer className="space-y-6 pb-16">
+      <PageContainer className="space-y-2 pb-24 lg:space-y-4 lg:pb-16">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Shuls</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-xl lg:text-2xl font-bold tracking-tight text-slate-900">Shuls</h1>
+          <p className="hidden lg:block mt-1 text-sm text-slate-500">
             Find your next minyan, nearby or wherever the day takes you.
           </p>
         </div>

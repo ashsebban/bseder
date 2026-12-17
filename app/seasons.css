@@ -1,0 +1,155 @@
+
+/* Living Four Seasons: compact decorative navigation banner. */
+.beseder-season-scene { display:none; }
+html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) .beseder-season-scene { display:block;position:absolute;inset:0;width:100%;height:100%;overflow:hidden;isolation:isolate;z-index:-1;pointer-events:none; }
+.beseder-season-scene > span {position:absolute; inset:0; pointer-events:none;}
+.beseder-season-night {opacity:0;transition:opacity 2.8s;}
+.beseder-season-scene > .beseder-season-sun,.beseder-season-scene > .beseder-season-moon {inset:auto;left:55%;top:8%;width:clamp(14px,4vw,20px);aspect-ratio:1;border-radius:50%;transition:transform 1s ease-in, opacity .2s .8s;}
+.beseder-season-sun {background:#FFE7AC;box-shadow:0 0 12px 5px #ffe7ac66;}
+.beseder-season-moon {background:transparent;box-shadow:inset 5px -2px 0 #f7e9c6;transform:translateY(60px);opacity:0;}
+html[data-appearance="dark"] .beseder-season-night {opacity:1;}
+html[data-appearance="dark"] .beseder-season-sun {transform:translateY(60px);opacity:0;}
+html[data-appearance="dark"] .beseder-season-moon {transform:translate(0,0);opacity:1;}
+html[data-appearance="dark"] .beseder-season-moon,
+html:not([data-appearance="dark"]) .beseder-season-sun {
+  transition: transform 1.15s .85s ease-out, opacity .2s .85s;
+}
+html:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) .beseder-header-art::before {background:none!important;}
+.beseder-season-motion {overflow:hidden;}
+.beseder-season-motion i {display:none;position:absolute;left:var(--x);top:var(--y);width:3px;height:4px;border-radius:80% 0 80% 0;opacity:0;animation:beseder-season-fall var(--duration) linear infinite;animation-delay:var(--delay);}
+
+html[data-theme="winter"] .beseder-season-motion i {display:block;background:#fff;width:2px;height:2px;border-radius:50%;top:0;left:var(--snow-x);animation-name:beseder-season-snow;animation-duration:calc(var(--duration) * .37);}
+html[data-theme="winter"] .beseder-season-motion i:nth-child(1) { --snow-x:3%; }
+html[data-theme="winter"] .beseder-season-motion i:nth-child(2) { --snow-x:12%; }
+html[data-theme="winter"] .beseder-season-motion i:nth-child(3) { --snow-x:18%; }
+html[data-theme="winter"] .beseder-season-motion i:nth-child(4) { --snow-x:29%; }
+html[data-theme="winter"] .beseder-season-motion i:nth-child(5) { --snow-x:36%; }
+html[data-theme="winter"] .beseder-season-motion i:nth-child(6) { --snow-x:43%; }
+html[data-theme="winter"] .beseder-season-motion i:nth-child(7) { --snow-x:53%; }
+html[data-theme="winter"] .beseder-season-motion i:nth-child(8) { --snow-x:64%; }
+html[data-theme="winter"] .beseder-season-motion i:nth-child(9) { --snow-x:71%; }
+html[data-theme="winter"] .beseder-season-motion i:nth-child(10) { --snow-x:78%; }
+html[data-theme="winter"] .beseder-season-motion i:nth-child(11) { --snow-x:88%; }
+html[data-theme="winter"] .beseder-season-motion i:nth-child(12) { --snow-x:96%; }
+
+html[data-theme="summer"] .beseder-season-motion {
+  width: min(100%, 540cqh);
+  margin-inline: auto;
+}
+html[data-theme="summer"] .beseder-season-motion i:nth-child(-n+6) {
+  display: block;
+  top: calc(72% + var(--glint) * .75);
+  left: var(--gx);
+  width: 7px;
+  height: 1px;
+  border-radius: 50%;
+  background: #fffbd4;
+  animation: beseder-season-glint 4s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+@keyframes beseder-season-fall {
+  0%   { opacity:0; transform:translate(0,-6px) rotate(0deg); }
+  12%  { opacity:.95; }
+  25%  { transform:translate(-12px,13px) rotate(70deg) scaleX(.5); }
+  50%  { transform:translate(-7px,33px) rotate(165deg); }
+  75%  { transform:translate(-22px,52px) rotate(230deg) scaleX(.55); }
+  86%  { opacity:.9; }
+  100% { opacity:0; transform:translate(-18px,75px) rotate(335deg); }
+}
+@keyframes beseder-season-snow {0%{opacity:0;transform:translate(0,-4px)}15%,85%{opacity:.75}100%{opacity:0;transform:translate(9px,105cqh)}}
+@keyframes beseder-season-glint {0%,65%,100%{opacity:0;transform:scaleX(.2)}82%{opacity:.9;transform:scaleX(1.4)}}
+@media(prefers-reduced-motion:reduce){.beseder-season-scene *{animation:none!important;transition:none!important;}}
+
+:is(html[data-theme="spring"],[data-preview-theme="spring"]) {
+  --landscape-day: url("/themes/seasons/spring-banner.svg?v=9");
+  --season-sun-art: url("/themes/seasons/spring-sun.svg?v=8");
+  --sky-day: linear-gradient(#89c9e8 0%, #d4ecf4 31%, #fff0df 56%, #fff1df 80%);
+  --landscape-night: url("/themes/seasons/spring-night.svg?v=9");
+  --season-moon-art: url("/themes/seasons/spring-moon.svg?v=8");
+  --sky-night: linear-gradient(#10253e 0%, #294563 31%, #8e949e 56%, #e7bba5 80%);
+}
+:is(html[data-theme="summer"],[data-preview-theme="summer"]) {
+  --landscape-day: url("/themes/seasons/summer-banner.svg?v=8");
+  --season-sun-art: url("/themes/seasons/summer-sun.svg?v=8");
+  --sky-day: linear-gradient(#459fdc 0%, #a6daf1 31%, #e1f2f4 56%, #fff3d8 80%);
+  --landscape-night: url("/themes/seasons/summer-night.svg?v=8");
+  --season-moon-art: url("/themes/seasons/summer-moon.svg?v=8");
+  --sky-night: linear-gradient(#081d37 0%, #17476c 31%, #52809d 56%, #91acbf 80%);
+}
+:is(html[data-theme="autumn"],[data-preview-theme="autumn"]) {
+  --landscape-day: url("/themes/seasons/autumn-banner.svg?v=8");
+  --season-sun-art: url("/themes/seasons/autumn-sun.svg?v=8");
+  --sky-day: linear-gradient(#89b5d3 0%, #d9e2e0 31%, #ffe1b4 56%, #ffd7a2 80%);
+  --landscape-night: url("/themes/seasons/autumn-night.svg?v=8");
+  --season-moon-art: url("/themes/seasons/autumn-moon.svg?v=8");
+  --sky-night: linear-gradient(#101d30 0%, #35465d 31%, #b18068 56%, #f5b377 80%);
+}
+:is(html[data-theme="winter"],[data-preview-theme="winter"]) {
+  --landscape-day: url("/themes/seasons/winter-banner.svg?v=8");
+  --season-sun-art: url("/themes/seasons/winter-sun.svg?v=8");
+  --sky-day: linear-gradient(#91aec9 0%, #d6e6f0 31%, #f5f9fd 56%, #f8fcff 80%);
+  --landscape-night: url("/themes/seasons/winter-night.svg?v=8");
+  --season-moon-art: url("/themes/seasons/winter-moon.svg?v=8");
+  --sky-night: linear-gradient(#091a31 0%, #233e59 31%, #597795 56%, #9fb5c7 80%);
+}
+
+.beseder-theme-preview-header:is([data-preview-theme="spring"],[data-preview-theme="autumn"],[data-preview-theme="summer"],[data-preview-theme="winter"]) {
+  background: var(--landscape-day) center / cover no-repeat, var(--season-sun-art) 56% 14% / auto 50% no-repeat, var(--sky-day) !important;
+}
+.beseder-theme-preview-header:is([data-preview-theme="spring"],[data-preview-theme="autumn"],[data-preview-theme="summer"],[data-preview-theme="winter"])[data-preview-mode="dark"] {
+  background: var(--landscape-night) center / cover no-repeat, var(--season-moon-art) 56% 14% / auto 50% no-repeat, var(--sky-night) !important;
+}
+html:is([data-theme="spring"],[data-theme="autumn"],[data-theme="summer"],[data-theme="winter"])[data-theme-art="custom"] .beseder-season-scene {
+  background: var(--sky-day);
+  container-type: size;
+}
+html:is([data-theme="spring"],[data-theme="autumn"],[data-theme="summer"],[data-theme="winter"]) .beseder-season-night { background: var(--sky-night); transition-duration: 2s; }
+.season-shore-day { background: var(--landscape-day) center / cover no-repeat; }
+.season-shore-night {
+  background: var(--landscape-night) center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 2s;
+}
+html[data-appearance="dark"] .season-shore-night { opacity: 1; }
+
+/* Match the lake reflection at x=218 in the 390 by 72 scene. */
+html:is([data-theme="spring"],[data-theme="autumn"],[data-theme="summer"],[data-theme="winter"]) .beseder-season-scene > :is(.beseder-season-sun,.beseder-season-moon) {
+  left: calc(50% + 6.944cqh);
+  top: 6.944%;
+  width: 50cqh;
+  box-shadow: none;
+  background: var(--season-sun-art) center / contain no-repeat;
+}
+html:is([data-theme="spring"],[data-theme="autumn"],[data-theme="summer"],[data-theme="winter"]) .beseder-season-scene > .beseder-season-moon {
+  background-image: var(--season-moon-art);
+}
+html:is([data-theme="spring"],[data-theme="autumn"]) .beseder-season-motion {
+  inset: 0 23% 0 30%;
+  max-width: 195px;
+  margin-inline: auto;
+  overflow: hidden;
+}
+html:is([data-theme="spring"],[data-theme="autumn"]) .beseder-season-motion i:nth-child(-n+5) {
+  display: block;
+  top: 0;
+  left: var(--origin);
+  width: 5px;
+  height: 3px;
+  background: #f882a1;
+  animation-duration: var(--flight);
+  animation-delay: var(--phase);
+}
+html[data-theme="autumn"] .beseder-season-motion i:nth-child(-n+5) {
+  width: 7px;
+  height: 7px;
+  background: var(--leaf);
+  clip-path: polygon(50% 0,65% 30%,83% 17%,77% 46%,100% 40%,78% 76%,55% 80%,50% 100%,44% 80%,20% 76%,0 40%,23% 46%,17% 17%,35% 30%);
+}
+.beseder-season-motion i:nth-child(1) { --origin:22%; --flight:6s; --phase:-1s; --leaf:#ffbd42; }
+.beseder-season-motion i:nth-child(2) { --origin:42%; --flight:8s; --phase:-4s; --leaf:#d85119; }
+.beseder-season-motion i:nth-child(3) { --origin:68%; --flight:6s; --phase:-5s; --leaf:#ff962c; }
+.beseder-season-motion i:nth-child(4) { --origin:83%; --flight:8s; --phase:-1s; --leaf:#f56a22; }
+.beseder-season-motion i:nth-child(5) { --origin:97%; --flight:6s; --phase:-3s; --leaf:#ffbb42; }
+
+html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"]{isolation:isolate;}
+html[data-celestial-motion="off"] .beseder-season-scene *{animation:none!important;transition:none!important;}

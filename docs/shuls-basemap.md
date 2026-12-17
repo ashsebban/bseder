@@ -1,0 +1,2 @@
+# Shuls basemap
+The Leaflet map uses OpenStreetMap raster tiles by default. To activate the optional MapTiler Base light style, obtain a MapTiler Cloud key for the appropriate plan and restrict it to the beta/production website origins. Set `NEXT_PUBLIC_MAPTILER_KEY` in the Railway build environment and redeploy. The browser-visible key is deliberately distinct from a server-only API secret. Preserve the provider attribution. If the new tile layer encounters repeated errors, the map falls back to OpenStreetMap. No key or paid subscription is created automatically.

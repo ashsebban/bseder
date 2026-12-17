@@ -91,13 +91,10 @@ export function OccurrenceItem({
   // locked goals too. Callers that don't want cross-day drag pass enableDrag=false.
   const draggable = enableDrag
     && (item.source === "auto" || item.assignment.disabled !== true);
-  const { attributes, listeners, setNodeRef, isDragging, transform } = useDraggable({
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: dragId,
     disabled: !draggable,
   });
-  const dragStyle = transform
-    ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`, zIndex: 999 }
-    : undefined;
   const activeDrag = isDragging || isSortDragging;
 
   // ── Status: single source of truth for all visual treatment ──────────────
@@ -157,7 +154,7 @@ export function OccurrenceItem({
     .join(" · ");
 
   // ── Trailing: status pill takes priority, time chip is secondary ──────────
-  const timeLabel = item.source === "assignment" && density === "comfortable"
+  const timeLabel = item.source === "assignment"
     ? (formatClockTime(item.assignment.scheduledTime ?? item.assignment.completedAt, timeFormat) ?? null)
     : null;
 
@@ -167,9 +164,8 @@ export function OccurrenceItem({
       align="start"
       rowRef={setNodeRef}
       rootProps={draggable ? { ...listeners, ...attributes } : undefined}
-      style={dragStyle}
       className={cn(
-        "select-none touch-none",
+        "select-none touch-pan-y md:touch-none",
         (enableDrag || (allIds && onReorderGoals)) && "cursor-grab active:cursor-grabbing",
         activeDrag
           ? "opacity-40 bg-brand/[0.05] shadow-sm ring-1 ring-brand/15"
@@ -188,7 +184,7 @@ export function OccurrenceItem({
           className={cn(
             density === "compact"
               ? "text-slate-200 hover:text-slate-400"
-              : "mt-[3px] text-slate-300 group-hover:text-slate-400",
+              : "text-slate-300 md:mt-[3px] group-hover:text-slate-400",
             activeDrag && "text-brand",
           )}
         />
@@ -196,6 +192,7 @@ export function OccurrenceItem({
       checkbox={(
         <Checkbox
           checked={item.completed}
+          aria-label={(item.completed ? "Mark incomplete: " : "Mark complete: ") + goal.title}
           onChange={onToggle}
           disabled={item.source === "assignment" && item.assignment.disabled === true}
           size={density === "compact" ? "sm" : "md"}
@@ -217,12 +214,12 @@ export function OccurrenceItem({
                 : undefined}
               className={cn(
                 "font-semibold leading-tight transition-colors",
-                density === "compact" ? "text-[12.5px]" : "text-[13.5px]",
+                density === "compact" ? "text-sm xl:text-[12.5px]" : "text-sm md:text-[13.5px]",
                 goalStatusTitleClass(status),
               )}
               inputClassName={cn(
                 "font-semibold",
-                density === "compact" ? "text-[12.5px]" : "text-[13.5px]",
+                density === "compact" ? "text-sm xl:text-[12.5px]" : "text-sm md:text-[13.5px]",
               )}
             />
             {backlogEntries.length > 0 && density !== "compact" && (
@@ -238,7 +235,7 @@ export function OccurrenceItem({
           </div>
           {subtitle ? (
             <p className={cn(
-              "mt-0.5 truncate",
+              "mt-0.5 break-words leading-tight md:truncate",
               density === "compact" ? "text-[10px] leading-tight" : "text-[11px]",
               goalStatusSubtitleClass(status),
             )}>
@@ -252,20 +249,21 @@ export function OccurrenceItem({
           {status !== "available" && status !== "completed" ? (
             <GoalStatusPill status={status} />
           ) : timeLabel ? (
-            <span className="shrink-0 rounded-full border border-brand/15 bg-brand/[0.08] px-2 py-[2px] text-[9.5px] font-semibold text-brand/75">
+            <span className={cn("shrink-0 rounded-full border border-brand/15 bg-brand/[0.08] px-2 py-[2px] text-[9.5px] font-semibold text-brand/75", density === "compact" && "md:hidden")}>
               {timeLabel}
             </span>
           ) : null}
           {/* Always rendered to keep trailing width uniform across all items in a list */}
           <button
             type="button"
+            aria-label={"Remove " + goal.title}
             onClick={(e) => { if (onRemove && !goal.lockInDays) { e.stopPropagation(); onRemove(); } }}
             onPointerDown={(e) => e.stopPropagation()}
             className={cn(
-              "rounded-full p-0.5 transition",
+              "flex h-9 w-7 items-center justify-center rounded-full p-0.5 transition md:h-auto md:w-auto",
               onRemove && !goal.lockInDays
-                ? "text-slate-300 opacity-0 hover:text-red-400 group-hover:opacity-100"
-                : "invisible pointer-events-none",
+                ? "text-slate-500 opacity-100 hover:text-red-400 md:text-slate-300 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+                : "hidden pointer-events-none md:invisible md:flex",
             )}
           >
             <X className={cn(density === "compact" ? "h-2.5 w-2.5" : "h-3 w-3")} strokeWidth={2.5} />

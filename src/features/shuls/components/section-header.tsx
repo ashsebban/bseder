@@ -18,7 +18,7 @@ export function SectionHeader({ icon: Icon, title, count, countControl, collapse
     <>
       <div className="flex items-center gap-1.5">
         <Icon className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
-        <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-slate-500">{title}</p>
+        <p className="text-xs font-semibold text-slate-600">{title}</p>
         {countControl ?? (
           <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[10px] font-bold text-slate-400 ring-1 ring-slate-200/70">
             {count}
@@ -35,7 +35,7 @@ export function SectionHeader({ icon: Icon, title, count, countControl, collapse
   );
 
   const className = cn(
-    "flex w-full items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2 text-left",
+    "flex w-full items-center justify-between border-b border-slate-100 bg-slate-50/70 px-3 py-2 text-left",
     onToggle && "cursor-pointer transition hover:bg-slate-100/70",
   );
 

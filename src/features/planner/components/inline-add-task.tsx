@@ -13,11 +13,11 @@ const DENSITY_CLASSES: Record<
 > = {
   compact: {
     input: "w-full rounded-lg border border-brand/30 bg-white px-2 py-1 text-[12px] text-slate-800 placeholder-slate-300 outline-none focus:ring-1 focus:ring-brand/20",
-    button: "flex w-full items-center gap-1 rounded-lg px-1.5 py-1 text-left text-[11px] text-slate-300 transition hover:text-slate-400",
+    button: "flex w-full items-center gap-1 rounded-lg px-1.5 py-1 text-left text-[11px] text-brand/80 transition hover:text-brand md:text-slate-300",
   },
   comfortable: {
     input: "mx-2 rounded-xl border border-brand/30 px-3 py-2 text-[13px] text-slate-800 placeholder-slate-300 outline-none focus:ring-1 focus:ring-brand/20",
-    button: "flex items-center gap-1.5 rounded-xl px-2 py-2 text-left text-[12px] text-slate-300 transition hover:text-slate-500",
+    button: "flex items-center gap-1.5 rounded-xl px-2 py-2 text-left text-[12px] text-brand/80 transition hover:text-brand md:text-slate-300",
   },
 };
 

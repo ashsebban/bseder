@@ -1,0 +1,11 @@
+.beseder-fig-scene{display:none}
+html[data-theme="fig"][data-theme-art="custom"] nav[aria-label="Main navigation"]{isolation:isolate}
+html[data-theme="fig"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-fig-scene{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--species-canvas)}
+.beseder-fig-scene>svg{display:block;width:100%;height:100%}
+html[data-theme="fig"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme="fig"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after{content:none!important}
+.beseder-fig-scene .fg-leaves{transform-origin:360px 20px;animation:fg-sway 8s ease-in-out infinite alternate}
+@keyframes fg-sway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+@media(prefers-reduced-motion:reduce){.beseder-fig-scene .fg-leaves{animation:none}}
+html[data-celestial-motion="off"] .beseder-fig-scene .fg-leaves{animation:none}
+.beseder-theme-preview-header[data-preview-theme="fig"][data-preview-mode]{background-size:contain!important}
+.beseder-fig-scene .species-cloud{animation:species-cloud-drift 24s ease-in-out infinite alternate}

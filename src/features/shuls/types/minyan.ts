@@ -20,6 +20,8 @@ export interface MinyanOccurrence {
 
 export interface ShulGroup {
   shulId: string;
+  /** Provider listing IDs representing this congregation. */
+  sourceShulIds?: string[];
   shulName: string;
   address: string;
   lat: number;

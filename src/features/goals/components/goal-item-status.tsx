@@ -46,7 +46,7 @@ export function getGoalItemStatus({
 export function goalStatusRowClass(status: GoalItemStatus): string {
   if (status === "missed") return "border border-rose-100/70 bg-rose-50/20 hover:bg-rose-50/35";
   if (status === "due-soon") return "border border-amber-100/80 bg-amber-50/25 hover:bg-amber-50/45";
-  if (status === "not-yet") return "opacity-50 hover:opacity-70";
+  if (status === "not-yet") return "bg-slate-50/50 hover:bg-slate-50";
   if (status === "completed-late") return "bg-emerald-50/20 hover:bg-emerald-50/35";
   if (status === "completed") return "bg-emerald-50/30 hover:bg-emerald-50/50";
   if (status === "backlog") return "border border-indigo-100/80 bg-indigo-50/30 hover:bg-indigo-50/50";
@@ -59,7 +59,7 @@ export function goalStatusTitleClass(status: GoalItemStatus): string {
     return "text-slate-400 line-through decoration-slate-300";
   }
   if (status === "missed") return "text-slate-700";
-  if (status === "not-yet") return "text-slate-500";
+  if (status === "not-yet") return "text-slate-700";
   return "text-slate-800";
 }
 
@@ -68,6 +68,7 @@ export function goalStatusSubtitleClass(status: GoalItemStatus): string {
   if (status === "due-soon" || status === "behind-pace") return "text-amber-500";
   if (status === "completed-late") return "text-slate-400";
   if (status === "backlog") return "text-indigo-500";
+  if (status === "not-yet") return "text-slate-600";
   return "text-slate-400";
 }
 
@@ -75,7 +76,7 @@ export function goalStatusCheckboxClass(status: GoalItemStatus, checked: boolean
   if (checked) return undefined;
   if (status === "missed") return "border-rose-200 bg-rose-50/50 hover:border-rose-300";
   if (status === "due-soon") return "border-amber-200 bg-amber-50/50 hover:border-amber-300";
-  if (status === "not-yet") return "border-slate-200/70 bg-transparent";
+  if (status === "not-yet") return "border-slate-300 bg-transparent";
   return undefined;
 }
 
@@ -96,7 +97,7 @@ export function GoalStatusPill({
         status === "missed" && "bg-rose-50 text-rose-500",
         (status === "due-soon" || status === "behind-pace") && "bg-amber-50 text-amber-500",
         status === "completed-late" && "bg-slate-100/80 text-slate-400",
-        status === "not-yet" && "bg-slate-50 text-slate-400",
+        status === "not-yet" && "bg-slate-100 text-slate-600",
         status === "backlog" && "bg-indigo-50 text-indigo-500",
         className,
       )}

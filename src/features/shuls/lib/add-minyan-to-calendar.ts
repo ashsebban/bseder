@@ -23,6 +23,7 @@ export interface AddMinyanParams {
 
 export type AddMinyanResult = {
   kind: "created" | "replaced" | "adhoc";
+  assignmentId: string;
   goalTitle: string;
   prayer: Prayer;
   time: string;
@@ -63,6 +64,7 @@ export function addMinyanToCalendar({
       saveDayAssignments(storageScope, updated);
       return {
         kind: "replaced",
+        assignmentId: existingAssignment.id,
         goalTitle: existingGoal.title,
         prayer,
         time,
@@ -81,6 +83,7 @@ export function addMinyanToCalendar({
       saveDayAssignments(storageScope, [...assignments, newAssignment]);
       return {
         kind: "created",
+        assignmentId: newAssignment.id,
         goalTitle: existingGoal.title,
         prayer,
         time,
@@ -112,6 +115,7 @@ export function addMinyanToCalendar({
   saveDayAssignments(storageScope, [...assignments, newAssignment]);
   return {
     kind: "adhoc",
+    assignmentId: newAssignment.id,
     goalTitle: newGoal.title,
     prayer,
     time,

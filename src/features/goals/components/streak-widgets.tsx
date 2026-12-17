@@ -72,7 +72,7 @@ function WidgetFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+    <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white shadow-sm">
       <div className="border-b border-slate-100 px-5 py-4">
         <div className="flex items-center justify-between gap-3">
           <p className="text-[13px] font-semibold text-slate-700">{title}</p>
@@ -125,7 +125,7 @@ function StreakHistoryStrip({ goal, today }: { goal: Goal; today: Date }) {
   const days = Array.from({ length: 14 }, (_, index) => addDays(today, index - 13));
 
   return (
-    <div className="flex h-2 gap-1">
+    <div className="flex h-2 shrink-0 gap-1">
       {days.map((date) => {
         const isoDate = toIsoDate(date);
         const active = activeDays.includes(DAY_KEYS[date.getDay()]);
@@ -158,7 +158,7 @@ function StreakStatChip({
 }) {
   return (
     <span className={`inline-flex min-w-0 items-center rounded-full px-2 py-0.5 text-[9.5px] font-bold ${className}`}>
-      <span className="truncate">{label}</span>
+      <span className="break-words">{label}</span>
     </span>
   );
 }
@@ -177,7 +177,7 @@ export function BestStreakWidget({ storageScope }: { storageScope: string }) {
       ) : !bestStreak ? (
         <EmptyState message="No active streaks yet" height="h-24" />
       ) : (
-        <div className="flex h-24 flex-col justify-between px-5 py-3">
+        <div className="flex min-h-24 flex-col justify-between gap-2 px-4 py-3 xl:px-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-end gap-1.5">
               <Flame className="mb-0.5 h-6 w-6 fill-orange-500/15 text-orange-500" />
@@ -185,8 +185,8 @@ export function BestStreakWidget({ storageScope }: { storageScope: string }) {
               <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-orange-600">days</p>
             </div>
             <div className="min-w-0 text-right">
-              <p className="truncate text-[12px] font-bold text-slate-700">{bestStreak.title}</p>
-              <p className="mt-0.5 truncate text-[10px] font-semibold text-slate-400">
+              <p className="break-words text-[12px] font-bold text-slate-700">{bestStreak.title}</p>
+              <p className="mt-0.5 break-words text-[10px] font-semibold text-slate-400">
                 {lastCompletedLabel ? `Last ${lastCompletedLabel}` : "Still active"}
               </p>
             </div>
@@ -194,7 +194,7 @@ export function BestStreakWidget({ storageScope }: { storageScope: string }) {
 
           {bestGoal ? <StreakHistoryStrip goal={bestGoal} today={today} /> : <div className="h-2 rounded-full bg-slate-100" />}
 
-          <div className="flex min-w-0 gap-1.5 overflow-hidden">
+          <div className="flex min-w-0 flex-wrap gap-1.5">
             <StreakStatChip label="current run" className="bg-orange-50 text-orange-600" />
             {lastCompletedLabel ? (
               <StreakStatChip label={`last ${lastCompletedLabel}`} className="bg-slate-100 text-slate-500" />

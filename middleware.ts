@@ -13,7 +13,7 @@ import { getToken } from "next-auth/jwt";
 export default async function middleware(req: NextRequest) {
   const { nextUrl } = req;
   const path = nextUrl.pathname;
-  const token = await getToken({ req, secret: process.env.AUTH_SECRET });
+  const token = await getToken({ req, secret: process.env.AUTH_SECRET, secureCookie: process.env.NODE_ENV === "production" });
   const session = token
     ? {
         user: {
@@ -39,13 +39,9 @@ export default async function middleware(req: NextRequest) {
     );
   }
 
-  // DB Visualizer — admin auto-allow; non-admin requires cookie passcode
-  if (path.startsWith("/dbvis") && path !== "/dbvis/login") {
-    if (session.user.isAdmin) return NextResponse.next();
-    const cookie = req.cookies.get("dbvis_auth")?.value;
-    if (!cookie || cookie !== process.env.DBVIS_PASSCODE) {
-      return NextResponse.redirect(new URL("/dbvis/login", nextUrl));
-    }
+  // Database tooling must never be reachable with a shared passcode.
+  if (path === "/dbvis" || path.startsWith("/dbvis/")) {
+    if (!session.user.isAdmin) return new NextResponse(null, { status: 404 });
     return NextResponse.next();
   }
 

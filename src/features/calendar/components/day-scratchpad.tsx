@@ -34,21 +34,17 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [font, setFont] = useState<FontChoice>("sans");
   const [copied, setCopied] = useState(false);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [saveFailed,setSaveFailed] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
-    setText(localStorage.getItem(key) ?? "");
+    try { setText(localStorage.getItem(key) ?? ""); setSaveFailed(false); } catch { setText(""); setSaveFailed(true); }
   }, [key]);
 
   function handleChange(value: string) {
     setText(value);
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => {
-      if (value) localStorage.setItem(key, value);
-      else localStorage.removeItem(key);
-    }, 400);
+    try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); setSaveFailed(false); } catch { setSaveFailed(true); }
   }
 
   function handleCopy() {
@@ -86,34 +82,33 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
   }, [text]);
 
   useEffect(() => () => {
-    if (saveTimer.current) clearTimeout(saveTimer.current);
     if (copyTimer.current) clearTimeout(copyTimer.current);
   }, []);
 
   return (
     <div
-      className={cn("flex flex-col overflow-hidden rounded-2xl shadow-sm", className)}
+      className={cn("flex flex-col overflow-hidden rounded-xl", className)}
       style={{ border: "1px solid rgba(210, 220, 240, 0.8)" }}
     >
       {/* Header */}
       <div
-        className="shrink-0 flex items-center justify-between gap-2 border-b px-4 py-2.5"
+        className="shrink-0 flex items-center justify-between gap-2 border-b px-3 py-0.5"
         style={{ backgroundColor: "#fdf8ee", borderColor: "rgba(225, 205, 160, 0.45)" }}
       >
         <p
-          className="text-[11px] font-bold uppercase tracking-[0.18em]"
+          className="hidden text-xs font-semibold md:block"
           style={{ color: "rgba(175, 135, 90, 0.75)" }}
         >
           Notes
         </p>
 
-        <div className="flex items-center gap-1">
+        <div className="ml-auto flex items-center gap-1">
           {/* Font toggle */}
           <button
             type="button"
             onClick={cycleFont}
             title={`Font: ${font}`}
-            className="flex h-6 w-7 items-center justify-center rounded-md text-[10px] font-semibold transition hover:bg-amber-100/60"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-sm md:h-8 md:w-8 md:text-xs font-semibold transition hover:bg-amber-100/60"
             style={{ color: "rgba(175, 135, 90, 0.75)" }}
           >
             Aa
@@ -123,9 +118,10 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
           <button
             type="button"
             onClick={toggleRtl}
+            aria-label={rtl ? "Switch to left-to-right writing" : "Switch to right-to-left writing"}
             title={rtl ? "Switch to LTR" : "Switch to RTL (Hebrew)"}
             className={cn(
-              "flex h-6 w-7 items-center justify-center rounded-md text-[13px] font-semibold transition",
+              "flex h-11 w-11 items-center justify-center rounded-md text-sm font-semibold transition md:h-8 md:w-8 md:text-[13px]",
               rtl ? "bg-amber-100/80" : "hover:bg-amber-100/60",
             )}
             style={{ color: "rgba(175, 135, 90, 0.75)", fontFamily: "serif" }}
@@ -139,7 +135,7 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
               type="button"
               onClick={() => setShowKeyboard((v) => !v)}
               title={showKeyboard ? "Hide keyboard" : "Show Hebrew keyboard"}
-              className="flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-amber-100/60"
+              className="hidden h-6 w-6 items-center justify-center rounded-md transition hover:bg-amber-100/60 md:flex"
               style={{ color: "rgba(175, 135, 90, 0.75)" }}
             >
               {showKeyboard ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
@@ -151,8 +147,9 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
             type="button"
             onClick={handleCopy}
             title="Copy notes"
+            aria-label="Copy notes"
             className={cn(
-              "flex h-6 items-center justify-center gap-1 rounded-md px-1.5 text-[10px] font-semibold transition",
+              "flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold transition md:min-h-0 md:h-6 md:px-1.5 md:text-[10px]",
               copied ? "bg-emerald-100/80 text-emerald-600" : "hover:bg-amber-100/60",
             )}
             style={copied ? undefined : { color: "rgba(175, 135, 90, 0.75)" }}
@@ -172,7 +169,7 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
       {/* Hebrew soft keyboard */}
       {rtl && showKeyboard && (
         <div
-          className="shrink-0 border-b px-3 py-2"
+          className="hidden shrink-0 border-b px-3 py-2 md:block"
           style={{ backgroundColor: "#fdf6e8", borderColor: "rgba(225, 205, 160, 0.45)" }}
         >
           <div className="flex flex-col gap-1">
@@ -186,7 +183,7 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
                       e.preventDefault(); // keep textarea focus
                       insertChar(char);
                     }}
-                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-[14px] transition hover:bg-amber-50 hover:border-amber-300 active:bg-amber-100"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-[14px] transition hover:bg-amber-50 hover:border-amber-300 active:bg-amber-100"
                     style={{
                       color: "#5a3e1b",
                       fontFamily: "serif",
@@ -204,7 +201,7 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
             <button
               type="button"
               onMouseDown={(e) => { e.preventDefault(); insertChar(" "); }}
-              className="flex h-7 flex-1 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-[10px] text-amber-700/60 transition hover:bg-amber-50"
+              className="flex h-9 flex-1 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-[10px] text-amber-700/60 transition hover:bg-amber-50"
             >
               space
             </button>
@@ -232,7 +229,7 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
                   });
                 }
               }}
-              className="flex h-7 w-14 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-[10px] text-amber-700/60 transition hover:bg-amber-50"
+              className="flex h-9 w-14 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-[10px] text-amber-700/60 transition hover:bg-amber-50"
             >
               ⌫
             </button>
@@ -240,9 +237,10 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
         </div>
       )}
 
+      <p className="px-3 py-1 text-xs text-slate-500 md:hidden" role="status">{saveFailed ? "Notes could not be saved on this device." : "Saved on this device"}</p>
       {/* Ruled paper */}
       <div
-        className="relative min-h-0 flex-1"
+        className="beseder-note-paper relative min-h-[160px] flex-1 md:min-h-[180px]"
         style={{
           backgroundColor: "#fefcf7",
           backgroundImage: [
@@ -255,17 +253,17 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
             rtl
               ? `linear-gradient(
                   to left,
-                  transparent 47px,
-                  rgba(230, 95, 105, 0.4) 47px,
-                  rgba(230, 95, 105, 0.4) 49px,
-                  transparent 49px
+                  transparent calc(var(--note-margin) - 1px),
+                  rgba(230, 95, 105, 0.4) calc(var(--note-margin) - 1px),
+                  rgba(230, 95, 105, 0.4) calc(var(--note-margin) + 1px),
+                  transparent calc(var(--note-margin) + 1px)
                 )`
               : `linear-gradient(
                   to right,
-                  transparent 47px,
-                  rgba(230, 95, 105, 0.4) 47px,
-                  rgba(230, 95, 105, 0.4) 49px,
-                  transparent 49px
+                  transparent calc(var(--note-margin) - 1px),
+                  rgba(230, 95, 105, 0.4) calc(var(--note-margin) - 1px),
+                  rgba(230, 95, 105, 0.4) calc(var(--note-margin) + 1px),
+                  transparent calc(var(--note-margin) + 1px)
                 )`,
           ].join(", "),
         }}
@@ -277,12 +275,13 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
           placeholder={rtl ? "התחל לכתוב…" : "Start writing…"}
           dir={rtl ? "rtl" : "ltr"}
           spellCheck
-          className="absolute inset-0 h-full w-full resize-none bg-transparent focus:outline-none placeholder:text-slate-300/70"
+          aria-label="Daily notes"
+          className="beseder-note-input relative block min-h-[160px] w-full resize-y bg-transparent text-base focus:outline-none placeholder:text-slate-400 md:absolute md:inset-0 md:h-full md:resize-none"
           style={{
             lineHeight: `${LINE_HEIGHT}px`,
             paddingTop: "2px",
-            paddingLeft: rtl ? "16px" : "58px",
-            paddingRight: rtl ? "58px" : "16px",
+            paddingInlineStart: "calc(var(--note-margin) + 10px)",
+            paddingInlineEnd: "16px",
             paddingBottom: "16px",
             fontSize: "13px",
             color: "#374151",

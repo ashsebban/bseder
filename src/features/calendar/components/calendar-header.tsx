@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { SegmentedTabs } from "@/components/ui/tabs";
 import { cn } from "@/lib/cn";
 import type { CalendarView } from "@/features/calendar/types/calendar";
-import type { DayZmanim } from "@/features/calendar/lib/zmanim";
+import { zmanDisplayLabel, type DayZmanim } from "@/features/calendar/lib/zmanim";
 import type { CalendarTimeFormat } from "@/features/settings/types/calendar-preferences";
 import { formatTimeInZone } from "@/features/calendar/lib/time-format";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -21,6 +21,7 @@ interface CalendarHeaderProps {
   subtitle: string;
   selectedDate: Date;
   hebrewYear?: string;
+  hebrewDate?: string;
   locationLabel?: string | null;
   locationTimeZone?: string | null;
   timeFormat: CalendarTimeFormat;
@@ -61,8 +62,8 @@ function getAmbientContext(hour: number) {
       label: "Morning",
       Icon: Sunrise,
       headerClass: "from-amber-50/80 via-sky-50/50 to-white",
-      chipClass: "border-amber-200/70 bg-amber-50/80 text-amber-800",
-      iconClass: "text-amber-500",
+      chipClass: "theme-tertiary",
+      iconClass: "theme-tertiary-icon",
     };
   }
   if (hour >= 11 && hour < 17) {
@@ -70,8 +71,8 @@ function getAmbientContext(hour: number) {
       label: "Daylight",
       Icon: Sun,
       headerClass: "from-sky-50/80 via-white to-white",
-      chipClass: "border-sky-200/70 bg-sky-50/80 text-sky-800",
-      iconClass: "text-sky-500",
+      chipClass: "theme-secondary",
+      iconClass: "theme-secondary-icon",
     };
   }
   if (hour >= 17 && hour < 21) {
@@ -79,16 +80,16 @@ function getAmbientContext(hour: number) {
       label: "Evening",
       Icon: Sunset,
       headerClass: "from-orange-50/70 via-indigo-50/40 to-white",
-      chipClass: "border-orange-200/70 bg-orange-50/80 text-orange-800",
-      iconClass: "text-orange-500",
+      chipClass: "theme-tertiary",
+      iconClass: "theme-tertiary-icon",
     };
   }
   return {
     label: "Night",
     Icon: Moon,
     headerClass: "from-indigo-50/80 via-slate-50/60 to-white",
-    chipClass: "border-indigo-200/70 bg-indigo-50/80 text-indigo-800",
-    iconClass: "text-indigo-500",
+    chipClass: "theme-primary",
+    iconClass: "theme-primary-icon",
   };
 }
 
@@ -109,13 +110,13 @@ function getZmanContext(now: Date | null, zmanim: DayZmanim | null | undefined) 
   const currentName =
     zmanim.periods.find((period) => period.startHour <= hour && period.endHour > hour)?.name ?? null;
   const upcoming = zmanim.periods
-    .filter((period) => period.boundaryTime && period.boundaryTime.getTime() > now.getTime())
+    .filter((period) => period.name !== "Bein HaShmashot" && period.boundaryTime && period.boundaryTime.getTime() > now.getTime())
     .sort((a, b) => (a.boundaryTime?.getTime() ?? 0) - (b.boundaryTime?.getTime() ?? 0))[0];
 
   if (upcoming?.boundaryTime) {
     return {
       currentName,
-      nextLabel: `Next: ${upcoming.name} ${formatRelativeZmanTime(upcoming.boundaryTime, now)}`,
+      nextLabel: `${zmanDisplayLabel(upcoming.name)} ${formatRelativeZmanTime(upcoming.boundaryTime, now)}`,
     };
   }
 
@@ -136,11 +137,12 @@ export function CalendarHeader({
   subtitle,
   selectedDate,
   hebrewYear,
+  hebrewDate,
   locationLabel,
   locationTimeZone,
   timeFormat,
   zmanim,
-  locationHref = "/settings?tab=calendar",
+  locationHref = "/settings?tab=location",
   actionsSlot,
 }: CalendarHeaderProps) {
   const jumpInputType = view === "month" ? "month" : "date";
@@ -189,28 +191,30 @@ export function CalendarHeader({
   }
 
   return (
-    <header className={cn("overflow-hidden rounded-3xl border border-line bg-gradient-to-br px-4 py-3 shadow-soft transition-colors md:px-5", ambient.headerClass)}>
-      <div className="grid gap-x-4 gap-y-2.5 lg:grid-cols-[minmax(0,1fr)_auto]">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 lg:row-start-1">
-          <h1 className="min-w-0 truncate text-2xl font-extrabold leading-tight text-text">
-            {title}
-          </h1>
+    <header className="relative min-w-0 border-b border-line pb-2 pt-0 md:rounded-xl md:border md:bg-white md:px-4 md:py-3">
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 md:grid-cols-1 lg:gap-x-4 lg:grid-cols-[minmax(0,1fr)_auto]">
+        <div className="col-span-2 flex min-w-0 items-center gap-x-1 md:col-span-1 md:flex-wrap md:gap-x-3 md:gap-y-2 lg:row-start-1">
+          <h1 className="hidden min-w-0 break-words text-2xl font-extrabold leading-tight text-text md:block">{title}</h1>
+          <label className="relative flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg text-lg font-semibold leading-tight text-text focus-within:ring-2 focus-within:ring-brand md:hidden">
+            <span className="min-w-0"><span className="block">{view === "day" ? selectedDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : title}</span>{view==="month"&&subtitle&&<span lang="he" dir="rtl" className="block text-left text-xs font-normal text-text-muted">{subtitle}</span>}{view==="day"&&hebrewDate&&<span lang="he" dir="rtl" className="beseder-hebrew-date block text-left text-xs text-text-muted">{hebrewDate}</span>}</span><CalendarDays className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+            <input aria-label={jumpLabel} type={jumpInputType} value={jumpValue} onChange={(event) => handleJumpChange(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+          </label>
           {hebrewYear && (
-            <span className="shrink-0 text-sm font-semibold text-text-muted">{hebrewYear}</span>
+            <span className="hidden shrink-0 text-sm font-semibold text-text-muted md:inline">{hebrewYear}</span>
           )}
 
-          <div className="flex items-center gap-1 rounded-full border border-line bg-white/70 p-1 shadow-soft">
-            <Button variant="ghost" size="sm" className="h-8 w-8 rounded-full px-0" onClick={onPrev} aria-label="Previous">
+          <div className="ml-auto flex shrink-0 items-center gap-0 rounded-xl md:ml-0 md:gap-1 md:rounded-full md:border md:border-line md:bg-white/70 md:p-1 md:shadow-soft">
+            <Button variant="ghost" size="sm" className="h-11 w-11 rounded-lg px-0 md:h-8 md:w-8" onClick={onPrev} aria-label="Previous">
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <Button variant="ghost" size="sm" className="h-8 rounded-full px-2.5 text-[13px]" onClick={onToday}>Today</Button>
-            <Button variant="ghost" size="sm" className="h-8 w-8 rounded-full px-0" onClick={onNext} aria-label="Next">
+            <Button variant="ghost" size="sm" className="min-h-11 rounded-lg px-2 text-sm md:h-8 md:px-2.5" onClick={onToday}>Today</Button>
+            <Button variant="ghost" size="sm" className="h-11 w-11 rounded-lg px-0 md:h-8 md:w-8" onClick={onNext} aria-label="Next">
               <ChevronRight className="h-4 w-4" />
             </Button>
             <button
               type="button"
               onClick={openJumpPicker}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-text-muted transition hover:bg-brand-soft/50 hover:text-text"
+              className="hidden items-center justify-center rounded-full md:inline-flex md:h-8 md:w-8 text-text-muted transition hover:bg-brand-soft/50 hover:text-text"
               aria-label={jumpLabel}
               title={jumpLabel}
             >
@@ -219,39 +223,39 @@ export function CalendarHeader({
           </div>
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 lg:row-start-1 lg:justify-end lg:self-center">
+        <div className="order-3 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0 md:order-none lg:row-start-1 lg:justify-end lg:self-center">
           <Link
             href={locationHref}
             className={cn(
-              "group inline-flex max-w-full items-center gap-2 text-lg font-bold leading-tight transition md:text-xl",
+              "group inline-flex min-h-11 min-w-0 max-w-full items-center gap-1.5 rounded-lg text-sm font-medium leading-tight transition md:min-h-0 md:gap-2 md:text-base md:font-semibold",
               locationLabel ? "text-text hover:text-brand" : "text-brand",
             )}
             aria-label="Change calendar location"
             title="Change calendar location"
           >
             <MapPin className="h-5 w-5 shrink-0 text-text-muted transition group-hover:text-brand" />
-            <span className="truncate">{cityName}</span>
+            <span className="min-w-0 break-words">{cityName}</span>
           </Link>
           {localTime ? (
             <>
               <span className="hidden h-1 w-1 rounded-full bg-text-subtle sm:inline-block" />
-              <span className="text-sm font-bold text-text-muted">{localTime}</span>
+              <span className="hidden text-sm tabular-nums text-text-muted md:inline">{localTime}</span>
             </>
           ) : null}
         </div>
 
-        <div className="flex min-w-0 flex-wrap items-center gap-3 lg:row-start-2 lg:self-center">
-          <SegmentedTabs value={view} onValueChange={onViewChange} options={[...options]} size="sm" />
+        <div className="order-2 col-span-2 flex min-w-0 flex-wrap items-center gap-1 md:col-span-1 md:order-none lg:row-start-2 lg:self-center">
+          <SegmentedTabs value={view} onValueChange={onViewChange} options={[...options]} size="sm" className="grid w-full grid-cols-3 p-0.5 md:inline-flex md:w-auto md:p-1" />
           {subtitle ? (
-            <p className="min-w-0 text-sm text-text-muted">{subtitle}</p>
+            <p className={cn("min-w-0 text-xs text-text-muted md:text-sm",view==="month"&&"hidden md:block md:w-auto md:text-left")} dir={view==="month"?"rtl":undefined}>{subtitle}</p>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 lg:row-start-2 lg:justify-end lg:self-center">
-          <div className={cn("inline-flex h-9 max-w-full items-center gap-2 rounded-full border px-3 text-[12px] font-bold shadow-soft", ambient.chipClass)}>
+        <div className="order-4 flex min-w-0 flex-wrap items-center gap-1 md:order-none lg:row-start-2 lg:justify-end lg:self-center">
+          <div className={cn("inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-lg px-2 text-xs font-medium", view==="month"?"text-text-muted":ambient.chipClass, !zmanContext?.nextLabel && "hidden md:inline-flex")}>
             <AmbientIcon className={cn("h-4 w-4", ambient.iconClass)} />
             {zmanContext?.nextLabel ? (
-              <span className="min-w-0 truncate">{zmanContext.nextLabel}</span>
+              <span className="min-w-0 whitespace-normal">{zmanContext.nextLabel}</span>
             ) : (
               <span>{ambient.label}</span>
             )}
@@ -265,7 +269,7 @@ export function CalendarHeader({
         type={jumpInputType}
         value={jumpValue}
         onChange={(event) => handleJumpChange(event.target.value)}
-        className="pointer-events-none absolute h-0 w-0 opacity-0"
+        className="pointer-events-none absolute hidden h-0 w-0 opacity-0 md:block"
         tabIndex={-1}
         aria-hidden="true"
       />

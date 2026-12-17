@@ -40,6 +40,8 @@ import {
 } from "@/features/calendar/lib/goal-day";
 import { syncTimeCaveatFollowup } from "@/features/calendar/lib/time-caveat-followups";
 import { fetchApi, isAbortError } from "@/lib/api-client";
+import { isCompleteSyncSnapshot } from "@/lib/sync-hydration";
+import { validateSchedule } from "@/features/calendar/lib/schedule-rules";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -100,7 +102,7 @@ export interface UseCalendarDataReturn {
   setDuration: (assignmentId: string, durationMins: number) => void;
   reorderGoals: (prevIds: string[], nextIds: string[]) => void;
   renameGoal: (goalId: string, nextTitle: string) => void;
-  addTask: (title: string, isoDate: string) => void;
+  addTask: (title: string, isoDate: string, scheduledTime?: string, durationMins?: number) => void;
 
   confirmAmountPrompt: (amount: number) => void;
   clearPending: () => void;
@@ -144,7 +146,8 @@ export function useCalendarData({
   const [dayAssignments, setDayAssignments] = useState<DayAssignment[]>([]);
   const [goalOrder, setGoalOrder] = useState<string[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [serverHydrated, setServerHydrated] = useState(false);
+  const [hydratedScope, setHydratedScope] = useState<string | null>(null);
+  const serverHydrated = Boolean(storageScope) && hydratedScope === storageScope;
   const [amountPrompt, setAmountPrompt] = useState<AmountPromptContext | null>(null);
   const [capBlockedGoalId, setCapBlockedGoalId] = useState<string | null>(null);
   const goalsSaveControllerRef = useRef<AbortController | null>(null);
@@ -186,14 +189,14 @@ export function useCalendarData({
       setDayAssignments([]);
       setGoalOrder([]);
       setIsLoaded(false);
-      setServerHydrated(false);
+      setHydratedScope(null);
       return;
     }
     setGoals(loadGoals(storageScope));
     setDayAssignments(loadDayAssignments(storageScope));
     setGoalOrder(loadGoalOrder(storageScope));
     setIsLoaded(true);
-    setServerHydrated(false);
+    setHydratedScope(null);
   }, [storageScope]);
 
   // ── Hydrate from server after local load; server is authoritative ──────────
@@ -209,7 +212,7 @@ export function useCalendarData({
 
       if (cancelled) return;
 
-      if (goalsResult.status === "fulfilled" && Array.isArray(goalsResult.value.goals)) {
+      if (goalsResult.status === "fulfilled" && Array.isArray(goalsResult.value?.goals)) {
         const serverGoals = goalsResult.value.goals;
         setGoals((current) => {
           const serverMap = new Map(serverGoals.map((g) => [g.id, g]));
@@ -232,7 +235,7 @@ export function useCalendarData({
         console.warn("[use-calendar-data] server goals sync failed; keeping local goals:", goalsResult.reason);
       }
 
-      if (assignmentsResult.status === "fulfilled" && Array.isArray(assignmentsResult.value.assignments)) {
+      if (assignmentsResult.status === "fulfilled" && Array.isArray(assignmentsResult.value?.assignments)) {
         const serverAssignments = assignmentsResult.value.assignments;
         setDayAssignments((current) => {
           const serverIds = new Set(serverAssignments.map((a) => a.id));
@@ -251,7 +254,12 @@ export function useCalendarData({
         console.warn("[use-calendar-data] server assignments sync failed; keeping local assignments:", assignmentsResult.reason);
       }
 
-      setServerHydrated(true);
+      if (isCompleteSyncSnapshot(goalsResult, assignmentsResult)) {
+        setHydratedScope(storageScope);
+      } else {
+        // A failed or malformed GET must never enable destructive snapshot PUTs.
+        setHydratedScope(null);
+      }
     })();
 
     return () => {
@@ -279,7 +287,7 @@ export function useCalendarData({
 
   // ── Server sync (goals) ────────────────────────────────────────────────────
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!isLoaded || !serverHydrated) return;
     const t = setTimeout(() => {
       goalsSaveControllerRef.current?.abort();
       const controller = new AbortController();
@@ -301,11 +309,11 @@ export function useCalendarData({
         });
     }, 2000);
     return () => clearTimeout(t);
-  }, [goals, isLoaded]);
+  }, [goals, isLoaded, serverHydrated]);
 
   // ── Server sync (assignments) ──────────────────────────────────────────────
   useEffect(() => {
-    if (!isLoaded) return;
+    if (!isLoaded || !serverHydrated) return;
     const t = setTimeout(() => {
       const persistableAssignments = getPersistableDayAssignments(dayAssignments);
       assignmentsSaveControllerRef.current?.abort();
@@ -328,7 +336,7 @@ export function useCalendarData({
         });
     }, 2000);
     return () => clearTimeout(t);
-  }, [dayAssignments, isLoaded]);
+  }, [dayAssignments, isLoaded, serverHydrated]);
 
   // Flush pending saves immediately when the page is hidden (reload, tab switch, close).
   // keepalive:true lets the fetch complete even as the document unloads.
@@ -869,7 +877,10 @@ export function useCalendarData({
     });
   }, [persistGoals]);
 
-  const addTask = useCallback((title: string, isoDate: string) => {
+  const addTask = useCallback((title: string, isoDate: string, scheduledTime?: string, durationMins?: number) => {
+    title = title.trim();
+    const duration = durationMins ?? preferences.timelineDefaultDurationMins;
+    if (!title || (scheduledTime && validateSchedule(scheduledTime, duration))) return;
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     const newGoal: Goal = { id, title, cadence: "one-time", type: "binary", status: "ongoing", adhoc: true };
     setGoals((prev) => {
@@ -878,11 +889,11 @@ export function useCalendarData({
       return updated;
     });
     setDayAssignments((prev) => {
-      const updated = [...prev, createAssignment(id, isoDate)];
+      const updated = [...prev, createAssignment(id, isoDate, undefined, undefined, undefined, scheduledTime, scheduledTime ? duration : undefined)];
       persistDayAssignments(updated);
       return updated;
     });
-  }, [persistGoals, persistDayAssignments]);
+  }, [persistGoals, persistDayAssignments, preferences.timelineDefaultDurationMins]);
 
   const toggleDate = useCallback((
     goalId: string,

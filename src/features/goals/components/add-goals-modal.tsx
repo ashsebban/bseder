@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { Check, ChevronLeft, ChevronRight, Pencil, Search, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Pencil, Search, X, BookOpen, Sun, CalendarDays, HeartHandshake, Target, Layers, Plus, Sunrise, Flame, Moon } from "lucide-react";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -28,6 +28,7 @@ interface AddGoalsModalProps {
   updatePreference: <K extends keyof CalendarPreferences>(key: K, value: CalendarPreferences[K]) => void;
   setGoals: (goals: Goal[]) => void;
   allowEditActiveGoals?: boolean;
+  browseOnly?: boolean;
   onDone?: () => void;
   title?: string;
   description?: string;
@@ -48,6 +49,7 @@ export function AddGoalsModal({
   updatePreference,
   setGoals,
   allowEditActiveGoals = true,
+  browseOnly = false,
   onDone,
   title = "Browse Goals",
   description = "Add prebuilt Jewish goals to your practice",
@@ -108,8 +110,8 @@ export function AddGoalsModal({
           g.tagline.toLowerCase().includes(q),
       );
     }
-    return result;
-  }, [selectedCategory, search]);
+    return browseOnly ? [...result].sort((a,b)=>Number(goals.some(g=>g.id===a.id))-Number(goals.some(g=>g.id===b.id))) : result;
+  }, [selectedCategory, search, browseOnly, goals]);
 
   function isBundleActive(bundle: Bundle): boolean {
     return bundle.goalIds.every((id) => isActive(id));
@@ -173,7 +175,7 @@ export function AddGoalsModal({
           ? undefined
           : description
       }
-      panelClassName="max-w-2xl w-full"
+      panelClassName={browseOnly?"max-w-3xl w-full rounded-2xl":"max-w-2xl w-full"}
       bodyClassName="overflow-hidden p-0 flex flex-col"
       footer={footer}
     >
@@ -185,10 +187,10 @@ export function AddGoalsModal({
             <button
               type="button"
               onClick={() => setSelectedBundle(null)}
-              className="flex items-center gap-1.5 text-xs font-semibold text-text-muted transition hover:text-text"
+              className="flex min-h-11 items-center gap-1.5 text-sm font-semibold text-text-muted transition hover:text-text"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
-              All Bundles
+              {browseOnly?"All routines":"All Bundles"}
             </button>
             <p className="mt-1.5 text-sm text-text-muted leading-snug">
               {selectedBundle.tagline}
@@ -196,7 +198,7 @@ export function AddGoalsModal({
           </div>
 
           {/* Goal list */}
-          <div className="flex-1 overflow-y-auto px-5 py-4">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
             <div className="flex flex-col gap-2.5">
               {bundleDefs.map((def) => (
                 <GoalCard
@@ -207,6 +209,7 @@ export function AddGoalsModal({
                   onRemove={handleRemove}
                   onEdit={onEdit}
                   allowEdit={allowEditActiveGoals}
+                  browseOnly={browseOnly}
                 />
               ))}
             </div>
@@ -229,13 +232,13 @@ export function AddGoalsModal({
                     : "border-transparent text-text-muted hover:text-text",
                 )}
               >
-                {tab === "individual" ? individualTabLabel : "Bundles"}
+                {tab === "individual" ? individualTabLabel : browseOnly?"Routines":"Bundles"}
               </button>
             ))}
           </div>
 
           {/* Tab content — scrollable */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {activeTab === "individual" ? (
               <IndividualGoalsTab
                 selectedCategory={selectedCategory}
@@ -248,6 +251,7 @@ export function AddGoalsModal({
                 onRemove={handleRemove}
                 onEdit={onEdit}
                 allowEdit={allowEditActiveGoals}
+                  browseOnly={browseOnly}
                 searchPlaceholder={searchPlaceholder}
               />
             ) : (
@@ -255,7 +259,8 @@ export function AddGoalsModal({
                 isBundleActive={isBundleActive}
                 bundleActiveCount={bundleActiveCount}
                 onSelectBundle={setSelectedBundle}
-                onAddBundle={handleAddBundle}
+                onAddBundle={browseOnly?setSelectedBundle:handleAddBundle}
+                browseOnly={browseOnly}
               />
             )}
           </div>
@@ -278,6 +283,7 @@ function IndividualGoalsTab({
   onRemove,
   onEdit,
   allowEdit,
+  browseOnly,
   searchPlaceholder,
 }: {
   selectedCategory: string;
@@ -290,19 +296,21 @@ function IndividualGoalsTab({
   onRemove: (def: PrebuiltGoalDef) => void;
   onEdit: (goal: Goal) => void;
   allowEdit: boolean;
+  browseOnly: boolean;
   searchPlaceholder: string;
 }) {
   return (
-    <div className="flex flex-col gap-3 px-5 py-4">
+    <div className="flex flex-col gap-2 px-3 py-3 md:px-5">
       {/* Search */}
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-subtle" />
         <input
-          type="text"
+          type="search"
+          aria-label="Search goals"
           placeholder={searchPlaceholder}
           value={search}
           onChange={(e) => onSearch(e.target.value)}
-          className="w-full rounded-xl border border-line bg-surface-muted/50 py-2.5 pl-9 pr-3 text-sm text-text placeholder:text-text-subtle transition focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/10"
+          className="w-full rounded-xl border border-line bg-surface-muted/50 min-h-11 py-2 pl-9 pr-3 text-base md:text-sm text-text placeholder:text-text-subtle transition focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/10"
         />
       </div>
 
@@ -314,9 +322,9 @@ function IndividualGoalsTab({
             type="button"
             onClick={() => onSelectCategory(cat)}
             className={cn(
-              "shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition",
+              "min-h-11 shrink-0 rounded-lg px-3 text-xs font-semibold transition",
               cat === selectedCategory
-                ? "bg-brand text-white"
+                ? "bg-brand-soft text-brand"
                 : "bg-surface-muted text-text-muted hover:bg-surface-muted/80 hover:text-text",
             )}
           >
@@ -327,7 +335,7 @@ function IndividualGoalsTab({
 
       {/* Goal list */}
       {filteredGoals.length > 0 ? (
-        <div className="flex flex-col gap-2">
+        <div className={browseOnly?"divide-y divide-line/60 rounded-xl border border-line bg-white px-2":"flex flex-col gap-2"}>
           {filteredGoals.map((def) => (
             <GoalCard
               key={def.id}
@@ -337,6 +345,7 @@ function IndividualGoalsTab({
               onRemove={onRemove}
               onEdit={onEdit}
               allowEdit={allowEdit}
+              browseOnly={browseOnly}
               showCategory={selectedCategory === "All" && !search.trim()}
             />
           ))}
@@ -364,16 +373,20 @@ function BundlesTab({
   bundleActiveCount,
   onSelectBundle,
   onAddBundle,
+  browseOnly=false,
 }: {
   isBundleActive: (bundle: Bundle) => boolean;
   bundleActiveCount: (bundle: Bundle) => number;
   onSelectBundle: (bundle: Bundle) => void;
   onAddBundle: (bundle: Bundle) => void;
+  browseOnly?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-2.5 px-5 py-4">
-      {BUNDLES.map((bundle) => {
+    <div className="flex flex-col gap-2 px-3 py-3 md:px-5">
+      {(browseOnly?[...BUNDLES].sort((a,b)=>Number(isBundleActive(a))-Number(isBundleActive(b))):BUNDLES).map((bundle) => {
         const allActive = isBundleActive(bundle);
+        const name=bundle.name.toLowerCase();
+        const BundleIcon=name.includes("shabbos")?Flame:name.includes("chesed")?HeartHandshake:name.includes("shema")?Moon:name.includes("tefillin")?Sunrise:name.includes("daven")?Sun:name.includes("sukkot")?CalendarDays:Layers;
         const activeCount = bundleActiveCount(bundle);
         const previewDefs = bundle.goalIds
           .slice(0, 8)
@@ -384,11 +397,11 @@ function BundlesTab({
         return (
           <div
             key={bundle.id}
-            className="flex items-start gap-3.5 rounded-2xl border border-line/60 bg-white p-4 transition hover:border-line hover:shadow-sm"
+            className="flex items-start gap-2 rounded-xl border border-line/60 bg-white p-3 transition hover:border-line hover:shadow-sm"
           >
             {/* Emoji icon */}
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-2xl">
-              {bundle.emoji}
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
+              <BundleIcon className="h-5 w-5"/>
             </div>
 
             {/* Content */}
@@ -406,7 +419,7 @@ function BundlesTab({
               </p>
 
               {/* Inline emoji preview */}
-              <div className="mt-2.5 flex items-center gap-1">
+              <div className="mt-2 hidden flex-wrap items-center gap-1 md:flex">
                 {previewDefs.map((def) => (
                   <span key={def.id} className="text-base leading-none" title={def.name}>
                     {def.emoji}
@@ -431,17 +444,17 @@ function BundlesTab({
                   className="shrink-0"
                   onClick={() => onAddBundle(bundle)}
                 >
-                  Add all
+                  {browseOnly?"Review":"Add all"}
                 </Button>
               )}
-              <button
+              {(!browseOnly||allActive)&&<button
                 type="button"
                 onClick={() => onSelectBundle(bundle)}
                 className="flex items-center gap-0.5 text-xs font-semibold text-text-muted transition hover:text-brand"
               >
                 View
                 <ChevronRight className="h-3.5 w-3.5" />
-              </button>
+              </button>}
             </div>
           </div>
         );
@@ -460,6 +473,7 @@ function GoalCard({
   onEdit,
   allowEdit = true,
   showCategory = false,
+  browseOnly = false,
 }: {
   def: PrebuiltGoalDef;
   activeGoal: Goal | undefined;
@@ -468,8 +482,12 @@ function GoalCard({
   onEdit: (goal: Goal) => void;
   allowEdit?: boolean;
   showCategory?: boolean;
+  browseOnly?: boolean;
 }) {
   const active = !!activeGoal;
+  const categoryTone=def.category==="Learning"?"bg-emerald-50 text-emerald-700":def.category==="Shabbos"?"bg-amber-50 text-amber-700":def.category==="Jewish Calendar"?"bg-violet-50 text-violet-700":def.category==="Tzedakah & Chesed"?"bg-rose-50 text-rose-700":"bg-brand-soft text-brand";
+   const CategoryIcon = def.category==="Tefila"?Sun:def.category==="Learning"?BookOpen:def.category==="Jewish Calendar"||def.category==="Shabbos"?CalendarDays:def.category==="Tzedakah & Chesed"?HeartHandshake:Target;
+  if (browseOnly) return <div className="flex min-h-16 items-center gap-2 py-2 md:gap-3"><span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",categoryTone)}><CategoryIcon className="h-4 w-4" aria-hidden="true"/></span><div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{def.name}</p>{showCategory&&<p className="text-[11px] font-medium text-text-muted">{def.category}</p>}<p className="mt-0.5 break-words text-xs leading-snug text-text-muted">{def.tagline}</p></div>{active?<span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-success"><Check className="h-4 w-4"/>Added</span>:<button type="button" onClick={()=>onAdd(def)} aria-label={"Add "+def.name} className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand"><Plus className="h-4 w-4"/>Add</button>}</div>;
 
   return (
     <div
