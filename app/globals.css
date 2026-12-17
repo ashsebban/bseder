@@ -1899,3 +1899,32 @@ html[data-appearance]:is([data-theme="avatiach"],[data-theme="sababa"],[data-the
 .beseder-gallery-art.beseder-theme-preview-header[data-preview-theme="ohr & choshech"][data-preview-mode="dark"] {
   background: radial-gradient(70% 90% at 78% 8%, rgb(255 244 214 / .38), rgb(255 236 190 / .1) 45%, transparent 70%), url("/themes/creation/choshech.svg") center / 100% 100% no-repeat !important;
 }
+/* The Four Holy Cities art is a long banner drawn to stretch (preserveAspectRatio="none"), so it
+   has no shape of its own and fills whatever box it is given; stretched into a card it towers.
+   In the gallery each city keeps its true proportions (360 wide by 62 or 82 high), sits on the
+   ground at most of the card's height, and the sky above continues in the art's own top colour,
+   so the card shows the skyline rather than a close-up of one building. */
+.beseder-gallery-art.beseder-theme-preview-header[data-preview-theme="jerusalem"][data-preview-mode="light"] {
+  background: var(--beseder-custom-art) 55% 100% / calc(var(--gallery-art-height) * 0.62 * 360 / 62) calc(var(--gallery-art-height) * 0.62) no-repeat, #fff1cf !important;
+}
+.beseder-gallery-art.beseder-theme-preview-header[data-preview-theme="jerusalem"][data-preview-mode="dark"] {
+  background: var(--beseder-custom-art) 55% 100% / calc(var(--gallery-art-height) * 0.62 * 360 / 62) calc(var(--gallery-art-height) * 0.62) no-repeat, #171b2b !important;
+}
+.beseder-gallery-art.beseder-theme-preview-header[data-preview-theme="tzfat"][data-preview-mode="light"] {
+  background: var(--beseder-custom-art) 50% 100% / calc(var(--gallery-art-height) * 0.72 * 360 / 82) calc(var(--gallery-art-height) * 0.72) no-repeat, linear-gradient(90deg, #cae3f2, #d1e6f2, #d7e9f1) !important;
+}
+.beseder-gallery-art.beseder-theme-preview-header[data-preview-theme="tzfat"][data-preview-mode="dark"] {
+  background: var(--beseder-custom-art) 50% 100% / calc(var(--gallery-art-height) * 0.72 * 360 / 82) calc(var(--gallery-art-height) * 0.72) no-repeat, linear-gradient(90deg, #1e273c, #242d44, #2b344b) !important;
+}
+.beseder-gallery-art.beseder-theme-preview-header[data-preview-theme="chevron"][data-preview-mode="light"] {
+  background: var(--beseder-custom-art) 57% 100% / calc(var(--gallery-art-height) * 0.72 * 360 / 82) calc(var(--gallery-art-height) * 0.72) no-repeat, #bfd3d7 !important;
+}
+.beseder-gallery-art.beseder-theme-preview-header[data-preview-theme="chevron"][data-preview-mode="dark"] {
+  background: var(--beseder-custom-art) 57% 100% / calc(var(--gallery-art-height) * 0.72 * 360 / 82) calc(var(--gallery-art-height) * 0.72) no-repeat, #2a2b37 !important;
+}
+.beseder-gallery-art.beseder-theme-preview-header[data-preview-theme="tiberias"][data-preview-mode="light"] {
+  background: var(--beseder-custom-art) 60% 100% / calc(var(--gallery-art-height) * 0.72 * 360 / 82) calc(var(--gallery-art-height) * 0.72) no-repeat, #c3e5ee !important;
+}
+.beseder-gallery-art.beseder-theme-preview-header[data-preview-theme="tiberias"][data-preview-mode="dark"] {
+  background: var(--beseder-custom-art) 60% 100% / calc(var(--gallery-art-height) * 0.72 * 360 / 82) calc(var(--gallery-art-height) * 0.72) no-repeat, #172c3d !important;
+}
