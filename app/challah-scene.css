@@ -1,0 +1,81 @@
+/* Challah animated header, mounted by src/components/layout/challah-scene.tsx.
+   A Friday kitchen: by day the braided dough waits on a floured board while flour
+   dust drifts in the sunbeam; as night falls the loaves rise and bake golden,
+   steam curls up, the oven glows and stars come out over the rooftops.
+   Everything holds still for reduced motion or when celestial motion is off. */
+.beseder-challah-scene { display: none; }
+html[data-theme="challah"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-challah-scene[data-inline-ready="true"] {
+  display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+}
+/* Once the kitchen is in place it replaces the static loaf, textile and band. */
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] body nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) {
+  background: none !important; isolation: isolate;
+}
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-header-art::before,
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-header-art::after,
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"])::before,
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"])::after {
+  content: none !important;
+}
+.beseder-challah-scene > div { position: absolute; inset: 0; }
+.beseder-challah-scene > div > svg { display: block; width: 100%; height: 100%; }
+.beseder-challah-scene .challah-day { background: #F3E4C9; }
+.beseder-challah-scene .challah-night { background: #33251E; opacity: 0; transition: opacity 1.6s cubic-bezier(.4,0,.2,1); }
+html[data-appearance="dark"] .beseder-challah-scene .challah-night { opacity: 1; }
+
+/* The sun sinks below the rooftops as the moon rises in the window. */
+.beseder-challah-scene .cs-celestial { transition: transform 1.6s cubic-bezier(.4,0,.2,1); }
+.beseder-challah-scene [data-cs-body="sun"] { transform: translateY(0); }
+.beseder-challah-scene [data-cs-body="moon"] { transform: translateY(46px); }
+html[data-appearance="dark"] .beseder-challah-scene [data-cs-body="sun"] { transform: translateY(46px); }
+html[data-appearance="dark"] .beseder-challah-scene [data-cs-body="moon"] { transform: translateY(0); }
+
+/* Flour dust floats up through the morning light. */
+.beseder-challah-scene .cs-dust { animation: cs-dust 9s ease-in-out infinite; }
+.beseder-challah-scene .cs-beam { animation: cs-beam 7s ease-in-out infinite alternate; }
+
+/* The dough rises and bakes while the kitchen darkens. */
+.beseder-challah-scene .cs-rise { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.94, .8); transition: transform 2.4s cubic-bezier(.2,.8,.3,1) .5s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-rise { transform: scale(1); }
+
+/* Fresh from the oven. */
+.beseder-challah-scene .cs-steam { opacity: 0; animation: cs-steam 3.6s ease-out infinite; }
+.beseder-challah-scene .cs-oven-glow { animation: cs-oven 2.6s ease-in-out infinite alternate; }
+.beseder-challah-scene .cs-oven-spill { animation: cs-spill 3.2s ease-in-out infinite alternate; }
+.beseder-challah-scene .cs-twinkle { animation: cs-twinkle 3.4s ease-in-out infinite alternate; }
+.beseder-challah-scene .cs-lit { animation: cs-lit 6s ease-in-out infinite alternate; }
+
+/* Only the visible layer animates. */
+html[data-appearance="light"] .beseder-challah-scene .challah-night *,
+html[data-appearance="dark"] .beseder-challah-scene .challah-day * { animation-play-state: paused; }
+
+@keyframes cs-dust {
+  0% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: .9; }
+  50% { transform: translate(5px, -6px); }
+  80% { opacity: .7; }
+  100% { transform: translate(-3px, -13px); opacity: 0; }
+}
+@keyframes cs-beam { from { opacity: .75; } to { opacity: 1; } }
+@keyframes cs-steam {
+  0% { transform: translateY(4px); opacity: 0; }
+  30% { opacity: .55; }
+  100% { transform: translateY(-9px); opacity: 0; }
+}
+@keyframes cs-oven { from { opacity: .82; } to { opacity: 1; } }
+@keyframes cs-spill { from { opacity: .7; } to { opacity: 1; } }
+@keyframes cs-twinkle { from { opacity: .35; } to { opacity: 1; } }
+@keyframes cs-lit { 0%, 70% { opacity: 1; } 100% { opacity: .55; } }
+
+html[data-celestial-motion="off"] .beseder-challah-scene :is(.challah-night, .cs-celestial, .cs-rise) { transition: none !important; }
+html[data-celestial-motion="off"] .beseder-challah-scene * { animation: none !important; }
+html[data-celestial-motion="off"] .beseder-challah-scene .cs-steam { opacity: .4; }
+@media (prefers-reduced-motion: reduce) {
+  .beseder-challah-scene :is(.challah-night, .cs-celestial, .cs-rise) { transition: none !important; }
+  .beseder-challah-scene * { animation: none !important; }
+  .beseder-challah-scene .cs-steam { opacity: .4; }
+}
+
+/* Keep the app name legible over the shelf and flour bowl. */
+html[data-theme="challah"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #4A3523; text-shadow: 0 0 4px #F8EEDC, 0 0 10px #F8EEDC; }
+html[data-theme="challah"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #FFF1DC; text-shadow: 0 0 5px #2C211C, 0 0 10px #2C211C; }
