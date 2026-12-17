@@ -402,6 +402,26 @@ def open_book(s: Svg, c, x: float):
           f'<path d="M{gx + 3.6} {gy - .4}q.9 -.9 1.8 0M{gx - 3.6} {gy}l-4 -2M{gx + 12.6} {gy}l4 -2"/></g>')
 
 
+def siddur(s: Svg, c, x: float):
+    """A small siddur, opened to Havdalah, beside the spice tower."""
+    ln = c["line"]
+    y = TABLE_Y + 3
+    shadow(s, c, x, y + 2.6, 20, 1.8, .32)
+    s.add(f'<path d="M{x - 18} {y + 1.4}L{x - 16} {y - 5}L{x} {y - 4.4}L{x + 16} {y - 5}L{x + 18} {y + 1.4}L{x} {y + 2}Z" fill="{c["book"]}" stroke="{ln}" stroke-width=".7"/>')
+    s.add(f'<path d="M{x - 17} {y + .4}H{x + 17}" stroke="{c["trim"]}" stroke-width=".7"/>')
+    for side in (-1, 1):
+        s.add(f'<path d="M{x} {y + .6}C{x + side * 5} {y - 1.6} {x + side * 11} {y - 1} {x + side * 16.5} {y - .2}L{x + side * 14.6} {y - 6}'
+              f'C{x + side * 10} {y - 6.8} {x + side * 4.6} {y - 7.4} {x} {y - 5.2}Z" fill="{c["page"]}" stroke="{ln}" stroke-width=".55"/>')
+        for k in range(3):
+            yy = y - 4.4 + k * 1.5
+            x0 = x + side * 3 if side > 0 else x - 13.4 + k * .3
+            s.add(f'<path d="M{fmt(x0)} {fmt(yy)}h{fmt(10.4 - k * .3)}" stroke="{c["frame"]}" stroke-width=".55" stroke-dasharray="2.2 .8" opacity=".75"/>')
+    # Ribbon marker and the heading of the page in gold.
+    s.add(f'<path d="M{x - 9} {y - 6.4}h6" stroke="{c["trim"]}" stroke-width=".9"/>')
+    s.add(f'<path d="M{x + .4} {y - 5}V{y + 4}l1.2 -1.2 1 1.4" stroke="{c["wine_hi"]}" stroke-width=".9" fill="none" stroke-linejoin="round"/>')
+    s.add(f'<path d="M{x} {y - 5.2}V{y + .6}" stroke="{ln}" stroke-width=".45"/>')
+
+
 def teacup(s: Svg, c, x: float):
     ln = c["line"]
     y = TABLE_Y + 1
@@ -596,7 +616,8 @@ def build(mode: str) -> str:
         # one piece at a time.
         books(s, c, 186)
         steps = [lambda: tray(s, c), lambda: spice_tower(s, c, 332, True), lambda: candle(s, c, True),
-                 lambda: cup(s, c, 412, True), lambda: matches(s, c, 440, True)]
+                 lambda: cup(s, c, 412, True), lambda: matches(s, c, 440, True),
+                 lambda: siddur(s, c, 290)]
         for i, draw in enumerate(steps):
             s.add(f'<g class="hv-place" style="--hv-place:{i}">')
             draw()
