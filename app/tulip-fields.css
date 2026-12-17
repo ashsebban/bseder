@@ -1,0 +1,82 @@
+/* Tulip Fields · Dutch bulb fields. Painted once from scripts/themes/tulip-fields.py.
+   Day and night are static images that cross-fade by opacity; only the small sun and
+   moon move, clipped to the sky so they set behind the distant hills and cottages.
+   Night is a warm, lamp-lit "Grandma's porch" evening: plum sky, honey moon. */
+@property --tulip-orbit {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: false;
+}
+:is(html[data-theme="tulip fields"], [data-preview-theme="tulip fields"]) {
+  --tulip-day: url("/themes/bloom/tulip/day.webp?v=1");
+  --tulip-night: url("/themes/bloom/tulip/night.webp?v=1");
+  --tulip-sun: url("/themes/bloom/tulip/sun.svg?v=1");
+  --tulip-moon: url("/themes/bloom/tulip/moon.svg?v=1");
+  --beseder-custom-ink: #482a24;
+}
+html[data-theme="tulip fields"][data-appearance="dark"] {
+  --beseder-custom-ink: #fbeedd;
+}
+html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  isolation: isolate;
+  background: #f4dcc4 var(--tulip-day) center / auto 100% no-repeat !important;
+}
+html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::before,
+html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::before {
+  background: #2a1b2c var(--tulip-night) center / auto 100% no-repeat;
+  opacity: 0;
+}
+html[data-theme="tulip fields"][data-appearance="dark"] nav[aria-label="Main navigation"]::before {
+  opacity: 1;
+}
+/* A window two banner-heights wide over the sun's column (scene x 116–252; the scene's
+   centre is x 195, the sun's x 184). The variable belongs only to this pseudo-element. */
+html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::after {
+  --tulip-orbit: 0;
+  --sun-y: calc(var(--tulip-orbit) * var(--beseder-nav-height) * .62);
+  --moon-y: calc((1 - var(--tulip-orbit)) * var(--beseder-nav-height) * .62);
+  inset: 0 auto 0 calc(50% - var(--beseder-nav-height) * 79 / 68);
+  width: calc(2 * var(--beseder-nav-height));
+  background-image: var(--tulip-sun), var(--tulip-moon);
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-position: center var(--sun-y), center var(--moon-y);
+  clip-path: polygon(0 0,100% 0,100% 52.9%,97.1% 43.8%,94.1% 40.1%,91.2% 38.2%,88.2% 38.2%,85.3% 38.2%,82.4% 38.2%,79.4% 41.2%,76.5% 52.6%,73.5% 46.3%,70.6% 49.3%,67.6% 53.7%,64.7% 55.1%,61.8% 55.1%,58.8% 55.5%,55.9% 53.7%,52.9% 54.4%,50% 54.4%,47.1% 51.1%,44.1% 52.2%,41.2% 52.9%,38.2% 51.8%,35.3% 52.9%,32.4% 52.9%,29.4% 51.5%,26.5% 53.7%,23.5% 55.1%,20.6% 54.8%,17.6% 54%,14.7% 51.5%,11.8% 57%,8.8% 42.3%,5.9% 42.3%,2.9% 44.1%,0 46.7%);
+}
+html[data-theme="tulip fields"][data-appearance="dark"] nav[aria-label="Main navigation"]::after {
+  --tulip-orbit: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="tulip fields"][data-celestial-motion="on"] nav[aria-label="Main navigation"]::before {
+    transition: opacity 1.65s ease-in-out;
+  }
+  html[data-theme="tulip fields"][data-celestial-motion="on"] nav[aria-label="Main navigation"]::after {
+    transition: --tulip-orbit 1.65s ease-in-out;
+  }
+}
+html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,
+html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
+  content: none !important;
+}
+/* Settings previews are static. */
+.beseder-theme-preview-header[data-preview-theme="tulip fields"][data-preview-mode] {
+  background: var(--tulip-sun) center / auto 100% no-repeat,
+    var(--tulip-day) center / auto 100% no-repeat !important;
+}
+.beseder-theme-preview-header[data-preview-theme="tulip fields"][data-preview-mode="dark"] {
+  background: var(--tulip-moon) center / auto 100% no-repeat,
+    var(--tulip-night) center / auto 100% no-repeat !important;
+}
+@media (min-width: 768px) {
+  html[data-theme="tulip fields"] .beseder-nav-links {
+    background: rgb(var(--color-surface) / .92);
+    border-radius: 10px;
+  }
+}

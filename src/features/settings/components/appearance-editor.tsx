@@ -948,7 +948,7 @@ const catalog: Collection[] = [
       },
       {
         "name": "Tulip Fields",
-        "description": "Coral tulips, apricot and meadow green",
+        "description": "Dutch bulb fields · Coral tulips by day, a lamp-lit plum evening by night",
         "light": [
           "#F9EFE7",
           "#FFFBF6",
@@ -958,12 +958,12 @@ const catalog: Collection[] = [
           "#526C4E"
         ],
         "dark": [
-          "#1D252D",
-          "#2C343D",
-          "#E9907C",
-          "#E2AC76",
-          "#F7ECE0",
-          "#91AE91"
+          "#2A1D26",
+          "#3B2A33",
+          "#EFA08C",
+          "#E6B67E",
+          "#FBEEDD",
+          "#AFB98E"
         ],
         "preserve": false
       }
