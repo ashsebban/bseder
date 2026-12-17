@@ -185,7 +185,7 @@ html:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-
    These rules are scoped to Lavender in both modes; no changes to other themes. */
 html[data-theme="lavender hills"][data-appearance="light"] {
   --lavender-page-top: #D0C8E8;
-  --atmo-canvas: linear-gradient(180deg, #D0C8E8 0%, #D0C8E8 var(--beseder-nav-height), #E5DDF0 30%, #F0E5F4 52%, #F8F5F2 100%);
+  --atmo-canvas: linear-gradient(180deg, #D0C8E8 0%, #D0C8E8 var(--bloom-fade-end), #E5DDF0 30%, #F0E5F4 52%, #F8F5F2 100%);
   --atmo-card: linear-gradient(160deg, #FDF8FC, #FDF8FC 72%, #FAF5F8);
   --atmo-card-line: #DCD1E6;
   --atmo-hero: linear-gradient(125deg, #F6E8EB, #FDF8FC);
@@ -209,7 +209,7 @@ html[data-theme="lavender hills"][data-appearance="light"] {
 }
 html[data-theme="lavender hills"][data-appearance="dark"] {
   --lavender-page-top: #24213F;
-  --atmo-canvas: linear-gradient(180deg, #24213F 0%, #24213F var(--beseder-nav-height), #292944 40%, #1D2239 100%);
+  --atmo-canvas: linear-gradient(180deg, #24213F 0%, #24213F var(--bloom-fade-end), #292944 40%, #1D2239 100%);
   --atmo-card: linear-gradient(160deg, #3D3558, #39334F);
   --atmo-card-line: #52426C;
   --atmo-hero: linear-gradient(125deg, #3D3558, #292944);
@@ -238,13 +238,6 @@ html[data-theme="lavender hills"][data-appearance] {
 html[data-theme="lavender hills"][data-appearance="dark"] { --lavender-track-rgb: 82 66 108; }
 html[data-theme="lavender hills"][data-appearance] body { background: var(--atmo-canvas); background-attachment: fixed; }
 html[data-theme="lavender hills"][data-appearance] .min-h-screen.bg-canvas { background: transparent; }
-html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
-  border-bottom-color: transparent;
-  background: linear-gradient(180deg, transparent 73%, var(--lavender-page-top) 100%), var(--lavender-day) center / auto 100% repeat-x;
-}
-html[data-theme="lavender hills"][data-appearance] nav[aria-label="Main navigation"]::before {
-  background: linear-gradient(180deg, transparent 73%, var(--lavender-page-top) 100%), var(--lavender-night) center / auto 100% repeat-x;
-}
 html[data-theme="lavender hills"][data-appearance] .beseder-nav-brand {
   background: rgb(var(--color-surface) / .93);
   border-radius: 12px;
@@ -295,7 +288,7 @@ html[data-theme="lavender hills"][data-appearance] .beseder-species-progress::af
    Sakura: powder-blue lake reflections, translucent petals and indigo shadows. */
 html[data-theme="rose garden"][data-appearance="light"] {
   --bloom-page-top: #F8D8DC;
-  --atmo-canvas: linear-gradient(180deg, #F8D8DC 0 var(--beseder-nav-height), #FCEEF0 40%, #FFF8F6 100%);
+  --atmo-canvas: linear-gradient(180deg, #F8D8DC 0 var(--bloom-fade-end), #FCEEF0 40%, #FFF8F6 100%);
   --atmo-card: linear-gradient(155deg, #FFFAF9, #FFF8F6);
   --atmo-card-line: #E9CCD4;
   --atmo-hero: linear-gradient(125deg, #FCE4EB, #FFFAF9);
@@ -321,7 +314,7 @@ html[data-theme="rose garden"][data-appearance="light"] {
 }
 html[data-theme="rose garden"][data-appearance="dark"] {
   --bloom-page-top: #321932;
-  --atmo-canvas: linear-gradient(180deg, #321932 0 var(--beseder-nav-height), #332132 40%, #251D2A 100%);
+  --atmo-canvas: linear-gradient(180deg, #321932 0 var(--bloom-fade-end), #332132 40%, #251D2A 100%);
   --atmo-card: linear-gradient(155deg, #44283E, #3E2739);
   --atmo-card-line: #6C465E;
   --atmo-hero: linear-gradient(125deg, #44283E, #332132);
@@ -347,7 +340,7 @@ html[data-theme="rose garden"][data-appearance="dark"] {
 }
 html[data-theme="cherry blossom lake"][data-appearance="light"] {
   --bloom-page-top: #C9D9EA;
-  --atmo-canvas: linear-gradient(180deg, #C9D9EA 0 var(--beseder-nav-height), #DEE5F0 27%, #E7EAF2 45%, #FBF6F8 100%);
+  --atmo-canvas: linear-gradient(180deg, #C9D9EA 0 var(--bloom-fade-end), #DEE5F0 27%, #E7EAF2 45%, #FBF6F8 100%);
   --atmo-card: linear-gradient(155deg, #FFF8F9, #FBF6F8);
   --atmo-card-line: #D8C8D6;
   --atmo-hero: linear-gradient(125deg, #FBF6F8, #FFF8F9 48%, #E7EAF2);
@@ -377,7 +370,7 @@ html[data-theme="cherry blossom lake"][data-appearance="light"] {
 }
 html[data-theme="cherry blossom lake"][data-appearance="dark"] {
   --bloom-page-top: #354466;
-  --atmo-canvas: linear-gradient(180deg, #354466 0 var(--beseder-nav-height), #253256 36%, #1A2448 100%);
+  --atmo-canvas: linear-gradient(180deg, #354466 0 var(--bloom-fade-end), #253256 36%, #1A2448 100%);
   --atmo-card: linear-gradient(155deg, #2B385A, #2B385A);
   --atmo-card-line: #536286;
   --atmo-hero: linear-gradient(125deg, #3E426A, #253256);
@@ -407,19 +400,6 @@ html[data-theme="cherry blossom lake"][data-appearance="dark"] {
 html[data-theme="rose garden"][data-appearance] { --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M12%2015C8%2010%202%2013%204%2018c5%200%207-1%208-3Zm0%200c4-5%2010-3%208%203-5%200-7-1-8-3Z%22%20fill%3D%22%23365840%22%2F%3E%3Cpath%20d%3D%22M12%204c4-5%2010%200%208%205%205%204%200%2010-5%208-5%205-12%200-11-5C-1%207%205%202%209%205z%22%20fill%3D%22%23A81A3C%22%2F%3E%3Cpath%20d%3D%22M12%205c6-3%2010%205%204%209-5%203-11-1-9-5%201-3%206-4%207-1%201%202-3%203-4%201%22%20fill%3D%22none%22%20stroke%3D%22%23F9AAA0%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"); }
 html[data-theme="cherry blossom lake"][data-appearance] { --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-10%20-10%2020%2020%22%3E%3Cg%20fill%3D%22%23F3D9E2%22%20stroke%3D%22%23A05B72%22%20stroke-width%3D%22.55%22%3E%3Cellipse%20cy%3D%22-4.5%22%20rx%3D%223.4%22%20ry%3D%224.8%22%20transform%3D%22rotate%280%29%22%2F%3E%3Cellipse%20cy%3D%22-4.5%22%20rx%3D%223.4%22%20ry%3D%224.8%22%20transform%3D%22rotate%2872%29%22%2F%3E%3Cellipse%20cy%3D%22-4.5%22%20rx%3D%223.4%22%20ry%3D%224.8%22%20transform%3D%22rotate%28144%29%22%2F%3E%3Cellipse%20cy%3D%22-4.5%22%20rx%3D%223.4%22%20ry%3D%224.8%22%20transform%3D%22rotate%28216%29%22%2F%3E%3Cellipse%20cy%3D%22-4.5%22%20rx%3D%223.4%22%20ry%3D%224.8%22%20transform%3D%22rotate%28288%29%22%2F%3E%3C%2Fg%3E%3Ccircle%20r%3D%222%22%20fill%3D%22%23A05B72%22%2F%3E%3Ccircle%20r%3D%22.75%22%20fill%3D%22%23FFF8F9%22%2F%3E%3C%2Fsvg%3E"); }
 
-/* Feather only the lower artwork; leave sun/moon movement and hit areas intact. */
-html[data-theme="rose garden"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
-  background: linear-gradient(180deg, transparent 73%, var(--bloom-page-top) 100%), var(--rose-day-field) center / auto 100% repeat-x, var(--rose-clouds) center / auto 100% no-repeat, var(--rose-day-sky) !important;
-}
-html[data-theme="rose garden"][data-appearance] nav[aria-label="Main navigation"]::before {
-  background: linear-gradient(180deg, transparent 73%, var(--bloom-page-top) 100%), var(--rose-night-field) center / auto 100% repeat-x, var(--rose-night-sky);
-}
-html[data-theme="cherry blossom lake"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
-  background: linear-gradient(180deg, transparent 68%, var(--bloom-page-top) 100%), var(--sakura-day) center / auto 100% no-repeat, var(--bloom-page-top) !important;
-}
-html[data-theme="cherry blossom lake"][data-appearance] nav[aria-label="Main navigation"]::before {
-  background: linear-gradient(180deg, transparent 68%, var(--bloom-page-top) 100%), var(--sakura-night) center / auto 100% no-repeat, var(--bloom-page-top);
-}
 html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-appearance] nav[aria-label="Main navigation"] {
   border-bottom-color: transparent;
 }
@@ -508,10 +488,10 @@ html[data-theme="rose garden"][data-appearance] nav[aria-label="Main navigation"
   clip-path: inset(0 0 20% 0);
 }
 html[data-theme="rose garden"][data-appearance="light"] {
-  --atmo-canvas: linear-gradient(180deg, #F8D8DC 0 var(--beseder-nav-height), #FCEEF0 calc(var(--beseder-nav-height) + 180px), #FFF8F6 calc(var(--beseder-nav-height) + 620px));
+  --atmo-canvas: linear-gradient(180deg, #F8D8DC 0 var(--bloom-fade-end), #FCEEF0 calc(var(--beseder-nav-height) + 180px), #FFF8F6 calc(var(--beseder-nav-height) + 620px));
 }
 html[data-theme="rose garden"][data-appearance="dark"] {
-  --atmo-canvas: linear-gradient(180deg, #321932 0 var(--beseder-nav-height), #332132 calc(var(--beseder-nav-height) + 180px), #251D2A calc(var(--beseder-nav-height) + 620px));
+  --atmo-canvas: linear-gradient(180deg, #321932 0 var(--bloom-fade-end), #332132 calc(var(--beseder-nav-height) + 180px), #251D2A calc(var(--beseder-nav-height) + 620px));
 }
 /* iOS may size a fixed body gradient to the entire 24-hour schedule.
    Put the short, explicitly sized transition on the page shell instead. */
@@ -526,7 +506,7 @@ html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"])[data-appe
    Keep pink for the action and a lavender-grey petal shadow for the active tab. */
 html[data-theme="cherry blossom lake"][data-appearance="light"] {
   --bloom-page-top: #DEE5F0;
-  --atmo-canvas: linear-gradient(180deg, #DEE5F0 0 var(--beseder-nav-height), #EBEAF1 calc(var(--beseder-nav-height) + 86px), #F7EFF4 calc(var(--beseder-nav-height) + 260px), #FBF6F8 calc(var(--beseder-nav-height) + 540px));
+  --atmo-canvas: linear-gradient(180deg, #DEE5F0 0 var(--bloom-fade-end), #EBEAF1 calc(var(--beseder-nav-height) + 86px), #F7EFF4 calc(var(--beseder-nav-height) + 260px), #FBF6F8 calc(var(--beseder-nav-height) + 540px));
   --atmo-primary: linear-gradient(125deg, #F4DCE6, #EAC5D6);
   --atmo-active: linear-gradient(125deg, #E7EAF2, #DEDCEA);
   --bloom-chip-ink: #51435F;
@@ -535,7 +515,7 @@ html[data-theme="cherry blossom lake"][data-appearance="light"] {
   --bloom-tab-line: #C6BFD1;
 }
 html[data-theme="cherry blossom lake"][data-appearance="dark"] {
-  --atmo-canvas: linear-gradient(180deg, #354466 0 var(--beseder-nav-height), #253256 calc(var(--beseder-nav-height) + 180px), #1A2448 calc(var(--beseder-nav-height) + 580px));
+  --atmo-canvas: linear-gradient(180deg, #354466 0 var(--bloom-fade-end), #253256 calc(var(--beseder-nav-height) + 180px), #1A2448 calc(var(--beseder-nav-height) + 580px));
   --atmo-active: linear-gradient(125deg, #BDA9D0, #D6BFD9);
   --bloom-chip-ink: #F5EBF1;
   --bloom-chip-surface: #3E426A;
@@ -625,3 +605,91 @@ html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-co
 html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#fb923c"] { background-color: #D6BFD9 !important; }
 html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#dc2626"] { background-color: #E4B5D0 !important; }
 html[data-theme="cherry blossom lake"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#b91c1c"] { background-color: #BDA9D0 !important; }
+
+/* ---------- Bloom: full, untouched banner + a separate fade below ----------
+   The original scene backgrounds are controlled by rose-garden.css,
+   lavender-scene.css and cherry-lake.css. No gradient covers those images.
+   Repeat only a short mirrored lower edge after the header, then dissolve it
+   into the exact page-top color; no new assets or layout shifts inside the art. */
+.beseder-bloom-continuation { display: none; }
+html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"])[data-appearance] {
+  --bloom-extension-height: 16px;
+  --bloom-fade-end: calc(var(--beseder-nav-height) + var(--bloom-extension-height));
+}
+html[data-theme="rose garden"][data-appearance] {
+  --bloom-strip-day: var(--rose-day-field);
+  --bloom-strip-night: var(--rose-night-field);
+  --bloom-strip-day-base: #FFE9C2;
+  --bloom-strip-night-base: #FFC291;
+  --bloom-strip-repeat: repeat-x;
+}
+html[data-theme="lavender hills"][data-appearance] {
+  --bloom-page-top: var(--lavender-page-top);
+  --bloom-strip-day: var(--lavender-day);
+  --bloom-strip-night: var(--lavender-night);
+  --bloom-strip-day-base: #C8BDE7;
+  --bloom-strip-night-base: #24213F;
+  --bloom-strip-repeat: repeat-x;
+}
+html[data-theme="cherry blossom lake"][data-appearance] {
+  --bloom-strip-day: var(--sakura-day);
+  --bloom-strip-night: var(--sakura-night);
+  --bloom-strip-day-base: #F3E6EA;
+  --bloom-strip-night-base: #3B4A78;
+  --bloom-strip-repeat: no-repeat;
+}
+html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"])[data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"])[data-theme-art="custom"] .beseder-bloom-continuation {
+  display: block;
+  position: sticky;
+  top: var(--beseder-nav-height);
+  z-index: 38;
+  height: var(--bloom-extension-height);
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  background: var(--bloom-page-top);
+}
+html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"])[data-theme-art="custom"] .beseder-bloom-continuation > span {
+  position: absolute;
+  inset: 0;
+  /* The background scales exactly as the unchanged artwork, and only a
+     16px lower-edge sample is visible. Mirroring avoids a stretched streak. */
+  background-position: center bottom;
+  background-size: auto var(--beseder-nav-height);
+  background-repeat: var(--bloom-strip-repeat);
+  transform: scaleY(-1);
+}
+.beseder-bloom-continuation-day {
+  background-image: var(--bloom-strip-day);
+  background-color: var(--bloom-strip-day-base);
+}
+.beseder-bloom-continuation-night {
+  background-image: var(--bloom-strip-night);
+  background-color: var(--bloom-strip-night-base);
+  opacity: 0;
+}
+html[data-appearance="dark"] .beseder-bloom-continuation-night { opacity: 1; }
+.beseder-bloom-continuation::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bloom-page-top) 55%, transparent) 25%, var(--bloom-page-top) 100%);
+}
+/* Match the existing scene crossfade, without introducing additional motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html:is([data-theme="lavender hills"],[data-theme="cherry blossom lake"])[data-celestial-motion="on"] .beseder-bloom-continuation-night {
+    transition: opacity 1.65s ease-in-out;
+  }
+  html[data-theme="rose garden"][data-celestial-motion="on"] .beseder-bloom-continuation-night {
+    transition: opacity .85s ease-in-out;
+  }
+  html[data-theme="rose garden"][data-celestial-motion="on"][data-appearance="dark"] .beseder-bloom-continuation-night {
+    transition-delay: .95s;
+  }
+}

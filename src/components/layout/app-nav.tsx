@@ -131,6 +131,10 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
         </div>
       </div>
     </nav>
+    <div className="beseder-bloom-continuation" aria-hidden="true">
+      <span className="beseder-bloom-continuation-day" />
+      <span className="beseder-bloom-continuation-night" />
+    </div>
     <nav aria-label="Mobile navigation" className="beseder-mobile-nav fixed inset-x-0 bottom-0 z-[39] grid grid-cols-4 border-t border-line bg-white px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-2px_12px_rgba(20,31,58,0.035)] md:hidden">
       {mobileLinks.map(({ href, base, label, Icon }) => {
         const active = pathname === base || pathname.startsWith(base + "/");
