@@ -22,7 +22,7 @@ PAL = {
   lake=[(0, "#f6ecee"), (.2, "#f8f0ee"), (.55, "#dcd8e6"), (1, "#aebfd7")],
   shine="#fffbe6", shineA=.85, ripple="#ffffff", rippleA=.55, rippleDark="#9fb0cb", rippleDarkA=.35,
   shore="#86929d", shoreTop="#97a5ab", shrub="#8fa0a4", shrubHi="#a9b6b6", farPink="#f1cad5", farPink2="#e7b5c6",
-  wall="#7c2d38", wallShade="#5c2230", roof="#3f3850", trim="#c9a35a", window="#5a2a32", spire="#3a3346",
+  wall="#a8343f", wallShade="#5c2230", roof="#463d55", roofHi="#6b5f78", roofDark="#2b2436", trim="#e0b468", window="#3b1d26", spire="#2f2838",
   trunk="#6f5163", canopy="#f0c3d0", canopyShade="#dfa2b8", canopyHi="#fadde5", bush="#eab2c4", bushHi="#f6ccd7",
   branch="#5b3a49", petalEdge="#fde8ee", petalMid="#f6c3d2", petalCore="#d9799a", stamen="#c5577d", rim="#fff7f9", anther="#f3c45f", backMid="#eab3c5", backEdge="#f6d3de", backCore="#c86f8f", leaf="#8f9a5a", leafHi="#b1b479", sepal="#8c3c4c", branchHi="#7d5664", branchDark="#3f2532",
   reflA=.42, star=None, lantern=None, floatA=.9,
@@ -35,7 +35,7 @@ PAL = {
   lake=[(0, "#b0c3e5"), (.2, "#9fb3da"), (.55, "#6d84b2"), (1, "#3b5079")],
   shine="#eef4ff", shineA=.9, ripple="#d7e2fb", rippleA=.45, rippleDark="#33476e", rippleDarkA=.45,
   shore="#3e3d62", shoreTop="#4f4e74", shrub="#57577f", shrubHi="#67678e", farPink="#b98bb2", farPink2="#9d749c",
-  wall="#4a3445", wallShade="#382737", roof="#26233f", trim="#a68a5e", window="#f6c978", spire="#242038",
+  wall="#8a3a4a", wallShade="#3a2633", roof="#26233f", roofHi="#3f3b5e", roofDark="#16142a", trim="#c49ab6", window="#f8d27f", spire="#1b1930",
   trunk="#40344f", canopy="#c793b8", canopyShade="#a6749f", canopyHi="#dcb1cd", bush="#a47099", bushHi="#bf8db4",
   branch="#3d2c43", petalEdge="#f3d9ea", petalMid="#ddb0cf", petalCore="#a65e8c", stamen="#9a4f80", rim="#fbeaf5", anther="#e3c27e", backMid="#b98bb3", backEdge="#cfa3c7", backCore="#8c5480", leaf="#5c6280", leafHi="#737a98", sepal="#5a2c4c", branchHi="#5a4560", branchDark="#2a1d2e",
   reflA=.38, star="#fff8e6", lantern="#ffd98a", floatA=.85,
@@ -78,6 +78,7 @@ def build(mode):
     defs.append(grad("ck-sky", c["sky"], units=True, y1=0, y2=68))
     defs.append(grad("ck-lake", c["lake"], units=True, y1=HZ, y2=68))
     defs.append(f'<radialGradient id="ck-glow" cx="195" cy="22" r="{c["glowR"]}" gradientUnits="userSpaceOnUse"><stop stop-color="{c["glow"]}" stop-opacity="{c["glowA"]}"/><stop offset=".45" stop-color="{c["glow"]}" stop-opacity="{c["glowA"]*.35}"/><stop offset="1" stop-color="{c["glow"]}" stop-opacity="0"/></radialGradient>')
+    defs.append(f'<linearGradient id="ck-roof" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{c["roofHi"]}"/><stop offset=".55" stop-color="{c["roof"]}"/><stop offset="1" stop-color="{c["roofDark"]}"/></linearGradient>')
     defs.append(f'<linearGradient id="ck-fuji" x1="0" x2="1" y1="0" y2="0"><stop offset=".25" stop-color="{c["fujiL"]}"/><stop offset=".62" stop-color="{c["fujiR"]}"/></linearGradient>')
     defs.append(f'<linearGradient id="ck-shine" x1="0" x2="1"><stop stop-color="{c["shine"]}" stop-opacity="0"/><stop offset=".5" stop-color="{c["shine"]}" stop-opacity="{c["shineA"]}"/><stop offset="1" stop-color="{c["shine"]}" stop-opacity="0"/></linearGradient>')
     defs.append(f'<radialGradient id="ck-petal"><stop offset="0" stop-color="{c["petalCore"]}"/><stop offset=".3" stop-color="{c["petalMid"]}"/><stop offset="1" stop-color="{c["petalEdge"]}"/></radialGradient>')
@@ -232,22 +233,39 @@ def build(mode):
     bback = "".join(f'<use href="#ck-flower-back" transform="translate({x:.1f} {y:.1f}) rotate({B.uniform(0,72):.0f}) scale({B.uniform(.55, .9):.2f})"/>' for x, y in bpts)
     right.append(f'<g opacity=".85">{bback}</g><g opacity=".85">{bdots}</g>')
 
-    # Pagoda: four upturned roofs, red walls, gold trim, sorin spire
+    # Pagoda (gojū-no-tō style): deep dark roofs with sweeping, upturned gold-edged eaves,
+    # narrow red storeys of posts, slatted windows and bracketed balconies, sorin spire.
     px = 281.0
-    pag = [f'<rect x="{px-10.5}" y="33.6" width="21" height="2" fill="{c["roof"]}"/>']
-    tiers = [(30.2, 12.6, 3.4), (25.9, 11.2, 3.2), (21.8, 9.8, 3.0), (17.9, 8.6, 2.8)]
-    for (ry, hw, wh) in tiers:
-        ww = hw * .62
-        pag.append(f'<rect x="{px-ww:.2f}" y="{ry:.2f}" width="{2*ww:.2f}" height="{wh+.8:.2f}" fill="{c["wall"]}"/>')
-        pag.append(f'<rect x="{px+ww*.35:.2f}" y="{ry:.2f}" width="{ww*.65:.2f}" height="{wh+.8:.2f}" fill="{c["wallShade"]}"/>')
-        for wx in (-ww * .55, 0, ww * .55):
-            pag.append(f'<rect x="{px+wx-.45:.2f}" y="{ry+.9:.2f}" width=".9" height="{wh-1.2:.2f}" fill="{c["window"]}"/>')
-        pag.append(f'<path d="M{px-hw:.2f} {ry-.6:.2f}Q{px-hw*.72:.2f} {ry+.1:.2f} {px-hw*.5:.2f} {ry-1.4:.2f}L{px:.2f} {ry-2.9:.2f}'
-                   f'L{px+hw*.5:.2f} {ry-1.4:.2f}Q{px+hw*.72:.2f} {ry+.1:.2f} {px+hw:.2f} {ry-.6:.2f}L{px+hw*.86:.2f} {ry+.5:.2f}H{px-hw*.86:.2f}Z" fill="{c["roof"]}"/>')
-        pag.append(f'<path d="M{px-hw*.86:.2f} {ry+.5:.2f}H{px+hw*.86:.2f}" stroke="{c["trim"]}" stroke-width=".3"/>')
-    pag.append(f'<path d="M{px} 15.4V4.2" stroke="{c["spire"]}" stroke-width=".55"/>')
-    pag.append("".join(f'<path d="M{px-.75} {y}h1.5" stroke="{c["spire"]}" stroke-width=".35"/>' for y in (7, 8.3, 9.6, 10.9, 12.2)))
-    pag.append(f'<circle cx="{px}" cy="4" r=".45" fill="{c["trim"]}"/>')
+    pag = []
+    # (roof top y, corner-tip y, eave bottom at centre, eave half-width, top half-width), measured from the reference
+    tiers = [(11.9, 14.6, 16.1, 11.7, .8), (18.9, 21.1, 22.6, 12.3, 6.3), (25.2, 27.4, 28.9, 12.7, 6.3), (31.5, 33.7, 35.2, 12.4, 6.3)]
+    for (_, _, yb, _, _), (yt2, _, _, _, _) in zip(tiers, tiers[1:]):
+        y0, y1 = yb - .4, yt2 + .3            # storey band; the eave above hides its top
+        vt, vb = yb + .6, yt2 - .45            # visible window height between eave and rail
+        pag.append(f'<rect x="{px-6.3:.2f}" y="{y0:.2f}" width="12.6" height="{y1-y0:.2f}" fill="{c["wallShade"]}"/>')
+        slats = "".join(f'<rect x="{px+x-.38:.2f}" y="{vt:.2f}" width=".76" height="{vb-vt:.2f}"/>' for x in (-4.4, -2.95, -1.45, 0, 1.45, 2.95, 4.4))
+        pag.append(f'<g fill="{c["window"]}">{slats}</g>')
+        posts = "".join(f'<rect x="{px+x-.3:.2f}" y="{y0:.2f}" width=".6" height="{y1-y0:.2f}"/>' for x in (-6.0, -3.7, 3.7, 6.0))
+        pag.append(f'<g fill="{c["wall"]}">{posts}</g>')
+        pag.append(f'<path d="M{px-8.2:.2f} {yt2-.3:.2f}h2M{px-7.6:.2f} {yt2-.3:.2f}v.8M{px+6.2:.2f} {yt2-.3:.2f}h2M{px+7.6:.2f} {yt2-.3:.2f}v.8M{px-6.3:.2f} {yt2-.25:.2f}H{px+6.3:.2f}" stroke="{c["wall"]}" stroke-width=".38" fill="none"/>')
+    for (yt, ytip, yb, w, tw) in tiers:
+        L, R = px - w, px + w
+        bottom = (f"M{L-.3:.2f} {ytip-.45:.2f}Q{L+2.1:.2f} {ytip+1.5:.2f} {L+5:.2f} {yb-.2:.2f}Q{px:.2f} {yb+.3:.2f} {R-5:.2f} {yb-.2:.2f}"
+                  f"Q{R-2.1:.2f} {ytip+1.5:.2f} {R+.3:.2f} {ytip-.45:.2f}")
+        roof = (f"M{px-tw:.2f} {yt:.2f}C{px-tw-1.4:.2f} {yt+1.2:.2f} {L+3.4:.2f} {ytip+.25:.2f} {L-.3:.2f} {ytip-.45:.2f}"
+                + bottom[bottom.index("Q"):] +
+                f"L{R+.3:.2f} {ytip-.45:.2f}C{R-3.4:.2f} {ytip+.25:.2f} {px+tw+1.4:.2f} {yt+1.2:.2f} {px+tw:.2f} {yt:.2f}Z")
+        pag.append(f'<path d="{bottom}" transform="translate(0 .3)" fill="none" stroke="{c["roofDark"]}" stroke-width=".6"/>')
+        pag.append(f'<path d="{roof}" fill="url(#ck-roof)"/>')
+        pag.append(f'<path d="M{px-tw:.2f} {yt:.2f}C{px-tw-1.6:.2f} {yt+1.7:.2f} {L+4.2:.2f} {ytip+.5:.2f} {L+1:.2f} {ytip+.3:.2f}M{px+tw:.2f} {yt:.2f}C{px+tw+1.6:.2f} {yt+1.7:.2f} {R-4.2:.2f} {ytip+.5:.2f} {R-1:.2f} {ytip+.3:.2f}" fill="none" stroke="{c["roofHi"]}" stroke-width=".2" opacity=".75"/>')
+        pag.append(f'<path d="{bottom}" fill="none" stroke="{c["trim"]}" stroke-width=".34" stroke-linecap="round"/>')
+    # stone base, mostly hidden by the blossom mound
+    pag.append(f'<rect x="{px-8.5}" y="35.4" width="17" height="1.1" fill="{c["roofDark"]}"/>')
+    # sorin: base, tapering rings, slender rod and hōju finial
+    pag.append(f'<rect x="{px-.9}" y="11.2" width="1.8" height="1.2" fill="{c["spire"]}"/>')
+    rings = "".join(f'<ellipse cx="{px}" cy="{y:.2f}" rx="{rx:.2f}" ry=".32"/>' for y, rx in ((10.6, 1.25), (9.75, 1.12), (8.9, 1.0), (8.05, .88), (7.2, .76), (6.35, .64), (5.5, .52)))
+    pag.append(f'<path d="M{px} 11.2V3.6" stroke="{c["spire"]}" stroke-width=".55"/><g fill="{c["spire"]}">{rings}</g>')
+    pag.append(f'<circle cx="{px}" cy="3.3" r=".62" fill="{c["spire"]}"/><circle cx="{px-.18}" cy="3.12" r=".2" fill="{c["roofHi"]}" opacity=".7"/>')
     right += pag
     if BRIDGE:
         # A small inlet cuts the shore just left of the pagoda; a dark wooden taiko bridge
