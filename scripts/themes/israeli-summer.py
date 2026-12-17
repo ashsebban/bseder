@@ -274,14 +274,15 @@ def wedge(cx, cy, r, a0, a1):
     return f'M{cx} {cy}L{p0[0]:.2f} {p0[1]:.2f}A{r} {r} 0 0 1 {p1[0]:.2f} {p1[1]:.2f}Z'
 
 def umbrella_svg(panel_a, panel_b, seam, water):
-    # Sababa: the beach umbrella seen from above, over the water. Eight panels
-    # alternate the art's gold and cream; each edge dips between the ribs.
+    # Sababa: the beach umbrella seen from above, on its own (no backdrop).
+    # Eight panels alternate the art's gold and cream; each edge dips between the ribs.
     def panel(k):
         a0, a1, mid = k * 45, k * 45 + 45, k * 45 + 22.5
         pt = lambda r, a: (24 + r * math.sin(math.radians(a)), 24 - r * math.cos(math.radians(a)))
-        (x0, y0), (x1, y1), (cx, cy) = pt(22, a0), pt(22, a1), pt(17.5, mid)
+        (x0, y0), (x1, y1), (cx, cy) = pt(23.4, a0), pt(23.4, a1), pt(19, mid)
         return f'<path d="M24 24L{x0:.2f} {y0:.2f}Q{cx:.2f} {cy:.2f} {x1:.2f} {y1:.2f}Z" fill="{panel_a if k % 2 else panel_b}" stroke="{seam}" stroke-width=".7" stroke-linejoin="round"/>'
-    return svg(f'<circle cx="24" cy="24" r="24" fill="{water}"/><g>{"".join(panel(k) for k in range(8))}</g>')
+    backdrop = f'<circle cx="24" cy="24" r="24" fill="{water}"/>' if water else ""
+    return svg(f'{backdrop}<g>{"".join(panel(k) for k in range(8))}</g>')
 
 def lemon_svg(rind, pith, flesh, segment):
     # Lemon slice: rind, pith, eight segments and a pale centre for the +.
@@ -317,12 +318,12 @@ EXTRAS = {
   "sababa": {
     "light": dict(missed_bg=None, missed_line=None, missed_ink=None, done_bg=None,
                   edge="wave", edge_a="#FFFFFF", edge_b=None,
-                  fab_art=umbrella_svg("#F2BF53", "#FFFDF3", "#D4D8D1", "#7CC4DC"),
-                  fab_fill="#7CC4DC", fab_ink="#3B2A08", fab_ring=("#FFFFFF", "#E1BD87")),
+                  fab_art=umbrella_svg("#F2BF53", "#FFFDF3", "#D6A548", None),
+                  fab_fill="transparent", fab_ink="#3B2A08", fab_ring=None),
     "dark":  dict(missed_bg="#1D3D55", missed_line="#C76F63", missed_ink="#FFB4A8", done_bg="#24496A",
                   edge="wave", edge_a="#E9F7FA", edge_b=None,
-                  fab_art=umbrella_svg("#D8B87F", "#EDE1C4", "#9B7947", "#31597E"),
-                  fab_fill="#31597E", fab_ink="#1A2A3A", fab_ring=("#0D2236", "#D8B87F")),
+                  fab_art=umbrella_svg("#D8B87F", "#EDE1C4", "#9B7947", None),
+                  fab_fill="transparent", fab_ink="#1A2A3A", fab_ring=None),
   },
   "limonana": {
     "light": dict(missed_bg=None, missed_line=None, missed_ink=None, done_bg=None,
@@ -384,7 +385,7 @@ for theme, modes in EXTRAS.items():
   border-radius: 9999px;
   background: {url(a['fab_art'])} center / 100% 100% no-repeat, {a['fab_fill']} !important;
   color: {a['fab_ink']} !important;
-  box-shadow: 0 0 0 2.5px {ring[0]}, 0 0 0 5px {ring[1]}, 0 8px 18px rgb(0 0 0 / .22);
+  {f"box-shadow: 0 0 0 2.5px {ring[0]}, 0 0 0 5px {ring[1]}, 0 8px 18px rgb(0 0 0 / .22);" if ring else "box-shadow: none; filter: drop-shadow(0 5px 8px rgb(0 0 0 / .28));"}
 }}""")
         if a["missed_bg"]:
             block.append(f"{sel} .border-rose-100\\/70.bg-rose-50\\/20 {{ background: {a['missed_bg']}; border-color: {a['missed_line']}; }}")
