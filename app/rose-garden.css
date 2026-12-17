@@ -1,0 +1,80 @@
+/* Rose Garden · Sissinghurst. Both layers follow the same sun.
+   Only a mode switch animates, and only within the navigation band. */
+@property --rose-time {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+html[data-theme="rose garden"] {
+  --beseder-custom-ink: #552636;
+}
+html[data-theme="rose garden"][data-appearance="dark"] {
+  --beseder-custom-ink: #fff1f1;
+}
+html[data-theme="rose garden"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  isolation: isolate;
+  background: #ffbdc9;
+}
+html[data-theme="rose garden"] nav[aria-label="Main navigation"]::before,
+html[data-theme="rose garden"] nav[aria-label="Main navigation"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-theme="rose garden"] nav[aria-label="Main navigation"]::before,
+html[data-theme="rose garden"] nav[aria-label="Main navigation"]::after,
+.beseder-theme-preview-header[data-preview-theme="rose garden"][data-preview-mode] {
+  --rose-time: 0;
+  --rose-field: url("/themes/bloom/rose/day.webp");
+  --rose-sky: linear-gradient(#94bbdc, #eac4da 17%, #ffb8bb 32%, #ffe3bd 49%, #ffe9c2);
+  --rose-core: #fff8d6;
+  --rose-glow: #ffdc91;
+  --rose-x: calc(50% + (101 * var(--rose-time) - 40) * var(--beseder-nav-height) / 68);
+  --rose-y: calc((32 - 5 * var(--rose-time) - 160 * var(--rose-time) * (1 - var(--rose-time))) * 100% / 68);
+  --noon: clamp(0, min(var(--rose-time), 1 - var(--rose-time)) * 2.5, 1);
+  background:
+    var(--rose-field) center / auto 100% repeat-x,
+    radial-gradient(circle calc(var(--beseder-nav-height) * .16) at var(--rose-x) var(--rose-y),
+      var(--rose-core) 75%, transparent 80%, transparent 91%, #fff3cd88 95%, transparent 100%),
+    radial-gradient(circle calc(var(--beseder-nav-height) * .68) at var(--rose-x) var(--rose-y), var(--rose-glow), transparent),
+    url("/themes/bloom/rose/clouds.svg") center / auto 100% no-repeat,
+    linear-gradient(rgb(98 171 223 / var(--noon)), rgb(185 222 242 / var(--noon)) 32%, rgb(255 247 222 / var(--noon)) 55%),
+    var(--rose-sky) !important;
+}
+html[data-theme="rose garden"] nav[aria-label="Main navigation"]::after,
+.beseder-theme-preview-header[data-preview-theme="rose garden"][data-preview-mode="dark"] {
+  --rose-field: url("/themes/bloom/rose/night.webp");
+  --rose-sky: linear-gradient(#382347, #873453 17%, #df4c63 32%, #ff806c 49%, #ffc291);
+  --rose-core: #ffdc88;
+  --rose-glow: #ff964c;
+}
+html[data-theme="rose garden"] nav[aria-label="Main navigation"]::after {
+  opacity: clamp(0, (var(--rose-time) - .54) * 2.18, 1);
+}
+html[data-theme="rose garden"][data-appearance="dark"] nav[aria-label="Main navigation"]::before,
+html[data-theme="rose garden"][data-appearance="dark"] nav[aria-label="Main navigation"]::after,
+.beseder-theme-preview-header[data-preview-theme="rose garden"][data-preview-mode="dark"] {
+  --rose-time: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="rose garden"][data-celestial-motion="on"] nav[aria-label="Main navigation"]::before,
+  html[data-theme="rose garden"][data-celestial-motion="on"] nav[aria-label="Main navigation"]::after {
+    transition: --rose-time 1.8s ease-in-out;
+  }
+}
+html[data-theme="rose garden"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,
+html[data-theme="rose garden"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
+  content: none !important;
+}
+.beseder-theme-preview-header[data-preview-theme="rose garden"][data-preview-mode] {
+  --beseder-nav-height: 18px;
+}
+@media (min-width: 768px) {
+  html[data-theme="rose garden"] .beseder-nav-links {
+    background: rgb(var(--color-surface) / .92);
+    border-radius: 10px;
+  }
+}
