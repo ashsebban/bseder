@@ -694,120 +694,156 @@ html[data-appearance="dark"] .beseder-bloom-continuation-night { opacity: 1; }
   }
 }
 
-/* ---------- Tulip Fields: Keukenhof in spring, then pastel Dutch blue hour ----------
-   From the painted tulip petals: apricot #FFE2CF/#F6C0AD, butter #FBE3A4,
-   pink #F0ADC5/#DA83AB, and leaves #79A18A. At night: sky #343454,
-   cottage lanterns #F9DCA5, moonlit petals #F8CFB9/#F3C3DC and sage #98B5A5.
-   Ink and track shades are contrast-adjusted derivatives of those scene colors. */
+/* ---------- Tulip Fields: Apricot & Orchid ----------
+   Approved interface-first palette: pearl paper, apricot petals and orchid.
+   Real flowering rows use saturated relatives of those colors (#F18F79,
+   #A45EC6 and #DF629D), with ivory, yellow and green remaining in the scene.
+   Quiet surfaces and contrasted plum ink keep the artwork expressive. */
 html[data-theme="tulip fields"][data-appearance="light"] {
-  --tulip-field: url("/themes/bloom/tulip-day.svg?v=3");
-  --bloom-page-top: #FFE2CF;
-  --atmo-canvas: linear-gradient(180deg, #FFE2CF 0 var(--bloom-fade-end), #FFF2DC calc(var(--beseder-nav-height) + 105px), #FFF9E8 calc(var(--beseder-nav-height) + 235px), #FFF9F6 calc(var(--beseder-nav-height) + 560px));
-  --atmo-card: linear-gradient(155deg, #FFFCF9, #FFF9F6);
-  --atmo-card-line: #E9D4CE;
-  --atmo-hero: radial-gradient(ellipse at 92% 4%, #FBE3A4 0%, transparent 58%), linear-gradient(140deg, #FFFCF9, #FBE1EB);
-  --atmo-primary: linear-gradient(120deg, #FFE2CF, #F6C0AD);
-  --atmo-primary-ink: #4F3945;
-  --atmo-active: linear-gradient(120deg, #FFF2C9, #FBE3A4);
-  --atmo-active-ink: #4F3945;
-  --atmo-progress: linear-gradient(90deg, #EACB83, #E9A18F 52%, #DA83AB);
-  --atmo-progress-v: linear-gradient(0deg, #79A18A 0 26%, #F6C0AD 27%, #F0ADC5 75%, #FBE3A4 100%);
-  --atmo-track: #EDDDD9;
-  --atmo-ring: #BA638C;
-  --atmo-complete: #94B58B;
-  --bloom-success-ink: #456954;
-  --bloom-check-ink: #253D2C;
-  --bloom-nav: #FFFCF9;
-  --bloom-pin-ink: #70565A;
-  --bloom-chip-ink: #70505B;
-  --bloom-chip-surface: #FBE1EB;
-  --beseder-custom-ink: #4F3945;
-  --color-success: 148 181 139;
-  --color-success-soft: 232 241 226;
-  --color-text-muted: 112 86 90 !important;
-  --color-text-subtle: 112 86 90 !important;
-  --color-brand-text: 112 80 91 !important;
-  --color-brand-foreground: 79 57 69 !important;
-  --color-selection-foreground: 79 57 69 !important;
-  --color-nav-foreground: 79 57 69 !important;
-  --color-progress-track: 237 221 217 !important;
+  --tulip-field: url("/themes/bloom/tulip-day.svg?v=4");
+  --bloom-page-top: #F3EAF5;
+  --atmo-canvas: linear-gradient(180deg, #F3EAF5 0 var(--bloom-fade-end), #FAF7FB calc(var(--beseder-nav-height) + 115px), #FAF7FB 100%);
+  --atmo-card: #FFFFFF;
+  --atmo-card-line: #E7DDE9;
+  --atmo-hero: linear-gradient(145deg, #FFFFFF, #FAF3FA);
+  --atmo-primary: #F1C3B4;
+  --atmo-primary-ink: #493244;
+  --atmo-active: #EAE0F1;
+  --atmo-active-ink: #614775;
+  --atmo-progress: linear-gradient(90deg, #D7B6D8, #C98AB4);
+  --atmo-progress-v: linear-gradient(0deg, #A9C19E 0 22%, #C98AB4 23%, #D7B6D8 100%);
+  --atmo-track: #EBE3EE;
+  --atmo-ring: #C98AB4;
+  --atmo-complete: #B2C6A9;
+  --bloom-success-ink: #496348;
+  --bloom-check-ink: #324530;
+  --bloom-nav: #FFFFFF;
+  --bloom-pin-ink: #795178;
+  --bloom-chip-ink: #754D55;
+  --bloom-chip-surface: #F9E7E2;
+  --beseder-custom-ink: #493244;
+  --color-success: 178 198 169;
+  --color-success-soft: 233 241 228;
+  --color-text: 73 50 68 !important;
+  --color-text-muted: 114 97 118 !important;
+  --color-text-subtle: 114 97 118 !important;
+  --color-surface-muted: 243 238 245 !important;
+  --color-line: 231 221 233 !important;
+  --color-brand-soft: 248 235 231 !important;
+  --color-brand-text: 121 81 120 !important;
+  --color-brand-foreground: 73 50 68 !important;
+  --color-selection-foreground: 73 50 68 !important;
+  --color-nav-solid: 234 224 241 !important;
+  --color-nav-foreground: 97 71 117 !important;
+  --color-progress-track: 235 227 238 !important;
+  --color-progress-solid: 201 138 180 !important;
+  --color-secondary-soft: 249 231 226 !important;
+  --color-secondary: 117 77 85 !important;
+  --color-secondary-ink: 117 77 85 !important;
+  --color-secondary-line: 232 202 205 !important;
 }
 html[data-theme="tulip fields"][data-appearance="dark"] {
-  --tulip-field: url("/themes/bloom/tulip-night.svg?v=3");
-  --bloom-page-top: #464763;
-  --atmo-canvas: linear-gradient(180deg, #464763 0 var(--bloom-fade-end), #343454 calc(var(--beseder-nav-height) + 100px), #30354F calc(var(--beseder-nav-height) + 280px), #2B2D45 calc(var(--beseder-nav-height) + 580px));
-  --atmo-card: linear-gradient(155deg, #47465F, #41415B);
-  --atmo-card-line: #686A90;
-  --atmo-hero: radial-gradient(ellipse at 92% 8%, #D4A1B133 0%, transparent 65%), linear-gradient(140deg, #4D3D59, #41415B 72%);
-  --atmo-primary: linear-gradient(120deg, #F8CFB9, #E9B09B);
-  --atmo-primary-ink: #382C4B;
-  --atmo-active: linear-gradient(120deg, #FAE8B8, #E7C98C);
-  --atmo-active-ink: #382C4B;
-  --atmo-progress: linear-gradient(90deg, #E7C98C, #E9B09B 48%, #F3C3DC);
-  --atmo-progress-v: linear-gradient(0deg, #64897D 0 26%, #CA8A87 27%, #D89ABB 72%, #FAE8B8 100%);
-  --atmo-track: #59526C;
-  --atmo-ring: #F3C3DC;
-  --atmo-complete: #FAE8B8;
-  --bloom-success-ink: #FAE8B8;
-  --bloom-check-ink: #382C4B;
-  --bloom-nav: #30354F;
-  --bloom-pin-ink: #F8CFB9;
-  --bloom-chip-ink: #F3C3DC;
-  --bloom-chip-surface: #4D3D59;
-  --beseder-custom-ink: #FFF2D9;
-  --color-success: 250 232 184;
-  --color-success-soft: 89 82 108;
-  --color-text-muted: 221 217 233 !important;
-  --color-text-subtle: 221 217 233 !important;
-  --color-brand-text: 248 207 185 !important;
-  --color-brand-foreground: 56 44 75 !important;
-  --color-selection-foreground: 56 44 75 !important;
-  --color-nav-foreground: 56 44 75 !important;
-  --color-progress-track: 89 82 108 !important;
+  --tulip-field: url("/themes/bloom/tulip-night.svg?v=4");
+  --bloom-page-top: #3B354B;
+  --atmo-canvas: linear-gradient(180deg, #3B354B 0 var(--bloom-fade-end), #2D293D calc(var(--beseder-nav-height) + 115px), #2D293D 100%);
+  --atmo-card: #3B354B;
+  --atmo-card-line: #554A62;
+  --atmo-hero: linear-gradient(145deg, #3B354B, #413950);
+  --atmo-primary: #F1BEAA;
+  --atmo-primary-ink: #382D42;
+  --atmo-active: #554663;
+  --atmo-active-ink: #EAD0F2;
+  --atmo-progress: linear-gradient(90deg, #DBB9E0, #DDB1DA);
+  --atmo-progress-v: linear-gradient(0deg, #729582 0 22%, #DDB1DA 23%, #DBB9E0 100%);
+  --atmo-track: #55475F;
+  --atmo-ring: #DDB1DA;
+  --atmo-complete: #ABC4A6;
+  --bloom-success-ink: #C3DDBB;
+  --bloom-check-ink: #2F4632;
+  --bloom-nav: #3B354B;
+  --bloom-pin-ink: #F1BEAA;
+  --bloom-chip-ink: #F4CFC7;
+  --bloom-chip-surface: #55445B;
+  --beseder-custom-ink: #F5EDF8;
+  --color-success: 171 196 166;
+  --color-success-soft: 58 76 69;
+  --color-text: 245 237 248 !important;
+  --color-text-muted: 210 193 222 !important;
+  --color-text-subtle: 210 193 222 !important;
+  --color-surface-muted: 67 59 82 !important;
+  --color-line: 85 74 98 !important;
+  --color-brand-soft: 81 64 83 !important;
+  --color-brand-text: 244 207 199 !important;
+  --color-brand-foreground: 56 45 66 !important;
+  --color-selection-foreground: 56 45 66 !important;
+  --color-nav-solid: 85 70 99 !important;
+  --color-nav-foreground: 234 208 242 !important;
+  --color-progress-track: 85 71 95 !important;
+  --color-progress-solid: 221 177 218 !important;
+  --color-secondary-soft: 85 68 91 !important;
+  --color-secondary: 244 207 199 !important;
+  --color-secondary-ink: 244 207 199 !important;
+  --color-secondary-line: 113 86 108 !important;
 }
 html[data-theme="tulip fields"][data-appearance] {
+  --bloom-extension-height: 8px;
   --bloom-strip-day: var(--tulip-field);
   --bloom-strip-night: var(--tulip-field);
   --bloom-strip-day-base: var(--bloom-page-top);
   --bloom-strip-night-base: var(--bloom-page-top);
   --bloom-strip-repeat: no-repeat;
-  --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%2018V8M10%2016Q3%209%203%2015Q7%2019%2010%2016M10%2017Q17%209%2017%2015Q13%2019%2010%2017%22%20fill%3D%22%2379A18A%22%20stroke%3D%22%23548873%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%221.3%22%2F%3E%3Cpath%20d%3D%22M4%203Q8%203%2010%207Q12%203%2016%203Q17%2010%2014%2012Q10%2015%206%2012Q3%209%204%203Z%22%20fill%3D%22%23F0ADC5%22%20stroke%3D%22%23BA638C%22%20stroke-width%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M10%202Q6%206%207%2010Q8%2013%2010%2013Q13%2011%2013%208Q13%204%2010%202Z%22%20fill%3D%22%23FFE2CF%22%20stroke%3D%22%23E9A18F%22%20stroke-width%3D%22.55%22%2F%3E%3C%2Fsvg%3E");
+  --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%2018V8M10%2016Q3%209%203%2015Q7%2019%2010%2016M10%2017Q17%209%2017%2015Q13%2019%2010%2017%22%20fill%3D%22%23A9C19E%22%20stroke%3D%22%23548873%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%221.3%22%2F%3E%3Cpath%20d%3D%22M4%203Q8%203%2010%207Q12%203%2016%203Q17%2010%2014%2012Q10%2015%206%2012Q3%209%204%203Z%22%20fill%3D%22%23CC9BE6%22%20stroke%3D%22%23753A99%22%20stroke-width%3D%22.75%22%2F%3E%3Cpath%20d%3D%22M10%202Q6%206%207%2010Q8%2013%2010%2013Q13%2011%2013%208Q13%204%2010%202Z%22%20fill%3D%22%23FFC1A9%22%20stroke%3D%22%23F18F79%22%20stroke-width%3D%22.55%22%2F%3E%3C%2Fsvg%3E");
 }
 html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
   background-color: var(--bloom-page-top) !important;
   background-size: auto 100% !important;
 }
+/* Preserve the full scene: the separate extension dissolves promptly below it. */
+html[data-theme="tulip fields"][data-theme-art="custom"] .beseder-bloom-continuation::after {
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bloom-page-top) 84%, transparent) 50%, var(--bloom-page-top) 100%);
+}
+/* Pastel fills are not text colors: make stand-alone brand labels readable,
+   including the Upcoming map tab and small calendar labels. */
+html[data-theme="tulip fields"][data-appearance] .text-brand:not(.bg-brand):not(.theme-active):not(.theme-date-selected):not([aria-current="page"]):not([aria-pressed="true"]) {
+  color: rgb(var(--color-brand-text));
+}
+html[data-theme="tulip fields"][data-appearance] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand,[aria-current="page"]) .text-brand {
+  color: inherit;
+}
+html[data-theme="tulip fields"][data-appearance] .calendar-shabbos:not([aria-pressed="true"]) {
+  background-color: rgb(var(--color-surface-muted));
+}
 html[data-theme="tulip fields"][data-appearance="light"] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand):not([aria-current="page"]) {
-  box-shadow: inset 0 0 0 1px #D7AAA1;
+  box-shadow: inset 0 0 0 1px #DFAFA6;
 }
 html[data-theme="tulip fields"][data-appearance="light"] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {
-  box-shadow: inset 0 0 0 1px #C9AA65;
+  box-shadow: inset 0 0 0 1px #DCCDE5;
 }
-html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#1e2d5e"] { background-color: #70565A !important; }
-html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#5b21b6"] { background-color: #BA638C !important; }
-html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#7c3aed"] { background-color: #C98BAC !important; }
-html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#f59e0b"] { background-color: #C9AA65 !important; }
-html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#ef4444"] { background-color: #DA83AB !important; }
-html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#f97316"] { background-color: #C98380 !important; }
-html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#eab308"] { background-color: #EACB83 !important; }
+html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#1e2d5e"] { background-color: #753A99 !important; }
+html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#5b21b6"] { background-color: #A45EC6 !important; }
+html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#7c3aed"] { background-color: #CC9BE6 !important; }
+html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#f59e0b"] { background-color: #CA9C67 !important; }
+html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#ef4444"] { background-color: #DF629D !important; }
+html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#f97316"] { background-color: #CA625B !important; }
+html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#eab308"] { background-color: #D4B65D !important; }
 html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#22c55e"] { background-color: #79A18A !important; }
 html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#16a34a"] { background-color: #548873 !important; }
-html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#fb923c"] { background-color: #E9A18F !important; }
-html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#dc2626"] { background-color: #BA638C !important; }
-html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#b91c1c"] { background-color: #78645F !important; }
-html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#1e2d5e"] { background-color: #98B5A5 !important; }
-html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#5b21b6"] { background-color: #C88CB5 !important; }
-html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#7c3aed"] { background-color: #D89ABB !important; }
-html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#f59e0b"] { background-color: #E7C98C !important; }
-html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#ef4444"] { background-color: #F3C3DC !important; }
-html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#f97316"] { background-color: #CA8A87 !important; }
-html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#eab308"] { background-color: #FAE8B8 !important; }
-html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#22c55e"] { background-color: #98B5A5 !important; }
-html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#16a34a"] { background-color: #64897D !important; }
-html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#fb923c"] { background-color: #E9B09B !important; }
-html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#dc2626"] { background-color: #B16B95 !important; }
-html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#b91c1c"] { background-color: #D4A1B1 !important; }
+html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#fb923c"] { background-color: #F18F79 !important; }
+html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#dc2626"] { background-color: #AB3C75 !important; }
+html[data-theme="tulip fields"][data-appearance="light"] .calendar-zman-color[data-zman-color="#b91c1c"] { background-color: #76517D !important; }
+html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#1e2d5e"] { background-color: #A9A1C7 !important; }
+html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#5b21b6"] { background-color: #A779CA !important; }
+html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#7c3aed"] { background-color: #D8B4EA !important; }
+html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#f59e0b"] { background-color: #E1C68B !important; }
+html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#ef4444"] { background-color: #F3ACCF !important; }
+html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#f97316"] { background-color: #C88683 !important; }
+html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#eab308"] { background-color: #F2DB94 !important; }
+html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#22c55e"] { background-color: #ABC4A6 !important; }
+html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#16a34a"] { background-color: #729582 !important; }
+html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#fb923c"] { background-color: #F2BCA7 !important; }
+html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#dc2626"] { background-color: #CB75AC !important; }
+html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#b91c1c"] { background-color: #C3A9D0 !important; }
 
-/* Cache-bust the Bloom theme picker art as well as the live header. */
-[data-preview-theme="tulip fields"][data-preview-mode="light"] { --tulip-field: url("/themes/bloom/tulip-day.svg?v=3"); --beseder-custom-ink: #4F3945; }
-[data-preview-theme="tulip fields"][data-preview-mode="dark"] { --tulip-field: url("/themes/bloom/tulip-night.svg?v=3"); --beseder-custom-ink: #FFF2D9; }
+/* Cache-bust theme picker as well as the live header. */
+html [data-preview-theme="tulip fields"][data-preview-mode="light"] { --tulip-field: url("/themes/bloom/tulip-day.svg?v=4"); --beseder-custom-ink: #493244; }
+html [data-preview-theme="tulip fields"][data-preview-mode="dark"] { --tulip-field: url("/themes/bloom/tulip-night.svg?v=4"); --beseder-custom-ink: #F5EDF8; }

@@ -948,22 +948,22 @@ const catalog: Collection[] = [
       },
       {
         "name": "Tulip Fields",
-        "description": "Butter-yellow, blush and apricot tulips beneath a Dutch spring sky",
+        "description": "Apricot and orchid tulips beside a Dutch canal",
         "light": [
-          "#FFF9E8",
-          "#FFFCF9",
-          "#F6C0AD",
-          "#FBE3A4",
-          "#4F3945",
-          "#94B58B"
+          "#FAF7FB",
+          "#FFFFFF",
+          "#F1C3B4",
+          "#EAE0F1",
+          "#493244",
+          "#D7B6D8"
         ],
         "dark": [
-          "#30354F",
-          "#47465F",
-          "#F8CFB9",
-          "#FAE8B8",
-          "#FFF2D9",
-          "#98B5A5"
+          "#2D293D",
+          "#3B354B",
+          "#F1BEAA",
+          "#EAD0F2",
+          "#F5EDF8",
+          "#DBB9E0"
         ],
         "preserve": false
       }
