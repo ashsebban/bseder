@@ -107,17 +107,18 @@ html[data-theme="challah"][data-appearance="light"],[data-preview-theme="challah
   --shabbos-secondary: linear-gradient(120deg,#D6E2EE,#EEF3F8);
 }
 
-/* Status and secondary colours come from the kitchen too, so nothing in the app is
-   foreign to the illustration: missed = terracotta pot, done = herb green,
+/* Status and secondary colours come from the kitchen's main colours, so the
+   illustration's palette is the app's palette: done = honey and golden crust,
+   missed = blue tile (terracotta only for the small label, as in the art),
    due soon = honey, secondary chips = blue tile. All text pairs meet WCAG AA 4.5:1.
    (!important because the theme engine writes these as inline styles.) */
 html[data-theme="challah"][data-appearance="light"] {
   --color-destructive: 176 88 47 !important;
   --color-destructive-strong: 142 63 30 !important;
-  --color-destructive-soft: 245 226 209 !important;
-  --color-destructive-line: 233 197 174 !important;
-  --color-success: 74 108 54 !important;
-  --color-success-soft: 231 230 211 !important;
+  --color-destructive-soft: 228 236 243 !important;
+  --color-destructive-line: 185 204 221 !important;
+  --color-success: 122 74 28 !important;
+  --color-success-soft: 246 227 194 !important;
   --color-warning: 168 106 30 !important;
   --color-warning-strong: 126 78 18 !important;
   --color-warning-soft: 249 233 209 !important;
@@ -128,11 +129,11 @@ html[data-theme="challah"][data-appearance="light"] {
 }
 html[data-theme="challah"][data-appearance="dark"] {
   --color-destructive: 229 140 104 !important;
-  --color-destructive-strong: 238 180 157 !important;
-  --color-destructive-soft: 75 47 43 !important;
-  --color-destructive-line: 122 74 60 !important;
-  --color-success: 157 195 156 !important;
-  --color-success-soft: 36 63 53 !important;
+  --color-destructive-strong: 242 180 154 !important;
+  --color-destructive-soft: 44 69 102 !important;
+  --color-destructive-line: 78 104 136 !important;
+  --color-success: 241 199 137 !important;
+  --color-success-soft: 58 46 34 !important;
   --color-warning: 226 150 74 !important;
   --color-warning-strong: 236 187 137 !important;
   --color-warning-soft: 69 53 31 !important;
