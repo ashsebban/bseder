@@ -1876,3 +1876,9 @@ html[data-appearance]:is([data-theme="avatiach"],[data-theme="sababa"],[data-the
 .beseder-theme-mini:is([data-preview-theme="avatiach"],[data-preview-theme="sababa"],[data-preview-theme="limonana"],[data-preview-theme="choco b'sakit"]) .beseder-preview-progress { background:var(--summer-primary) !important; }
 
 /* Bloom — Tulip Fields lives in app/tulip-fields.css. */
+
+/* Settings · theme gallery: swipeable rows of theme art. */
+.beseder-gallery-row { scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.beseder-gallery-row::-webkit-scrollbar { display: none; }
+/* Some small-preview rules add a minimum height or offsets; the gallery sets its own size. */
+.beseder-gallery-art.beseder-theme-preview-header { padding: 0 !important; margin: 0 !important; transform: none !important; min-height: 0 !important; height: var(--gallery-art-height) !important; }
