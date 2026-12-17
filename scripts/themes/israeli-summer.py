@@ -11,23 +11,24 @@ from urllib.parse import quote
 THEMES = {
   # name in data-theme          light / dark
   "avatiach": {
-    # Watermelon slice: green rind under the banner -> white rind -> pink flesh.
-    "light": dict(ground="#55835F", top="#E3EFDD", mid="#FFF9F4", low="#FDEAEE", end="#FBE1E7",
-      card=("#FFFDFB", "#FFF7F8"), line="#EFD2DA", hero=("#FDE2E8", "#F1F7EC"),
-      primary=("#C94666", "#B8364F"), primary_ink="#FFFFFF",
-      active=("#F7B7C5", "#FBD3DC"), active_ink="#6B2238",
-      progress="#A9D08E, #F3839C 55%, #C94666", progress_v=("#3E7A55", "#C94666", "#F7A9B9"),
-      track="#F3DCE2", ring="#C94666", complete="#3E7A55",
+    # Watermelon slice: green rind under the banner -> white rind -> red flesh.
+    # Reds come from av-d-flesh (#FF8976 -> #F75B59 -> #C82E42), not the pink bougainvillea.
+    "light": dict(ground="#55835F", top="#E3EFDD", mid="#FFF9F4", low="#FFECE6", end="#FFE2DA",
+      card=("#FFFDFB", "#FFF8F5"), line="#F1D3CB", hero=("#FFE1D9", "#F1F7EC"),
+      primary=("#D23A47", "#BC2C3C"), primary_ink="#FFFFFF",
+      active=("#FFB9AE", "#FFD6CE"), active_ink="#6E1E26",
+      progress="#A9D08E, #FF8976 50%, #C82E42", progress_v=("#3E7A55", "#C82E42", "#FF8976"),
+      track="#F6DDD6", ring="#C82E42", complete="#3E7A55",
       success_ink="#2F6B47", check_ink="#FFFFFF", nav="#DCEBD3", nav_ink="#2F5A3E",
-      muted="#805363", brand_ink="#204D3E", pin="#9C3A55"),
+      muted="#80524E", brand_ink="#204D3E", pin="#A8303D"),
     "dark": dict(ground="#2B4734", top="#1C392B", mid="#183226", low="#142A21", end="#12241D",
       card=("#244536", "#1E3C2F"), line="#3C6450", hero=("#2C4E3E", "#1E3C2F"),
-      primary=("#F7A1B4", "#F38CA4"), primary_ink="#2A1019",
-      active=("#E98AA0", "#F7A1B4"), active_ink="#2A1019",
-      progress="#78BB91, #F38CA4 60%, #F7A1B4", progress_v=("#4E8A66", "#F38CA4", "#F9C0CD"),
-      track="#33554A", ring="#F38CA4", complete="#78BB91",
-      success_ink="#9FD4B2", check_ink="#12382B", nav="#193428", nav_ink="#F8E1E9",
-      muted="#C4D6CA", brand_ink="#FFF1F3", pin="#F38CA4"),
+      primary=("#FF8976", "#F96A63"), primary_ink="#2A1012",
+      active=("#F77B6E", "#FF9A8A"), active_ink="#2A1012",
+      progress="#78BB91, #F75B59 60%, #FF8976", progress_v=("#4E8A66", "#F75B59", "#FFB2A6"),
+      track="#33554A", ring="#F96A63", complete="#78BB91",
+      success_ink="#9FD4B2", check_ink="#12382B", nav="#193428", nav_ink="#FFE4DE",
+      muted="#C4D6CA", brand_ink="#FFF1EE", pin="#FF8976"),
   },
   "sababa": {
     # Beach: warm sand under the banner -> cream -> a breath of sea foam.
@@ -52,29 +53,29 @@ THEMES = {
     # Cafe: pale terrace tiles -> mint -> lemon cream.
     "light": dict(ground="#E6E6CF", top="#E9F3DE", mid="#DEF4E6", low="#F6FAE8", end="#FFF9DC",
       card=("#FFFFFC", "#F8FCF6"), line="#CFE6D7", hero=("#FFF6C2", "#E3F6EA"),
-      primary=("#267A61", "#1F6A53"), primary_ink="#FFFFFF",
-      active=("#F5E46C", "#FAEE9E"), active_ink="#3D3A10",
-      progress="#F5E46C, #A4DDCB 45%, #267A61", progress_v=("#267A61", "#7CCBB0", "#F5E46C"),
-      track="#DCEDE2", ring="#267A61", complete="#E2C93A",
-      success_ink="#23664F", check_ink="#2B2A0E", nav="#F8FDF8", nav_ink="#235649",
-      muted="#4A685C", brand_ink="#235649", pin="#1F6A53"),
+      primary=("#267D56", "#1F6B49"), primary_ink="#FFFFFF",
+      active=("#F9DF6E", "#FFF2A6"), active_ink="#3D3410",
+      progress="#F9DF6E, #91CB76 50%, #267D56", progress_v=("#267D56", "#91CB76", "#F9DF6E"),
+      track="#DCEDE2", ring="#267D56", complete="#E9B92F",
+      success_ink="#1F6B49", check_ink="#2B2A0E", nav="#F8FDF8", nav_ink="#235649",
+      muted="#4A685C", brand_ink="#235649", pin="#1F6B49"),
     "dark": dict(ground="#2A4A3B", top="#1E3D33", mid="#15342C", low="#102D28", end="#0D2420",
       card=("#21473C", "#1C4035"), line="#366656", hero=("#2A5244", "#1C4035"),
-      primary=("#8DE0BF", "#7BD9B5"), primary_ink="#0F2B25",
-      active=("#F3E67D", "#F8EEA6"), active_ink="#2B2A0E",
-      progress="#7BD9B5, #F3E67D", progress_v=("#2E6B58", "#7BD9B5", "#F3E67D"),
-      track="#2C5447", ring="#7BD9B5", complete="#F3E67D",
-      success_ink="#9DE6C9", check_ink="#102D28", nav="#112E28", nav_ink="#D5F4E7",
-      muted="#B0D6C6", brand_ink="#D5F4E7", pin="#7BD9B5"),
+      primary=("#A8DC94", "#91CB76"), primary_ink="#0F2B25",
+      active=("#F3E08A", "#F8ECB0"), active_ink="#2B2A0E",
+      progress="#91CB76, #F3E08A", progress_v=("#2E6B58", "#91CB76", "#F3E08A"),
+      track="#2C5447", ring="#91CB76", complete="#F3E08A",
+      success_ink="#B4E3A2", check_ink="#102D28", nav="#112E28", nav_ink="#D5F4E7",
+      muted="#B0D6C6", brand_ink="#D5F4E7", pin="#91CB76"),
   },
   "choco b'sakit": {
     # Makolet street: sidewalk -> chocolate milk -> a touch of the bag's blue.
     "light": dict(ground="#DCD0BC", top="#EFE3D3", mid="#F8EFE5", low="#FFF9F1", end="#EEF5FB",
       card=("#FFFDF9", "#FFF8F0"), line="#EAD7C6", hero=("#F6E3D2", "#E6F1FA"),
       primary=("#8E5F45", "#764B34"), primary_ink="#FFFFFF",
-      active=("#9CCDF0", "#C3E2F7"), active_ink="#233B52",
-      progress="#68AEE0, #B07A58 55%, #764B34", progress_v=("#68AEE0", "#8E5F45", "#D5A27E"),
-      track="#EEDFD2", ring="#895B42", complete="#68AEE0",
+      active=("#A9D8EE", "#CBE8F4"), active_ink="#233B52",
+      progress="#58A0C8, #B07A58 55%, #764B34", progress_v=("#58A0C8", "#8E5F45", "#D5A27E"),
+      track="#EEDFD2", ring="#84553C", complete="#58A0C8",
       success_ink="#285F89", check_ink="#10263A", nav="#FFFBF6", nav_ink="#5B3D2D",
       muted="#745846", brand_ink="#5B3D2D", pin="#764B34"),
     "dark": dict(ground="#76665A", top="#3B2A22", mid="#33221B", low="#2D1B16", end="#24150F",
@@ -90,9 +91,9 @@ THEMES = {
 
 # Small progress-bar tips, one per theme (like Bloom's petals and leaves).
 TIPS = {
-  "avatiach": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M2 6a8 8 0 0 0 16 0Z" fill="#3E7A55"/><path d="M3.5 6a6.5 6.5 0 0 0 13 0Z" fill="#F4FBEF"/><path d="M4.5 6a5.5 5.5 0 0 0 11 0Z" fill="#F3577A"/><g fill="#2A1A1E"><ellipse cx="7.5" cy="8.5" rx=".6" ry=".9"/><ellipse cx="10" cy="10" rx=".6" ry=".9"/><ellipse cx="12.5" cy="8.5" rx=".6" ry=".9"/></g></svg>',
+  "avatiach": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M2 6a8 8 0 0 0 16 0Z" fill="#3E7A55"/><path d="M3.5 6a6.5 6.5 0 0 0 13 0Z" fill="#F4FBEF"/><path d="M4.5 6a5.5 5.5 0 0 0 11 0Z" fill="#F75B59"/><g fill="#2A1A1E"><ellipse cx="7.5" cy="8.5" rx=".6" ry=".9"/><ellipse cx="10" cy="10" rx=".6" ry=".9"/><ellipse cx="12.5" cy="8.5" rx=".6" ry=".9"/></g></svg>',
   "sababa": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><g stroke="#E8AD39" stroke-width="1.4" stroke-linecap="round"><path d="M10 1.5v2.2M10 16.3v2.2M1.5 10h2.2M16.3 10h2.2M4 4l1.5 1.5M14.5 14.5 16 16M4 16l1.5-1.5M14.5 5.5 16 4"/></g><circle cx="10" cy="10" r="4.4" fill="#FFD86B" stroke="#E8AD39" stroke-width=".8"/></svg>',
-  "limonana": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#F2D93B"/><circle cx="10" cy="10" r="6.6" fill="#FFF7B8"/><g fill="#F5E46C"><path d="M10 10 10 4a6 6 0 0 1 4.2 1.8Z"/><path d="M10 10l5.6 1.9a6 6 0 0 1-2.6 3.4Z"/><path d="M10 10l-3 5.2A6 6 0 0 1 4.1 11Z"/><path d="M10 10 4.3 8A6 6 0 0 1 7.6 4.5Z"/></g><circle cx="10" cy="10" r="1" fill="#FFFBE0"/></svg>',
+  "limonana": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#E9B92F"/><circle cx="10" cy="10" r="6.6" fill="#FFF5A0"/><g fill="#F9DF6E"><path d="M10 10 10 4a6 6 0 0 1 4.2 1.8Z"/><path d="M10 10l5.6 1.9a6 6 0 0 1-2.6 3.4Z"/><path d="M10 10l-3 5.2A6 6 0 0 1 4.1 11Z"/><path d="M10 10 4.3 8A6 6 0 0 1 7.6 4.5Z"/></g><circle cx="10" cy="10" r="1" fill="#FFFBE0"/></svg>',
   "choco b'sakit": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M10 2c3 4 5.5 6.8 5.5 9.6a5.5 5.5 0 0 1-11 0C4.5 8.8 7 6 10 2Z" fill="#7A4E36"/><path d="M8 9.5c-1 1.2-1.5 2.3-1.3 3.4" stroke="#D5A27E" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg>',
 }
 

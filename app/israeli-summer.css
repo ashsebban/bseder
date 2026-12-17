@@ -7,28 +7,28 @@
 html[data-theme="avatiach"][data-appearance="light"] {
   --summer-ground: #55835F;
   --summer-page-top: #E3EFDD;
-  --atmo-canvas: linear-gradient(180deg, #E3EFDD 0 var(--summer-fade-end), #FFF9F4 calc(var(--beseder-nav-height) + 140px), #FDEAEE calc(var(--beseder-nav-height) + 380px), #FBE1E7 calc(var(--beseder-nav-height) + 760px));
-  --atmo-card: linear-gradient(155deg, #FFFDFB, #FFF7F8);
-  --atmo-card-line: #EFD2DA;
-  --atmo-hero: linear-gradient(125deg, #FDE2E8, #F1F7EC);
-  --atmo-primary: linear-gradient(125deg, #C94666, #B8364F);
+  --atmo-canvas: linear-gradient(180deg, #E3EFDD 0 var(--summer-fade-end), #FFF9F4 calc(var(--beseder-nav-height) + 140px), #FFECE6 calc(var(--beseder-nav-height) + 380px), #FFE2DA calc(var(--beseder-nav-height) + 760px));
+  --atmo-card: linear-gradient(155deg, #FFFDFB, #FFF8F5);
+  --atmo-card-line: #F1D3CB;
+  --atmo-hero: linear-gradient(125deg, #FFE1D9, #F1F7EC);
+  --atmo-primary: linear-gradient(125deg, #D23A47, #BC2C3C);
   --atmo-primary-ink: #FFFFFF;
-  --atmo-active: linear-gradient(120deg, #F7B7C5, #FBD3DC);
-  --atmo-active-ink: #6B2238;
-  --atmo-progress: linear-gradient(90deg, #A9D08E, #F3839C 55%, #C94666);
-  --atmo-progress-v: linear-gradient(0deg, #3E7A55 0 29%, #C94666 30%, #F7A9B9 100%);
-  --atmo-track: #F3DCE2;
-  --atmo-ring: #C94666;
+  --atmo-active: linear-gradient(120deg, #FFB9AE, #FFD6CE);
+  --atmo-active-ink: #6E1E26;
+  --atmo-progress: linear-gradient(90deg, #A9D08E, #FF8976 50%, #C82E42);
+  --atmo-progress-v: linear-gradient(0deg, #3E7A55 0 29%, #C82E42 30%, #FF8976 100%);
+  --atmo-track: #F6DDD6;
+  --atmo-ring: #C82E42;
   --atmo-complete: #3E7A55;
   --summer-success-ink: #2F6B47;
   --summer-check-ink: #FFFFFF;
   --summer-nav: #DCEBD3;
   --summer-nav-ink: #2F5A3E;
   --summer-brand-ink: #204D3E;
-  --summer-pin-ink: #9C3A55;
-  --color-text-muted: 128 83 99 !important;
-  --color-text-subtle: 128 83 99 !important;
-  --color-progress-track: 243 220 226 !important;
+  --summer-pin-ink: #A8303D;
+  --color-text-muted: 128 82 78 !important;
+  --color-text-subtle: 128 82 78 !important;
+  --color-progress-track: 246 221 214 !important;
 }
 html[data-theme="avatiach"][data-appearance="dark"] {
   --summer-ground: #2B4734;
@@ -37,26 +37,26 @@ html[data-theme="avatiach"][data-appearance="dark"] {
   --atmo-card: linear-gradient(155deg, #244536, #1E3C2F);
   --atmo-card-line: #3C6450;
   --atmo-hero: linear-gradient(125deg, #2C4E3E, #1E3C2F);
-  --atmo-primary: linear-gradient(125deg, #F7A1B4, #F38CA4);
-  --atmo-primary-ink: #2A1019;
-  --atmo-active: linear-gradient(120deg, #E98AA0, #F7A1B4);
-  --atmo-active-ink: #2A1019;
-  --atmo-progress: linear-gradient(90deg, #78BB91, #F38CA4 60%, #F7A1B4);
-  --atmo-progress-v: linear-gradient(0deg, #4E8A66 0 29%, #F38CA4 30%, #F9C0CD 100%);
+  --atmo-primary: linear-gradient(125deg, #FF8976, #F96A63);
+  --atmo-primary-ink: #2A1012;
+  --atmo-active: linear-gradient(120deg, #F77B6E, #FF9A8A);
+  --atmo-active-ink: #2A1012;
+  --atmo-progress: linear-gradient(90deg, #78BB91, #F75B59 60%, #FF8976);
+  --atmo-progress-v: linear-gradient(0deg, #4E8A66 0 29%, #F75B59 30%, #FFB2A6 100%);
   --atmo-track: #33554A;
-  --atmo-ring: #F38CA4;
+  --atmo-ring: #F96A63;
   --atmo-complete: #78BB91;
   --summer-success-ink: #9FD4B2;
   --summer-check-ink: #12382B;
   --summer-nav: #193428;
-  --summer-nav-ink: #F8E1E9;
-  --summer-brand-ink: #FFF1F3;
-  --summer-pin-ink: #F38CA4;
+  --summer-nav-ink: #FFE4DE;
+  --summer-brand-ink: #FFF1EE;
+  --summer-pin-ink: #FF8976;
   --color-text-muted: 196 214 202 !important;
   --color-text-subtle: 196 214 202 !important;
   --color-progress-track: 51 85 74 !important;
 }
-html[data-theme="avatiach"][data-appearance] { --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M2%206a8%208%200%200%200%2016%200Z%22%20fill%3D%22%233E7A55%22%2F%3E%3Cpath%20d%3D%22M3.5%206a6.5%206.5%200%200%200%2013%200Z%22%20fill%3D%22%23F4FBEF%22%2F%3E%3Cpath%20d%3D%22M4.5%206a5.5%205.5%200%200%200%2011%200Z%22%20fill%3D%22%23F3577A%22%2F%3E%3Cg%20fill%3D%22%232A1A1E%22%3E%3Cellipse%20cx%3D%227.5%22%20cy%3D%228.5%22%20rx%3D%22.6%22%20ry%3D%22.9%22%2F%3E%3Cellipse%20cx%3D%2210%22%20cy%3D%2210%22%20rx%3D%22.6%22%20ry%3D%22.9%22%2F%3E%3Cellipse%20cx%3D%2212.5%22%20cy%3D%228.5%22%20rx%3D%22.6%22%20ry%3D%22.9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+html[data-theme="avatiach"][data-appearance] { --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M2%206a8%208%200%200%200%2016%200Z%22%20fill%3D%22%233E7A55%22%2F%3E%3Cpath%20d%3D%22M3.5%206a6.5%206.5%200%200%200%2013%200Z%22%20fill%3D%22%23F4FBEF%22%2F%3E%3Cpath%20d%3D%22M4.5%206a5.5%205.5%200%200%200%2011%200Z%22%20fill%3D%22%23F75B59%22%2F%3E%3Cg%20fill%3D%22%232A1A1E%22%3E%3Cellipse%20cx%3D%227.5%22%20cy%3D%228.5%22%20rx%3D%22.6%22%20ry%3D%22.9%22%2F%3E%3Cellipse%20cx%3D%2210%22%20cy%3D%2210%22%20rx%3D%22.6%22%20ry%3D%22.9%22%2F%3E%3Cellipse%20cx%3D%2212.5%22%20cy%3D%228.5%22%20rx%3D%22.6%22%20ry%3D%22.9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
 html[data-theme="sababa"][data-appearance="light"] {
   --summer-ground: #DDBA88;
   --summer-page-top: #F3E1C0;
@@ -117,21 +117,21 @@ html[data-theme="limonana"][data-appearance="light"] {
   --atmo-card: linear-gradient(155deg, #FFFFFC, #F8FCF6);
   --atmo-card-line: #CFE6D7;
   --atmo-hero: linear-gradient(125deg, #FFF6C2, #E3F6EA);
-  --atmo-primary: linear-gradient(125deg, #267A61, #1F6A53);
+  --atmo-primary: linear-gradient(125deg, #267D56, #1F6B49);
   --atmo-primary-ink: #FFFFFF;
-  --atmo-active: linear-gradient(120deg, #F5E46C, #FAEE9E);
-  --atmo-active-ink: #3D3A10;
-  --atmo-progress: linear-gradient(90deg, #F5E46C, #A4DDCB 45%, #267A61);
-  --atmo-progress-v: linear-gradient(0deg, #267A61 0 29%, #7CCBB0 30%, #F5E46C 100%);
+  --atmo-active: linear-gradient(120deg, #F9DF6E, #FFF2A6);
+  --atmo-active-ink: #3D3410;
+  --atmo-progress: linear-gradient(90deg, #F9DF6E, #91CB76 50%, #267D56);
+  --atmo-progress-v: linear-gradient(0deg, #267D56 0 29%, #91CB76 30%, #F9DF6E 100%);
   --atmo-track: #DCEDE2;
-  --atmo-ring: #267A61;
-  --atmo-complete: #E2C93A;
-  --summer-success-ink: #23664F;
+  --atmo-ring: #267D56;
+  --atmo-complete: #E9B92F;
+  --summer-success-ink: #1F6B49;
   --summer-check-ink: #2B2A0E;
   --summer-nav: #F8FDF8;
   --summer-nav-ink: #235649;
   --summer-brand-ink: #235649;
-  --summer-pin-ink: #1F6A53;
+  --summer-pin-ink: #1F6B49;
   --color-text-muted: 74 104 92 !important;
   --color-text-subtle: 74 104 92 !important;
   --color-progress-track: 220 237 226 !important;
@@ -143,26 +143,26 @@ html[data-theme="limonana"][data-appearance="dark"] {
   --atmo-card: linear-gradient(155deg, #21473C, #1C4035);
   --atmo-card-line: #366656;
   --atmo-hero: linear-gradient(125deg, #2A5244, #1C4035);
-  --atmo-primary: linear-gradient(125deg, #8DE0BF, #7BD9B5);
+  --atmo-primary: linear-gradient(125deg, #A8DC94, #91CB76);
   --atmo-primary-ink: #0F2B25;
-  --atmo-active: linear-gradient(120deg, #F3E67D, #F8EEA6);
+  --atmo-active: linear-gradient(120deg, #F3E08A, #F8ECB0);
   --atmo-active-ink: #2B2A0E;
-  --atmo-progress: linear-gradient(90deg, #7BD9B5, #F3E67D);
-  --atmo-progress-v: linear-gradient(0deg, #2E6B58 0 29%, #7BD9B5 30%, #F3E67D 100%);
+  --atmo-progress: linear-gradient(90deg, #91CB76, #F3E08A);
+  --atmo-progress-v: linear-gradient(0deg, #2E6B58 0 29%, #91CB76 30%, #F3E08A 100%);
   --atmo-track: #2C5447;
-  --atmo-ring: #7BD9B5;
-  --atmo-complete: #F3E67D;
-  --summer-success-ink: #9DE6C9;
+  --atmo-ring: #91CB76;
+  --atmo-complete: #F3E08A;
+  --summer-success-ink: #B4E3A2;
   --summer-check-ink: #102D28;
   --summer-nav: #112E28;
   --summer-nav-ink: #D5F4E7;
   --summer-brand-ink: #D5F4E7;
-  --summer-pin-ink: #7BD9B5;
+  --summer-pin-ink: #91CB76;
   --color-text-muted: 176 214 198 !important;
   --color-text-subtle: 176 214 198 !important;
   --color-progress-track: 44 84 71 !important;
 }
-html[data-theme="limonana"][data-appearance] { --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%228%22%20fill%3D%22%23F2D93B%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%226.6%22%20fill%3D%22%23FFF7B8%22%2F%3E%3Cg%20fill%3D%22%23F5E46C%22%3E%3Cpath%20d%3D%22M10%2010%2010%204a6%206%200%200%201%204.2%201.8Z%22%2F%3E%3Cpath%20d%3D%22M10%2010l5.6%201.9a6%206%200%200%201-2.6%203.4Z%22%2F%3E%3Cpath%20d%3D%22M10%2010l-3%205.2A6%206%200%200%201%204.1%2011Z%22%2F%3E%3Cpath%20d%3D%22M10%2010%204.3%208A6%206%200%200%201%207.6%204.5Z%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%221%22%20fill%3D%22%23FFFBE0%22%2F%3E%3C%2Fsvg%3E"); }
+html[data-theme="limonana"][data-appearance] { --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%228%22%20fill%3D%22%23E9B92F%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%226.6%22%20fill%3D%22%23FFF5A0%22%2F%3E%3Cg%20fill%3D%22%23F9DF6E%22%3E%3Cpath%20d%3D%22M10%2010%2010%204a6%206%200%200%201%204.2%201.8Z%22%2F%3E%3Cpath%20d%3D%22M10%2010l5.6%201.9a6%206%200%200%201-2.6%203.4Z%22%2F%3E%3Cpath%20d%3D%22M10%2010l-3%205.2A6%206%200%200%201%204.1%2011Z%22%2F%3E%3Cpath%20d%3D%22M10%2010%204.3%208A6%206%200%200%201%207.6%204.5Z%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%221%22%20fill%3D%22%23FFFBE0%22%2F%3E%3C%2Fsvg%3E"); }
 html[data-theme="choco b'sakit"][data-appearance="light"] {
   --summer-ground: #DCD0BC;
   --summer-page-top: #EFE3D3;
@@ -172,13 +172,13 @@ html[data-theme="choco b'sakit"][data-appearance="light"] {
   --atmo-hero: linear-gradient(125deg, #F6E3D2, #E6F1FA);
   --atmo-primary: linear-gradient(125deg, #8E5F45, #764B34);
   --atmo-primary-ink: #FFFFFF;
-  --atmo-active: linear-gradient(120deg, #9CCDF0, #C3E2F7);
+  --atmo-active: linear-gradient(120deg, #A9D8EE, #CBE8F4);
   --atmo-active-ink: #233B52;
-  --atmo-progress: linear-gradient(90deg, #68AEE0, #B07A58 55%, #764B34);
-  --atmo-progress-v: linear-gradient(0deg, #68AEE0 0 29%, #8E5F45 30%, #D5A27E 100%);
+  --atmo-progress: linear-gradient(90deg, #58A0C8, #B07A58 55%, #764B34);
+  --atmo-progress-v: linear-gradient(0deg, #58A0C8 0 29%, #8E5F45 30%, #D5A27E 100%);
   --atmo-track: #EEDFD2;
-  --atmo-ring: #895B42;
-  --atmo-complete: #68AEE0;
+  --atmo-ring: #84553C;
+  --atmo-complete: #58A0C8;
   --summer-success-ink: #285F89;
   --summer-check-ink: #10263A;
   --summer-nav: #FFFBF6;
