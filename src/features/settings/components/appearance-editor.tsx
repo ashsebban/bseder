@@ -329,7 +329,7 @@ const catalog: Collection[] = [
           "#E0EAFB",
           "#EFF4FF",
           "#4269B4",
-          "#B0BCE9",
+          "#93B8EC",
           "#293E6C",
           "#8BB9E7"
         ],
@@ -337,7 +337,7 @@ const catalog: Collection[] = [
           "#111D38",
           "#202F50",
           "#91B6F4",
-          "#9294D2",
+          "#6FA2E8",
           "#E8F0FF",
           "#C4DDFB"
         ],
@@ -392,7 +392,7 @@ const catalog: Collection[] = [
           "#E9E5F0",
           "#F6F1F7",
           "#62417F",
-          "#91A9CD",
+          "#D6B25A",
           "#392B4B",
           "#963E53"
         ],
@@ -400,7 +400,7 @@ const catalog: Collection[] = [
           "#171426",
           "#292039",
           "#9978C4",
-          "#6488BD",
+          "#D9B866",
           "#F2E8F6",
           "#A94660"
         ],
@@ -548,16 +548,16 @@ const catalog: Collection[] = [
         "name": "Shabbos Candles",
         "description": "Pearlescent silver, champagne and glowing amber",
         "light": [
-          "#F1F0F5",
-          "#FAF8F3",
+          "#F6F0E6",
+          "#FFFBF4",
           "#9A692B",
           "#D5D8E5",
-          "#4A4657",
+          "#4A4152",
           "#E9AA76"
         ],
         "dark": [
-          "#191A24",
-          "#292B39",
+          "#1E1916",
+          "#2C2520",
           "#F5D99D",
           "#BFC7DF",
           "#FFF3DC",
@@ -567,22 +567,22 @@ const catalog: Collection[] = [
       },
       {
         "name": "Challah",
-        "description": "Golden braids and porcelain blue",
+        "description": "Golden braids, honey and warm crust",
         "light": [
           "#F7ECD8",
           "#FFF7E8",
           "#96602B",
-          "#BDD7ED",
+          "#E2AE5C",
           "#514333",
-          "#91B6D7"
+          "#B9772F"
         ],
         "dark": [
-          "#192A40",
-          "#293E56",
+          "#211812",
+          "#30241A",
           "#F1C789",
-          "#A9C9E8",
+          "#E3AE62",
           "#FFF1DC",
-          "#A9C9E8"
+          "#D79A57"
         ],
         "preserve": false
       }
@@ -1075,12 +1075,12 @@ const catalog: Collection[] = [
           "#E08BA7"
         ],
         "dark": [
-          "#291C2D",
-          "#3C293E",
+          "#14213A",
+          "#1E2E4A",
           "#FF9EC1",
           "#91D49D",
-          "#FFEAF2",
-          "#E081A4"
+          "#EEF3FF",
+          "#86CFC6"
         ],
         "preserve": false
       },
