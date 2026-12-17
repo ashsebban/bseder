@@ -546,22 +546,22 @@ const catalog: Collection[] = [
       },
       {
         "name": "Shabbos Candles",
-        "description": "Polished silver and wax by day, candlelight by night",
+        "description": "Sun-warmed silver and ivory by day, a home filled with candlelight by night",
         "light": [
-          "#EEF0F3",
-          "#FFFEFB",
-          "#4E5565",
-          "#D5D8E5",
-          "#2F3440",
-          "#C6A56E"
+          "#F9EEDB",
+          "#FFFCF5",
+          "#E1E1D9",
+          "#F2E3C4",
+          "#514A42",
+          "#DCB969"
         ],
         "dark": [
-          "#18130F",
-          "#241D17",
-          "#F5C66A",
-          "#BFC7DF",
-          "#FFF3DC",
-          "#F0A847"
+          "#3F3440",
+          "#352D39",
+          "#FFE0A8",
+          "#51434F",
+          "#FFF5E6",
+          "#FFD28B"
         ],
         "preserve": false
       },

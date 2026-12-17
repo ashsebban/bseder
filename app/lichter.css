@@ -1,0 +1,236 @@
+/* Lichter — Friday afternoon sunlight and Friday-night candlelight.
+   The art is a self-contained vector panorama. Keep the entire banner visible;
+   only a short mirrored strip BELOW the header fades into the page. */
+:is(html[data-theme="shabbos candles"][data-appearance="light"], [data-preview-theme="shabbos candles"][data-preview-mode="light"]) {
+  --lichter-art: url("/themes/shabbos/lichter/day.svg");
+  --lichter-ground: #FAF0E0;
+  --lichter-page-top: #F9EEDB;
+  --lichter-header-fill: linear-gradient(180deg,#F4E9D7 0 72%,#E7D7BE 73%,#FAF0E0 74% 100%);
+  --lichter-page: radial-gradient(ellipse 90% 260px at 27% 75px,#FFE8B144,transparent 100%), linear-gradient(180deg,#F9EEDB 0 90px,#FBF4E7 230px,#FFF9EF 650px);
+  --lichter-card: #FFFCF5;
+  --lichter-card-line: #E7DCC7;
+  --lichter-hero: linear-gradient(140deg,#FFFCF5 40%,#FFF1D4);
+  --lichter-primary: linear-gradient(135deg,#F2F2E7,#D3D5D0);
+  --lichter-primary-ink: #474842;
+  --lichter-primary-line: #C5C8C2;
+  --lichter-active: #F2E3C4;
+  --lichter-active-ink: #5B4A30;
+  --lichter-progress: linear-gradient(90deg,#C5CCC7,#DCB969);
+  --lichter-progress-v: linear-gradient(0deg,#C9C7B5 0 22%,#DCB969 25%,#C5CCC7 100%);
+  --lichter-track: #EFE5D2;
+  --lichter-ring: #B5944F;
+  --lichter-complete: #F5DDA7;
+  --lichter-check-ink: #5A4528;
+  --lichter-success-ink: #765D30;
+  --lichter-nav: #FFFCF5;
+  --lichter-nav-ink: #716554;
+  --lichter-ink: #514A42;
+  --lichter-accent-ink: #62533C;
+}
+:is(html[data-theme="shabbos candles"][data-appearance="dark"], [data-preview-theme="shabbos candles"][data-preview-mode="dark"]) {
+  --lichter-art: url("/themes/shabbos/lichter/night.svg");
+  --lichter-ground: #49424F;
+  --lichter-page-top: #3F3440;
+  --lichter-header-fill: linear-gradient(180deg,#272330 0 72%,#514650 73%,#49424F 74% 100%);
+  --lichter-page: radial-gradient(ellipse 75% 300px at 50% 75px,#FFE1A64D,transparent 100%), linear-gradient(180deg,#3F3440 0 75px,#302735 260px,#211F2C 650px);
+  --lichter-card: #352D39;
+  --lichter-card-line: #574A53;
+  --lichter-hero: linear-gradient(140deg,#352D39 45%,#57433F);
+  --lichter-primary: linear-gradient(135deg,#FFF1C9,#F7CB87);
+  --lichter-primary-ink: #362C36;
+  --lichter-primary-line: #E8C796;
+  --lichter-active: #51434F;
+  --lichter-active-ink: #FFE5B3;
+  --lichter-progress: linear-gradient(90deg,#D0C9BD,#FFD28B);
+  --lichter-progress-v: linear-gradient(0deg,#B7AA9D 0 22%,#FFD28B 25%,#D0C9BD 100%);
+  --lichter-track: #544650;
+  --lichter-ring: #FFD28B;
+  --lichter-complete: #FFE0A3;
+  --lichter-check-ink: #493B30;
+  --lichter-success-ink: #FFE0A8;
+  --lichter-nav: #2D2633;
+  --lichter-nav-ink: #DCCEC5;
+  --lichter-ink: #FFF5E6;
+  --lichter-accent-ink: #FFE5B3;
+}
+/* The original Shabbos shared styles consume these roles as well. */
+:is(html[data-theme="shabbos candles"][data-appearance], [data-preview-theme="shabbos candles"][data-preview-mode]) {
+  --beseder-custom-art: var(--lichter-art);
+  --beseder-custom-header: var(--lichter-header-fill);
+  --beseder-custom-feature: var(--lichter-hero);
+  --beseder-custom-ink: var(--lichter-ink);
+  --candles-final-art: var(--lichter-art);
+  --candles-final-band: var(--lichter-header-fill);
+  --shabbos-canvas: var(--lichter-page);
+  --shabbos-primary: var(--lichter-primary);
+  --shabbos-primary-ink: var(--lichter-primary-ink);
+  --shabbos-nav: var(--lichter-active);
+  --shabbos-progress: var(--lichter-progress);
+  --shabbos-secondary: var(--lichter-active);
+  --atmo-active: var(--lichter-primary);
+  --atmo-active-ink: var(--lichter-primary-ink);
+  --atmo-glow: none;
+  --atmo-tip: url("/themes/shabbos/lichter/candle-tip.svg");
+}
+html[data-theme="shabbos candles"][data-appearance="light"] {
+  --color-text-muted: 113 101 84 !important;
+  --color-text-subtle: 113 101 84 !important;
+  --color-brand-text: 98 83 60 !important;
+  --color-brand-foreground: 71 72 66 !important;
+  --color-nav-solid: 242 227 196 !important;
+  --color-nav-foreground: 91 74 48 !important;
+  --color-progress-solid: 220 185 105 !important;
+  --color-progress-track: 239 229 210 !important;
+  --color-success: 245 221 167;
+  --color-success-soft: 250 239 214;
+}
+html[data-theme="shabbos candles"][data-appearance="dark"] {
+  --color-text-muted: 220 206 197 !important;
+  --color-text-subtle: 220 206 197 !important;
+  --color-brand-text: 255 229 179 !important;
+  --color-brand-foreground: 54 44 54 !important;
+  --color-nav-solid: 81 67 79 !important;
+  --color-nav-foreground: 255 229 179 !important;
+  --color-progress-solid: 255 210 139 !important;
+  --color-progress-track: 84 70 80 !important;
+  --color-success: 255 224 163;
+  --color-success-soft: 79 62 60;
+}
+
+/* Header: contain the complete panorama instead of stretching the old small
+   portrait-art slot. Always leave controls on their original interactive layers. */
+html[data-theme="shabbos candles"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  isolation: isolate;
+  background: var(--lichter-art) center / contain no-repeat,var(--lichter-header-fill) !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+html[data-theme="shabbos candles"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,
+html[data-theme="shabbos candles"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
+  content: none !important;
+}
+html[data-theme="shabbos candles"][data-theme-art="custom"] nav[aria-label="Main navigation"] :is(.beseder-nav-brand,.beseder-nav-links,.beseder-nav-actions) {
+  position: relative;
+  z-index: 2;
+}
+html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-nav-brand {
+  background: rgb(var(--color-surface) / .94);
+  border-radius: 12px;
+  padding: 4px 8px 4px 5px;
+}
+html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-nav-brand > span {
+  color: var(--lichter-ink) !important;
+  text-shadow: none !important;
+}
+@media (min-width: 768px) {
+  html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-nav-links {
+    background: rgb(var(--color-surface) / .94);
+    border-radius: 10px;
+  }
+}
+html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-bloom-continuation {
+  display: block;
+  position: sticky;
+  top: var(--beseder-nav-height);
+  z-index: 38;
+  margin: 0;
+  height: 12px;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: none;
+  background: var(--lichter-ground);
+}
+html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-bloom-continuation > span {
+  display: none;
+}
+html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-bloom-continuation::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--lichter-art) center bottom / auto min(var(--beseder-nav-height), calc(100vw / 5.7353)) no-repeat;
+  transform: scaleY(-1);
+  pointer-events: none;
+}
+html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-bloom-continuation::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg,transparent,var(--lichter-page-top));
+  pointer-events: none;
+}
+.beseder-theme-preview-header[data-preview-theme="shabbos candles"][data-preview-mode] {
+  background: var(--lichter-art) center / contain no-repeat,var(--lichter-header-fill) !important;
+}
+.beseder-theme-mini[data-preview-theme="shabbos candles"][data-preview-mode] .beseder-preview-card { background: var(--lichter-hero) !important; }
+.beseder-theme-mini[data-preview-theme="shabbos candles"][data-preview-mode] .beseder-preview-secondary { background: var(--lichter-active) !important; }
+
+/* Surfaces and foregrounds: ivory linen by day; candlelit plum shadows at night. */
+html[data-theme="shabbos candles"][data-appearance] body { background: var(--lichter-page); background-attachment: scroll; }
+html[data-theme="shabbos candles"][data-appearance] .min-h-screen.bg-canvas { background: transparent; }
+html[data-theme="shabbos candles"][data-appearance] :is(.rounded-xl.border.bg-white,.rounded-2xl.border.bg-white,.rounded-xl.border.bg-surface,.rounded-2xl.border.bg-surface) {
+  background: var(--lichter-card);
+  border-color: var(--lichter-card-line);
+}
+html[data-theme="shabbos candles"][data-appearance] :is(.theme-week-card.rounded-xl.border,.theme-progress-hero,.beseder-choshen-daily) {
+  background: var(--lichter-hero);
+  border-color: var(--lichter-card-line);
+  box-shadow: none;
+}
+html[data-theme="shabbos candles"][data-appearance] .theme-progress-hero svg { color: var(--lichter-ring); }
+html[data-theme="shabbos candles"][data-appearance] .theme-progress-hero svg text { fill: rgb(var(--color-text)); }
+html[data-theme="shabbos candles"][data-appearance] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand):not([aria-current="page"]) {
+  background: var(--lichter-primary);
+  color: var(--lichter-primary-ink);
+  border-color: var(--lichter-primary-line);
+  box-shadow: none;
+}
+html[data-theme="shabbos candles"][data-appearance] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand):not([aria-current="page"]) .text-brand {
+  color: var(--lichter-primary-ink);
+}
+html[data-theme="shabbos candles"][data-appearance] .text-brand:not(.bg-brand):not(.theme-active):not(.theme-date-selected):not([aria-current="page"]):not([aria-pressed="true"]) {
+  color: var(--lichter-accent-ink);
+}
+html[data-theme="shabbos candles"][data-appearance] .theme-secondary { color: rgb(var(--color-secondary)); background: rgb(var(--color-secondary-soft)); }
+html[data-theme="shabbos candles"][data-appearance] .beseder-mobile-nav { background: var(--lichter-nav) !important; border-top-color: var(--lichter-card-line); }
+html[data-theme="shabbos candles"][data-appearance] .beseder-mobile-nav a:not([aria-current="page"]) { color: var(--lichter-nav-ink) !important; }
+html[data-theme="shabbos candles"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {
+  background: var(--lichter-active);
+  color: var(--lichter-active-ink);
+  box-shadow: none;
+}
+
+/* Progress grows from reflective silver to golden candlelight. */
+html[data-theme="shabbos candles"][data-appearance] :is(.theme-progress-fill,.beseder-goal-progress-fill,.flex.h-2.w-full.overflow-hidden > .bg-success) {
+  background: var(--lichter-progress); box-shadow: none;
+}
+html[data-theme="shabbos candles"][data-appearance] :not(.beseder-goal-progress-track) > .beseder-goal-progress-fill,
+html[data-theme="shabbos candles"][data-appearance] .theme-week-day-column > .bg-success {
+  background: var(--lichter-progress-v);
+}
+html[data-theme="shabbos candles"][data-appearance] .theme-week-day-column:not(.border-brand) { background: var(--lichter-track); }
+html[data-theme="shabbos candles"][data-appearance] .beseder-goal-progress-completed { background: var(--lichter-complete); box-shadow: none; }
+html[data-theme="shabbos candles"][data-appearance] .text-success { color: var(--lichter-success-ink); }
+html[data-theme="shabbos candles"][data-appearance] .bg-success.text-white { color: var(--lichter-check-ink); }
+html[data-theme="shabbos candles"][data-appearance] .h-2.beseder-goal-progress-track { overflow: visible; }
+html[data-theme="shabbos candles"][data-appearance] .h-2.beseder-goal-progress-track > :is(.beseder-goal-progress-fill,.beseder-goal-progress-completed) { position: relative; }
+html[data-theme="shabbos candles"][data-appearance] .h-2.beseder-goal-progress-track > :is(.beseder-goal-progress-fill,.beseder-goal-progress-completed)::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: -4px;
+  width: 12px;
+  height: 18px;
+  transform: translateY(-50%);
+  background: var(--atmo-tip) center / contain no-repeat;
+  pointer-events: none;
+}
+html[data-theme="shabbos candles"][data-appearance] .beseder-shul-pin {
+  background: rgb(var(--color-surface)) !important;
+  color: var(--lichter-accent-ink) !important;
+  border-color: var(--lichter-accent-ink) !important;
+}
+html[data-theme="shabbos candles"][data-appearance] .beseder-shul-pin--selected {
+  background: var(--lichter-primary) !important;
+  color: var(--lichter-primary-ink) !important;
+  border-color: var(--lichter-accent-ink) !important;
+}
