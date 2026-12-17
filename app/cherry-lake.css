@@ -7,8 +7,8 @@
   inherits: false;
 }
 :is(html[data-theme="cherry blossom lake"], [data-preview-theme="cherry blossom lake"]) {
-  --sakura-day: url("/themes/bloom/cherry/day.webp?v=5");
-  --sakura-night: url("/themes/bloom/cherry/night.webp?v=5");
+  --sakura-day: url("/themes/bloom/cherry/day.webp?v=6");
+  --sakura-night: url("/themes/bloom/cherry/night.webp?v=6");
   --sakura-sun: url("/themes/bloom/cherry/sun.svg");
   --sakura-moon: url("/themes/bloom/cherry/moon.svg");
   --beseder-custom-ink: #2e2d4a;

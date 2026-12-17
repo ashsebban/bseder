@@ -163,7 +163,7 @@ def build(mode):
     hedge.append(f'<path d="{shrubs_hi}" fill="{c["shrubHi"]}" opacity=".8"/>')
     T = random.Random(9)
     trunks, canopy_sh, canopy, canopy_hi, clusters, limbs = [], [], [], [], [], []
-    tree_x = [305, 330.5, 355.5, 382] + [x for x in range(408, X1 + 30, 24)]
+    tree_x = [311, 333, 356, 382] + [x for x in range(408, X1 + 30, 24)]
     for i, tx in enumerate(tree_x):
         h = T.uniform(7, 9.5)
         lean = T.uniform(-1.6, 1.6)
@@ -174,6 +174,7 @@ def build(mode):
         for k in range(16):
             bx, by = tx + T.uniform(-14, 14), top - T.uniform(0, 17) + abs(T.uniform(-2, 2))
             r = T.uniform(5, 8)
+            if bx - r < 297: bx = 297 + r          # open sky behind the pagoda
             canopy_sh.append(blob(bx, by + 2.6, r + .6, T))
             canopy.append(blob(bx, by, r, T))
             canopy_hi.append(blob(bx - 1.2, by - 2.4, T.uniform(2.2, 3.8), T))
@@ -214,13 +215,19 @@ def build(mode):
 
     # Pink bushes left of the pagoda
     B = random.Random(13)
-    bush_cl = [(B.uniform(229, 274), B.uniform(29.5, 37), B.uniform(3.2, 5.6)) for _ in range(22)]
+    def low(x, y, r):
+        """Near the pagoda the mound's top stays below its lowest storey."""
+        return (x, max(y, 31.8 + r * .8) if x + r > 265 else y, r)
+    bush_cl = [low(B.uniform(229, 274), B.uniform(29.5, 37), B.uniform(3.2, 5.6)) for _ in range(22)]
     bush = "".join(blob(x, y, r, B) for x, y, r in bush_cl)
-    bush += "".join(blob(B.uniform(292, 300), B.uniform(32, 37), B.uniform(2.2, 3.4), B) for _ in range(4))
+    bush += "".join(blob(B.uniform(294, 300), B.uniform(34, 37), B.uniform(2.2, 3.0), B) for _ in range(4))
     right.append(f'<path d="{bush}" fill="{c["bush"]}"/>')
-    bush_hi = "".join(blob(B.uniform(229, 270), B.uniform(30, 34.5), B.uniform(1.2, 2.2), B) for _ in range(14))
+    bush_hi = "".join(blob(*low(B.uniform(229, 270), B.uniform(30, 34.5), B.uniform(1.2, 2.2)), B) for _ in range(14))
     right.append(f'<path d="{bush_hi}" fill="{c["bushHi"]}"/>')
-    bdots = "".join(f'<use href="#ck-flower" transform="translate({B.uniform(228, 274):.1f} {B.uniform(27.5, 37):.1f}) rotate({B.uniform(0,72):.0f}) scale({B.uniform(.7, 1.1):.2f})"/>' for _ in range(110))
+    def lowpt():
+        x, y = B.uniform(228, 274), B.uniform(27.5, 37)
+        return x, (max(y, 32.6) if x > 264 else y)
+    bdots = "".join('<use href="#ck-flower" transform="translate({0:.1f} {1:.1f}) rotate({2:.0f}) scale({3:.2f})"/>'.format(*lowpt(), B.uniform(0, 72), B.uniform(.7, 1.1)) for _ in range(110))
     bpts = []
     for x, y, r in bush_cl:
         for _ in range(16):
