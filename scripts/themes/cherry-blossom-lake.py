@@ -1,8 +1,6 @@
 """Cherry Blossom Lake banner, day and night, from one shared geometry.
 
-python3 scripts/themes/cherry-blossom-lake.py <out dir> [--bridge]
-Ship as WebP: render each SVG at 3x (5970 x 204), save at quality 86 into
-public/themes/bloom/cherry/, as for Lavender Hills and Rose Garden.
+python3 cherry.py <out dir> [--bridge]
 Scene core is 390 x 68 (the phone banner, matching the approved reference);
 the viewBox extends both ways so wide screens see more lake and shore.
 """
@@ -24,7 +22,7 @@ PAL = {
   shore="#86929d", shoreTop="#97a5ab", shrub="#8fa0a4", shrubHi="#a9b6b6", farPink="#f1cad5", farPink2="#e7b5c6",
   wall="#7c2d38", wallShade="#5c2230", roof="#3f3850", trim="#c9a35a", window="#5a2a32", spire="#3a3346",
   trunk="#6f5163", canopy="#f0c3d0", canopyShade="#dfa2b8", canopyHi="#fadde5", bush="#eab2c4", bushHi="#f6ccd7",
-  branch="#5b3a49", petalEdge="#fde8ee", petalMid="#f6c3d2", petalCore="#d9799a", stamen="#b8476f",
+  branch="#5b3a49", petalEdge="#fde8ee", petalMid="#f6c3d2", petalCore="#d9799a", stamen="#c5577d", rim="#fff7f9", anther="#f3c45f", backMid="#eab3c5", backEdge="#f6d3de", backCore="#c86f8f", leaf="#8f9a5a", leafHi="#b1b479", sepal="#8c3c4c", branchHi="#7d5664", branchDark="#3f2532",
   reflA=.42, star=None, lantern=None, floatA=.9,
   wood="#4a3030", woodHi="#6a4640"),
  "night": dict(
@@ -37,7 +35,7 @@ PAL = {
   shore="#3e3d62", shoreTop="#4f4e74", shrub="#57577f", shrubHi="#67678e", farPink="#b98bb2", farPink2="#9d749c",
   wall="#4a3445", wallShade="#382737", roof="#26233f", trim="#a68a5e", window="#f6c978", spire="#242038",
   trunk="#40344f", canopy="#c793b8", canopyShade="#a6749f", canopyHi="#dcb1cd", bush="#a47099", bushHi="#bf8db4",
-  branch="#3d2c43", petalEdge="#f3d9ea", petalMid="#ddb0cf", petalCore="#a65e8c", stamen="#8a3f6e",
+  branch="#3d2c43", petalEdge="#f3d9ea", petalMid="#ddb0cf", petalCore="#a65e8c", stamen="#9a4f80", rim="#fbeaf5", anther="#e3c27e", backMid="#b98bb3", backEdge="#cfa3c7", backCore="#8c5480", leaf="#5c6280", leafHi="#737a98", sepal="#5a2c4c", branchHi="#5a4560", branchDark="#2a1d2e",
   reflA=.38, star="#fff8e6", lantern="#ffd98a", floatA=.85,
   wood="#2a1f2a", woodHi="#4a3842"),
 }
@@ -82,7 +80,21 @@ def build(mode):
     defs.append(f'<linearGradient id="ck-shine" x1="0" x2="1"><stop stop-color="{c["shine"]}" stop-opacity="0"/><stop offset=".5" stop-color="{c["shine"]}" stop-opacity="{c["shineA"]}"/><stop offset="1" stop-color="{c["shine"]}" stop-opacity="0"/></linearGradient>')
     defs.append(f'<radialGradient id="ck-petal"><stop offset="0" stop-color="{c["petalCore"]}"/><stop offset=".3" stop-color="{c["petalMid"]}"/><stop offset="1" stop-color="{c["petalEdge"]}"/></radialGradient>')
     defs.append(f'<path id="ck-f" d="{flower_path()}"/>')
-    defs.append(f'<g id="ck-flower"><use href="#ck-f" fill="url(#ck-petal)"/><path d="M0 0L0 -.55M0 0L.52 -.17M0 0L.32 .45M0 0L-.32 .45M0 0L-.52 -.17" stroke="{c["stamen"]}" stroke-width=".045" stroke-opacity=".55"/><circle r=".1" fill="{c["stamen"]}" opacity=".7"/></g>')
+    defs.append(f'<radialGradient id="ck-petal-back"><stop offset="0" stop-color="{c["backCore"]}"/><stop offset=".35" stop-color="{c["backMid"]}"/><stop offset="1" stop-color="{c["backEdge"]}"/></radialGradient>')
+    fil = "".join(f"M{.1*math.cos(a):.3f} {.1*math.sin(a):.3f}L{.44*math.cos(a):.3f} {.44*math.sin(a):.3f}" for a in [k*2*math.pi/11 + .2 for k in range(11)])
+    anth = "".join(f'<circle cx="{.46*math.cos(a):.3f}" cy="{.46*math.sin(a):.3f}" r=".045"/>' for a in [k*2*math.pi/11 + .2 for k in range(11)])
+    veins = "".join(f"M0 0L{.6*math.cos(a):.3f} {.6*math.sin(a):.3f}" for a in [-math.pi/2 + k*2*math.pi/5 for k in range(5)])
+    defs.append(f'<g id="ck-flower"><use href="#ck-f" fill="url(#ck-petal)" stroke="{c["rim"]}" stroke-width=".075" stroke-linejoin="round"/>'
+                f'<path d="{veins}" stroke="{c["petalCore"]}" stroke-width=".05" stroke-opacity=".35"/>'
+                f'<circle r=".24" fill="{c["petalCore"]}" opacity=".55"/><path d="{fil}" stroke="{c["stamen"]}" stroke-width=".035"/>'
+                f'<g fill="{c["anther"]}">{anth}</g><circle r=".07" fill="{c["sepal"]}"/></g>')
+    defs.append(f'<g id="ck-flower-back"><use href="#ck-f" fill="url(#ck-petal-back)"/><circle r=".18" fill="{c["backCore"]}"/></g>')
+    defs.append(f'<g id="ck-cup"><path d="M0 .6Q-.95 .2-.9-.55Q-.45-.2 0-.35Q.45-.2 .9-.55Q.95 .2 0 .6Z" fill="url(#ck-petal)" stroke="{c["rim"]}" stroke-width=".07"/>'
+                f'<path d="M-.42-.36Q0-1 .42-.36Q0-.15-.42-.36Z" fill="{c["petalMid"]}" stroke="{c["rim"]}" stroke-width=".06"/>'
+                f'<path d="M0 .6L0 .95" stroke="{c["sepal"]}" stroke-width=".12"/><path d="M-.12-.5V-.75M0-.52V-.82M.12-.5V-.75" stroke="{c["stamen"]}" stroke-width=".035"/></g>')
+    defs.append(f'<g id="ck-bud"><path d="M0-1Q.55-.45 .32 .15Q0 .45-.32 .15Q-.55-.45 0-1Z" fill="{c["petalMid"]}" stroke="{c["rim"]}" stroke-width=".06"/>'
+                f'<path d="M-.36 .05Q0 .55 .36 .05L.2 .4Q0 .6-.2 .4Z" fill="{c["sepal"]}"/><path d="M0 .45V1.1" stroke="{c["sepal"]}" stroke-width=".1"/></g>')
+    defs.append(f'<g id="ck-leaf"><path d="M0 0Q.55-.55 1.6-.15Q.55.45 0 0Z" fill="{c["leaf"]}"/><path d="M0 0Q.8-.12 1.5-.15" stroke="{c["leafHi"]}" stroke-width=".05" fill="none"/></g>')
     defs.append(f'<linearGradient id="ck-fade" x1="0" y1="{HZ}" x2="0" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>'
                 f'<mask id="ck-reflmask" maskUnits="userSpaceOnUse" x="{X0}" y="{HZ}" width="{X1-X0}" height="{68-HZ}"><rect x="{X0}" y="{HZ}" width="{X1-X0}" height="{68-HZ}" fill="url(#ck-fade)"/></mask>')
 
@@ -132,9 +144,10 @@ def build(mode):
     # Right shore, shrubs and blossom trees (repeat east for wide screens)
     right = [f'<path d="M224 41.2Q228 38.8 236 38Q300 36.6 {X1} 36.4V41.6H224Z" fill="{c["shore"]}"/>']
     shr = random.Random(5)
-    shrubs = "".join(blob(x, shr.uniform(37.4, 38.6), shr.uniform(1.6, 2.6), shr, 6) for x in range(230, X1, 3))
+    gap = (lambda x: 248 < x < 272) if BRIDGE else (lambda x: False)
+    shrubs = "".join(blob(x, shr.uniform(37.4, 38.6), shr.uniform(1.6, 2.6), shr, 6) for x in range(230, X1, 3) if not gap(x))
     right.append(f'<path d="{shrubs}" fill="{c["shrub"]}"/>')
-    shrubs_hi = "".join(blob(x + 1, shr.uniform(36.9, 37.8), shr.uniform(.9, 1.5), shr, 6) for x in range(232, X1, 6))
+    shrubs_hi = "".join(blob(x + 1, shr.uniform(36.9, 37.8), shr.uniform(.9, 1.5), shr, 6) for x in range(232, X1, 6) if not gap(x))
     right.append(f'<path d="{shrubs_hi}" fill="{c["shrubHi"]}" opacity=".8"/>')
     T = random.Random(9)
     trunks, canopy_sh, canopy, canopy_hi = [], [], [], []
@@ -155,8 +168,10 @@ def build(mode):
     right.append(f'<path d="{"".join(canopy)}" fill="{c["canopy"]}"/>')
     right.append(f'<path d="{"".join(canopy_hi)}" fill="{c["canopyHi"]}" opacity=".85"/>')
     right.append(f'<path d="{"".join(trunks)}" fill="{c["trunk"]}"/>')
-    dots = "".join(f'<use href="#ck-flower" transform="translate({T.uniform(288, X1):.1f} {T.uniform(3, 32):.1f}) rotate({T.uniform(0,72):.0f}) scale({T.uniform(.75, 1.35):.2f})"/>' for _ in range(900))
-    right.append(f'<g opacity=".82">{dots}</g>')
+    back = "".join(f'<use href="#ck-flower-back" transform="translate({T.uniform(288, X1):.1f} {T.uniform(3, 33):.1f}) rotate({T.uniform(0,72):.0f}) scale({T.uniform(.7, 1.15):.2f})"/>' for _ in range(1500))
+    right.append(f'<g opacity=".85">{back}</g>')
+    dots = "".join(f'<use href="#ck-flower" transform="translate({T.uniform(288, X1):.1f} {T.uniform(3, 32):.1f}) rotate({T.uniform(0,72):.0f}) scale({T.uniform(.8, 1.3):.2f})"/>' for _ in range(520))
+    right.append(f'<g opacity=".9">{dots}</g>')
 
     # Pink bushes left of the pagoda
     B = random.Random(13)
@@ -166,7 +181,8 @@ def build(mode):
     bush_hi = "".join(blob(B.uniform(229, 270), B.uniform(30, 34.5), B.uniform(1.2, 2.2), B) for _ in range(14))
     right.append(f'<path d="{bush_hi}" fill="{c["bushHi"]}"/>')
     bdots = "".join(f'<use href="#ck-flower" transform="translate({B.uniform(228, 274):.1f} {B.uniform(27.5, 37):.1f}) rotate({B.uniform(0,72):.0f}) scale({B.uniform(.7, 1.1):.2f})"/>' for _ in range(110))
-    right.append(f'<g opacity=".75">{bdots}</g>')
+    bback = "".join(f'<use href="#ck-flower-back" transform="translate({B.uniform(228, 274):.1f} {B.uniform(28, 37.5):.1f}) rotate({B.uniform(0,72):.0f}) scale({B.uniform(.6, 1):.2f})"/>' for _ in range(180))
+    right.append(f'<g opacity=".85">{bback}</g><g opacity=".85">{bdots}</g>')
 
     # Pagoda: four upturned roofs, red walls, gold trim, sorin spire
     px = 281.0
@@ -186,13 +202,18 @@ def build(mode):
     pag.append(f'<circle cx="{px}" cy="4" r=".45" fill="{c["trim"]}"/>')
     right += pag
     if BRIDGE:
-        # Dark wooden taiko bridge to a small islet with a stone lantern, left of the pagoda shore.
-        right.insert(0, f'<path d="M206 41.3Q209 39.2 214 39.1Q218 39.3 220 41.3Z" fill="{c["shore"]}"/>'
-                        f'<path d="{blob(212, 38.6, 2.4, random.Random(21), 6)}" fill="{c["shrub"]}"/>')
-        right.append(f'<path d="M215.5 40.6Q221.5 35.4 227.5 40.2" fill="none" stroke="{c["wood"]}" stroke-width="1.05" stroke-linecap="round"/>'
-                     f'<path d="M215.9 39.2Q221.5 34 227.1 38.8" fill="none" stroke="{c["wood"]}" stroke-width=".35"/>'
-                     + "".join(f'<path d="M{x:.1f} {y1:.2f}V{y2:.2f}" stroke="{c["wood"]}" stroke-width=".3"/>' for x, y1, y2 in ((217.4, 39.7, 38.3), (219.6, 38.4, 36.8), (221.5, 37.9, 36.3), (223.4, 38.3, 36.7), (225.6, 39.4, 38))) +
-                     f'<path d="M215.5 40.6Q221.5 35.4 227.5 40.2" fill="none" stroke="{c["woodHi"]}" stroke-width=".22" transform="translate(0 -.32)"/>')
+        # A small inlet cuts the shore just left of the pagoda; a dark wooden taiko bridge
+        # carries the path across it toward the pagoda steps.
+        right.append(f'<path d="M249.6 41.7Q251.6 39.6 253.8 38.9Q260 38.3 266.4 38.8Q268.6 39.5 270.6 41.7Z" fill="url(#ck-lake)"/>'
+                     f'<path d="M253.8 38.9Q260 38.3 266.4 38.8" stroke="{c["ripple"]}" stroke-opacity="{c["rippleA"]}" stroke-width=".25" fill="none"/>')
+        right.append(f'<path d="M250.6 39.8h3.2v1.9h-3.2ZM266.2 39.8h3.2v1.9h-3.2Z" fill="{c["shoreTop"]}"/>')
+        right.append(f'<path d="M251.4 39.9Q260 32.6 268.6 39.9" fill="none" stroke="{c["wood"]}" stroke-width="1.15" stroke-linecap="round"/>'
+                     f'<path d="M252.4 40.6Q260 34.6 267.6 40.6" fill="none" stroke="{c["wood"]}" stroke-width=".35"/>'
+                     f'<path d="M251.6 38.2Q260 31.2 268.4 38.2" fill="none" stroke="{c["wood"]}" stroke-width=".34"/>'
+                     + "".join(f'<path d="M{x:.2f} {y+.1:.2f}V{y-1.55:.2f}" stroke="{c["wood"]}" stroke-width=".32"/>' for x, y in
+                               ((251.8, 39.6), (254.5, 37.3), (257.2, 36.1), (260, 35.7), (262.8, 36.1), (265.5, 37.3), (268.2, 39.6)))
+                     + f'<path d="M251.4 39.9Q260 32.6 268.6 39.9" fill="none" stroke="{c["woodHi"]}" stroke-width=".24" transform="translate(0 -.4)"/>'
+                     + f'<circle cx="251.6" cy="38" r=".36" fill="{c["trim"]}"/><circle cx="268.4" cy="38" r=".36" fill="{c["trim"]}"/>')
     right_g = "<g id='ck-right'>" + "".join(right) + "</g>"
     out.append(right_g)
 
@@ -229,7 +250,7 @@ def build(mode):
     out.append(f'<g fill="{c["petalMid"]}" opacity=".85">{pet}</g>')
 
     # Foreground: the framing branch with large blossoms (top-left), extending off-screen west
-    br = (f'<path d="M-60 4Q-20 2 0 5Q22 8.5 44 8Q70 5.6 92 9Q108 11.2 124 13.2L123.6 14.2Q108 12.6 92 10.6Q70 7.4 44 9.8Q22 10.6 0 7.4Q-20 4.6-60 6.2Z" fill="{c["branch"]}"/>'
+    br = (f'<path d="M-60 4Q-20 2 0 5Q22 8.2 44 7.6Q70 5.2 92 8.7Q108 11 124 13L123.6 14.4Q108 13 92 11.2Q70 8.2 44 10.6Q22 11.6 0 8.2Q-20 5.4-60 7Z" fill="{c["branch"]}"/>'
           f'<path d="M30 9Q40 17 52 20.6Q62 23.6 70 22.6L70 23.4Q60 25 50 22Q39 18.4 29 9.8Z" fill="{c["branch"]}"/>'
           f'<path d="M14 7.2Q22 18 26 26Q30 34 33.4 47.4L32.6 47.6Q28.4 34.6 24.8 26.6Q20.6 18.4 13.2 7.8Z" fill="{c["branch"]}"/>'
           f'<path d="M66 7Q76 1.6 88 0.6L88.2 1.4Q76.6 2.6 66.8 7.8Z" fill="{c["branch"]}"/>'
@@ -238,10 +259,14 @@ def build(mode):
     M = random.Random(29)
     mass = "".join(blob(M.uniform(-60, 118), M.uniform(-2, 24 - max(0, M.uniform(-5, 60)) * .1), M.uniform(4, 8), M) for _ in range(46))
     mass += "".join(blob(M.uniform(-30, 40), M.uniform(20, 40), M.uniform(4, 7), M) for _ in range(12))
-    out.append(f'<path d="{mass}" fill="{c["canopyShade"]}" opacity=".9"/>')
-    mdots = "".join(f'<use href="#ck-flower" transform="translate({M.uniform(-60, 118):.1f} {M.uniform(-2, 36):.1f}) rotate({M.uniform(0,72):.0f}) scale({M.uniform(1.2, 2):.2f})"/>' for _ in range(160))
-    out.append(f'<g opacity=".8">{mdots}</g>')
+    out.append(f'<path d="{mass}" fill="{c["canopyShade"]}" opacity=".75"/>')
+    mdots = "".join(f'<use href="#ck-flower-back" transform="translate({M.uniform(-60, 120):.1f} {M.uniform(-2, 38):.1f}) rotate({M.uniform(0,72):.0f}) scale({M.uniform(.9, 1.7):.2f})"/>' for _ in range(520))
+    out.append(f'<g>{mdots}</g>')
+    out.append(br.replace(f'fill="{c["branch"]}"', f'fill="{c["branchDark"]}"').replace('<path d=', '<path transform="translate(0 .55)" d='))
     out.append(br)
+    out.append(f'<path d="M-60 4.3Q-20 2.3 0 5.3Q22 8.8 44 8.3Q70 5.9 92 9.3Q108 11.5 123.5 13.5M30 9.3Q40 17.3 52 20.9Q62 23.9 70 22.9M14 7.5Q22 18.3 26 26.3Q30 34.3 33.2 47M66 7.3Q76 1.9 88 .9" fill="none" stroke="{c["branchHi"]}" stroke-width=".32" stroke-linecap="round" opacity=".9"/>')
+    bark = "".join(f'<path d="M{x:.1f} {y:.1f}h{w:.1f}"/>' for x, y, w in ((-30, 4.6, 1.4), (6, 6.8, 1.6), (18, 8.4, 1.2), (36, 8.8, 1.5), (55, 7.4, 1.3), (78, 7.6, 1.5), (100, 11.2, 1.2), (24, 22, .9), (29, 33, .9)))
+    out.append(f'<g stroke="{c["branchDark"]}" stroke-width=".25" stroke-linecap="round" opacity=".8">{bark}</g>')
     F = random.Random(23)
     fl = []
     # Dense cluster toward the corner, thinning along the branch
@@ -257,9 +282,13 @@ def build(mode):
     for (x, y) in ((25.5, 28), (28.6, 33), (31, 38.8), (32.6, 44), (50, 21), (60, 23.8), (104, 21), (86, 1.5), (112, 14.2), (119, 15.5)):
         fl.append((y, x, F.uniform(2.8, 4), F.uniform(0, 72)))
     fl.sort()
-    blossoms = "".join(f'<use href="#ck-flower" transform="translate({x:.1f} {y:.1f}) rotate({r:.0f}) scale({s:.2f})"/>' for y, x, s, r in fl)
-    buds = "".join(f'<ellipse cx="{F.uniform(-40, 125):.1f}" cy="{F.uniform(0, 24):.1f}" rx=".7" ry=".95" fill="{c["petalMid"]}"/>' for _ in range(28))
-    out.append(f'<g>{blossoms}</g>{buds}')
+    kinds = ["#ck-flower"] * 7 + ["#ck-cup"]
+    blossoms = "".join(f'<use href="{F.choice(kinds)}" transform="translate({x:.1f} {y:.1f}) rotate({r if True else 0:.0f}) scale({s:.2f})"/>' for y, x, s, r in fl)
+    leaves = "".join(f'<use href="#ck-leaf" transform="translate({x} {y}) rotate({r}) scale({k})"/>' for x, y, r, k in
+                     ((121, 13.6, -10, 2.2), (88.4, .8, -40, 1.8), (106, 22, 60, 1.9), (70.2, 23, 20, 1.8), (33.4, 47.2, 95, 1.6), (58, 21.6, 160, 1.7), (113, 12.4, 200, 1.6)))
+    buds = "".join(f'<use href="#ck-bud" transform="translate({x} {y}) rotate({r}) scale({k})"/>' for x, y, r, k in
+                   ((124.5, 11.6, 30, 1.1), (90, -.4, 20, 1), (107.5, 23.6, 160, 1.1), (72, 21.4, -30, 1), (34.4, 49.2, 170, 1), (118, 16.8, 140, 1)))
+    out.append(f'{leaves}<g>{blossoms}</g>{buds}')
     # A few loose petals in the air near the branch
     loose = "".join(f'<ellipse cx="{x}" cy="{y}" rx=".75" ry=".42" transform="rotate({r} {x} {y})"/>' for x, y, r in ((128, 18, 30), (116, 30, -20), (137, 27, 60), (101, 38, 15)))
     out.append(f'<g fill="{c["petalMid"]}">{loose}</g>')
