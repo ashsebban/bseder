@@ -71,10 +71,44 @@ html[data-appearance="dark"] .beseder-havdalah-scene .hv-halo { animation: hv-gl
 html[data-appearance="dark"] .beseder-havdalah-scene .hv-aroma { animation: hv-aroma 4.2s ease-out calc(7.5s + var(--hv-aroma, 0) * 1.3s) infinite; }
 html[data-appearance="dark"] .beseder-havdalah-scene .hv-lit { animation: hv-lit 6s ease-in-out infinite alternate; }
 
-/* Afternoon (day only): the light shifts a little and the tea steams. */
+/* Time passes: the clock hands sweep from 4:50 to about 6:20 as night falls. */
+.beseder-havdalah-scene :is(.hv-hour, .hv-min) { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .3s; }
+.beseder-havdalah-scene .havdalah-night .hv-hour { transform: rotate(145deg); }
+.beseder-havdalah-scene .havdalah-night .hv-min { transform: rotate(300deg); }
+html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night .hv-hour { transform: rotate(190deg); transition: transform 3s cubic-bezier(.4,0,.2,1) .2s; }
+html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night .hv-min { transform: rotate(840deg); transition: transform 3s cubic-bezier(.4,0,.2,1) .2s; }
+
+/* After the stars, homes across the city switch their lights back on. */
+.beseder-havdalah-scene .hv-city { opacity: 0; transition: opacity .2s; }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-city { opacity: 1; transition: opacity .5s ease-out calc(3.1s + var(--hv-city, 0) * .35s); }
+
+/* The candle throws big shadows of the tower and cup on the wall; they waver with the flame. */
+.beseder-havdalah-scene .hv-cast { opacity: 0; transition: opacity .3s; }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-cast { opacity: 1; transition: opacity 1.2s ease-out 6.8s; }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-cast > path { transform-box: fill-box; transform-origin: 50% 100%; animation: hv-cast 1.9s ease-in-out calc(7.4s + var(--hv-cast, 0) * .3s) infinite; }
+
+/* Afternoon (day only): birds cross the sky, dust drifts in the sunbeam, the
+   sheers stir in a breeze, the light shifts a little and the tea steams. */
+html[data-appearance="light"] .beseder-havdalah-scene .hv-bird { animation: hv-bird 16s linear calc(var(--hv-bird, 0) * -1.1s) infinite; }
+html[data-appearance="light"] .beseder-havdalah-scene .hv-mote { opacity: 0; animation: hv-mote 7s ease-in-out calc(var(--hv-mote, 0) * -.9s) infinite; }
+.beseder-havdalah-scene .hv-sway { transform-box: fill-box; transform-origin: 50% 0; }
+html[data-appearance="light"] .beseder-havdalah-scene .hv-sway { animation: hv-sway 6s ease-in-out infinite alternate; }
 html[data-appearance="light"] .beseder-havdalah-scene .hv-beam { animation: hv-beam 7s ease-in-out infinite alternate; }
 html[data-appearance="light"] .beseder-havdalah-scene .hv-tea { opacity: 0; animation: hv-aroma 3.6s ease-out calc(var(--hv-tea, 0) * 1.6s) infinite; }
 
+@keyframes hv-bird { from { transform: translate(0, 0); } 50% { transform: translate(80px, -4px); } to { transform: translate(170px, 2px); } }
+@keyframes hv-mote {
+  0% { transform: translate(0, 0); opacity: 0; }
+  25% { opacity: .9; }
+  60% { transform: translate(6px, -8px); opacity: .7; }
+  100% { transform: translate(-2px, -16px); opacity: 0; }
+}
+@keyframes hv-sway { from { transform: skewX(0deg); } to { transform: skewX(calc(var(--hv-sway, 1) * 1.6deg)); } }
+@keyframes hv-cast {
+  0%, 100% { transform: scale(1, 1) skewX(0deg); }
+  30% { transform: scale(1.04, 1.07) skewX(-3deg); }
+  60% { transform: scale(.97, .95) skewX(2deg); }
+}
 @keyframes hv-beam { from { opacity: .7; } to { opacity: 1; } }
 @keyframes hv-twinkle { from { opacity: 1; transform: scale(1); } to { opacity: .55; transform: scale(.8); } }
 @keyframes hv-flicker {
@@ -91,11 +125,11 @@ html[data-appearance="light"] .beseder-havdalah-scene .hv-tea { opacity: 0; anim
 }
 @keyframes hv-lit { 0%, 70% { opacity: 1; } 100% { opacity: .55; } }
 
-html[data-celestial-motion="off"] .beseder-havdalah-scene :is(.havdalah-night, .hv-celestial, .hv-star, .hv-door, .hv-shelf, .hv-place, .hv-wine, .hv-flame, .hv-glow, .hv-lit-on, .hv-glint) { transition: none !important; }
+html[data-celestial-motion="off"] .beseder-havdalah-scene :is(.havdalah-night, .hv-celestial, .hv-star, .hv-door, .hv-shelf, .hv-place, .hv-hour, .hv-min, .hv-city, .hv-cast, .hv-wine, .hv-flame, .hv-glow, .hv-lit-on, .hv-glint) { transition: none !important; }
 html[data-celestial-motion="off"] .beseder-havdalah-scene * { animation: none !important; }
 html[data-celestial-motion="off"][data-appearance="dark"] .beseder-havdalah-scene .hv-aroma { opacity: .5; }
 @media (prefers-reduced-motion: reduce) {
-  .beseder-havdalah-scene :is(.havdalah-night, .hv-celestial, .hv-star, .hv-door, .hv-shelf, .hv-place, .hv-wine, .hv-flame, .hv-glow, .hv-lit-on, .hv-glint) { transition: none !important; }
+  .beseder-havdalah-scene :is(.havdalah-night, .hv-celestial, .hv-star, .hv-door, .hv-shelf, .hv-place, .hv-hour, .hv-min, .hv-city, .hv-cast, .hv-wine, .hv-flame, .hv-glow, .hv-lit-on, .hv-glint) { transition: none !important; }
   .beseder-havdalah-scene * { animation: none !important; }
   html[data-appearance="dark"] .beseder-havdalah-scene .hv-aroma { opacity: .5; }
 }
