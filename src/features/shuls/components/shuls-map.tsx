@@ -39,7 +39,7 @@ interface ShulsMapProps {
 function pinWidth(label:string,size:number){return label.length>2?Math.max(52,label.length*6+14):size;}
 function makePinHtml(color:string,size:number,label:string,isFav:boolean,isSelected:boolean):string {
   const filled=isSelected;
-  return `<div style="position:relative;box-sizing:border-box;width:${pinWidth(label,size)}px;height:${size}px;border-radius:999px;background:${filled?color:"#fff"};border:1.5px solid ${color};box-shadow:0 2px 5px #172b4d24;display:flex;align-items:center;justify-content:center;font:700 11px system-ui,sans-serif;color:${filled?"#fff":color};white-space:nowrap;cursor:pointer">${label}${isFav?'<span style="position:absolute;top:-6px;right:-4px;background:white;color:#b7791f;border:1px solid #e8d5a2;border-radius:50%;width:14px;height:14px;text-align:center;font-size:10px">★</span>':""}</div>`;
+  return `<div class="beseder-shul-pin${isSelected?" beseder-shul-pin--selected":""}" style="position:relative;box-sizing:border-box;width:${pinWidth(label,size)}px;height:${size}px;border-radius:999px;background:${filled?color:"#fff"};border:1.5px solid ${color};box-shadow:0 2px 5px #172b4d24;display:flex;align-items:center;justify-content:center;font:700 11px system-ui,sans-serif;color:${filled?"#fff":color};white-space:nowrap;cursor:pointer">${label}${isFav?'<span style="position:absolute;top:-6px;right:-4px;background:white;color:#b7791f;border:1px solid #e8d5a2;border-radius:50%;width:14px;height:14px;text-align:center;font-size:10px">★</span>':""}</div>`;
 }
 
 function fmt24to12(hhmm: string): string {

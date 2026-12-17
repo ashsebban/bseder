@@ -887,20 +887,20 @@ const catalog: Collection[] = [
         "name": "Rose Garden",
         "description": "Sissinghurst, England · Blush pink and crimson",
         "light": [
-          "#FFF0F2",
-          "#FFFBFA",
-          "#B5284B",
-          "#F7D8DF",
+          "#FCEEF0",
+          "#FFFAF9",
+          "#B62D4E",
+          "#F3B8C5",
           "#552636",
           "#638166"
         ],
         "dark": [
-          "#241521",
-          "#38202E",
-          "#FF9CAF",
-          "#583040",
-          "#FFF1F1",
-          "#AACBAF"
+          "#321932",
+          "#44283E",
+          "#E4A0AE",
+          "#C1878D",
+          "#F4E3E8",
+          "#D7BC91"
         ],
         "preserve": false
       },
@@ -929,20 +929,20 @@ const catalog: Collection[] = [
         "name": "Cherry Blossom Lake",
         "description": "Lake Kawaguchi, Japan · Sakura, Fuji and still blue water",
         "light": [
-          "#F4F1F8",
-          "#FFFBFD",
-          "#A24D74",
-          "#EDC3D3",
-          "#2E2D4A",
-          "#5D7BAD"
+          "#E7EAF2",
+          "#FFF8F9",
+          "#EDC3D4",
+          "#C9D9EA",
+          "#3A3650",
+          "#A2B0CB"
         ],
         "dark": [
-          "#171D3B",
-          "#252C52",
-          "#EAA9C6",
-          "#4A3A63",
-          "#EEF0FB",
-          "#9CB1E2"
+          "#1A2448",
+          "#2B385A",
+          "#E4B5D0",
+          "#BDA9D0",
+          "#F5EBF1",
+          "#ABC4E4"
         ],
         "preserve": false
       },
