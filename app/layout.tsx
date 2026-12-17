@@ -19,7 +19,6 @@ import "./shoko-scene.css";
 import "./lavender-scene.css";
 import "./rose-garden.css";
 import "./cherry-lake.css";
-import "./tulip-fields.css";
 import { AppearanceInitializer } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { SessionProvider } from "next-auth/react";
