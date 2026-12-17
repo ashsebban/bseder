@@ -1088,12 +1088,12 @@ const catalog: Collection[] = [
         "name": "Summer",
         "description": "Sunlit gold and turquoise water",
         "light": [
-          "#FFF8E6",
+          "#FFFAF0",
           "#FFFFFF",
-          "#006F92",
+          "#1F6FAE",
           "#FFC23A",
-          "#0E3A4A",
-          "#26CBDD"
+          "#16324A",
+          "#6FB8EA"
         ],
         "dark": [
           "#0B2136",
