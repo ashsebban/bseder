@@ -958,10 +958,10 @@ const catalog: Collection[] = [
           "#D7B6D8"
         ],
         "dark": [
-          "#2D293D",
-          "#3B354B",
+          "#2A2041",
+          "#3A2C55",
           "#F1BEAA",
-          "#EAD0F2",
+          "#F3DBFB",
           "#F5EDF8",
           "#DBB9E0"
         ],

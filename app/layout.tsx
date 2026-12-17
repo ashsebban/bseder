@@ -19,6 +19,7 @@ import "./shoko-scene.css";
 import "./lavender-scene.css";
 import "./rose-garden.css";
 import "./cherry-lake.css";
+import "./tulip-fields.css";
 import "./theme-atmosphere.css";
 import "./calendar-colors.css";
 import { AppearanceInitializer } from "@/features/settings/components/appearance-editor";

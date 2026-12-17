@@ -1,0 +1,79 @@
+/* Tulip Fields · Apricot & Orchid. Painted once from scripts/themes/tulip-fields.py.
+   Day and night are static images that cross-fade by opacity; only the small sun and
+   moon move, clipped to the sky so they set behind the tree line, cottages and windmill.
+   Night is a dreamy orchid twilight: violet into blush pink, pearl moon, rose-gold windows.
+   Colours of the interface live in theme-atmosphere.css. */
+@property --tulip-orbit {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: false;
+}
+:is(html[data-theme="tulip fields"], [data-preview-theme="tulip fields"]) {
+  --tulip-day: url("/themes/bloom/tulip/day.webp?v=1");
+  --tulip-night: url("/themes/bloom/tulip/night.webp?v=1");
+  --tulip-sun: url("/themes/bloom/tulip/sun.svg?v=1");
+  --tulip-moon: url("/themes/bloom/tulip/moon.svg?v=1");
+}
+html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  isolation: isolate;
+  background: #cfe3f3 var(--tulip-day) center / auto 100% no-repeat !important;
+}
+html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::before,
+html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::before {
+  background: #34264d var(--tulip-night) center / auto 100% no-repeat;
+  opacity: 0;
+}
+html[data-theme="tulip fields"][data-appearance="dark"] nav[aria-label="Main navigation"]::before {
+  opacity: 1;
+}
+/* A window two banner-heights wide over the sun's column (scene x 79–215; the scene's
+   centre is x 195, the sun's x 147). The variable belongs only to this pseudo-element. */
+html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::after {
+  --tulip-orbit: 0;
+  --sun-y: calc(var(--tulip-orbit) * var(--beseder-nav-height) * .62);
+  --moon-y: calc((1 - var(--tulip-orbit)) * var(--beseder-nav-height) * .62);
+  inset: 0 auto 0 calc(50% - var(--beseder-nav-height) * 116 / 68);
+  width: calc(2 * var(--beseder-nav-height));
+  background-image: var(--tulip-sun), var(--tulip-moon);
+  background-repeat: no-repeat;
+  background-size: auto 100%;
+  background-position: center var(--sun-y), center var(--moon-y);
+  clip-path: polygon(0 0,100% 0,100% 29.4%,97.1% 42.6%,94.1% 50%,91.2% 47.4%,88.2% 46.3%,85.3% 46.3%,82.4% 47.4%,79.4% 50%,76.5% 50%,73.5% 42.6%,70.6% 29.4%,67.6% 38.2%,64.7% 33.5%,61.8% 48.2%,58.8% 48.2%,55.9% 47.4%,52.9% 50%,50% 50%,47.1% 50%,44.1% 48.9%,41.2% 50%,38.2% 49.3%,35.3% 46%,32.4% 47.8%,29.4% 47.4%,26.5% 45.2%,23.5% 44.5%,20.6% 47.1%,17.6% 47.8%,14.7% 50%,11.8% 49.6%,8.8% 47.1%,5.9% 50%,2.9% 50%,0 48.9%);
+}
+html[data-theme="tulip fields"][data-appearance="dark"] nav[aria-label="Main navigation"]::after {
+  --tulip-orbit: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="tulip fields"][data-celestial-motion="on"] nav[aria-label="Main navigation"]::before {
+    transition: opacity 1.65s ease-in-out;
+  }
+  html[data-theme="tulip fields"][data-celestial-motion="on"] nav[aria-label="Main navigation"]::after {
+    transition: --tulip-orbit 1.65s ease-in-out;
+  }
+}
+html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,
+html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
+  content: none !important;
+}
+/* Settings previews are static. */
+.beseder-theme-preview-header[data-preview-theme="tulip fields"][data-preview-mode] {
+  background: var(--tulip-sun) center / auto 100% no-repeat,
+    var(--tulip-day) center / auto 100% no-repeat !important;
+}
+.beseder-theme-preview-header[data-preview-theme="tulip fields"][data-preview-mode="dark"] {
+  background: var(--tulip-moon) center / auto 100% no-repeat,
+    var(--tulip-night) center / auto 100% no-repeat !important;
+}
+@media (min-width: 768px) {
+  html[data-theme="tulip fields"] .beseder-nav-links {
+    background: rgb(var(--color-surface) / .92);
+    border-radius: 10px;
+  }
+}

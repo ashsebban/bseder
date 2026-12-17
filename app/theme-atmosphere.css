@@ -683,7 +683,7 @@ html[data-appearance="dark"] .beseder-bloom-continuation-night { opacity: 1; }
 }
 /* Match the existing scene crossfade, without introducing additional motion. */
 @media (prefers-reduced-motion: no-preference) {
-  html:is([data-theme="lavender hills"],[data-theme="cherry blossom lake"])[data-celestial-motion="on"] .beseder-bloom-continuation-night {
+  html:is([data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-celestial-motion="on"] .beseder-bloom-continuation-night {
     transition: opacity 1.65s ease-in-out;
   }
   html[data-theme="rose garden"][data-celestial-motion="on"] .beseder-bloom-continuation-night {
@@ -700,7 +700,6 @@ html[data-appearance="dark"] .beseder-bloom-continuation-night { opacity: 1; }
    #A45EC6 and #DF629D), with ivory, yellow and green remaining in the scene.
    Quiet surfaces and contrasted plum ink keep the artwork expressive. */
 html[data-theme="tulip fields"][data-appearance="light"] {
-  --tulip-field: url("/themes/bloom/tulip-day.svg?v=4");
   --bloom-page-top: #F3EAF5;
   --atmo-canvas: linear-gradient(180deg, #F3EAF5 0 var(--bloom-fade-end), #FAF7FB calc(var(--beseder-nav-height) + 115px), #FAF7FB 100%);
   --atmo-card: #FFFFFF;
@@ -743,52 +742,51 @@ html[data-theme="tulip fields"][data-appearance="light"] {
   --color-secondary-line: 232 202 205 !important;
 }
 html[data-theme="tulip fields"][data-appearance="dark"] {
-  --tulip-field: url("/themes/bloom/tulip-night.svg?v=4");
-  --bloom-page-top: #3B354B;
-  --atmo-canvas: linear-gradient(180deg, #3B354B 0 var(--bloom-fade-end), #2D293D calc(var(--beseder-nav-height) + 115px), #2D293D 100%);
-  --atmo-card: #3B354B;
-  --atmo-card-line: #554A62;
-  --atmo-hero: linear-gradient(145deg, #3B354B, #413950);
+  --bloom-page-top: #34264D;
+  --atmo-canvas: linear-gradient(180deg, #34264D 0 var(--bloom-fade-end), #2A2041 calc(var(--beseder-nav-height) + 115px), #2A2041 100%);
+  --atmo-card: #3A2C55;
+  --atmo-card-line: #574577;
+  --atmo-hero: linear-gradient(145deg, #3A2C55, #46335F);
   --atmo-primary: #F1BEAA;
   --atmo-primary-ink: #382D42;
-  --atmo-active: #554663;
-  --atmo-active-ink: #EAD0F2;
+  --atmo-active: #5A3F7B;
+  --atmo-active-ink: #F3DBFB;
   --atmo-progress: linear-gradient(90deg, #DBB9E0, #DDB1DA);
   --atmo-progress-v: linear-gradient(0deg, #729582 0 22%, #DDB1DA 23%, #DBB9E0 100%);
-  --atmo-track: #55475F;
+  --atmo-track: #4F3D6B;
   --atmo-ring: #DDB1DA;
   --atmo-complete: #ABC4A6;
   --bloom-success-ink: #C3DDBB;
   --bloom-check-ink: #2F4632;
-  --bloom-nav: #3B354B;
+  --bloom-nav: #3A2C55;
   --bloom-pin-ink: #F1BEAA;
   --bloom-chip-ink: #F4CFC7;
-  --bloom-chip-surface: #55445B;
-  --beseder-custom-ink: #F5EDF8;
+  --bloom-chip-surface: #5A3F6C;
+  --beseder-custom-ink: #F8EEFC;
   --color-success: 171 196 166;
-  --color-success-soft: 58 76 69;
-  --color-text: 245 237 248 !important;
-  --color-text-muted: 210 193 222 !important;
-  --color-text-subtle: 210 193 222 !important;
-  --color-surface-muted: 67 59 82 !important;
-  --color-line: 85 74 98 !important;
-  --color-brand-soft: 81 64 83 !important;
+  --color-success-soft: 52 70 72;
+  --color-text: 248 238 252 !important;
+  --color-text-muted: 218 197 234 !important;
+  --color-text-subtle: 218 197 234 !important;
+  --color-surface-muted: 66 50 92 !important;
+  --color-line: 87 69 119 !important;
+  --color-brand-soft: 86 61 98 !important;
   --color-brand-text: 244 207 199 !important;
   --color-brand-foreground: 56 45 66 !important;
   --color-selection-foreground: 56 45 66 !important;
-  --color-nav-solid: 85 70 99 !important;
-  --color-nav-foreground: 234 208 242 !important;
-  --color-progress-track: 85 71 95 !important;
+  --color-nav-solid: 90 63 123 !important;
+  --color-nav-foreground: 243 219 251 !important;
+  --color-progress-track: 79 61 107 !important;
   --color-progress-solid: 221 177 218 !important;
-  --color-secondary-soft: 85 68 91 !important;
+  --color-secondary-soft: 90 63 108 !important;
   --color-secondary: 244 207 199 !important;
   --color-secondary-ink: 244 207 199 !important;
-  --color-secondary-line: 113 86 108 !important;
+  --color-secondary-line: 122 86 134 !important;
 }
 html[data-theme="tulip fields"][data-appearance] {
   --bloom-extension-height: 8px;
-  --bloom-strip-day: var(--tulip-field);
-  --bloom-strip-night: var(--tulip-field);
+  --bloom-strip-day: var(--tulip-day);
+  --bloom-strip-night: var(--tulip-night);
   --bloom-strip-day-base: var(--bloom-page-top);
   --bloom-strip-night-base: var(--bloom-page-top);
   --bloom-strip-repeat: no-repeat;
@@ -845,5 +843,5 @@ html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[dat
 html[data-theme="tulip fields"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#b91c1c"] { background-color: #C3A9D0 !important; }
 
 /* Cache-bust theme picker as well as the live header. */
-html [data-preview-theme="tulip fields"][data-preview-mode="light"] { --tulip-field: url("/themes/bloom/tulip-day.svg?v=4"); --beseder-custom-ink: #493244; }
-html [data-preview-theme="tulip fields"][data-preview-mode="dark"] { --tulip-field: url("/themes/bloom/tulip-night.svg?v=4"); --beseder-custom-ink: #F5EDF8; }
+html [data-preview-theme="tulip fields"][data-preview-mode="light"] { --beseder-custom-ink: #493244; }
+html [data-preview-theme="tulip fields"][data-preview-mode="dark"] { --beseder-custom-ink: #F8EEFC; }
