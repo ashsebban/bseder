@@ -1,3 +1,4 @@
+import { getCurrentActiveUser } from "@/lib/current-active-user";
 interface NominatimReverseResponse {
   address?: {
     city?: string;
@@ -41,6 +42,9 @@ function buildLocationLabel(data: NominatimReverseResponse): string | null {
 }
 
 export async function GET(request: Request) {
+  // Signed-in users only: this calls outside services on our behalf.
+  if (!(await getCurrentActiveUser())) return Response.json({ error: "Unauthorized" }, { status: 401 });
+
   const { searchParams } = new URL(request.url);
   const lat = Number(searchParams.get("lat"));
   const lng = Number(searchParams.get("lng"));

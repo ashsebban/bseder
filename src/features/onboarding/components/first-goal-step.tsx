@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/cn";
+import { todayIso } from "@/lib/date";
 import { DayPicker } from "@/features/goals/components/day-picker";
 import { ZmanimArcPicker } from "@/features/onboarding/components/zmanim-arc-picker";
 import { HolidayChipSelect } from "@/features/goals/components/holiday-chip-select";
@@ -43,10 +44,6 @@ type SubPage =
   | "exceptions"   // holiday exclusions (daily only)
   | "holiday-all"  // full holiday drawer (replaces exceptions)
   | "miss"         // if-unfinished
-
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
 
 interface FirstGoalStepProps {
   onSave: (goal: Goal) => void;

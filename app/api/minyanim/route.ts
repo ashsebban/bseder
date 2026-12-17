@@ -1,3 +1,4 @@
+import { getCurrentActiveUser } from "@/lib/current-active-user";
 import { parseGoDavenV2Response, mapGoDavenNusach, type GoDavenV2Response, type GoDavenV2Shul } from "@/features/shuls/lib/godaven-v2-parser";
 import { consolidateShuls } from "@/features/shuls/lib/consolidate-shuls";
 import type { Prayer, ShulGroup } from "@/features/shuls/types/minyan";
@@ -239,6 +240,9 @@ function getSearchWindowForPrayer(
 }
 
 export async function GET(request: Request) {
+  // Signed-in users only: this calls outside services on our behalf.
+  if (!(await getCurrentActiveUser())) return Response.json({ error: "Unauthorized" }, { status: 401 });
+
   const { searchParams } = new URL(request.url);
   const lat = parseFloat(searchParams.get("lat") ?? "");
   const lng = parseFloat(searchParams.get("lng") ?? "");

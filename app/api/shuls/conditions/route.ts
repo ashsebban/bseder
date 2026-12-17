@@ -1,3 +1,4 @@
+import { getCurrentActiveUser } from "@/lib/current-active-user";
 import type {
   CurrentWeather,
   RouteInsight,
@@ -326,6 +327,9 @@ async function fetchRouteInsights(
 }
 
 export async function POST(request: Request) {
+  // Signed-in users only: this calls outside services on our behalf.
+  if (!(await getCurrentActiveUser())) return Response.json({ error: "Unauthorized" }, { status: 401 });
+
   let body: ConditionsRequestBody;
   try {
     body = await request.json() as ConditionsRequestBody;
