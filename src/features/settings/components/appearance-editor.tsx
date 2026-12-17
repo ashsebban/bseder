@@ -1422,27 +1422,25 @@ export function AppearanceEditor(){
  const [p,setP]=useState<Preference>(defaults);
  const [previewDark,setPreviewDark]=useState(false);
  const [status,setStatus]=useState("");
- useEffect(()=>{const initial=read();setP(initial);setPreviewDark(resolvedDark(initial));return subscribe(()=>setP(read()));},[]);
+ useEffect(()=>{const initial=read();setP(initial);return subscribe(()=>setP(read()));},[]);
+ // Previews always match the app's own light or dark look, however it was changed
+ // (these settings, the moon button in the header, or the device in System mode).
+ useEffect(()=>{const root=document.documentElement,sync=()=>setPreviewDark(root.dataset.appearance==="dark");sync();const observer=new MutationObserver(sync);observer.observe(root,{attributes:true,attributeFilter:["data-appearance"]});return()=>observer.disconnect();},[]);
  function update(next:Preference){setP(next);setStatus(save(next)?"Saved on this device":"Applied for this session only");}
  const active=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0];
  return <div className="space-y-4">
  <section className="rounded-2xl border border-line bg-surface p-4" data-setting-label="Display mode">
  <h3 className="font-semibold">Display mode</h3><p className="mt-1 text-xs text-text-muted">Choose a look, or follow your device.</p>
- <div className="mt-3 grid grid-cols-3 gap-2">{([{mode:"light",Icon:Sun},{mode:"dark",Icon:Moon},{mode:"system",Icon:Monitor}] as const).map(({mode,Icon})=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>{const next={...read(),mode};update(next);setPreviewDark(resolvedDark(next));}} className={"flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-semibold capitalize "+(p.mode===mode?"border-brand bg-brand-soft text-text":"border-line bg-surface text-text-muted")}><Icon className="h-5 w-5" aria-hidden="true"/>{mode}</button>)}</div>
+ <div className="mt-3 grid grid-cols-3 gap-2">{([{mode:"light",Icon:Sun},{mode:"dark",Icon:Moon},{mode:"system",Icon:Monitor}] as const).map(({mode,Icon})=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>update({...read(),mode})} className={"flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-semibold capitalize "+(p.mode===mode?"border-brand bg-brand-soft text-text":"border-line bg-surface text-text-muted")}><Icon className="h-5 w-5" aria-hidden="true"/>{mode}</button>)}</div>
  </section>
  <section className="overflow-hidden rounded-2xl border border-line bg-surface" data-setting-label="Color theme">
  <ThemeArt theme={active} dark={previewDark} height={96}/>
  <div className="p-4"><p className="text-xs font-medium text-text-muted">Current theme</p><h3 className="mt-1 font-semibold">{displayName(active.name)}</h3><p className="mt-1 text-xs text-text-muted">{active.description}</p></div>
  </section>
- <div className="flex items-end justify-between gap-3 px-1">
-  <div><h3 className="font-semibold">Themes</h3><p className="mt-1 text-xs text-text-muted">{catalogThemes.length} themes · swipe each row · all free during beta</p></div>
-  <div role="group" aria-label="Preview themes in" className="flex shrink-0 rounded-full border border-line bg-surface p-0.5">
-   {([[false,Sun,"Light"],[true,Moon,"Dark"]] as const).map(([dark,Icon,label])=><button key={label} type="button" aria-pressed={previewDark===dark} onClick={()=>setPreviewDark(dark)} className={"flex min-h-9 items-center gap-1 rounded-full px-3 text-xs font-semibold "+(previewDark===dark?"bg-brand-soft text-text":"text-text-muted")}><Icon className="h-4 w-4" aria-hidden="true"/>{label}</button>)}
-  </div>
- </div>
+ <div className="px-1"><h3 className="font-semibold">Themes</h3><p className="mt-1 text-xs text-text-muted">{catalogThemes.length} themes · swipe each row · shown in {previewDark?"dark":"light"} mode · all free during beta</p></div>
  <div className="space-y-6">
  {catalog.map((collection,index)=><ThemeRow key={collection.name} collection={collection} free={index===0} dark={previewDark} current={p.theme} onSelect={name=>update({...read(),theme:name})}/>)}
  </div>
- <button type="button" className="min-h-11 w-full rounded-xl border border-line bg-surface text-sm font-medium text-text" onClick={()=>{update(defaults);setPreviewDark(resolvedDark(defaults));}}>Reset appearance</button><p role="status" className="text-xs text-text-muted">{status}</p>
+ <button type="button" className="min-h-11 w-full rounded-xl border border-line bg-surface text-sm font-medium text-text" onClick={()=>update(defaults)}>Reset appearance</button><p role="status" className="text-xs text-text-muted">{status}</p>
  </div>;
 }
