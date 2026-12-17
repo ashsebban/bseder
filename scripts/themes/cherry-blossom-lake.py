@@ -158,9 +158,9 @@ def build(mode):
     shr = random.Random(5)
     gap = (lambda x: 248 < x < 272) if BRIDGE else (lambda x: False)
     shrubs = "".join(blob(x, shr.uniform(37.4, 38.6), shr.uniform(1.6, 2.6), shr, 6) for x in range(230, X1, 3) if not gap(x))
-    right.append(f'<path d="{shrubs}" fill="{c["shrub"]}"/>')
+    hedge = [f'<path d="{shrubs}" fill="{c["shrub"]}"/>']
     shrubs_hi = "".join(blob(x + 1, shr.uniform(36.9, 37.8), shr.uniform(.9, 1.5), shr, 6) for x in range(232, X1, 6) if not gap(x))
-    right.append(f'<path d="{shrubs_hi}" fill="{c["shrubHi"]}" opacity=".8"/>')
+    hedge.append(f'<path d="{shrubs_hi}" fill="{c["shrubHi"]}" opacity=".8"/>')
     T = random.Random(9)
     trunks, canopy_sh, canopy, canopy_hi, clusters, limbs = [], [], [], [], [], []
     tree_x = [305, 330.5, 355.5, 382] + [x for x in range(408, X1 + 30, 24)]
@@ -210,7 +210,7 @@ def build(mode):
     right.append(f'<g opacity=".92">{dots}</g>')
     # Fallen petals on the bank under the trees
     fallen = "".join(f'<ellipse cx="{T.uniform(286, X1):.1f}" cy="{T.uniform(36.6, 39.6):.1f}" rx="{T.uniform(.3,.55):.2f}" ry=".18"/>' for _ in range(500))
-    right.append(f'<g fill="{c["petalMid"]}" opacity=".9">{fallen}</g>')
+    hedge.append(f'<g fill="{c["petalMid"]}" opacity=".9">{fallen}</g>')
 
     # Pink bushes left of the pagoda
     B = random.Random(13)
@@ -267,6 +267,11 @@ def build(mode):
     pag.append(f'<path d="M{px} 11.2V3.6" stroke="{c["spire"]}" stroke-width=".55"/><g fill="{c["spire"]}">{rings}</g>')
     pag.append(f'<circle cx="{px}" cy="3.3" r=".62" fill="{c["spire"]}"/><circle cx="{px-.18}" cy="3.12" r=".2" fill="{c["roofHi"]}" opacity=".7"/>')
     right += pag
+    right += hedge
+    # a few blossom clumps in the hedge tuck around the pagoda's base, as in the reference
+    tuck = "".join(blob(x, y, r, random.Random(int(x*10))) for x, y, r in ((268.6, 36.6, 2.2), (271.8, 37.2, 1.8), (293.4, 36.8, 2.1), (290.4, 37.3, 1.7)))
+    right.append(f'<path d="{tuck}" fill="{c["bush"]}"/>')
+    right.append("".join(f'<use href="#ck-flower" transform="translate({x} {y}) rotate({r}) scale(.85)"/>' for x, y, r in ((268, 35.6, 10), (270.6, 36.4, 40), (272.4, 36.9, 5), (292.6, 35.9, 25), (294.6, 36.6, 60), (290.2, 36.9, 15))))
     if BRIDGE:
         # A small inlet cuts the shore just left of the pagoda; a dark wooden taiko bridge
         # carries the path across it toward the pagoda steps.
