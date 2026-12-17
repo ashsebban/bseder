@@ -301,3 +301,45 @@ html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[d
 @media (min-width: 768px) {
   html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-theme-art="custom"] .beseder-nav-links { background: rgb(var(--color-surface) / .9); border-radius: 10px; }
 }
+
+
+/* Avatiach light: watermelon details */
+html[data-theme="avatiach"][data-appearance="light"] {
+  --color-brand: 200 46 66 !important;
+  --color-brand-text: 179 42 59 !important;
+  --color-brand-soft: 255 220 213 !important;
+  --color-surface-muted: 234 243 228 !important;
+  --av-rind: inset 0 -3px 0 #3E7A55, inset 0 -5px 0 #F4FBEF;
+}
+/* Selected day, the active tab and the active bottom-bar item end in a rind, like a slice. */
+html[data-theme="avatiach"][data-appearance="light"] :is(button.bg-brand[aria-pressed="true"],.theme-active,.beseder-mobile-nav a[aria-current="page"]) { box-shadow: var(--av-rind); }
+/* The round + button is a watermelon cross-section: seeds, pith and rind. */
+html[data-theme="avatiach"][data-appearance="light"] :is(button[aria-label="Add to calendar"].w-12,button[aria-label="Create goal"]) {
+  border-radius: 9999px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cg%20fill%3D%22%232A1A1E%22%20fill-opacity%3D%22.72%22%3E%3Cellipse%20cx%3D%2229.93%22%20cy%3D%229.68%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%2822.5%2029.93%209.68%29%22%2F%3E%3Cellipse%20cx%3D%2238.32%22%20cy%3D%2218.07%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%2867.5%2038.32%2018.07%29%22%2F%3E%3Cellipse%20cx%3D%2238.32%22%20cy%3D%2229.93%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%28112.5%2038.32%2029.93%29%22%2F%3E%3Cellipse%20cx%3D%2229.93%22%20cy%3D%2238.32%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%28157.5%2029.93%2038.32%29%22%2F%3E%3Cellipse%20cx%3D%2218.07%22%20cy%3D%2238.32%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%28202.5%2018.07%2038.32%29%22%2F%3E%3Cellipse%20cx%3D%229.68%22%20cy%3D%2229.93%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%28247.5%209.68%2029.93%29%22%2F%3E%3Cellipse%20cx%3D%229.68%22%20cy%3D%2218.07%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%28292.5%209.68%2018.07%29%22%2F%3E%3Cellipse%20cx%3D%2218.07%22%20cy%3D%229.68%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%28337.5%2018.07%209.68%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat, radial-gradient(circle, #E24E52 0 55%, #C82E42 100%) !important;
+  color: var(--atmo-primary-ink) !important;
+  box-shadow: 0 0 0 2.5px #F4FBEF, 0 0 0 5px #3E7A55, 0 8px 18px rgb(0 0 0 / .22);
+}
+/* Missed: a soft red tint instead of a grey slab. */
+html[data-theme="avatiach"][data-appearance="light"] .border-rose-100\/70.bg-rose-50\/20 { background: #FFE7E2; border-color: #F5B9AE; }
+
+
+/* Avatiach dark: watermelon details */
+html[data-theme="avatiach"][data-appearance="dark"] {
+  --color-brand: 255 137 118 !important;
+  --color-brand-text: 255 154 138 !important;
+  --color-brand-soft: 74 51 48 !important;
+  --color-surface-muted: 42 75 59 !important;
+  --av-rind: inset 0 -3px 0 #78BB91, inset 0 -5px 0 #F4FBEF;
+}
+/* Selected day, the active tab and the active bottom-bar item end in a rind, like a slice. */
+html[data-theme="avatiach"][data-appearance="dark"] :is(button.bg-brand[aria-pressed="true"],.theme-active,.beseder-mobile-nav a[aria-current="page"]) { box-shadow: var(--av-rind); }
+/* The round + button is a watermelon cross-section: seeds, pith and rind. */
+html[data-theme="avatiach"][data-appearance="dark"] :is(button[aria-label="Add to calendar"].w-12,button[aria-label="Create goal"]) {
+  border-radius: 9999px;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Cg%20fill%3D%22%232A1A1E%22%20fill-opacity%3D%22.72%22%3E%3Cellipse%20cx%3D%2229.93%22%20cy%3D%229.68%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%2822.5%2029.93%209.68%29%22%2F%3E%3Cellipse%20cx%3D%2238.32%22%20cy%3D%2218.07%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%2867.5%2038.32%2018.07%29%22%2F%3E%3Cellipse%20cx%3D%2238.32%22%20cy%3D%2229.93%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%28112.5%2038.32%2029.93%29%22%2F%3E%3Cellipse%20cx%3D%2229.93%22%20cy%3D%2238.32%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%28157.5%2029.93%2038.32%29%22%2F%3E%3Cellipse%20cx%3D%2218.07%22%20cy%3D%2238.32%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%28202.5%2018.07%2038.32%29%22%2F%3E%3Cellipse%20cx%3D%229.68%22%20cy%3D%2229.93%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%28247.5%209.68%2029.93%29%22%2F%3E%3Cellipse%20cx%3D%229.68%22%20cy%3D%2218.07%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%28292.5%209.68%2018.07%29%22%2F%3E%3Cellipse%20cx%3D%2218.07%22%20cy%3D%229.68%22%20rx%3D%221.25%22%20ry%3D%222.1%22%20transform%3D%22rotate%28337.5%2018.07%209.68%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat, radial-gradient(circle, #FF9A8A 0 55%, #F75B59 100%) !important;
+  color: var(--atmo-primary-ink) !important;
+  box-shadow: 0 0 0 2.5px #F4FBEF, 0 0 0 5px #78BB91, 0 8px 18px rgb(0 0 0 / .22);
+}
+/* Missed: a soft red tint instead of a grey slab. */
+html[data-theme="avatiach"][data-appearance="dark"] .border-rose-100\/70.bg-rose-50\/20 { background: #244536; border-color: #C0605A; }

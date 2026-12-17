@@ -246,6 +246,60 @@ html{S}[data-appearance] .beseder-shul-pin--selected {{
 }}
 """)
 
+# ---------------------------------------------------------------------------
+# Avatiach extras: make it read as a watermelon, not just red-on-green.
+# The base Avatiach palette (appearance-editor.tsx) still carries the old wine
+# and pink accents; these override them for this theme only.
+AV = {
+  "light": dict(brand="#C82E42", brand_text="#B32A3B", brand_soft="#FFDCD5", muted_surface="#EAF3E4",
+                rind="#3E7A55", pith="#F4FBEF", seed="#2A1A1E",
+                fab=("#E24E52", "#C82E42"), missed_bg="#FFE7E2", missed_line="#F5B9AE", missed_ink="#A8303D"),
+  "dark":  dict(brand="#FF8976", brand_text="#FF9A8A", brand_soft="#4A3330", muted_surface="#2A4B3B",
+                rind="#78BB91", pith="#F4FBEF", seed="#2A1A1E",
+                fab=("#FF9A8A", "#F75B59"), missed_bg="#244536", missed_line="#C0605A", missed_ink="#FFB2A6"),
+}
+for mode, a in AV.items():
+    c = THEMES["avatiach"][mode]
+    for bg in c["card"] + (c["mid"], a["muted_surface"]):
+        check(f"avatiach {mode} link text", a["brand_text"], bg)
+    check(f"avatiach {mode} missed label", a["missed_ink"], a["missed_bg"])
+    check(f"avatiach {mode} text on muted rows", "#FFFFFF" if mode == "dark" else "#1F2A24", a["muted_surface"])
+
+def seeds_svg(color):
+    # A ring of 8 teardrop seeds around the centre, for the round "+" button.
+    import math
+    parts = []
+    for i in range(8):
+        ang = i * 45 + 22.5
+        x = 24 + 15.5 * math.sin(math.radians(ang)); y = 24 - 15.5 * math.cos(math.radians(ang))
+        parts.append(f'<ellipse cx="{x:.2f}" cy="{y:.2f}" rx="1.25" ry="2.1" transform="rotate({ang:.1f} {x:.2f} {y:.2f})"/>')
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><g fill="{color}" fill-opacity=".72">{"".join(parts)}</g></svg>'
+
+for mode, a in AV.items():
+    sel = f'html[data-theme="avatiach"][data-appearance="{mode}"]'
+    seeds = quote(seeds_svg(a["seed"]), safe="")
+    out.append(f"""
+/* Avatiach {mode}: watermelon details */
+{sel} {{
+  --color-brand: {rgb(a['brand'])} !important;
+  --color-brand-text: {rgb(a['brand_text'])} !important;
+  --color-brand-soft: {rgb(a['brand_soft'])} !important;
+  --color-surface-muted: {rgb(a['muted_surface'])} !important;
+  --av-rind: inset 0 -3px 0 {a['rind']}, inset 0 -5px 0 {a['pith']};
+}}
+/* Selected day, the active tab and the active bottom-bar item end in a rind, like a slice. */
+{sel} :is(button.bg-brand[aria-pressed="true"],.theme-active,.beseder-mobile-nav a[aria-current="page"]) {{ box-shadow: var(--av-rind); }}
+/* The round + button is a watermelon cross-section: seeds, pith and rind. */
+{sel} :is(button[aria-label="Add to calendar"].w-12,button[aria-label="Create goal"]) {{
+  border-radius: 9999px;
+  background: url("data:image/svg+xml,{seeds}") center / 100% 100% no-repeat, radial-gradient(circle, {a['fab'][0]} 0 55%, {a['fab'][1]} 100%) !important;
+  color: var(--atmo-primary-ink) !important;
+  box-shadow: 0 0 0 2.5px {a['pith']}, 0 0 0 5px {a['rind']}, 0 8px 18px rgb(0 0 0 / .22);
+}}
+/* Missed: a soft red tint instead of a grey slab. */
+{sel} .border-rose-100\\/70.bg-rose-50\\/20 {{ background: {a['missed_bg']}; border-color: {a['missed_line']}; }}
+""")
+
 if problems:
     raise SystemExit("Contrast below 4.5:1:\n  " + "\n  ".join(problems))
 target = Path(__file__).resolve().parents[2] / "app" / "israeli-summer.css"
