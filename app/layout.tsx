@@ -24,6 +24,7 @@ import "./theme-atmosphere.css";
 import "./israeli-summer.css";
 import "./calendar-colors.css";
 import "./lichter.css";
+import "./lichter-scene.css";
 import { AppearanceInitializer } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { SessionProvider } from "next-auth/react";
