@@ -1,0 +1,62 @@
+/* Theme atmosphere: gradients and light on real app surfaces, per theme.
+   Each theme sets the --atmo-* variables for each mode; the rules below paint the
+   page, cards, primary buttons, the active tab and segmented control, and progress
+   fills. Themes not listed here keep their palette's solid colours. */
+
+/* ---------- Shabbos Candles: silver and wax by day, candlelight by night ---------- */
+html[data-theme="shabbos candles"][data-appearance="light"] {
+  --atmo-active: linear-gradient(120deg, #CDD2DB 0%, #F6F7F9 48%, #BCC3CF 100%);
+  --atmo-active-ink: #2F3440;
+  --atmo-glow: 0 1px 2px #4E556522;
+}
+html[data-theme="shabbos candles"][data-appearance="dark"] {
+  --atmo-active: linear-gradient(120deg, #FFE7AE 0%, #F5C66A 100%);
+  --atmo-active-ink: #241A10;
+  --atmo-glow: 0 0 18px -4px #F5B95A99;
+}
+html[data-theme="shabbos candles"][data-appearance] :is(button,a).bg-brand.text-white,
+html[data-theme="shabbos candles"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"],
+html[data-theme="shabbos candles"][data-appearance] :is(.theme-progress-fill,.beseder-goal-progress-fill) {
+  box-shadow: var(--atmo-glow);
+}
+html[data-theme="shabbos candles"][data-appearance] :is(.theme-active,[aria-pressed="true"].theme-active):not(a) {
+  background: var(--atmo-active); color: var(--atmo-active-ink); box-shadow: var(--atmo-glow);
+}
+html[data-theme="shabbos candles"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {
+  color: var(--atmo-active-ink);
+}
+html[data-theme="shabbos candles"][data-appearance="dark"] .theme-progress-hero {
+  box-shadow: inset 0 0 0 1px #F5C66A1F, 0 10px 30px -18px #F5B95A88;
+}
+
+/* ---------- Spring: sky, blossom, lake and meadow in harmony ---------- */
+html[data-theme="spring"][data-appearance="light"] {
+  --atmo-canvas: radial-gradient(circle at 0% 0%, #FCE4EC 0%, transparent 38%), radial-gradient(circle at 100% 100%, #E5F3DC 0%, transparent 45%), linear-gradient(180deg, #EDF5FB 0%, #F6F7F1 55%, #F1F7EC 100%);
+  --atmo-card: linear-gradient(165deg, #FFFFFF 0%, #FBFCF8 100%);
+  --atmo-hero: linear-gradient(125deg, #EAF4FB 0%, #FBEFF3 50%, #EEF7E8 100%);
+  --atmo-primary: linear-gradient(135deg, #3E9466 0%, #2C7B55 60%, #2F7F6C 100%);
+  --atmo-primary-ink: #FFFFFF;
+  --atmo-active: linear-gradient(120deg, #F8B5CB 0%, #F49ABA 100%);
+  --atmo-active-ink: #4A1E31;
+  --atmo-progress: linear-gradient(90deg, #6FB8DD 0%, #5DBBA9 50%, #7CC266 100%);
+  --atmo-glow: 0 1px 2px #2C7B5522;
+}
+html[data-theme="spring"][data-appearance="dark"] {
+  --atmo-canvas: radial-gradient(circle at 0% 0%, #F29BBE1F 0%, transparent 40%), radial-gradient(ellipse 80% 40% at 50% 100%, #1F4A3A88 0%, transparent 75%), linear-gradient(180deg, #121E36 0%, #15243C 55%, #142A33 100%);
+  --atmo-card: linear-gradient(165deg, #1F2E4A 0%, #1B2A42 100%);
+  --atmo-hero: linear-gradient(125deg, #1D3150 0%, #2A2846 50%, #1C3A3A 100%);
+  --atmo-primary: linear-gradient(135deg, #A8E3C2 0%, #84D3B4 55%, #7ACBC9 100%);
+  --atmo-primary-ink: #10251E;
+  --atmo-active: linear-gradient(120deg, #FFC1D6 0%, #FF9EC1 100%);
+  --atmo-active-ink: #3D1428;
+  --atmo-progress: linear-gradient(90deg, #8EC9F0 0%, #7FD3C4 50%, #A6DE8C 100%);
+  --atmo-glow: 0 0 14px -5px #8FD6B899;
+}
+html[data-theme="spring"][data-appearance] body { background: var(--atmo-canvas); background-attachment: fixed; }
+html[data-theme="spring"][data-appearance] .min-h-screen.bg-canvas { background: transparent; }
+html[data-theme="spring"][data-appearance] :is(.rounded-xl.border.bg-white,.rounded-2xl.border.bg-white,.rounded-xl.border.bg-surface,.rounded-2xl.border.bg-surface) { background: var(--atmo-card); }
+html[data-theme="spring"][data-appearance] .theme-progress-hero { background: var(--atmo-hero); }
+html[data-theme="spring"][data-appearance] :is(button,a).bg-brand.text-white { background: var(--atmo-primary); color: var(--atmo-primary-ink); box-shadow: var(--atmo-glow); }
+html[data-theme="spring"][data-appearance] :is(.theme-active):not(a) { background: var(--atmo-active); color: var(--atmo-active-ink); }
+html[data-theme="spring"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a.theme-active[aria-current="page"] { background: var(--atmo-active); color: var(--atmo-active-ink); }
+html[data-theme="spring"][data-appearance] :is(.theme-progress-fill,.beseder-goal-progress-fill) { background: var(--atmo-progress); box-shadow: var(--atmo-glow); }

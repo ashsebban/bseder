@@ -546,22 +546,22 @@ const catalog: Collection[] = [
       },
       {
         "name": "Shabbos Candles",
-        "description": "Pearlescent silver, champagne and glowing amber",
+        "description": "Polished silver and wax by day, candlelight by night",
         "light": [
-          "#F6F0E6",
-          "#FFFBF4",
-          "#9A692B",
+          "#EEF0F3",
+          "#FFFEFB",
+          "#4E5565",
           "#D5D8E5",
-          "#4A4152",
-          "#E9AA76"
+          "#2F3440",
+          "#C6A56E"
         ],
         "dark": [
-          "#1E1916",
-          "#2C2520",
-          "#F5D99D",
+          "#18130F",
+          "#241D17",
+          "#F5C66A",
           "#BFC7DF",
           "#FFF3DC",
-          "#E9A16C"
+          "#F0A847"
         ],
         "preserve": false
       },
@@ -1065,22 +1065,22 @@ const catalog: Collection[] = [
     "themes": [
       {
         "name": "Spring",
-        "description": "Blossom pink and fresh meadow green",
+        "description": "Blossom, sky, lake and meadow in harmony",
         "light": [
-          "#FFF1F4",
-          "#FFFBFC",
-          "#AB3964",
-          "#589A5B",
-          "#48263C",
-          "#E08BA7"
+          "#F2F7F3",
+          "#FFFFFF",
+          "#2C7B55",
+          "#F49ABA",
+          "#20343A",
+          "#5BB0CF"
         ],
         "dark": [
           "#14213A",
           "#1E2E4A",
+          "#8FD6B8",
           "#FF9EC1",
-          "#91D49D",
           "#EEF3FF",
-          "#86CFC6"
+          "#8EC9F0"
         ],
         "preserve": false
       },
