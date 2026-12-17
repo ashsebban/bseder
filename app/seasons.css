@@ -61,10 +61,10 @@ html[data-theme="summer"] .beseder-season-motion i:nth-child(-n+6) {
 @media(prefers-reduced-motion:reduce){.beseder-season-scene *{animation:none!important;transition:none!important;}}
 
 :is(html[data-theme="spring"],[data-preview-theme="spring"]) {
-  --landscape-day: url("/themes/seasons/spring-banner.svg?v=8");
+  --landscape-day: url("/themes/seasons/spring-banner.svg?v=9");
   --season-sun-art: url("/themes/seasons/spring-sun.svg?v=8");
   --sky-day: linear-gradient(#89c9e8 0%, #d4ecf4 31%, #fff0df 56%, #fff1df 80%);
-  --landscape-night: url("/themes/seasons/spring-night.svg?v=8");
+  --landscape-night: url("/themes/seasons/spring-night.svg?v=9");
   --season-moon-art: url("/themes/seasons/spring-moon.svg?v=8");
   --sky-night: linear-gradient(#10253e 0%, #294563 31%, #8e949e 56%, #e7bba5 80%);
 }
