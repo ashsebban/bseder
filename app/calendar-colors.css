@@ -1,0 +1,36 @@
+/* Calendar observances are semantic, but their paint comes from the chosen theme.
+   Preserve the selected state, distinguish minor/fast markers by shape, and
+   distinguish missed progress by pattern rather than relying on a red hue. */
+.calendar-shabbos:not([aria-pressed="true"]) {
+  background-color: rgb(var(--color-brand-soft));
+  background-color: color-mix(in srgb, rgb(var(--color-surface)) 90%, rgb(var(--color-brand)) 10%);
+}
+.calendar-festival-ribbon,
+.calendar-observance-pill {
+  background-color: rgb(var(--color-secondary-soft));
+  color: rgb(var(--color-secondary));
+  border-color: rgb(var(--color-secondary-line));
+}
+.calendar-festival-label {
+  color: rgb(var(--color-secondary-ink, var(--color-text)));
+}
+.calendar-observance-pill-fast {
+  background-color: rgb(var(--color-tertiary-soft));
+  color: rgb(var(--color-tertiary));
+  border-color: rgb(var(--color-tertiary-line));
+}
+.calendar-observance-minor { background-color: rgb(var(--color-tertiary-ink, var(--color-tertiary))); }
+.calendar-observance-fast { border: 1.5px solid rgb(var(--color-brand-text, var(--color-brand))); }
+.calendar-progress-track, html[data-appearance] .calendar-progress-track { background: rgb(var(--color-progress-track)); }
+.calendar-progress-done {
+  background: rgb(var(--color-progress-solid, var(--color-brand)));
+  /* Tiny 3px indicators need a stronger solid colour than large hero gradients. */
+  background: color-mix(in srgb, rgb(var(--color-progress-solid, var(--color-brand))) 64%, rgb(var(--color-text)) 36%);
+}
+.calendar-progress-missed {
+  background: repeating-linear-gradient(135deg, rgb(var(--color-text-muted)) 0 1.5px, rgb(var(--color-progress-track)) 1.5px 3px);
+}
+.calendar-progress-active-track {
+  background: rgb(var(--color-brand-foreground) / .28);
+}
+.calendar-progress-active-fill { background: rgb(var(--color-brand-foreground)); }
