@@ -1088,20 +1088,20 @@ const catalog: Collection[] = [
         "name": "Summer",
         "description": "Sunlit gold and turquoise water",
         "light": [
-          "#FFF4C9",
-          "#FFFCF0",
-          "#006DAD",
-          "#00B6C4",
-          "#0D4059",
-          "#F6B920"
+          "#FFF8E6",
+          "#FFFFFF",
+          "#006F92",
+          "#FFC23A",
+          "#0E3A4A",
+          "#26CBDD"
         ],
         "dark": [
-          "#05283C",
-          "#0C394F",
-          "#51DCE5",
-          "#FFD660",
-          "#ECFBFF",
-          "#FFBD3E"
+          "#0B2136",
+          "#102B45",
+          "#FFC76E",
+          "#F5B54A",
+          "#EAF3FA",
+          "#6FAEDB"
         ],
         "preserve": false
       },
@@ -1109,20 +1109,20 @@ const catalog: Collection[] = [
         "name": "Autumn",
         "description": "Copper, maple and burgundy",
         "light": [
-          "#FBE9D9",
-          "#FFF7ED",
-          "#993315",
-          "#E3952B",
-          "#5A291B",
-          "#B44020"
+          "#FFF6EC",
+          "#FFFCF8",
+          "#B6381B",
+          "#FFB321",
+          "#4A2219",
+          "#ED5312"
         ],
         "dark": [
-          "#30161F",
-          "#47222A",
-          "#FF945F",
-          "#F6B54E",
+          "#1E1A28",
+          "#2A2030",
+          "#FFB352",
+          "#FF7A45",
           "#FFF0E0",
-          "#DD5540"
+          "#DC421E"
         ],
         "preserve": false
       },
@@ -1130,20 +1130,20 @@ const catalog: Collection[] = [
         "name": "Winter",
         "description": "Snow, silver and alpine blue",
         "light": [
-          "#E9F3FF",
-          "#FAFCFF",
-          "#41649F",
-          "#98BCE3",
-          "#1C3556",
-          "#6F8FBE"
+          "#F4F8FC",
+          "#FFFFFF",
+          "#3D6480",
+          "#B9DCEE",
+          "#1F3A52",
+          "#518BAB"
         ],
         "dark": [
-          "#101A38",
-          "#1C2D54",
-          "#BDD8FF",
-          "#8FA9E8",
-          "#F1F6FF",
-          "#9FC6ED"
+          "#0E2440",
+          "#152C4A",
+          "#A2CFFA",
+          "#F2D7BD",
+          "#EAF3FF",
+          "#498AB0"
         ],
         "preserve": false
       }
