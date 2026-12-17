@@ -1,7 +1,8 @@
 /* Tulip Fields · Apricot & Orchid. Painted once from scripts/themes/tulip-fields.py.
    Day and night are static images that cross-fade by opacity; only the small sun and
    moon move, clipped to the sky so they set behind the tree line, cottages and windmill.
-   Night is a dreamy orchid twilight: violet into blush pink, pearl moon, rose-gold windows.
+   Night is a blue hour: indigo sky, pink afterglow, pearl moon, rose-gold windows and a
+   canal that mirrors the sky.
    Colours of the interface live in theme-atmosphere.css. */
 @property --tulip-orbit {
   syntax: "<number>";
@@ -27,7 +28,7 @@ html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::after {
   pointer-events: none;
 }
 html[data-theme="tulip fields"] nav[aria-label="Main navigation"]::before {
-  background: #34264d var(--tulip-night) center / auto 100% no-repeat;
+  background: #1f2752 var(--tulip-night) center / auto 100% no-repeat;
   opacity: 0;
 }
 html[data-theme="tulip fields"][data-appearance="dark"] nav[aria-label="Main navigation"]::before {

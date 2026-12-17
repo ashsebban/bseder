@@ -7,8 +7,10 @@ public/themes/bloom/tulip/: day.webp, night.webp, sun.svg, moon.svg.
 
 * The sun and moon are taken out of the painted scenes and shipped as small sprites, so CSS can
   set the sun and raise the moon when the appearance changes, as in Cherry Blossom Lake.
-* The night is re-coloured from cold navy to a romantic twilight: violet sky melting into orchid
-  and blush pink, a pearly moon with a soft pink halo, and rose-gold window lights.
+* The night is a real blue hour: deep indigo overhead, a soft pink afterglow on the horizon,
+  a pearly moon with a gentle halo, and rose-gold window lights.
+* The canal is painted as water: it mirrors the sky (bright at the far end, deeper close by),
+  with bank shadows, the tree line reflected where it meets the horizon, and a sky sheen.
 * It prints the clip-path for app/tulip-fields.css: the horizon over the sprites' window, so the
   sun sinks behind the distant hills, cottages and windmill rather than in front of them.
 
@@ -26,10 +28,10 @@ SCALE = 3
 SUN_X, SUN_Y = 147, 17          # where the sun and moon sit in the scene
 WIN_X0, WIN_W = SUN_X - 68, 136  # the sprites' window: two banner-heights wide, centred on them
 
-# ---------- night palette: orchid twilight, pearl moon, rose-gold windows ----------
-NIGHT_SKY = [(0, "#241a4a"), (.45, "#5c4190"), (.8, "#c27fbf"), (1, "#f4b6cc")]
+# ---------- night palette: blue hour, pink afterglow, pearl moon, rose-gold windows ----------
+NIGHT_SKY = [(0, "#1a2150"), (.5, "#39447f"), (.8, "#8e83b8"), (1, "#eab3c2")]
 FIXED = {
-    "#eedbc9": "#f7d3ea",   # moon glow: pearl pink
+    "#eedbc9": "#efe2f2",   # moon glow: pearl
     "#f8d792": "#ffd9a8",   # window lights: rose gold
 }
 
@@ -44,8 +46,8 @@ def warm(c):
     r, g, b = hx(base)
     h, l, s = colorsys.rgb_to_hls(r, g, b)
     deg = h * 360
-    if 196 <= deg < 250:        # navy clouds, canal and shadows -> violet and lilac (orchid tulips are kept)
-        h, s, l = 272 / 360, min(s * 1.1, .6), l * 1.06
+    if 196 <= deg < 250:        # grey-navy clouds and shadows -> clean indigo (orchid tulips are kept)
+        h, s, l = 236 / 360, min(s * 1.15, .55), l * 1.04
     else:
         return c
     r, g, b = colorsys.hls_to_rgb(h, min(l, 1), min(s, 1))
@@ -65,8 +67,8 @@ def night(svg):
     defs_end = svg.index("</defs>")
     head, body = svg[:defs_end], svg[defs_end:]
     body = re.sub(r"#[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?", lambda m: warm(m.group(0)), body)
-    # In <defs>, only the canal, ground and moon glow are re-coloured; tulips keep their colours.
-    head = re.sub(r'(<linearGradient id="(?:water|ground)".*?</linearGradient>|<radialGradient id="glow">.*?</radialGradient>)',
+    # In <defs>, only the ground and moon glow are re-coloured; tulips keep their colours.
+    head = re.sub(r'(<linearGradient id="ground".*?</linearGradient>|<radialGradient id="glow">.*?</radialGradient>)',
                   lambda m: re.sub(r"#[0-9a-fA-F]{6}", lambda n: warm(n.group(0)), m.group(1)), head, flags=re.S)
     # A soft lamp glow around each lit window, drawn just before the window itself.
     head += ('<radialGradient id="lamp"><stop stop-color="#ffd6b0" stop-opacity=".7"/>'
@@ -79,10 +81,39 @@ def night(svg):
     pat = r'<rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="0" fill="(?:#ffd9a8|#F8D792)"/>'
     body = re.sub(pat, lamp, body)
     head = re.sub(pat, lamp, head)  # windmill windows live in <defs> symbols
-    return head + body
+    return canal(head + body, "night")
+
+# ---------- the canal: (213.25, 38.4)-(215.25, 38.4) at the horizon to (275, 70)-(315, 70) ----------
+WATER = {
+    # Far water mirrors the bright sky at the horizon; near water mirrors the sky overhead.
+    "day": [(0, "#eef6f6"), (.12, "#cfe6ee"), (.45, "#86bfdc"), (.8, "#4f93c1"), (1, "#3c7cab")],
+    "night": [(0, "#efc3cc"), (.12, "#b7a3c8"), (.45, "#5d6aa2"), (.8, "#2f3d73"), (1, "#24305f")],
+}
+BANK = {"day": "#2f6a52", "night": "#101a2e"}
+SHEEN = {"day": "#ffffff", "night": "#f3d9ea"}
+
+def canal(svg, mode):
+    stops_ = "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in WATER[mode])
+    svg = re.sub(r'<linearGradient id="water".*?</linearGradient>',
+                 f'<linearGradient id="water" gradientUnits="userSpaceOnUse" x1="0" y1="38.4" x2="0" y2="70">{stops_}</linearGradient>'
+                 f'<linearGradient id="sheen" gradientUnits="userSpaceOnUse" x1="0" y1="38.4" x2="0" y2="70">'
+                 f'<stop offset="0" stop-color="{SHEEN[mode]}" stop-opacity=".0"/><stop offset=".35" stop-color="{SHEEN[mode]}" stop-opacity=".28"/>'
+                 f'<stop offset="1" stop-color="{SHEEN[mode]}" stop-opacity=".05"/></linearGradient>',
+                 svg, count=1, flags=re.S)
+    bank = BANK[mode]
+    extra = (
+        # Tree line and far bank mirrored where the canal meets the horizon.
+        f'<path d="M213.25 38.4L215.25 38.4L216.9 39.4L212.6 39.4Z" fill="{bank}" opacity=".45"/>'
+        # Shadow cast by each grassy bank, widening as the canal comes closer.
+        f'<path d="M213.25 38.4L213.7 38.4L281.5 70L275 70Z" fill="{bank}" opacity=".32"/>'
+        f'<path d="M215.25 38.4L214.85 38.4L307 70L315 70Z" fill="{bank}" opacity=".26"/>'
+        # A soft band of sky sheen off-centre, as on still water.
+        f'<path d="M214.3 38.6L214.55 38.6L298 70L289 70Z" fill="url(#sheen)"/>'
+    )
+    return re.sub(r'(<path d="M213.25 38.4L215.25 38.4L315 70L275 70Z" fill="url\(#water\)"/>)', r"\1" + extra, svg, count=1)
 
 def day(svg):
-    return no_sun(svg)
+    return canal(no_sun(svg), "day")
 
 def render(svg, scale=SCALE):
     png = subprocess.run(["rsvg-convert", "-z", str(scale)], input=svg.encode(), capture_output=True, check=True).stdout
