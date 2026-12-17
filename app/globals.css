@@ -1873,4 +1873,26 @@ html[data-appearance]:is([data-theme="avatiach"],[data-theme="sababa"],[data-the
 .beseder-theme-mini:is([data-preview-theme="avatiach"],[data-preview-theme="sababa"],[data-preview-theme="limonana"],[data-preview-theme="choco b'sakit"]) .beseder-preview-secondary { background:var(--summer-accent) !important; }
 .beseder-theme-mini:is([data-preview-theme="avatiach"],[data-preview-theme="sababa"],[data-preview-theme="limonana"],[data-preview-theme="choco b'sakit"]) .beseder-preview-progress { background:var(--summer-primary) !important; }
 
-/* Bloom — Tulip Fields lives in app/tulip-fields.css. */
+/* Bloom — Tulip Fields */
+:is(html[data-theme="tulip fields"], [data-preview-theme="tulip fields"]) {
+  --tulip-field: url("/themes/bloom/tulip-day.svg?v=2");
+  --beseder-custom-ink: #482a24;
+}
+:is(html[data-theme="tulip fields"][data-appearance="dark"], [data-preview-theme="tulip fields"][data-preview-mode="dark"]) {
+  --tulip-field: url("/themes/bloom/tulip-night.svg?v=2");
+  --beseder-custom-ink: #f7ece0;
+}
+html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"],
+.beseder-theme-preview-header[data-preview-theme="tulip fields"][data-preview-mode] {
+  background: var(--tulip-field) center / cover no-repeat !important;
+}
+html[data-theme="tulip fields"][data-theme-art="custom"] .beseder-header-art::before,
+html[data-theme="tulip fields"][data-theme-art="custom"] .beseder-header-art::after {
+  content: none !important;
+}
+@media (min-width: 768px) {
+  html[data-theme="tulip fields"] .beseder-nav-links {
+    background: rgb(var(--color-surface) / .92);
+    border-radius: 10px;
+  }
+}
