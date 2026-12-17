@@ -1,6 +1,6 @@
 /* Lichter — Friday afternoon sunlight and Friday-night candlelight.
    The art is a self-contained vector panorama. Keep the entire banner visible;
-   only a short mirrored strip BELOW the header fades into the page. */
+   a short matte color transition below the header blends into the page. */
 :is(html[data-theme="shabbos candles"][data-appearance="light"], [data-preview-theme="shabbos candles"][data-preview-mode="light"]) {
   --lichter-art: url("/themes/shabbos/lichter/day.svg");
   --lichter-ground: #FAF0E0;
@@ -148,12 +148,7 @@ html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-bloom-conti
   display: none;
 }
 html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-bloom-continuation::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--lichter-art) center bottom / auto min(var(--beseder-nav-height), calc(100vw / 5.7353)) no-repeat;
-  transform: scaleY(-1);
-  pointer-events: none;
+  content: none;
 }
 html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-bloom-continuation::after {
   content: "";
