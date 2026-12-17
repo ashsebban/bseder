@@ -6,11 +6,12 @@ src/components/layout/havdalah-scene.tsx inlines both and
 app/havdalah-scene.css animates them.
 
 The story, left to right in time:
-  day   - Shabbos afternoon. The Havdalah set waits on the table by the window:
-          braided candle unlit, cup empty, matches beside the tray, sun in the sky.
-  night - the sun sets behind the rooftops and the moon rises; three stars come
-          out one by one (Shabbos is over); the cup is filled; the braided candle
-          is lit and its light warms the room; the spice tower's scent drifts up.
+  day   - Shabbos afternoon. Sun through sheer curtains falls on an open sefer and
+          a cup of tea. The Havdalah set is put away behind the cabinet's glass.
+  night - the sun sets and the moon rises; three stars come out one by one
+          (Shabbos is over); the cabinet opens and the set is brought to the
+          table piece by piece; the cup is filled; the braided candle is lit and
+          its light warms the room; the spice tower's scent drifts up.
 
 The viewBox is 720x150, but the scene component widens it to the header's
 shape, so the wall and table run far past both edges. On a phone, roughly
@@ -25,8 +26,9 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "public" / "themes"
 FAR_L, FAR_R = -1600, 2320
 TABLE_Y = 116
-CX = 360  # candle
-WIN_L, WIN_R, WIN_TOP, WIN_SILL = 252, 468, 10, 100
+CX = 372  # candle, at the centre of the tray
+WIN_L, WIN_R, WIN_TOP, WIN_SILL = 188, 300, 14, 100
+CAB_L, CAB_R, CAB_TOP = 456, 536, 18
 TOP_Y, EDGE_Y = 103, 122  # tabletop plane, then the cloth falls at the front edge
 
 PALETTES = {
@@ -36,12 +38,14 @@ PALETTES = {
         sky_top="#B7A6E6", sky_mid="#D8C3EC", sky_bot="#F3D2BC",
         hills="#B39BD6", roofs="#9478BE", roof_win="#EFE3F7",
         sun="#F6C978", sun_glow="#FBE3B4", moon="#F5E9FF", star="#F6D28C",
-        drape="#79549D", drape_dark="#5B3D7E", drape_hi="#9C7BC2",
+        sheer="#FFFFFF", sheer_op=".55", sheer_line="#C9B3E3",
+        wood="#5E3F80", wood_hi="#7D5BA3", wood_dark="#43295F", cab_back="#B49BD3", glass="#FFFFFF",
+        tea="#B0582F", cup_china="#FBF3E6",
         cloth="#79549D", cloth_dark="#5B3D7E", cloth_top="#9575B8", trim="#D9B26E",
         silver_hi="#F7F8FB", silver="#C4CAD8", silver_dark="#7E849C", line="#50365F",
         wax="#FFF4E2", wax2="#A98BD0", wax_shade="#7B5FA6",
         wine="#8A2448", wine_hi="#C8456E",
-        sprig="#9C7BCB", sprig_dark="#7656A8", stem="#6F8A5E", vase="#D9B26E",
+        sprig="#9C7BCB",
         book="#5B3D7E", book2="#B0582F", page="#FBF3E6",
         match="#B0582F", match_box="#D9B26E",
         shadow="#3A2450",
@@ -52,12 +56,14 @@ PALETTES = {
         sky_top="#090419", sky_mid="#1C0E3C", sky_bot="#5A2A5C",
         hills="#22103D", roofs="#170A2C", roof_win="#F6D28C",
         sun="#F6C978", sun_glow="#FBE3B4", moon="#F5E9FF", star="#F6D28C",
-        drape="#3E2668", drape_dark="#28164A", drape_hi="#5A3C8A",
+        sheer="#B49AEF", sheer_op=".2", sheer_line="#4A2F72",
+        wood="#3E2668", wood_hi="#5A3C8A", wood_dark="#28164A", cab_back="#1E0F38", glass="#B49AEF",
+        tea="#A9543A", cup_china="#E9DCCB",
         cloth="#3B2466", cloth_dark="#27154A", cloth_top="#4B3080", trim="#F6D28C",
         silver_hi="#EDE6FA", silver="#A79CC6", silver_dark="#55497A", line="#0E0720",
         wax="#FFE9C9", wax2="#9A7DD0", wax_shade="#5E4692",
         wine="#7A1E40", wine_hi="#D6587E",
-        sprig="#B49AEF", sprig_dark="#8A6CCB", stem="#5E7A55", vase="#C9A35E",
+        sprig="#B49AEF",
         book="#2A1849", book2="#A9543A", page="#E9DCCB",
         match="#A9543A", match_box="#C9A35E",
         shadow="#05020D",
@@ -90,10 +96,22 @@ class Svg:
             out.append(f'<stop offset="{fmt(o)}" stop-color="{col}"{op}/>')
         return "".join(out)
 
+    def _new(self, name) -> bool:
+        if not hasattr(self, "_ids"):
+            self._ids = set()
+        if name in self._ids:
+            return False
+        self._ids.add(name)
+        return True
+
     def lin(self, name, stops, x1=0, y1=0, x2=0, y2=1):
+        if not self._new(name):
+            return
         self.defs.append(f'<linearGradient id="{self.id(name)}" x1="{fmt(x1)}" y1="{fmt(y1)}" x2="{fmt(x2)}" y2="{fmt(y2)}">{self._stops(stops)}</linearGradient>')
 
     def rad(self, name, stops, cx=.5, cy=.5, r=.5):
+        if not self._new(name):
+            return
         self.defs.append(f'<radialGradient id="{self.id(name)}" cx="{fmt(cx)}" cy="{fmt(cy)}" r="{fmt(r)}">{self._stops(stops)}</radialGradient>')
 
     def add(self, s: str):
@@ -121,30 +139,27 @@ def wall(s: Svg, c):
 
 
 def window(s: Svg, c, night: bool):
+    """A six-pane sash window with sheer curtains."""
     l, r, top, sill = WIN_L, WIN_R, WIN_TOP, WIN_SILL
-    w = r - l
-    arch = w / 2
-    spring = top + 34  # where the arch meets the straight sides
-    glass = (f"M{l} {sill}V{spring}"
-             f"A{arch} {spring - top} 0 0 1 {r} {spring}V{sill}Z")
+    w, mid = r - l, (WIN_L + WIN_R) / 2
     clip = s.id("glass")
-    s.defs.append(f'<clipPath id="{clip}"><path d="{glass}"/></clipPath>')
+    s.defs.append(f'<clipPath id="{clip}"><rect x="{l}" y="{top}" width="{w}" height="{sill - top}"/></clipPath>')
     s.lin("sky", [(0, c["sky_top"]), (.6, c["sky_mid"]), (1, c["sky_bot"])])
     s.add(f'<g clip-path="url(#{clip})">')
     s.add(f'<rect x="{l}" y="{top}" width="{w}" height="{sill - top}" fill="{s.ref("sky")}"/>')
     # Sun and moon: one sets behind the rooftops as the other rises.
     s.rad("sunglow", [(0, c["sun_glow"], .9), (1, c["sun_glow"], 0)])
     s.add(f'<g class="hv-celestial" data-hv-body="sun">'
-          f'<circle cx="420" cy="48" r="26" fill="{s.ref("sunglow")}"/>'
-          f'<circle cx="420" cy="48" r="11" fill="{c["sun"]}"/></g>')
+          f'<circle cx="272" cy="46" r="24" fill="{s.ref("sunglow")}"/>'
+          f'<circle cx="272" cy="46" r="10" fill="{c["sun"]}"/></g>')
     crescent = s.id("crescent")
-    s.defs.append(f'<mask id="{crescent}"><rect x="400" y="20" width="60" height="50" fill="#fff"/><circle cx="433" cy="38.5" r="8" fill="#000"/></mask>')
+    s.defs.append(f'<mask id="{crescent}"><rect x="186" y="10" width="60" height="50" fill="#fff"/><circle cx="217" cy="27" r="7.5" fill="#000"/></mask>')
     s.add(f'<g class="hv-celestial" data-hv-body="moon">'
-          f'<circle cx="428" cy="42" r="15" fill="{c["moon"]}" opacity=".14"/>'
-          f'<circle cx="428" cy="42" r="9" fill="{c["moon"]}" mask="url(#{crescent})"/></g>')
+          f'<circle cx="212" cy="30" r="14" fill="{c["moon"]}" opacity=".14"/>'
+          f'<circle cx="212" cy="30" r="8.5" fill="{c["moon"]}" mask="url(#{crescent})"/></g>')
     if night:
         # Three stars, the sign that Shabbos has ended. They come out one at a time.
-        for i, (x, y, rr) in enumerate([(290, 40, 3.6), (330, 22, 3.2), (396, 30, 3.4)]):
+        for i, (x, y, rr) in enumerate([(233, 48, 3.4), (258, 25, 3.2), (284, 52, 3.4)]):
             pts = []
             for k in range(8):
                 a = math.pi / 4 * k - math.pi / 2
@@ -154,38 +169,116 @@ def window(s: Svg, c, night: bool):
                   f'<circle cx="{x}" cy="{y}" r="{fmt(rr * 1.9)}" fill="{c["star"]}" opacity=".22"/>'
                   f'<path d="M{"L".join(pts)}Z" fill="{c["star"]}"/></g>')
     # Distant hills and rooftops; at night some windows are lit.
-    s.add(f'<path d="M{l} 88C290 78 318 84 340 80S392 74 420 82 452 80 {r} 84V{sill}H{l}Z" fill="{c["hills"]}"/>')
-    roofs = [(258, 92, 22), (282, 86, 18), (304, 94, 20), (330, 90, 16), (392, 88, 22), (418, 93, 18), (440, 86, 24)]
-    for x, y, rw in roofs:
-        s.add(f'<path d="M{x} {sill}V{y}L{x + rw / 2} {y - 7}L{x + rw} {y}V{sill}Z" fill="{c["roofs"]}"/>')
-        for k, wx in enumerate((x + 4, x + rw - 8)):
-            lit = night and (x + k) % 3 != 1
-            cls = ' class="hv-lit"' if lit else ""
-            s.add(f'<rect{cls} x="{wx}" y="{y + 3}" width="4" height="5" rx=".6" fill="{c["roof_win"]}" opacity="{".95" if lit else ".55"}"/>')
+    s.add(f'<path d="M{l} 86C204 78 222 84 236 80S268 76 278 82 292 80 {r} 84V{sill}H{l}Z" fill="{c["hills"]}"/>')
+    for x, y, rw in [(190, 90, 16), (208, 86, 14), (226, 92, 16), (248, 88, 14), (266, 92, 14), (282, 86, 16)]:
+        s.add(f'<path d="M{x} {sill}V{y}L{x + rw / 2} {y - 6}L{x + rw} {y}V{sill}Z" fill="{c["roofs"]}"/>')
+        lit = night and x % 3 != 1
+        cls = ' class="hv-lit"' if lit else ""
+        s.add(f'<rect{cls} x="{x + rw / 2 - 2}" y="{y + 3}" width="4" height="5" rx=".6" fill="{c["roof_win"]}" opacity="{".95" if lit else ".55"}"/>')
     s.add('</g>')
-    # Frame, mullions and sill.
-    s.add(f'<path d="{glass}" fill="none" stroke="{c["frame"]}" stroke-width="5"/>')
-    s.add(f'<path d="{glass}" fill="none" stroke="{c["frame_hi"]}" stroke-width="1.2" transform="translate(0 .4)" opacity=".7"/>')
-    s.add(f'<path d="M{CX} {top}V{sill}M{l} {spring + 18}H{r}" stroke="{c["frame"]}" stroke-width="3"/>')
-    s.add(f'<rect x="{l - 10}" y="{sill - 1}" width="{w + 20}" height="5" rx="1.5" fill="{c["sill"]}" stroke="{c["frame"]}" stroke-width="1"/>')
-
-
-def drapes(s: Svg, c):
-    s.lin("drape", [(0, c["drape_dark"]), (.45, c["drape_hi"]), (1, c["drape_dark"])], x2=1, y2=0)
-    for x0, side in ((WIN_L - 30, 1), (WIN_R + 30, -1)):
-        x1 = x0 + side * 34
-        tie = x0 + side * 22
-        d = (f"M{x0} 2H{x1}C{x1 - side * 4} 40 {tie} 60 {tie + side * 2} 72"
-             f"C{tie} 86 {x1 - side * 10} 98 {x1 - side * 6} {TABLE_Y}H{x0}Z")
-        s.add(f'<path d="{d}" fill="{s.ref("drape")}" stroke="{c["frame"]}" stroke-width=".8"/>')
+    # Frame: two sashes of three panes each.
+    s.add(f'<rect x="{l}" y="{top}" width="{w}" height="{sill - top}" fill="none" stroke="{c["frame"]}" stroke-width="4.5"/>')
+    bars = (f"M{l + w / 3} {top}V{sill}M{l + 2 * w / 3} {top}V{sill}"
+            f"M{l} {(top + sill) / 2}H{r}")
+    s.add(f'<path d="{bars}" stroke="{c["frame"]}" stroke-width="2.4"/>')
+    s.add(f'<path d="M{l} {(top + sill) / 2 + 2.6}H{r}" stroke="{c["frame"]}" stroke-width="1.4"/>')
+    s.add(f'<rect x="{l - 6}" y="{sill - 1}" width="{w + 12}" height="4" rx="1.2" fill="{c["sill"]}" stroke="{c["frame"]}" stroke-width=".9"/>')
+    # Sheer curtains, gathered to the sides, with a gathered valance.
+    sh, op, ln = c["sheer"], c["sheer_op"], c["sheer_line"]
+    for x0, side in ((l - 6, 1), (r + 6, -1)):
+        x1 = x0 + side * 26
+        d = (f"M{x0} {top - 4}H{x1}C{x1 - side * 6} 44 {x0 + side * 10} 66 {x0 + side * 12} {sill + 2}H{x0}Z")
+        s.add(f'<path d="{d}" fill="{sh}" opacity="{op}" stroke="{ln}" stroke-width=".7"/>')
         for k in (1, 2):
-            xx = x0 + side * k * 9
-            s.add(f'<path d="M{xx} 4C{xx + side * 2} 40 {xx + side * 3} 70 {xx} {TABLE_Y}" stroke="{c["drape_dark"]}" stroke-width="1.2" fill="none" opacity=".7"/>')
-        s.add(f'<path d="M{tie - side * 3} 70q{side * 5} 4 {side * 10} 0" stroke="{c["trim"]}" stroke-width="2.4" stroke-linecap="round" fill="none"/>')
-    # Curtain rod.
-    s.add(f'<rect x="{WIN_L - 40}" y="1" width="{WIN_R - WIN_L + 80}" height="3" rx="1.5" fill="{c["trim"]}" stroke="{c["frame"]}" stroke-width=".6"/>')
-    for x in (WIN_L - 42, WIN_R + 42):
-        s.add(f'<circle cx="{x}" cy="2.5" r="3" fill="{c["trim"]}" stroke="{c["frame"]}" stroke-width=".6"/>')
+            xx = x0 + side * k * 7
+            s.add(f'<path d="M{xx} {top}C{xx + side * 2} 40 {xx + side * 1} 70 {xx - side * 1} {sill}" stroke="{ln}" stroke-width=".7" fill="none" opacity=".8"/>')
+    s.add(f'<path d="M{l - 6} {top - 6}H{r + 6}V{top + 2}' + "".join(f"Q{fmt(r + 6 - (k + .5) * (w + 12) / 6)} {top + 9} {fmt(r + 6 - (k + 1) * (w + 12) / 6)} {top + 2}" for k in range(6)) + f'Z" fill="{sh}" opacity="{min(1, float(op) + .2)}" stroke="{ln}" stroke-width=".7"/>')
+    s.add(f'<rect x="{l - 10}" y="{top - 8}" width="{w + 20}" height="2.6" rx="1.3" fill="{c["trim"]}" stroke="{c["frame"]}" stroke-width=".5"/>')
+
+
+def sunbeam(s: Svg):
+    """Afternoon light through the window, falling across the table."""
+    s.lin("beam", [(0, "#FFF6E4", .5), (1, "#FFF6E4", 0)], x1=0, y1=0, x2=.6, y2=1)
+    s.add(f'<path class="hv-beam" d="M{WIN_L + 30} {WIN_TOP + 10}L{WIN_R} {WIN_TOP + 10}L440 {EDGE_Y}L290 {EDGE_Y}Z" fill="{s.ref("beam")}" style="mix-blend-mode:soft-light"/>')
+    s.add(f'<path class="hv-beam" d="M{WIN_L + 30} {WIN_TOP + 10}L{WIN_R} {WIN_TOP + 10}L440 {EDGE_Y}L290 {EDGE_Y}Z" fill="{s.ref("beam")}" opacity=".45"/>')
+
+
+def cabinet(s: Svg, c, night: bool):
+    """A glass-fronted cabinet where the Havdalah set is kept during the week.
+    At night its doors open and the pieces leave the shelves."""
+    l, r, top = CAB_L, CAB_R, CAB_TOP
+    ln = c["line"]
+    w = r - l
+    s.lin("wood", [(0, c["wood_dark"]), (.3, c["wood_hi"]), (1, c["wood"])], x2=1, y2=0)
+    s.add(f'<rect x="{l}" y="{top}" width="{w}" height="{TOP_Y - top + 2}" fill="{s.ref("wood")}" stroke="{ln}" stroke-width=".9"/>')
+    # Crown moulding.
+    s.add(f'<path d="M{l - 5} {top}h{w + 10}l-3 -4h{-(w + 4)}z" fill="{c["wood_hi"]}" stroke="{ln}" stroke-width=".8" stroke-linejoin="round"/>')
+    s.add(f'<rect x="{l - 6}" y="{top - 7}" width="{w + 12}" height="3.4" rx="1" fill="{c["wood"]}" stroke="{ln}" stroke-width=".8"/>')
+    s.add(f'<path d="M{l - 4} {top + 1.2}H{r + 4}" stroke="{c["trim"]}" stroke-width=".9"/>')
+    il, ir, it, ib = l + 5, r - 5, top + 5, TOP_Y
+    s.add(f'<rect x="{il}" y="{it}" width="{ir - il}" height="{ib - it}" fill="{c["cab_back"]}"/>')
+    shelf1 = 60
+    s.add(f'<rect x="{il}" y="{shelf1}" width="{ir - il}" height="3" fill="{c["wood_hi"]}" stroke="{ln}" stroke-width=".6"/>')
+    # The set on the shelves: tower, candle and cup on top; the tray below.
+    k = .6
+    shelf = '<g class="hv-shelf" style="--hv-shelf:{i}" transform="translate({tx} {ty}) scale({k})">'
+    def put(i, x_from, x_to, y_to, draw):
+        s.add(shelf.format(i=i, tx=fmt(x_to - k * x_from), ty=fmt(y_to - k * TABLE_Y), k=k))
+        draw()
+        s.add('</g>')
+    put(0, 316, 470, shelf1 + .6, lambda: spice_tower(s, c, 316, False))
+    put(1, CX, 496, shelf1 + .6, lambda: candle(s, c, False))
+    put(2, 404, 521, shelf1 + .6, lambda: cup(s, c, 404, False))
+    s.add(f'<g class="hv-shelf" style="--hv-shelf:3">'
+          f'<ellipse cx="490" cy="84" rx="22" ry="12" fill="{c["silver_dark"]}" stroke="{ln}" stroke-width=".8"/>'
+          f'<ellipse cx="490" cy="83.6" rx="20.4" ry="10.8" fill="{s.ref("tray")}"/>'
+          f'<ellipse cx="490" cy="84" rx="15.6" ry="7.8" fill="none" stroke="{c["silver_dark"]}" stroke-width=".6"/>'
+          f'<path d="M481 78.4q5 -3 12 -2" stroke="{c["silver_hi"]}" stroke-width="1.2" fill="none" stroke-linecap="round"/></g>')
+    s.add(f'<g class="hv-shelf" style="--hv-shelf:4">'
+          f'<rect x="515" y="91" width="11" height="7" rx=".8" fill="{c["match_box"]}" stroke="{ln}" stroke-width=".6"/>'
+          f'<rect x="515" y="94" width="11" height="1.6" fill="{c["match"]}"/></g>')
+    # Two glass doors; at night they swing open on their outer hinges.
+    mid = (il + ir) / 2
+    for side, (x0, x1) in ((-1, (il, mid)), (1, (mid, ir))):
+        dw = x1 - x0
+        s.add(f'<g class="hv-door" data-hv-door="{"left" if side < 0 else "right"}">')
+        s.add(f'<rect x="{x0}" y="{it}" width="{dw}" height="{ib - it}" fill="{c["glass"]}" fill-opacity=".1" stroke="{c["wood"]}" stroke-width="3"/>')
+        s.add(f'<rect x="{x0}" y="{it}" width="{dw}" height="{ib - it}" fill="none" stroke="{ln}" stroke-width=".7"/>')
+        s.add(f'<path d="M{x0 + 6} {it + 30}l{fmt(dw * .45)} -22M{x0 + 6} {it + 40}l{fmt(dw * .3)} -14" stroke="#FFFFFF" stroke-width="1.6" opacity=".45" stroke-linecap="round"/>')
+        knob = x1 - 3 if side < 0 else x0 + 3
+        s.add(f'<circle cx="{knob}" cy="{shelf1 + 6}" r="1.4" fill="{c["trim"]}" stroke="{ln}" stroke-width=".4"/>')
+        s.add('</g>')
+
+
+def open_book(s: Svg, c, x: float):
+    """Shabbos afternoon learning: an open sefer and reading glasses."""
+    ln = c["line"]
+    y = TABLE_Y
+    shadow(s, c, x, y + 3.6, 30, 2.4, .3)
+    s.add(f'<path d="M{x - 28} {y + 2}L{x - 25} {y - 7}L{x} {y - 6}L{x + 25} {y - 7}L{x + 28} {y + 2}L{x} {y + 3}Z" fill="{c["book"]}" stroke="{ln}" stroke-width=".7"/>')
+    s.add(f'<path d="M{x} {y + 1}C{x - 8} {y - 2} {x - 18} {y - 1} {x - 26} {y}L{x - 23} {y - 8}C{x - 16} {y - 9} {x - 7} {y - 10} {x} {y - 7}Z" fill="{c["page"]}" stroke="{ln}" stroke-width=".6"/>')
+    s.add(f'<path d="M{x} {y + 1}C{x + 8} {y - 2} {x + 18} {y - 1} {x + 26} {y}L{x + 23} {y - 8}C{x + 16} {y - 9} {x + 7} {y - 10} {x} {y - 7}Z" fill="{c["page"]}" stroke="{ln}" stroke-width=".6"/>')
+    for k in range(4):
+        yy = y - 6 + k * 1.7
+        s.add(f'<path d="M{x - 20 + k * .4} {yy}h16M{x + 4} {yy}h{16 - k * .4}" stroke="{c["frame_hi"]}" stroke-width=".6" opacity=".7"/>')
+    s.add(f'<path d="M{x} {y - 7}V{y + 1}" stroke="{ln}" stroke-width=".5"/>')
+    # Glasses resting beside it.
+    gx, gy = x + 34, y + 2
+    s.add(f'<g fill="none" stroke="{ln}" stroke-width=".8"><ellipse cx="{gx}" cy="{gy}" rx="3.6" ry="2"/><ellipse cx="{gx + 9}" cy="{gy}" rx="3.6" ry="2"/>'
+          f'<path d="M{gx + 3.6} {gy - .4}q.9 -.9 1.8 0M{gx - 3.6} {gy}l-4 -2M{gx + 12.6} {gy}l4 -2"/></g>')
+
+
+def teacup(s: Svg, c, x: float):
+    ln = c["line"]
+    y = TABLE_Y + 1
+    shadow(s, c, x, y + 2, 11, 1.8, .28)
+    s.add(f'<ellipse cx="{x}" cy="{y}" rx="10" ry="2.4" fill="{c["cup_china"]}" stroke="{ln}" stroke-width=".7"/>')
+    s.add(f'<path d="M{x - 6.5} {y - 10}H{x + 6.5}Q{x + 6} {y - 1} {x} {y - 1}Q{x - 6} {y - 1} {x - 6.5} {y - 10}Z" fill="{c["cup_china"]}" stroke="{ln}" stroke-width=".7"/>')
+    s.add(f'<path d="M{x + 6.2} {y - 8}q4 0 3 3.4t-4 1.6" fill="none" stroke="{ln}" stroke-width=".8"/>')
+    s.add(f'<ellipse cx="{x}" cy="{y - 10}" rx="6.5" ry="1.3" fill="{c["tea"]}" stroke="{ln}" stroke-width=".6"/>')
+    s.add(f'<path d="M{x - 5} {y - 6}h10" stroke="{c["trim"]}" stroke-width=".8"/>')
+    for i, dx in enumerate((-2, 2)):
+        s.add(f'<path class="hv-tea" style="--hv-tea:{i}" d="M{x + dx} {y - 13}c-2 -3 2 -5 0 -8" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity=".8"/>')
 
 
 def table(s: Svg, c):
@@ -325,25 +418,6 @@ def matches(s: Svg, c, x: float, night: bool):
               f'<circle cx="{x + 11.5}" cy="{y - .3}" r="1" fill="{c["match"]}"/>')
 
 
-def lavender_vase(s: Svg, c, x: float):
-    """Fresh lavender: the besamim of the theme's name."""
-    ln = c["line"]
-    b = TABLE_Y + 1
-    shadow(s, c, x, b + 1.5, 11, 2, .28)
-    s.add(f'<path d="M{x - 6} {b}Q{x - 9} {b - 10} {x - 4} {b - 16}H{x + 4}Q{x + 9} {b - 10} {x + 6} {b}Z" fill="{c["vase"]}" stroke="{ln}" stroke-width=".8"/>')
-    s.add(f'<path d="M{x - 4.5} {b - 16}h9" stroke="{ln}" stroke-width="1.4" stroke-linecap="round"/>')
-    s.add(f'<path d="M{x - 3} {b - 13}q-2 5 0 9" stroke="#FFFFFF" stroke-width=".8" opacity=".45" fill="none"/>')
-    stems = [(-14, -44), (-7, -52), (0, -56), (7, -50), (14, -42), (-3, -46), (10, -47)]
-    for dx, dy in stems:
-        tx, ty = x + dx, b - 16 + dy + 10
-        s.add(f'<path d="M{x + dx * .15} {b - 15}Q{x + dx * .5} {(b - 15 + ty) / 2} {tx} {ty}" stroke="{c["stem"]}" stroke-width=".9" fill="none"/>')
-        for k in range(5):
-            fy = ty + 1.5 + k * 2.6
-            fx = tx - (tx - x) * k * .035
-            col = c["sprig"] if k % 2 else c["sprig_dark"]
-            s.add(f'<ellipse cx="{fmt(fx - .9)}" cy="{fmt(fy)}" rx="1.3" ry="1.7" fill="{col}"/><ellipse cx="{fmt(fx + .9)}" cy="{fmt(fy + .9)}" rx="1.3" ry="1.7" fill="{col}"/>')
-
-
 def books(s: Svg, c, x: float):
     """A closed siddur with a bentcher on top, at the edge of the table."""
     ln = c["line"]
@@ -372,19 +446,26 @@ def build(mode: str) -> str:
     night = mode == "night"
     c = PALETTES[mode]
     s = Svg("hn" if night else "hd")
+    s.lin("tray", [(0, c["silver_hi"]), (.5, c["silver"]), (1, c["silver_dark"])])
     wall(s, c)
     window(s, c, night)
-    drapes(s, c)
+    cabinet(s, c, night)
     table(s, c)
-    books(s, c, 200)
-    lavender_vase(s, c, 516)
-    tray(s, c)
-    spice_tower(s, c, 316, night)
-    cup(s, c, 404, night)
-    candle(s, c, night)
-    matches(s, c, 436, night)
     if night:
+        # The sefer is closed and put aside; the set is brought from the cabinet,
+        # one piece at a time.
+        books(s, c, 186)
+        steps = [lambda: tray(s, c), lambda: spice_tower(s, c, 332, True), lambda: candle(s, c, True),
+                 lambda: cup(s, c, 412, True), lambda: matches(s, c, 440, True)]
+        for i, draw in enumerate(steps):
+            s.add(f'<g class="hv-place" style="--hv-place:{i}">')
+            draw()
+            s.add('</g>')
         room_glow(s)
+    else:
+        sunbeam(s)
+        open_book(s, c, 360)
+        teacup(s, c, 424)
     vignette(s, c, .5 if night else .1)
     return s.render()
 
