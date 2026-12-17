@@ -30,6 +30,28 @@ Set as Railway variables on the service: `DATABASE_URL`, `AUTH_SECRET`,
 `BETA_GOOGLE_RECOVERY_EMAIL`. Optional: `MAPBOX_ACCESS_TOKEN` (live drive
 times on the Shuls page), `RESEND_API_KEY` (email).
 
+## Database backups
+
+The live database is the `MySQL-2EPr` service (schema `beseder_beta`).
+Railway's built-in backups need the Pro plan, so a small Railway Function,
+`db-backup`, does it instead:
+
+- Runs every day at 10:17 UTC (about 2 am Pacific).
+- Saves a compressed SQL copy of every table to the `db-backups` bucket as
+  `daily/YYYY-MM-DD.sql.gz`, with a `.json` file listing row counts.
+- Keeps daily copies 30 days, and the copy from the 1st of each month for a year.
+- Costs effectively nothing: the files are a few KB and bucket storage is
+  $0.015 per GB per month.
+- `archive/old-mysql-2026-12-17.sql.gz` is a permanent copy of the original
+  `MySQL` database from before the app moved to `MySQL-2EPr`.
+
+To check it ran: Railway → `db-backup` → Logs should end with
+`backup finished`. To run it now: `db-backup` → Run now.
+
+To restore: download the file from the bucket (Railway → `db-backups` → Files),
+then `gunzip -c FILE.sql.gz | mysql -h HOST -P PORT -u USER -p`. Restore into a
+new database first and check it before replacing anything.
+
 ## Rolling back
 
 In Railway, open the service's Deployments tab, pick the last good deployment
