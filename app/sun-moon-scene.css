@@ -1,5 +1,5 @@
 .beseder-sunmoon-scene{display:none}
-html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"]{isolation:isolate;background:linear-gradient(180deg,#2179BE 0%,#62B6DC 43%,#A7D7E7 80%,#FFF3D8 100%)!important;--sy-ink:#203E57;--sy-surface:#FFFEFA;--sy-accent:#FFD36E;--sy-edge:#CADDE7;--sy-logo-ink:#213D55}
+html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"]{isolation:isolate;background:linear-gradient(180deg,#287FBE 0%,#77B5E1 43%,#CEDFF1 80%,#F6FAFD 100%)!important;--sy-ink:#213C55;--sy-surface:#FFFEFC;--sy-accent:#F6C04D;--sy-edge:#C8DEEC;--sy-logo-ink:#213C55}
 html[data-theme="day & night"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:not([data-sy-tone]),html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"][data-sy-tone="dark"]{background:linear-gradient(180deg,#10152F 0%,#222D59 38%,#414675 72%,#303554 100%)!important;--sy-ink:#F0F4FC;--sy-surface:#243254;--sy-accent:#536FA4;--sy-edge:#42567A;--sy-logo-ink:#F7FAFF}
 html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-sunmoon-scene[data-ready]{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .beseder-sunmoon-scene>svg{display:block;width:100%;height:100%}
@@ -27,15 +27,15 @@ html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main nav
   color:var(--sy-ink);background:var(--sy-surface);
 }
 :is(html[data-theme="day & night"][data-appearance="light"],[data-preview-theme="day & night"][data-preview-mode="light"]) {
-  --beseder-custom-header:linear-gradient(180deg,#2179BE,#62B6DC,#FFF3D8);
+  --beseder-custom-header:linear-gradient(180deg,#287FBE,#77B5E1,#F6FAFD);
   --beseder-custom-art:url("/themes/creation/shemesh.svg");
-  --beseder-custom-ink:#203E57;
-  --beseder-approved-canvas:linear-gradient(180deg,#FFF3D8 0px,#FFF3D8 var(--beseder-nav-height,68px),#EDF6FB 34%,#F7FAFC 80%);
-  --beseder-custom-feature:#FFFEFA;
-  --beseder-approved-progress:linear-gradient(90deg,#F2A73C,#F9D979);
-  --beseder-approved-primary:#FFD36E;
-  --beseder-approved-secondary:#B8DFF2;
-  --beseder-approved-nav:#CDE7F5;
+  --beseder-custom-ink:#213C55;
+  --beseder-approved-canvas:linear-gradient(180deg,#F6FAFD 0px,#F6FAFD var(--beseder-nav-height,68px),#EFF6FB 210px,#F8FBFD 80%);
+  --beseder-custom-feature:#FFFEFC;
+  --beseder-approved-progress:linear-gradient(90deg,#F2AA3D,#F9D773);
+  --beseder-approved-primary:#246FA8;
+  --beseder-approved-secondary:#FFE09B;
+  --beseder-approved-nav:#FFE8AB;
 }
 :is(html[data-theme="day & night"][data-appearance="dark"],[data-preview-theme="day & night"][data-preview-mode="dark"]) {
   --beseder-custom-header:linear-gradient(180deg,#10152F,#414675,#303554);
@@ -83,3 +83,72 @@ html[data-theme="day & night"][data-appearance] :is(.theme-active,.theme-date-se
 html[data-theme="day & night"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {
   background:rgb(var(--color-nav-solid));color:rgb(var(--color-nav-foreground));
 }
+
+/* No default green/orange/red UI tokens in the solar/lunar themes. All status
+   roles derive from the artwork. Text and symbols still distinguish states.
+   Keep these CSS-scoped so switching themes never leaves stale inline tokens. */
+html[data-theme="day & night"][data-appearance="light"] {
+  --color-success:36 111 168;
+  --color-success-soft:255 244 215;
+  --color-destructive:92 111 137;
+  --color-destructive-strong:70 91 117;
+  --color-destructive-soft:231 238 245;
+  --color-destructive-line:183 203 219;
+  --color-warning:137 96 29;
+  --color-warning-strong:115 80 28;
+  --color-warning-soft:255 244 215;
+  --color-warning-line:232 211 157;
+  --color-urgent:137 96 29;
+  --color-urgent-soft:255 244 215;
+  --color-planned:127 154 179;
+  --color-penalty:92 111 137;
+  --sy-complete-fill:#F6C04D;--sy-complete-ink:#213C55;--sy-complete-edge:#DCA62D;
+}
+html[data-theme="day & night"][data-appearance="dark"] {
+  --color-success:212 227 252;
+  --color-success-soft:45 65 105;
+  --color-destructive:165 181 212;
+  --color-destructive-strong:198 210 233;
+  --color-destructive-soft:42 53 79;
+  --color-destructive-line:82 103 142;
+  --color-warning:206 221 247;
+  --color-warning-strong:225 233 252;
+  --color-warning-soft:48 68 103;
+  --color-warning-line:83 106 148;
+  --color-urgent:206 221 247;
+  --color-urgent-soft:48 68 103;
+  --color-planned:99 119 153;
+  --color-penalty:165 181 212;
+  --sy-complete-fill:#BED1F3;--sy-complete-ink:#182D50;--sy-complete-edge:#99B1DC;
+}
+html[data-theme="day & night"][data-appearance] :is([class^="bg-green-"],[class*=" bg-green-"],[class^="bg-emerald-"],[class*=" bg-emerald-"],[class^="bg-teal-"],[class*=" bg-teal-"],[class^="bg-lime-"],[class*=" bg-lime-"]):not(.leaflet-container *) {background-color:rgb(var(--color-success-soft));}
+html[data-theme="day & night"][data-appearance] :is([class^="text-green-"],[class*=" text-green-"],[class^="text-emerald-"],[class*=" text-emerald-"],[class^="text-teal-"],[class*=" text-teal-"],[class^="text-lime-"],[class*=" text-lime-"]):not(.leaflet-container *) {color:rgb(var(--color-success));}
+html[data-theme="day & night"][data-appearance] :is([class^="border-green-"],[class*=" border-green-"],[class^="border-l-green-"],[class*=" border-l-green-"],[class^="border-r-green-"],[class*=" border-r-green-"],[class^="border-t-green-"],[class*=" border-t-green-"],[class^="border-b-green-"],[class*=" border-b-green-"],[class^="border-emerald-"],[class*=" border-emerald-"],[class^="border-l-emerald-"],[class*=" border-l-emerald-"],[class^="border-r-emerald-"],[class*=" border-r-emerald-"],[class^="border-t-emerald-"],[class*=" border-t-emerald-"],[class^="border-b-emerald-"],[class*=" border-b-emerald-"],[class^="border-teal-"],[class*=" border-teal-"],[class^="border-l-teal-"],[class*=" border-l-teal-"],[class^="border-r-teal-"],[class*=" border-r-teal-"],[class^="border-t-teal-"],[class*=" border-t-teal-"],[class^="border-b-teal-"],[class*=" border-b-teal-"],[class^="border-lime-"],[class*=" border-lime-"],[class^="border-l-lime-"],[class*=" border-l-lime-"],[class^="border-r-lime-"],[class*=" border-r-lime-"],[class^="border-t-lime-"],[class*=" border-t-lime-"],[class^="border-b-lime-"],[class*=" border-b-lime-"]):not(.leaflet-container *) {border-color:var(--sy-complete-edge);}
+html[data-theme="day & night"][data-appearance] :is([class^="stroke-green-"],[class*=" stroke-green-"],[class^="stroke-emerald-"],[class*=" stroke-emerald-"],[class^="stroke-teal-"],[class*=" stroke-teal-"],[class^="stroke-lime-"],[class*=" stroke-lime-"]):not(.leaflet-container *) {stroke:rgb(var(--color-success));}
+html[data-theme="day & night"][data-appearance] :is([class^="fill-green-"],[class*=" fill-green-"],[class^="fill-emerald-"],[class*=" fill-emerald-"],[class^="fill-teal-"],[class*=" fill-teal-"],[class^="fill-lime-"],[class*=" fill-lime-"]):not(.leaflet-container *) {fill:rgb(var(--color-success));}
+html[data-theme="day & night"][data-appearance] :is([class^="bg-amber-"],[class*=" bg-amber-"],[class^="bg-yellow-"],[class*=" bg-yellow-"],[class^="bg-orange-"],[class*=" bg-orange-"]):not(.leaflet-container *) {background-color:rgb(var(--color-warning-soft));}
+html[data-theme="day & night"][data-appearance] :is([class^="text-amber-"],[class*=" text-amber-"],[class^="text-yellow-"],[class*=" text-yellow-"],[class^="text-orange-"],[class*=" text-orange-"]):not(.leaflet-container *) {color:rgb(var(--color-warning-strong));}
+html[data-theme="day & night"][data-appearance] :is([class^="border-amber-"],[class*=" border-amber-"],[class^="border-l-amber-"],[class*=" border-l-amber-"],[class^="border-r-amber-"],[class*=" border-r-amber-"],[class^="border-t-amber-"],[class*=" border-t-amber-"],[class^="border-b-amber-"],[class*=" border-b-amber-"],[class^="border-yellow-"],[class*=" border-yellow-"],[class^="border-l-yellow-"],[class*=" border-l-yellow-"],[class^="border-r-yellow-"],[class*=" border-r-yellow-"],[class^="border-t-yellow-"],[class*=" border-t-yellow-"],[class^="border-b-yellow-"],[class*=" border-b-yellow-"],[class^="border-orange-"],[class*=" border-orange-"],[class^="border-l-orange-"],[class*=" border-l-orange-"],[class^="border-r-orange-"],[class*=" border-r-orange-"],[class^="border-t-orange-"],[class*=" border-t-orange-"],[class^="border-b-orange-"],[class*=" border-b-orange-"]):not(.leaflet-container *) {border-color:rgb(var(--color-warning-line));}
+html[data-theme="day & night"][data-appearance] :is([class^="stroke-amber-"],[class*=" stroke-amber-"],[class^="stroke-yellow-"],[class*=" stroke-yellow-"],[class^="stroke-orange-"],[class*=" stroke-orange-"]):not(.leaflet-container *) {stroke:rgb(var(--color-warning-strong));}
+html[data-theme="day & night"][data-appearance] :is([class^="fill-amber-"],[class*=" fill-amber-"],[class^="fill-yellow-"],[class*=" fill-yellow-"],[class^="fill-orange-"],[class*=" fill-orange-"]):not(.leaflet-container *) {fill:rgb(var(--color-warning-strong));}
+html[data-theme="day & night"][data-appearance] :is([class^="bg-red-"],[class*=" bg-red-"],[class^="bg-rose-"],[class*=" bg-rose-"]):not(.leaflet-container *) {background-color:rgb(var(--color-destructive-soft));}
+html[data-theme="day & night"][data-appearance] :is([class^="text-red-"],[class*=" text-red-"],[class^="text-rose-"],[class*=" text-rose-"]):not(.leaflet-container *) {color:rgb(var(--color-destructive-strong));}
+html[data-theme="day & night"][data-appearance] :is([class^="border-red-"],[class*=" border-red-"],[class^="border-l-red-"],[class*=" border-l-red-"],[class^="border-r-red-"],[class*=" border-r-red-"],[class^="border-t-red-"],[class*=" border-t-red-"],[class^="border-b-red-"],[class*=" border-b-red-"],[class^="border-rose-"],[class*=" border-rose-"],[class^="border-l-rose-"],[class*=" border-l-rose-"],[class^="border-r-rose-"],[class*=" border-r-rose-"],[class^="border-t-rose-"],[class*=" border-t-rose-"],[class^="border-b-rose-"],[class*=" border-b-rose-"]):not(.leaflet-container *) {border-color:rgb(var(--color-destructive-line));}
+html[data-theme="day & night"][data-appearance] :is([class^="stroke-red-"],[class*=" stroke-red-"],[class^="stroke-rose-"],[class*=" stroke-rose-"]):not(.leaflet-container *) {stroke:rgb(var(--color-destructive-strong));}
+html[data-theme="day & night"][data-appearance] :is([class^="fill-red-"],[class*=" fill-red-"],[class^="fill-rose-"],[class*=" fill-rose-"]):not(.leaflet-container *) {fill:rgb(var(--color-destructive-strong));}
+
+html[data-theme="day & night"][data-appearance] .bg-success{background-color:var(--sy-complete-fill);color:var(--sy-complete-ink);}
+html[data-theme="day & night"][data-appearance] .border-success{border-color:var(--sy-complete-edge);}
+html[data-theme="day & night"][data-appearance] .bg-success.text-white,html[data-theme="day & night"][data-appearance] .bg-success .text-white{color:var(--sy-complete-ink)!important;}
+html[data-theme="day & night"][data-appearance] .bg-success svg :is([stroke="white"],[stroke="#fff"],[stroke="#ffffff"]){stroke:var(--sy-complete-ink);}
+html[data-theme="day & night"][data-appearance] .hover\:bg-success\/90:hover{background:color-mix(in srgb,var(--sy-complete-fill) 90%,rgb(var(--color-text)) 10%);}
+html[data-theme="day & night"][data-appearance] :is(.bg-success\/10,.bg-success\/20,.bg-success\/\[0\.08\]){background-color:rgb(var(--color-success-soft));}
+html[data-theme="day & night"][data-appearance] .hover\:bg-success\/20:hover{background-color:rgb(var(--color-success-soft));}
+html[data-theme="day & night"][data-appearance] :is(.border-success\/20,.border-success\/40){border-color:color-mix(in srgb,var(--sy-complete-edge) 48%,transparent);}
+
+/* Status buttons keep readable foregrounds even when older utility classes
+   explicitly request white text. */
+html[data-theme="day & night"][data-appearance="dark"] :is(.bg-destructive,.bg-warning,.bg-urgent).text-white{color:#182D50!important;}
+html[data-theme="day & night"][data-appearance] :is([class^="bg-green-"],[class*=" bg-green-"],[class^="bg-emerald-"],[class*=" bg-emerald-"],[class^="bg-teal-"],[class*=" bg-teal-"],[class^="bg-lime-"],[class*=" bg-lime-"]).text-white:not(.leaflet-container *){color:rgb(var(--color-success))!important;}
+html[data-theme="day & night"][data-appearance] :is([class^="bg-amber-"],[class*=" bg-amber-"],[class^="bg-yellow-"],[class*=" bg-yellow-"],[class^="bg-orange-"],[class*=" bg-orange-"]).text-white:not(.leaflet-container *){color:rgb(var(--color-warning-strong))!important;}
+html[data-theme="day & night"][data-appearance] :is([class^="bg-red-"],[class*=" bg-red-"],[class^="bg-rose-"],[class*=" bg-rose-"]).text-white:not(.leaflet-container *){color:rgb(var(--color-destructive-strong))!important;}

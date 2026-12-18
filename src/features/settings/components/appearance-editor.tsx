@@ -795,14 +795,14 @@ const catalog: Collection[] = [
       },
       {
         "name": "Day & Night",
-        "description": "Shemesh & Yareach — golden sunlight, bright skies and tranquil moonstone",
+        "description": "Shemesh & Yareach — clear blue skies, radiant gold and tranquil moonstone",
         "light": [
-          "#EAF5FB",
-          "#FFFEFA",
-          "#FFD36E",
-          "#B8DFF2",
-          "#203E57",
-          "#F5B94B"
+          "#EDF6FC",
+          "#FFFEFC",
+          "#246FA8",
+          "#FFE09B",
+          "#213C55",
+          "#F6C04D"
         ],
         "dark": [
           "#172340",
@@ -1288,7 +1288,7 @@ function roles(theme:CatalogTheme,dark:boolean){
  const canvas=(artThemes.has(theme.name)||essentials.has(theme.name))?rawCanvas:mixHex(rawCanvas,dark?"#12151B":"#F8F9FB",dark?.24:.42);
  const surface=(artThemes.has(theme.name)||essentials.has(theme.name))?rawSurface:mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
  // Separate navigation from primary actions; when three colors exist, give the third a real role.
- const nav=theme.name==="Day & Night"?(dark?"#3D547F":"#CDE7F5"):["Kiddush","Havdalah","Shabbos Candles","Challah","Galaxy","Precious Metals","Choshen","Earth & Heaven"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Sunrise & Sunset"||theme.name==="Havdalah"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||theme.name==="Tzfat"||(theme.name==="Earth & Heaven"&&!dark)?(theme.name==="Jerusalem"?primary:tertiary):accent;
+ const nav=theme.name==="Day & Night"?(dark?"#3D547F":"#FFE8AB"):["Kiddush","Havdalah","Shabbos Candles","Challah","Galaxy","Precious Metals","Choshen","Earth & Heaven"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Sunrise & Sunset"||theme.name==="Havdalah"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||theme.name==="Tzfat"||(theme.name==="Earth & Heaven"&&!dark)?(theme.name==="Jerusalem"?primary:tertiary):accent;
  const progress=["Kiddush","Earth & Heaven","Bigdei Kehunah","Rose Garden"].includes(theme.name)?primary:["Galaxy","Precious Metals","Atzei Shittim","Choshen","Day & Night"].includes(theme.name)?tertiary:["Wheat & Barley","Fig","Vineyard","Orchard","Lavender Hills","Cherry Blossom Lake","Tulip Fields","Spring","Summer","Autumn","Winter","Malchus","Techelet","Argaman","Tola\'at Shani"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
  return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
 }
@@ -1348,11 +1348,11 @@ function apply(p:Preference){
    "secondary-soft":"#304467",secondary:"#D9E6FA","secondary-line":"#536A94","secondary-foreground":"#182D50","secondary-ink":"#D9E6FA",
    "tertiary-soft":"#304467",tertiary:"#CBDCFA","tertiary-line":"#536A94","tertiary-foreground":"#182D50","tertiary-ink":"#CBDCFA"
   }:{
-   "surface-muted":"#E5F1F8",line:"#CADDE7","text-muted":"#506B7F","text-subtle":"#506B7F",
-   "brand-strong":"#F4C257","brand-soft":"#FFF0C6","brand-text":"#236B99","brand-foreground":"#213D55",
-   "selection-foreground":"#213D55","nav-foreground":"#234F69","progress-track":"#DDEDF5","progress-foreground":"#213D55",
-   "secondary-soft":"#E5F1F8",secondary:"#24628A","secondary-line":"#B7D7E9","secondary-foreground":"#234F69","secondary-ink":"#24628A",
-   "tertiary-soft":"#FFF0C6",tertiary:"#83601F","tertiary-line":"#E9CC87","tertiary-foreground":"#213D55","tertiary-ink":"#83601F"
+   "surface-muted":"#E9F3FA",line:"#C8DEEC","text-muted":"#506A80","text-subtle":"#506A80",
+   "brand-strong":"#195B91","brand-soft":"#DCEFFA","brand-text":"#246FA8","brand-foreground":"#FFFFFF",
+   "selection-foreground":"#FFFFFF","nav-foreground":"#213C55","progress-track":"#DDEDF5","progress-foreground":"#213C55",
+   "secondary-soft":"#FFF4D7",secondary:"#2B536E","secondary-line":"#ECD6A0","secondary-foreground":"#213C55","secondary-ink":"#2B536E",
+   "tertiary-soft":"#FFF4D7",tertiary:"#2B536E","tertiary-line":"#ECD6A0","tertiary-foreground":"#213C55","tertiary-ink":"#2B536E"
   };
   for(const [name,value] of Object.entries(solarLunar))values[name]=rgbString(value);
  }
