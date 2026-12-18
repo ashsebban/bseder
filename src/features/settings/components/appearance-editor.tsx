@@ -795,22 +795,22 @@ const catalog: Collection[] = [
       },
       {
         "name": "Day & Night",
-        "description": "Shemesh & Yareach — energizing sunlight and tranquil moonlight",
+        "description": "Shemesh & Yareach — golden sunlight and tranquil moonstone",
         "light": [
-          "#E1F2FF",
-          "#FFFFFF",
-          "#397FB8",
-          "#F8D96E",
-          "#395D84",
-          "#91D0F3"
+          "#FFF3D8",
+          "#FFFDF5",
+          "#875513",
+          "#F8DB8B",
+          "#304E64",
+          "#F2A73C"
         ],
         "dark": [
-          "#080F27",
-          "#172345",
-          "#829CEB",
-          "#E7D9A1",
-          "#EEF3FF",
-          "#B7C8F4"
+          "#303554",
+          "#303858",
+          "#D9DFF5",
+          "#505A85",
+          "#F1F2FA",
+          "#8A91CA"
         ],
         "preserve": false
       },
@@ -1386,7 +1386,7 @@ function preview(theme:CatalogTheme,dark:boolean):Palette{
  const base=refinedPalettes[index][dark?1:0],primary=refinedPalettes[index][dark?3:2],accent=rolePalettes[index][dark?5:2];
  return [base,dark?mixHex(base,"#FFFFFF",.045):mixHex("#FFFFFF",base,.18),primary,accent,textPalettes[index][dark?2:0],layeredPalettes[index][2]];
 }
-const displayName=(name:string)=>name==="Vineyard"?"Grapes & Olives":name==="Orchard"?"Pomegranates & Dates":name;
+const displayName=(name:string)=>name==="Day & Night"?"Sun & Moon":name==="Vineyard"?"Grapes & Olives":name==="Orchard"?"Pomegranates & Dates":name;
 /* A theme's own banner art, as large as the card. Themes with painted art get it from the
    same [data-preview-theme] styles as the small previews; the rest show a soft blend of their
    own colours. The banner height is passed in so art drawn in banner units scales with it. */
