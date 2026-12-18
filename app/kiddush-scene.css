@@ -24,58 +24,59 @@ html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-la
 .beseder-kiddush-scene .kiddush-night { background: #25131F; opacity: 0; }
 html[data-appearance="dark"] .beseder-kiddush-scene .kiddush-night { opacity: 1; }
 
-/* Timeline, about 2s to night:
-     0-1.2s  the sun sets, the moon rises, the clock moves on; the Shabbos
+/* Timeline, about 3.5s to night:
+     0-1.8s  the sun sets, the moon rises, the clock moves on; the Shabbos
              candles are lit one after the other and glow in the mirror;
              candles appear in the neighbours' windows
-     1.1s    the cup stands full of wine; the crystal and silver catch the light
-   Back to day (about 2s) is the same story backwards, then the sunrise.
+     2.2s    the cup stands full of wine
+     2.8s    the silver and crystal catch the candlelight
+   Back to day (about 3s) is the same story backwards, then the sunrise.
    Transitions on the dark rules time the way in; on the base rules, the way back. */
-.beseder-kiddush-scene .kiddush-night { transition: opacity 1s cubic-bezier(.4,0,.2,1) 1.1s; }
-html[data-appearance="dark"] .beseder-kiddush-scene .kiddush-night { transition: opacity 1.2s cubic-bezier(.4,0,.2,1); }
+.beseder-kiddush-scene .kiddush-night { transition: opacity 1.4s cubic-bezier(.4,0,.2,1) 1.7s; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kiddush-night { transition: opacity 1.8s cubic-bezier(.4,0,.2,1); }
 
-.beseder-kiddush-scene .kd-celestial { transition: transform 1s cubic-bezier(.4,0,.2,1) 1.1s; }
-html[data-appearance="dark"] .beseder-kiddush-scene .kd-celestial { transition: transform 1.2s cubic-bezier(.4,0,.2,1); }
+.beseder-kiddush-scene .kd-celestial { transition: transform 1.4s cubic-bezier(.4,0,.2,1) 1.7s; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-celestial { transition: transform 1.8s cubic-bezier(.4,0,.2,1); }
 .beseder-kiddush-scene [data-kd-body="sun"] { transform: translateY(0); }
 .beseder-kiddush-scene [data-kd-body="moon"] { transform: translateY(60px); }
 html[data-appearance="dark"] .beseder-kiddush-scene [data-kd-body="sun"] { transform: translateY(60px); }
 html[data-appearance="dark"] .beseder-kiddush-scene [data-kd-body="moon"] { transform: translateY(0); }
 
 /* The clock: 4:40 on Friday afternoon to about 6:10. */
-.beseder-kiddush-scene :is(.kd-hour, .kd-min) { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 1s cubic-bezier(.4,0,.2,1) 1.1s; }
+.beseder-kiddush-scene :is(.kd-hour, .kd-min) { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 1.4s cubic-bezier(.4,0,.2,1) 1.7s; }
 .beseder-kiddush-scene .kiddush-night .kd-hour { transform: rotate(140deg); }
 .beseder-kiddush-scene .kiddush-night .kd-min { transform: rotate(240deg); }
-html[data-appearance="dark"] .beseder-kiddush-scene .kiddush-night .kd-hour { transform: rotate(185deg); transition: transform 1.2s cubic-bezier(.4,0,.2,1); }
-html[data-appearance="dark"] .beseder-kiddush-scene .kiddush-night .kd-min { transform: rotate(780deg); transition: transform 1.2s cubic-bezier(.4,0,.2,1); }
+html[data-appearance="dark"] .beseder-kiddush-scene .kiddush-night .kd-hour { transform: rotate(185deg); transition: transform 1.8s cubic-bezier(.4,0,.2,1); }
+html[data-appearance="dark"] .beseder-kiddush-scene .kiddush-night .kd-min { transform: rotate(780deg); transition: transform 1.8s cubic-bezier(.4,0,.2,1); }
 
 /* The Shabbos candles are lit one after the other; their light fills the mirror and the room. */
 .beseder-kiddush-scene .kd-flame { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; transform: scale(.2);
-  transition: opacity .25s, transform .25s ease-in; transition-delay: calc(1s + (1 - var(--kd-candle, 0)) * .15s); }
+  transition: opacity .35s, transform .35s ease-in; transition-delay: calc(1.1s + (1 - var(--kd-candle, 0)) * .3s); }
 html[data-appearance="dark"] .beseder-kiddush-scene .kd-flame { opacity: 1; transform: scale(1);
-  transition: opacity .25s, transform .45s cubic-bezier(.2,1.5,.4,1); transition-delay: calc(.15s + var(--kd-candle, 0) * .25s); }
-.beseder-kiddush-scene .kd-lit { opacity: 0; transition: opacity .3s 1s; }
-html[data-appearance="dark"] .beseder-kiddush-scene .kd-lit { opacity: 1; transition: opacity .7s ease-out calc(.3s + var(--kd-candle, 0) * .25s); }
-.beseder-kiddush-scene :is(.kd-bulb, .kd-glow) { opacity: .35; transition: opacity .3s 1s; }
+  transition: opacity .35s, transform .6s cubic-bezier(.2,1.5,.4,1); transition-delay: calc(.3s + var(--kd-candle, 0) * .5s); }
+.beseder-kiddush-scene .kd-lit { opacity: 0; transition: opacity .5s 1.1s; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-lit { opacity: 1; transition: opacity 1s ease-out calc(.5s + var(--kd-candle, 0) * .5s); }
+.beseder-kiddush-scene :is(.kd-bulb, .kd-glow) { opacity: .35; transition: opacity .4s 1.3s; }
 .beseder-kiddush-scene .kd-glow { opacity: 0; }
-html[data-appearance="dark"] .beseder-kiddush-scene :is(.kd-bulb, .kd-glow) { opacity: 1; transition: opacity .5s .5s; }
+html[data-appearance="dark"] .beseder-kiddush-scene :is(.kd-bulb, .kd-glow) { opacity: 1; transition: opacity .8s .9s; }
 
 /* Candles appear in the neighbours' windows. */
-.beseder-kiddush-scene .kd-neigh { opacity: 0; transition: opacity .2s calc(.8s + (4 - var(--kd-neigh, 0)) * .06s); }
-html[data-appearance="dark"] .beseder-kiddush-scene .kd-neigh { opacity: 1; transition: opacity .35s ease-out calc(.55s + var(--kd-neigh, 0) * .12s); }
+.beseder-kiddush-scene .kd-neigh { opacity: 0; transition: opacity .3s calc(.9s + (4 - var(--kd-neigh, 0)) * .1s); }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-neigh { opacity: 1; transition: opacity .5s ease-out calc(1s + var(--kd-neigh, 0) * .2s); }
 
 /* Once the candles are lit, the cup stands full: the wine fades in (no pour), and
    the decanter beside it is a little lower. */
-.beseder-kiddush-scene .kd-cup-wine { opacity: 0; transition: opacity .3s .2s; }
-html[data-appearance="dark"] .beseder-kiddush-scene .kd-cup-wine { opacity: 1; transition: opacity .6s ease-out 1.1s; }
-.beseder-kiddush-scene .kd-dec-wine { transform: translateY(0); transition: transform .3s .2s; }
-html[data-appearance="dark"] .beseder-kiddush-scene .kd-dec-wine { transform: translateY(5px); transition: transform .6s 1.1s; }
-.beseder-kiddush-scene .kd-glint { opacity: 0; transition: opacity .2s; }
-html[data-appearance="dark"] .beseder-kiddush-scene .kd-glint { opacity: 1; transition: opacity .5s 1.5s; }
+.beseder-kiddush-scene .kd-cup-wine { opacity: 0; transition: opacity .5s .3s; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-cup-wine { opacity: 1; transition: opacity .9s ease-out 2.2s; }
+.beseder-kiddush-scene .kd-dec-wine { transform: translateY(0); transition: transform .5s .3s; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-dec-wine { transform: translateY(5px); transition: transform .9s 2.2s; }
+.beseder-kiddush-scene .kd-glint { opacity: 0; transition: opacity .3s; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-glint { opacity: 1; transition: opacity .7s 2.8s; }
 .beseder-kiddush-scene .kd-sparkle { opacity: 0; }
 
 /* Living details. Night: flames flicker, crystal and stars twinkle. */
-html[data-appearance="dark"] .beseder-kiddush-scene .kd-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: kd-flicker 1.7s ease-in-out calc(.8s + var(--kd-candle, 0) * .4s) infinite; }
-html[data-appearance="dark"] .beseder-kiddush-scene .kd-sparkle { transform-box: fill-box; transform-origin: 50% 50%; animation: kd-sparkle 2.6s ease-in-out calc(1.7s + var(--kd-sp, 0) * .8s) infinite; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: kd-flicker 1.7s ease-in-out calc(1.2s + var(--kd-candle, 0) * .5s) infinite; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-sparkle { transform-box: fill-box; transform-origin: 50% 50%; animation: kd-sparkle 2.6s ease-in-out calc(3.2s + var(--kd-sp, 0) * .8s) infinite; }
 html[data-appearance="dark"] .beseder-kiddush-scene .kd-crystal { animation: kd-crystal 3s ease-in-out calc(var(--kd-cr, 0) * .5s) infinite alternate; }
 html[data-appearance="dark"] .beseder-kiddush-scene .kd-twinkle { animation: kd-twinkle 3s ease-in-out calc(var(--kd-tw, 0) * .6s) infinite alternate; }
 /* Day: a bee visits the roses, the vine leaves stir, the sunlight shifts. */
@@ -114,7 +115,7 @@ html[data-theme="kiddush"][data-celestial-motion="off"] nav[aria-label="Main nav
 
 /* Keep the app name legible over the wall. Going back to day it changes only
    once the sun is up, so it never sits dark-on-dark over the night scene. */
-html[data-theme="kiddush"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #45243F; text-shadow: 0 0 4px #F4E6EE, 0 0 10px #F4E6EE; transition: color .5s 1.4s, text-shadow .5s 1.4s; }
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #45243F; text-shadow: 0 0 4px #F4E6EE, 0 0 10px #F4E6EE; transition: color .6s 2.2s, text-shadow .6s 2.2s; }
 html[data-theme="kiddush"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #F8EBF1; text-shadow: 0 0 5px #22121F, 0 0 10px #22121F; transition: color .6s, text-shadow .6s; }
 
 /* Kiddush colours follow the table: merlot, silver and champagne gold. Status
