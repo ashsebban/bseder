@@ -1390,31 +1390,39 @@ function preview(theme:CatalogTheme,dark:boolean):Palette{
  return [base,dark?mixHex(base,"#FFFFFF",.045):mixHex("#FFFFFF",base,.18),primary,accent,textPalettes[index][dark?2:0],layeredPalettes[index][2]];
 }
 const displayName=(name:string)=>name==="Day & Night"?"Sun & Moon":name==="Vineyard"?"Grapes & Olives":name==="Orchard"?"Pomegranates & Dates":name;
-/* A theme's own banner art, as large as the card. Themes with painted art get it from the
-   same [data-preview-theme] styles as the small previews; the rest show a soft blend of their
-   own colours. The banner height is passed in so art drawn in banner units scales with it. */
-function ThemeArt({theme,dark,height,className=""}:{theme:CatalogTheme;dark:boolean;height:number;className?:string}){
- const [bg,,primary,accent]=preview(theme,dark);
- const fallback=`radial-gradient(120% 90% at 85% 10%, ${accent}cc, transparent 60%), radial-gradient(90% 80% at 10% 100%, ${bg}, transparent 70%), linear-gradient(135deg, ${primary}, ${accent})`;
- return <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className={"beseder-theme-preview-header beseder-gallery-art block overflow-hidden "+className} style={{background:fallback,["--gallery-art-height" as string]:height+"px",["--beseder-nav-height" as string]:height+"px"}} aria-hidden="true"/>;
+/* Gallery art is static and uses the theme's actual scene assets. Its own
+   selector class keeps legacy miniature-header sizing from distorting cards. */
+function ThemeArt({theme,dark,height,variant="current"}:{theme:CatalogTheme;dark:boolean;height:number;variant?:"tile"|"current"}){
+ const [bg,surface,primary,accent]=preview(theme,dark);
+ const fallback=essentials.has(theme.name)?`linear-gradient(135deg, ${bg} 0 52%, ${surface} 52% 70%, ${primary} 70% 100%)`:`radial-gradient(120% 90% at 85% 10%, ${accent}cc, transparent 60%), radial-gradient(90% 80% at 10% 100%, ${bg}, transparent 70%), linear-gradient(135deg, ${primary}, ${accent})`;
+ return <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} data-gallery-variant={variant} className="beseder-gallery-art" style={{["--gallery-fallback" as string]:fallback,["--gallery-art-height" as string]:height+"px"}} aria-hidden="true"/>;
 }
 function ThemeCard({theme,dark,selected,onSelect}:{theme:CatalogTheme;dark:boolean;selected:boolean;onSelect:()=>void}){
- return <button type="button" aria-pressed={selected} aria-label={displayName(theme.name)+(selected?", current theme":"")} data-selected={selected||undefined} onClick={onSelect}
-  className="beseder-gallery-card group flex w-[40%] flex-col justify-start min-w-36 max-w-48 shrink-0 snap-start text-left">
-  <span className={"relative block rounded-2xl p-[3px] transition-shadow "+(selected?"bg-brand shadow-md":"bg-transparent")}>
-   <ThemeArt theme={theme} dark={dark} height={88} className="rounded-[13px] ring-1 ring-black/5"/>
-   {selected&&<span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-surface text-brand shadow"><Check className="h-4 w-4" aria-hidden="true"/></span>}
+ return <button type="button" aria-pressed={selected} aria-label={displayName(theme.name)} data-selected={selected||undefined} onClick={onSelect}
+  className="beseder-gallery-card flex w-[46%] flex-col justify-start min-w-[156px] max-w-48 shrink-0 snap-start text-left">
+  <span className="beseder-gallery-frame">
+   <ThemeArt theme={theme} dark={dark} height={88} variant="tile"/>
   </span>
-  <span className="mt-2 block truncate px-1 text-sm font-semibold">{displayName(theme.name)}</span>
-  <span className="block px-1 text-[11px] leading-snug text-text-muted line-clamp-2">{theme.description}</span>
+  <span className="mt-1.5 flex items-start justify-between gap-1 px-1">
+   <span className="min-w-0 text-sm font-semibold leading-snug">{displayName(theme.name)}</span>
+   <span className="beseder-gallery-selection" aria-hidden="true"><Check className="h-3.5 w-3.5" strokeWidth={3}/></span>
+  </span>
+  <span className="mt-0.5 block px-1 text-[11px] leading-snug text-text-muted line-clamp-2">{theme.description}</span>
  </button>;
 }
 function ThemeRow({collection,free,dark,current,onSelect}:{collection:Collection;free:boolean;dark:boolean;current:string;onSelect:(name:string)=>void}){
  const row=useRef<HTMLDivElement>(null);
  // Bring the current theme into view inside its row, without moving the page.
- useEffect(()=>{const el=row.current,card=el?.querySelector<HTMLElement>("[data-selected]");if(el&&card)el.scrollLeft=Math.max(0,card.offsetLeft-el.offsetLeft-16);},[current]);
+ useEffect(()=>{
+  const el=row.current,card=el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+  if(!el||!card)return;
+  const rowRect=el.getBoundingClientRect(),cardRect=card.getBoundingClientRect();
+  if(cardRect.left<rowRect.left+12||cardRect.right>rowRect.right-12){
+   el.scrollLeft=Math.max(0,el.scrollLeft+cardRect.left-rowRect.left-16);
+  }
+ },[current]);
  return <section data-setting-label={collection.name} aria-label={collection.name}>
-  <div className="flex items-baseline justify-between gap-3 px-1"><h4 className="text-sm font-semibold">{collection.name}{collection.themes.some(t=>t.name===current)&&<Check className="ml-1 inline h-4 w-4 text-brand" aria-label="Contains current theme"/>}</h4><span className="shrink-0 text-[11px] text-text-muted">{collection.themes.length} themes{free?" · Free":""}</span></div>
+  <div className="flex items-baseline justify-between gap-3 px-1"><h4 className="text-sm font-semibold">{collection.name}{collection.themes.some(t=>t.name===current)&&<Check className="beseder-gallery-collection-check ml-1 inline h-4 w-4" aria-label="Contains current theme"/>}</h4><span className="shrink-0 text-[11px] text-text-muted">{collection.themes.length} themes{free?" · Free":""}</span></div>
   <p className="mt-0.5 px-1 text-xs text-text-muted">{collection.description}</p>
   <div ref={row} className="beseder-gallery-row -mx-4 mt-2 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
    {collection.themes.map(t=><ThemeCard key={t.name} theme={t} dark={dark} selected={t.name===current} onSelect={()=>onSelect(t.name)}/>)}
@@ -1434,7 +1442,7 @@ export function AppearanceEditor(){
  return <div className="space-y-4">
  <section className="rounded-2xl border border-line bg-surface p-4" data-setting-label="Display mode">
  <h3 className="font-semibold">Display mode</h3><p className="mt-1 text-xs text-text-muted">Choose a look, or follow your device.</p>
- <div className="mt-3 grid grid-cols-3 gap-2">{([{mode:"light",Icon:Sun},{mode:"dark",Icon:Moon},{mode:"system",Icon:Monitor}] as const).map(({mode,Icon})=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>update({...read(),mode})} className={"flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-semibold capitalize "+(p.mode===mode?"border-brand bg-brand-soft text-text":"border-line bg-surface text-text-muted")}><Icon className="h-5 w-5" aria-hidden="true"/>{mode}</button>)}</div>
+ <div className="mt-3 grid grid-cols-3 gap-2">{([{mode:"light",Icon:Sun},{mode:"dark",Icon:Moon},{mode:"system",Icon:Monitor}] as const).map(({mode,Icon})=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>update({...read(),mode})} className="beseder-gallery-mode flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold capitalize"><Icon className="h-5 w-5" aria-hidden="true"/>{mode}</button>)}</div>
  </section>
  <section className="overflow-hidden rounded-2xl border border-line bg-surface" data-setting-label="Color theme">
  <ThemeArt theme={active} dark={previewDark} height={96}/>

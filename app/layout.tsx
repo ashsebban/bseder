@@ -26,6 +26,7 @@ import "./lichter.css";
 import "./lichter-scene.css";
 import "./challah-scene.css";
 import "./havdalah-scene.css";
+import "./theme-gallery.css";
 import { AppearanceInitializer } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { SessionProvider } from "next-auth/react";
