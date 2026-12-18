@@ -795,22 +795,22 @@ const catalog: Collection[] = [
       },
       {
         "name": "Day & Night",
-        "description": "Shemesh & Yareach — golden sunlight and tranquil moonstone",
+        "description": "Shemesh & Yareach — golden sunlight, bright skies and tranquil moonstone",
         "light": [
-          "#FFF3D8",
-          "#FFFDF5",
-          "#875513",
-          "#F8DB8B",
-          "#304E64",
-          "#F2A73C"
+          "#EAF5FB",
+          "#FFFEFA",
+          "#FFD36E",
+          "#B8DFF2",
+          "#203E57",
+          "#F5B94B"
         ],
         "dark": [
-          "#303554",
-          "#303858",
-          "#D9DFF5",
-          "#505A85",
-          "#F1F2FA",
-          "#8A91CA"
+          "#172340",
+          "#243254",
+          "#536FA4",
+          "#B7CAEC",
+          "#F0F4FC",
+          "#9DB5E5"
         ],
         "preserve": false
       },
@@ -1288,7 +1288,7 @@ function roles(theme:CatalogTheme,dark:boolean){
  const canvas=(artThemes.has(theme.name)||essentials.has(theme.name))?rawCanvas:mixHex(rawCanvas,dark?"#12151B":"#F8F9FB",dark?.24:.42);
  const surface=(artThemes.has(theme.name)||essentials.has(theme.name))?rawSurface:mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
  // Separate navigation from primary actions; when three colors exist, give the third a real role.
- const nav=["Kiddush","Havdalah","Shabbos Candles","Challah","Galaxy","Precious Metals","Choshen","Earth & Heaven"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Sunrise & Sunset"||theme.name==="Havdalah"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||theme.name==="Tzfat"||(theme.name==="Earth & Heaven"&&!dark)?(theme.name==="Jerusalem"?primary:tertiary):accent;
+ const nav=theme.name==="Day & Night"?(dark?"#3D547F":"#CDE7F5"):["Kiddush","Havdalah","Shabbos Candles","Challah","Galaxy","Precious Metals","Choshen","Earth & Heaven"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Sunrise & Sunset"||theme.name==="Havdalah"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||theme.name==="Tzfat"||(theme.name==="Earth & Heaven"&&!dark)?(theme.name==="Jerusalem"?primary:tertiary):accent;
  const progress=["Kiddush","Earth & Heaven","Bigdei Kehunah","Rose Garden"].includes(theme.name)?primary:["Galaxy","Precious Metals","Atzei Shittim","Choshen","Day & Night"].includes(theme.name)?tertiary:["Wheat & Barley","Fig","Vineyard","Orchard","Lavender Hills","Cherry Blossom Lake","Tulip Fields","Spring","Summer","Autumn","Winter","Malchus","Techelet","Argaman","Tola\'at Shani"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
  return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
 }
@@ -1338,6 +1338,24 @@ function apply(p:Preference){
  // Standalone accent icons need their own contrast against ordinary surfaces.
  values["secondary-ink"]=safeAgainst(accent,backgrounds,dark);
  values["tertiary-ink"]=safeAgainst(tertiary,backgrounds,dark);
+ // Sun & Moon: intentional solar and lunar roles, rather than a beige/white
+ // accent computed from one primary color. These are existing shared tokens.
+ if(theme.name==="Day & Night"){
+  const solarLunar:Record<string,string>=dark?{
+   "surface-muted":"#1D2A47",line:"#42567A","text-muted":"#BAC9E1","text-subtle":"#A7B9D5",
+   "brand-strong":"#48618F","brand-soft":"#2D4169","brand-text":"#CEDDF7","brand-foreground":"#F7FAFF",
+   "selection-foreground":"#F7FAFF","nav-foreground":"#EAF2FF","progress-track":"#35466A","progress-foreground":"#182D50",
+   "secondary-soft":"#304467",secondary:"#D9E6FA","secondary-line":"#536A94","secondary-foreground":"#182D50","secondary-ink":"#D9E6FA",
+   "tertiary-soft":"#304467",tertiary:"#CBDCFA","tertiary-line":"#536A94","tertiary-foreground":"#182D50","tertiary-ink":"#CBDCFA"
+  }:{
+   "surface-muted":"#E5F1F8",line:"#CADDE7","text-muted":"#506B7F","text-subtle":"#506B7F",
+   "brand-strong":"#F4C257","brand-soft":"#FFF0C6","brand-text":"#236B99","brand-foreground":"#213D55",
+   "selection-foreground":"#213D55","nav-foreground":"#234F69","progress-track":"#DDEDF5","progress-foreground":"#213D55",
+   "secondary-soft":"#E5F1F8",secondary:"#24628A","secondary-line":"#B7D7E9","secondary-foreground":"#234F69","secondary-ink":"#24628A",
+   "tertiary-soft":"#FFF0C6",tertiary:"#83601F","tertiary-line":"#E9CC87","tertiary-foreground":"#213D55","tertiary-ink":"#83601F"
+  };
+  for(const [name,value] of Object.entries(solarLunar))values[name]=rgbString(value);
+ }
  for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
 }
 function mixHex(a:string,b:string,w:number){return "#"+mix(a,b,w).split(" ").map(n=>Number(n).toString(16).padStart(2,"0")).join("");}

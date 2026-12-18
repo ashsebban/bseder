@@ -1,6 +1,6 @@
 .beseder-sunmoon-scene{display:none}
-html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"]{isolation:isolate;background:linear-gradient(180deg,#2179BE 0%,#62B6DC 43%,#A7D7E7 80%,#FFF3D8 100%)!important;--sy-ink:#304E64;--sy-surface:#FFFDF5;--sy-accent:#F8DB8B;--sy-edge:#E3D6B8;--sy-logo-ink:#304E64}
-html[data-theme="day & night"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:not([data-sy-tone]),html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"][data-sy-tone="dark"]{background:linear-gradient(180deg,#10152F 0%,#222D59 38%,#414675 72%,#303554 100%)!important;--sy-ink:#F1F2FA;--sy-surface:#303858;--sy-accent:#505A85;--sy-edge:#4E597D;--sy-logo-ink:#F1F2FA}
+html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"]{isolation:isolate;background:linear-gradient(180deg,#2179BE 0%,#62B6DC 43%,#A7D7E7 80%,#FFF3D8 100%)!important;--sy-ink:#203E57;--sy-surface:#FFFEFA;--sy-accent:#FFD36E;--sy-edge:#CADDE7;--sy-logo-ink:#213D55}
+html[data-theme="day & night"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:not([data-sy-tone]),html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"][data-sy-tone="dark"]{background:linear-gradient(180deg,#10152F 0%,#222D59 38%,#414675 72%,#303554 100%)!important;--sy-ink:#F0F4FC;--sy-surface:#243254;--sy-accent:#536FA4;--sy-edge:#42567A;--sy-logo-ink:#F7FAFF}
 html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-sunmoon-scene[data-ready]{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .beseder-sunmoon-scene>svg{display:block;width:100%;height:100%}
 html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after{content:none!important}
@@ -15,9 +15,9 @@ html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main nav
 
 
 /* Solar Gold / Lunar Pearl. Keep the art in the compact banner at native proportions. */
-.beseder-sunmoon-scene>svg { max-width:calc(var(--beseder-nav-height) * 5.733333);margin-inline:auto; }
+.beseder-sunmoon-scene>svg { max-width:none;margin-inline:auto; }
 @media(min-width:768px) {
-  .beseder-sunmoon-scene>svg { mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent); }
+  .beseder-sunmoon-scene>svg { max-width:calc(var(--beseder-nav-height) * 5.733333);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent); }
 }
 html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-brand{
   background:var(--sy-surface);border:1px solid var(--sy-edge);border-radius:12px;padding:5px 8px;
@@ -29,24 +29,24 @@ html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main nav
 :is(html[data-theme="day & night"][data-appearance="light"],[data-preview-theme="day & night"][data-preview-mode="light"]) {
   --beseder-custom-header:linear-gradient(180deg,#2179BE,#62B6DC,#FFF3D8);
   --beseder-custom-art:url("/themes/creation/shemesh.svg");
-  --beseder-custom-ink:#304E64;
-  --beseder-approved-canvas:linear-gradient(180deg,#FFF3D8,#FFFCF5 74%);
-  --beseder-custom-feature:#FFFDF5;
+  --beseder-custom-ink:#203E57;
+  --beseder-approved-canvas:linear-gradient(180deg,#FFF3D8 0px,#FFF3D8 var(--beseder-nav-height,68px),#EDF6FB 34%,#F7FAFC 80%);
+  --beseder-custom-feature:#FFFEFA;
   --beseder-approved-progress:linear-gradient(90deg,#F2A73C,#F9D979);
-  --beseder-approved-primary:#875513;
-  --beseder-approved-secondary:#F8DB8B;
-  --beseder-approved-nav:#F8DB8B;
+  --beseder-approved-primary:#FFD36E;
+  --beseder-approved-secondary:#B8DFF2;
+  --beseder-approved-nav:#CDE7F5;
 }
 :is(html[data-theme="day & night"][data-appearance="dark"],[data-preview-theme="day & night"][data-preview-mode="dark"]) {
   --beseder-custom-header:linear-gradient(180deg,#10152F,#414675,#303554);
   --beseder-custom-art:url("/themes/creation/yareach.svg");
-  --beseder-custom-ink:#F1F2FA;
-  --beseder-approved-canvas:linear-gradient(180deg,#303554,#1C213A 74%);
-  --beseder-custom-feature:#303858;
-  --beseder-approved-progress:linear-gradient(90deg,#8A91CA,#E5E9F9);
-  --beseder-approved-primary:#D9DFF5;
-  --beseder-approved-secondary:#505A85;
-  --beseder-approved-nav:#505A85;
+  --beseder-custom-ink:#F0F4FC;
+  --beseder-approved-canvas:linear-gradient(180deg,#303554 0px,#303554 var(--beseder-nav-height,68px),#202D50 30%,#172340 74%);
+  --beseder-custom-feature:#243254;
+  --beseder-approved-progress:linear-gradient(90deg,#7896CC,#DDE8FA);
+  --beseder-approved-primary:#536FA4;
+  --beseder-approved-secondary:#B7CAEC;
+  --beseder-approved-nav:#3D547F;
 }
 html[data-theme="day & night"][data-theme-art="custom"][data-appearance] body{
   background:var(--beseder-approved-canvas)!important;background-attachment:fixed!important;
@@ -65,3 +65,21 @@ html[data-theme="day & night"][data-appearance] :is(.theme-progress-fill,.besede
 }
 
 html[data-theme="day & night"][data-appearance] :is(button,a).bg-brand.text-white{color:rgb(var(--color-brand-foreground))!important;}
+
+/* Extend the artwork's colour into the page without the hard header divider.
+   Scope all neutral utility compatibility to this theme, not the map tiles. */
+html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  border-bottom-color:transparent!important;
+}
+html[data-theme="day & night"][data-appearance] :is(.bg-slate-50,.bg-slate-100,.bg-surface-muted,.bg-surfaceMuted):not(.leaflet-container *) {
+  background-color:rgb(var(--color-surface-muted));
+}
+html[data-theme="day & night"][data-appearance="light"] :is(.border-slate-100,.border-slate-200,.border-slate-200\/80,.border-slate-300):not(.leaflet-container *) {
+  border-color:rgb(var(--color-line));
+}
+html[data-theme="day & night"][data-appearance] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"]) {
+  background:rgb(var(--color-selection-solid));color:rgb(var(--color-selection-foreground));
+}
+html[data-theme="day & night"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {
+  background:rgb(var(--color-nav-solid));color:rgb(var(--color-nav-foreground));
+}
