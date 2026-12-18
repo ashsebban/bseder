@@ -22,70 +22,79 @@ html[data-theme="havdalah"][data-theme-art="custom"][data-appearance] nav[aria-l
 .beseder-havdalah-scene > div { position: absolute; inset: 0; }
 .beseder-havdalah-scene > div > svg { display: block; width: 100%; height: 100%; }
 .beseder-havdalah-scene .havdalah-day { background: #EDE2F5; }
-.beseder-havdalah-scene .havdalah-night { background: #221240; opacity: 0; transition: opacity 1.6s cubic-bezier(.4,0,.2,1); }
+.beseder-havdalah-scene .havdalah-night { background: #221240; opacity: 0; }
 html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night { opacity: 1; }
 
+/* Timeline. Day → night (dark):
+     0–1.6s   sky darkens, sun sets, moon rises, clock sweeps to evening
+     1.6–2.8s three stars, one at a time (Shabbos is over); city lights come on
+     3.0s     the cabinet opens; each piece leaves its shelf for the table
+     5.0s     the cup is filled; 5.5s the candle is lit and lights the room
+     6.2s on  flame flickers, shadows waver, the besamim's scent rises
+   Night → day (light) plays the same story backwards, and only then does the
+   night fade away and the sun rise. Transitions on the dark rules time the way
+   in; transitions on the base rules time the way back. */
+.beseder-havdalah-scene .havdalah-night { transition: opacity 1.6s cubic-bezier(.4,0,.2,1) 4s; }
+html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night { transition: opacity 1.6s cubic-bezier(.4,0,.2,1); }
+
 /* The sun sinks behind the rooftops as the moon rises in the window. */
-.beseder-havdalah-scene .hv-celestial { transition: transform 1.6s cubic-bezier(.4,0,.2,1); }
+.beseder-havdalah-scene .hv-celestial { transition: transform 1.6s cubic-bezier(.4,0,.2,1) 4s; }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-celestial { transition: transform 1.6s cubic-bezier(.4,0,.2,1); }
 .beseder-havdalah-scene [data-hv-body="sun"] { transform: translateY(0); }
 .beseder-havdalah-scene [data-hv-body="moon"] { transform: translateY(64px); }
 html[data-appearance="dark"] .beseder-havdalah-scene [data-hv-body="sun"] { transform: translateY(64px); }
 html[data-appearance="dark"] .beseder-havdalah-scene [data-hv-body="moon"] { transform: translateY(0); }
 
-/* Then, in order: three stars (Shabbos is over), the cabinet opens and each
-   piece leaves its shelf for the table, the cup is filled, the candle is lit and
-   its light reaches the room, and the spices give off their scent.
-   Going back to day resets quickly; the night layer is fading out anyway. */
-.beseder-havdalah-scene :is(.hv-star, .hv-flame) { transform-box: fill-box; transform-origin: 50% 50%; }
-.beseder-havdalah-scene .hv-flame { transform-origin: 50% 100%; }
-.beseder-havdalah-scene .hv-star { opacity: 0; transform: scale(.3); transition: opacity .3s, transform .3s; }
-.beseder-havdalah-scene .hv-door { transform-box: fill-box; transform: scaleX(1); transition: transform .3s; }
-.beseder-havdalah-scene [data-hv-door="left"] { transform-origin: 0 50%; }
-.beseder-havdalah-scene [data-hv-door="right"] { transform-origin: 100% 50%; }
-.beseder-havdalah-scene .hv-shelf { opacity: 1; transition: opacity .3s; }
-.beseder-havdalah-scene .hv-place { opacity: 0; transform: translateY(-5px); transition: opacity .3s, transform .3s; }
-.beseder-havdalah-scene .hv-wine { opacity: 0; transform: translateY(2px); transition: opacity .3s, transform .3s; }
-.beseder-havdalah-scene .hv-flame { opacity: 0; transform: scale(.15); transition: opacity .2s, transform .2s; }
-.beseder-havdalah-scene :is(.hv-glow, .hv-lit-on, .hv-glint) { opacity: 0; transition: opacity .3s; }
-.beseder-havdalah-scene .hv-aroma { opacity: 0; }
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-star {
-  opacity: 1; transform: scale(1);
-  transition: opacity .6s ease-out, transform .7s cubic-bezier(.2,1.6,.4,1);
-  transition-delay: calc(1.5s + var(--hv-star, 0) * .7s);
-}
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-door { transform: scaleX(-.3); transition: transform .8s cubic-bezier(.4,0,.2,1) 3.4s; }
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-shelf { opacity: 0; transition: opacity .35s calc(4.1s + var(--hv-shelf, 0) * .3s); }
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-place {
-  opacity: 1; transform: translateY(0);
-  transition: opacity .45s ease-out, transform .5s cubic-bezier(.2,.9,.3,1.2);
-  transition-delay: calc(4.3s + var(--hv-place, 0) * .3s);
-}
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-wine { opacity: 1; transform: translateY(0); transition: opacity .7s 6s, transform .7s 6s; }
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-flame { opacity: 1; transform: scale(1); transition: opacity .3s 6.7s, transform .7s cubic-bezier(.2,1.5,.4,1) 6.7s; }
-html[data-appearance="dark"] .beseder-havdalah-scene :is(.hv-glow, .hv-lit-on, .hv-glint) { opacity: 1; transition: opacity 1.2s ease-out 6.8s; }
-
-/* Living details once everything is in place (night only). */
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-star > path { transform-box: fill-box; transform-origin: 50% 50%; animation: hv-twinkle 3.2s ease-in-out calc(3.6s + var(--hv-star, 0) * .5s) infinite alternate; }
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: hv-flicker 1.9s ease-in-out 7.4s infinite; }
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-halo { animation: hv-glow 1.9s ease-in-out 7.4s infinite; }
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-aroma { animation: hv-aroma 4.2s ease-out calc(7.5s + var(--hv-aroma, 0) * 1.3s) infinite; }
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-lit { animation: hv-lit 6s ease-in-out infinite alternate; }
-
-/* Time passes: the clock hands sweep from 4:50 to about 6:20 as night falls. */
-.beseder-havdalah-scene :is(.hv-hour, .hv-min) { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .3s; }
+/* Time passes: the clock hands sweep from 4:50 to about 6:20 with the sunset. */
+.beseder-havdalah-scene :is(.hv-hour, .hv-min) { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 1.6s cubic-bezier(.4,0,.2,1) 4s; }
 .beseder-havdalah-scene .havdalah-night .hv-hour { transform: rotate(145deg); }
 .beseder-havdalah-scene .havdalah-night .hv-min { transform: rotate(300deg); }
-html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night .hv-hour { transform: rotate(190deg); transition: transform 3s cubic-bezier(.4,0,.2,1) .2s; }
-html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night .hv-min { transform: rotate(840deg); transition: transform 3s cubic-bezier(.4,0,.2,1) .2s; }
+html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night .hv-hour { transform: rotate(190deg); transition: transform 1.6s cubic-bezier(.4,0,.2,1); }
+html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night .hv-min { transform: rotate(840deg); transition: transform 1.6s cubic-bezier(.4,0,.2,1); }
 
-/* After the stars, homes across the city switch their lights back on. */
-.beseder-havdalah-scene .hv-city { opacity: 0; transition: opacity .2s; }
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-city { opacity: 1; transition: opacity .5s ease-out calc(3.1s + var(--hv-city, 0) * .35s); }
+/* Three stars, then homes across the city switch their lights back on. */
+.beseder-havdalah-scene .hv-star { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; transform: scale(.3);
+  transition: opacity .4s ease-in, transform .4s ease-in; transition-delay: calc(3.2s + (2 - var(--hv-star, 0)) * .3s); }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-star {
+  opacity: 1; transform: scale(1);
+  transition: opacity .5s ease-out, transform .6s cubic-bezier(.2,1.6,.4,1);
+  transition-delay: calc(1.6s + var(--hv-star, 0) * .55s);
+}
+.beseder-havdalah-scene .hv-city { opacity: 0; transition: opacity .3s calc(2.6s + (11 - var(--hv-city, 0)) * .1s); }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-city { opacity: 1; transition: opacity .5s ease-out calc(2.4s + var(--hv-city, 0) * .3s); }
 
-/* The candle throws big shadows of the tower and cup on the wall; they waver with the flame. */
-.beseder-havdalah-scene .hv-cast { opacity: 0; transition: opacity .3s; }
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-cast { opacity: 1; transition: opacity 1.2s ease-out 6.8s; }
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-cast > path { transform-box: fill-box; transform-origin: 50% 100%; animation: hv-cast 1.9s ease-in-out calc(7.4s + var(--hv-cast, 0) * .3s) infinite; }
+/* The cabinet opens and the set comes to the table, piece by piece; on the way
+   back each piece returns to its shelf (last out, first back) and the doors close. */
+.beseder-havdalah-scene .hv-door { transform-box: fill-box; transform: scaleX(1); transition: transform .6s cubic-bezier(.4,0,.2,1) 2.7s; }
+.beseder-havdalah-scene [data-hv-door="left"] { transform-origin: 0 50%; }
+.beseder-havdalah-scene [data-hv-door="right"] { transform-origin: 100% 50%; }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-door { transform: scaleX(-.3); transition: transform .6s cubic-bezier(.4,0,.2,1) 3s; }
+.beseder-havdalah-scene .hv-shelf { opacity: 1; transition: opacity .3s calc(1.5s + (4 - var(--hv-shelf, 0)) * .25s); }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-shelf { opacity: 0; transition: opacity .3s calc(3.4s + var(--hv-shelf, 0) * .25s); }
+.beseder-havdalah-scene .hv-place { opacity: 0; transform: translateY(-5px);
+  transition: opacity .3s ease-in, transform .3s ease-in; transition-delay: calc(1.2s + (5 - var(--hv-place, 0)) * .25s); }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-place {
+  opacity: 1; transform: translateY(0);
+  transition: opacity .4s ease-out, transform .45s cubic-bezier(.2,.9,.3,1.2);
+  transition-delay: calc(3.5s + var(--hv-place, 0) * .25s);
+}
+
+/* The cup is filled, then the candle is lit and its light reaches the room. */
+.beseder-havdalah-scene .hv-wine { opacity: 0; transform: translateY(2px); transition: opacity .5s .8s, transform .5s .8s; }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-wine { opacity: 1; transform: translateY(0); transition: opacity .6s 5s, transform .6s 5s; }
+.beseder-havdalah-scene .hv-flame { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; transform: scale(.15); transition: opacity .35s .3s, transform .4s ease-in .2s; }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-flame { opacity: 1; transform: scale(1); transition: opacity .3s 5.5s, transform .7s cubic-bezier(.2,1.5,.4,1) 5.5s; }
+.beseder-havdalah-scene :is(.hv-glow, .hv-lit-on, .hv-glint, .hv-cast) { opacity: 0; transition: opacity .6s ease-in .2s; }
+html[data-appearance="dark"] .beseder-havdalah-scene :is(.hv-glow, .hv-lit-on, .hv-glint, .hv-cast) { opacity: 1; transition: opacity 1.2s ease-out 5.6s; }
+.beseder-havdalah-scene .hv-aroma { opacity: 0; }
+
+/* Living details once everything is in place (night only). */
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-star > path { transform-box: fill-box; transform-origin: 50% 50%; animation: hv-twinkle 3.2s ease-in-out calc(3.4s + var(--hv-star, 0) * .5s) infinite alternate; }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: hv-flicker 1.9s ease-in-out 6.2s infinite; }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-halo { animation: hv-glow 1.9s ease-in-out 6.2s infinite; }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-aroma { animation: hv-aroma 4.2s ease-out calc(6.3s + var(--hv-aroma, 0) * 1.3s) infinite; }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-lit { animation: hv-lit 6s ease-in-out infinite alternate; }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-cast > path { transform-box: fill-box; transform-origin: 50% 100%; animation: hv-cast 1.9s ease-in-out calc(6.2s + var(--hv-cast, 0) * .3s) infinite; }
 
 /* Afternoon (day only): birds cross the sky, dust drifts in the sunbeam, the
    sheers stir in a breeze, the light shifts a little and the tea steams. */
@@ -127,16 +136,19 @@ html[data-appearance="light"] .beseder-havdalah-scene .hv-tea { opacity: 0; anim
 
 html[data-celestial-motion="off"] .beseder-havdalah-scene :is(.havdalah-night, .hv-celestial, .hv-star, .hv-door, .hv-shelf, .hv-place, .hv-hour, .hv-min, .hv-city, .hv-cast, .hv-wine, .hv-flame, .hv-glow, .hv-lit-on, .hv-glint) { transition: none !important; }
 html[data-celestial-motion="off"] .beseder-havdalah-scene * { animation: none !important; }
+html[data-theme="havdalah"][data-celestial-motion="off"] nav[aria-label="Main navigation"] .beseder-nav-brand>span { transition: none !important; }
 html[data-celestial-motion="off"][data-appearance="dark"] .beseder-havdalah-scene .hv-aroma { opacity: .5; }
 @media (prefers-reduced-motion: reduce) {
   .beseder-havdalah-scene :is(.havdalah-night, .hv-celestial, .hv-star, .hv-door, .hv-shelf, .hv-place, .hv-hour, .hv-min, .hv-city, .hv-cast, .hv-wine, .hv-flame, .hv-glow, .hv-lit-on, .hv-glint) { transition: none !important; }
   .beseder-havdalah-scene * { animation: none !important; }
+  html[data-theme="havdalah"] nav[aria-label="Main navigation"] .beseder-nav-brand>span { transition: none !important; }
   html[data-appearance="dark"] .beseder-havdalah-scene .hv-aroma { opacity: .5; }
 }
 
-/* Keep the app name legible over the wall. */
-html[data-theme="havdalah"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-havdalah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #50365F; text-shadow: 0 0 4px #F1E8F8, 0 0 10px #F1E8F8; }
-html[data-theme="havdalah"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-havdalah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #F5E9FF; text-shadow: 0 0 5px #1B0E35, 0 0 10px #1B0E35; }
+/* Keep the app name legible over the wall. Going back to day, it changes only
+   once the sun is up, so it never sits dark-on-dark over the night scene. */
+html[data-theme="havdalah"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-havdalah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #50365F; text-shadow: 0 0 4px #F1E8F8, 0 0 10px #F1E8F8; transition: color .8s 4.4s, text-shadow .8s 4.4s; }
+html[data-theme="havdalah"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-havdalah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #F5E9FF; text-shadow: 0 0 5px #1B0E35, 0 0 10px #1B0E35; transition: color .6s, text-shadow .6s; }
 
 /* Havdalah colours follow the scene: lavender and plum by day; deep violet with
    candle gold at night. Status colours come from the ritual set itself, so the
