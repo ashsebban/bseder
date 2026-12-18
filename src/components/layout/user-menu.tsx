@@ -34,7 +34,6 @@ export function UserMenu() {
         aria-label="User menu"
         aria-expanded={open}
       >
-        <span className="beseder-ohr-initial" aria-hidden="true">{displayName?.trim().charAt(0).toUpperCase() || "?"}</span>
         <Avatar
           name={displayName}
           imageUrl={user.avatarUrl ?? user.image}

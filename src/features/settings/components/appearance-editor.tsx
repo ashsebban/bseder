@@ -113,7 +113,7 @@ const layeredPalettes = [["#203D59","#54B6C6","#398BC4"],["#292C33","#8494AC","#
 const rolePalettes = [["#195AA6","#218D9C","#398BC4","#92C9F4","#54B6C6","#398BC4"],["#34363C","#64748B","#858992","#E0E3EA","#8494AC","#A7B0C2"],["#A03E73","#B65B77","#9865A8","#F3A6D0","#D98D9D","#B9A2D8"],["#8054B3","#718BC5","#8054B3","#C3A1F2","#A4B9E9","#C3A1F2"],["#296449","#568044","#B59A50","#A8D4A1","#85B776","#D6C27E"],["#A17C35","#597A9E","#A17C35","#E5C47E","#91A9C5","#E5C47E"],["#702D43","#963F59","#B18A49","#E3A5B6","#963F59","#C9A46C"],["#D9A63D","#60418C","#344A80","#FFC857","#5B2E86","#91A9E5"],["#716487","#9AC8BC","#D9A9C4","#E5D7F5","#C0E1DB","#EAC3D9"],["#B18A55","#806342","#B18A55","#E5C9A4","#BBA18C","#E5C9A4"],["#C93C56","#458C50","#C93C56","#FF829C","#80B95B","#FF829C"],["#D9BE36","#566D27","#718C36","#E9D45E","#40552B","#A8D477"],["#F5C451","#B52D3D","#F5C451","#FFCA60","#B93440","#FFCA60"],["#FFD477","#126F79","#D77B38","#FFD477","#126F79","#EF9953"],["#36B8D8","#4C53A8","#36B8D8","#8DDEFF","#D098F5","#55E1ED"]] as const;
 const refinedPalettes = [["#F0F5FA","#151F2B","#195AA6","#A5CFF0"],["#F5F5F6","#17181C","#414650","#D3D7E0"],["#FCF2F6","#251C25","#963C69","#E9A4C7"],["#F7F3FC","#211B2C","#7650A3","#C7A9EB"],["#F3F6ED","#19241D","#34664B","#A9CDA8"],["#FAF6ED","#25221D","#806024","#E5C58A"],["#FAF1F3","#281B22","#823A50","#E7A9B9"],["#F7F2FB","#21182E","#684596","#C6A5EA"],["#F5F3F8","#292833","#716487","#D6C7EB"],["#FBF5EC","#2B251F","#806342","#E5C9A4"],["#F9DDE4","#192D23","#B94B70","#D96B92"],["#F0F4E8","#0D241B","#226044","#BD994D"],["#FFF3DB","#25171C","#B5444D","#C44E59"],["#F8EBD2","#152C43","#3D789F","#F1C36C"],["#E5E9FA","#101126","#6654B5","#B69AF4"]] as const;
 const textPalettes = [["#20384D","#536D80","#EDF6FF","#B9D3E6"],["#25262B","#555B65","#F1F2F5","#BBC1CC"],["#49273B","#80546C","#FCEBF4","#DDB8CB"],["#392B50","#6D5A85","#F4EDFF","#D0C1E5"],["#243C2C","#526A50","#F0F5E8","#B7CBB4"],["#403426","#78664D","#FAF0DC","#D4C4A9"],["#482634","#795465","#FBEAF0","#DDB9C9"],["#38284E","#6C5A83","#F7EEDD","#C9C1D5"],["#393348","#6D637D","#F5EFFB","#D4C9E2"],["#48382B","#79644F","#FAEBD8","#D9C4AC"],["#633044","#89606D","#F8DCE6","#C7B4BC"],["#153D2B","#526B50","#F3E9CF","#B7CDB7"],["#743039","#88613B","#FFF0D8","#CBB0A2"],["#294D69","#687B80","#FFF0D1","#B5CDE0"],["#35366B","#69688D","#F2EEFF","#ACA9CB"]] as const;
-const legacy: Record<string,string> = {Daisy:"Cherry Blossom Lake",Rose:"Rose Garden",Lavender:"Lavender Hills","Grape & Olive":"Vineyard","Pomegranate & Date":"Orchard",Shoham:"Atzei Shittim","Heaven & Earth":"Earth & Heaven",Blue:"Default Blue",Green:"Default Green",Purple:"Default Purple",Onyx:"Default Black","Beseder Default":"Default Blue",Blossom:"Rose Garden",Evergreen:"Bareket",Eden:"Bareket",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush",Champagne:"Matza","Shabbos Queen":"Shabbos Candles",Midnight:"Day & Night",Moonlight:"Day & Night","Sunrise, Sunset":"Sunrise & Sunset",Bougainvillea:"Choco B\'Sakit",Shuk:"Choco B\'Sakit","Cherry Blossom":"Cherry Blossom Lake",Opal:"Tulip Fields",Peony:"Tulip Fields",Wheat:"Wheat & Barley",Barley:"Wheat & Barley",Grape:"Vineyard",Olive:"Vineyard",Date:"Orchard","Grape & Pomegranate":"Vineyard","Olive & Date":"Orchard"};
+const legacy: Record<string,string> = {"Ohr & Choshech":"Day & Night",Daisy:"Cherry Blossom Lake",Rose:"Rose Garden",Lavender:"Lavender Hills","Grape & Olive":"Vineyard","Pomegranate & Date":"Orchard",Shoham:"Atzei Shittim","Heaven & Earth":"Earth & Heaven",Blue:"Default Blue",Green:"Default Green",Purple:"Default Purple",Onyx:"Default Black","Beseder Default":"Default Blue",Blossom:"Rose Garden",Evergreen:"Bareket",Eden:"Bareket",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush",Champagne:"Matza","Shabbos Queen":"Shabbos Candles",Midnight:"Day & Night",Moonlight:"Day & Night","Sunrise, Sunset":"Sunrise & Sunset",Bougainvillea:"Choco B\'Sakit",Shuk:"Choco B\'Sakit","Cherry Blossom":"Cherry Blossom Lake",Opal:"Tulip Fields",Peony:"Tulip Fields",Wheat:"Wheat & Barley",Barley:"Wheat & Barley",Grape:"Vineyard",Olive:"Vineyard",Date:"Orchard","Grape & Pomegranate":"Vineyard","Olive & Date":"Orchard"};
 type Mode = "light" | "dark" | "system";
 type Preference = { theme: string; mode: Mode };
 const key = "beseder.appearance.v1";
@@ -769,69 +769,27 @@ const catalog: Collection[] = [
     ]
   },
   {
-    "name": "Shamayim",
-    "description": "From sunrise to the stars",
+    "name": "Creation",
+    "description": "From the natural world to the heavens",
     "themes": [
       {
-        "name": "Sunrise & Sunset",
-        "description": "Pastel dawn / dramatic dusk",
-        "light": [
-          "#E3EDFC",
-          "#FFF5EB",
-          "#7664AD",
-          "#F4B6A5",
-          "#51436C",
-          "#F5D18D"
-        ],
-        "dark": [
-          "#25152F",
-          "#47243E",
-          "#EF87A6",
-          "#F6AD60",
-          "#FFF0E8",
-          "#C09AE2"
-        ],
-        "preserve": false
-      },
-      {
         "name": "Day & Night",
-        "description": "Shemesh & Yareach — energizing sunlight and tranquil moonlight",
+        "description": "Shemesh & Yareach — clear blue skies, radiant gold and tranquil moonstone",
         "light": [
-          "#E1F2FF",
-          "#FFFFFF",
-          "#397FB8",
-          "#F8D96E",
-          "#395D84",
-          "#91D0F3"
+          "#EDF6FC",
+          "#FFFEFC",
+          "#246FA8",
+          "#FFE09B",
+          "#213C55",
+          "#F6C04D"
         ],
         "dark": [
-          "#080F27",
-          "#172345",
-          "#829CEB",
-          "#E7D9A1",
-          "#EEF3FF",
-          "#B7C8F4"
-        ],
-        "preserve": false
-      },
-      {
-        "name": "Ohr & Choshech",
-        "description": "Pure light penetrating primordial darkness",
-        "light": [
-          "#FFFFFF",
-          "#FAFAFA",
-          "#595959",
-          "#B6B6B6",
-          "#303030",
-          "#D9D9D9"
-        ],
-        "dark": [
-          "#000000",
-          "#0E0E0E",
-          "#ADADAD",
-          "#626262",
-          "#F1F1F1",
-          "#383838"
+          "#172340",
+          "#243254",
+          "#536FA4",
+          "#B7CAEC",
+          "#F0F4FC",
+          "#9DB5E5"
         ],
         "preserve": false
       },
@@ -1238,6 +1196,33 @@ const catalog: Collection[] = [
         "preserve": false
       }
     ]
+  },
+  {
+    "name": "Creators Choice",
+    "description": "Personal favorites",
+    "themes": [
+      {
+        "name": "Sunrise & Sunset",
+        "description": "Pastel dawn / dramatic dusk",
+        "light": [
+          "#E3EDFC",
+          "#FFF5EB",
+          "#7664AD",
+          "#F4B6A5",
+          "#51436C",
+          "#F5D18D"
+        ],
+        "dark": [
+          "#25152F",
+          "#47243E",
+          "#EF87A6",
+          "#F6AD60",
+          "#FFF0E8",
+          "#C09AE2"
+        ],
+        "preserve": false
+      }
+    ]
   }
 ];
 const catalogThemes=catalog.flatMap(c=>c.themes);
@@ -1278,7 +1263,7 @@ function applyOriginal(p:Preference){
  for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
 }
 // Reference themes have individually tuned component roles. Never change them in the shared pass.
-const artThemes=new Set(["Ohr & Choshech","Avatiach","Sababa","Choco B'Sakit","Sukkos","Apple & Honey","Matza","Day & Night","Galaxy","Sunrise & Sunset","Chevron","Tiberias","Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah","Malchus","Precious Metals","Atzei Shittim","Choshen","Bigdei Kehunah","Tola'at Shani","Spring","Summer","Autumn","Winter","Rose Garden","Lavender Hills","Cherry Blossom Lake","Tulip Fields","Wheat & Barley","Fig","Vineyard","Orchard"]);
+const artThemes=new Set(["Avatiach","Sababa","Choco B'Sakit","Sukkos","Apple & Honey","Matza","Day & Night","Galaxy","Sunrise & Sunset","Chevron","Tiberias","Techelet","Argaman","Jerusalem","Tzfat","Earth & Heaven","Kiddush","Limonana","Havdalah","Shabbos Candles","Challah","Chanukah","Malchus","Precious Metals","Atzei Shittim","Choshen","Bigdei Kehunah","Tola'at Shani","Spring","Summer","Autumn","Winter","Rose Garden","Lavender Hills","Cherry Blossom Lake","Tulip Fields","Wheat & Barley","Fig","Vineyard","Orchard"]);
 const referenceThemes=new Set(["Apple & Honey","Sukkos","Matza","Avatiach"]);
 const essentials=new Set(["Default Blue","Default Green","Default Purple","Default Black"]);
 function roles(theme:CatalogTheme,dark:boolean){
@@ -1288,7 +1273,7 @@ function roles(theme:CatalogTheme,dark:boolean){
  const canvas=(artThemes.has(theme.name)||essentials.has(theme.name))?rawCanvas:mixHex(rawCanvas,dark?"#12151B":"#F8F9FB",dark?.24:.42);
  const surface=(artThemes.has(theme.name)||essentials.has(theme.name))?rawSurface:mixHex(rawSurface,dark?"#20232A":"#FFFFFF",dark?.18:.22);
  // Separate navigation from primary actions; when three colors exist, give the third a real role.
- const nav=["Kiddush","Havdalah","Shabbos Candles","Challah","Galaxy","Precious Metals","Choshen","Earth & Heaven"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Sunrise & Sunset"||theme.name==="Havdalah"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||theme.name==="Tzfat"||(theme.name==="Earth & Heaven"&&!dark)?(theme.name==="Jerusalem"?primary:tertiary):accent;
+ const nav=theme.name==="Day & Night"?(dark?"#3D547F":"#FFE8AB"):["Kiddush","Havdalah","Shabbos Candles","Challah","Galaxy","Precious Metals","Choshen","Earth & Heaven"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Sunrise & Sunset"||theme.name==="Havdalah"||theme.name==="Summer"||theme.name==="Autumn"||theme.name==="Jerusalem"||theme.name==="Tzfat"||(theme.name==="Earth & Heaven"&&!dark)?(theme.name==="Jerusalem"?primary:tertiary):accent;
  const progress=["Kiddush","Earth & Heaven","Bigdei Kehunah","Rose Garden"].includes(theme.name)?primary:["Galaxy","Precious Metals","Atzei Shittim","Choshen","Day & Night"].includes(theme.name)?tertiary:["Wheat & Barley","Fig","Vineyard","Orchard","Lavender Hills","Cherry Blossom Lake","Tulip Fields","Spring","Summer","Autumn","Winter","Malchus","Techelet","Argaman","Tola\'at Shani"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
  return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
 }
@@ -1338,6 +1323,24 @@ function apply(p:Preference){
  // Standalone accent icons need their own contrast against ordinary surfaces.
  values["secondary-ink"]=safeAgainst(accent,backgrounds,dark);
  values["tertiary-ink"]=safeAgainst(tertiary,backgrounds,dark);
+ // Sun & Moon: intentional solar and lunar roles, rather than a beige/white
+ // accent computed from one primary color. These are existing shared tokens.
+ if(theme.name==="Day & Night"){
+  const solarLunar:Record<string,string>=dark?{
+   "surface-muted":"#1D2A47",line:"#42567A","text-muted":"#BAC9E1","text-subtle":"#A7B9D5",
+   "brand-strong":"#48618F","brand-soft":"#2D4169","brand-text":"#CEDDF7","brand-foreground":"#F7FAFF",
+   "selection-foreground":"#F7FAFF","nav-foreground":"#EAF2FF","progress-track":"#35466A","progress-foreground":"#182D50",
+   "secondary-soft":"#304467",secondary:"#D9E6FA","secondary-line":"#536A94","secondary-foreground":"#182D50","secondary-ink":"#D9E6FA",
+   "tertiary-soft":"#304467",tertiary:"#CBDCFA","tertiary-line":"#536A94","tertiary-foreground":"#182D50","tertiary-ink":"#CBDCFA"
+  }:{
+   "surface-muted":"#E9F3FA",line:"#C8DEEC","text-muted":"#506A80","text-subtle":"#506A80",
+   "brand-strong":"#195B91","brand-soft":"#DCEFFA","brand-text":"#246FA8","brand-foreground":"#FFFFFF",
+   "selection-foreground":"#FFFFFF","nav-foreground":"#213C55","progress-track":"#DDEDF5","progress-foreground":"#213C55",
+   "secondary-soft":"#FFF4D7",secondary:"#2B536E","secondary-line":"#ECD6A0","secondary-foreground":"#213C55","secondary-ink":"#2B536E",
+   "tertiary-soft":"#FFF4D7",tertiary:"#2B536E","tertiary-line":"#ECD6A0","tertiary-foreground":"#213C55","tertiary-ink":"#2B536E"
+  };
+  for(const [name,value] of Object.entries(solarLunar))values[name]=rgbString(value);
+ }
  for(const [name,value] of Object.entries(values))root.style.setProperty("--color-"+name,value);
 }
 function mixHex(a:string,b:string,w:number){return "#"+mix(a,b,w).split(" ").map(n=>Number(n).toString(16).padStart(2,"0")).join("");}
@@ -1386,32 +1389,40 @@ function preview(theme:CatalogTheme,dark:boolean):Palette{
  const base=refinedPalettes[index][dark?1:0],primary=refinedPalettes[index][dark?3:2],accent=rolePalettes[index][dark?5:2];
  return [base,dark?mixHex(base,"#FFFFFF",.045):mixHex("#FFFFFF",base,.18),primary,accent,textPalettes[index][dark?2:0],layeredPalettes[index][2]];
 }
-const displayName=(name:string)=>name==="Vineyard"?"Grapes & Olives":name==="Orchard"?"Pomegranates & Dates":name;
-/* A theme's own banner art, as large as the card. Themes with painted art get it from the
-   same [data-preview-theme] styles as the small previews; the rest show a soft blend of their
-   own colours. The banner height is passed in so art drawn in banner units scales with it. */
-function ThemeArt({theme,dark,height,className=""}:{theme:CatalogTheme;dark:boolean;height:number;className?:string}){
- const [bg,,primary,accent]=preview(theme,dark);
- const fallback=`radial-gradient(120% 90% at 85% 10%, ${accent}cc, transparent 60%), radial-gradient(90% 80% at 10% 100%, ${bg}, transparent 70%), linear-gradient(135deg, ${primary}, ${accent})`;
- return <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} className={"beseder-theme-preview-header beseder-gallery-art block overflow-hidden "+className} style={{background:fallback,["--gallery-art-height" as string]:height+"px",["--beseder-nav-height" as string]:height+"px"}} aria-hidden="true"/>;
+const displayName=(name:string)=>name==="Day & Night"?"Sun & Moon":name==="Vineyard"?"Grapes & Olives":name==="Orchard"?"Pomegranates & Dates":name;
+/* Gallery art is static and uses the theme's actual scene assets. Its own
+   selector class keeps legacy miniature-header sizing from distorting cards. */
+function ThemeArt({theme,dark,height,variant="current"}:{theme:CatalogTheme;dark:boolean;height:number;variant?:"tile"|"current"}){
+ const [bg,surface,primary,accent]=preview(theme,dark);
+ const fallback=essentials.has(theme.name)?`linear-gradient(135deg, ${bg} 0 52%, ${surface} 52% 70%, ${primary} 70% 100%)`:`radial-gradient(120% 90% at 85% 10%, ${accent}cc, transparent 60%), radial-gradient(90% 80% at 10% 100%, ${bg}, transparent 70%), linear-gradient(135deg, ${primary}, ${accent})`;
+ return <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} data-gallery-variant={variant} className="beseder-gallery-art" style={{["--gallery-fallback" as string]:fallback,["--gallery-art-height" as string]:height+"px"}} aria-hidden="true"/>;
 }
 function ThemeCard({theme,dark,selected,onSelect}:{theme:CatalogTheme;dark:boolean;selected:boolean;onSelect:()=>void}){
- return <button type="button" aria-pressed={selected} aria-label={displayName(theme.name)+(selected?", current theme":"")} data-selected={selected||undefined} onClick={onSelect}
-  className="beseder-gallery-card group flex w-[40%] flex-col justify-start min-w-36 max-w-48 shrink-0 snap-start text-left">
-  <span className={"relative block rounded-2xl p-[3px] transition-shadow "+(selected?"bg-brand shadow-md":"bg-transparent")}>
-   <ThemeArt theme={theme} dark={dark} height={88} className="rounded-[13px] ring-1 ring-black/5"/>
-   {selected&&<span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-surface text-brand shadow"><Check className="h-4 w-4" aria-hidden="true"/></span>}
+ return <button type="button" aria-pressed={selected} aria-label={displayName(theme.name)} data-selected={selected||undefined} onClick={onSelect}
+  className="beseder-gallery-card flex w-[46%] flex-col justify-start min-w-[156px] max-w-48 shrink-0 snap-start text-left">
+  <span className="beseder-gallery-frame">
+   <ThemeArt theme={theme} dark={dark} height={88} variant="tile"/>
   </span>
-  <span className="mt-2 block truncate px-1 text-sm font-semibold">{displayName(theme.name)}</span>
-  <span className="block px-1 text-[11px] leading-snug text-text-muted line-clamp-2">{theme.description}</span>
+  <span className="mt-1.5 flex items-start justify-between gap-1 px-1">
+   <span className="min-w-0 text-sm font-semibold leading-snug">{displayName(theme.name)}</span>
+   <span className="beseder-gallery-selection" aria-hidden="true"><Check className="h-3.5 w-3.5" strokeWidth={3}/></span>
+  </span>
+  <span className="mt-0.5 block px-1 text-[11px] leading-snug text-text-muted line-clamp-2">{theme.description}</span>
  </button>;
 }
 function ThemeRow({collection,free,dark,current,onSelect}:{collection:Collection;free:boolean;dark:boolean;current:string;onSelect:(name:string)=>void}){
  const row=useRef<HTMLDivElement>(null);
  // Bring the current theme into view inside its row, without moving the page.
- useEffect(()=>{const el=row.current,card=el?.querySelector<HTMLElement>("[data-selected]");if(el&&card)el.scrollLeft=Math.max(0,card.offsetLeft-el.offsetLeft-16);},[current]);
+ useEffect(()=>{
+  const el=row.current,card=el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+  if(!el||!card)return;
+  const rowRect=el.getBoundingClientRect(),cardRect=card.getBoundingClientRect();
+  if(cardRect.left<rowRect.left+12||cardRect.right>rowRect.right-12){
+   el.scrollLeft=Math.max(0,el.scrollLeft+cardRect.left-rowRect.left-16);
+  }
+ },[current]);
  return <section data-setting-label={collection.name} aria-label={collection.name}>
-  <div className="flex items-baseline justify-between gap-3 px-1"><h4 className="text-sm font-semibold">{collection.name}{collection.themes.some(t=>t.name===current)&&<Check className="ml-1 inline h-4 w-4 text-brand" aria-label="Contains current theme"/>}</h4><span className="shrink-0 text-[11px] text-text-muted">{collection.themes.length} themes{free?" · Free":""}</span></div>
+  <div className="flex items-baseline justify-between gap-3 px-1"><h4 className="text-sm font-semibold">{collection.name}{collection.themes.some(t=>t.name===current)&&<Check className="beseder-gallery-collection-check ml-1 inline h-4 w-4" aria-label="Contains current theme"/>}</h4><span className="shrink-0 text-[11px] text-text-muted">{collection.themes.length} themes{free?" · Free":""}</span></div>
   <p className="mt-0.5 px-1 text-xs text-text-muted">{collection.description}</p>
   <div ref={row} className="beseder-gallery-row -mx-4 mt-2 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
    {collection.themes.map(t=><ThemeCard key={t.name} theme={t} dark={dark} selected={t.name===current} onSelect={()=>onSelect(t.name)}/>)}
@@ -1431,7 +1442,7 @@ export function AppearanceEditor(){
  return <div className="space-y-4">
  <section className="rounded-2xl border border-line bg-surface p-4" data-setting-label="Display mode">
  <h3 className="font-semibold">Display mode</h3><p className="mt-1 text-xs text-text-muted">Choose a look, or follow your device.</p>
- <div className="mt-3 grid grid-cols-3 gap-2">{([{mode:"light",Icon:Sun},{mode:"dark",Icon:Moon},{mode:"system",Icon:Monitor}] as const).map(({mode,Icon})=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>update({...read(),mode})} className={"flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border text-xs font-semibold capitalize "+(p.mode===mode?"border-brand bg-brand-soft text-text":"border-line bg-surface text-text-muted")}><Icon className="h-5 w-5" aria-hidden="true"/>{mode}</button>)}</div>
+ <div className="mt-3 grid grid-cols-3 gap-2">{([{mode:"light",Icon:Sun},{mode:"dark",Icon:Moon},{mode:"system",Icon:Monitor}] as const).map(({mode,Icon})=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>update({...read(),mode})} className="beseder-gallery-mode flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold capitalize"><Icon className="h-5 w-5" aria-hidden="true"/>{mode}</button>)}</div>
  </section>
  <section className="overflow-hidden rounded-2xl border border-line bg-surface" data-setting-label="Color theme">
  <ThemeArt theme={active} dark={previewDark} height={96}/>
