@@ -6,13 +6,14 @@ src/components/layout/kiddush-scene.tsx inlines both and
 app/kiddush-scene.css animates them.
 
 The story:
-  day   - Friday afternoon, Erev Shabbos. The table is set: challahs under their
-          cover, roses, a full crystal decanter and an empty silver cup. The
-          Shabbos candles stand unlit on the sideboard; late sun over the vines.
-  night - the candles are lit and glow in the mirror as the sun sets; candles
-          appear in the neighbours' windows; the cup stands full of wine (the
-          decanter beside it is lower, its stopper out) and the silver and
-          crystal catch the candlelight.
+  day   - Shabbos day Kiddush: late morning after shul. The cup is full on the
+          set table, sun high over the vineyard, and last night's candles have
+          burnt down to stubs on the sideboard.
+  night - Friday night Kiddush: fresh tall candles are lit one after the other
+          and glow in the mirror, candles shine in the neighbours' windows, and
+          the silver and crystal catch the candlelight.
+Both palettes use only the Kiddush theme's colours: blush, merlot, silver and
+champagne gold by day; deep plum, rose, silver and gold at night.
 
 The viewBox is 720x150, but the scene component widens it to the header's
 shape, so the wall and table run far past both edges. On a phone, roughly
@@ -33,41 +34,45 @@ SB_L, SB_R, SB_TOP = 436, 556, 78  # sideboard
 DEC_X, CUP_X = 332, 384
 
 PALETTES = {
+    # Kiddush light theme: canvas #F6EEF3, surface #FFF8FB, merlot #7C2F57,
+    # silver #C9CFDA, ink #45243F, champagne gold #DDBD81.
     "day": dict(
-        wall_top="#F4E6EE", wall_bot="#EAD5E0", stripe="#E2C6D4", stripe_gold="#DDBD81",
-        wains="#E3CAD7", wains_line="#CFAFC0", rail="#9A4F72",
-        frame="#45243F", frame_hi="#9A4F72", sill="#E3CAD7",
-        sky_top="#E7B9CB", sky_mid="#F4CDBE", sky_bot="#FBDDB0",
-        hills="#C9A3B7", hills2="#B48AA0", rows="#9A7488", house="#F1DCC8", house_shade="#D6B79C", house_win="#A08088",
-        leaf="#6F8A5E", leaf_dark="#53704A", grape="#7C2F57", grape_hi="#A8577F",
-        sun="#F6C978", sun_glow="#FCE3B8", moon="#FFF4E8", star="#F3DDA6",
+        wall_top="#F6EEF3", wall_bot="#EEDCE6", stripe="#EAD5E0", stripe_gold="#DDBD81",
+        wains="#EAD7E1", wains_line="#D5B8C7", rail="#7C2F57",
+        frame="#45243F", frame_hi="#7C2F57", sill="#EAD7E1",
+        sky_top="#BFCCDD", sky_mid="#D6DEE9", sky_bot="#EEE8EE",
+        hills="#B9BFD0", hills2="#A6ACBF", rows="#8E95AA", house="#F4ECEC", house_shade="#D8CCD3", house_win="#8A8FA3",
+        leaf="#7C8F6A", leaf_dark="#5F7352", grape="#7C2F57", grape_hi="#A8577F",
+        sun="#F3DCA4", sun_glow="#FFF6DC", moon="#FFF8FB", star="#DDBD81",
         drape="#7C2F57", drape_dark="#5A1E3D", drape_hi="#A04C77",
-        cloth="#FFF8FB", cloth_shade="#EFDDE6", cloth_line="#C9A9BA", runner="#7C2F57", runner_dark="#5A1E3D", trim="#DDBD81",
+        cloth="#FFF8FB", cloth_shade="#EEDCE6", cloth_line="#C9A9BA", runner="#7C2F57", runner_dark="#5A1E3D", trim="#DDBD81",
         silver_hi="#F7F8FB", silver="#C9CFDA", silver_dark="#7E8498", line="#45243F",
-        wood="#6B2E48", wood_hi="#8C4565", wood_dark="#4A1C31",
-        wine="#7A1E3E", wine_hi="#C04A72", glass="#FFFFFF",
-        candle="#FFF8EE", board="#A4744A", cover="#7C2F57",
-        rose="#B23A62", rose_dark="#7C2F57", rose_hi="#E07A9A", vase_water="#D9E4EC",
-        mirror_top="#F7EEF2", mirror_bot="#D9C6D0",
-        clock_face="#FFF8EC", shadow="#45243F", warm="#FFD9A0",
+        wood="#5E2443", wood_hi="#7C2F57", wood_dark="#45243F",
+        wine="#7C2F57", wine_hi="#B24E80", glass="#FFFFFF",
+        candle="#FFF8FB", board="#B08A5A", cover="#7C2F57",
+        rose="#7C2F57", rose_dark="#5A1E3D", rose_hi="#C46B95", vase_water="#D6DEE9",
+        mirror_top="#FFF8FB", mirror_bot="#D6DEE9",
+        clock_face="#FFF8FB", shadow="#45243F", warm="#FFE9B8",
     ),
+    # Kiddush dark theme: canvas #1E1223, surface #322036, rose #D08AAF,
+    # silver #D4D9E6, ink #F8EBF1, champagne gold #E4C483.
     "night": dict(
-        wall_top="#22121F", wall_bot="#2C1729", stripe="#2E1A2C", stripe_gold="#5A4632",
-        wains="#1E0F1C", wains_line="#331D30", rail="#4A2340",
-        frame="#120810", frame_hi="#4A2340", sill="#2E1A2C",
-        sky_top="#0D0716", sky_mid="#1F0F28", sky_bot="#4A2034",
-        hills="#1E0F22", hills2="#170A1B", rows="#241228", house="#2C1A30", house_shade="#211326", house_win="#150A16",
-        leaf="#1B2A1E", leaf_dark="#121D15", grape="#3A1230", grape_hi="#5A2048",
-        sun="#F6C978", sun_glow="#FCE3B8", moon="#FFF4E8", star="#F3DDA6",
-        drape="#4A1630", drape_dark="#2C0C1D", drape_hi="#6A2648",
-        cloth="#3E2A3A", cloth_shade="#2E1D2B", cloth_line="#5A4256", runner="#5A1A38", runner_dark="#3A0F24", trim="#E4C483",
-        silver_hi="#F2ECF4", silver="#B7AFC2", silver_dark="#5E5470", line="#120810",
-        wood="#3A1528", wood_hi="#5A2440", wood_dark="#250B19",
-        wine="#6E1636", wine_hi="#D25A82", glass="#E8D6E4",
-        candle="#FFF0DA", board="#6E4A30", cover="#5A1A38",
-        rose="#8E2A4E", rose_dark="#5A1A38", rose_hi="#C25A80", vase_water="#4A3A50",
-        mirror_top="#3A2838", mirror_bot="#241522",
-        clock_face="#E6D6E0", shadow="#07030A", warm="#F58B63",
+        wall_top="#1E1223", wall_bot="#281A2E", stripe="#2C1C31", stripe_gold="#5E4A36",
+        wains="#231527", wains_line="#3A2840", rail="#5E2E4C",
+        frame="#120A15", frame_hi="#5E2E4C", sill="#322036",
+        sky_top="#0E0914", sky_mid="#1C1224", sky_bot="#3A2238",
+        hills="#1E1426", hills2="#18101F", rows="#2C1E34", house="#2E2034", house_shade="#22172A", house_win="#140D18",
+        leaf="#26332A", leaf_dark="#1A241D", grape="#6A2A4E", grape_hi="#D08AAF",
+        sun="#F3DCA4", sun_glow="#FFF6DC", moon="#F8EBF1", star="#E4C483",
+        drape="#6A2A4E", drape_dark="#3E1530", drape_hi="#A0527A",
+        cloth="#322036", cloth_shade="#261829", cloth_line="#4E3854", runner="#6A2A4E", runner_dark="#4A1A36", trim="#E4C483",
+        silver_hi="#F4F2F8", silver="#D4D9E6", silver_dark="#6E6A80", line="#120A15",
+        wood="#3E1A32", wood_hi="#5E2E4C", wood_dark="#26101F",
+        wine="#8E2E5C", wine_hi="#D08AAF", glass="#E6DDEA",
+        candle="#FFF3E6", board="#6E4E3A", cover="#6A2A4E",
+        rose="#D08AAF", rose_dark="#8E3E68", rose_hi="#E8B2C9", vase_water="#4A3A54",
+        mirror_top="#3A2840", mirror_bot="#241A2C",
+        clock_face="#E8DEE8", shadow="#08040A", warm="#F58B63",
     ),
 }
 
@@ -176,8 +181,8 @@ def window(s: Svg, c, night: bool):
     s.add(f'<g clip-path="url(#{clip})">')
     s.add(f'<rect x="{l}" y="{top}" width="{w}" height="{sill - top}" fill="{s.ref("sky")}"/>')
     s.rad("sunglow", [(0, c["sun_glow"], .9), (1, c["sun_glow"], 0)])
-    s.add(f'<g class="kd-celestial" data-kd-body="sun"><circle cx="258" cy="52" r="22" fill="{s.ref("sunglow")}"/>'
-          f'<circle cx="258" cy="52" r="9" fill="{c["sun"]}"/></g>')
+    s.add(f'<g class="kd-celestial" data-kd-body="sun"><circle cx="262" cy="30" r="22" fill="{s.ref("sunglow")}"/>'
+          f'<circle cx="262" cy="30" r="9" fill="{c["sun"]}"/></g>')
     cres = s.id("crescent")
     s.defs.append(f'<mask id="{cres}"><rect x="200" y="10" width="60" height="50" fill="#fff"/><circle cx="226" cy="31" r="7" fill="#000"/></mask>')
     s.add(f'<g class="kd-celestial" data-kd-body="moon"><circle cx="222" cy="34" r="13" fill="{c["moon"]}" opacity=".14"/>'
@@ -290,8 +295,16 @@ def sideboard(s: Svg, c, night: bool):
         s.add(f'<path d="M{x - 1.3} {b - 4}V{b - 16}h2.6V{b - 4}Z" fill="{c["silver"]}" stroke="{ln}" stroke-width=".5"/>')
         s.add(f'<circle cx="{x}" cy="{b - 10}" r="1.8" fill="{c["silver_hi"]}" stroke="{ln}" stroke-width=".5"/>')
         s.add(f'<path d="M{x - 3.4} {b - 16}h6.8l-1 -2h-4.8z" fill="{c["silver"]}" stroke="{ln}" stroke-width=".5"/>')
-        s.add(f'<rect x="{x - 1.8}" y="{b - 31}" width="3.6" height="13" rx=".6" fill="{c["candle"]}" stroke="{ln}" stroke-width=".5"/>')
-        s.add(f'<path d="M{x} {b - 31}v-2" stroke="#2A1B22" stroke-width=".7"/>')
+        # Last night's candles, burnt down to stubs with a drip of wax.
+        stub = (f'<rect x="{x - 1.8}" y="{b - 21}" width="3.6" height="3.4" rx=".5" fill="{c["candle"]}" stroke="{ln}" stroke-width=".5"/>'
+                f'<path d="M{x - 1.8} {b - 20}q-.8 1.6 -.2 2.6M{x + 1.2} {b - 21}q.9 1 .5 2.2" stroke="{c["candle"]}" stroke-width="1" stroke-linecap="round" fill="none"/>'
+                f'<path d="M{x} {b - 21}v-1.2" stroke="#2A1B22" stroke-width=".7"/>')
+        if night:
+            s.add(f'<g class="kd-stub" style="--kd-candle:{i}">{stub}</g>')
+            s.add(f'<g class="kd-tall" style="--kd-candle:{i}"><rect x="{x - 1.8}" y="{b - 31}" width="3.6" height="13" rx=".6" fill="{c["candle"]}" stroke="{ln}" stroke-width=".5"/>'
+                  f'<path d="M{x} {b - 31}v-2" stroke="#2A1B22" stroke-width=".7"/></g>')
+        else:
+            s.add(stub)
         if night:
             fy = b - 33
             s.add(f'<g class="kd-flame" style="--kd-candle:{i}"><g class="kd-flicker" style="--kd-candle:{i}">'
@@ -303,7 +316,7 @@ def sideboard(s: Svg, c, night: bool):
 
 
 def clock(s: Svg, c, night: bool):
-    """Friday afternoon at 4:40; as night falls the hands sweep to about 6:10."""
+    """Shabbos day, a little after noon; at night the hands move on to Friday evening."""
     x, y, rr = 604, 20, 12
     ln = c["line"]
     s.add(f'<circle cx="{x + .8}" cy="{y + 1.4}" r="{rr + 2}" fill="{c["shadow"]}" opacity=".25"/>')
@@ -313,7 +326,7 @@ def clock(s: Svg, c, night: bool):
         a = math.pi / 6 * k
         r0 = rr - (3 if k % 3 == 0 else 1.8)
         s.add(f'<path d="M{fmt(x + r0 * math.sin(a))} {fmt(y - r0 * math.cos(a))}L{fmt(x + (rr - .8) * math.sin(a))} {fmt(y - (rr - .8) * math.cos(a))}" stroke="{ln}" stroke-width="{1.1 if k % 3 == 0 else .6}"/>')
-    for cls, length, width, day_angle in (("kd-hour", 6, 1.6, 140), ("kd-min", 9, 1, 240)):
+    for cls, length, width, day_angle in (("kd-hour", 6, 1.6, 8), ("kd-min", 9, 1, 90)):
         rot = "" if night else f' transform="rotate({day_angle} {x} {y})"'
         s.add(f'<g class="{cls}"{rot}><circle cx="{x}" cy="{y}" r="{rr}" fill="none"/>'
               f'<path d="M{x} {y + 1.6}V{y - length}" stroke="{ln}" stroke-width="{width}" stroke-linecap="round"/></g>')
@@ -403,7 +416,7 @@ def roses(s: Svg, c, x: float, night: bool):
 
 
 def decanter(s: Svg, c, night: bool):
-    """Crystal decanter, full of wine. At night its level is lower and the stopper is out."""
+    """Crystal decanter; the cup has been filled from it, so its stopper is out."""
     ln = c["line"]
     x, b = DEC_X, TABLE_Y
     body_cy, body_r = b - 12, 11.5
@@ -413,8 +426,8 @@ def decanter(s: Svg, c, night: bool):
     # Base and wine-filled body.
     s.add(f'<path d="M{x - 7} {b}L{x - 5} {b - 3}H{x + 5}L{x + 7} {b}Z" fill="{c["glass"]}" fill-opacity=".5" stroke="{ln}" stroke-width=".6"/>')
     s.add(f'<circle cx="{x}" cy="{body_cy}" r="{body_r}" fill="{c["glass"]}" fill-opacity=".3" stroke="{ln}" stroke-width=".8"/>')
-    s.add(f'<g clip-path="url(#{clip})"><g class="kd-dec-wine"><rect x="{x - body_r}" y="{body_cy - 6}" width="{body_r * 2}" height="20" fill="{c["wine"]}"/>'
-          f'<rect x="{x - body_r}" y="{body_cy - 6}" width="{body_r * 2}" height="1.2" fill="{c["wine_hi"]}" opacity=".7"/></g></g>')
+    s.add(f'<g clip-path="url(#{clip})"><g><rect x="{x - body_r}" y="{body_cy - 1}" width="{body_r * 2}" height="20" fill="{c["wine"]}"/>'
+          f'<rect x="{x - body_r}" y="{body_cy - 1}" width="{body_r * 2}" height="1.2" fill="{c["wine_hi"]}" opacity=".7"/></g></g>')
     # Neck and lip.
     s.add(f'<path d="M{x - 3} {body_cy - body_r + 1}V{b - 44}H{x + 3}V{body_cy - body_r + 1}" fill="{c["glass"]}" fill-opacity=".35" stroke="{ln}" stroke-width=".7"/>')
     s.add(f'<ellipse cx="{x}" cy="{b - 44}" rx="4.2" ry="1.2" fill="{c["glass"]}" fill-opacity=".6" stroke="{ln}" stroke-width=".6"/>')
@@ -422,12 +435,10 @@ def decanter(s: Svg, c, night: bool):
     for k in (-6, 0, 6):
         s.add(f'<path d="M{x + k} {body_cy - body_r + 2}L{x + k * .6} {body_cy + body_r - 2}" stroke="#FFFFFF" stroke-width=".5" opacity=".55"/>')
     s.add(f'<path d="M{x - 7} {body_cy - 5}q2 -4 6 -5" stroke="#FFFFFF" stroke-width="1.4" opacity=".7" fill="none" stroke-linecap="round"/>')
-    if not night:
-        s.add(f'<path d="M{x - 2} {b - 45}V{b - 48}" stroke="{c["silver_dark"]}" stroke-width="1.6"/><circle cx="{x}" cy="{b - 50}" r="3.2" fill="{c["glass"]}" fill-opacity=".55" stroke="{ln}" stroke-width=".6"/>')
+    # The stopper, set down on the table.
+    s.add(f'<circle cx="{x - 16}" cy="{b + 2}" r="3" fill="{c["glass"]}" fill-opacity=".55" stroke="{ln}" stroke-width=".6"/>'
+          f'<path d="M{x - 13} {b + 3}h3" stroke="{c["silver_dark"]}" stroke-width="1.4"/>')
     if night:
-        # The stopper, set down on the table.
-        s.add(f'<circle cx="{x - 16}" cy="{b + 2}" r="3" fill="{c["glass"]}" fill-opacity=".55" stroke="{ln}" stroke-width=".6"/>'
-              f'<path d="M{x - 13} {b + 3}h3" stroke="{c["silver_dark"]}" stroke-width="1.4"/>')
         for i, (sx, sy) in enumerate(((x - 6, body_cy - 4), (x + 5, body_cy + 3), (x + 1, b - 40))):
             s.add(f'<path class="kd-sparkle" style="--kd-sp:{i}" d="{star_path(sx, sy, 2.4)}" fill="#FFF6DC"/>')
 
@@ -450,8 +461,9 @@ def cup(s: Svg, c, night: bool):
     s.add(f'<path d="M{x - 8.4} {bt + 5}H{x + 8.4}M{x - 8.1} {bt + 8}H{x + 8.1}" stroke="{c["silver_dark"]}" stroke-width=".6"/>')
     s.add(f'<path d="M{x - 3} {bt + 12.5}l3 -2.4 3 2.4" stroke="{c["silver_dark"]}" stroke-width=".6" fill="none"/>')
     s.add(f'<ellipse cx="{x}" cy="{bt}" rx="9" ry="1.8" fill="{c["silver_dark"]}" stroke="{ln}" stroke-width=".7"/>')
+    s.add(f'<ellipse cx="{x}" cy="{bt + .1}" rx="8.2" ry="1.4" fill="{c["wine"]}"/>'
+          f'<ellipse cx="{x - 2.4}" cy="{bt - .1}" rx="3" ry=".45" fill="{c["wine_hi"]}" opacity=".8"/>')
     if night:
-        s.add(f'<ellipse class="kd-cup-wine" cx="{x}" cy="{bt + .1}" rx="8.2" ry="1.4" fill="{c["wine"]}"/>')
         s.add(f'<path class="kd-glint" d="M{x - 6} {bt + 3}L{x - 5} {bb - 6}" stroke="#FFE6A8" stroke-width="1.6" stroke-linecap="round"/>')
     else:
         s.add(f'<path d="M{x - 6} {bt + 3}L{x - 5} {bb - 6}" stroke="{c["silver_hi"]}" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>')
