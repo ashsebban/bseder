@@ -10,8 +10,9 @@ The story:
           cover, roses, a full crystal decanter and an empty silver cup. The
           Shabbos candles stand unlit on the sideboard; late sun over the vines.
   night - the candles are lit and glow in the mirror as the sun sets; candles
-          appear in the neighbours' windows; the decanter is lifted and wine is
-          poured into the cup; the crystal sparkles in the candlelight.
+          appear in the neighbours' windows; the cup stands full of wine (the
+          decanter beside it is lower, its stopper out) and the silver and
+          crystal catch the candlelight.
 
 The viewBox is 720x150, but the scene component widens it to the header's
 shape, so the wall and table run far past both edges. On a phone, roughly
@@ -30,7 +31,6 @@ TOP_Y, EDGE_Y = 103, 122
 WIN_L, WIN_R, WIN_TOP, WIN_SILL = 194, 286, 12, 100
 SB_L, SB_R, SB_TOP = 436, 556, 78  # sideboard
 DEC_X, CUP_X = 332, 384
-PIVOT = (345, 116)  # the decanter tips about its base, towards the cup
 
 PALETTES = {
     "day": dict(
@@ -403,14 +403,13 @@ def roses(s: Svg, c, x: float, night: bool):
 
 
 def decanter(s: Svg, c, night: bool):
-    """Crystal decanter, full of wine. At night it is lifted and tipped to fill the cup."""
+    """Crystal decanter, full of wine. At night its level is lower and the stopper is out."""
     ln = c["line"]
     x, b = DEC_X, TABLE_Y
     body_cy, body_r = b - 12, 11.5
     shadow(s, c, x + 1, b + 1.6, 12, 1.8, .3)
     clip = s.id("decclip")
     s.defs.append(f'<clipPath id="{clip}"><circle cx="{x}" cy="{body_cy}" r="{body_r - .8}"/></clipPath>')
-    s.add('<g class="kd-pour"><g class="kd-unpour">')
     # Base and wine-filled body.
     s.add(f'<path d="M{x - 7} {b}L{x - 5} {b - 3}H{x + 5}L{x + 7} {b}Z" fill="{c["glass"]}" fill-opacity=".5" stroke="{ln}" stroke-width=".6"/>')
     s.add(f'<circle cx="{x}" cy="{body_cy}" r="{body_r}" fill="{c["glass"]}" fill-opacity=".3" stroke="{ln}" stroke-width=".8"/>')
@@ -425,23 +424,12 @@ def decanter(s: Svg, c, night: bool):
     s.add(f'<path d="M{x - 7} {body_cy - 5}q2 -4 6 -5" stroke="#FFFFFF" stroke-width="1.4" opacity=".7" fill="none" stroke-linecap="round"/>')
     if not night:
         s.add(f'<path d="M{x - 2} {b - 45}V{b - 48}" stroke="{c["silver_dark"]}" stroke-width="1.6"/><circle cx="{x}" cy="{b - 50}" r="3.2" fill="{c["glass"]}" fill-opacity=".55" stroke="{ln}" stroke-width=".6"/>')
-    s.add('</g></g>')
     if night:
         # The stopper, set down on the table.
         s.add(f'<circle cx="{x - 16}" cy="{b + 2}" r="3" fill="{c["glass"]}" fill-opacity=".55" stroke="{ln}" stroke-width=".6"/>'
               f'<path d="M{x - 13} {b + 3}h3" stroke="{c["silver_dark"]}" stroke-width="1.4"/>')
         for i, (sx, sy) in enumerate(((x - 6, body_cy - 4), (x + 5, body_cy + 3), (x + 1, b - 40))):
             s.add(f'<path class="kd-sparkle" style="--kd-sp:{i}" d="{star_path(sx, sy, 2.4)}" fill="#FFF6DC"/>')
-
-
-def pour_geometry():
-    """Where the decanter's lip ends up when tipped, so the stream lands in the cup."""
-    ang = math.radians(65)
-    px, py = PIVOT
-    lx, ly = DEC_X - px, (TABLE_Y - 44) - py
-    rx = lx * math.cos(ang) - ly * math.sin(ang)
-    ry = lx * math.sin(ang) + ly * math.cos(ang)
-    return px + rx, py + ry - 22
 
 
 def cup(s: Svg, c, night: bool):
@@ -465,8 +453,6 @@ def cup(s: Svg, c, night: bool):
     if night:
         s.add(f'<ellipse class="kd-cup-wine" cx="{x}" cy="{bt + .1}" rx="8.2" ry="1.4" fill="{c["wine"]}"/>')
         s.add(f'<path class="kd-glint" d="M{x - 6} {bt + 3}L{x - 5} {bb - 6}" stroke="#FFE6A8" stroke-width="1.6" stroke-linecap="round"/>')
-        lx, ly = pour_geometry()
-        s.add(f'<path class="kd-stream" pathLength="1" d="M{fmt(lx)} {fmt(ly)}Q{fmt(lx + 2)} {fmt((ly + bt) / 2)} {x} {bt}" stroke="{c["wine"]}" stroke-width="1.5" stroke-linecap="round" fill="none"/>')
     else:
         s.add(f'<path d="M{x - 6} {bt + 3}L{x - 5} {bb - 6}" stroke="{c["silver_hi"]}" stroke-width="1.4" stroke-linecap="round" opacity=".9"/>')
 
