@@ -4,7 +4,6 @@ import "./seasons.css";
 import "./species.css";
 import "./theme-navigation.css";
 import "./creation-scene.css";
-import "./ohr-scene.css";
 import "./sun-moon-scene.css";
 import "./kochavim-scene.css";
 import "./sunrise-scene.css";
