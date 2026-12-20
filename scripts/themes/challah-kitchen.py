@@ -3,9 +3,9 @@
 
 Day:   two raw braids wait on the pastry board, with the egg wash and eggs
        beside them, while flour dust drifts in the sunbeam. Oven off.
-Night: the oven glows, and the same two braids rise and turn golden brown on
-       the board; then the cover is set beside them and they steam while
-       stars come out.
+Night: the braids rise on the board (proofing), go into the oven, which
+       lights up with them inside, and come back out golden brown to steam
+       beside their cover while stars come out.
 
 The component (src/components/layout/challah-scene.tsx) cross-fades the two
 layers and app/challah-scene.css animates the pieces tagged with cs-* classes.
@@ -271,19 +271,21 @@ def board(s: Svg, c):
 
 
 def loaves(s: Svg, c, rng: random.Random, night: bool):
-    """The story: two braids on the board. Each holds the raw dough and the
-    baked crust; CSS lets the braid rise and the crust brown as night falls.
-    The attributes give the resting look for static previews: raw and unrisen
-    by day, baked at night. The stylesheet overrides them when animating."""
+    """The story on the board. The raw braids (cs-raw) rise, then leave for the
+    oven; the baked ones (cs-baked) come back golden and steam beside their cover.
+    Attributes give the resting look for static previews: raw and unrisen by
+    day, baked at night. The stylesheet overrides them when animating."""
     base = COUNTER_Y - 4.6
     raw = dict(c, loaf_a=c["raw_a"], loaf_b=c["raw_b"], loaf_c=c["raw_c"], loaf_line=c["raw_line"])
     for k, (x0, x1) in enumerate(((248, 356), (364, 472))):
         cx = (x0 + x1) / 2
         dough = "".join(braid(s, raw, x0, x1, base, False, rng, f"rw{k}"))
         crust = "".join(braid(s, c, x0, x1, base, True, rng, f"bk{k}"))
-        rest = "" if night else f' transform="translate({fmt(cx)} {fmt(base)}) scale(.9 .64) translate({fmt(-cx)} {fmt(-base)})"'
-        hide = "" if night else ' opacity="0"'
-        s.add(f'<g class="cs-loaf"{rest}><g class="cs-dough">{dough}</g><g class="cs-crust"{hide}>{crust}</g></g>')
+        if night:
+            s.add(f'<g class="cs-raw" opacity="0">{dough}</g><g class="cs-baked">{crust}</g>')
+        else:
+            unrisen = f' transform="translate({fmt(cx)} {fmt(base)}) scale(.9 .64) translate({fmt(-cx)} {fmt(-base)})"'
+            s.add(f'<g class="cs-raw"{unrisen}>{dough}</g><g class="cs-baked" opacity="0">{crust}</g>')
     if night:
         steam = "".join(
             f'<path class="cs-steam" style="animation-delay:{fmt(i * .9)}s" d="M{x} 80 c-3 -4 3 -7 0 -11 c-3 -4 3 -7 0 -11" '
@@ -386,21 +388,38 @@ def right_props(s: Svg, c, night: bool):
 
 
 def oven(s: Svg, c, rng: random.Random, night: bool):
-    """A wall oven built in under the counter. At night we watch the challahs bake in it."""
-    x0, x1, top = 286, 434, COUNTER_Y + 8
+    """A wall oven built in under the counter. At night it lights up with the
+    two braids inside while they bake, then cools once they come out.
+
+    The night pieces nest so transitions alone can tell the story:
+      cs-oven-on    the oven lights when the braids go in
+      cs-oven-load  the braids inside, gone again when they come out
+      cs-oven-cool  the glow settles once baking is done
+    The attributes give the resting look for static previews (baked and out,
+    oven cooling); the stylesheet overrides them when animating.
+    """
+    x0, x1, top = 270, 450, COUNTER_Y + 8
     s.lin("oven", [(0, c["oven"]), (1, c["oven_dark"])])
     if night:
-        s.rad("ovenspill", [(0, "#FF9E3D", .6), (.5, "#FF8A2A", .2), (1, "#FF8A2A", 0)])
-        s.add(f'<ellipse class="cs-oven-spill" cx="360" cy="150" rx="150" ry="34" fill="{s.ref("ovenspill")}"/>')
+        s.rad("ovenspill", [(0, "#FF9E3D", .7), (.5, "#FF8A2A", .25), (1, "#FF8A2A", 0)])
+        s.add(f'<g class="cs-oven-on"><g class="cs-oven-cool" opacity=".3"><ellipse cx="360" cy="150" rx="170" ry="40" fill="{s.ref("ovenspill")}"/></g></g>')
     s.add(f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{150 - top + 4}" rx="3" fill="{s.ref("oven")}"/>')
     s.add(f'<rect x="{x0 + 6}" y="{top + 3}" width="{x1 - x0 - 12}" height="3" rx="1.5" fill="{c["oven_trim"]}"/>')
-    s.add(f'<circle class="cs-oven-light" cx="{x1 - 10}" cy="{top + 4.5}" r="1.5" fill="{"#FF6B2C" if night else c["knob"]}"/>')
-    gx, gy, gw, gh = x0 + 12, top + 9, x1 - x0 - 24, 24
+    s.add(f'<circle cx="{x1 - 10}" cy="{top + 4.5}" r="1.5" fill="{c["knob"]}"/>')
+    gx, gy, gw, gh = x0 + 12, top + 8, x1 - x0 - 24, 26
     s.add(f'<rect x="{gx - 2.5}" y="{gy - 2.5}" width="{gw + 5}" height="{gh + 5}" rx="3.5" fill="{c["oven_trim"]}"/>')
     s.lin("glass", [(0, c["oven_glass_a"]), (1, c["oven_glass_b"])])
     if night:
         s.add(f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="#2A1A12"/>')
-        s.add(f'<rect class="cs-oven-glow" x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="{s.ref("glass")}"/>')
+        base = gy + gh - 4
+        inside = []
+        for k, lx in enumerate((gx + 12, gx + gw / 2 + 6)):
+            inside.append(f'<g transform="translate({fmt(lx)} {fmt(base)}) scale(.55)">{"".join(braid(s, c, 0, 108, 0, True, rng, f"ov{k}"))}</g>')
+        s.add(f'<g class="cs-oven-on">'
+              f'<circle cx="{x1 - 10}" cy="{top + 4.5}" r="1.6" fill="#FF6B2C"/>'
+              f'<g class="cs-oven-cool" opacity=".3"><rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="{s.ref("glass")}"/></g>'
+              f'<g class="cs-oven-load" opacity="0"><path d="M{gx + 6} {base + .6} H{gx + gw - 6}" stroke="#7A3210" stroke-width="1.4"/>{"".join(inside)}</g>'
+              f'</g>')
     else:
         s.add(f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="{s.ref("glass")}"/>')
     s.add(f'<rect x="{gx + 4}" y="{gy + 3}" width="{fmt(gw * .3)}" height="1.6" rx=".8" fill="#FFFFFF" opacity="{".22" if night else ".12"}"/>')
