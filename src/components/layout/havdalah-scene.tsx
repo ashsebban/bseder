@@ -37,9 +37,11 @@ export function HavdalahScene() {
         svg.setAttribute("viewBox", `${360 - w / 2} 0 ${w} 150`);
         // The night shadow is translated 12 units to the right in the source.
         const span = Math.max(960, w + 26);
-        const shadow = svg.querySelector('rect[fill="url(#hn-dark)"]');
-        shadow?.setAttribute("x", String(360 - span / 2));
-        shadow?.setAttribute("width", String(span));
+        const shades = svg.querySelectorAll('rect[fill="url(#hn-dark)"], rect[fill="url(#hn-vig)"], rect[fill="url(#hd-vig)"]');
+        for (const shade of shades) {
+          shade.setAttribute("x", String(360 - span / 2));
+          shade.setAttribute("width", String(span));
+        }
       }
     };
     const resize = new ResizeObserver(fit);

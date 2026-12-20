@@ -34,12 +34,12 @@ html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night { opacity: 
    Night → day (light), about 2s: the same story backwards, then sunrise.
    Transitions on the dark rules time the way in; transitions on the base rules
    time the way back. */
-.beseder-havdalah-scene .havdalah-night { transition: opacity 1s cubic-bezier(.4,0,.2,1) 1.1s; }
-html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night { transition: opacity 1.2s cubic-bezier(.4,0,.2,1); }
+.beseder-havdalah-scene .havdalah-night { transition: opacity 1.6s cubic-bezier(.4,0,.2,1); }
+html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night { transition: opacity 1.6s cubic-bezier(.4,0,.2,1); }
 
 /* The sun sinks behind the rooftops as the moon rises in the window. */
-.beseder-havdalah-scene .hv-celestial { transition: transform 1s cubic-bezier(.4,0,.2,1) 1.1s; }
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-celestial { transition: transform 1.2s cubic-bezier(.4,0,.2,1); }
+.beseder-havdalah-scene .hv-celestial { transition: transform 1.6s cubic-bezier(.4,0,.2,1); }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-celestial { transition: transform 1.6s cubic-bezier(.4,0,.2,1); }
 .beseder-havdalah-scene [data-hv-body="sun"] { transform: translateY(0); }
 .beseder-havdalah-scene [data-hv-body="moon"] { transform: translateY(64px); }
 html[data-appearance="dark"] .beseder-havdalah-scene [data-hv-body="sun"] { transform: translateY(64px); }
@@ -50,7 +50,7 @@ html[data-appearance="dark"] .beseder-havdalah-scene [data-hv-body="moon"] { tra
 .beseder-havdalah-scene .havdalah-night .hv-hour { transform: rotate(145deg); }
 .beseder-havdalah-scene .havdalah-night .hv-min { transform: rotate(300deg); }
 html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night .hv-hour { transform: rotate(190deg); transition: transform 1.2s cubic-bezier(.4,0,.2,1); }
-html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night .hv-min { transform: rotate(840deg); transition: transform 1.2s cubic-bezier(.4,0,.2,1); }
+html[data-appearance="dark"] .beseder-havdalah-scene .havdalah-night .hv-min { transform: rotate(480deg); transition: transform 1.2s cubic-bezier(.4,0,.2,1); }
 
 /* Three stars, then homes across the city switch their lights back on. */
 .beseder-havdalah-scene .hv-star { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; transform: scale(.3);
@@ -90,7 +90,7 @@ html[data-appearance="dark"] .beseder-havdalah-scene :is(.hv-glow, .hv-lit-on, .
 
 /* Living details once everything is in place (night only). */
 html[data-appearance="dark"] .beseder-havdalah-scene .hv-star > path { transform-box: fill-box; transform-origin: 50% 50%; animation: hv-twinkle 3.2s ease-in-out calc(1.2s + var(--hv-star, 0) * .4s) infinite alternate; }
-html[data-appearance="dark"] .beseder-havdalah-scene .hv-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: hv-flicker 1.9s ease-in-out 2.4s infinite; }
+html[data-appearance="dark"] .beseder-havdalah-scene .hv-flicker { transform-box: fill-box; transform-origin: 50% 100%; animation: hv-flicker 2.6s ease-in-out 2.4s infinite; }
 html[data-appearance="dark"] .beseder-havdalah-scene .hv-halo { animation: hv-glow 1.9s ease-in-out 2.4s infinite; }
 html[data-appearance="dark"] .beseder-havdalah-scene .hv-aroma { animation: hv-aroma 4.2s ease-out calc(2.3s + var(--hv-aroma, 0) * 1.3s) infinite; }
 html[data-appearance="dark"] .beseder-havdalah-scene .hv-lit { animation: hv-lit 6s ease-in-out infinite alternate; }
@@ -195,3 +195,4 @@ html[data-theme="havdalah"][data-appearance="dark"] {
 }
 html[data-theme="havdalah"][data-appearance] .theme-secondary { color: rgb(var(--color-secondary)); }
 html[data-theme="havdalah"][data-appearance] :is(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) { color: rgb(var(--color-warning-strong)); }
+html[data-appearance] .beseder-havdalah-scene :is(.hv-star, .hv-flame) { transition-timing-function: cubic-bezier(.22,.78,.26,1); }
