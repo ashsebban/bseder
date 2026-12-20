@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Challah theme header: a Friday kitchen, drawn as two SVG panoramas.
 
-Day:   two raw braids wait on the pastry board, with the egg wash and eggs
-       beside them, while flour dust drifts in the sunbeam. Oven off.
-Night: the braids rise on the board (proofing), go into the oven, which
-       lights up with them inside, and come back out golden brown to steam
-       beside their cover while stars come out.
+Day:   Friday morning. Two raw braids wait on the pastry board, with the egg
+       wash and eggs beside them, while flour dust drifts in the sunbeam.
+Dusk:  while it is still light they rise, go into the oven, which lights up
+       with them inside, and come out golden brown and steaming. Then the
+       oven is turned off and the sun sets.
+Night: Shabbos. Stars over the rooftops, the oven off, and the challahs under
+       their embroidered cover, as they are covered for Kiddush.
 
 The component (src/components/layout/challah-scene.tsx) cross-fades the two
 layers and app/challah-scene.css animates the pieces tagged with cs-* classes.
@@ -67,7 +69,7 @@ PALETTES = {
         pin="#A47E54", pin_dark="#77562F",
         egg="#BFAE96", egg_shade="#9E8D75", eggbowl="#A69882", eggbowl_dark="#7F725F", yolk="#C99A3A",
         oven="#3A4A60", oven_dark="#2A374A", oven_trim="#8FA3BD", knob="#141C28",
-        oven_glass_a="#FFC45E", oven_glass_b="#E2611E",
+        oven_glass_a="#2E3A4C", oven_glass_b="#1A2230",
         pan="#B07648", pan_dark="#7C4F2D",
         plant="#4E7356", plant_dark="#3A5843", pot="#8A5A42",
         shadow="#050A14", pool="#F1C789",
@@ -272,7 +274,8 @@ def board(s: Svg, c):
 
 def loaves(s: Svg, c, rng: random.Random, night: bool):
     """The story on the board. The raw braids (cs-raw) rise, then leave for the
-    oven; the baked ones (cs-baked) come back golden and steam beside their cover.
+    oven; the baked ones (cs-baked) come back golden and steam (cs-rest) until
+    the cover goes over them.
     Attributes give the resting look for static previews: raw and unrisen by
     day, baked at night. The stylesheet overrides them when animating."""
     base = COUNTER_Y - 4.6
@@ -286,12 +289,11 @@ def loaves(s: Svg, c, rng: random.Random, night: bool):
         else:
             unrisen = f' transform="translate({fmt(cx)} {fmt(base)}) scale(.9 .64) translate({fmt(-cx)} {fmt(-base)})"'
             s.add(f'<g class="cs-raw"{unrisen}>{dough}</g><g class="cs-baked" opacity="0">{crust}</g>')
-    if night:
-        steam = "".join(
-            f'<path class="cs-steam" style="animation-delay:{fmt(i * .9)}s" d="M{x} 80 c-3 -4 3 -7 0 -11 c-3 -4 3 -7 0 -11" '
-            f'fill="none" stroke="#FFF1DC" stroke-width="2" stroke-linecap="round" opacity=".5"/>'
-            for i, x in enumerate((284, 320, 400, 436)))
-        s.add(f'<g class="cs-rest">{steam}</g>')
+    steam = "".join(
+        f'<path class="cs-steam" style="animation-delay:{fmt(i * .9)}s" d="M{x} 80 c-3 -4 3 -7 0 -11 c-3 -4 3 -7 0 -11" '
+        f'fill="none" stroke="#FFF1DC" stroke-width="2" stroke-linecap="round" opacity=".5"/>'
+        for i, x in enumerate((284, 320, 400, 436)))
+    s.add(f'<g class="cs-rest" opacity="0"><g class="cs-steam-hold">{steam}</g></g>')
 
 
 def baking_station(s: Svg, c, rng: random.Random):
@@ -388,51 +390,59 @@ def right_props(s: Svg, c, night: bool):
 
 
 def oven(s: Svg, c, rng: random.Random, night: bool):
-    """A wall oven built in under the counter. At night it lights up with the
-    two braids inside while they bake, then cools once they come out.
+    """A wall oven built in under the counter. On Friday afternoon it lights up
+    with the two braids inside, and it is off again before Shabbos begins.
 
-    The night pieces nest so transitions alone can tell the story:
+    The lit pieces nest so transitions alone can tell the story:
       cs-oven-on    the oven lights when the braids go in
       cs-oven-load  the braids inside, gone again when they come out
-      cs-oven-cool  the glow settles once baking is done
-    The attributes give the resting look for static previews (baked and out,
-    oven cooling); the stylesheet overrides them when animating.
+      cs-oven-cool  the glow, turned off before sunset
+    Both layers carry them, since the baking happens while it is still day.
+    The attribute gives the resting look for static previews: oven off.
     """
     x0, x1, top = 270, 450, COUNTER_Y + 8
     s.lin("oven", [(0, c["oven"]), (1, c["oven_dark"])])
-    if night:
-        s.rad("ovenspill", [(0, "#FF9E3D", .7), (.5, "#FF8A2A", .25), (1, "#FF8A2A", 0)])
-        s.add(f'<g class="cs-oven-on"><g class="cs-oven-cool" opacity=".3"><ellipse cx="360" cy="150" rx="170" ry="40" fill="{s.ref("ovenspill")}"/></g></g>')
+    s.rad("ovenspill", [(0, "#FF9E3D", .7), (.5, "#FF8A2A", .25), (1, "#FF8A2A", 0)])
+    s.add(f'<g class="cs-oven-on" opacity="0"><g class="cs-oven-cool"><ellipse cx="360" cy="150" rx="170" ry="40" fill="{s.ref("ovenspill")}"/></g></g>')
     s.add(f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{150 - top + 4}" rx="3" fill="{s.ref("oven")}"/>')
     s.add(f'<rect x="{x0 + 6}" y="{top + 3}" width="{x1 - x0 - 12}" height="3" rx="1.5" fill="{c["oven_trim"]}"/>')
     s.add(f'<circle cx="{x1 - 10}" cy="{top + 4.5}" r="1.5" fill="{c["knob"]}"/>')
     gx, gy, gw, gh = x0 + 12, top + 8, x1 - x0 - 24, 26
     s.add(f'<rect x="{gx - 2.5}" y="{gy - 2.5}" width="{gw + 5}" height="{gh + 5}" rx="3.5" fill="{c["oven_trim"]}"/>')
     s.lin("glass", [(0, c["oven_glass_a"]), (1, c["oven_glass_b"])])
-    if night:
-        s.add(f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="#2A1A12"/>')
-        base = gy + gh - 4
-        inside = []
-        for k, lx in enumerate((gx + 12, gx + gw / 2 + 6)):
-            inside.append(f'<g transform="translate({fmt(lx)} {fmt(base)}) scale(.55)">{"".join(braid(s, c, 0, 108, 0, True, rng, f"ov{k}"))}</g>')
-        s.add(f'<g class="cs-oven-on">'
-              f'<circle cx="{x1 - 10}" cy="{top + 4.5}" r="1.6" fill="#FF6B2C"/>'
-              f'<g class="cs-oven-cool" opacity=".3"><rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="{s.ref("glass")}"/></g>'
-              f'<g class="cs-oven-load" opacity="0"><path d="M{gx + 6} {base + .6} H{gx + gw - 6}" stroke="#7A3210" stroke-width="1.4"/>{"".join(inside)}</g>'
-              f'</g>')
-    else:
-        s.add(f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="{s.ref("glass")}"/>')
+    s.lin("hot", [(0, "#FFC45E"), (1, "#E2611E")])
+    s.add(f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="{s.ref("glass")}"/>')
+    base = gy + gh - 4
+    inside = []
+    for k, lx in enumerate((gx + 12, gx + gw / 2 + 6)):
+        inside.append(f'<g transform="translate({fmt(lx)} {fmt(base)}) scale(.55)">{"".join(braid(s, PALETTES["night"], 0, 108, 0, True, rng, f"ov{k}"))}</g>')
+    s.add(f'<g class="cs-oven-on" opacity="0"><g class="cs-oven-cool">'
+          f'<circle cx="{x1 - 10}" cy="{top + 4.5}" r="1.6" fill="#FF6B2C"/>'
+          f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="{s.ref("hot")}"/>'
+          f'<g class="cs-oven-load"><path d="M{gx + 6} {base + .6} H{gx + gw - 6}" stroke="#7A3210" stroke-width="1.4"/>{"".join(inside)}</g>'
+          f'</g></g>')
     s.add(f'<rect x="{gx + 4}" y="{gy + 3}" width="{fmt(gw * .3)}" height="1.6" rx=".8" fill="#FFFFFF" opacity="{".22" if night else ".12"}"/>')
 
 
-def embroidered_cover(s: Svg, c):
-    """At night the challah cover lies folded at the end of the board, ready for the table."""
-    y = COUNTER_Y - 5
-    s.add(f'<g class="cs-rest"><path d="M468 {y} l6 -9 h30 l4 9 Z" fill="#F7F0E2"/>')
-    s.add(f'<path d="M471 {y - 3} h33" stroke="#C99A3B" stroke-width="1.1"/>')
-    for k in range(5):
-        s.add(f'<path d="M{477 + k * 6} {y - 6.4} l1.6 -1.6 l1.6 1.6 l-1.6 1.6Z" fill="#3E5F98"/>')
-    s.add('</g>')
+def challah_cover(s: Svg, c):
+    """When Shabbos begins the embroidered cover is laid over the challahs,
+    as they are covered for Kiddush. The braided ends still show."""
+    base = COUNTER_Y - 4.6
+    l, r, top = 268, 452, base - 25
+    d = (f"M{l} {base + 1} C{l - 2} {base - 10} {l + 6} {top + 4} {l + 22} {top + 2} "
+         f"C{l + 60} {top - 2} {r - 60} {top - 2} {r - 22} {top + 2} "
+         f"C{r - 6} {top + 4} {r + 2} {base - 10} {r} {base + 1} Z")
+    s.lin("cover", [(0, "#EDE4D4"), (1, "#C9BBA0")])
+    parts = [f'<path d="{d}" fill="{s.ref("cover")}" stroke="#B9A47E" stroke-width=".8"/>',
+             f'<path d="M{l + 4} {base - 3} H{r - 4}" stroke="#C99A3B" stroke-width="1.4"/>',
+             f'<path d="M{l + 6} {base - 6} H{r - 6}" stroke="#C99A3B" stroke-width=".6" stroke-dasharray="1.6 1.2"/>']
+    for k in range(9):
+        x = 304 + k * 14
+        parts.append(f'<path d="M{x} {top + 10} l3 -3 l3 3 l-3 3Z" fill="#3E5F98"/>')
+    for k in range(int((r - l - 8) / 4)):
+        x = l + 4 + k * 4
+        parts.append(f'<path d="M{x} {base} v2.4" stroke="#C99A3B" stroke-width=".7"/>')
+    s.add(f'<g class="cs-cover">{"".join(parts)}</g>')
 
 
 def contact_shadow(s: Svg, c, cx: float, rx: float, opacity: float = .22):
@@ -471,7 +481,7 @@ def build(mode: str) -> str:
         contact_shadow(s, c, 360, 126, .35)
         board(s, c)
         loaves(s, c, rng, night)
-        embroidered_cover(s, c)
+        challah_cover(s, c)
     else:
         sunbeam(s, rng)
         baking_station(s, c, rng)
