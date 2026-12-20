@@ -29,11 +29,13 @@ html[data-appearance] { background-color: rgb(var(--color-canvas)); }
   .beseder-gallery-card { min-width: 0; max-width: none; width: 100%; }
 }
 
-/* Sababa's original rectangle was a local logo scrim, not a scene layer.
-   It ends abruptly when the SVG viewBox widens. The logo already has its
-   own readable background, so remove this duplicate scrim on wide banners. */
+/* Local logo scrims and the Havdalah vignette have fixed-width bounds.
+   On wide banners they reveal rectangular seams; leave them intact in the
+   original portrait composition and omit them from panoramic scenes. */
 @media (min-width: 560px) {
-  .beseder-sababa-scene rect[fill="url(#sababa-fade)"] { display: none; }
+  .beseder-sababa-scene rect[fill="url(#sababa-fade)"],
+  .beseder-limonana-scene rect:is([fill="url(#lim-day-fade)"], [fill="url(#lim-night-fade)"]),
+  .beseder-havdalah-scene rect:is([fill="url(#hd-vig)"], [fill="url(#hn-vig)"]) { display: none; }
 }
 
 /* Panoramic celestial artwork is natively extended in its SVG. The
