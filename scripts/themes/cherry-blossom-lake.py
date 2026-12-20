@@ -327,6 +327,24 @@ def build(mode):
     pet = "".join(f'<ellipse cx="{W.uniform(-200, 600):.1f}" cy="{W.uniform(HZ+2, 67):.1f}" rx="{W.uniform(.3, .55):.2f}" ry=".2"/>' for _ in range(120))
     out.append(f'<g fill="{c["petalMid"]}" opacity=".85">{pet}</g>')
 
+    # Panorama: the framing bough belongs to a real foreground tree.
+    # On narrow screens this is outside the crop; on wider headers the
+    # bank, trunk and canopy remain part of one continuous landscape.
+    out.append(f'<path d="M{X0} 58Q-610 53 -440 60T-235 61Q-152 56 -113 61Q-77 62 -37 68H{X0}Z" fill="{c["shore"]}"/>')
+    out.append(f'<path d="M{X0} 59Q-610 54 -440 61T-235 62Q-152 57 -113 62Q-77 63 -37 68L-67 68Q-100 64 -132 63Q-210 65 -235 64Q-420 64 {X0} 61Z" fill="{c["shoreTop"]}"/>')
+    out.append(f'<path d="M-133 66Q-118 62 -115 51Q-111 35 -106 21Q-100 7 -79 3L-59 4V7L-79 8Q-93 13 -96 26Q-104 48 -103 58Q-101 63 -91 67L-111 64Z" fill="{c["branch"]}"/>')
+    out.append(f'<path d="M-112 43Q-123 28 -144 17L-155 13 -140 16Q-126 20 -114 31L-107 24ZM-104 22Q-116 13 -122 -1L-117 1Q-109 13 -98 15ZM-104 12Q-98 5 -95 -4L-90 -2Q-94 9 -100 16Z" fill="{c["branch"]}"/>')
+    out.append(f'<path d="M-111 61Q-110 42 -101 21Q-94 8 -79 6" fill="none" stroke="{c["branchHi"]}" stroke-width="1" stroke-linecap="round" opacity=".65"/>')
+    ext = random.Random(172)
+    for _ in range(102):
+        x = ext.uniform(-155,-52)
+        yy = ext.uniform(-5,15) + max(0, -x-100)*.07
+        sz = ext.uniform(2.8,5.6)
+        out.append(f'<use href="#ck-flower" transform="translate({x:.1f} {yy:.1f}) rotate({ext.uniform(0,72):.0f}) scale({sz:.2f})"/>')
+    for _ in range(28):
+        x = ext.uniform(-235,-53)
+        y = ext.uniform(63,67)
+        out.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{ext.uniform(.35,1.2):.2f}" ry=".42" fill="{c["petalMid"]}" opacity=".8"/>')
     # Foreground: the framing branch with large blossoms (top-left), extending off-screen west
     br = (f'<path d="M-60 4Q-20 2 0 5Q22 8.2 44 7.6Q70 5.2 92 8.7Q108 11 124 13L123.6 14.4Q108 13 92 11.2Q70 8.2 44 10.6Q22 11.6 0 8.2Q-20 5.4-60 7Z" fill="{c["branch"]}"/>'
           f'<path d="M30 9Q40 17 52 20.6Q62 23.6 70 22.6L70 23.4Q60 25 50 22Q39 18.4 29 9.8Z" fill="{c["branch"]}"/>'
@@ -386,3 +404,4 @@ for mode, name in (("day", "day"), ("night", "night")):
 (OUT / "moon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 68"><defs><radialGradient id="h"><stop offset=".4" stop-color="#e9f0ff" stop-opacity=".55"/><stop offset="1" stop-color="#e9f0ff" stop-opacity="0"/></radialGradient>'
                               '<mask id="m"><rect width="68" height="68" fill="#fff"/><circle cx="37.4" cy="14.6" r="5.2" fill="#000"/></mask></defs>'
                               '<circle cx="34" cy="17" r="12" fill="url(#h)"/><circle cx="34" cy="17" r="6" fill="#fbf7e4" mask="url(#m)"/></svg>')
+
