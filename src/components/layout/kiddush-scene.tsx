@@ -33,7 +33,15 @@ export function KiddushScene() {
     const fit = () => {
       if (!el.clientWidth || !el.clientHeight) return;
       const w = Math.max(720, 150 * el.clientWidth / el.clientHeight);
-      for (const svg of el.querySelectorAll("svg")) svg.setAttribute("viewBox", `${360 - w / 2} 0 ${w} 150`);
+      for (const svg of el.querySelectorAll("svg")) {
+        svg.setAttribute("viewBox", `${360 - w / 2} 0 ${w} 150`);
+        // Keep both edge gradients beyond the visible frame after rotation.
+        const span = Math.max(960, w + 2);
+        for (const shade of svg.querySelectorAll('rect[fill="url(#kd-vig)"], rect[fill="url(#kn-vig)"], rect[fill="url(#kn-dark)"]')) {
+          shade.setAttribute("x", String(360 - span / 2));
+          shade.setAttribute("width", String(span));
+        }
+      }
     };
     const resize = new ResizeObserver(fit);
     resize.observe(el);

@@ -33,7 +33,14 @@ export function HavdalahScene() {
     const fit = () => {
       if (!el.clientWidth || !el.clientHeight) return;
       const w = Math.max(720, 150 * el.clientWidth / el.clientHeight);
-      for (const svg of el.querySelectorAll("svg")) svg.setAttribute("viewBox", `${360 - w / 2} 0 ${w} 150`);
+      for (const svg of el.querySelectorAll("svg")) {
+        svg.setAttribute("viewBox", `${360 - w / 2} 0 ${w} 150`);
+        // The night shadow is translated 12 units to the right in the source.
+        const span = Math.max(960, w + 26);
+        const shadow = svg.querySelector('rect[fill="url(#hn-dark)"]');
+        shadow?.setAttribute("x", String(360 - span / 2));
+        shadow?.setAttribute("width", String(span));
+      }
     };
     const resize = new ResizeObserver(fit);
     resize.observe(el);
