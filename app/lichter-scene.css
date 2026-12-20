@@ -1,71 +1,85 @@
-/* Lichter (Shabbos Candles) animated header, mounted by src/components/layout/lichter-scene.tsx.
-   Day and night cross-fade; the sun sets behind the rooftops as the moon rises;
-   at night the candles light, flicker and warm the room, and the stars twinkle.
-   Everything stops for reduced motion or when celestial motion is turned off. */
+/* Shabbos Candles animated header, mounted by src/components/layout/lichter-scene.tsx.
+   A dining room on Friday. Light mode is Friday afternoon, with the candles
+   ready on their tray; dark mode is Shabbos. Switching to dark the sky turns to
+   sunset and, before the sun is down, the candles are lit one after the other;
+   then night falls and their light fills the room. Back to day is next Friday
+   afternoon, with the candles ready again.
+   Everything holds still for reduced motion or when celestial motion is off. */
 .beseder-lichter-scene { display: none; }
 html[data-theme="shabbos candles"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-lichter-scene[data-inline-ready="true"] {
   display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
 }
-/* Once the scene is in place, it replaces the static background image. */
+/* Once the scene is in place it replaces the static background. */
 html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance] body nav[aria-label="Main navigation"]:has(.beseder-lichter-scene[data-inline-ready="true"]) {
   background: none !important;
 }
 .beseder-lichter-scene > div { position: absolute; inset: 0; }
 .beseder-lichter-scene > div > svg { display: block; width: 100%; height: 100%; }
-/* The same matte bands lichter.css paints behind the art, one per layer. */
-.beseder-lichter-scene .lichter-day { background: linear-gradient(180deg,#F4E9D7 0 72%,#E7D7BE 73%,#FAF0E0 74% 100%); }
-.beseder-lichter-scene .lichter-night { background: linear-gradient(180deg,#272330 0 72%,#514650 73%,#49424F 74% 100%); opacity: 0; }
-html[data-appearance="dark"] .beseder-lichter-scene .lichter-night { opacity: 1; }
+.beseder-lichter-scene .lichter-day { background: #F4E6CB; }
+.beseder-lichter-scene .lichter-night { background: #27212F; opacity: 0; transition: opacity 1.2s cubic-bezier(.4,0,.2,1) .3s; }
+html[data-appearance="dark"] .beseder-lichter-scene .lichter-night { opacity: 1; transition: opacity 1s cubic-bezier(.4,0,.2,1) 2.2s; }
 
-/* Sun and moon: one sets behind the hills while the other rises. */
-.beseder-lichter-scene .lichter-sun { transform: translateY(0); }
-.beseder-lichter-scene .lichter-moon { transform: translateY(80px); }
-html[data-appearance="dark"] .beseder-lichter-scene .lichter-sun { transform: translateY(66px); }
-html[data-appearance="dark"] .beseder-lichter-scene .lichter-moon { transform: translateY(0); }
+/* Switching to dark, about 3.2s:
+     0-2.2s   Friday afternoon to sunset: the sky warms and the sun sinks
+     .9s      the first candle is lit
+     1.6s     the second candle, while it is still light
+     2.2-3.2s nightfall: the moon and stars come out and the candles light the room
+   Back to day (about 1.5s) is no rewind: night fades into next Friday
+   afternoon, with the candles ready again.
+   Transitions on the dark rules time the way in; on the base rules, the way back. */
+.beseder-lichter-scene .lc-celestial { transition: transform 1.2s cubic-bezier(.4,0,.2,1) .3s; }
+html[data-appearance="dark"] .beseder-lichter-scene .lc-celestial { transition: transform 1s cubic-bezier(.4,0,.2,1) 2.2s; }
+html[data-appearance="dark"] .beseder-lichter-scene .lichter-day .lc-celestial { transition: transform 2.4s cubic-bezier(.45,0,.6,1) .1s; }
+.beseder-lichter-scene [data-lc-body="sun"] { transform: translateY(0); }
+.beseder-lichter-scene [data-lc-body="moon"] { transform: translateY(46px); }
+html[data-appearance="dark"] .beseder-lichter-scene [data-lc-body="sun"] { transform: translateY(46px); }
+html[data-appearance="dark"] .beseder-lichter-scene [data-lc-body="moon"] { transform: translateY(0); }
 
-/* Candles: once the room has darkened, light one after the other, as if someone
-   were going down the line with a match. Each flame catches with a small flare. */
-.beseder-lichter-scene .lichter-ignite { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.2); opacity: 0; }
-html[data-appearance="dark"] .beseder-lichter-scene .lichter-ignite { transform: scale(1); opacity: 1; }
+/* Sunset light, in the window and across the room. */
+.beseder-lichter-scene .lc-dusk { opacity: 0; transition: opacity 0s; }
+html[data-appearance="dark"] .beseder-lichter-scene .lc-dusk { opacity: 1; transition: opacity 2s ease-in .1s; }
+html[data-appearance="dark"] .beseder-lichter-scene .lc-dusk-room { opacity: .32; }
 
-/* Candlelight on the room follows the candles: off until each one is lit. */
-.beseder-lichter-scene .lichter-lit { opacity: 0; }
-html[data-appearance="dark"] .beseder-lichter-scene .lichter-lit { opacity: 1; }
-html[data-appearance="dark"] .beseder-lichter-scene[data-ready="true"] .lichter-lit {
-  transition: opacity 1.1s ease-out; transition-delay: calc(1.1s + var(--lichter-candle, 0) * .9s);
+/* The candles are lit one after the other, each flame catching with a small flare. */
+.beseder-lichter-scene .lichter-day .lc-flame { opacity: 0; transition: opacity 0s; }
+.beseder-lichter-scene .lichter-day .lc-flame:not(.lc-pool) { transform-box: fill-box; transform-origin: 50% 80%; transform: scale(.2); transition: opacity 0s, transform 0s; }
+html[data-appearance="dark"] .beseder-lichter-scene .lichter-day .lc-flame:not(.lc-pool) {
+  opacity: 1; transform: scale(1);
+  transition: opacity .3s ease-out calc(.9s + var(--lc-i) * .7s), transform .7s cubic-bezier(.2,.9,.3,1.35) calc(.9s + var(--lc-i) * .7s);
 }
-.beseder-lichter-scene[data-ready="true"] .lichter-lit { transition: opacity .5s ease-in; }
+html[data-appearance="dark"] .beseder-lichter-scene .lichter-day .lc-pool { opacity: 1; transition: opacity 1s ease-out calc(1s + var(--lc-i) * .7s); }
 
-/* Transitions only after the first paint, so loading a page doesn't animate. */
-.beseder-lichter-scene[data-ready="true"] .lichter-night { transition: opacity 1.6s cubic-bezier(.4,0,.2,1); }
-.beseder-lichter-scene[data-ready="true"] :is(.lichter-sun,.lichter-moon) { transition: transform 1.6s cubic-bezier(.4,0,.2,1); }
-.beseder-lichter-scene[data-ready="true"] .lichter-ignite { transition: transform .7s cubic-bezier(.2,.8,.3,1.2), opacity .5s ease-out; }
-html[data-appearance="dark"] .beseder-lichter-scene[data-ready="true"] .lichter-ignite {
-  transition: transform .8s cubic-bezier(.2,.9,.3,1.35), opacity .35s ease-out;
-  transition-delay: calc(1s + var(--lichter-candle, 0) * .9s);
-}
-
-/* Living candlelight: a livelier flicker than the art's own, a breathing glow, twinkling stars. */
-.beseder-lichter-scene .shabbos-flame { animation: lichter-scene-flicker 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 92%; }
-.beseder-lichter-scene .shabbos-halo { animation: lichter-scene-halo 2.4s ease-in-out infinite; }
-.beseder-lichter-scene .lichter-glow { animation: lichter-scene-glow 4.8s ease-in-out infinite; }
-.beseder-lichter-scene .lichter-star { animation: lichter-scene-twinkle 3.6s ease-in-out infinite; }
-@keyframes lichter-scene-flicker {
+/* Living candlelight: a flickering flame, a breathing halo and glow, twinkling stars. */
+.beseder-lichter-scene .lc-tongue { transform-box: fill-box; transform-origin: 50% 92%; animation: lc-flicker 2.4s ease-in-out infinite; }
+.beseder-lichter-scene .lc-flame[style*="--lc-i:1"] .lc-tongue { animation-delay: -1.1s; }
+.beseder-lichter-scene .lc-halo { animation: lc-halo 2.4s ease-in-out infinite; }
+.beseder-lichter-scene .lichter-night .lc-pool { animation: lc-glow 4.8s ease-in-out infinite; }
+.beseder-lichter-scene .lc-twinkle { animation: lc-twinkle 3.4s ease-in-out infinite alternate; }
+.beseder-lichter-scene .lc-lit { animation: lc-lit 6s ease-in-out infinite alternate; }
+@keyframes lc-flicker {
   0%,100% { transform: rotate(-1.5deg) scale(1, 1); }
   20% { transform: rotate(2.5deg) scale(.96, .92); }
   41% { transform: rotate(-2.5deg) scale(1.02, 1.07); }
   63% { transform: rotate(1deg) scale(.98, .95); }
   82% { transform: rotate(-.5deg) scale(1.01, 1.04); }
 }
-@keyframes lichter-scene-halo { 0%,100% { opacity: .82; } 20% { opacity: .68; } 41% { opacity: .95; } 63% { opacity: .74; } }
-@keyframes lichter-scene-glow { 0%,100% { opacity: var(--lichter-base, 1); } 50% { opacity: calc(var(--lichter-base, 1) * .72); } }
-@keyframes lichter-scene-twinkle { 0%,100% { opacity: var(--lichter-base, 1); } 50% { opacity: calc(var(--lichter-base, 1) * .3); } }
+@keyframes lc-halo { 0%,100% { opacity: .85; } 20% { opacity: .7; } 41% { opacity: 1; } 63% { opacity: .76; } }
+@keyframes lc-glow { 0%,100% { opacity: 1; } 50% { opacity: .78; } }
+@keyframes lc-twinkle { from { opacity: .35; } to { opacity: 1; } }
+@keyframes lc-lit { 0%, 70% { opacity: 1; } 100% { opacity: .55; } }
 
-html[data-celestial-motion="off"] .beseder-lichter-scene *,
-html[data-celestial-motion="off"] .beseder-lichter-scene > div { transition: none !important; animation: none !important; }
+/* Only the visible layer animates. */
+html[data-appearance="light"] .beseder-lichter-scene .lichter-night *,
+html[data-appearance="light"] .beseder-lichter-scene .lichter-day * { animation-play-state: paused; }
+
+html[data-celestial-motion="off"] .beseder-lichter-scene :is(.lichter-night, .lc-celestial, .lc-dusk, .lc-flame) { transition: none !important; }
+html[data-celestial-motion="off"] .beseder-lichter-scene * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .beseder-lichter-scene *, .beseder-lichter-scene > div { transition: none !important; animation: none !important; }
+  .beseder-lichter-scene :is(.lichter-night, .lc-celestial, .lc-dusk, .lc-flame) { transition: none !important; }
+  .beseder-lichter-scene * { animation: none !important; }
 }
 
-/* In daylight the night layer is invisible: pause its animations to save battery. */
-html[data-appearance="light"] .beseder-lichter-scene .lichter-night * { animation-play-state: paused; }
+/* Keep the app name legible over the wall. It changes only once the room has
+   changed, so it never sits light-on-light or dark-on-dark. */
+html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-lichter-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #4E3F2E !important; text-shadow: 0 0 4px #F6EAD2, 0 0 10px #F6EAD2 !important; transition: color .4s 1s, text-shadow .4s 1s; }
+html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-lichter-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #FFF5E6 !important; text-shadow: 0 0 5px #221C2A, 0 0 10px #221C2A !important; transition: color .4s 2.5s, text-shadow .4s 2.5s; }

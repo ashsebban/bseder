@@ -452,8 +452,11 @@ def sunbeam(s: Svg):
 
 
 def vignette(s: Svg, c, strength: float):
-    s.lin("vig", [(0, c["shadow"], strength), (.18, c["shadow"], 0), (.82, c["shadow"], 0), (1, c["shadow"], strength)], x2=1, y2=0)
-    s.add(f'<rect x="-120" y="0" width="960" height="150" fill="{s.ref("vig")}"/>')
+    # A soft oval of shade that holds its edge colour all the way out, so very
+    # wide headers have no seam where the shading would otherwise stop.
+    s.defs.append(f'<radialGradient id="{s.id("vig")}" gradientUnits="userSpaceOnUse" cx="360" cy="80" r="470" gradientTransform="translate(0 52) scale(1 .35)">'
+                  f'<stop offset=".5" stop-color="{c["shadow"]}" stop-opacity="0"/><stop offset="1" stop-color="{c["shadow"]}" stop-opacity="{fmt(strength)}"/></radialGradient>')
+    s.add(f'<rect x="{FAR_L}" y="0" width="{FAR_R - FAR_L}" height="150" fill="{s.ref("vig")}"/>')
 
 
 def build(mode: str) -> str:

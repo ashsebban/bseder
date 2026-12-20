@@ -98,16 +98,14 @@ html[data-theme="shabbos candles"][data-appearance="dark"] {
   --color-success-soft: 79 62 60;
 }
 
-/* Header: contain the complete panorama instead of stretching the old small
-   portrait-art slot. Always leave controls on their original interactive layers. */
-/* Beat the legacy Shabbos textile header (which also matches data-appearance
-   and used an !important background). The body qualifier gives this rule
-   strictly greater specificity even if CSS chunks change order. */
+/* Header: the dining-room panorama, at the same scale and height as the other
+   Shabbos scenes (src/components/layout/lichter-scene.tsx animates it; this is
+   the still version shown until it loads). Beat the legacy Shabbos textile
+   header, which also matches data-appearance and uses !important; the body
+   qualifier keeps this rule more specific even if CSS chunks change order. */
 html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance] body nav[aria-label="Main navigation"] {
   isolation: isolate;
-  background: var(--lichter-art) center / contain no-repeat,var(--lichter-header-fill) !important;
-  border-bottom: 0 !important;
-  box-shadow: none !important;
+  background: var(--lichter-art) center / cover no-repeat,var(--lichter-header-fill) !important;
 }
 html[data-theme="shabbos candles"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,
 html[data-theme="shabbos candles"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
@@ -117,48 +115,8 @@ html[data-theme="shabbos candles"][data-theme-art="custom"] nav[aria-label="Main
   position: relative;
   z-index: 2;
 }
-html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-nav-brand {
-  background: rgb(var(--color-surface) / .94);
-  border-radius: 12px;
-  padding: 4px 8px 4px 5px;
-}
-html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-nav-brand > span {
-  color: var(--lichter-ink) !important;
-  text-shadow: none !important;
-}
-@media (min-width: 768px) {
-  html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-nav-links {
-    background: rgb(var(--color-surface) / .94);
-    border-radius: 10px;
-  }
-}
-html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-bloom-continuation {
-  display: block;
-  position: sticky;
-  top: var(--beseder-nav-height);
-  z-index: 38;
-  margin: 0;
-  height: 12px;
-  overflow: hidden;
-  isolation: isolate;
-  pointer-events: none;
-  background: var(--lichter-ground);
-}
-html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-bloom-continuation > span {
-  display: none;
-}
-html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-bloom-continuation::before {
-  content: none;
-}
-html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-bloom-continuation::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg,transparent,var(--lichter-page-top));
-  pointer-events: none;
-}
 .beseder-theme-preview-header[data-preview-theme="shabbos candles"][data-preview-mode] {
-  background: var(--lichter-art) center / contain no-repeat,var(--lichter-header-fill) !important;
+  background: var(--lichter-art) center / cover no-repeat,var(--lichter-header-fill) !important;
 }
 .beseder-theme-mini[data-preview-theme="shabbos candles"][data-preview-mode] .beseder-preview-card { background: var(--lichter-hero) !important; }
 .beseder-theme-mini[data-preview-theme="shabbos candles"][data-preview-mode] .beseder-preview-secondary { background: var(--lichter-active) !important; }

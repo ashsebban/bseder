@@ -3,11 +3,10 @@
 
 Day:   Friday morning. Two raw braids wait on the pastry board, with the egg
        wash and eggs beside them, while flour dust drifts in the sunbeam.
-Dusk:  while it is still light they rise, go into the oven, which lights up
-       with them inside, and come out golden brown and steaming. Then the
-       oven is turned off and the sun sets.
-Night: Shabbos. Stars over the rooftops, the oven off, and the challahs under
-       their embroidered cover, as they are covered for Kiddush.
+Dusk:  as the sun sets they rise, go into the oven, which lights up with them
+       inside, and come out golden brown and steaming; the oven is turned off.
+Night: Shabbos. Stars over the rooftops, the oven off, and the fresh challahs
+       still steaming on the board.
 
 The component (src/components/layout/challah-scene.tsx) cross-fades the two
 layers and app/challah-scene.css animates the pieces tagged with cs-* classes.
