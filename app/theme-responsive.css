@@ -96,6 +96,10 @@ html[data-appearance] { background-color: rgb(var(--color-canvas)); }
      phones. Keep the shared sun/moon column aligned to the 960-unit scene. */
   html[data-theme-art="custom"]:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"]) {
     --city-scene-ratio: 11.707317;
+    /* Grow only enough for the native panoramic art to span a rotated
+       phone, without stretching it or fading into a blank foreground. */
+    --beseder-nav-height: max(64px, calc(100vw / var(--city-scene-ratio)));
+    scroll-padding-top: calc(var(--beseder-nav-height) + 8px);
   }
   html[data-theme-art="custom"][data-theme="jerusalem"] {
     --city-scene-ratio: 15.483871;
@@ -109,11 +113,11 @@ html[data-appearance] { background-color: rgb(var(--color-canvas)); }
   html[data-theme-art="custom"]:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"])
     nav[aria-label="Main navigation"]::after {
     inset: 0 auto 0 50%;
-    width: min(100%, calc(var(--beseder-nav-height) * var(--city-scene-ratio)));
+    width: 100%;
     transform: translateX(-50%);
     background-size: auto 100%;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   /* Restore quiet, high-contrast backing on the seasons' intentionally
      transparent controls when scenery fills the wider band. */

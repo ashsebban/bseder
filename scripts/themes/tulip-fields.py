@@ -21,6 +21,7 @@ Render at 3x (5850 x 204), WebP quality 86, as for the other Bloom themes.
 """
 import colorsys, io, pathlib, re, subprocess
 from PIL import Image
+from bloom_panorama import tulip_field
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / "public/themes/bloom"
@@ -165,8 +166,8 @@ def sprites():
     (OUT / "moon.svg").write_text(moon)
 
 def main():
-    d_src = (SRC / "tulip-day.svg").read_text()
-    n_src = (SRC / "tulip-night.svg").read_text()
+    d_src = tulip_field((SRC / "tulip-day.svg").read_text(), "day")
+    n_src = tulip_field((SRC / "tulip-night.svg").read_text(), "night")
     d, n = day(d_src), night(n_src)
     (OUT / "day.svg.tmp").write_text(d)
     (OUT / "night.svg.tmp").write_text(n)
