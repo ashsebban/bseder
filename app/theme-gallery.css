@@ -173,11 +173,36 @@
 .beseder-gallery-art[data-preview-theme="sunrise & sunset"][data-preview-mode="light"] { background-position: 26% center; }
 .beseder-gallery-art[data-preview-theme="sunrise & sunset"][data-preview-mode="dark"] { background-position: 74% center; }
 .beseder-gallery-art[data-preview-theme="havdalah"][data-preview-mode="light"] { background-position: 60% center; }
-.beseder-gallery-art[data-gallery-variant="tile"]:is([data-preview-theme="spring"],[data-preview-theme="summer"],[data-preview-theme="autumn"],[data-preview-theme="winter"])[data-preview-mode="light"] {
-  background: var(--landscape-day) calc(50% + 34px) bottom / auto 72% no-repeat,
-    var(--season-sun-art) calc(50% + 44px) 12% / auto 36% no-repeat, var(--sky-day);
+/* Dedicated 16:9 compositions derived from the approved season and sakura artwork.
+   The banner-sized current-theme preview still uses the live scene layers. These
+   lightweight stills preserve both foreground motifs and scenery at card size. */
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="spring"][data-preview-mode="light"] {
+  background: url("/themes/gallery/spring-day.webp") center / cover no-repeat, var(--gallery-fallback);
 }
-.beseder-gallery-art[data-gallery-variant="tile"]:is([data-preview-theme="spring"],[data-preview-theme="summer"],[data-preview-theme="autumn"],[data-preview-theme="winter"])[data-preview-mode="dark"] {
-  background: var(--landscape-night) calc(50% + 34px) bottom / auto 72% no-repeat,
-    var(--season-moon-art) calc(50% + 44px) 12% / auto 36% no-repeat, var(--sky-night);
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="spring"][data-preview-mode="dark"] {
+  background: url("/themes/gallery/spring-night.webp") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="summer"][data-preview-mode="light"] {
+  background: url("/themes/gallery/summer-day.webp") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="summer"][data-preview-mode="dark"] {
+  background: url("/themes/gallery/summer-night.webp") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="autumn"][data-preview-mode="light"] {
+  background: url("/themes/gallery/autumn-day.webp") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="autumn"][data-preview-mode="dark"] {
+  background: url("/themes/gallery/autumn-night.webp") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="winter"][data-preview-mode="light"] {
+  background: url("/themes/gallery/winter-day.webp") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="winter"][data-preview-mode="dark"] {
+  background: url("/themes/gallery/winter-night.webp") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="cherry blossom lake"][data-preview-mode="light"] {
+  background: url("/themes/gallery/cherry-day.webp") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="cherry blossom lake"][data-preview-mode="dark"] {
+  background: url("/themes/gallery/cherry-night.webp") center / cover no-repeat, var(--gallery-fallback);
 }
