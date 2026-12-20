@@ -430,27 +430,6 @@ def oven(s: Svg, c, rng: random.Random, night: bool):
     s.add(f'<rect x="{gx + 4}" y="{gy + 3}" width="{fmt(gw * .3)}" height="1.6" rx=".8" fill="#FFFFFF" opacity="{".22" if night else ".12"}"/>')
 
 
-def challah_cover(s: Svg, c):
-    """When Shabbos begins the embroidered cover is laid over the challahs,
-    as they are covered for Kiddush. The braided ends still show."""
-    base = COUNTER_Y - 4.6
-    l, r, top = 268, 452, base - 25
-    d = (f"M{l} {base + 1} C{l - 2} {base - 10} {l + 6} {top + 4} {l + 22} {top + 2} "
-         f"C{l + 60} {top - 2} {r - 60} {top - 2} {r - 22} {top + 2} "
-         f"C{r - 6} {top + 4} {r + 2} {base - 10} {r} {base + 1} Z")
-    s.lin("cover", [(0, "#EDE4D4"), (1, "#C9BBA0")])
-    parts = [f'<path d="{d}" fill="{s.ref("cover")}" stroke="#B9A47E" stroke-width=".8"/>',
-             f'<path d="M{l + 4} {base - 3} H{r - 4}" stroke="#C99A3B" stroke-width="1.4"/>',
-             f'<path d="M{l + 6} {base - 6} H{r - 6}" stroke="#C99A3B" stroke-width=".6" stroke-dasharray="1.6 1.2"/>']
-    for k in range(9):
-        x = 304 + k * 14
-        parts.append(f'<path d="M{x} {top + 10} l3 -3 l3 3 l-3 3Z" fill="#3E5F98"/>')
-    for k in range(int((r - l - 8) / 4)):
-        x = l + 4 + k * 4
-        parts.append(f'<path d="M{x} {base} v2.4" stroke="#C99A3B" stroke-width=".7"/>')
-    s.add(f'<g class="cs-cover">{"".join(parts)}</g>')
-
-
 def contact_shadow(s: Svg, c, cx: float, rx: float, opacity: float = .22):
     s.add(f'<ellipse cx="{fmt(cx)}" cy="{COUNTER_Y + .4}" rx="{fmt(rx)}" ry="2.2" fill="{c["shadow"]}" opacity="{fmt(opacity)}"/>')
 
@@ -487,7 +466,6 @@ def build(mode: str) -> str:
         contact_shadow(s, c, 360, 126, .35)
         board(s, c)
         loaves(s, c, rng, night)
-        challah_cover(s, c)
     else:
         sunbeam(s, rng)
         baking_station(s, c, rng)

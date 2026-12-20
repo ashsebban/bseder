@@ -2,8 +2,8 @@
    A Friday kitchen. Light mode is Friday before Shabbos; dark mode is Shabbos.
    By day two raw braids wait on the pastry board in the morning sun. Switching
    to dark, the afternoon runs out: the sky turns to sunset while the braids
-   rise, bake and come out golden; the oven goes off as the sun goes down, the
-   stars come out, and the cover is laid over the challahs for Shabbos.
+   rise, bake and come out golden; the oven goes off as the sun goes down and
+   the stars come out over the fresh challahs, still steaming, ready for Shabbos.
    Back to day is the next Friday morning, with fresh dough on the board.
    Everything holds still for reduced motion or when celestial motion is off. */
 .beseder-challah-scene { display: none; }
@@ -48,7 +48,7 @@ html[data-appearance="dark"] .beseder-challah-scene [data-cs-body="moon"] { tran
      1.9s     out they come, golden and steaming
      2.2s     the oven is turned off before Shabbos
      2.4-3.4s dusk to night: the window darkens, the moon and stars come out
-     3.4s     Shabbos: the cover is laid over the challahs
+              over the golden challahs, still steaming on the board
    Back to day (about 1.5s) is no rewind: it is the next Friday morning, so
    night fades and fresh raw dough is on the board.
    Each step is a one-way transition, so nothing replays when a page loads.
@@ -61,11 +61,7 @@ html[data-appearance="dark"] .beseder-challah-scene .cs-raw { transform: scale(1
 html[data-appearance="dark"] .beseder-challah-scene .cs-baked { opacity: 1; transform: translateY(0); transition: opacity .4s 1.9s, transform .4s cubic-bezier(.2,.8,.3,1) 1.9s; }
 .beseder-challah-scene .cs-rest { opacity: 0; transition: opacity .3s; }
 html[data-appearance="dark"] .beseder-challah-scene .cs-rest { opacity: 1; transition: opacity .5s 2s; }
-.beseder-challah-scene .cs-steam-hold { opacity: 1; transition: opacity 0s .3s; }
-html[data-appearance="dark"] .beseder-challah-scene .cs-steam-hold { opacity: 0; transition: opacity .4s 3.4s; }
-.beseder-challah-scene .cs-cover { opacity: 0; transform: translateY(-8px); transition: opacity .3s, transform .3s; }
-html[data-appearance="dark"] .beseder-challah-scene .cs-cover { opacity: 1; transform: translateY(0); transition: opacity .5s 3.4s, transform .5s cubic-bezier(.2,.8,.3,1) 3.4s; }
-/* Sunset light: in the window and across the kitchen. Under the night layer
+html[data-appearance="dark"] html[data-appearance="dark"] /* Sunset light: in the window and across the kitchen. Under the night layer
    on the way back, so it can reset at once. */
 .beseder-challah-scene .cs-dusk { opacity: 0; transition: opacity 0s; }
 html[data-appearance="dark"] .beseder-challah-scene .cs-dusk { opacity: 1; transition: opacity 2.2s ease-in .1s; }
@@ -104,11 +100,11 @@ html[data-appearance="dark"] .beseder-challah-scene .challah-day * { animation-p
 @keyframes cs-twinkle { from { opacity: .35; } to { opacity: 1; } }
 @keyframes cs-lit { 0%, 70% { opacity: 1; } 100% { opacity: .55; } }
 
-html[data-celestial-motion="off"] .beseder-challah-scene :is(.challah-night, .cs-celestial, .cs-raw, .cs-baked, .cs-rest, .cs-steam-hold, .cs-cover, .cs-oven-on, .cs-oven-load, .cs-oven-cool, .cs-dusk) { transition: none !important; }
+html[data-celestial-motion="off"] .beseder-challah-scene :is(.challah-night, .cs-celestial, .cs-raw, .cs-baked, .cs-rest, .cs-oven-on, .cs-oven-load, .cs-oven-cool, .cs-dusk) { transition: none !important; }
 html[data-celestial-motion="off"] .beseder-challah-scene * { animation: none !important; }
 html[data-celestial-motion="off"] .beseder-challah-scene .cs-steam { opacity: .4; }
 @media (prefers-reduced-motion: reduce) {
-  .beseder-challah-scene :is(.challah-night, .cs-celestial, .cs-raw, .cs-baked, .cs-rest, .cs-steam-hold, .cs-cover, .cs-oven-on, .cs-oven-load, .cs-oven-cool, .cs-dusk) { transition: none !important; }
+  .beseder-challah-scene :is(.challah-night, .cs-celestial, .cs-raw, .cs-baked, .cs-rest, .cs-oven-on, .cs-oven-load, .cs-oven-cool, .cs-dusk) { transition: none !important; }
   .beseder-challah-scene * { animation: none !important; }
   .beseder-challah-scene .cs-steam { opacity: .4; }
 }
