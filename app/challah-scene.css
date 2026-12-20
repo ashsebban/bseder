@@ -1,7 +1,10 @@
 /* Challah animated header, mounted by src/components/layout/challah-scene.tsx.
-   A Friday kitchen: by day the dough is being made while flour dust drifts in the
-   sunbeam; as night falls the challahs rise and brown in the oven, then rest on
-   the board, steaming, and stars come out over the rooftops.
+   A Friday kitchen. Light mode is Friday before Shabbos; dark mode is Shabbos.
+   By day two raw braids wait on the pastry board in the morning sun. Switching
+   to dark, the afternoon runs out: the sky turns to sunset while the braids
+   rise, bake and come out golden; the oven goes off as the sun goes down and
+   the stars come out over the fresh challahs, still steaming, ready for Shabbos.
+   Back to day is the next Friday morning, with fresh dough on the board.
    Everything holds still for reduced motion or when celestial motion is off. */
 .beseder-challah-scene { display: none; }
 html[data-theme="challah"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-challah-scene[data-inline-ready="true"] {
@@ -20,11 +23,14 @@ html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-la
 .beseder-challah-scene > div { position: absolute; inset: 0; }
 .beseder-challah-scene > div > svg { display: block; width: 100%; height: 100%; }
 .beseder-challah-scene .challah-day { background: #F6EAD3; }
-.beseder-challah-scene .challah-night { background: #1F3047; opacity: 0; transition: opacity 1.6s cubic-bezier(.4,0,.2,1); }
-html[data-appearance="dark"] .beseder-challah-scene .challah-night { opacity: 1; }
+.beseder-challah-scene .challah-night { background: #1F3047; opacity: 0; transition: opacity 1.2s cubic-bezier(.4,0,.2,1) .3s; }
+html[data-appearance="dark"] .beseder-challah-scene .challah-night { opacity: 1; transition: opacity 1s cubic-bezier(.4,0,.2,1) 2.4s; }
 
 /* The sun sinks below the rooftops as the moon rises in the window. */
-.beseder-challah-scene .cs-celestial { transition: transform 1.6s cubic-bezier(.4,0,.2,1); }
+.beseder-challah-scene .cs-celestial { transition: transform 1.2s cubic-bezier(.4,0,.2,1) .3s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-celestial { transition: transform 1s cubic-bezier(.4,0,.2,1) 2.4s; }
+/* Going to dark the sun starts sinking at once, so the sky moves with the story. */
+html[data-appearance="dark"] .beseder-challah-scene .challah-day .cs-celestial { transition: transform 2.6s cubic-bezier(.45,0,.6,1) .1s; }
 .beseder-challah-scene [data-cs-body="sun"] { transform: translateY(0); }
 .beseder-challah-scene [data-cs-body="moon"] { transform: translateY(46px); }
 html[data-appearance="dark"] .beseder-challah-scene [data-cs-body="sun"] { transform: translateY(46px); }
@@ -34,21 +40,40 @@ html[data-appearance="dark"] .beseder-challah-scene [data-cs-body="moon"] { tran
 .beseder-challah-scene .cs-dust { animation: cs-dust 9s ease-in-out infinite; }
 .beseder-challah-scene .cs-beam { animation: cs-beam 7s ease-in-out infinite alternate; }
 
-/* Evening: the oven lights and we watch the braids rise and brown through its
-   window. Then they come out: the oven dims and the challahs rest on the board.
-   Going back to day resets quickly; the night layer is fading out anyway. */
-.beseder-challah-scene :is(.cs-oven-rise, .cs-rest) { transform-box: fill-box; transform-origin: 50% 100%; }
-.beseder-challah-scene .cs-oven-rise { transform: scale(.9, .55); transition: transform .3s; }
-.beseder-challah-scene .cs-oven-crust { opacity: 0; transition: opacity .3s; }
-.beseder-challah-scene .cs-oven-load { opacity: 1; transition: opacity .3s; }
-.beseder-challah-scene :is(.cs-oven-glow, .cs-oven-spill, .cs-oven-light) { opacity: 1; transition: opacity .3s; }
-.beseder-challah-scene .cs-rest { opacity: 0; transform: translateY(3px); transition: opacity .3s, transform .3s; }
-html[data-appearance="dark"] .beseder-challah-scene .cs-oven-rise { transform: scale(1); transition: transform 2.6s cubic-bezier(.3,.7,.3,1) .6s; }
-html[data-appearance="dark"] .beseder-challah-scene .cs-oven-crust { opacity: 1; transition: opacity 1.6s ease-in 1.6s; }
-html[data-appearance="dark"] .beseder-challah-scene .cs-oven-load { opacity: 0; transition: opacity .5s 3.6s; }
-html[data-appearance="dark"] .beseder-challah-scene :is(.cs-oven-glow, .cs-oven-spill) { opacity: .35; transition: opacity 1.4s 3.8s; }
-html[data-appearance="dark"] .beseder-challah-scene .cs-oven-light { opacity: 0; transition: opacity .4s 3.8s; }
-html[data-appearance="dark"] .beseder-challah-scene .cs-rest { opacity: 1; transform: translateY(0); transition: opacity .8s 3.9s, transform .8s cubic-bezier(.2,.8,.3,1) 3.9s; }
+/* Switching to dark, about 4s. The clock and the bread move together, so the
+   kitchen is never sunny while the app is dark:
+     0-2.4s   afternoon to sunset: the sky warms to orange and the sun sinks
+     .2-1s    the braids rise on the board
+     1.1s     into the oven: the board empties and the oven lights up
+     1.9s     out they come, golden and steaming
+     2.2s     the oven is turned off before Shabbos
+     2.4-3.4s dusk to night: the window darkens, the moon and stars come out
+              over the golden challahs, still steaming on the board
+   Back to day (about 1.5s) is no rewind: it is the next Friday morning, so
+   night fades and fresh raw dough is on the board.
+   Each step is a one-way transition, so nothing replays when a page loads.
+   Transitions on the dark rules time the way in; on the base rules, the way back. */
+.beseder-challah-scene .cs-raw { transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.9, .64); opacity: 1;
+  transition: opacity .5s .6s, transform 0s .5s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-raw { transform: scale(1); opacity: 0;
+  transition: transform .8s cubic-bezier(.3,.7,.3,1) .2s, opacity .25s ease-in 1.1s; }
+.beseder-challah-scene .cs-baked { opacity: 0; transform: translateY(6px); transition: opacity .5s .3s, transform 0s .8s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-baked { opacity: 1; transform: translateY(0); transition: opacity .4s 1.9s, transform .4s cubic-bezier(.2,.8,.3,1) 1.9s; }
+.beseder-challah-scene .cs-rest { opacity: 0; transition: opacity .3s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-rest { opacity: 1; transition: opacity .5s 2s; }
+html[data-appearance="dark"] html[data-appearance="dark"] /* Sunset light: in the window and across the kitchen. Under the night layer
+   on the way back, so it can reset at once. */
+.beseder-challah-scene .cs-dusk { opacity: 0; transition: opacity 0s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-dusk { opacity: 1; transition: opacity 2.2s ease-in .1s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-dusk-room { opacity: .38; }
+html[data-appearance="dark"] .beseder-challah-scene .challah-day :is(.cs-beam, .cs-dust) { opacity: 0 !important; transition: opacity 1.6s .3s; }
+/* The oven: lit while the braids are inside, off before sunset. */
+.beseder-challah-scene .cs-oven-on { opacity: 0; transition: opacity .2s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-oven-on { opacity: 1; transition: opacity .3s 1.15s; }
+.beseder-challah-scene .cs-oven-load { opacity: 1; transition: opacity 0s .3s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-oven-load { opacity: 0; transition: opacity .25s 1.8s; }
+.beseder-challah-scene .cs-oven-cool { opacity: 1; transition: opacity 0s .3s; }
+html[data-appearance="dark"] .beseder-challah-scene .cs-oven-cool { opacity: 0; transition: opacity .5s 2.2s; }
 
 /* Fresh from the oven. */
 .beseder-challah-scene .cs-steam { opacity: 0; animation: cs-steam 3.6s ease-out infinite; }
@@ -75,29 +100,32 @@ html[data-appearance="dark"] .beseder-challah-scene .challah-day * { animation-p
 @keyframes cs-twinkle { from { opacity: .35; } to { opacity: 1; } }
 @keyframes cs-lit { 0%, 70% { opacity: 1; } 100% { opacity: .55; } }
 
-html[data-celestial-motion="off"] .beseder-challah-scene :is(.challah-night, .cs-celestial, .cs-oven-rise, .cs-oven-crust, .cs-oven-load, .cs-oven-glow, .cs-oven-spill, .cs-oven-light, .cs-rest) { transition: none !important; }
+html[data-celestial-motion="off"] .beseder-challah-scene :is(.challah-night, .cs-celestial, .cs-raw, .cs-baked, .cs-rest, .cs-oven-on, .cs-oven-load, .cs-oven-cool, .cs-dusk) { transition: none !important; }
 html[data-celestial-motion="off"] .beseder-challah-scene * { animation: none !important; }
 html[data-celestial-motion="off"] .beseder-challah-scene .cs-steam { opacity: .4; }
 @media (prefers-reduced-motion: reduce) {
-  .beseder-challah-scene :is(.challah-night, .cs-celestial, .cs-oven-rise, .cs-oven-crust, .cs-oven-load, .cs-oven-glow, .cs-oven-spill, .cs-oven-light, .cs-rest) { transition: none !important; }
+  .beseder-challah-scene :is(.challah-night, .cs-celestial, .cs-raw, .cs-baked, .cs-rest, .cs-oven-on, .cs-oven-load, .cs-oven-cool, .cs-dusk) { transition: none !important; }
   .beseder-challah-scene * { animation: none !important; }
   .beseder-challah-scene .cs-steam { opacity: .4; }
 }
 
-/* Keep the app name legible over the shelf and flour bowl. */
-html[data-theme="challah"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #4A3523; text-shadow: 0 0 4px #F8EEDC, 0 0 10px #F8EEDC; }
-html[data-theme="challah"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #FFF1DC; text-shadow: 0 0 5px #1A2940, 0 0 10px #1A2940; }
+/* Keep the app name legible over the wall. It changes only once the kitchen
+   has changed (after sunset going to dark, once it is light going to day),
+   so it never sits light-on-light or dark-on-dark. */
+html[data-theme="challah"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #4A3523; text-shadow: 0 0 4px #F8EEDC, 0 0 10px #F8EEDC; transition: color .4s 1.1s, text-shadow .4s 1.1s; }
+html[data-theme="challah"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #FFF1DC; text-shadow: 0 0 5px #1A2940, 0 0 10px #1A2940; transition: color .4s 2.7s, text-shadow .4s 2.7s; }
 
 /* Challah colours follow the kitchen: cream and honey wood by day; moonlit navy
-   with honey and golden crust at night (replaces the older brown night palette). */
+   with baked-crust amber at night, deeper than butter yellow (replaces the older
+   brown night palette). */
 html[data-theme="challah"][data-appearance="dark"],[data-preview-theme="challah"][data-preview-mode="dark"] {
   --challah-final-band: linear-gradient(110deg,#15223A,#24374F 55%,#1A2940);
   --shabbos-canvas: radial-gradient(ellipse at 50% 0%,#F1C7891A,transparent 60%),linear-gradient(160deg,#15223A,#1B2B46);
   --beseder-custom-feature: #1E2F49;
-  --shabbos-primary: linear-gradient(115deg,#E9C58D,#F6D9A8);
+  --shabbos-primary: linear-gradient(115deg,#C8873F,#DDA35E);
   --shabbos-primary-ink: #15223A;
   --shabbos-progress: linear-gradient(90deg,#D99A4E,#F1C789);
-  --shabbos-nav: linear-gradient(120deg,#E9C58D,#F6D9A8);
+  --shabbos-nav: linear-gradient(120deg,#C8873F,#DDA35E);
   --shabbos-secondary: linear-gradient(120deg,#2C4566,#3A5677);
 }
 html[data-theme="challah"][data-appearance="light"],[data-preview-theme="challah"][data-preview-mode="light"] {
@@ -128,11 +156,18 @@ html[data-theme="challah"][data-appearance="light"] {
   --color-secondary-line: 183 198 208 !important;
 }
 html[data-theme="challah"][data-appearance="dark"] {
+  --color-brand: 221 163 94 !important;
+  --color-brand-strong: 230 182 124 !important;
+  --color-brand-text: 221 163 94 !important;
+  --color-brand-soft: 62 58 62 !important;
+  --color-brand-foreground: 21 34 58 !important;
+  --color-selection-solid: 221 163 94 !important;
+  --color-selection-foreground: 21 34 58 !important;
   --color-destructive: 229 140 104 !important;
   --color-destructive-strong: 242 180 154 !important;
   --color-destructive-soft: 44 69 102 !important;
   --color-destructive-line: 78 104 136 !important;
-  --color-success: 241 199 137 !important;
+  --color-success: 221 163 94 !important;
   --color-success-soft: 58 46 34 !important;
   --color-warning: 226 150 74 !important;
   --color-warning-strong: 236 187 137 !important;
@@ -143,4 +178,7 @@ html[data-theme="challah"][data-appearance="dark"] {
   --color-secondary-line: 78 104 136 !important;
 }
 html[data-theme="challah"][data-appearance] .theme-secondary { color: rgb(var(--color-secondary)); }
+/* At night a done checkmark is baked crust with a navy tick, so the tick stays legible. */
+html[data-theme="challah"][data-appearance="dark"] button[aria-pressed="true"].bg-success { background: linear-gradient(120deg,#C8873F,#DDA35E); border-color: #C8873F; }
+html[data-theme="challah"][data-appearance="dark"] button[aria-pressed="true"].bg-success > svg { color: #15223A; }
 html[data-theme="challah"][data-appearance] :is(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) { color: rgb(var(--color-warning-strong)); }

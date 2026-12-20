@@ -6,6 +6,7 @@ generation, mirrored hero objects, raster textures, or repeated scene tiles.
 Run with Python 3 from any directory.
 """
 from pathlib import Path
+from chagim_mishkan_finish import finish
 import math
 import random
 import re
@@ -369,9 +370,10 @@ def main():
         out=ROOT/"public/themes"/group;out.mkdir(parents=True,exist_ok=True)
         for slug,fn in items.items():
             for mode in ("day","night"):
-                data=fn(mode=="night")
+                data=finish(slug, mode=="night", fn(mode=="night"))
                 ET.fromstring(data)
                 (out/f"{slug}-{mode}.svg").write_text(data)
 
 if __name__=="__main__":
     main()
+

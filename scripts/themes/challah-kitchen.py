@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Challah theme header: a Friday kitchen, drawn as two SVG panoramas.
 
-Day:   the dough is being made: a flour well with an egg, the mixing bowl and
-       spoon, eggs and oil, flour dust drifting in the sunbeam. Oven off.
-Night: the oven under the counter lights and two braids rise and brown in its
-       window; then the counter is clean and the finished challahs rest on a
-       board, steaming, while the oven cools and stars come out.
+Day:   Friday morning. Two raw braids wait on the pastry board, with the egg
+       wash and eggs beside them, while flour dust drifts in the sunbeam.
+Dusk:  while it is still light they rise, go into the oven, which lights up
+       with them inside, and come out golden brown and steaming. Then the
+       oven is turned off and the sun sets.
+Night: Shabbos. Stars over the rooftops, the oven off, and the challahs under
+       their embroidered cover, as they are covered for Kiddush.
 
 The component (src/components/layout/challah-scene.tsx) cross-fades the two
 layers and app/challah-scene.css animates the pieces tagged with cs-* classes.
@@ -40,6 +42,7 @@ PALETTES = {
         roofs="#EBD5AA", roofs_dark="#D9BE8F", lit_window=None,
         board="#DDB47C", board_edge="#B88A52", flour="#FFFFFF",
         loaf_a="#FCEFD2", loaf_b="#F1D6A6", loaf_c="#DDB884", loaf_line="#CFA66D",
+        raw_a="#FBEACB", raw_b="#EDD09C", raw_c="#D4AE74", raw_line="#9C7443",
         sack="#D9BF92", sack_dark="#B99A68", sack_tie="#8A6A43",
         bowl="#4F7FAA", bowl_dark="#355F86", bowl_rim="#8DB3D2",
         pin="#E0B77E", pin_dark="#A8773F",
@@ -60,12 +63,13 @@ PALETTES = {
         roofs="#142036", roofs_dark="#0E182A", lit_window="#F6C46A",
         board="#A87A4C", board_edge="#6E4C2D", flour="#C9B9A0",
         loaf_a="#FFD486", loaf_b="#E2964A", loaf_c="#A65A22", loaf_line="#7E3F17",
+        raw_a="#E9D9BC", raw_b="#D6C19C", raw_c="#BCA37C", raw_line="#97805E",
         sack="#5B5A60", sack_dark="#44454E", sack_tie="#2A2B33",
         bowl="#4C76A0", bowl_dark="#34597F", bowl_rim="#7EA2C6",
         pin="#A47E54", pin_dark="#77562F",
         egg="#BFAE96", egg_shade="#9E8D75", eggbowl="#A69882", eggbowl_dark="#7F725F", yolk="#C99A3A",
         oven="#3A4A60", oven_dark="#2A374A", oven_trim="#8FA3BD", knob="#141C28",
-        oven_glass_a="#FFC45E", oven_glass_b="#E2611E",
+        oven_glass_a="#2E3A4C", oven_glass_b="#1A2230",
         pan="#B07648", pan_dark="#7C4F2D",
         plant="#4E7356", plant_dark="#3A5843", pot="#8A5A42",
         shadow="#050A14", pool="#F1C789",
@@ -168,14 +172,20 @@ def window(s: Svg, c, night: bool, rng: random.Random):
               f'<circle cx="342.5" cy="31" r="7.6" fill="{c["sky_top"]}"/>'
               '</g>')
     else:
-        s.rad("sunglow", [(0, "#FFF7D6", .95), (.45, "#FFE9A6", .5), (1, "#FFE9A6", 0)])
-        s.add('<g class="cs-celestial" data-cs-body="sun">'
-              f'<circle cx="388" cy="40" r="22" fill="{s.ref("sunglow")}"/>'
-              '<circle cx="388" cy="40" r="9" fill="#FFF3C4"/>'
-              '</g>')
         # A couple of soft clouds.
         for (ex, ey, w) in ((326, 30, 15), (340, 27, 10), (412, 22, 9)):
             s.add(f'<ellipse cx="{ex}" cy="{ey}" rx="{w}" ry="{fmt(w * .38)}" fill="#FFFFFF" opacity=".75"/>')
+        # Late Friday afternoon: the sky turns to sunset (hidden until the switch to dark).
+        s.lin("dusksky", [(0, "#6F8FC4"), (.45, "#F2A777"), (1, "#FFD08A")])
+        s.add(f'<rect class="cs-dusk" opacity="0" x="{x0}" y="{top}" width="{x1 - x0}" height="{bot - top}" fill="{s.ref("dusksky")}"/>')
+        s.rad("sunglow", [(0, "#FFF7D6", .95), (.45, "#FFE9A6", .5), (1, "#FFE9A6", 0)])
+        s.rad("duskglow", [(0, "#FFD9A0", .95), (.45, "#F7A260", .55), (1, "#F7A260", 0)])
+        s.add('<g class="cs-celestial" data-cs-body="sun">'
+              f'<circle cx="388" cy="40" r="22" fill="{s.ref("sunglow")}"/>'
+              '<circle cx="388" cy="40" r="9" fill="#FFF3C4"/>'
+              f'<g class="cs-dusk" opacity="0"><circle cx="388" cy="40" r="24" fill="{s.ref("duskglow")}"/>'
+              '<circle cx="388" cy="40" r="9.5" fill="#FFC27A"/></g>'
+              '</g>')
     # Jerusalem-stone rooftops and a dome.
     roofs = "M296 74 V60 H310 V55 H322 V62 H333 V52 L340 47 L347 52 V64 H356 V58 H368 V63 H380 V54 H392 V60 H404 V50 H414 V60 H424 V74 Z"
     s.add(f'<path d="{roofs}" fill="{c["roofs"]}"/>')
@@ -268,54 +278,44 @@ def board(s: Svg, c):
     s.add(f'<circle cx="{x1 - 7}" cy="{COUNTER_Y - 1.8}" r="1.4" fill="{c["board_edge"]}"/>')
 
 
-def resting_challahs(s: Svg, c, rng: random.Random):
-    """Two baked loaves cooling on the board, steaming. Fades in once they leave the oven."""
+def loaves(s: Svg, c, rng: random.Random, night: bool):
+    """The story on the board. The raw braids (cs-raw) rise, then leave for the
+    oven; the baked ones (cs-baked) come back golden and steam (cs-rest) until
+    the cover goes over them.
+    Attributes give the resting look for static previews: raw and unrisen by
+    day, baked at night. The stylesheet overrides them when animating."""
     base = COUNTER_Y - 4.6
-    a = braid(s, c, 248, 356, base, True, rng, "la")
-    b = braid(s, c, 364, 472, base, True, rng, "lb")
+    raw = dict(c, loaf_a=c["raw_a"], loaf_b=c["raw_b"], loaf_c=c["raw_c"], loaf_line=c["raw_line"])
+    for k, (x0, x1) in enumerate(((248, 356), (364, 472))):
+        cx = (x0 + x1) / 2
+        dough = "".join(braid(s, raw, x0, x1, base, False, rng, f"rw{k}"))
+        crust = "".join(braid(s, c, x0, x1, base, True, rng, f"bk{k}"))
+        if night:
+            s.add(f'<g class="cs-raw" opacity="0">{dough}</g><g class="cs-baked">{crust}</g>')
+        else:
+            unrisen = f' transform="translate({fmt(cx)} {fmt(base)}) scale(.9 .64) translate({fmt(-cx)} {fmt(-base)})"'
+            s.add(f'<g class="cs-raw"{unrisen}>{dough}</g><g class="cs-baked" opacity="0">{crust}</g>')
     steam = "".join(
         f'<path class="cs-steam" style="animation-delay:{fmt(i * .9)}s" d="M{x} 80 c-3 -4 3 -7 0 -11 c-3 -4 3 -7 0 -11" '
         f'fill="none" stroke="#FFF1DC" stroke-width="2" stroke-linecap="round" opacity=".5"/>'
         for i, x in enumerate((284, 320, 400, 436)))
-    s.add(f'<g class="cs-rest">{"".join(a)}{"".join(b)}{steam}</g>')
+    s.add(f'<g class="cs-rest" opacity="0"><g class="cs-steam-hold">{steam}</g></g>')
 
 
 def baking_station(s: Svg, c, rng: random.Random):
-    """Daytime: the dough is being made. Flour well, mixing bowl, eggs, oil."""
+    """Daytime: the pastry board, dusted with flour, and the egg wash ready to glaze."""
     y = COUNTER_Y
     # A dark walnut pastry board so the flour, dough and eggs read against it.
-    s.add(f'<rect x="232" y="{y - 3.6}" width="258" height="5" rx="2" fill="#93602F"/>')
-    s.add(f'<rect x="232" y="{y - 3.6}" width="258" height="1.2" rx=".6" fill="#B98244"/>')
+    s.add(f'<rect x="238" y="{y - 3.6}" width="244" height="5" rx="2" fill="#93602F"/>')
+    s.add(f'<rect x="238" y="{y - 3.6}" width="244" height="1.2" rx=".6" fill="#B98244"/>')
     # Flour scattered over the board.
     for _ in range(34):
-        fx = rng.uniform(236, 486)
+        fx = rng.uniform(242, 478)
         s.add(f'<ellipse cx="{fmt(fx)}" cy="{fmt(y - 3.2 + rng.uniform(0, .8))}" rx="{fmt(rng.uniform(1.5, 5.5))}" ry=".6" fill="{c["flour"]}" opacity="{fmt(rng.uniform(.5, .9))}"/>')
-    # A mound of flour with a well and a cracked egg in it.
-    s.add(f'<path d="M244 {y} C252 {y - 9} 262 {y - 15} 276 {y - 15} C290 {y - 15} 300 {y - 9} 308 {y} Z" fill="{c["flour"]}" stroke="#D8C6A6" stroke-width=".8"/>')
-    s.add(f'<ellipse cx="276" cy="{y - 14}" rx="12" ry="3" fill="#DCCBAE"/>')
-    s.add(f'<ellipse cx="276" cy="{y - 14.2}" rx="7.5" ry="2" fill="#FFFDF5"/>')
-    s.add(f'<ellipse cx="277" cy="{y - 14.4}" rx="3.2" ry="1.6" fill="{c["yolk"]}"/>')
-    # Big mixing bowl with the dough ball and a wooden spoon.
-    for cx, rx in ((360, 30), (449, 12), (419, 8), (209, 24), (276, 30)):
+    for cx, rx in ((209, 24), (512, 14)):
         contact_shadow(s, c, cx, rx, .18)
-    s.add('<g transform="translate(72 21.2) scale(.8)">')
-    s.lin("mixbowl", [(0, c["bowl"]), (1, c["bowl_dark"])])
-    s.add(f'<path d="M330 {y - 27} C334 {y - 40} 346 {y - 44} 360 {y - 44} C374 {y - 44} 386 {y - 40} 390 {y - 27} Z" fill="{c["loaf_a"]}" stroke="{c["loaf_line"]}" stroke-width="1.2"/>')
-    s.add(f'<path d="M340 {y - 36} q8 -5 18 -4" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity=".7"/>')
-    s.add(f'<path d="M376 {y - 30} L398 {y - 56}" stroke="{c["pin_dark"]}" stroke-width="3" stroke-linecap="round"/>')
-    s.add(f'<ellipse cx="373" cy="{y - 27}" rx="5" ry="2.6" transform="rotate(-50 373 {y - 27})" fill="{c["pin"]}"/>')
-    s.add(f'<path d="M322 {y - 28} H398 C396 {y - 10} 384 {y} 360 {y} C336 {y} 324 {y - 10} 322 {y - 28} Z" fill="{s.ref("mixbowl")}"/>')
-    s.add(f'<rect x="320" y="{y - 30}" width="80" height="3.6" rx="1.8" fill="{c["bowl_rim"]}"/>')
-    s.add(f'<path d="M325 {y - 19} H395" stroke="#FBF3E4" stroke-width="2.2" opacity=".85"/>')
-    s.add(f'<path d="M327 {y - 14.5} H393" stroke="{c["tile_motif2"]}" stroke-width="1.2"/>')
-    s.add('</g>')
-    # Glass measuring cup with oil.
-    s.add(f'<path d="M412 {y} V{y - 18} H426 V{y} Z" fill="#E8F2F6" stroke="#7E9CB0" stroke-width=".8" opacity=".9"/>')
-    s.add(f'<path d="M412.6 {y - .5} V{y - 9} H425.4 V{y - .5} Z" fill="#F2C75C" opacity=".85"/>')
-    s.add(f'<path d="M426 {y - 15} h3 v9 h-3" fill="none" stroke="#CFE0E8" stroke-width="1.4"/>')
-    for k in range(3):
-        s.add(f'<path d="M412 {y - 6 - k * 4} h3" stroke="#8AA8B8" stroke-width=".7"/>')
     # Eggs and a little dish of egg wash with a brush.
+    s.add('<g transform="translate(64 0)">')
     s.add(f'<path d="M436 {y - 8} H462 C461 {y - 2} 457 {y} 449 {y} C441 {y} 437 {y - 2} 436 {y - 8} Z" fill="{c["eggbowl"]}"/>')
     s.add(f'<ellipse cx="449" cy="{y - 8}" rx="13" ry="2.3" fill="{c["eggbowl_dark"]}"/>')
     s.add(f'<ellipse cx="449" cy="{y - 8.2}" rx="10" ry="1.6" fill="{c["yolk"]}"/>')
@@ -323,6 +323,7 @@ def baking_station(s: Svg, c, rng: random.Random):
     for (ex, ey) in ((472, y - 4.6), (482, y - 4.2)):
         s.add(f'<ellipse cx="{ex}" cy="{ey}" rx="4" ry="4.8" fill="{c["egg"]}"/>')
         s.add(f'<ellipse cx="{ex + 1.2}" cy="{ey + 1.2}" rx="2.6" ry="3.2" fill="{c["egg_shade"]}" opacity=".6"/>')
+    s.add('</g>')
 
 
 def left_props(s: Svg, c, rng: random.Random, night: bool):
@@ -349,47 +350,43 @@ def left_props(s: Svg, c, rng: random.Random, night: bool):
         s.add(f'<rect x="138" y="{y - 22}" width="70" height="3.4" rx="1.7" fill="{c["bowl_rim"]}"/>')
         for k in range(5):
             s.add(f'<circle cx="{150 + k * 11.5}" cy="{y - 11}" r="1.5" fill="#FFFFFF" opacity=".35"/>')
-        s.add(f'<path d="M146 {y - 22} C154 {y - 32} 166 {y - 36} 175 {y - 34} C186 {y - 33} 197 {y - 28} 202 {y - 22} Z" fill="{c["flour"]}" stroke="#D8C6A6" stroke-width="1"/>')
+        s.add(f'<path d="M146 {y - 22} C154 {y - 32} 166 {y - 36} 175 {y - 34} C186 {y - 33} 197 {y - 28} 202 {y - 22} Z" fill="#FFFBF2" stroke="#B89A6E" stroke-width="1.4"/>')
     s.add('</g>')
     # Rolling pin: out on the counter by day, hung up at night.
     s.lin("pin", [(0, c["pin"]), (1, c["pin_dark"])])
-    if not night:
-        s.add('<g transform="translate(296 0)">')
-        s.add(f'<rect x="196" y="{y - 6}" width="40" height="6" rx="3" fill="{s.ref("pin")}"/>')
-        s.add(f'<rect x="188" y="{y - 4.3}" width="9" height="2.6" rx="1.3" fill="{c["pin_dark"]}"/>')
-        s.add(f'<rect x="235" y="{y - 4.3}" width="9" height="2.6" rx="1.3" fill="{c["pin_dark"]}"/>')
-        s.add('</g>')
-    # Wall shelf with jars (mostly visible on wider screens).
-    s.add(f'<rect x="-260" y="52" width="150" height="3.4" rx="1" fill="{c["counter_edge"]}"/>')
-    for (jx, jw, jh, col) in ((-250, 16, 20, c["bowl_rim"]), (-228, 14, 16, c["sack"]), (-208, 18, 23, c["tile_motif2"]),
-                              (-182, 14, 18, c["bowl"]), (-160, 20, 14, c["egg"]), (-134, 15, 21, c["tile_motif"])):
+    # Wall shelf with jars, between the app name and the window.
+    s.add(f'<rect x="196" y="52" width="88" height="3.4" rx="1" fill="{c["counter_edge"]}"/>')
+    for (jx, jw, jh, col) in ((202, 16, 22, c["bowl"]), (222, 14, 17, c["tile_motif2"]),
+                              (240, 18, 25, c["bowl_rim"]), (262, 15, 19, c["pot"])):
         s.add(f'<rect x="{jx}" y="{52 - jh}" width="{jw}" height="{jh}" rx="3" fill="{col}" opacity=".9"/>')
         s.add(f'<rect x="{jx + 1.5}" y="{52 - jh - 3}" width="{jw - 3}" height="3.4" rx="1" fill="{c["oven_trim"]}"/>')
 
 
 def right_props(s: Svg, c, night: bool):
     y = COUNTER_Y
-    # Utensil crock, kettle and copper pans.
+    # Utensil crock and kettle (seen on wider screens), copper pans beside the window.
+    s.add('<g transform="translate(150 0)">')
     s.add(f'<path d="M550 {y - 22} L564 {y - 44} M556 {y - 22} V{y - 46} M562 {y - 22} L552 {y - 42}" stroke="{c["pin_dark"]}" stroke-width="2" stroke-linecap="round"/>')
     s.add(f'<ellipse cx="564" cy="{y - 45}" rx="3" ry="5" fill="none" stroke="{c["oven_trim"]}" stroke-width="1.2"/>')
     s.add(f'<path d="M546 {y} V{y - 24} H568 V{y} Z" fill="{c["pot"]}"/>')
     s.add(f'<rect x="545" y="{y - 26}" width="24" height="3" rx="1.5" fill="{c["pan_dark"]}"/>')
-    for cx, rx in ((557, 12), (610, 20), (668, 10)):
+    s.add('</g>')
+    for cx, rx in ((707, 12), (610, 20), (668, 10)):
         contact_shadow(s, c, cx, rx, .2 if night else .14)
     s.lin("kettle", [(0, c["oven"]), (1, c["oven_dark"])])
     s.add(f'<path d="M590 {y} C588 {y - 14} 594 {y - 26} 610 {y - 26} C626 {y - 26} 632 {y - 14} 630 {y} Z" fill="{s.ref("kettle")}"/>')
     s.add(f'<path d="M628 {y - 16} l12 -8" stroke="{c["oven_dark"]}" stroke-width="3" stroke-linecap="round"/>')
     s.add(f'<path d="M598 {y - 26} q12 -12 24 0" fill="none" stroke="{c["knob"]}" stroke-width="2.2"/>')
     s.add(f'<circle cx="610" cy="{y - 28}" r="2" fill="{c["knob"]}"/>')
-    for (px, pr, py) in ((612, 11, 26), (646, 8.5, 22)):
+    for (px, pr, py) in ((470, 12, 34), (504, 9, 29)):
         s.add(f'<path d="M{px} 0 V{py - pr - 8}" stroke="{c["oven_trim"]}" stroke-width=".9"/>')
         s.add(f'<rect x="{px - 1.4}" y="{py - pr - 9}" width="2.8" height="10" rx="1.2" fill="{c["pan_dark"]}"/>')
         s.add(f'<circle cx="{px}" cy="{py}" r="{pr}" fill="{c["pan"]}"/>')
         s.add(f'<circle cx="{px}" cy="{py}" r="{pr - 2.4}" fill="{c["pan_dark"]}" opacity=".55"/>')
     if night:
         # The rolling pin, washed and hung on the wall.
-        s.add(f'<path d="M662 44 v-6 M690 44 v-6" stroke="{c["oven_trim"]}" stroke-width=".9"/>')
-        s.add(f'<rect x="658" y="44" width="36" height="5" rx="2.5" fill="{s.ref("pin")}"/>')
+        s.add(f'<path d="M520 58 v-6 M546 58 v-6" stroke="{c["oven_trim"]}" stroke-width=".9"/>')
+        s.add(f'<rect x="515" y="58" width="36" height="5" rx="2.5" fill="{s.ref("pin")}"/>')
     # Potted herb.
     s.add(f'<path d="M660 {y} l-3 -14 h22 l-3 14 Z" fill="{c["pot"]}"/>')
     for a in (-40, -15, 10, 35):
@@ -399,46 +396,38 @@ def right_props(s: Svg, c, night: bool):
 
 
 def oven(s: Svg, c, rng: random.Random, night: bool):
-    """A wall oven built in under the counter. At night we watch the challahs bake in it."""
-    x0, x1, top = 286, 434, COUNTER_Y + 8
+    """A wall oven built in under the counter. On Friday afternoon it lights up
+    with the two braids inside, and it is off again before Shabbos begins.
+
+    The lit pieces nest so transitions alone can tell the story:
+      cs-oven-on    the oven lights when the braids go in
+      cs-oven-load  the braids inside, gone again when they come out
+      cs-oven-cool  the glow, turned off before sunset
+    Both layers carry them, since the baking happens while it is still day.
+    The attribute gives the resting look for static previews: oven off.
+    """
+    x0, x1, top = 270, 450, COUNTER_Y + 8
     s.lin("oven", [(0, c["oven"]), (1, c["oven_dark"])])
-    if night:
-        s.rad("ovenspill", [(0, "#FF9E3D", .6), (.5, "#FF8A2A", .2), (1, "#FF8A2A", 0)])
-        s.add(f'<ellipse class="cs-oven-spill" cx="360" cy="150" rx="150" ry="34" fill="{s.ref("ovenspill")}"/>')
+    s.rad("ovenspill", [(0, "#FF9E3D", .7), (.5, "#FF8A2A", .25), (1, "#FF8A2A", 0)])
+    s.add(f'<g class="cs-oven-on" opacity="0"><g class="cs-oven-cool"><ellipse cx="360" cy="150" rx="170" ry="40" fill="{s.ref("ovenspill")}"/></g></g>')
     s.add(f'<rect x="{x0}" y="{top}" width="{x1 - x0}" height="{150 - top + 4}" rx="3" fill="{s.ref("oven")}"/>')
     s.add(f'<rect x="{x0 + 6}" y="{top + 3}" width="{x1 - x0 - 12}" height="3" rx="1.5" fill="{c["oven_trim"]}"/>')
-    s.add(f'<circle class="cs-oven-light" cx="{x1 - 10}" cy="{top + 4.5}" r="1.5" fill="{"#FF6B2C" if night else c["knob"]}"/>')
-    gx, gy, gw, gh = x0 + 12, top + 9, x1 - x0 - 24, 24
+    s.add(f'<circle cx="{x1 - 10}" cy="{top + 4.5}" r="1.5" fill="{c["knob"]}"/>')
+    gx, gy, gw, gh = x0 + 12, top + 8, x1 - x0 - 24, 26
     s.add(f'<rect x="{gx - 2.5}" y="{gy - 2.5}" width="{gw + 5}" height="{gh + 5}" rx="3.5" fill="{c["oven_trim"]}"/>')
     s.lin("glass", [(0, c["oven_glass_a"]), (1, c["oven_glass_b"])])
-    if night:
-        s.add(f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="#2A1A12"/>')
-        s.add(f'<rect class="cs-oven-glow" x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="{s.ref("glass")}"/>')
-        # Inside: a tray of two braids that rise and brown while we watch.
-        base = gy + gh - 4
-        s.add(f'<path d="M{gx + 6} {base + .6} H{gx + gw - 6}" stroke="#7A3210" stroke-width="1.4"/>')
-        raw = PALETTES["day"]
-        loaf = lambda pal, baked, tag: "".join(braid(s, pal, 0, 108, 0, baked, rng, tag))
-        scale = .5
-        group = []
-        for k, lx in enumerate((gx + 8, gx + gw / 2 + 2)):
-            group.append(f'<g transform="translate({fmt(lx)} {fmt(base)}) scale({scale})">'
-                         f'<g class="cs-oven-dough">{loaf(raw, False, f"ord{k}")}</g>'
-                         f'<g class="cs-oven-crust">{loaf(c, True, f"orc{k}")}</g></g>')
-        s.add(f'<g class="cs-oven-load"><g class="cs-oven-rise">{"".join(group)}</g></g>')
-    else:
-        s.add(f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="{s.ref("glass")}"/>')
+    s.lin("hot", [(0, "#FFC45E"), (1, "#E2611E")])
+    s.add(f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="{s.ref("glass")}"/>')
+    base = gy + gh - 4
+    inside = []
+    for k, lx in enumerate((gx + 12, gx + gw / 2 + 6)):
+        inside.append(f'<g transform="translate({fmt(lx)} {fmt(base)}) scale(.55)">{"".join(braid(s, PALETTES["night"], 0, 108, 0, True, rng, f"ov{k}"))}</g>')
+    s.add(f'<g class="cs-oven-on" opacity="0"><g class="cs-oven-cool">'
+          f'<circle cx="{x1 - 10}" cy="{top + 4.5}" r="1.6" fill="#FF6B2C"/>'
+          f'<rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="2.5" fill="{s.ref("hot")}"/>'
+          f'<g class="cs-oven-load"><path d="M{gx + 6} {base + .6} H{gx + gw - 6}" stroke="#7A3210" stroke-width="1.4"/>{"".join(inside)}</g>'
+          f'</g></g>')
     s.add(f'<rect x="{gx + 4}" y="{gy + 3}" width="{fmt(gw * .3)}" height="1.6" rx=".8" fill="#FFFFFF" opacity="{".22" if night else ".12"}"/>')
-
-
-def embroidered_cover(s: Svg, c):
-    """At night the challah cover lies folded at the end of the board, ready for the table."""
-    y = COUNTER_Y - 5
-    s.add(f'<g class="cs-rest"><path d="M468 {y} l6 -9 h30 l4 9 Z" fill="#F7F0E2"/>')
-    s.add(f'<path d="M471 {y - 3} h33" stroke="#C99A3B" stroke-width="1.1"/>')
-    for k in range(5):
-        s.add(f'<path d="M{477 + k * 6} {y - 6.4} l1.6 -1.6 l1.6 1.6 l-1.6 1.6Z" fill="#3E5F98"/>')
-    s.add('</g>')
 
 
 def contact_shadow(s: Svg, c, cx: float, rx: float, opacity: float = .22):
@@ -476,11 +465,14 @@ def build(mode: str) -> str:
         night_light(s, c)
         contact_shadow(s, c, 360, 126, .35)
         board(s, c)
-        resting_challahs(s, c, rng)
-        embroidered_cover(s, c)
+        loaves(s, c, rng, night)
     else:
         sunbeam(s, rng)
         baking_station(s, c, rng)
+        loaves(s, c, rng, night)
+    if not night:
+        # Golden-hour light washes the whole kitchen as the sun goes down.
+        s.add(f'<rect class="cs-dusk cs-dusk-room" opacity="0" x="{FAR_L}" y="0" width="{FAR_R - FAR_L}" height="150" fill="#E8894A" style="mix-blend-mode:multiply"/>')
     vignette(s, c, .55 if night else .12)
     return s.render()
 
