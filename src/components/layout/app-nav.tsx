@@ -14,6 +14,7 @@ import { ShokoScene } from "@/components/layout/shoko-scene";
 import { LichterScene } from "@/components/layout/lichter-scene";
 import { ChallahScene } from "@/components/layout/challah-scene";
 import { HavdalahScene } from "@/components/layout/havdalah-scene";
+import { KiddushScene } from "@/components/layout/kiddush-scene";
 import { FigScene } from "@/components/layout/fig-scene";
 import { HarvestScene } from "@/components/layout/harvest-scene";
 import { OrchardScene } from "@/components/layout/orchard-scene";
@@ -93,6 +94,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
       <LichterScene />
       <ChallahScene />
       <HavdalahScene />
+      <KiddushScene />
       <div className={cn("beseder-nav-row mx-auto flex flex-nowrap items-center gap-x-2 gap-y-1 px-4 py-1.5 md:flex-nowrap md:gap-6 md:px-8 md:py-3", maxWidthClassName)}>
         {/* Logo */}
         <div className="beseder-nav-brand flex shrink-0 items-center gap-2">
