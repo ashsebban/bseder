@@ -32,7 +32,7 @@ FAR_L, FAR_R = -1600, 2320
 TABLE_Y = 116
 TOP_Y, EDGE_Y = 103, 122
 WIN_L, WIN_R, WIN_TOP, WIN_SILL = 194, 286, 12, 100
-DEC_X, CUP_X, CARD_X = 318, 380, 474
+DEC_X, CUP_X, CARD_X = 314, 380, 474
 CHALLAH_X, ROSES_X = 222, 542
 
 WORDS = {
@@ -389,7 +389,7 @@ def kiddush_card(s: Svg, c, cx: float):
         gx, gy = cx - width * k / 2, top + h / 2 + 7.5
         s.add(f'<g class="kd-face {cls}">'
               f'<rect x="{fmt(x)}" y="{fmt(top)}" width="{w}" height="{h}" rx="2.5" fill="{c["card"]}" stroke="{c["line"]}" stroke-width=".6"/>'
-              f'<rect x="{fmt(x + 2.6)}" y="{fmt(top + 2.6)}" width="{fmt(w - 5.2)}" height="{fmt(h - 5.2)}" rx="1.4" fill="none" stroke="{c["trim"]}" stroke-width=".8"/>'
+              f'<rect x="{fmt(x + 2.6)}" y="{fmt(top + 2.6)}" width="{fmt(w - 5.2)}" height="{fmt(h - 5.2)}" rx="1.4" fill="none" stroke="{c["silver_dark"]}" stroke-width=".8"/>'
               f'<path transform="translate({fmt(gx)} {fmt(gy)}) scale({fmt(k)})" d="{d}" fill="{c["card_ink"]}"/>'
               '</g>')
 
@@ -467,7 +467,11 @@ def build(mode: str) -> str:
     chandelier(s, c, night)
     table(s, c)
     challah(s, c, CHALLAH_X)
+    # The decanter is drawn small and scaled up from its base, so it stands a
+    # little taller than the cup, as a real decanter would.
+    n = len(s.body)
     decanter(s, c, night)
+    s.body[n:] = [f'<g transform="translate({DEC_X} {TABLE_Y}) scale(1.4) translate({-DEC_X} {-TABLE_Y})">' + "".join(s.body[n:]) + "</g>"]
     becher(s, c, CUP_X, night)
     kiddush_card(s, c, CARD_X)
     roses(s, c, ROSES_X, night)
