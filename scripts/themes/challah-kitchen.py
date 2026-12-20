@@ -172,14 +172,20 @@ def window(s: Svg, c, night: bool, rng: random.Random):
               f'<circle cx="342.5" cy="31" r="7.6" fill="{c["sky_top"]}"/>'
               '</g>')
     else:
-        s.rad("sunglow", [(0, "#FFF7D6", .95), (.45, "#FFE9A6", .5), (1, "#FFE9A6", 0)])
-        s.add('<g class="cs-celestial" data-cs-body="sun">'
-              f'<circle cx="388" cy="40" r="22" fill="{s.ref("sunglow")}"/>'
-              '<circle cx="388" cy="40" r="9" fill="#FFF3C4"/>'
-              '</g>')
         # A couple of soft clouds.
         for (ex, ey, w) in ((326, 30, 15), (340, 27, 10), (412, 22, 9)):
             s.add(f'<ellipse cx="{ex}" cy="{ey}" rx="{w}" ry="{fmt(w * .38)}" fill="#FFFFFF" opacity=".75"/>')
+        # Late Friday afternoon: the sky turns to sunset (hidden until the switch to dark).
+        s.lin("dusksky", [(0, "#6F8FC4"), (.45, "#F2A777"), (1, "#FFD08A")])
+        s.add(f'<rect class="cs-dusk" opacity="0" x="{x0}" y="{top}" width="{x1 - x0}" height="{bot - top}" fill="{s.ref("dusksky")}"/>')
+        s.rad("sunglow", [(0, "#FFF7D6", .95), (.45, "#FFE9A6", .5), (1, "#FFE9A6", 0)])
+        s.rad("duskglow", [(0, "#FFD9A0", .95), (.45, "#F7A260", .55), (1, "#F7A260", 0)])
+        s.add('<g class="cs-celestial" data-cs-body="sun">'
+              f'<circle cx="388" cy="40" r="22" fill="{s.ref("sunglow")}"/>'
+              '<circle cx="388" cy="40" r="9" fill="#FFF3C4"/>'
+              f'<g class="cs-dusk" opacity="0"><circle cx="388" cy="40" r="24" fill="{s.ref("duskglow")}"/>'
+              '<circle cx="388" cy="40" r="9.5" fill="#FFC27A"/></g>'
+              '</g>')
     # Jerusalem-stone rooftops and a dome.
     roofs = "M296 74 V60 H310 V55 H322 V62 H333 V52 L340 47 L347 52 V64 H356 V58 H368 V63 H380 V54 H392 V60 H404 V50 H414 V60 H424 V74 Z"
     s.add(f'<path d="{roofs}" fill="{c["roofs"]}"/>')
@@ -486,6 +492,9 @@ def build(mode: str) -> str:
         sunbeam(s, rng)
         baking_station(s, c, rng)
         loaves(s, c, rng, night)
+    if not night:
+        # Golden-hour light washes the whole kitchen as the sun goes down.
+        s.add(f'<rect class="cs-dusk cs-dusk-room" opacity="0" x="{FAR_L}" y="0" width="{FAR_R - FAR_L}" height="150" fill="#E8894A" style="mix-blend-mode:multiply"/>')
     vignette(s, c, .55 if night else .12)
     return s.render()
 
