@@ -1,0 +1,146 @@
+/* Kiddush animated header, mounted by src/components/layout/kiddush-scene.tsx.
+   The Shabbos table, centred on one silver Kiddush cup and a card with the
+   word that opens the Kiddush. Light is Shabbos day: sunlight, a bee at the
+   roses, the card reads ושמרו. Dark is Friday night: the chandelier comes on,
+   the card turns over to ויכלו and the cup is lifted for the blessing. Going
+   back to day plays it backwards. Everything holds still for reduced motion
+   or when celestial motion is off. */
+.beseder-kiddush-scene { display: none; }
+html[data-theme="kiddush"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-kiddush-scene[data-inline-ready="true"] {
+  display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+}
+/* Once the scene is in place it replaces the static header art. */
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] body nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) {
+  background: none !important; isolation: isolate;
+}
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) .beseder-header-art::before,
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) .beseder-header-art::after,
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"])::before,
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"])::after {
+  content: none !important;
+}
+.beseder-kiddush-scene > div { position: absolute; inset: 0; }
+.beseder-kiddush-scene > div > svg { display: block; width: 100%; height: 100%; }
+.beseder-kiddush-scene .kiddush-day { background: #F6EEF3; }
+.beseder-kiddush-scene .kiddush-night { background: #1E1223; opacity: 0; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kiddush-night { opacity: 1; }
+
+/* Timeline, about 3.5s to night:
+     0-1.8s   the sun sets and the moon rises; candles appear in the
+              neighbours' windows
+     .9s      the chandelier comes on and warms the table
+     1.6-2.3s the card turns over from ושמרו to ויכלו
+     2.4-3.4s the cup is lifted for the blessing and catches the light
+   Back to day (about 3s) is the same, backwards, then the sunrise.
+   Transitions on the dark rules time the way in; on the base rules, the way back. */
+.beseder-kiddush-scene .kiddush-night { transition: opacity 1.4s cubic-bezier(.4,0,.2,1) 1.7s; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kiddush-night { transition: opacity 1.8s cubic-bezier(.4,0,.2,1); }
+
+.beseder-kiddush-scene .kd-celestial { transition: transform 1.4s cubic-bezier(.4,0,.2,1) 1.7s; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-celestial { transition: transform 1.8s cubic-bezier(.4,0,.2,1); }
+.beseder-kiddush-scene [data-kd-body="sun"] { transform: translateY(0); }
+.beseder-kiddush-scene [data-kd-body="moon"] { transform: translateY(60px); }
+html[data-appearance="dark"] .beseder-kiddush-scene [data-kd-body="sun"] { transform: translateY(84px); }
+html[data-appearance="dark"] .beseder-kiddush-scene [data-kd-body="moon"] { transform: translateY(0); }
+
+/* The chandelier comes on and warms the table. */
+.beseder-kiddush-scene :is(.kd-bulb, .kd-glow) { opacity: .35; transition: opacity .4s 1.2s; }
+.beseder-kiddush-scene .kd-glow { opacity: 0; }
+html[data-appearance="dark"] .beseder-kiddush-scene :is(.kd-bulb, .kd-glow) { opacity: 1; transition: opacity .8s .9s; }
+.beseder-kiddush-scene .kd-lit { opacity: 0; transition: opacity .5s 1.2s; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-lit { opacity: 1; transition: opacity 1s ease-out 1s; }
+
+/* The card turns over: one face narrows to nothing, then the other opens out. */
+.beseder-kiddush-scene .kd-face { transform-box: fill-box; transform-origin: 50% 50%; }
+.beseder-kiddush-scene .kd-face-day { transform: scaleX(1); transition: transform .3s ease-out .95s; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-face-day { transform: scaleX(0); transition: transform .35s ease-in 1.6s; }
+.beseder-kiddush-scene .kd-face-night { transform: scaleX(0); transition: transform .3s ease-in .65s; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-face-night { transform: scaleX(1); transition: transform .35s ease-out 1.95s; }
+
+/* The cup is lifted for the blessing; its shadow on the tray shrinks and fades. */
+.beseder-kiddush-scene .kd-cup { transform: translateY(0); transition: transform .7s cubic-bezier(.4,0,.2,1); }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-cup { transform: translateY(-12px); transition: transform 1s cubic-bezier(.4,0,.2,1) 2.4s; }
+.beseder-kiddush-scene .kd-shadow { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .7s cubic-bezier(.4,0,.2,1), opacity .7s; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-shadow { transform: scale(.55); opacity: .12; transition: transform 1s cubic-bezier(.4,0,.2,1) 2.4s, opacity 1s 2.4s; }
+
+/* Candles appear in the neighbours' windows. */
+.beseder-kiddush-scene .kd-neigh { opacity: 0; transition: opacity .3s calc(.9s + (4 - var(--kd-neigh, 0)) * .1s); }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-neigh { opacity: 1; transition: opacity .5s ease-out calc(1s + var(--kd-neigh, 0) * .2s); }
+
+.beseder-kiddush-scene .kd-glint { opacity: 0; transition: opacity .3s; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-glint { opacity: 1; transition: opacity .7s 3s; }
+
+/* Living details, kept large enough to see on a phone.
+   Day: the sunbeam drifts slowly across the table.
+   Night: once the cup is up, a shine slides across the silver every few
+   seconds and the chandelier's light breathes gently. The night loops start
+   after the change to night, so they never cut into it. */
+html[data-appearance="light"] .beseder-kiddush-scene .kd-beam { animation: kd-beam 9s ease-in-out infinite alternate; }
+.beseder-kiddush-scene .kd-shine { transform: translateX(0); opacity: 0; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-shine { animation: kd-shine 5.5s ease-in-out 3.6s infinite; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-glow { animation: kd-breathe 4s ease-in-out 1.8s infinite alternate; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-crystal { animation: kd-crystal 3s ease-in-out calc(var(--kd-cr, 0) * .5s) infinite alternate; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-twinkle { animation: kd-twinkle 3s ease-in-out calc(var(--kd-tw, 0) * .6s) infinite alternate; }
+
+@keyframes kd-beam { from { opacity: .55; transform: translateX(-12px); } to { opacity: 1; transform: translateX(14px); } }
+@keyframes kd-shine { 0% { opacity: 0; transform: translateX(0); } 8% { opacity: 1; } 32% { opacity: 1; } 40%, 100% { opacity: 0; transform: translateX(72px); } }
+@keyframes kd-breathe { from { opacity: 1; } to { opacity: .7; } }
+@keyframes kd-crystal { from { opacity: .6; } to { opacity: 1; } }
+@keyframes kd-twinkle { from { opacity: .4; } to { opacity: 1; } }
+
+html[data-celestial-motion="off"] .beseder-kiddush-scene :is(.kiddush-night, .kd-celestial, .kd-face, .kd-cup, .kd-shadow, .kd-lit, .kd-bulb, .kd-glow, .kd-neigh, .kd-glint) { transition: none !important; }
+html[data-celestial-motion="off"] .beseder-kiddush-scene * { animation: none !important; }
+html[data-theme="kiddush"][data-celestial-motion="off"] nav[aria-label="Main navigation"] .beseder-nav-brand>span { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .beseder-kiddush-scene :is(.kiddush-night, .kd-celestial, .kd-face, .kd-cup, .kd-shadow, .kd-lit, .kd-bulb, .kd-glow, .kd-neigh, .kd-glint) { transition: none !important; }
+  .beseder-kiddush-scene * { animation: none !important; }
+  html[data-theme="kiddush"] nav[aria-label="Main navigation"] .beseder-nav-brand>span { transition: none !important; }
+}
+
+/* Keep the app name legible over the wall. Going back to day it changes only
+   once the room is light again, so it never sits dark-on-dark. */
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #45243F; text-shadow: 0 0 4px #F6EEF3, 0 0 10px #F6EEF3; transition: color .5s 2.4s, text-shadow .5s 2.4s; }
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #F8EBF1; text-shadow: 0 0 5px #1E1223, 0 0 10px #1E1223; transition: color .6s, text-shadow .6s; }
+
+/* Kiddush colours: merlot and silver, with gold only in the header art. Status colours: done = silver, missed = a redder wine
+   (so it stands apart from the merlot buttons), due soon = amber,
+   secondary chips = silver. All text pairs meet WCAG AA 4.5:1.
+   (!important because the theme engine writes these as inline styles.) */
+html[data-theme="kiddush"][data-appearance="dark"],[data-preview-theme="kiddush"][data-preview-mode="dark"] {
+  --shabbos-secondary: linear-gradient(120deg,#2E2A3A,#3A3548);
+}
+html[data-theme="kiddush"][data-appearance="light"] {
+  --color-destructive: 168 50 74 !important;
+  --color-destructive-strong: 134 32 58 !important;
+  --color-destructive-soft: 248 225 230 !important;
+  --color-destructive-line: 232 180 192 !important;
+  --color-success: 86 94 114 !important;
+  --color-success-soft: 230 233 240 !important;
+  --color-warning: 176 96 42 !important;
+  --color-warning-strong: 138 69 24 !important;
+  --color-warning-soft: 251 230 214 !important;
+  --color-warning-line: 240 196 164 !important;
+  --color-secondary: 93 100 118 !important;
+  --color-secondary-soft: 232 234 240 !important;
+  --color-secondary-line: 196 201 214 !important;
+}
+html[data-theme="kiddush"][data-appearance="dark"] {
+  --color-destructive: 240 138 160 !important;
+  --color-destructive-strong: 247 179 194 !important;
+  --color-destructive-soft: 74 31 51 !important;
+  --color-destructive-line: 116 54 79 !important;
+  --color-success: 212 217 230 !important;
+  --color-success-soft: 46 42 58 !important;
+  --color-warning: 240 160 96 !important;
+  --color-warning-strong: 246 192 142 !important;
+  --color-warning-soft: 71 48 31 !important;
+  --color-warning-line: 122 82 54 !important;
+  --color-secondary: 212 217 230 !important;
+  --color-secondary-soft: 46 42 58 !important;
+  --color-secondary-line: 78 72 96 !important;
+}
+html[data-theme="kiddush"][data-appearance] .theme-secondary { color: rgb(var(--color-secondary)); }
+/* A done checkmark is a polished silver medallion with a plum tick, like the cup. */
+html[data-theme="kiddush"][data-appearance] button[aria-pressed="true"].bg-success { background: linear-gradient(120deg,#AEB6C6,#F4F6FB 48%,#C9CFDA); border-color: #8E95A6; }
+html[data-theme="kiddush"][data-appearance] button[aria-pressed="true"].bg-success > svg { color: #45243F; }
+html[data-theme="kiddush"][data-appearance] :is(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) { color: rgb(var(--color-warning-strong)); }
