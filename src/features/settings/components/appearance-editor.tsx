@@ -1414,15 +1414,27 @@ function ThemeRow({collection,free,dark,current,onSelect}:{collection:Collection
  const row=useRef<HTMLDivElement>(null);
  // Bring the current theme into view inside its row, without moving the page.
  useEffect(()=>{
-  const el=row.current,card=el?.querySelector<HTMLElement>('[aria-pressed="true"]');
-  if(!el||!card)return;
-  const rowRect=el.getBoundingClientRect(),cardRect=card.getBoundingClientRect();
-  if(cardRect.left<rowRect.left+12||cardRect.right>rowRect.right-12){
-   el.scrollLeft=Math.max(0,el.scrollLeft+cardRect.left-rowRect.left-16);
-  }
+  const el=row.current;
+  if(!el)return;
+  const reveal=()=>{
+   if(el.scrollWidth<=el.clientWidth+1){el.scrollLeft=0;return;}
+   const card=el.querySelector<HTMLElement>('[aria-pressed="true"]');
+   if(!card)return;
+   const rowRect=el.getBoundingClientRect(),cardRect=card.getBoundingClientRect();
+   if(cardRect.left<rowRect.left+12||cardRect.right>rowRect.right-12){
+    el.scrollLeft=Math.max(0,el.scrollLeft+cardRect.left-rowRect.left-16);
+   }
+  };
+  reveal();
+  let width=el.clientWidth;
+  const observer=new ResizeObserver(()=>{
+   if(el.clientWidth!==width){width=el.clientWidth;reveal();}
+  });
+  observer.observe(el);
+  return()=>observer.disconnect();
  },[current]);
- return <section data-setting-label={collection.name} aria-label={collection.name}>
-  <div className="flex items-baseline justify-between gap-3 px-1"><h4 className="text-sm font-semibold">{collection.name}{collection.themes.some(t=>t.name===current)&&<Check className="beseder-gallery-collection-check ml-1 inline h-4 w-4" aria-label="Contains current theme"/>}</h4><span className="shrink-0 text-[11px] text-text-muted">{collection.themes.length} themes{free?" · Free":""}</span></div>
+ return <section className="beseder-gallery-collection" data-setting-label={collection.name} aria-label={collection.name}>
+  <div className="flex items-baseline justify-between gap-3 px-1"><h4 className="text-sm font-semibold">{collection.name}{collection.themes.some(t=>t.name===current)&&<Check className="beseder-gallery-collection-check ml-1 inline h-4 w-4" aria-label="Contains current theme"/>}</h4><span className="shrink-0 text-[11px] text-text-muted">{collection.themes.length} {collection.themes.length===1?"theme":"themes"}{free?" · Free":""}</span></div>
   <p className="mt-0.5 px-1 text-xs text-text-muted">{collection.description}</p>
   <div ref={row} className="beseder-gallery-row -mx-4 mt-2 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-1">
    {collection.themes.map(t=><ThemeCard key={t.name} theme={t} dark={dark} selected={t.name===current} onSelect={()=>onSelect(t.name)}/>)}
@@ -1448,10 +1460,11 @@ export function AppearanceEditor(){
  <ThemeArt theme={active} dark={previewDark} height={96}/>
  <div className="p-4"><p className="text-xs font-medium text-text-muted">Current theme</p><h3 className="mt-1 font-semibold">{displayName(active.name)}</h3><p className="mt-1 text-xs text-text-muted">{active.description}</p></div>
  </section>
- <div className="px-1"><h3 className="font-semibold">Themes</h3><p className="mt-1 text-xs text-text-muted">{catalogThemes.length} themes · swipe each row · shown in {previewDark?"dark":"light"} mode · all free during beta</p></div>
+ <div className="px-1"><h3 className="font-semibold">Themes</h3><p className="mt-1 text-xs text-text-muted">{catalogThemes.length} themes · shown in {previewDark?"dark":"light"} mode · all free during beta</p></div>
  <div className="space-y-6">
  {catalog.map((collection,index)=><ThemeRow key={collection.name} collection={collection} free={index===0} dark={previewDark} current={p.theme} onSelect={name=>update({...read(),theme:name})}/>)}
  </div>
  <button type="button" className="min-h-11 w-full rounded-xl border border-line bg-surface text-sm font-medium text-text" onClick={()=>update(defaults)}>Reset appearance</button><p role="status" className="text-xs text-text-muted">{status}</p>
  </div>;
 }
+

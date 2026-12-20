@@ -128,7 +128,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
         />
 
         {/* User avatar + dropdown */}
-        {session?.user?.isAdmin && <Link href="/admin" className="text-xs font-semibold text-brand md:hidden">Admin</Link>}
+        {session?.user?.isAdmin && <Link href="/admin" className="beseder-nav-admin text-xs font-semibold text-brand md:hidden">Admin</Link>}
         <div className="beseder-nav-actions flex shrink-0 items-center gap-2">
           <AppearanceModeToggle />
           <UserMenu />
@@ -151,3 +151,4 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
     </>
   );
 }
+
