@@ -1885,8 +1885,7 @@ html[data-appearance]:is([data-theme="avatiach"],[data-theme="sababa"],[data-the
 /* Gallery-only art fixes. The small previews were tuned for an 18px strip; at card size:
    - Seven Species shrank to a thin band ("contain"): fill the card instead.
    - Four Seasons drew the sun/moon at half the card's height: size them like the real banner
-     and let the landscape sit on the ground.
-   - Ohr & Choshech by night was a black box: keep the darkness, with its first light breaking in. */
+     and let the landscape sit on the ground. */
 .beseder-gallery-art.beseder-theme-preview-header:is([data-preview-theme="wheat & barley"],[data-preview-theme="fig"],[data-preview-theme="vineyard"],[data-preview-theme="orchard"])[data-preview-mode] {
   background-size: cover !important; background-position: center !important;
 }
@@ -1895,9 +1894,6 @@ html[data-appearance]:is([data-theme="avatiach"],[data-theme="sababa"],[data-the
 }
 .beseder-gallery-art.beseder-theme-preview-header:is([data-preview-theme="spring"],[data-preview-theme="summer"],[data-preview-theme="autumn"],[data-preview-theme="winter"])[data-preview-mode="dark"] {
   background: var(--landscape-night) center bottom / auto 100% no-repeat, var(--season-moon-art) 62% 12% / auto 30% no-repeat, var(--sky-night) !important;
-}
-.beseder-gallery-art.beseder-theme-preview-header[data-preview-theme="ohr & choshech"][data-preview-mode="dark"] {
-  background: radial-gradient(70% 90% at 78% 8%, rgb(255 244 214 / .38), rgb(255 236 190 / .1) 45%, transparent 70%), url("/themes/creation/choshech.svg") center / 100% 100% no-repeat !important;
 }
 /* The Four Holy Cities art is a long banner drawn to stretch (preserveAspectRatio="none"), so it
    has no shape of its own and fills whatever box it is given; stretched into a card it towers.

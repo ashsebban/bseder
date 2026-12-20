@@ -12,8 +12,8 @@
   inherits: false;
 }
 :is(html[data-theme="tulip fields"], [data-preview-theme="tulip fields"]) {
-  --tulip-day: url("/themes/bloom/tulip/day.webp?v=2");
-  --tulip-night: url("/themes/bloom/tulip/night.webp?v=2");
+  --tulip-day: url("/themes/bloom/tulip/day.webp?v=3");
+  --tulip-night: url("/themes/bloom/tulip/night.webp?v=3");
   --tulip-land: url("/themes/bloom/tulip/land.webp?v=2");
   --tulip-sun: url("/themes/bloom/tulip/sun.svg?v=2");
   --tulip-moon: url("/themes/bloom/tulip/moon.svg?v=2");

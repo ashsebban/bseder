@@ -5,8 +5,8 @@
   inherits: false;
 }
 :is(html[data-theme="lavender hills"], [data-preview-theme="lavender hills"]) {
-  --lavender-day: url("/themes/bloom/lavender/day.webp");
-  --lavender-night: url("/themes/bloom/lavender/night.webp");
+  --lavender-day: url("/themes/bloom/lavender/day.webp?v=2");
+  --lavender-night: url("/themes/bloom/lavender/night.webp?v=2");
   --lavender-sun: url("/themes/bloom/lavender/sun.svg");
   --lavender-moon: url("/themes/bloom/lavender/moon.svg");
   --beseder-custom-ink: #42274f;

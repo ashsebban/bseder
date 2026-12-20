@@ -4,7 +4,6 @@ import "./seasons.css";
 import "./species.css";
 import "./theme-navigation.css";
 import "./creation-scene.css";
-import "./ohr-scene.css";
 import "./sun-moon-scene.css";
 import "./kochavim-scene.css";
 import "./sunrise-scene.css";
@@ -28,6 +27,9 @@ import "./lichter-scene.css";
 import "./challah-scene.css";
 import "./havdalah-scene.css";
 import "./kiddush-scene.css";
+import "./theme-gallery.css";
+import "./chagim-mishkan-scenes.css";
+import "./theme-responsive.css";
 import { AppearanceInitializer } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { SessionProvider } from "next-auth/react";
@@ -48,3 +50,4 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
+

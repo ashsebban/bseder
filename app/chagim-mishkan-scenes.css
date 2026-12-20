@@ -1,0 +1,98 @@
+/* Chagim & Mishkan: original wide vector scenes, framed at their natural aspect ratio. 
+   The art is a background, not a layout element, and does not change navigation geometry.
+   These scoped selectors replace the older compact icon only for the reviewed collections. */
+html[data-theme="apple & honey"][data-appearance="light"], [data-preview-theme="apple & honey"][data-preview-mode="light"] {
+  --beseder-panoramic-art: url("/themes/chagim/apple-honey-day.svg");
+}
+html[data-theme="apple & honey"][data-appearance="dark"], [data-preview-theme="apple & honey"][data-preview-mode="dark"] {
+  --beseder-panoramic-art: url("/themes/chagim/apple-honey-night.svg");
+}
+html[data-theme="matza"][data-appearance="light"], [data-preview-theme="matza"][data-preview-mode="light"] {
+  --beseder-panoramic-art: url("/themes/chagim/matza-day.svg");
+}
+html[data-theme="matza"][data-appearance="dark"], [data-preview-theme="matza"][data-preview-mode="dark"] {
+  --beseder-panoramic-art: url("/themes/chagim/matza-night.svg");
+}
+html[data-theme="sukkos"][data-appearance="light"], [data-preview-theme="sukkos"][data-preview-mode="light"] {
+  --beseder-panoramic-art: url("/themes/chagim/sukkos-day.svg");
+}
+html[data-theme="sukkos"][data-appearance="dark"], [data-preview-theme="sukkos"][data-preview-mode="dark"] {
+  --beseder-panoramic-art: url("/themes/chagim/sukkos-night.svg");
+}
+html[data-theme="chanukah"][data-appearance="light"], [data-preview-theme="chanukah"][data-preview-mode="light"] {
+  --beseder-panoramic-art: url("/themes/chagim/chanukah-day.svg");
+}
+html[data-theme="chanukah"][data-appearance="dark"], [data-preview-theme="chanukah"][data-preview-mode="dark"] {
+  --beseder-panoramic-art: url("/themes/chagim/chanukah-night.svg");
+}
+html[data-theme="atzei shittim"][data-appearance="light"], [data-preview-theme="atzei shittim"][data-preview-mode="light"] {
+  --beseder-panoramic-art: url("/themes/mishkan/atzei-shittim-day.svg");
+}
+html[data-theme="atzei shittim"][data-appearance="dark"], [data-preview-theme="atzei shittim"][data-preview-mode="dark"] {
+  --beseder-panoramic-art: url("/themes/mishkan/atzei-shittim-night.svg");
+}
+html[data-theme="bigdei kehunah"][data-appearance="light"], [data-preview-theme="bigdei kehunah"][data-preview-mode="light"] {
+  --beseder-panoramic-art: url("/themes/mishkan/bigdei-kehunah-day.svg");
+}
+html[data-theme="bigdei kehunah"][data-appearance="dark"], [data-preview-theme="bigdei kehunah"][data-preview-mode="dark"] {
+  --beseder-panoramic-art: url("/themes/mishkan/bigdei-kehunah-night.svg");
+}
+html[data-theme="choshen"][data-appearance="light"], [data-preview-theme="choshen"][data-preview-mode="light"] {
+  --beseder-panoramic-art: url("/themes/mishkan/choshen-day.svg");
+}
+html[data-theme="choshen"][data-appearance="dark"], [data-preview-theme="choshen"][data-preview-mode="dark"] {
+  --beseder-panoramic-art: url("/themes/mishkan/choshen-night.svg");
+}
+html[data-theme="precious metals"][data-appearance="light"], [data-preview-theme="precious metals"][data-preview-mode="light"] {
+  --beseder-panoramic-art: url("/themes/mishkan/precious-metals-day.svg");
+}
+html[data-theme="precious metals"][data-appearance="dark"], [data-preview-theme="precious metals"][data-preview-mode="dark"] {
+  --beseder-panoramic-art: url("/themes/mishkan/precious-metals-night.svg");
+}
+
+html[data-theme-art="custom"][data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="atzei shittim"],[data-theme="bigdei kehunah"],[data-theme="choshen"],[data-theme="precious metals"]) body nav[aria-label="Main navigation"] {
+  background: var(--beseder-panoramic-art) center / cover no-repeat !important;
+  isolation: isolate;
+}
+html[data-theme-art="custom"][data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="atzei shittim"],[data-theme="bigdei kehunah"],[data-theme="choshen"],[data-theme="precious metals"]) nav[aria-label="Main navigation"] .beseder-header-art::before,
+html[data-theme-art="custom"][data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="atzei shittim"],[data-theme="bigdei kehunah"],[data-theme="choshen"],[data-theme="precious metals"]) nav[aria-label="Main navigation"] .beseder-header-art::after,
+html[data-theme-art="custom"][data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="atzei shittim"],[data-theme="bigdei kehunah"],[data-theme="choshen"],[data-theme="precious metals"]) nav[aria-label="Main navigation"]::before,
+html[data-theme-art="custom"][data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="atzei shittim"],[data-theme="bigdei kehunah"],[data-theme="choshen"],[data-theme="precious metals"]) nav[aria-label="Main navigation"]::after {
+  content: none !important;
+}
+/* The controls stay readable at any width; no rectangular scrims are baked
+   into the artwork, and no additional layer can intercept taps. */
+html[data-theme-art="custom"][data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="atzei shittim"],[data-theme="bigdei kehunah"],[data-theme="choshen"],[data-theme="precious metals"]) nav[aria-label="Main navigation"] .beseder-nav-brand {
+  background: rgb(var(--color-surface) / .94);
+  border: 1px solid rgb(var(--color-line));
+  border-radius: 12px;
+  padding: 4px 7px;
+  color: rgb(var(--color-text));
+}
+html[data-theme-art="custom"][data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="atzei shittim"],[data-theme="bigdei kehunah"],[data-theme="choshen"],[data-theme="precious metals"]) nav[aria-label="Main navigation"] .beseder-nav-actions button:is([aria-label="User menu"], [aria-label^="Switch to"]) {
+  background: rgb(var(--color-surface) / .94);
+  border: 1px solid rgb(var(--color-line));
+  color: rgb(var(--color-text));
+}
+@media (min-width: 768px) {
+  html[data-theme-art="custom"][data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="atzei shittim"],[data-theme="bigdei kehunah"],[data-theme="choshen"],[data-theme="precious metals"]) nav[aria-label="Main navigation"] .beseder-nav-links {
+    background: rgb(var(--color-surface) / .94);
+    border-radius: 10px;
+  }
+}
+/* Frame gallery cards and the current-theme row from the same actual scene. */
+.beseder-gallery-art:is([data-preview-theme="apple & honey"],[data-preview-theme="matza"],[data-preview-theme="sukkos"],[data-preview-theme="chanukah"],[data-preview-theme="atzei shittim"],[data-preview-theme="bigdei kehunah"],[data-preview-theme="choshen"],[data-preview-theme="precious metals"]),
+.beseder-theme-preview-header:is([data-preview-theme="apple & honey"],[data-preview-theme="matza"],[data-preview-theme="sukkos"],[data-preview-theme="chanukah"],[data-preview-theme="atzei shittim"],[data-preview-theme="bigdei kehunah"],[data-preview-theme="choshen"],[data-preview-theme="precious metals"])[data-preview-mode] {
+  background: var(--beseder-panoramic-art) center / cover no-repeat !important;
+}
+.beseder-theme-preview-header:is([data-preview-theme="apple & honey"],[data-preview-theme="matza"],[data-preview-theme="sukkos"],[data-preview-theme="chanukah"],[data-preview-theme="atzei shittim"],[data-preview-theme="bigdei kehunah"],[data-preview-theme="choshen"],[data-preview-theme="precious metals"])[data-preview-mode] > span { opacity: 0 !important; }
+
+/* Keep the newer independently deployed Kiddush artwork in the gallery too. */
+.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="light"],
+.beseder-theme-preview-header[data-preview-theme="kiddush"][data-preview-mode="light"] {
+  background: url("/themes/kiddush-day.svg") center / cover no-repeat !important;
+}
+.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="dark"],
+.beseder-theme-preview-header[data-preview-theme="kiddush"][data-preview-mode="dark"] {
+  background: url("/themes/kiddush-night.svg") center / cover no-repeat !important;
+}

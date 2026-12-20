@@ -1,0 +1,208 @@
+/* Appearance-gallery thumbnails use the same scene sources as the navigation, but
+   are framed for cards. Do not reuse the legacy mini-header class: its 18px art,
+   inherited backgrounds and per-theme overrides were never designed for this UI. */
+.beseder-gallery-art {
+  display: block;
+  width: 100%;
+  height: var(--gallery-art-height);
+  overflow: hidden;
+  background: var(--gallery-fallback);
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.beseder-gallery-art[data-gallery-variant="tile"] { border-radius: 11px; }
+.beseder-gallery-row { padding-top: 4px; padding-bottom: 5px; }
+.beseder-gallery-card {
+  color: rgb(var(--color-text));
+  border-radius: 15px;
+  -webkit-tap-highlight-color: transparent;
+}
+.beseder-gallery-card .beseder-gallery-frame {
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 15px;
+}
+.beseder-gallery-card .beseder-gallery-art {
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / .13);
+}
+.beseder-gallery-card[aria-pressed="true"] .beseder-gallery-frame {
+  border-color: rgb(var(--color-brand-text, var(--color-text)));
+}
+.beseder-gallery-card:focus-visible {
+  outline: 2px solid rgb(var(--color-text));
+  outline-offset: 2px;
+}
+.beseder-gallery-selection {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: rgb(var(--color-surface));
+  background: rgb(var(--color-text));
+  visibility: hidden;
+}
+.beseder-gallery-card[aria-pressed="true"] .beseder-gallery-selection { visibility: visible; }
+.beseder-gallery-mode {
+  color: rgb(var(--color-text-muted));
+  background: rgb(var(--color-surface));
+  border: 1px solid rgb(var(--color-line));
+  -webkit-tap-highlight-color: transparent;
+}
+.beseder-gallery-mode[aria-pressed="true"] {
+  color: rgb(var(--color-text));
+  background: rgb(var(--color-brand-soft));
+  border-color: rgb(var(--color-brand-text, var(--color-text)));
+  box-shadow: inset 0 0 0 1px rgb(var(--color-brand-text, var(--color-text)));
+}
+.beseder-gallery-mode:focus-visible {
+  outline: 2px solid rgb(var(--color-text));
+  outline-offset: 2px;
+}
+.beseder-gallery-collection-check { color: rgb(var(--color-brand-text, var(--color-text))); }
+
+/* Sacred Colors and Mishkan: reuse the approved actual art variables. */
+.beseder-gallery-art[data-preview-theme="techelet"] { background: var(--techelet-silk) center / cover no-repeat, var(--techelet-band); }
+.beseder-gallery-art[data-preview-theme="argaman"] { background: var(--argaman-silk) center / cover no-repeat, var(--argaman-band); }
+.beseder-gallery-art[data-preview-theme="tola'at shani"] { background: var(--shani-silk) center / cover no-repeat, var(--shani-band); }
+.beseder-gallery-art[data-preview-theme="malchus"] { background: var(--malchus-art) center / auto 100% repeat-x, var(--malchus-band); }
+.beseder-gallery-art[data-preview-theme="precious metals"] { background: var(--precious-sculpture) center / cover no-repeat, var(--precious-band); }
+.beseder-gallery-art[data-preview-theme="atzei shittim"] { background: var(--acacia-art) center / cover no-repeat, var(--acacia-band); }
+.beseder-gallery-art[data-preview-theme="choshen"] { background: var(--choshen-art) center / auto 100% no-repeat, var(--choshen-band); }
+.beseder-gallery-art[data-preview-theme="bigdei kehunah"] { background: var(--kehunah-art) center / auto 100% no-repeat, var(--kehunah-band); }
+.beseder-gallery-art[data-preview-theme="kiddush"] { background: var(--kiddush-final-art) center / auto 100% no-repeat, var(--shabbos-textile) center / 100% 100% no-repeat, var(--beseder-custom-header); }
+.beseder-gallery-art[data-preview-theme="apple & honey"] { background: var(--apple-final-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
+.beseder-gallery-art[data-preview-theme="sukkos"] { background: var(--beseder-custom-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
+.beseder-gallery-art[data-preview-theme="matza"] { background: var(--beseder-custom-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
+.beseder-gallery-art[data-preview-theme="chanukah"] { background: var(--beseder-custom-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
+
+/* Static endpoints from the current scene files, never the older illustrative icon. */
+.beseder-gallery-art[data-preview-theme="challah"][data-preview-mode="light"] { background: url("/themes/challah-day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="challah"][data-preview-mode="dark"] { background: url("/themes/challah-night.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="havdalah"][data-preview-mode="light"] { background: url("/themes/havdalah-day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="havdalah"][data-preview-mode="dark"] { background: url("/themes/havdalah-night.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="shabbos candles"][data-preview-mode="light"] { background: url("/themes/shabbos/lichter/day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="shabbos candles"][data-preview-mode="dark"] { background: url("/themes/shabbos/lichter/night.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="day & night"][data-preview-mode="light"] { background: url("/themes/creation/shemesh.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="day & night"][data-preview-mode="dark"] { background: url("/themes/creation/yareach.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="earth & heaven"][data-preview-mode="light"] { background: url("/themes/creation/earth.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="earth & heaven"][data-preview-mode="dark"] { background: url("/themes/creation/heaven.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="galaxy"][data-preview-mode="light"] { background: url("/themes/creation/kochavim-light.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="galaxy"][data-preview-mode="dark"] { background: url("/themes/creation/kochavim-dark.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="sunrise & sunset"][data-preview-mode="light"] { background: url("/themes/creation/sunrise-light.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="sunrise & sunset"][data-preview-mode="dark"] { background: url("/themes/creation/sunrise-dark.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="avatiach"][data-preview-mode="light"] { background: url("/themes/avatiach-day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="avatiach"][data-preview-mode="dark"] { background: url("/themes/avatiach-night.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="sababa"][data-preview-mode="light"] { background: url("/themes/sababa-day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="sababa"][data-preview-mode="dark"] { background: url("/themes/sababa-night.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="limonana"][data-preview-mode="light"] { background: url("/themes/limonana-day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="limonana"][data-preview-mode="dark"] { background: url("/themes/limonana-night.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="choco b'sakit"][data-preview-mode="light"] { background: url("/themes/shoko-day.svg?v=2") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="choco b'sakit"][data-preview-mode="dark"] { background: url("/themes/shoko-night.svg?v=2") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="wheat & barley"][data-preview-mode="light"] { background: url("/themes/species/harvest-light.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="wheat & barley"][data-preview-mode="dark"] { background: url("/themes/species/harvest-dark.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="fig"][data-preview-mode="light"] { background: url("/themes/species/fig-light.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="fig"][data-preview-mode="dark"] { background: url("/themes/species/fig-dark.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="vineyard"][data-preview-mode="light"] { background: url("/themes/species/vineyard-light.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="vineyard"][data-preview-mode="dark"] { background: url("/themes/species/vineyard-dark.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="orchard"][data-preview-mode="light"] { background: url("/themes/species/orchard-light.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="orchard"][data-preview-mode="dark"] { background: url("/themes/species/orchard-dark.svg") center / cover no-repeat, var(--gallery-fallback); }
+
+/* The city's compact composite contains the approved skyline, sky and celestial body.
+   Keep its proportions instead of stretching it into a narrow rectangle. */
+.beseder-gallery-art:is([data-preview-theme="jerusalem"],[data-preview-theme="tzfat"],[data-preview-theme="chevron"],[data-preview-theme="tiberias"]) {
+  background: var(--beseder-custom-art) center / cover no-repeat, var(--beseder-custom-header);
+}
+.beseder-gallery-art[data-preview-theme="jerusalem"] { background-position: 61% center; }
+.beseder-gallery-art[data-preview-theme="tzfat"] { background-position: 64% center; }
+.beseder-gallery-art[data-preview-theme="chevron"] { background-position: 60% center; }
+.beseder-gallery-art[data-preview-theme="tiberias"] { background-position: 57% center; }
+
+/* Use the current layered season landscapes. The sky fills the entire card; the
+   celestial body stays above the landscape rather than overpowering the subject. */
+.beseder-gallery-art:is([data-preview-theme="spring"],[data-preview-theme="summer"],[data-preview-theme="autumn"],[data-preview-theme="winter"])[data-preview-mode="light"] {
+  background: var(--landscape-day) center bottom / auto 100% no-repeat,
+    var(--season-sun-art) 58% 9% / auto 38% no-repeat, var(--sky-day);
+}
+.beseder-gallery-art:is([data-preview-theme="spring"],[data-preview-theme="summer"],[data-preview-theme="autumn"],[data-preview-theme="winter"])[data-preview-mode="dark"] {
+  background: var(--landscape-night) center bottom / auto 100% no-repeat,
+    var(--season-moon-art) 58% 9% / auto 38% no-repeat, var(--sky-night);
+}
+
+/* Bloom scenes have independent celestial and painted layers. Keep the
+   layer scale and position consistent with the actual banner. */
+.beseder-gallery-art[data-preview-theme="lavender hills"][data-preview-mode="light"] {
+  background: var(--lavender-sun) center / auto 100% no-repeat, var(--lavender-day) center / auto 100% repeat-x, #c8bde7;
+}
+.beseder-gallery-art[data-preview-theme="lavender hills"][data-preview-mode="dark"] {
+  background: var(--lavender-moon) center / auto 100% no-repeat, var(--lavender-night) center / auto 100% repeat-x, #576e83;
+}
+.beseder-gallery-art[data-preview-theme="cherry blossom lake"][data-preview-mode="light"] {
+  background: var(--sakura-sun) center / auto 100% no-repeat, var(--sakura-day) center / auto 100% no-repeat, #f3e6ea;
+}
+.beseder-gallery-art[data-preview-theme="cherry blossom lake"][data-preview-mode="dark"] {
+  background: var(--sakura-moon) center / auto 100% no-repeat, var(--sakura-night) center / auto 100% no-repeat, #3b4a78;
+}
+.beseder-gallery-art[data-preview-theme="tulip fields"][data-preview-mode="light"] {
+  background: var(--tulip-sun) 13% center / auto 100% no-repeat, var(--tulip-day) center / auto 100% no-repeat, #cfe3f3;
+}
+.beseder-gallery-art[data-preview-theme="tulip fields"][data-preview-mode="dark"] {
+  background: var(--tulip-moon) 60% center / auto 100% no-repeat, var(--tulip-night) center / auto 100% no-repeat, #1f2752;
+}
+.beseder-gallery-art[data-preview-theme="rose garden"][data-preview-mode="light"] {
+  background: url("/themes/bloom/rose/day.webp") center / auto 100% repeat-x,
+    radial-gradient(circle calc(var(--gallery-art-height) * .16) at 24% 47%, #fff8d6 75%, transparent 80%),
+    radial-gradient(circle calc(var(--gallery-art-height) * .68) at 24% 47%, #ffda93, transparent),
+    url("/themes/bloom/rose/clouds.svg") center / auto 100% no-repeat,
+    linear-gradient(#94bbdc, #eac4da 17%, #ffb8bb 32%, #ffe3bd 49%, #ffe9c2);
+}
+.beseder-gallery-art[data-preview-theme="rose garden"][data-preview-mode="dark"] {
+  background: url("/themes/bloom/rose/night.webp") center / auto 100% repeat-x,
+    radial-gradient(circle calc(var(--gallery-art-height) * .16) at 76% 40%, #ffdc88 75%, transparent 80%),
+    radial-gradient(circle calc(var(--gallery-art-height) * .68) at 76% 40%, #ff964c, transparent),
+    linear-gradient(#382347, #873453 17%, #df4c63 32%, #ff806c 49%, #ffc291);
+}
+
+/* Tile-specific focal points: keep both the sun and the landscape in the
+   frame even when the actual header spans the entire screen. */
+.beseder-gallery-art[data-preview-theme="sunrise & sunset"][data-preview-mode="light"] { background-position: 26% center; }
+.beseder-gallery-art[data-preview-theme="sunrise & sunset"][data-preview-mode="dark"] { background-position: 74% center; }
+.beseder-gallery-art[data-preview-theme="havdalah"][data-preview-mode="light"] { background-position: 60% center; }
+/* Dedicated 16:9 compositions derived from the approved season and sakura artwork.
+   The banner-sized current-theme preview still uses the live scene layers. These
+   lightweight stills preserve both foreground motifs and scenery at card size. */
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="spring"][data-preview-mode="light"] {
+  background: url("/themes/gallery/spring-day.webp?v=2") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="spring"][data-preview-mode="dark"] {
+  background: url("/themes/gallery/spring-night.webp?v=2") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="summer"][data-preview-mode="light"] {
+  background: url("/themes/gallery/summer-day.webp?v=2") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="summer"][data-preview-mode="dark"] {
+  background: url("/themes/gallery/summer-night.webp?v=2") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="autumn"][data-preview-mode="light"] {
+  background: url("/themes/gallery/autumn-day.webp?v=2") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="autumn"][data-preview-mode="dark"] {
+  background: url("/themes/gallery/autumn-night.webp?v=2") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="winter"][data-preview-mode="light"] {
+  background: url("/themes/gallery/winter-day.webp?v=2") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="winter"][data-preview-mode="dark"] {
+  background: url("/themes/gallery/winter-night.webp?v=2") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="cherry blossom lake"][data-preview-mode="light"] {
+  background: url("/themes/gallery/cherry-day.webp?v=2") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="cherry blossom lake"][data-preview-mode="dark"] {
+  background: url("/themes/gallery/cherry-night.webp?v=2") center / cover no-repeat, var(--gallery-fallback);
+}
