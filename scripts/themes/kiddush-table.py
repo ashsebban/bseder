@@ -8,10 +8,11 @@ app/kiddush-scene.css animates them.
 The story: the Shabbos table, with one idea at its centre. An engraved
 silver Kiddush cup stands on its tray beside a small card with the word that
 opens the Kiddush.
-  day   - Shabbos day Kiddush, after shul. Sun through the window, a bee at
-          the roses, and the card reads ושמרו (Veshamru).
+  day   - Shabbos day Kiddush, after shul. Sunlight drifts across the table and
+          the card reads ושמרו (Veshamru).
   night - Friday night Kiddush. The chandelier is lit, the card turns over to
-          ויכלו (Vayechulu) and the cup is lifted for the blessing.
+          ויכלו (Vayechulu) and the cup is lifted for the blessing; a soft
+          shine slides across the silver now and then.
 Only the Kiddush theme's colours are used, with champagne gold kept to thin
 lines. The Hebrew words are outlines from Frank Ruhl Libre Bold (SIL Open
 Font License), so they look the same on every device.
@@ -31,8 +32,8 @@ FAR_L, FAR_R = -1600, 2320
 TABLE_Y = 116
 TOP_Y, EDGE_Y = 103, 122
 WIN_L, WIN_R, WIN_TOP, WIN_SILL = 194, 286, 12, 100
-DEC_X, CUP_X, CARD_X = 300, 364, 452
-CHALLAH_X, ROSES_X = 222, 532
+DEC_X, CUP_X, CARD_X = 318, 380, 474
+CHALLAH_X, ROSES_X = 222, 542
 
 WORDS = {
     "ושמרו": (2327, "M2209 4Q2203 4 2197 4Q2191 3 2186 2V-6Q2191 -13 2193 -25Q2195 -37 2195 -75V-307Q2195 -350 2188 -363Q2180 -376 2152 -380L2072 -391Q2049 -395 2041 -412Q2033 -428 2033 -453Q2033 -482 2040 -512Q2047 -542 2056 -565Q2065 -588 2068 -598H2087V-586Q2087 -570 2092 -562Q2097 -554 2112 -552L2180 -541Q2222 -535 2232 -512Q2243 -490 2245 -443L2265 -89Q2267 -42 2254 -19Q2241 4 2209 4ZM1491 0Q1472 -75 1460 -126Q1448 -176 1442 -212Q1436 -248 1436 -279Q1436 -325 1446 -356Q1456 -387 1468 -421L1506 -407Q1503 -401 1499 -388Q1495 -376 1492 -356Q1488 -337 1488 -309Q1488 -270 1495 -241Q1502 -212 1511 -192Q1520 -172 1526 -159H1776Q1791 -195 1804 -223Q1818 -251 1831 -273Q1844 -295 1856 -313L1880 -350Q1890 -366 1891 -374Q1892 -383 1880 -385L1845 -391Q1820 -395 1812 -412Q1803 -428 1803 -452Q1803 -479 1810 -508Q1817 -537 1825 -562Q1833 -586 1838 -597H1857V-583Q1857 -567 1862 -560Q1868 -553 1882 -551L1922 -545Q1946 -541 1958 -530Q1971 -520 1971 -494V-450Q1971 -431 1969 -416Q1967 -401 1962 -390Q1958 -378 1951 -368L1915 -314Q1890 -276 1870 -234Q1851 -191 1837 -148Q1823 -104 1814 -59L1801 0ZM1555 -113 1682 -424 1729 -416 1606 -113ZM1537 -361Q1534 -369 1529 -372Q1524 -375 1509 -377L1444 -387Q1408 -393 1396 -413Q1384 -433 1384 -463Q1384 -506 1396 -540Q1409 -574 1419 -597H1438V-582Q1438 -569 1444 -562Q1450 -554 1466 -551L1512 -544Q1546 -540 1556 -514Q1566 -488 1566 -459Q1566 -440 1562 -416Q1558 -391 1546 -361ZM1748 -361Q1745 -369 1736 -372Q1728 -376 1710 -379L1654 -387Q1617 -392 1605 -412Q1593 -433 1593 -463Q1593 -506 1606 -540Q1618 -574 1628 -597H1647V-583Q1647 -570 1653 -562Q1659 -554 1675 -551L1722 -544Q1756 -540 1766 -514Q1777 -488 1777 -459Q1777 -440 1773 -416Q1769 -391 1757 -361ZM882 0Q882 -74 886 -127Q891 -180 902 -220Q912 -261 930 -298L959 -358Q964 -367 962 -374Q959 -380 949 -381L899 -389Q876 -393 862 -410Q848 -427 848 -465Q848 -494 855 -521Q862 -548 870 -568Q879 -589 883 -597H902V-583Q902 -567 909 -560Q916 -553 927 -551L980 -544Q1002 -541 1013 -528Q1024 -515 1028 -496Q1032 -478 1032 -458Q1032 -444 1030 -432Q1029 -419 1027 -410L1028 -408Q1048 -418 1066 -438Q1085 -458 1099 -488Q1113 -518 1120 -557H1129Q1138 -557 1156 -550Q1174 -544 1194 -532Q1213 -521 1228 -507Q1259 -480 1276 -440Q1294 -401 1302 -356Q1310 -312 1310 -270Q1310 -230 1305 -180Q1300 -130 1293 -82Q1286 -34 1281 0H1008L1037 -161H1264Q1266 -179 1268 -196Q1269 -213 1269 -226Q1269 -272 1255 -308Q1241 -344 1212 -365Q1182 -386 1135 -386Q1096 -386 1068 -374Q1041 -361 1024 -346Q1008 -330 999 -319Q971 -286 954 -240Q938 -193 932 -134Q925 -74 925 0ZM693 4Q687 4 681 4Q675 3 670 2V-6Q675 -13 677 -25Q679 -37 679 -75V-311Q679 -354 668 -369Q657 -384 625 -384H416Q378 -384 361 -401Q344 -418 344 -462Q344 -495 350 -523Q357 -551 364 -571Q372 -591 375 -597H394V-579Q394 -567 400 -558Q407 -550 422 -550H625Q687 -550 708 -524Q730 -497 732 -441L749 -89Q751 -44 738 -20Q725 4 693 4ZM206 4Q200 4 194 4Q188 3 183 2V-6Q188 -13 190 -25Q192 -37 192 -75V-307Q192 -350 184 -363Q177 -376 149 -380L69 -391Q46 -395 38 -412Q30 -428 30 -453Q30 -482 37 -512Q44 -542 53 -565Q62 -588 65 -598H84V-586Q84 -570 89 -562Q94 -554 109 -552L177 -541Q219 -535 230 -512Q240 -490 242 -443L262 -89Q264 -42 251 -19Q238 4 206 4Z"),
@@ -236,7 +237,7 @@ def grapevine(s: Svg, c, night: bool):
     s.add(f'<path d="M{WIN_L - 10} 24C210 8 238 4 252 8S278 12 {WIN_R + 6} 20" stroke="{c["wood"]}" stroke-width="1.6" fill="none"/>')
     leaves = [(200, 16, -30), (214, 9, 10), (230, 6, -10), (247, 7, 20), (262, 10, -15), (278, 15, 25)]
     for i, (x, y, rot) in enumerate(leaves):
-        s.add(f'<g class="kd-leaf" style="--kd-leaf:{i}"><path transform="rotate({rot} {x} {y})" '
+        s.add(f'<g><path transform="rotate({rot} {x} {y})" '
               f'd="M{x} {y + 5}c-6 -1 -8 -6 -5 -9c1 2 3 2 3 0c1 -3 3 -3 4 0c1 -3 3 -3 4 0c0 2 2 2 3 0c3 3 1 8 -5 9z" '
               f'fill="{c["leaf"] if i % 2 else c["leaf_dark"]}" stroke="{ln}" stroke-width=".4"/></g>')
     for gx, gy in ((222, 12), (270, 14)):
@@ -348,10 +349,6 @@ def roses(s: Svg, c, x: float, night: bool):
         s.add(f'<circle cx="{tx}" cy="{ty}" r="3.6" fill="{col}" stroke="{ln}" stroke-width=".5"/>'
               f'<path d="M{tx - 2} {ty}q2 -2.6 4 0q-2 2.2 -4 0z" fill="{c["rose_dark"]}" opacity=".7"/>'
               f'<path d="M{tx - 1.2} {ty - 1.4}q1.4 1 2.6 0" stroke="{c["rose_dark"]}" stroke-width=".5" fill="none"/>')
-    if not night:
-        s.add(f'<g class="kd-bee"><ellipse cx="{x + 14}" cy="{b - 44}" rx="2" ry="1.3" fill="#E9B341" stroke="{ln}" stroke-width=".35"/>'
-              f'<path d="M{x + 13.4} {b - 45.2}v2.4M{x + 14.6} {b - 45.2}v2.4" stroke="{ln}" stroke-width=".45"/>'
-              f'<ellipse class="kd-wing" cx="{x + 13.6}" cy="{b - 46}" rx="1.4" ry=".9" fill="#FFFFFF" opacity=".8"/></g>')
 
 
 def decanter(s: Svg, c, night: bool):
@@ -377,22 +374,19 @@ def decanter(s: Svg, c, night: bool):
     # The stopper, set down on the table.
     s.add(f'<circle cx="{x - 16}" cy="{b + 2}" r="3" fill="{c["glass"]}" fill-opacity=".55" stroke="{ln}" stroke-width=".6"/>'
           f'<path d="M{x - 13} {b + 3}h3" stroke="{c["silver_dark"]}" stroke-width="1.4"/>')
-    if night:
-        for i, (sx, sy) in enumerate(((x - 6, body_cy - 4), (x + 5, body_cy + 3), (x + 1, b - 40))):
-            s.add(f'<path class="kd-sparkle" style="--kd-sp:{i}" d="{star_path(sx, sy, 2.4)}" fill="#FFF6DC"/>')
 
 
 
 def kiddush_card(s: Svg, c, cx: float):
     """A small standing card with the word that opens the Kiddush. Both words
     are drawn; CSS shows one and turns the card over to the other."""
-    w, h = 92, 38
+    w, h = 104, 42
     x, top = cx - w / 2, TABLE_Y - h
     shadow(s, c, cx, TABLE_Y + 1.6, w / 2 + 3, 2.2, .35)
     for word, cls in (("ושמרו", "kd-face-day"), ("ויכלו", "kd-face-night")):
         width, d = WORDS[word]
-        k = 32 / 1000
-        gx, gy = cx - width * k / 2, top + h / 2 + 6.5
+        k = 37 / 1000
+        gx, gy = cx - width * k / 2, top + h / 2 + 7.5
         s.add(f'<g class="kd-face {cls}">'
               f'<rect x="{fmt(x)}" y="{fmt(top)}" width="{w}" height="{h}" rx="2.5" fill="{c["card"]}" stroke="{c["line"]}" stroke-width=".6"/>'
               f'<rect x="{fmt(x + 2.6)}" y="{fmt(top + 2.6)}" width="{fmt(w - 5.2)}" height="{fmt(h - 5.2)}" rx="1.4" fill="none" stroke="{c["trim"]}" stroke-width=".8"/>'
@@ -403,7 +397,7 @@ def kiddush_card(s: Svg, c, cx: float):
 def becher(s: Svg, c, x: float, night: bool):
     """The hero: an engraved silver Kiddush cup on its tray. Drawn at full size
     around its foot, then scaled into the room. The cup lifts at night."""
-    k = .68
+    k = .8
     b = TABLE_Y
     s.lin("bc_tray", [(0, c["silver_hi"]), (.6, c["silver"]), (1, c["silver_dark"])])
     s.add(f'<ellipse cx="{x}" cy="{b + 1.2}" rx="{fmt(50 * k)}" ry="4.4" fill="{s.ref("bc_tray")}" stroke="{c["line"]}" stroke-width=".6"/>')
@@ -434,6 +428,12 @@ def becher(s: Svg, c, x: float, night: bool):
           f'<path d="M-16 {t + 73.3}L16 {t + 73.3}" stroke="{c["trim"]}" stroke-width="1.2"/>']
     if night:
         p.append(f'<path class="kd-glint" d="M-15 {t + 8}L-12 {t + 34}" stroke="#FFF3DA" stroke-width="2.6" stroke-linecap="round"/>')
+        # A soft shine that slides across the silver now and then.
+        clip = s.id("bowlclip")
+        s.defs.append(f'<clipPath id="{clip}"><path d="{bowl}"/></clipPath>')
+        s.lin("shine", [(0, "#FFFFFF", 0), (.5, "#FFFFFF", .75), (1, "#FFFFFF", 0)], 0, 0, 1, 0)
+        p.append(f'<g clip-path="url(#{clip})"><g class="kd-shine"><rect x="-40" y="{t - 4}" width="14" height="54" '
+                 f'transform="skewX(-14)" fill="{s.ref("shine")}"/></g></g>')
     p.append('</g></g>')
     s.add("".join(p))
 

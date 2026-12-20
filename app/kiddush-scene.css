@@ -69,31 +69,24 @@ html[data-appearance="dark"] .beseder-kiddush-scene .kd-neigh { opacity: 1; tran
 
 .beseder-kiddush-scene .kd-glint { opacity: 0; transition: opacity .3s; }
 html[data-appearance="dark"] .beseder-kiddush-scene .kd-glint { opacity: 1; transition: opacity .7s 3s; }
-.beseder-kiddush-scene .kd-sparkle { opacity: 0; }
 
-/* Living details. Night: crystal, stars and the decanter twinkle. */
-html[data-appearance="dark"] .beseder-kiddush-scene .kd-sparkle { transform-box: fill-box; transform-origin: 50% 50%; animation: kd-sparkle 2.6s ease-in-out calc(3.4s + var(--kd-sp, 0) * .8s) infinite; }
+/* Living details, kept large enough to see on a phone.
+   Day: the sunbeam drifts slowly across the table.
+   Night: once the cup is up, a shine slides across the silver every few
+   seconds and the chandelier's light breathes gently. The night loops start
+   after the change to night, so they never cut into it. */
+html[data-appearance="light"] .beseder-kiddush-scene .kd-beam { animation: kd-beam 9s ease-in-out infinite alternate; }
+.beseder-kiddush-scene .kd-shine { transform: translateX(0); opacity: 0; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-shine { animation: kd-shine 5.5s ease-in-out 3.6s infinite; }
+html[data-appearance="dark"] .beseder-kiddush-scene .kd-glow { animation: kd-breathe 4s ease-in-out 1.8s infinite alternate; }
 html[data-appearance="dark"] .beseder-kiddush-scene .kd-crystal { animation: kd-crystal 3s ease-in-out calc(var(--kd-cr, 0) * .5s) infinite alternate; }
 html[data-appearance="dark"] .beseder-kiddush-scene .kd-twinkle { animation: kd-twinkle 3s ease-in-out calc(var(--kd-tw, 0) * .6s) infinite alternate; }
-/* Day: a bee visits the roses, the vine leaves stir, the sunlight shifts. */
-html[data-appearance="light"] .beseder-kiddush-scene .kd-bee { animation: kd-bee 7s ease-in-out infinite; }
-html[data-appearance="light"] .beseder-kiddush-scene .kd-wing { animation: kd-wing .12s linear infinite alternate; }
-.beseder-kiddush-scene .kd-leaf { transform-box: fill-box; transform-origin: 50% 100%; }
-html[data-appearance="light"] .beseder-kiddush-scene .kd-leaf { animation: kd-leaf 5s ease-in-out calc(var(--kd-leaf, 0) * -.7s) infinite alternate; }
-html[data-appearance="light"] .beseder-kiddush-scene .kd-beam { animation: kd-beam 7s ease-in-out infinite alternate; }
 
-@keyframes kd-sparkle { 0%, 100% { opacity: 0; transform: scale(.3); } 15% { opacity: 1; transform: scale(1); } 35% { opacity: 0; transform: scale(.4); } }
+@keyframes kd-beam { from { opacity: .55; transform: translateX(-12px); } to { opacity: 1; transform: translateX(14px); } }
+@keyframes kd-shine { 0% { opacity: 0; transform: translateX(0); } 8% { opacity: 1; } 32% { opacity: 1; } 40%, 100% { opacity: 0; transform: translateX(72px); } }
+@keyframes kd-breathe { from { opacity: 1; } to { opacity: .7; } }
 @keyframes kd-crystal { from { opacity: .6; } to { opacity: 1; } }
 @keyframes kd-twinkle { from { opacity: .4; } to { opacity: 1; } }
-@keyframes kd-bee {
-  0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-14px, 6px); }
-  50% { transform: translate(-6px, 14px); }
-  75% { transform: translate(8px, 4px); }
-}
-@keyframes kd-wing { from { opacity: .9; } to { opacity: .3; } }
-@keyframes kd-leaf { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
-@keyframes kd-beam { from { opacity: .7; } to { opacity: 1; } }
 
 html[data-celestial-motion="off"] .beseder-kiddush-scene :is(.kiddush-night, .kd-celestial, .kd-face, .kd-cup, .kd-shadow, .kd-lit, .kd-bulb, .kd-glow, .kd-neigh, .kd-glint) { transition: none !important; }
 html[data-celestial-motion="off"] .beseder-kiddush-scene * { animation: none !important; }
