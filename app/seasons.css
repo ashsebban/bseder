@@ -61,34 +61,34 @@ html[data-theme="summer"] .beseder-season-motion i:nth-child(-n+6) {
 @media(prefers-reduced-motion:reduce){.beseder-season-scene *{animation:none!important;transition:none!important;}}
 
 :is(html[data-theme="spring"],[data-preview-theme="spring"]) {
-  --landscape-day: url("/themes/seasons/spring-banner.svg?v=9");
+  --landscape-day: url("/themes/seasons/spring-banner.svg?v=10");
   --season-sun-art: url("/themes/seasons/spring-sun.svg?v=8");
   --sky-day: linear-gradient(#89c9e8 0%, #d4ecf4 31%, #fff0df 56%, #fff1df 80%);
-  --landscape-night: url("/themes/seasons/spring-night.svg?v=9");
+  --landscape-night: url("/themes/seasons/spring-night.svg?v=10");
   --season-moon-art: url("/themes/seasons/spring-moon.svg?v=8");
   --sky-night: linear-gradient(#10253e 0%, #294563 31%, #8e949e 56%, #e7bba5 80%);
 }
 :is(html[data-theme="summer"],[data-preview-theme="summer"]) {
-  --landscape-day: url("/themes/seasons/summer-banner.svg?v=8");
+  --landscape-day: url("/themes/seasons/summer-banner.svg?v=10");
   --season-sun-art: url("/themes/seasons/summer-sun.svg?v=8");
   --sky-day: linear-gradient(#459fdc 0%, #a6daf1 31%, #e1f2f4 56%, #fff3d8 80%);
-  --landscape-night: url("/themes/seasons/summer-night.svg?v=8");
+  --landscape-night: url("/themes/seasons/summer-night.svg?v=10");
   --season-moon-art: url("/themes/seasons/summer-moon.svg?v=8");
   --sky-night: linear-gradient(#081d37 0%, #17476c 31%, #52809d 56%, #91acbf 80%);
 }
 :is(html[data-theme="autumn"],[data-preview-theme="autumn"]) {
-  --landscape-day: url("/themes/seasons/autumn-banner.svg?v=8");
+  --landscape-day: url("/themes/seasons/autumn-banner.svg?v=10");
   --season-sun-art: url("/themes/seasons/autumn-sun.svg?v=8");
   --sky-day: linear-gradient(#89b5d3 0%, #d9e2e0 31%, #ffe1b4 56%, #ffd7a2 80%);
-  --landscape-night: url("/themes/seasons/autumn-night.svg?v=8");
+  --landscape-night: url("/themes/seasons/autumn-night.svg?v=10");
   --season-moon-art: url("/themes/seasons/autumn-moon.svg?v=8");
   --sky-night: linear-gradient(#101d30 0%, #35465d 31%, #b18068 56%, #f5b377 80%);
 }
 :is(html[data-theme="winter"],[data-preview-theme="winter"]) {
-  --landscape-day: url("/themes/seasons/winter-banner.svg?v=8");
+  --landscape-day: url("/themes/seasons/winter-banner.svg?v=10");
   --season-sun-art: url("/themes/seasons/winter-sun.svg?v=8");
   --sky-day: linear-gradient(#91aec9 0%, #d6e6f0 31%, #f5f9fd 56%, #f8fcff 80%);
-  --landscape-night: url("/themes/seasons/winter-night.svg?v=8");
+  --landscape-night: url("/themes/seasons/winter-night.svg?v=10");
   --season-moon-art: url("/themes/seasons/winter-moon.svg?v=8");
   --sky-night: linear-gradient(#091a31 0%, #233e59 31%, #597795 56%, #9fb5c7 80%);
 }
@@ -153,3 +153,4 @@ html[data-theme="autumn"] .beseder-season-motion i:nth-child(-n+5) {
 
 html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"]{isolation:isolate;}
 html[data-celestial-motion="off"] .beseder-season-scene *{animation:none!important;transition:none!important;}
+

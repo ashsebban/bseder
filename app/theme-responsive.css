@@ -36,43 +36,18 @@ html[data-appearance] { background-color: rgb(var(--color-canvas)); }
   .beseder-sababa-scene rect[fill="url(#sababa-fade)"] { display: none; }
 }
 
-/* Fixed-viewBox compositions are different from scenes with extendable
-   horizons: never stretch the celestial objects or crop away the foreground.
-   Keep their entire composition at its natural ratio and feather the sides
-   into the theme-specific outer sky. Animations still run inside the SVG. */
+/* Panoramic celestial artwork is natively extended in its SVG. The
+   foreground continues past the portrait crop; do not shrink or feather it. */
 @media (min-width: 600px) {
-  .beseder-sunmoon-scene > svg {
-    width: min(100%, calc(var(--beseder-nav-height) * 5.733333));
-    margin-inline: auto;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
-  }
-  :is(.beseder-creation-scene, .beseder-sunrise-scene, .beseder-kochavim-scene) > svg {
-    width: min(100%, calc(var(--beseder-nav-height) * 4.8));
+  :is(.beseder-sunmoon-scene, .beseder-creation-scene, .beseder-sunrise-scene, .beseder-kochavim-scene) > svg {
+    width: 100%;
+    max-width: none;
     height: 100%;
-    margin-inline: auto;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+    margin-inline: 0;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
-  .beseder-creation-scene > svg { width: min(100%, calc(var(--beseder-nav-height) * 4.5)); }
-  html[data-theme="earth & heaven"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"] {
-    background: linear-gradient(180deg, #a8cdd9, #d8e5d9 45%, #b7c98e 78%, #799c60) !important;
-  }
-  html[data-theme="earth & heaven"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"] {
-    background: linear-gradient(180deg, #17233e, #587fa7) !important;
-  }
-  html[data-theme="sunrise & sunset"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"] {
-    background: linear-gradient(180deg, #b7d8f8, #d7c9f2 35%, #f6c3c6 62%, #c5b0d5 63%, #9585bb) !important;
-  }
-  html[data-theme="sunrise & sunset"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"] {
-    background: linear-gradient(180deg, #21152f, #59305f 35%, #ba486b 62%, #713d60 63%, #562744) !important;
-  }
-  html[data-theme="galaxy"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"] {
-    background: linear-gradient(180deg, #b4e5ed, #d2dff5 33%, #e4d4f4 66%, #f8d2e9) !important;
-  }
-  html[data-theme="galaxy"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"] {
-    background: linear-gradient(180deg, #0d122b, #24183f 34%, #382052 70%, #124354) !important;
-  }
+
 }
 
 /* A rotated phone still needs phone navigation, not a desktop toolbar.
@@ -169,3 +144,4 @@ html[data-appearance] { background-color: rgb(var(--color-canvas)); }
     .beseder-gallery-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 }
+
