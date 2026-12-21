@@ -15,3 +15,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Theme design rules
+
+Themes should stay lightweight. Each one is a catalog entry in `src/features/settings/components/appearance-editor.tsx`, its CSS in `app/*.css`, its art in `public/themes/`, and sometimes an animated scene in `src/components/layout/*-scene.tsx`.
+
+- **Replace, don't layer.** When a theme's art or colours change, edit or delete the old rule and file in the same change. Do not add a newer "final" rule further down that overrides the old one, and do not use `!important` to win against an older rule of the same theme. Old layers keep showing through: during loading, in the picker, or in the other mode.
+- **One picture per theme and mode.** The header placeholder, the animated scene (if any) and the picker tile must show the same design. If a theme has a scene, its CSS placeholder points at the scene's own file, so the swap from placeholder to scene is invisible (see `app/lichter.css`).
+- **Dark mode uses dark art**, and light mode uses light art.
+- **Delete what nothing shows.** Remove an art file once no rule references it, unless a generator in `scripts/themes/` reads it as source art.
+- **Check by looking, not only by diffing.** Run `npm run themes:sheet` (see `scripts/themes/contact-sheet.mjs`) before and after a theme change, and look at the theme in both modes: every stage while loading, the settled header and the picker tile. A test that checks "nothing changed" also keeps existing mistakes.

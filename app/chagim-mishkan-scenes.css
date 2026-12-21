@@ -85,10 +85,3 @@ html[data-theme-art="custom"][data-appearance]:is([data-theme="apple & honey"],[
   background: var(--beseder-panoramic-art) center / cover no-repeat !important;
 }
 
-/* Keep the newer independently deployed Kiddush artwork in the gallery too. */
-.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="light"] {
-  background: url("/themes/kiddush-day.svg") center / cover no-repeat !important;
-}
-.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="dark"] {
-  background: url("/themes/kiddush-night.svg") center / cover no-repeat !important;
-}
