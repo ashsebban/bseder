@@ -31,10 +31,18 @@ def art(name, night):
         lines = [l for l in css.splitlines() if key in l]
     else:
         lines = [l for l in css.splitlines() if f'[data-theme="{name}"]' in l
-                 and f'data-appearance="{mode}"' in l and "data:image/svg+xml," in l]
+                 and f'data-appearance="{mode}"' in l and IMAGE_URL.search(l)]
     if not lines: raise ValueError((name,mode))
-    raw = re.search(r'url\("data:image/svg\+xml,([^"]+)"\)', lines[-1]).group(1)
-    return ET.fromstring(unquote(raw))
+    return ET.fromstring(load_image(IMAGE_URL.search(lines[-1]).group(1)))
+
+# The CSS holds each drawing either inline (a data URI) or, for larger ones,
+# as a link to a file in public/, e.g. url("/themes/chagim/matza/art-light-2.svg").
+IMAGE_URL = re.compile(r'url\("(data:image/svg\+xml,[^"]+|/themes/[^"]+\.svg)"\)')
+
+def load_image(url):
+    if url.startswith("data:image/svg+xml,"):
+        return unquote(url[len("data:image/svg+xml,"):])
+    return (ROOT / "public" / url.lstrip("/")).read_text()
 
 def embed(name, night, x,y,w,h, *, drop=(), keep=None, opacity=1):
     root=art(name,night)

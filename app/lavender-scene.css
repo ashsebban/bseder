@@ -11,9 +11,6 @@
   --lavender-moon: url("/themes/bloom/lavender/moon.svg");
   --beseder-custom-ink: #42274f;
 }
-html[data-theme="lavender hills"][data-appearance="dark"] {
-  --beseder-custom-ink: #fff4ff;
-}
 html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
   isolation: isolate;
   background: #c8bde7 var(--lavender-day) center / auto 100% repeat-x;
@@ -61,14 +58,6 @@ html[data-theme="lavender hills"][data-appearance="dark"] nav[aria-label="Main n
 html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,
 html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
   content: none !important;
-}
-.beseder-theme-preview-header[data-preview-theme="lavender hills"][data-preview-mode] {
-  background: var(--lavender-sun), var(--lavender-day) !important;
-  background-position: center !important;
-  background-size: auto 100% !important;
-}
-.beseder-theme-preview-header[data-preview-theme="lavender hills"][data-preview-mode="dark"] {
-  background-image: var(--lavender-moon), var(--lavender-night) !important;
 }
 @media (min-width: 768px) {
   html[data-theme="lavender hills"] .beseder-nav-links {

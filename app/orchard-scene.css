@@ -7,4 +7,3 @@ html[data-theme="orchard"][data-theme-art="custom"] nav[aria-label="Main navigat
 @keyframes pd-sway{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
 @media(prefers-reduced-motion:reduce){.beseder-orchard-scene .pd-frond{animation:none}}
 html[data-celestial-motion="off"] .beseder-orchard-scene .pd-frond{animation:none}
-.beseder-theme-preview-header[data-preview-theme="orchard"][data-preview-mode]{background-size:contain!important}

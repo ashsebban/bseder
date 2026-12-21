@@ -13,4 +13,3 @@ html[data-theme="sababa"][data-theme-art="custom"][data-appearance="dark"] nav[a
 html[data-celestial-motion="off"] .beseder-sababa-scene :is(.sb-wave,.sb-shine){animation:none}
 [data-preview-theme="sababa"][data-preview-mode="light"]{--beseder-custom-art:url("/themes/sababa-day.svg")!important}
 [data-preview-theme="sababa"][data-preview-mode="dark"]{--beseder-custom-art:url("/themes/sababa-night.svg")!important}
-.beseder-theme-preview-header[data-preview-theme="sababa"][data-preview-mode]{background-size:cover!important;background-position:center!important}

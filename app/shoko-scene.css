@@ -13,7 +13,6 @@ html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance="light
 html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance="dark"] .beseder-nav-brand>span{color:#FBE8D7}
 [data-preview-theme="choco b'sakit"][data-preview-mode="light"]{--beseder-custom-art:url("/themes/shoko-day.svg?v=2")!important}
 [data-preview-theme="choco b'sakit"][data-preview-mode="dark"]{--beseder-custom-art:url("/themes/shoko-night.svg?v=2")!important}
-.beseder-theme-preview-header[data-preview-theme="choco b'sakit"][data-preview-mode]{background-size:cover!important;background-position:center!important}
 
 /* Expand the scene's horizontal viewport rather than stretching or vertically cropping its artwork. */
 .beseder-shoko-scene[data-inline-ready="true"]>div{background-image:none}

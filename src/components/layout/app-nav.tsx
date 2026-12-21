@@ -7,23 +7,14 @@ import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { BesederLogo } from "@/components/ui/beseder-logo";
 import { UserMenu } from "@/components/layout/user-menu";
-import { AvatiachScene } from "@/components/layout/avatiach-scene";
-import { SababaScene } from "@/components/layout/sababa-scene";
+import { HeavyThemeScene } from "@/components/layout/heavy-theme-scene";
 import { LimonanaScene } from "@/components/layout/limonana-scene";
 import { ShokoScene } from "@/components/layout/shoko-scene";
 import { LichterScene } from "@/components/layout/lichter-scene";
 import { ChallahScene } from "@/components/layout/challah-scene";
 import { HavdalahScene } from "@/components/layout/havdalah-scene";
 import { KiddushScene } from "@/components/layout/kiddush-scene";
-import { FigScene } from "@/components/layout/fig-scene";
-import { HarvestScene } from "@/components/layout/harvest-scene";
-import { OrchardScene } from "@/components/layout/orchard-scene";
-import { VineyardScene } from "@/components/layout/vineyard-scene";
-import { SunriseScene } from "@/components/layout/sunrise-scene";
-import { KochavimScene } from "@/components/layout/kochavim-scene";
-import { SunMoonScene } from "@/components/layout/sun-moon-scene";
 import { SeasonLandscape } from "@/components/layout/season-landscape";
-import { CreationScene } from "@/components/layout/creation-scene";
 import { AppearanceModeToggle, cycleAppearanceTheme } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/cn";
@@ -77,16 +68,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
       onTouchCancel={()=>{swipe.current=null;}}
       onTouchEnd={e=>{const start=swipe.current;swipe.current=null;if(!start)return;const p=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!p)return;const dx=p.clientX-start.x,dy=p.clientY-start.y;if(Math.abs(dx)>=36&&Math.abs(dx)>Math.abs(dy)*1.5)cycleAppearanceTheme(dx<0?1:-1);}}>
     <div className="beseder-season-scene" aria-hidden="true"><span className="beseder-season-night"/><span className="beseder-season-sun"/><span className="beseder-season-moon"/><SeasonLandscape /><span className="beseder-season-motion"><i style={{"--x":"7%","--y":"20%","--gx":"50%","--glint":"0px","--duration":"19s","--delay":"-0s"} as React.CSSProperties}/><i style={{"--x":"79%","--y":"27%","--gx":"53%","--glint":"7px","--duration":"22s","--delay":"-3.1s"} as React.CSSProperties}/><i style={{"--x":"15%","--y":"34%","--gx":"56%","--glint":"14px","--duration":"25s","--delay":"-6.2s"} as React.CSSProperties}/><i style={{"--x":"73%","--y":"41%","--gx":"59%","--glint":"21px","--duration":"28s","--delay":"-9.3s"} as React.CSSProperties}/><i style={{"--x":"7%","--y":"20%","--gx":"62%","--glint":"0px","--duration":"31s","--delay":"-12.4s"} as React.CSSProperties}/><i style={{"--x":"79%","--y":"27%","--gx":"65%","--glint":"7px","--duration":"19s","--delay":"-15.5s"} as React.CSSProperties}/><i style={{"--x":"15%","--y":"34%","--gx":"68%","--glint":"14px","--duration":"22s","--delay":"-18.6s"} as React.CSSProperties}/><i style={{"--x":"73%","--y":"41%","--gx":"71%","--glint":"21px","--duration":"25s","--delay":"-21.7s"} as React.CSSProperties}/><i style={{"--x":"7%","--y":"20%","--gx":"74%","--glint":"0px","--duration":"28s","--delay":"-24.8s"} as React.CSSProperties}/><i style={{"--x":"79%","--y":"27%","--gx":"77%","--glint":"7px","--duration":"31s","--delay":"-27.900000000000002s"} as React.CSSProperties}/><i style={{"--x":"15%","--y":"34%","--gx":"80%","--glint":"14px","--duration":"19s","--delay":"-31s"} as React.CSSProperties}/><i style={{"--x":"73%","--y":"41%","--gx":"83%","--glint":"21px","--duration":"22s","--delay":"-34.1s"} as React.CSSProperties}/></span><span className="beseder-season-fade"/></div>
-      <CreationScene />
-      <SunMoonScene />
-      <KochavimScene />
-      <SunriseScene />
-      <VineyardScene />
-      <OrchardScene />
-      <HarvestScene />
-      <FigScene />
-      <AvatiachScene />
-      <SababaScene />
+      <HeavyThemeScene />
       <LimonanaScene />
       <ShokoScene />
       <LichterScene />

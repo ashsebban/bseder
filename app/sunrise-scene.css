@@ -7,5 +7,3 @@ html[data-theme="sunrise & sunset"][data-theme-art="custom"] nav[aria-label="Mai
 @keyframes ss-shimmer{from{transform:translateX(-1.5px)}to{transform:translateX(1.5px)}}
 @media(prefers-reduced-motion:reduce){.beseder-sunrise-scene .ss-ray{animation:none}}
 html[data-celestial-motion="off"] .beseder-sunrise-scene .ss-ray{animation:none}
-.beseder-theme-preview-header[data-preview-theme="sunrise & sunset"][data-preview-mode="light"]{background:url("/themes/creation/sunrise-light.svg") center / cover no-repeat!important}
-.beseder-theme-preview-header[data-preview-theme="sunrise & sunset"][data-preview-mode="dark"]{background:url("/themes/creation/sunrise-dark.svg") center / cover no-repeat!important}

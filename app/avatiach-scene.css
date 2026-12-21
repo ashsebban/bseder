@@ -24,7 +24,6 @@ html[data-theme="avatiach"][data-theme-art="custom"][data-appearance="dark"] nav
 html[data-celestial-motion="off"] .beseder-avatiach-scene :is(.av-wave,.av-shine){animation:none}
 [data-preview-theme="avatiach"][data-preview-mode="light"]{--beseder-custom-art:url("/themes/avatiach-day.svg")!important}
 [data-preview-theme="avatiach"][data-preview-mode="dark"]{--beseder-custom-art:url("/themes/avatiach-night.svg")!important}
-.beseder-theme-preview-header[data-preview-theme="avatiach"][data-preview-mode]{background-size:cover!important;background-position:center!important}
 
 .av-breeze{transform-box:fill-box;transform-origin:50% 0%;animation:av-breeze 7s ease-in-out infinite alternate}.av-twinkle{animation:av-twinkle 5s ease-in-out infinite alternate}@keyframes av-breeze{from{transform:rotate(-.65deg)}to{transform:rotate(.65deg)}}@keyframes av-twinkle{from{opacity:.8}to{opacity:1}}
 html[data-celestial-motion="off"] .beseder-avatiach-scene :is(.av-breeze,.lim-glimmer,.av-twinkle){animation:none!important}@media(prefers-reduced-motion:reduce){.beseder-avatiach-scene :is(.av-breeze,.lim-glimmer,.av-twinkle){animation:none!important}}

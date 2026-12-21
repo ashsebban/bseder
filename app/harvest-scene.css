@@ -7,4 +7,3 @@ html[data-theme="wheat & barley"][data-theme-art="custom"] nav[aria-label="Main 
 @keyframes hv-sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
 @media(prefers-reduced-motion:reduce){.beseder-harvest-scene .hv-stalk{animation:none}}
 html[data-celestial-motion="off"] .beseder-harvest-scene .hv-stalk{animation:none}
-.beseder-theme-preview-header[data-preview-theme="wheat & barley"][data-preview-mode]{background-size:contain!important}
