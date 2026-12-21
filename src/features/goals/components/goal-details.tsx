@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Check } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Check,
+  CalendarDays,
+  Pencil,
+  SlidersHorizontal,
+  Eraser,
+  Flame,
+} from "lucide-react";
 import { Drawer } from "@/components/ui/drawer";
 import { addDays, toIsoDate } from "@/lib/date";
 import {
@@ -21,12 +30,13 @@ import {
 import { getAssignmentOccurrenceDate } from "../../calendar/lib/goal-day";
 import type { Goal } from "../types/goal";
 
-const input =
-  "block min-h-11 w-full min-w-0 max-w-full box-border appearance-none rounded-xl border border-line bg-surface-muted px-2 text-base text-text";
-const button =
-  "min-h-11 rounded-xl border border-line px-3 text-sm font-semibold";
-const primary =
-  "min-h-12 w-full rounded-xl bg-brand px-3 font-semibold text-white disabled:opacity-50";
+import {
+  field as input,
+  secondary as button,
+  primary,
+  statusIcons,
+  Routine,
+} from "./tracker-ui";
 const short = (d: string) =>
   asDay(d).toLocaleDateString("en-US", {
     weekday: "short",
@@ -153,35 +163,58 @@ export function GoalDetails({
     return (
       <Drawer
         open
+        mobileSheet
+        key={selected}
         onClose={() => select("")}
         title={g.title}
         subtitle={short(selected) + " · " + asDay(selected).getFullYear()}
         footer={
-          <div className="flex gap-2">
+          <div className="flex gap-3">
             <button className={button} onClick={() => select("")}>
               Cancel
             </button>
-            <button className={primary} onClick={save}>
+            <button
+              className={
+                mark === "clear"
+                  ? "min-h-12 flex-1 rounded-xl border border-destructive text-sm font-semibold text-destructive"
+                  : primary
+              }
+              onClick={save}
+            >
               {mark === "clear" ? "Clear record" : "Save changes"}
             </button>
           </div>
         }
       >
         <div className="space-y-4">
-          <p className="text-sm text-text-muted">
-            Current record · {labels[state(selected)]}
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-            {(["done", "missed", "exempt", "clear"] as const).map((m) => (
-              <button
-                key={m}
-                aria-pressed={mark === m}
-                onClick={() => setMark(m)}
-                className={button + (mark === m ? " bg-brand text-white" : "")}
-              >
-                {m === "clear" ? "Clear record" : labels[m]}
-              </button>
-            ))}
+          <div>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
+              <h3 className="text-sm font-semibold">Status</h3>
+              <span className="text-xs text-text-muted">
+                Saved · {labels[state(selected)]}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {(["done", "missed", "exempt"] as const).map((m) => {
+                const Icon = statusIcons[m];
+                return (
+                  <button
+                    key={m}
+                    aria-pressed={mark === m}
+                    onClick={() => setMark(m)}
+                    className={
+                      "flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border text-sm font-semibold " +
+                      (mark === m
+                        ? "border-brand bg-brand/10 text-brand"
+                        : "border-line text-text-muted")
+                    }
+                  >
+                    <Icon size={19} aria-hidden />
+                    {labels[m]}
+                  </button>
+                );
+              })}
+            </div>
           </div>
           {mark === "done" && (
             <>
@@ -204,7 +237,7 @@ export function GoalDetails({
                 </p>
               )}
               <div className="grid grid-cols-2 gap-3 text-sm">
-                <label className="min-w-0">
+                <label className="min-w-0 text-sm font-medium">
                   Finished at
                   <input
                     type="time"
@@ -213,11 +246,13 @@ export function GoalDetails({
                     onChange={(e) => setTime(e.target.value)}
                   />
                 </label>
-                <label className="min-w-0">
-                  Minutes spent
+                <label className="min-w-0 text-sm font-medium">
+                  Duration (min)
                   <input
                     className={input}
                     type="number"
+                    min={1}
+                    max={1440}
                     inputMode="numeric"
                     value={minutes}
                     disabled={!time}
@@ -232,22 +267,40 @@ export function GoalDetails({
               )}
             </>
           )}
-          <p className="text-sm text-text-muted">
-            {current?.scheduledTime
-              ? "Your scheduled session stays on the calendar. "
-              : ""}
-            {mark === "clear"
-              ? "This removes the checkoff and any logged time."
-              : mark === "exempt"
-                ? "This date won’t count toward your target or break a streak."
-                : ""}
-          </p>
-          <a
-            className="block py-3 text-sm font-semibold text-brand"
-            href={"/planner?view=day&date=" + (current?.date ?? selected)}
-          >
-            Open in calendar →
-          </a>
+          {(current?.scheduledTime || mark !== "done") && (
+            <div
+              aria-live="polite"
+              className="rounded-xl bg-surfaceMuted p-3 text-sm leading-relaxed text-text-muted"
+            >
+              {mark === "clear"
+                ? "Saving will remove the status and logged time. "
+                : mark === "exempt"
+                  ? "This day won’t affect your target or streak. "
+                  : mark === "missed"
+                    ? "This will count as missed. "
+                    : ""}
+              {current?.scheduledTime &&
+                "Your scheduled session stays on the calendar."}
+            </div>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-x-2 border-t border-line pt-1">
+            <a
+              className="flex min-h-11 items-center gap-2 text-sm font-semibold text-brand"
+              href={"/planner?view=day&date=" + (current?.date ?? selected)}
+            >
+              <CalendarDays size={16} aria-hidden />
+              Open in calendar
+            </a>
+            {state(selected) !== "clear" && mark !== "clear" && (
+              <button
+                className="flex min-h-11 items-center gap-1.5 text-sm font-medium text-destructive"
+                onClick={() => setMark("clear")}
+              >
+                <Eraser size={15} aria-hidden />
+                Clear record
+              </button>
+            )}
+          </div>
         </div>
       </Drawer>
     );
@@ -256,15 +309,56 @@ export function GoalDetails({
       a = row(d),
       active =
         eligible(d) || recorded.has(d) || !!a?.markedMissed || exempt(g, d);
+    if (fixed) {
+      const Icon = statusIcons[s];
+      return (
+        <button
+          key={d}
+          disabled={!active}
+          aria-label={
+            short(d) + " · " + (active ? labels[s] : "Outside schedule")
+          }
+          onClick={() =>
+            g.type === "binary"
+              ? open(d)
+              : window.location.assign("/planner?view=day&date=" + d)
+          }
+          className="grid min-h-16 w-full grid-cols-[minmax(0,1fr)_auto_14px] items-center gap-2 py-2 text-left disabled:opacity-50"
+        >
+          <span className="min-w-0 text-sm font-semibold">
+            {short(d)}
+            {a?.loggedDate && a.loggedDate !== d && (
+              <span className="mt-1 block text-xs font-normal text-text-muted">
+                Done {short(a.loggedDate)}
+              </span>
+            )}
+          </span>
+          <span
+            className={
+              "flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold " +
+              (s === "done"
+                ? "bg-success/10 text-success"
+                : s === "missed"
+                  ? "bg-destructive/10 text-destructive"
+                  : "bg-surfaceMuted text-text-muted")
+            }
+          >
+            <Icon size={14} aria-hidden />
+            {active ? labels[s] : "Off schedule"}
+          </span>
+          <ChevronRight size={14} className="text-text-muted" aria-hidden />
+        </button>
+      );
+    }
     const color =
       s === "done"
         ? "border-success bg-success/10 text-success"
         : s === "missed"
-          ? "border-red-400 text-red-500"
+          ? "border-destructive text-destructive"
           : s === "exempt"
             ? "border-dashed border-line text-text-muted"
             : active
-              ? "border-line bg-surface-muted"
+              ? "border-line bg-surfaceMuted"
               : "border-transparent opacity-40";
     return (
       <button
@@ -281,22 +375,12 @@ export function GoalDetails({
         className={
           "flex min-w-0 items-center rounded-xl border text-sm " +
           color +
-          (fixed
-            ? " min-h-14 justify-between px-3"
-            : " min-h-11 flex-col justify-center")
+          " min-h-11 flex-col justify-center" +
+          (d === now ? " ring-2 ring-brand" : "")
         }
       >
-        <span className="font-medium">
-          {fixed ? short(d) : omer ? i + 1 : asDay(d).getDate()}
-        </span>
-        {fixed ? (
-          <span className="text-right text-xs">
-            {active ? labels[s] : "Outside schedule"}
-            {a?.loggedDate && a.loggedDate !== d && (
-              <span className="block">{short(a.loggedDate)}</span>
-            )}
-          </span>
-        ) : s === "done" ? (
+        <span className="font-medium">{omer ? i + 1 : asDay(d).getDate()}</span>
+        {s === "done" ? (
           <Check className="h-3 w-3" />
         ) : s === "exempt" ? (
           "–"
@@ -313,19 +397,19 @@ export function GoalDetails({
       title={g.title}
       subtitle="Goal details"
       footer={
-        <div className="flex gap-2">
+        <div className="flex gap-3">
           <button className={button} onClick={onManage}>
-            Manage
+            <SlidersHorizontal size={16} aria-hidden /> Manage
           </button>
           <button className={primary} onClick={onEdit}>
-            Edit goal
+            <Pencil size={16} aria-hidden /> Edit goal
           </button>
         </div>
       }
     >
       <div className="space-y-4">
         {g.description && <p className="text-sm">{g.description}</p>}
-        <section className="rounded-2xl border border-line p-3">
+        <section className="rounded-2xl border border-line px-3 pb-3 pt-1">
           <div className="flex items-center justify-between gap-1 text-sm font-semibold">
             {!omer && (
               <button
@@ -348,7 +432,7 @@ export function GoalDetails({
               </button>
             )}
           </div>
-          <p className="mb-3 text-base font-semibold">
+          <p className="my-2 text-lg font-semibold tracking-tight">
             {fixed
               ? count + " of " + trackable.length + " recorded"
               : g.cadence === "daily" || omer
@@ -358,6 +442,40 @@ export function GoalDetails({
                   " days recorded"
                 : count + " days recorded"}
           </p>
+          {(fixed || g.cadence === "daily" || omer) && (
+            <div
+              aria-hidden
+              className="mb-4 flex h-1.5 gap-1 overflow-hidden rounded-full bg-surfaceMuted"
+            >
+              {fixed ? (
+                days.map((d) => (
+                  <span
+                    key={d}
+                    className={
+                      "flex-1 rounded-full " +
+                      (state(d) === "done"
+                        ? "bg-success"
+                        : state(d) === "missed"
+                          ? "bg-destructive"
+                          : "bg-line")
+                    }
+                  />
+                ))
+              ) : (
+                <span
+                  className="rounded-full bg-brand"
+                  style={{
+                    width:
+                      Math.min(
+                        100,
+                        (count / Math.max(1, omer ? 49 : trackable.length)) *
+                          100,
+                      ) + "%",
+                  }}
+                />
+              )}
+            </div>
+          )}
           {g.cadence === "weekly" && !fixed && (
             <div className="mb-4 space-y-2">
               {Array.from({ length: 4 }, (_, i) => {
@@ -394,7 +512,13 @@ export function GoalDetails({
               })}
             </div>
           )}
-          <div className={fixed ? "space-y-2" : "grid grid-cols-7 gap-1"}>
+          <div
+            className={
+              fixed
+                ? "divide-y divide-line border-t border-line"
+                : "grid grid-cols-7 gap-1"
+            }
+          >
             {!fixed && !omer && (
               <>
                 {"SMTWTFS".split("").map((s, i) => (
@@ -411,7 +535,7 @@ export function GoalDetails({
           </div>
           <p className="mt-3 text-xs leading-relaxed text-text-muted">
             {fixed
-              ? "Tap a date to review it."
+              ? "Tap a date to edit its record."
               : "✓ Done · × Missed · – Exempt · Blank is unrecorded"}
           </p>
           {fixed &&
@@ -434,24 +558,25 @@ export function GoalDetails({
               ))}
           {g.startDate && (
             <p className="mt-2 text-xs text-text-muted">
-              Tracking from {g.startDate}. Earlier records remain available.
+              Tracking from{" "}
+              {asDay(g.startDate).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
+              . Earlier records remain available.
             </p>
           )}
         </section>
-        <div className="flex flex-wrap gap-2 text-sm text-text-muted">
-          <span className="capitalize">{g.cadence}</span>
-          {g.activeDays?.length && g.activeDays.length < 7
-            ? " · " + g.activeDays.join(", ")
-            : null}
-          {g.cadence === "daily" && g.type === "binary"
-            ? " · " + computeCurrentStreak(g, today) + " day streak"
-            : null}
+        <div className="space-y-2.5 px-1">
+          <Routine goal={g} />
+          {g.cadence === "daily" && g.type === "binary" && (
+            <p className="flex items-center gap-2.5 text-sm text-text-muted">
+              <Flame size={16} aria-hidden />
+              Current streak · {computeCurrentStreak(g, today)} days
+            </p>
+          )}
         </div>
-        {g.startsAt || g.expiresAt ? (
-          <p className="text-sm">
-            {g.startsAt ?? "Any time"} – {g.expiresAt ?? "No end"}
-          </p>
-        ) : null}
       </div>
     </Drawer>
   );

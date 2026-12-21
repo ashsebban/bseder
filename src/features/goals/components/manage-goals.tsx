@@ -35,10 +35,23 @@ export function remember(scope: string, item: Undo) {
     );
   }
 }
-const action =
-  "min-h-11 rounded-xl border border-line px-3 text-sm font-semibold disabled:opacity-40";
-const field =
-  "block w-full min-w-0 max-w-full appearance-none rounded-xl border border-line bg-surface-muted p-2 text-base min-h-11";
+import {
+  Archive,
+  Pause,
+  RotateCcw,
+  Ellipsis,
+  ChevronRight,
+  History,
+  Trash2,
+  ChevronDown,
+} from "lucide-react";
+import { secondary as action, primary, field, schedule } from "./tracker-ui";
+const pretty = (d: string) =>
+  new Date(d + "T12:00:00").toLocaleDateString("en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 const modes = {
   completions: "Completions",
   sessions: "Scheduled sessions",
@@ -66,6 +79,8 @@ export function ManageGoals({
   const [tab, setTab] = useState<"Goals" | "Edit history" | "Recovery">(
     "Goals",
   );
+  const [expanded, expand] = useState("");
+  const [task, setTask] = useState<"clear" | "start">("clear");
   const [status, filter] = useState(
     focus
       ? (state.goals.find((g) => g.id === focus)?.status ?? "ongoing")
@@ -92,14 +107,15 @@ export function ManageGoals({
   const label =
     selected.map((g) => g.title).join(", ") +
     " · " +
-    from +
+    pretty(from) +
     " – " +
-    to +
+    pretty(to) +
     " · " +
     modes[mode];
   const copy = backup(state, result, ids, from, to, label);
   const signature = JSON.stringify(copy.parts);
   function change(g: Goal, next: Goal["status"]) {
+    expand("");
     apply({
       ...state,
       goals: state.goals.map((x) =>
@@ -183,11 +199,47 @@ export function ManageGoals({
     }
   }
   return (
-    <Drawer open title="Manage goals" onClose={close}>
+    <Drawer
+      open
+      footer={
+        tab === "Edit history" && task === "clear" ? (
+          review ? (
+            <div className="flex gap-3">
+              <button className={action} onClick={() => setReview("")}>
+                Back
+              </button>
+              <button
+                className="min-h-12 flex-1 rounded-xl border border-destructive px-2 text-sm font-semibold text-destructive disabled:opacity-40"
+                disabled={!copy.parts.length || review !== signature}
+                onClick={save}
+              >
+                Confirm changes
+              </button>
+            </div>
+          ) : (
+            <div className="flex">
+              <button
+                className={primary}
+                disabled={!ready}
+                onClick={() => {
+                  notify("");
+                  setReview(signature);
+                }}
+              >
+                Review changes <ChevronRight size={16} aria-hidden />
+              </button>
+            </div>
+          )
+        ) : undefined
+      }
+      title="Manage goals"
+      onClose={close}
+    >
       <div className="space-y-4">
-        <div className="flex rounded-xl bg-surface-muted p-1">
+        <div className="grid grid-cols-[1fr_1.25fr_1.1fr] rounded-xl bg-surfaceMuted p-1">
           {(["Goals", "Edit history", "Recovery"] as const).map((t) => (
             <button
+              aria-pressed={t === tab}
               key={t}
               className={
                 "min-h-11 flex-1 rounded-lg text-sm font-semibold " +
@@ -195,6 +247,7 @@ export function ManageGoals({
               }
               onClick={() => {
                 setTab(t);
+                expand("");
                 setReview("");
                 notify("");
               }}
@@ -204,97 +257,143 @@ export function ManageGoals({
           ))}
         </div>
         {message && (
-          <p role="status" className="rounded-xl bg-surface-muted p-3 text-sm">
+          <p role="status" className="rounded-xl bg-surfaceMuted p-3 text-sm">
             {message}
           </p>
         )}
         {tab === "Goals" && (
           <>
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-3 border-b border-line">
               {(["ongoing", "paused", "archived"] as const).map((s) => (
                 <button
                   key={s}
-                  className={
-                    action + (status === s ? " border-brand text-brand" : "")
-                  }
+                  onClick={() => {
+                    filter(s);
+                    expand("");
+                    notify("");
+                  }}
                   aria-pressed={status === s}
-                  onClick={() => filter(s)}
+                  className={
+                    "flex min-h-11 items-center justify-center gap-1 border-b-2 text-[13px] font-semibold " +
+                    (status === s
+                      ? "border-brand text-brand"
+                      : "border-transparent text-text-muted")
+                  }
                 >
                   {s === "ongoing"
                     ? "Active"
                     : s === "paused"
                       ? "Paused"
-                      : "Archived"}{" "}
-                  · {goals.filter((g) => g.status === s).length}
+                      : "Archived"}
+                  <span className="rounded-full bg-surfaceMuted px-1.5 py-0.5 text-xs tabular-nums">
+                    {goals.filter((g) => g.status === s).length}
+                  </span>
                 </button>
               ))}
             </div>
-            <p className="text-sm text-text-muted">
-              Pausing or archiving stops new checklist entries. Restore a goal
-              to resume with its history.
+            <p className="text-xs leading-relaxed text-text-muted">
+              Paused and archived goals keep their history. Restore them
+              anytime.
             </p>
-            {goals
-              .filter((g) => g.status === status)
-              .sort((a, b) => Number(b.id === focus) - Number(a.id === focus))
-              .map((g) => (
-                <section
-                  key={g.id}
-                  className="rounded-xl border border-line p-3"
-                >
-                  <button
-                    onClick={() => open(g)}
-                    className="min-h-11 w-full break-words text-left font-semibold"
-                  >
-                    {g.title} →
-                  </button>
-                  <div className="flex flex-wrap gap-2">
-                    {status === "ongoing" ? (
-                      <button
-                        className={action}
-                        onClick={() => change(g, "paused")}
-                      >
-                        Pause
-                      </button>
-                    ) : (
-                      <button
-                        className={action}
-                        onClick={() => change(g, "ongoing")}
-                      >
-                        Restore
-                      </button>
-                    )}
-                    {status !== "archived" ? (
-                      <button
-                        className={action}
-                        onClick={() => change(g, "archived")}
-                      >
-                        Archive
-                      </button>
-                    ) : (
-                      <details className="w-full">
-                        <summary className="py-3 text-sm">
-                          Advanced settings
-                        </summary>
+            {!goals.some((g) => g.status === status) ? (
+              <p className="rounded-xl bg-surfaceMuted px-4 py-8 text-center text-sm text-text-muted">
+                No {status === "ongoing" ? "active" : status} goals
+              </p>
+            ) : (
+              <div className="divide-y divide-line rounded-2xl border border-line px-3">
+                {goals
+                  .filter((g) => g.status === status)
+                  .sort(
+                    (a, b) => Number(b.id === focus) - Number(a.id === focus),
+                  )
+                  .map((g) => (
+                    <section key={g.id}>
+                      <div className="flex items-center gap-2">
                         <button
-                          className={action + " text-red-500"}
-                          onClick={() => remove(g)}
+                          onClick={() => open(g)}
+                          className="min-w-0 flex-1 py-3 text-left"
                         >
-                          Delete permanently
+                          <span className="flex items-center gap-1 text-sm font-semibold">
+                            <span className="min-w-0 break-words">
+                              {g.title}
+                            </span>
+                            <ChevronRight
+                              size={14}
+                              className="shrink-0 text-text-muted"
+                              aria-hidden
+                            />
+                          </span>
+                          <span className="mt-0.5 block text-xs text-text-muted">
+                            {schedule(g)}
+                          </span>
                         </button>
-                      </details>
-                    )}
-                  </div>
-                </section>
-              ))}
+                        <button
+                          aria-label={"Actions for " + g.title}
+                          aria-expanded={expanded === g.id}
+                          onClick={() => expand(expanded === g.id ? "" : g.id)}
+                          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-text-muted aria-expanded:bg-surfaceMuted"
+                        >
+                          <Ellipsis size={20} />
+                        </button>
+                      </div>
+                      {expanded === g.id && (
+                        <div className="flex flex-wrap gap-2 pb-3">
+                          {status === "ongoing" ? (
+                            <button
+                              className={action + " flex-1"}
+                              onClick={() => change(g, "paused")}
+                            >
+                              <Pause size={15} />
+                              Pause
+                            </button>
+                          ) : (
+                            <button
+                              className={action + " flex-1"}
+                              onClick={() => change(g, "ongoing")}
+                            >
+                              <RotateCcw size={15} />
+                              Restore
+                            </button>
+                          )}
+                          {status !== "archived" ? (
+                            <button
+                              className={action + " flex-1"}
+                              onClick={() => change(g, "archived")}
+                            >
+                              <Archive size={15} />
+                              Archive
+                            </button>
+                          ) : (
+                            <details className="w-full">
+                              <summary className="py-3 text-sm">
+                                Advanced settings
+                              </summary>
+                              <button
+                                className="flex min-h-11 items-center gap-2 text-sm font-semibold text-destructive"
+                                onClick={() => remove(g)}
+                              >
+                                <Trash2 size={16} />
+                                Delete permanently
+                              </button>
+                            </details>
+                          )}
+                        </div>
+                      )}
+                    </section>
+                  ))}
+              </div>
+            )}
           </>
         )}
         {tab === "Edit history" &&
           (!review ? (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <strong>{ids.length} selected</strong>
+                <strong className="text-sm">
+                  Goals · {ids.length} selected
+                </strong>
                 <button
-                  className={action}
+                  className="min-h-11 text-sm font-semibold text-brand"
                   onClick={() =>
                     choose(ids.length ? [] : goals.map((g) => g.id))
                   }
@@ -302,14 +401,14 @@ export function ManageGoals({
                   {ids.length ? "Deselect all" : "Select all"}
                 </button>
               </div>
-              <div className="max-h-52 divide-y divide-line overflow-y-auto rounded-xl border border-line px-3">
+              <div className="max-h-48 divide-y divide-line overflow-y-auto overscroll-contain rounded-xl border border-line px-3">
                 {goals.map((g) => (
                   <label
                     key={g.id}
                     className="flex min-h-11 items-center gap-3 text-sm"
                   >
                     <input
-                      className="h-5 w-5 shrink-0"
+                      className="h-5 w-5 shrink-0 accent-brand"
                       type="checkbox"
                       checked={ids.includes(g.id)}
                       onChange={() =>
@@ -325,160 +424,226 @@ export function ManageGoals({
                   </label>
                 ))}
               </div>
-              <details className="rounded-xl border border-line p-3">
-                <summary className="py-2 font-semibold">
-                  Change tracking start
-                </summary>
-                <p className="mb-2 text-sm text-text-muted">
-                  For ongoing recurring goals. Earlier history stays visible and
-                  stops counting toward progress. Fixed programs keep their own
-                  dates.
-                </p>
-                <input
-                  aria-label="Start tracking"
-                  className={field}
-                  type="date"
-                  value={since}
-                  max={today}
-                  onChange={(e) => setSince(e.target.value)}
-                />
-                <button
-                  className={action + " mt-2"}
-                  disabled={
-                    !since ||
-                    since > today ||
-                    !selected.length ||
-                    selected.some((g) => !recurring(g))
-                  }
-                  onClick={() => {
-                    if (
-                      !window.confirm(
-                        "Set tracking start to " +
-                          since +
-                          " for " +
-                          selected
-                            .map(
-                              (g) =>
-                                g.title +
-                                " (was " +
-                                (g.startDate ?? "unlimited") +
-                                ")",
-                            )
-                            .join(", ") +
-                          "? All records will be kept.",
-                      )
-                    )
-                      return;
-                    apply({
-                      ...state,
-                      goals: state.goals.map((g) =>
-                        ids.includes(g.id) ? { ...g, startDate: since } : g,
-                      ),
-                    });
-                    notify("Tracking start updated. No history cleared.");
-                  }}
-                >
-                  Start tracking from this date
-                </button>
-              </details>
-              <h3 className="font-semibold">Clear records by checklist date</h3>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="min-w-0 text-sm">
-                  From
-                  <input
-                    type="date"
-                    className={field}
-                    value={from}
-                    onChange={(e) => start(e.target.value)}
-                  />
-                </label>
-                <label className="min-w-0 text-sm">
-                  Through
-                  <input
-                    type="date"
-                    className={field}
-                    value={to}
-                    onChange={(e) => end(e.target.value)}
-                  />
-                </label>
-              </div>
-              <select
-                aria-label="Records to clear"
-                className={field}
-                value={mode}
-                onChange={(e) => setMode(e.target.value as Cleanup)}
-              >
-                {Object.entries(modes).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
+              <div className="grid grid-cols-2 gap-2">
+                {(["clear", "start"] as const).map((value) => (
+                  <button
+                    key={value}
+                    aria-pressed={value === task}
+                    className={
+                      "min-h-11 rounded-xl border px-2 text-sm font-semibold " +
+                      (task === value
+                        ? "border-brand bg-brand/10 text-brand"
+                        : "border-line text-text-muted")
+                    }
+                    onClick={() => {
+                      setTask(value);
+                      notify("");
+                    }}
+                  >
+                    {value === "clear" ? "Clear records" : "Tracking start"}
+                  </button>
                 ))}
-              </select>
-              <button
-                className={action + " w-full"}
-                disabled={!ready}
-                onClick={() => {
-                  notify("");
-                  setReview(signature);
-                }}
-              >
-                Review changes
-              </button>
+              </div>
+              {task === "start" ? (
+                <div>
+                  <p className="mb-3 text-sm text-text-muted">
+                    Earlier records stay visible but won’t affect progress.
+                    Fixed programs keep their dates.
+                  </p>
+                  {selected.some((g) => !recurring(g)) && (
+                    <p className="mb-2 text-sm text-destructive">
+                      Deselect fixed programs and one-time goals to continue.
+                    </p>
+                  )}
+                  <input
+                    aria-label="Start tracking"
+                    className={field}
+                    type="date"
+                    value={since}
+                    max={today}
+                    onChange={(e) => setSince(e.target.value)}
+                  />
+                  <button
+                    className={primary + " mt-3 w-full"}
+                    disabled={
+                      !since ||
+                      since > today ||
+                      !selected.length ||
+                      selected.some((g) => !recurring(g))
+                    }
+                    onClick={() => {
+                      if (
+                        !window.confirm(
+                          "Set tracking start to " +
+                            since +
+                            " for " +
+                            selected
+                              .map(
+                                (g) =>
+                                  g.title +
+                                  " (was " +
+                                  (g.startDate ?? "unlimited") +
+                                  ")",
+                              )
+                              .join(", ") +
+                            "? All records will be kept.",
+                        )
+                      )
+                        return;
+                      apply({
+                        ...state,
+                        goals: state.goals.map((g) =>
+                          ids.includes(g.id) ? { ...g, startDate: since } : g,
+                        ),
+                      });
+                      notify("Tracking start updated. No history cleared.");
+                    }}
+                  >
+                    Start tracking from this date
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <h3 className="text-sm font-semibold">Checklist dates</h3>
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="min-w-0 text-sm">
+                      From
+                      <input
+                        type="date"
+                        className={field}
+                        value={from}
+                        onChange={(e) => start(e.target.value)}
+                      />
+                    </label>
+                    <label className="min-w-0 text-sm">
+                      Through
+                      <input
+                        type="date"
+                        className={field}
+                        value={to}
+                        onChange={(e) => end(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  {from && to && from > to && (
+                    <p role="alert" className="text-sm text-destructive">
+                      Choose an end date on or after the start date.
+                    </p>
+                  )}
+                  <label className="relative block text-sm font-semibold">
+                    Records to clear
+                    <select
+                      aria-label="Records to clear"
+                      className={field + " pr-9 text-left"}
+                      value={mode}
+                      onChange={(e) => setMode(e.target.value as Cleanup)}
+                    >
+                      {Object.entries(modes).map(([k, v]) => (
+                        <option key={k} value={k}>
+                          {v}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      size={16}
+                      className="pointer-events-none absolute bottom-4 right-3"
+                      aria-hidden
+                    />
+                  </label>
+                </>
+              )}
             </div>
           ) : (
-            <div className="space-y-3">
-              <h3 className="font-bold">Review changes</h3>
-              <p className="break-words text-sm">{label}</p>
-              <p>
-                {result.completions} recorded days to clear
-                <br />
-                {result.sessions} scheduled sessions{" "}
-                {result.unschedule ? "to remove" : "to keep"}
-                <br />
-                {result.missed} marked misses and {result.exemptions} exemptions
-                to clear
-              </p>
-              <p className="text-sm text-text-muted">
-                Goal settings stay unchanged. Removing a scheduled session
-                removes its time. Recovery is available for 30 days in this
-                browser.
+            <div className="space-y-4">
+              <div>
+                <h3 className="text-lg font-bold">{modes[mode]}</h3>
+                <p className="mt-1 text-sm text-text-muted">
+                  {pretty(from)} – {pretty(to)}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {selected.map((g) => (
+                  <span
+                    key={g.id}
+                    className="max-w-full break-words rounded-xl bg-surfaceMuted px-2 py-1 text-xs font-medium"
+                  >
+                    {g.title}
+                  </span>
+                ))}
+              </div>
+              <dl className="divide-y divide-line rounded-2xl border border-line px-3">
+                {[
+                  ["Recorded days", result.completions, "clear"],
+                  [
+                    "Scheduled sessions",
+                    result.sessions,
+                    result.unschedule ? "remove" : "keep",
+                  ],
+                  ["Marked misses", result.missed, "clear"],
+                  ["Exemptions", result.exemptions, "clear"],
+                ].map(([name, n, verb]) => (
+                  <div
+                    key={name}
+                    className="flex items-center justify-between gap-2 py-3 text-sm"
+                  >
+                    <dt>{name}</dt>
+                    <dd
+                      className={
+                        "font-semibold tabular-nums " +
+                        (!n
+                          ? "text-text-muted"
+                          : verb === "keep"
+                            ? "text-success"
+                            : "text-destructive")
+                      }
+                    >
+                      {n ? verb + " " + n : "No change"}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-sm leading-relaxed text-text-muted">
+                Goal settings stay the same. You can undo this in Recovery for
+                30 days in this browser.
               </p>
               {!copy.parts.length && <p>No matching records.</p>}
-              <div className="flex gap-2">
-                <button className={action} onClick={() => setReview("")}>
-                  Back
-                </button>
-                <button
-                  className={action + " text-red-500"}
-                  disabled={!copy.parts.length || review !== signature}
-                  onClick={save}
-                >
-                  Confirm changes
-                </button>
-              </div>
             </div>
           ))}
         {tab === "Recovery" && (
           <>
-            <p className="text-sm text-text-muted">
-              History edits are recoverable for 30 days in this browser.
-              Clearing site data removes these copies.
+            <p className="text-sm leading-relaxed text-text-muted">
+              Undo history edits in this browser for 30 days. Clearing site data
+              removes these copies.
             </p>
-            {!list.length && <p>No recent edits.</p>}
-            {list.map((item) => (
-              <div
-                key={item.time}
-                className="space-y-2 rounded-xl border border-line p-3"
-              >
-                <p className="text-xs text-text-muted">
-                  {new Date(item.time).toLocaleString()}
-                </p>
-                <p className="break-words text-sm">{item.label}</p>
-                <button className={action} onClick={() => undo(item)}>
-                  Undo edit
-                </button>
+            {!list.length && (
+              <div className="rounded-2xl bg-surfaceMuted p-6 text-center text-text-muted">
+                <History className="mx-auto mb-2" size={24} />
+                <p className="font-semibold">No recent edits</p>
               </div>
-            ))}
+            )}
+            <div className="divide-y divide-line">
+              {list.map((item) => (
+                <div key={item.time} className="flex items-center gap-3 py-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-sm font-medium">
+                      {item.label}
+                    </p>
+                    <p className="mt-1 text-xs text-text-muted">
+                      {new Date(item.time).toLocaleString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        hour: "numeric",
+                        minute: "2-digit",
+                      })}
+                    </p>
+                  </div>
+                  <button className={action} onClick={() => undo(item)}>
+                    <RotateCcw size={14} aria-hidden />
+                    Undo edit
+                  </button>
+                </div>
+              ))}
+            </div>
           </>
         )}
       </div>

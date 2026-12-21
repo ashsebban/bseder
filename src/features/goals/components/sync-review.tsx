@@ -1,4 +1,5 @@
 "use client";
+import { Smartphone, Cloud, CircleCheck, Circle } from "lucide-react";
 import { useState } from "react";
 import { Drawer } from "@/components/ui/drawer";
 import {
@@ -58,10 +59,11 @@ export function SyncReview({
             </button>
           }
         >
-          <p className="mb-3 text-sm text-text-muted">
-            Choose which version to keep for each difference. Closing this panel
-            leaves both copies unchanged.
-          </p>
+          <div className="mb-4 space-y-2">
+            <p className="text-sm font-semibold">{differences.length-remaining} of {differences.length} reviewed</p>
+            <div className="h-1.5 overflow-hidden rounded-full bg-surfaceMuted"><div className="h-full bg-brand" style={{width:100*(1-remaining/differences.length)+"%"}}/></div>
+            <p className="text-sm text-text-muted">Choose a version for each change. Both copies stay as they are until you confirm.</p>
+          </div>
           <div className="space-y-3">
             {differences.map((d) => (
               <section
@@ -81,11 +83,12 @@ export function SyncReview({
                         : "border-line")
                     }
                   >
-                    <span className="font-semibold">
-                      {choices[d.key] === side ? "✓ " : ""}
+                    <span className="flex items-center gap-2 font-semibold">
+                      {side==="local"?<Smartphone size={16} aria-hidden/>:<Cloud size={16} aria-hidden/>}
                       {side === "local" ? "This device" : "Server"}
+                      {choices[d.key]===side?<CircleCheck size={18} aria-hidden className="ml-auto text-brand"/>:<Circle size={18} aria-hidden className="ml-auto text-text-muted"/>}
                     </span>
-                    <span className="mt-1 block whitespace-pre-line break-words text-xs leading-relaxed text-text-muted">
+                    <span className="mt-2 block whitespace-pre-line [overflow-wrap:anywhere] text-[13px] leading-relaxed text-text-muted">
                       {d[side]}
                     </span>
                   </button>

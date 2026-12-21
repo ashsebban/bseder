@@ -12,9 +12,10 @@ interface DrawerProps {
   subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
+  mobileSheet?: boolean;
 }
 
-export function Drawer({ open, onClose, title, subtitle, children, footer }: DrawerProps) {
+export function Drawer({ open, onClose, title, subtitle, children, footer, mobileSheet }: DrawerProps) {
   const titleId = useId();
   // A closed drawer must not unlock another open overlay.
   useEffect(() => {
@@ -55,6 +56,7 @@ export function Drawer({ open, onClose, title, subtitle, children, footer }: Dra
         inert={!open}
         className={cn(
           "fixed right-0 top-0 z-50 flex h-[100dvh] w-full max-w-md flex-col bg-surface shadow-panel transition-transform duration-300 ease-out",
+          mobileSheet && "max-sm:top-auto max-sm:bottom-0 max-sm:h-auto max-sm:max-h-[92dvh] max-sm:max-w-none max-sm:rounded-t-3xl",
           open ? "translate-x-0" : "translate-x-full",
         )}
       >

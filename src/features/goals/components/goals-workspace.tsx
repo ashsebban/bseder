@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ChevronDown, Plus, Compass, Target, ChartNoAxesCombined } from "lucide-react";
+import { ChevronDown, Plus, Compass, Target, ChartNoAxesCombined, SlidersHorizontal, CloudOff } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { MobileGoalsProgress } from "@/features/goals/components/mobile-goals-progress";
 import { Card } from "@/components/ui/card";
@@ -409,14 +409,14 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
       <div className="mb-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div><h1 className="text-xl font-bold tracking-tight text-text md:text-2xl">Goals</h1><p className="mt-0.5 text-xs text-text-muted">{storageLoaded ? activeGoals.length+" active goals" : "Loading your goals…"}</p></div>
-          <div className="flex items-center gap-2"><button type="button" disabled={!serverHydrated||!!syncError} onClick={()=>setManage("")} className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold disabled:opacity-50">Manage</button><button type="button" onClick={()=>setPacksDrawerOpen(true)} className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium theme-secondary"><Compass className="h-4 w-4"/> Discover</button>{section==="goals"&&<button type="button" onClick={openCreate} className="hidden min-h-11 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-white md:flex"><Plus className="h-4 w-4"/> New goal</button>}</div>
+          <div className="flex items-center gap-2"><button type="button" disabled={!serverHydrated||!!syncError} onClick={()=>setManage("")} className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-2.5 text-sm font-semibold disabled:opacity-50"><SlidersHorizontal className="hidden min-[375px]:block" size={16} aria-hidden/>Manage</button><button type="button" onClick={()=>setPacksDrawerOpen(true)} className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-2.5 text-sm font-semibold text-brand"><Compass className="h-4 w-4"/> Discover</button>{section==="goals"&&<button type="button" onClick={openCreate} className="hidden min-h-11 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-white md:flex"><Plus className="h-4 w-4"/> New goal</button>}</div>
         </div>
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-muted p-1 md:max-w-md" aria-label="Goals view">
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-surfaceMuted p-1 md:max-w-md" aria-label="Goals view">
           {([{id:"goals",label:"My goals",Icon:Target},{id:"progress",label:"Progress",Icon:ChartNoAxesCombined}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-pressed={section===id} onClick={()=>setSection(id)} className={cn("flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold",section===id?"bg-white text-brand shadow-sm theme-active":"text-text-muted")}><Icon className="h-4 w-4"/>{label}</button>)}
         </div>
       </div>
       {syncError&&<section role="status" className="mb-3 rounded-2xl border border-line bg-surface p-3 text-sm">
-        <h2 className="font-semibold">Sync paused</h2>
+        <h2 className="flex items-center gap-2 font-semibold"><CloudOff size={17} aria-hidden/>Sync paused</h2>
         <p className="mb-2 mt-1 text-text-muted">{syncError}</p>
         <div className="flex flex-wrap items-center gap-2">
           {review&&<SyncReview snapshot={review} resolve={resolve}/>}
@@ -535,7 +535,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
           return (
             <div
               key={cadence}
-              className="mt-4 overflow-hidden rounded-2xl border border-line/70 bg-surface-muted/45"
+              className="mt-4 overflow-hidden rounded-2xl border border-line/70 bg-surfaceMuted/45"
             >
               <button
                 type="button"
@@ -628,19 +628,19 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
       {section==="goals"&&!drawerOpen&&!packsDrawerOpen&&!detailGoal&&<button type="button" aria-label="Create goal" onClick={openCreate} className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-3 z-[41] flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-lg active:scale-95 md:hidden"><Plus className="h-7 w-7"/></button>}
 
       {fastYear && detailGoal ? (
-        <Drawer open title={"Fast Days · " + fastYear.year} onClose={() => setDetailGoalId(null)}>
+        <Drawer open title="Fast Days" subtitle={"Hebrew year "+fastYear.year} onClose={() => setDetailGoalId(null)}>
           <div className="space-y-3">
             <p className="text-lg font-semibold text-text">{fastYear.done} of {fastYear.total} fasts recorded</p>
             <div className="flex gap-1.5" aria-hidden="true">
               {fastYear.days.map(day => <span key={day.date} className={"h-2 flex-1 rounded-full " + (day.done ? "bg-brand" : "bg-line")} />)}
             </div>
-            <p className="text-sm text-text-muted">Check off the days you fasted this Hebrew year. You can record past fasts here.</p>
-            <div className="divide-y divide-line">
+            <p className="text-sm text-text-muted">Check off each fast you observed. Upcoming dates unlock on the day.</p>
+            <div className="divide-y divide-line rounded-2xl border border-line px-3">
               {fastYear.days.map(day => (
-                <label key={day.date} className="flex min-h-14 items-center gap-3 py-2 text-sm text-text">
+                <label key={day.date} className={"flex min-h-14 items-center gap-3 py-2 text-sm "+(day.done?"text-success":day.date>todayIso?"text-text-muted":"text-text")}>
                   <input type="checkbox" checked={day.done} disabled={day.date > todayIso}
                     onChange={() => handleToggleDate(detailGoal.id, day.date)}
-                    className="h-5 w-5 shrink-0 accent-brand" />
+                    className="h-5 w-5 shrink-0 accent-success" />
                   <span className="min-w-0 flex-1 font-semibold">{day.name}</span>
                   <time dateTime={day.date} className="shrink-0 text-xs text-text-muted">
                     {new Date(day.date + "T12:00:00").toLocaleDateString("en-US", {month:"short",day:"numeric",year:"numeric"})}
