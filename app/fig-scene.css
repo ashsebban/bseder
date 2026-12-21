@@ -7,5 +7,4 @@ html[data-theme="fig"][data-theme-art="custom"] nav[aria-label="Main navigation"
 @keyframes fg-sway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
 @media(prefers-reduced-motion:reduce){.beseder-fig-scene .fg-leaves{animation:none}}
 html[data-celestial-motion="off"] .beseder-fig-scene .fg-leaves{animation:none}
-.beseder-theme-preview-header[data-preview-theme="fig"][data-preview-mode]{background-size:contain!important}
 .beseder-fig-scene .species-cloud{animation:species-cloud-drift 24s ease-in-out infinite alternate}

@@ -81,18 +81,14 @@ html[data-theme-art="custom"][data-appearance]:is([data-theme="apple & honey"],[
   }
 }
 /* Frame gallery cards and the current-theme row from the same actual scene. */
-.beseder-gallery-art:is([data-preview-theme="apple & honey"],[data-preview-theme="matza"],[data-preview-theme="sukkos"],[data-preview-theme="chanukah"],[data-preview-theme="atzei shittim"],[data-preview-theme="bigdei kehunah"],[data-preview-theme="choshen"],[data-preview-theme="precious metals"]),
-.beseder-theme-preview-header:is([data-preview-theme="apple & honey"],[data-preview-theme="matza"],[data-preview-theme="sukkos"],[data-preview-theme="chanukah"],[data-preview-theme="atzei shittim"],[data-preview-theme="bigdei kehunah"],[data-preview-theme="choshen"],[data-preview-theme="precious metals"])[data-preview-mode] {
+.beseder-gallery-art:is([data-preview-theme="apple & honey"],[data-preview-theme="matza"],[data-preview-theme="sukkos"],[data-preview-theme="chanukah"],[data-preview-theme="atzei shittim"],[data-preview-theme="bigdei kehunah"],[data-preview-theme="choshen"],[data-preview-theme="precious metals"]) {
   background: var(--beseder-panoramic-art) center / cover no-repeat !important;
 }
-.beseder-theme-preview-header:is([data-preview-theme="apple & honey"],[data-preview-theme="matza"],[data-preview-theme="sukkos"],[data-preview-theme="chanukah"],[data-preview-theme="atzei shittim"],[data-preview-theme="bigdei kehunah"],[data-preview-theme="choshen"],[data-preview-theme="precious metals"])[data-preview-mode] > span { opacity: 0 !important; }
 
 /* Keep the newer independently deployed Kiddush artwork in the gallery too. */
-.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="light"],
-.beseder-theme-preview-header[data-preview-theme="kiddush"][data-preview-mode="light"] {
+.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="light"] {
   background: url("/themes/kiddush-day.svg") center / cover no-repeat !important;
 }
-.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="dark"],
-.beseder-theme-preview-header[data-preview-theme="kiddush"][data-preview-mode="dark"] {
+.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="dark"] {
   background: url("/themes/kiddush-night.svg") center / cover no-repeat !important;
 }

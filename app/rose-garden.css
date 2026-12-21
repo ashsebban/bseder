@@ -87,26 +87,6 @@ html[data-theme="rose garden"][data-theme-art="custom"] nav[aria-label="Main nav
   content: none !important;
 }
 
-/* Settings previews never animate, so a single painted background is fine there. */
-.beseder-theme-preview-header[data-preview-theme="rose garden"][data-preview-mode] {
-  --beseder-nav-height: 18px;
-  background:
-    var(--rose-day-field) center / auto 100% repeat-x,
-    radial-gradient(circle calc(var(--beseder-nav-height) * .16) at calc(50% - 40 * var(--beseder-nav-height) / 68) 47%,
-      #fff8d6 75%, transparent 80%),
-    radial-gradient(circle calc(var(--beseder-nav-height) * .68) at calc(50% - 40 * var(--beseder-nav-height) / 68) 47%, #ffdc91, transparent),
-    var(--rose-clouds) center / auto 100% no-repeat,
-    var(--rose-day-sky) !important;
-}
-.beseder-theme-preview-header[data-preview-theme="rose garden"][data-preview-mode="dark"] {
-  background:
-    var(--rose-night-field) center / auto 100% repeat-x,
-    radial-gradient(circle calc(var(--beseder-nav-height) * .16) at calc(50% + 61 * var(--beseder-nav-height) / 68) 40%,
-      #ffdc88 75%, transparent 80%),
-    radial-gradient(circle calc(var(--beseder-nav-height) * .68) at calc(50% + 61 * var(--beseder-nav-height) / 68) 40%, #ff964c, transparent),
-    var(--rose-night-sky) !important;
-}
-
 @media (min-width: 768px) {
   html[data-theme="rose garden"] .beseder-nav-links {
     background: rgb(var(--color-surface) / .92);

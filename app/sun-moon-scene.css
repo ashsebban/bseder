@@ -9,8 +9,6 @@ html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main nav
 html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-brand>svg text{fill:var(--sy-logo-ink)!important}
 html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-actions button[aria-label^="Switch to"],html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-actions button[aria-label="User menu"]{color:var(--sy-ink)!important;background:var(--sy-surface)!important;border:1px solid var(--sy-edge)!important;transition:background .7s,border-color .7s,color .7s}
 html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-actions button[aria-label="User menu"]>div{color:var(--sy-ink)!important;background:transparent!important;box-shadow:none!important}
-.beseder-theme-preview-header[data-preview-theme="day & night"][data-preview-mode="light"]{background:url("/themes/creation/shemesh.svg") center / cover no-repeat!important}
-.beseder-theme-preview-header[data-preview-theme="day & night"][data-preview-mode="dark"]{background:url("/themes/creation/yareach.svg") center / cover no-repeat!important}
 @media(prefers-reduced-motion:reduce){html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-brand>span,html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-actions button{transition:none!important}}
 
 
@@ -53,12 +51,6 @@ html[data-theme="day & night"][data-theme-art="custom"][data-appearance] body{
 }
 html[data-theme="day & night"][data-appearance] :is(.theme-progress-fill,.beseder-goal-progress-fill,.beseder-goal-progress-completed){
   background:var(--beseder-approved-progress)!important;
-}
-.beseder-theme-mini[data-preview-theme="day & night"][data-preview-mode] {
-  background:var(--beseder-approved-canvas)!important;
-}
-.beseder-theme-preview-header[data-preview-theme="day & night"][data-preview-mode] {
-  background:var(--beseder-custom-art) center / contain no-repeat,var(--beseder-custom-header)!important;
 }
 @media(prefers-reduced-motion:reduce){
   html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-brand{transition:none}

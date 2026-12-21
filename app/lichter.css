@@ -134,11 +134,6 @@ html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-nav-brand >
 html[data-theme="shabbos candles"][data-theme-art="custom"] .beseder-bloom-continuation {
   display: none !important;
 }
-.beseder-theme-preview-header[data-preview-theme="shabbos candles"][data-preview-mode] {
-  background: var(--lichter-art) center / cover no-repeat,var(--lichter-header-fill) !important;
-}
-.beseder-theme-mini[data-preview-theme="shabbos candles"][data-preview-mode] .beseder-preview-card { background: var(--lichter-hero) !important; }
-.beseder-theme-mini[data-preview-theme="shabbos candles"][data-preview-mode] .beseder-preview-secondary { background: var(--lichter-active) !important; }
 
 /* Surfaces and foregrounds: ivory linen by day; candlelit plum shadows at night. */
 html[data-theme="shabbos candles"][data-appearance] body { background: var(--lichter-page); background-attachment: scroll; }

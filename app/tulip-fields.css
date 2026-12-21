@@ -90,15 +90,6 @@ html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main na
 html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
   content: none !important;
 }
-/* Settings previews are static. */
-.beseder-theme-preview-header[data-preview-theme="tulip fields"][data-preview-mode] {
-  background: var(--tulip-sun) center / auto 100% no-repeat,
-    var(--tulip-day) center / auto 100% no-repeat !important;
-}
-.beseder-theme-preview-header[data-preview-theme="tulip fields"][data-preview-mode="dark"] {
-  background: var(--tulip-moon) center / auto 100% no-repeat,
-    var(--tulip-night) center / auto 100% no-repeat !important;
-}
 @media (min-width: 768px) {
   html[data-theme="tulip fields"] .beseder-nav-links {
     background: rgb(var(--color-surface) / .92);

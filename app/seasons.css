@@ -93,12 +93,6 @@ html[data-theme="summer"] .beseder-season-motion i:nth-child(-n+6) {
   --sky-night: linear-gradient(#091a31 0%, #233e59 31%, #597795 56%, #9fb5c7 80%);
 }
 
-.beseder-theme-preview-header:is([data-preview-theme="spring"],[data-preview-theme="autumn"],[data-preview-theme="summer"],[data-preview-theme="winter"]) {
-  background: var(--landscape-day) center / cover no-repeat, var(--season-sun-art) 56% 14% / auto 50% no-repeat, var(--sky-day) !important;
-}
-.beseder-theme-preview-header:is([data-preview-theme="spring"],[data-preview-theme="autumn"],[data-preview-theme="summer"],[data-preview-theme="winter"])[data-preview-mode="dark"] {
-  background: var(--landscape-night) center / cover no-repeat, var(--season-moon-art) 56% 14% / auto 50% no-repeat, var(--sky-night) !important;
-}
 html:is([data-theme="spring"],[data-theme="autumn"],[data-theme="summer"],[data-theme="winter"])[data-theme-art="custom"] .beseder-season-scene {
   background: var(--sky-day);
   container-type: size;

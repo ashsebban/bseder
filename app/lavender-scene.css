@@ -59,14 +59,6 @@ html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main 
 html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
   content: none !important;
 }
-.beseder-theme-preview-header[data-preview-theme="lavender hills"][data-preview-mode] {
-  background: var(--lavender-sun), var(--lavender-day) !important;
-  background-position: center !important;
-  background-size: auto 100% !important;
-}
-.beseder-theme-preview-header[data-preview-theme="lavender hills"][data-preview-mode="dark"] {
-  background-image: var(--lavender-moon), var(--lavender-night) !important;
-}
 @media (min-width: 768px) {
   html[data-theme="lavender hills"] .beseder-nav-links {
     background: rgb(var(--color-surface) / .92);

@@ -61,16 +61,6 @@ html[data-theme="cherry blossom lake"][data-theme-art="custom"] nav[aria-label="
 html[data-theme="cherry blossom lake"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
   content: none !important;
 }
-/* Settings previews are static. */
-.beseder-theme-preview-header[data-preview-theme="cherry blossom lake"][data-preview-mode] {
-  background: var(--sakura-sun), var(--sakura-day) !important;
-  background-position: center !important;
-  background-size: auto 100% !important;
-  background-repeat: no-repeat !important;
-}
-.beseder-theme-preview-header[data-preview-theme="cherry blossom lake"][data-preview-mode="dark"] {
-  background-image: var(--sakura-moon), var(--sakura-night) !important;
-}
 @media (min-width: 768px) {
   html[data-theme="cherry blossom lake"] .beseder-nav-links {
     background: rgb(var(--color-surface) / .92);
