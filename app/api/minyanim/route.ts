@@ -33,8 +33,8 @@ function estimateLocalNow(utcNow: Date, lng: number, clientTzOffsetMins?: number
 }
 
 const GODAVEN_TIMEOUT_MS = 6500;
-const MINYAN_PAGE_CONCURRENCY = 10;
-const MINYAN_PAGE_RETRIES = 2;
+const MINYAN_PAGE_CONCURRENCY = 4;
+const MINYAN_PAGE_RETRIES = 1;
 const EMPTY_MINYAN_RESPONSE: GoDavenV2Response = { total: 0, num_of_pages: 0, shuls: [] };
 
 interface GoDavenPageResult {
@@ -118,12 +118,18 @@ async function fetchMinyanimPage(
         signal: AbortSignal.timeout(GODAVEN_TIMEOUT_MS),
         next: { revalidate: 90 },
       });
-      if (!res.ok) continue;
+      if (!res.ok) {
+        if (page === 1) console.warn("GoDaven schedule HTTP failure", tefillah, res.status);
+        if (res.status < 500) break;
+        continue;
+      }
       const data: GoDavenV2Response = await res.json();
       if(!Array.isArray(data.shuls))continue;
       return { page, ok: true, data };
-    } catch {
-      // Retry below; a failed GoDaven page should not masquerade as a complete schedule.
+    } catch (error) {
+      const reason = error instanceof Error ? error.name : "Unknown";
+      if (page === 1) console.warn("GoDaven schedule unavailable", tefillah, reason);
+      if (reason === "TimeoutError" || reason === "AbortError") break;
     }
   }
 
@@ -349,6 +355,7 @@ export async function GET(request: Request) {
 
   // Parse prayer times and attach to shul groups
   const allMinyanimShuls = minyanResultsByPrayer.flatMap((result) => result.shuls);
+  const scheduleUnavailable = minyanResultsByPrayer.every(result => result.failedPages.includes(1));
   const minyanPartial = minyanResultsByPrayer.some((result) => result.partial);
   const failedMinyanPages = minyanResultsByPrayer.flatMap((result) =>
     result.failedPages.map((page) => `${result.prayer}:${page}`),
@@ -399,6 +406,7 @@ export async function GET(request: Request) {
     _meta: {
       shuls: shulGroups.length,
       upcoming: happeningNow.length,
+      scheduleUnavailable,
       partial: minyanPartial || radiusPages.failed,
       directoryLimited:radiusPages.limited,
       failedMinyanPages,

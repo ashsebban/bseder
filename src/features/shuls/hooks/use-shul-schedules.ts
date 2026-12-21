@@ -18,23 +18,13 @@ export function useShulSchedules({lat,lng,distance,nusach,dateOffset,dateKey,maa
    const controller=new AbortController();
    let cancelled=false;
    const entries:Partial<Record<Prayer,Entry>>={};
-   const queued=new Set<Prayer>();
    const running=new Set<Prayer>();
    const cacheKey=(p:Prayer)=>JSON.stringify([Math.round(lat*1000)/1000,Math.round(lng*1000)/1000,distance,nusach,p,dateKey,p==="maariv"?maarivWindow:"day"]);
    for(const p of PRAYERS){
      const cached=loadShulsCache(cacheKey(p),dateOffset);
      entries[p]={groups:cached?.shulGroups??null,receivedAt:Date.now(),pending:!cached?.fresh,warning:null,directoryLimited:cached?.directoryLimited??false};
-     if(!cached?.fresh)queued.add(p);
    }
    const publish=()=>{if(!cancelled)setState({key,entries:{...entries}});};
-   function pump(){
-     if(cancelled)return;
-     while(running.size<2&&queued.size){
-       const p=queued.has(activeRef.current)?activeRef.current:[...queued][0]!;
-       queued.delete(p);running.add(p);
-       void fetchPrayer(p);
-     }
-   }
    async function fetchPrayer(p:Prayer){
      const previous=entries[p]!;
      const params=new URLSearchParams({lat:String(lat),lng:String(lng),distance:String(distance),prayer:p,tzOffsetMins:String(-new Date().getTimezoneOffset())});
@@ -43,30 +33,43 @@ export function useShulSchedules({lat,lng,distance,nusach,dateOffset,dateKey,maa
      try{
        const response=await fetch("/api/minyanim?"+params,{signal:controller.signal});
        if(!response.ok)throw new Error("Schedule request failed");
-       const data=await response.json() as {shulGroups?:ShulGroup[];_meta?:{partial?:boolean;directoryLimited?:boolean}};
+       const data=await response.json() as {shulGroups?:ShulGroup[];_meta?:{scheduleUnavailable?:boolean;partial?:boolean;directoryLimited?:boolean}};
        if(cancelled)return;
        if(!Array.isArray(data.shulGroups))throw new Error("Invalid schedule response");
        const partial=data._meta?.partial===true;
-       entries[p]={groups:partial&&previous.groups?.length?ageShulGroups(previous.groups,previous.receivedAt):data.shulGroups,receivedAt:Date.now(),pending:false,warning:partial?"Some schedules could not be refreshed. Confirm times with the shul.":null,directoryLimited:data._meta?.directoryLimited??false};
+       const unavailable = data._meta?.scheduleUnavailable === true;
+       const saved = previous.groups?.some(g => g.occurrences.length > 0);
+       const useSaved = partial && saved && !data.shulGroups.some(g => g.occurrences.length > 0);
+       const warning = useSaved
+         ? "Showing saved times. Confirm with the shul before traveling."
+         : unavailable ? "GoDaven didn’t return a schedule. Try again or set a time manually."
+         : partial ? "Some results are missing. Confirm times with the shul." : null;
+       entries[p] = {
+         groups: useSaved ? ageShulGroups(previous.groups!, previous.receivedAt) : data.shulGroups,
+         receivedAt: Date.now(), pending: false, warning,
+         directoryLimited: data._meta?.directoryLimited ?? false,
+       };
        if(!partial)saveShulsCache(cacheKey(p),data.shulGroups,new Date(),entries[p]!.directoryLimited);
      }catch{
        if(cancelled)return;
        entries[p]={...previous,pending:false,warning:previous.groups?.length?"Showing saved results. Refresh unavailable.":"Could not load schedules. Try again."};
      }finally{
-       running.delete(p);publish();pump();
+       running.delete(p);publish();
      }
    }
    requestRef.current=(retry=false)=>{
      if(cancelled)return;
      const p=activeRef.current;
-     if(retry&&!running.has(p)&&!queued.has(p)){
-       entries[p]={...entries[p]!,pending:true,warning:null};queued.add(p);publish();
-     }
-     pump();
+     if (running.has(p) || (!retry && !entries[p]?.pending)) return;
+     entries[p] = { ...entries[p]!, pending: true, warning: null };
+     running.add(p);
+     publish();
+     void fetchPrayer(p);
    };
-   publish();pump();
+   publish();
+   requestRef.current();
    return()=>{cancelled=true;controller.abort();requestRef.current=()=>{};};
- // Active prayer only changes queue priority, not the lifetime of this search.
+ // Load another prayer only when selected. Keep completed results for this search.
  },[key,enabled]);
  useEffect(()=>requestRef.current(),[activePrayer]);
  const entry=state.key===key?state.entries[activePrayer]:undefined;
