@@ -1,0 +1,102 @@
+/* Keep artwork in the progress panel. Give all checklist text a predictable surface. */
+html[data-appearance="dark"][data-theme] :is(.day-checklist, .checklist-summary).border.bg-white {
+  background: rgb(var(--color-surface));
+  border-color: rgb(var(--color-text) / .15);
+  box-shadow: 0 3px 12px rgb(0 0 0 / .09);
+}
+html[data-appearance="dark"] .day-checklist :is(.border-b, .border-t) {
+  border-color: rgb(var(--color-text) / .12);
+}
+html[data-appearance="dark"][data-theme] .day-checklist .beseder-choshen-daily {
+  background: rgb(var(--color-brand) / .055);
+  border-color: rgb(var(--color-text) / .1);
+}
+html[data-appearance="dark"] .checklist-summary .h-1 {
+  background: rgb(var(--color-text) / .13);
+}
+html[data-appearance="dark"] .checklist-section {
+  min-height: 44px;
+  font-size: .8125rem;
+  background: transparent;
+}
+html[data-appearance="dark"] .checklist-section-name {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+html[data-appearance="dark"] .checklist-section-action { display: none; }
+html[data-appearance="dark"] .checklist-section :is(svg, .checklist-section-title) { display: block; }
+html[data-appearance="dark"] .checklist-section > span:last-child {
+  color: inherit;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: .75rem;
+}
+
+/* Status lives in the ring and badge, leaving the row itself neutral. */
+html[data-appearance="dark"][data-theme] .checklist-item:not(.checklist-dragging) {
+  background: transparent;
+  border: 0;
+}
+html[data-appearance="dark"] .checklist-item {
+  --signal: rgb(var(--color-text-muted));
+  --ring: rgb(var(--color-text-muted) / .8);
+}
+html[data-appearance="dark"] .checklist-missed {
+  --signal: rgb(var(--color-destructive-strong));
+  --ring: rgb(var(--color-destructive-strong) / .8);
+}
+html[data-appearance="dark"] .checklist-due-soon {
+  --signal: rgb(var(--color-warning-strong));
+  --ring: var(--signal);
+}
+html[data-appearance="dark"] .checklist-completed-late { --signal: rgb(var(--color-success)); }
+html[data-appearance="dark"] .checklist-item .checklist-check[aria-pressed="false"] {
+  background: transparent;
+  border-color: var(--ring);
+}
+html[data-appearance="dark"][data-theme] .checklist-item .checklist-check[aria-pressed="true"] {
+  background: rgb(var(--color-brand-text, var(--color-text)));
+  border-color: transparent;
+}
+html[data-appearance="dark"][data-theme] .checklist-item .checklist-check[aria-pressed="true"] > svg {
+  color: rgb(var(--color-surface));
+}
+html[data-appearance="dark"] .checklist-item .line-through {
+  color: rgb(var(--color-text-muted));
+  text-decoration: none;
+}
+html[data-appearance="dark"] .checklist-item .checklist-grip { color: rgb(var(--color-text-muted) / .6); }
+html[data-appearance="dark"] .checklist-item .checklist-meta {
+  color: rgb(var(--color-text-muted));
+  line-height: 1.35;
+}
+html[data-appearance="dark"] .checklist-item.checklist-due-soon .checklist-meta { color: var(--signal); }
+html[data-appearance="dark"] .checklist-item :is(.checklist-badge, .checklist-slot) {
+  color: var(--signal);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-size: .6875rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+html[data-appearance="dark"] .checklist-item .checklist-slot {
+  --signal: rgb(var(--color-brand-text, var(--color-text)));
+}
+@media (hover: hover) {
+  html[data-appearance="dark"][data-theme] .checklist-item:not(.checklist-dragging):hover,
+  html[data-appearance="dark"] .checklist-section:hover {
+    background: rgb(var(--color-text) / .05);
+  }
+}
+@media (max-width: 767px) {
+  html[data-appearance="dark"] .checklist-item { padding-block: .45rem; }
+  html[data-appearance="dark"] .checklist-item.checklist-roomy { min-height: 54px; gap: .625rem; }
+  html[data-appearance="dark"] .checklist-item .checklist-meta { font-size: .75rem; }
+  html[data-appearance="dark"] .checklist-item .checklist-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+html[data-appearance="dark"][data-theme] .day-checklist .checklist-section.text-success,
+html[data-appearance="dark"] .checklist-item .checklist-name + svg {
+  color: rgb(var(--color-brand-text, var(--color-text)));
+}

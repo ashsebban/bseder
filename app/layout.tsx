@@ -30,6 +30,7 @@ import "./kiddush-scene.css";
 import "./theme-gallery.css";
 import "./chagim-mishkan-scenes.css";
 import "./theme-responsive.css";
+import "./checklist.css";
 import { AppearanceInitializer } from "@/features/settings/components/appearance-editor";
 import { appearancePaintScript } from "@/features/settings/lib/appearance-paint";
 import { siteConfig } from "@/config/site";

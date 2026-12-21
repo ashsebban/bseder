@@ -670,7 +670,11 @@ function ChecklistSectionHeader({
 
   const content = (
     <>
-      <span>{onToggle ? `${expanded ? "Hide" : "Show"} ${label.toLowerCase()}` : label}</span>
+      <span className="checklist-section-name">
+        {onToggle && <ChevronDown aria-hidden="true" className={cn("hidden h-4 w-4", expanded && "rotate-180")} />}
+        <span className="checklist-section-action">{onToggle ? `${expanded ? "Hide" : "Show"} ${label.toLowerCase()}` : label}</span>
+        <span className="checklist-section-title hidden">{label}</span>
+      </span>
       <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums", countClass)}>
         {count}
       </span>
@@ -689,7 +693,8 @@ function ChecklistSectionHeader({
     <button
       type="button"
       onClick={onToggle}
-      className={cn("flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11px] font-semibold transition", colorClass)}
+      aria-expanded={expanded}
+      className={cn("checklist-section flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11px] font-semibold transition", colorClass)}
     >
       {content}
     </button>
@@ -793,7 +798,7 @@ function DayChecklist({
   );
 
   return (
-    <div className="flex flex-col rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+    <div className="day-checklist flex flex-col rounded-2xl border border-slate-200/80 bg-white shadow-sm">
       {/* Day header */}
       <div className="border-b border-slate-100 px-3 py-2 md:px-5 md:py-4">
         <div className="flex flex-wrap items-start justify-between gap-3 md:flex-nowrap">
@@ -1061,7 +1066,7 @@ export function DayFocus({
     <div className="grid grid-cols-1 gap-2 md:gap-4 xl:grid-cols-[minmax(0,27fr)_minmax(0,51fr)_minmax(0,22fr)]">
       {zmanimOpen && zmanim && <dialog ref={zmanDialogRef} aria-labelledby="zmanim-title" onCancel={e=>{e.preventDefault();setZmanimOpen(false);}} onClick={e=>{if(e.target===e.currentTarget)setZmanimOpen(false);}} className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-2xl border-0 bg-white p-0 text-text shadow-xl backdrop:bg-slate-900/35 md:inset-0 md:m-auto md:max-w-md md:rounded-2xl"><div className="flex max-h-[82dvh] flex-col"><div className="border-b border-line px-4 py-3"><div className="flex items-center justify-between"><h2 id="zmanim-title" className="text-lg font-bold">Zmanim</h2><button type="button" onClick={()=>setZmanimOpen(false)} aria-label="Close zmanim" className="flex h-11 w-11 items-center justify-center"><X className="h-5 w-5"/></button></div><p className="text-xs text-text-muted">{date.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})} · {zmanim.tzid.replaceAll("_"," ")}</p>{selectedZman && <p className="mt-1 text-sm font-semibold text-brand">{zmanDisplayLabel(selectedZman)}</p>}</div><div className="min-h-0 overflow-y-auto overscroll-contain px-4"><p className="py-2 text-xs text-text-muted">The timeline stripe and current morning deadline rules use GRA. MGA below uses fixed 72-minute dawn/nightfall; other calculations exist.</p>{getZmanDisplayTimes(zmanim).map((item,i)=><div key={i} className={cn("flex min-h-11 items-center gap-2 border-t border-line/50 py-2",selectedZman && item.label===zmanDisplayLabel(selectedZman) && "bg-brand-soft")}><span className="calendar-zman-color h-2.5 w-2.5 shrink-0 rounded-full" data-zman-color={item.color} style={{backgroundColor:item.color}}/><span className="min-w-0 flex-1 text-sm font-medium">{item.label}</span><span className="shrink-0 text-sm font-semibold tabular-nums">{formatZmanTime(item.time,zmanim.tzid,timeFormat)}</span></div>)}</div><p className="border-t border-line px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-text-muted">Calculated times; follow your local luach and minhag. The stripe marks the interval after each displayed boundary, not a ruling on twilight.</p></div></dialog>}
       <div className="order-first min-w-0 md:hidden">
-        <button type="button" onClick={toggleChecklist} aria-expanded={checklistExpanded} aria-controls="mobile-daily-checklist" className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-left">
+        <button type="button" onClick={toggleChecklist} aria-expanded={checklistExpanded} aria-controls="mobile-daily-checklist" className="checklist-summary w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-left">
           <span className="flex min-h-7 items-center gap-2 text-sm font-semibold text-slate-800"><ListChecks className="h-4 w-4 text-brand" aria-hidden="true"/> Daily goals <span className="ml-auto text-xs tabular-nums text-slate-500">{occurrences.filter(o=>o.completed).length}/{occurrences.length} done</span><ChevronDown className={cn("h-4 w-4 text-slate-500",checklistExpanded&&"rotate-180")}/></span>
           <span className="mt-1 block h-1 overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-brand" style={{width: (occurrences.length ? 100 * occurrences.filter(o=>o.completed).length / occurrences.length : 0) + "%"}}/></span>
           <span className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-xs text-slate-500"><span>{occurrences.filter(o=>!o.completed && !o.assignment?.scheduledTime).length} left to schedule</span></span>

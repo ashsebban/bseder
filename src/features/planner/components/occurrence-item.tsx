@@ -168,7 +168,9 @@ export function OccurrenceItem({
       rowRef={setNodeRef}
       rootProps={draggable ? { ...listeners, ...attributes } : undefined}
       className={cn(
-        "select-none touch-pan-y md:touch-none",
+        "checklist-item select-none touch-pan-y md:touch-none",
+        activeDrag ? "checklist-dragging" : `checklist-${status}`,
+        density === "comfortable" && "checklist-roomy",
         (enableDrag || (allIds && onReorderGoals)) && "cursor-grab active:cursor-grabbing",
         activeDrag
           ? "opacity-40 bg-brand/[0.05] shadow-sm ring-1 ring-brand/15"
@@ -185,6 +187,7 @@ export function OccurrenceItem({
           onDragStart={() => setIsSortDragging(true)}
           onDragEnd={() => setIsSortDragging(false)}
           className={cn(
+            "checklist-grip",
             density === "compact"
               ? "text-slate-200 hover:text-slate-400"
               : "text-slate-300 md:mt-[3px] group-hover:text-slate-400",
@@ -194,6 +197,7 @@ export function OccurrenceItem({
       ) : undefined}
       checkbox={(
         <Checkbox
+          className="checklist-check"
           checked={item.completed}
           aria-label={(item.completed ? "Mark incomplete: " : "Mark complete: ") + goal.title}
           onChange={onToggle}
@@ -214,7 +218,7 @@ export function OccurrenceItem({
               <button type="button" aria-label={`Plan ${goal.title}`} aria-haspopup="dialog"
                 onClick={() => plan(item.date, target.id)}
                 className={cn("flex min-w-0 flex-1 items-center gap-1.5 text-left text-sm font-semibold leading-tight hover:text-brand", density === "compact" && "xl:text-[12.5px]", goalStatusTitleClass(status))}>
-                <span className="truncate">{goal.title}</span>
+                <span className="checklist-name truncate">{goal.title}</span>
                 <Clock className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
               </button>
             ) : <EditableGoalTitle
@@ -245,7 +249,7 @@ export function OccurrenceItem({
           </div>
           {subtitle ? (
             <p className={cn(
-              "mt-0.5 break-words leading-tight md:truncate",
+              "checklist-meta mt-0.5 break-words leading-tight md:truncate",
               density === "compact" ? "text-[10px] leading-tight" : "text-[11px]",
               goalStatusSubtitleClass(status),
             )}>
@@ -257,9 +261,9 @@ export function OccurrenceItem({
       trailing={(
         <div className="flex shrink-0 items-center gap-1">
           {status !== "available" && status !== "completed" ? (
-            <GoalStatusPill status={status} />
+            <GoalStatusPill className="checklist-badge" status={status} />
           ) : timeLabel ? (
-            <span className={cn("shrink-0 rounded-full border border-brand/15 bg-brand/[0.08] px-2 py-[2px] text-[9.5px] font-semibold text-brand", density === "compact" && "md:hidden")}>
+            <span className={cn("checklist-slot shrink-0 rounded-full border border-brand/15 bg-brand/[0.08] px-2 py-[2px] text-[9.5px] font-semibold text-brand", density === "compact" && "md:hidden")}>
               {timeLabel}
             </span>
           ) : null}
