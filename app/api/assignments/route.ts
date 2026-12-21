@@ -92,7 +92,7 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
 
   for (const item of assignments) {
     if (!item || typeof item !== "object") throw new ApiRouteError("Invalid assignment entry", 400);
-    const a = item as Partial<Assignment> & { skipped?: boolean; loggedDate?: string; completedAfterWindow?: boolean; replacedAutoDate?: string };
+    const a = item as Partial<Assignment> & { skipped?: boolean; markedMissed?: boolean; loggedDate?: string; completedAfterWindow?: boolean; replacedAutoDate?: string };
 
     // Skip generated virtual assignments — they have no id or have "virtual:" prefix
     if (!validClientId(a.id)) throw new ApiRouteError("Invalid assignment identifier", 400);
