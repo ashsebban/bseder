@@ -9,6 +9,7 @@
  * Bundles group several prebuilt goals into curated multi-goal packs.
  */
 
+import { FAST_GOAL_ID } from "./goal-applicability";
 import { HDate, months } from "@hebcal/core";
 import { parseIsoDate, toIsoDate } from "@/lib/date";
 import type { Goal } from "@/features/goals/types/goal";
@@ -404,6 +405,18 @@ export const PREBUILT_GOALS: PrebuiltGoalDef[] = [
   },
 
   // ── Jewish Calendar ────────────────────────────────────────────────────────
+
+  {
+    id: FAST_GOAL_ID,
+    category: "Jewish Calendar",
+    name: "Fast Days",
+    tagline: "Track the six public fasts each Hebrew year, including Yom Kippur",
+    emoji: "📅",
+    buildGoal: () => ({
+      id: FAST_GOAL_ID, title: "Fast Days", cadence: "yearly", type: "binary",
+      status: "ongoing", dayModel: "civil", lockInDays: true, completedDates: [],
+    }),
+  },
 
   {
     id: OMER_GOAL_ID,

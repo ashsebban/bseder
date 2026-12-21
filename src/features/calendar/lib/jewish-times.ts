@@ -13,7 +13,7 @@ const HOLIDAY_FLAG_MASK =
   flags.CHANUKAH_CANDLES;
 import type { CalendarDayMetadata } from "@/features/calendar/types/calendar";
 import { resolveLocation } from "@/features/calendar/lib/locations";
-import { toIsoDate } from "@/lib/date";
+import { addDays, toIsoDate } from "@/lib/date";
 import { formatTimeInZone } from "@/features/calendar/lib/time-format";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { getHavdalahOptions, getEffectiveHavdalahOpinion } from "@/features/settings/lib/calendar-preferences";
@@ -78,8 +78,8 @@ export function buildJewishTimesByDate(start: Date, end: Date, preferences: Cale
   if (!location) return metadataByDate;
 
   const locationEvents = HebrewCalendar.calendar({
-    start,
-    end,
+    start: addDays(start, -1),
+    end: addDays(end, 1),
     candlelighting: true,
     sedrot: true,
     omer: true,
@@ -92,6 +92,7 @@ export function buildJewishTimesByDate(start: Date, end: Date, preferences: Cale
     const dateKey = toIsoDate(event.getDate().greg());
     const existing = metadataByDate.get(dateKey) ?? {};
 
+    if (!metadataByDate.has(dateKey) && !event.getDesc().startsWith("Fast ")) continue;
     if (event instanceof CandleLightingEvent) {
       existing.candleLighting = formatTimeInZone(event.eventTime, event.location.getTzid(), preferences.timeFormat);
       metadataByDate.set(dateKey, existing);
@@ -133,5 +134,18 @@ export function buildJewishTimesByDate(start: Date, end: Date, preferences: Cale
     }
   }
 
+  // Pair evening starts with the following day's end, including at range boundaries.
+  for (const [date, meta] of metadataByDate) {
+    if (meta.fastBegins || meta.fastEnds) meta.fastDate = date;
+    if (!meta.fastBegins || meta.fastEnds) continue;
+    const next = metadataByDate.get(toIsoDate(addDays(new Date(date + "T12:00:00"), 1)));
+    if (!next?.fastEnds || next.fastBegins) continue;
+    meta.fastEnds = next.fastEnds;
+    meta.fastOvernight = "start";
+    next.fastBegins = meta.fastBegins;
+    next.fastOvernight = "end";
+  }
+  metadataByDate.delete(toIsoDate(addDays(start, -1)));
+  metadataByDate.delete(toIsoDate(addDays(end, 1)));
   return metadataByDate;
 }

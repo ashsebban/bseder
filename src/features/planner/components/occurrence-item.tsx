@@ -1,5 +1,7 @@
 "use client";
 
+import { FAST_GOAL_ID } from "@/features/goals/lib/goal-applicability";
+import { fastName } from "@/features/goals/lib/fast-days";
 import { createContext, useContext, useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import { Clock, X } from "lucide-react";
@@ -80,10 +82,12 @@ export function OccurrenceItem({
   missedBehavior = "punish",
 }: OccurrenceItemProps) {
   const [isSortDragging, setIsSortDragging] = useState(false);
-  const { goal } = item;
+  const isFast = item.goal.id === FAST_GOAL_ID;
+  const name = isFast && fastName(new Date(item.date + "T12:00:00"));
+  const goal = name ? { ...item.goal, title: "Fast · " + name } : item.goal;
   const plan = useContext(PlanOccurrenceContext);
   const target = item.assignment;
-  const canPlan = plan && target && !item.collapsed && !target.disabled && !item.completed && item.date >= todayIso();
+  const canPlan = !isFast && plan && target && !item.collapsed && !target.disabled && !item.completed && item.date >= todayIso();
 
   // ── Drag-to-timeline DnD ──────────────────────────────────────────────────
   // useDraggable must be called unconditionally (React hook rules).
@@ -94,7 +98,7 @@ export function OccurrenceItem({
   // lockInDays = "can't be moved to another day" — that restriction is enforced in handleDragEnd
   // for cross-day drops. Same-day timeline assignment (checklist → timeline) should work for
   // locked goals too. Callers that don't want cross-day drag pass enableDrag=false.
-  const draggable = enableDrag && !item.assignment?.loggedDate
+  const draggable = !isFast && enableDrag && !item.assignment?.loggedDate
     && (item.source === "auto" || item.assignment.disabled !== true);
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: dragId,
@@ -193,7 +197,7 @@ export function OccurrenceItem({
           checked={item.completed}
           aria-label={(item.completed ? "Mark incomplete: " : "Mark complete: ") + goal.title}
           onChange={onToggle}
-          disabled={item.source === "assignment" && item.assignment.disabled === true}
+          disabled={(isFast && item.date > todayIso()) || (item.source === "assignment" && item.assignment.disabled === true)}
           size={density === "compact" ? "sm" : "md"}
           uncheckedClassName={cn(
             density === "compact"

@@ -125,7 +125,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                 {minor&&<span className="absolute bottom-1 left-1 h-1.5 w-1.5 rounded-full calendar-observance-minor md:hidden" aria-hidden="true"/>}
                 {fast&&<span className="absolute bottom-1 right-1 h-1.5 w-1.5 rotate-45 rounded-[1px] calendar-observance-fast md:hidden" aria-hidden="true"/>}
                 {/* Time pills — stacked, compact */}
-                <CalendarMetaPills pills={timeSlots} density="compact" orientation="vertical" align="end" className="hidden md:flex" />
+                <CalendarMetaPills interactive={false} pills={timeSlots} density="compact" orientation="vertical" align="end" className="hidden md:flex" />
               </div>
 
               {/* ── Event label: holiday primary, parsha secondary ── */}

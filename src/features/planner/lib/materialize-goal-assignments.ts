@@ -42,6 +42,7 @@ export function materializePlannerWeekAssignments(
   selectedDate: Date,
   excludedByGoal: Map<string, Set<string>>,
   options: {
+    isFastDay?: (date: Date) => boolean;
     now?: Date;
     getZmanimForDate?: (isoDate: string) => DayZmanim | null;
   } = {},
@@ -192,6 +193,7 @@ export function materializePlannerWeekAssignments(
     const stillApplicable = isGoalApplicableOnDate(goal, occurrenceDate, {
       excludedByGoal,
       mode: "auto",
+      isFastDay: options.isFastDay,
     });
     if (!stillApplicable && isRuleOwnedGeneratedAssignment(assignment)) {
       changed = true;
@@ -243,7 +245,7 @@ export function materializePlannerWeekAssignments(
     const isoDate = toIsoDate(cursor);
     for (const goal of goals) {
       const occurrenceDate = getPrimaryOccurrenceDate(goal, isoDate);
-      if (isGoalApplicableOnDate(goal, occurrenceDate, { excludedByGoal, mode: "auto" })) {
+      if (isGoalApplicableOnDate(goal, occurrenceDate, { excludedByGoal, mode: "auto", isFastDay: options.isFastDay })) {
         const key = displayKey(goal.id, isoDate, occurrenceDate);
         if (
           !existingOccurrenceKeys.has(key) &&

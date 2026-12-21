@@ -3,7 +3,8 @@ import { parseIsoDate, toIsoDate, todayIso, startOfDay, startOfWeek, endOfWeek, 
 import type { Goal, GoalCadence } from "@/features/goals/types/goal";
 import { computePeriodKey } from "@/features/planner/lib/period-key";
 import type { DayAssignment } from "@/features/planner/lib/day-assignment-store";
-import { DAY_KEYS, type DayKey, getApplicableGoalsForDate } from "@/features/goals/lib/goal-applicability";
+import { fastYearProgress } from "./fast-days";
+import { FAST_GOAL_ID, DAY_KEYS, type DayKey, getApplicableGoalsForDate } from "@/features/goals/lib/goal-applicability";
 import { getGoalProgramLabel } from "@/features/goals/lib/goal-programs";
 import { getAssignmentOccurrenceDate, getGoalDayModel, getGoalOccurrenceDateForPlannerDate, todayJewishIso } from "@/features/calendar/lib/goal-day";
 
@@ -500,6 +501,7 @@ export function computeCrossperiodProgress(
   referenceDate?: Date,
 ): RollupProgress {
   const ref = referenceDate ?? today;
+  if (goal.id === FAST_GOAL_ID) return fastYearProgress(goal, dayAssignments, today, ref);
 
   if (goal.cadence === "daily") {
     const { start, end } = getPeriodBoundsForCadenceAndDate(viewCadence, ref);

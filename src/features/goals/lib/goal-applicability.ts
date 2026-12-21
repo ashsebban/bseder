@@ -1,12 +1,14 @@
 import { toIsoDate } from "../../../lib/date";
 import type { Goal } from "../types/goal";
 
+export const FAST_GOAL_ID = "__pre_fast_days__";
 export const DAY_KEYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
 export type DayKey = typeof DAY_KEYS[number];
 export type GoalApplicabilityMode = "auto" | "manual";
 
 export interface GoalApplicabilityOptions {
   excludedByGoal?: Map<string, Set<string>>;
+  isFastDay?: (date: Date) => boolean;
   mode?: GoalApplicabilityMode;
 }
 
@@ -68,6 +70,7 @@ export function isGoalApplicableOnDate(
   if (goal.endDate && isoDate > goal.endDate) return false;
   if (isGoalExcludedOnDate(goal, isoDate, options.excludedByGoal)) return false;
 
+  if (goal.id === FAST_GOAL_ID) return options.isFastDay?.(date) ?? false;
   const dayKey = DAY_KEYS[date.getDay()];
   const activeDays: string[] = goal.activeDays ?? [...DAY_KEYS];
 

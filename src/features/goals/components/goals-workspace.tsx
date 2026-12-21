@@ -12,7 +12,8 @@ import { resolveLocation } from "@/features/calendar/lib/locations";
 import { computeDayZmanim } from "@/features/calendar/lib/zmanim";
 import { getGoalTimeStateForNow } from "@/features/calendar/lib/goal-time-window";
 import { getGoalOccurrenceDateForPlannerDate } from "@/features/calendar/lib/goal-day";
-import { isGoalApplicableOnDate } from "@/features/goals/lib/goal-applicability";
+import { fastYearProgress } from "@/features/goals/lib/fast-days";
+import { FAST_GOAL_ID, isGoalApplicableOnDate } from "@/features/goals/lib/goal-applicability";
 import { NewGoalForm } from "@/features/goals/components/new-goal-form";
 import { ProjectGoalCard } from "@/features/goals/components/project-goal-card";
 import type { Milestone } from "@/features/goals/types/goal";
@@ -210,7 +211,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
 
   function applyBinary(goal:Goal,dates:string[],completed:boolean,plannerDate:string) {
     const time=clock.getHours().toString().padStart(2,"0")+":"+clock.getMinutes().toString().padStart(2,"0");
-    const result=setBinaryCompletion(goal,dayAssignments,dates,completed,plannerDate,time,()=>crypto.randomUUID());
+    const result=setBinaryCompletion(goal,dayAssignments,dates,completed,plannerDate,goal.id===FAST_GOAL_ID ? undefined : time,()=>crypto.randomUUID());
     if(!result){window.alert("This date already has another occurrence. Open the calendar to edit it.");return;}
     setGoals(prev=>prev.map(g=>g.id===goal.id?result.goal:g));
     setDayAssignments(result.assignments);
@@ -341,6 +342,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
     setDrawerOpen(true);
   }
   const detailGoal=goals.find(g=>g.id===detailGoalId);
+  const fastYear = detailGoal?.id === FAST_GOAL_ID ? fastYearProgress(detailGoal, dayAssignments, today) : null;
   const location=resolveLocation(preferences);
   const todayZmanim=location?computeDayZmanim(today,location,preferences.timeFormat):null;
   function dailyStatus(goal:Goal):string|undefined {
@@ -361,6 +363,13 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   }
   function renderGoal(goal: Goal) {
     const occurrence=getGoalOccurrenceDateForPlannerDate(goal,today,{now:clock,zmanim:todayZmanim});
+    if (goal.id === FAST_GOAL_ID) {
+      const progress = fastYearProgress(goal, dayAssignments, today);
+      return <GoalRow key={goal.id} goal={goal} showMenu
+        rollupProgress={progress} doneOverride={progress.done === progress.total}
+        detailOverride={progress.year + " · " + progress.done + " of " + progress.total + " fasts recorded"}
+        onOpen={() => setDetailGoalId(goal.id)} onDelete={() => handleDelete(goal.id)} />;
+    }
     const status=dailyStatus(goal);
     const upcoming = !!goal.startDate && goal.startDate>occurrence;
     const actionable = goal.status==="ongoing" && !upcoming && (!goal.endDate || goal.endDate>=occurrence);
@@ -592,7 +601,30 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
       </div>}
       {section==="goals"&&!drawerOpen&&!packsDrawerOpen&&!detailGoal&&<button type="button" aria-label="Create goal" onClick={openCreate} className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-3 z-[41] flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-lg active:scale-95 md:hidden"><Plus className="h-7 w-7"/></button>}
 
-      {detailGoal&&<GoalDetails goal={detailGoal} assignments={dayAssignments} today={today} onClose={()=>setDetailGoalId(null)} onEdit={()=>handleEdit(detailGoal)}/>}
+      {fastYear && detailGoal ? (
+        <Drawer open title={"Fast Days · " + fastYear.year} onClose={() => setDetailGoalId(null)}>
+          <div className="space-y-3">
+            <p className="text-lg font-semibold text-text">{fastYear.done} of {fastYear.total} fasts recorded</p>
+            <div className="flex gap-1.5" aria-hidden="true">
+              {fastYear.days.map(day => <span key={day.date} className={"h-2 flex-1 rounded-full " + (day.done ? "bg-brand" : "bg-line")} />)}
+            </div>
+            <p className="text-sm text-text-muted">Check off the days you fasted this Hebrew year. You can record past fasts here.</p>
+            <div className="divide-y divide-line">
+              {fastYear.days.map(day => (
+                <label key={day.date} className="flex min-h-14 items-center gap-3 py-2 text-sm text-text">
+                  <input type="checkbox" checked={day.done} disabled={day.date > todayIso}
+                    onChange={() => handleToggleDate(detailGoal.id, day.date)}
+                    className="h-5 w-5 shrink-0 accent-brand" />
+                  <span className="min-w-0 flex-1 font-semibold">{day.name}</span>
+                  <time dateTime={day.date} className="shrink-0 text-xs text-text-muted">
+                    {new Date(day.date + "T12:00:00").toLocaleDateString("en-US", {month:"short",day:"numeric",year:"numeric"})}
+                  </time>
+                </label>
+              ))}
+            </div>
+          </div>
+        </Drawer>
+      ) : detailGoal&&<GoalDetails goal={detailGoal} assignments={dayAssignments} today={today} onClose={()=>setDetailGoalId(null)} onEdit={()=>handleEdit(detailGoal)}/>}
       {/* New / edit goal drawer */}
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title={drawerTitle}>
         <NewGoalForm

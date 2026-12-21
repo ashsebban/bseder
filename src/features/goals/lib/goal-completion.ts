@@ -8,7 +8,7 @@ export function isBinaryOccurrenceComplete(goal:Goal,assignments:DayAssignment[]
 }
 
 /** Update durable assignment rows as well as the compatibility date cache. */
-export function setBinaryCompletion(goal:Goal,assignments:DayAssignment[],dates:string[],completed:boolean,plannerDate:string,time:string,newId:()=>string) {
+export function setBinaryCompletion(goal:Goal,assignments:DayAssignment[],dates:string[],completed:boolean,plannerDate:string,time:string | undefined,newId:()=>string) {
   const affected=new Set(dates);
   const matching=assignments.filter(a=>a.goalId===goal.id&&!a.skipped&&affected.has(getAssignmentOccurrenceDate(a)));
   if(completed&&dates.length!==1)throw new Error("Complete one occurrence at a time");

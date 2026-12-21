@@ -17,7 +17,8 @@ import {
 } from "@/features/planner/lib/day-assignment-store";
 import { loadGoalOrder, saveGoalOrder, reorderGlobal } from "@/features/planner/lib/goal-order-store";
 import { buildExcludedDates, computeDayProgress } from "@/features/goals/lib/goal-progress";
-import { DAY_KEYS, isGoalApplicableOnDate } from "@/features/goals/lib/goal-applicability";
+import { fastName } from "@/features/goals/lib/fast-days";
+import { FAST_GOAL_ID, DAY_KEYS, isGoalApplicableOnDate } from "@/features/goals/lib/goal-applicability";
 import { materializePlannerWeekAssignments } from "@/features/planner/lib/materialize-goal-assignments";
 import { buildAssignmentDisplayGroups, parseSessionGroupActionId } from "@/features/planner/lib/day-assignment-groups";
 import { buildJewishTimesByDate } from "@/features/calendar/lib/jewish-times";
@@ -392,6 +393,7 @@ export function useCalendarData({
   const plannerDayAssignments = useMemo(
     () => materializePlannerWeekAssignments(goals, dayAssignments, calendar.selectedDate, excludedByGoal, {
       now: new Date(),
+      isFastDay: date => !!fastName(date),
       getZmanimForDate: (isoDate) => getZmanimForDate(isoDate, preferences),
     }),
     [goals, dayAssignments, calendar.selectedDate, calendar.view, excludedByGoal, preferences],
@@ -686,7 +688,8 @@ export function useCalendarData({
     const goal = goals.find((g) => g.id === initialAssignment.goalId);
     const nowCompleted = !initialAssignmentsToToggle.every((item) => item.completed);
     if (log && (!nowCompleted || initialAssignment.scheduledTime)) return;
-    if (!log && goal && nowCompleted && !initialAssignment.scheduledTime &&
+    if (goal?.id === FAST_GOAL_ID && nowCompleted && initialAssignment.date > toIsoDate(new Date())) return;
+    if (!log && goal && goal.id !== FAST_GOAL_ID && nowCompleted && !initialAssignment.scheduledTime &&
         initialAssignment.date <= toIsoDate(new Date()) && initialAssignmentsToToggle.length === 1) {
       setLogRequest({ id, goal, day: initialAssignment.date, duration: initialAssignment.durationMins });
       return;
@@ -716,7 +719,7 @@ export function useCalendarData({
     // Always use a functional update so idempotency is checked against fresh state,
     // not the stale closure — the old guard (nowCompleted !== alreadyInDates) could
     // silently skip the write if the closure's goal snapshot was already out of date.
-    if (goal?.cadence === "daily" && goal?.type === "binary") {
+    if ((goal?.cadence === "daily" || goal?.id === FAST_GOAL_ID) && goal.type === "binary") {
       const toggleDates = [...new Set(assignmentsToToggle.map((item) => getAssignmentOccurrenceDate(item)))];
       setGoals((prev) => {
         const g = prev.find((item) => item.id === assignment.goalId);

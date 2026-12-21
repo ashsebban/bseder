@@ -11,6 +11,8 @@ export interface CalendarDayMetadata {
   shabbosEnds?: string;
   fastBegins?: string;
   fastEnds?: string;
+  fastDate?: string;
+  fastOvernight?: "start" | "end";
   parsha?: string;
   hebrewDateLabel?: string;
   holidays?: string[];

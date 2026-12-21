@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowLeftRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { CalendarDayMetadata } from "@/features/calendar/types/calendar";
 
@@ -5,6 +9,7 @@ export interface CalendarMetaPill {
   key: string;
   label: string;
   time: string;
+  fast?: CalendarDayMetadata;
 }
 
 export type CalendarMetaPillsDensity = "compact" | "comfortable" | "inline";
@@ -22,20 +27,43 @@ export function buildCalendarMetaPills(
   if (!meta) return [];
 
   const pills: CalendarMetaPill[] = [];
-  if (meta.fastBegins) pills.push({ key: "fast", label: "Fast", time: meta.fastBegins });
+  if (meta.fastBegins || meta.fastEnds) pills.push({
+    key: "fast", label: meta.fastBegins ? "Fast starts" : "Fast ends",
+    time: meta.fastBegins ?? meta.fastEnds!, fast: meta,
+  });
   if (meta.candleLighting) pills.push({ key: "candles", label: candleLabel, time: meta.candleLighting });
   if (meta.shabbosEnds && pills.length < maxItems) pills.push({ key: "ends", label: "Ends", time: meta.shabbosEnds });
   return pills.slice(0, maxItems);
 }
 
+function FastPill({ meta, pillClass, labelClass, timeClass }: {
+  meta: CalendarDayMetadata; pillClass: string; labelClass: string; timeClass: string;
+}) {
+  const [end, setEnd] = useState(meta.fastOvernight === "end");
+  const label = end ? (meta.fastOvernight === "start" ? "Ends next day" : "Fast ends")
+    : (meta.fastOvernight === "end" ? "Starts prev. eve" : "Fast starts");
+  const time = end ? meta.fastEnds : meta.fastBegins;
+  return (
+    <button type="button" aria-label={label + " " + time + (end ? ". Show start time" : ". Show end time")}
+      onClick={event => { event.stopPropagation(); setEnd(value => !value); }}
+      className={cn(pillClass, "calendar-observance-pill-fast relative after:absolute after:-inset-y-2 after:inset-x-0")}>
+      <span className={labelClass}>{label}</span>
+      <span className={cn(timeClass, "whitespace-nowrap")}>{time}</span>
+      <ArrowLeftRight aria-hidden="true" className="h-3 w-3 shrink-0" />
+    </button>
+  );
+}
+
 export function CalendarMetaPills({
   pills,
+  interactive = true,
   density = "comfortable",
   orientation = "vertical",
   align = "end",
   className,
 }: {
   pills: CalendarMetaPill[];
+  interactive?: boolean;
   density?: CalendarMetaPillsDensity;
   orientation?: "vertical" | "horizontal";
   align?: "start" | "end";
@@ -74,10 +102,13 @@ export function CalendarMetaPills({
 
   return (
     <div className={containerClassName}>
-      {pills.map((pill) => (
+      {pills.map((pill) => interactive && pill.fast?.fastBegins && pill.fast.fastEnds ? (
+        <FastPill key={[pill.fast.fastDate, pill.time, pill.fast.fastEnds].join("/")} meta={pill.fast}
+          pillClass={pillClassName} labelClass={labelClassName} timeClass={timeClassName} />
+      ) : (
         <div key={pill.key} className={cn(pillClassName,pill.key==="fast"&&"calendar-observance-pill-fast")}>
-          <span className={labelClassName}>{pill.label}</span>
-          <span className={timeClassName}>{pill.time}</span>
+          <span className={labelClassName}>{!interactive && pill.fast ? "Fast" : pill.label}</span>
+          <span className={timeClassName}>{pill.fast?.fastOvernight === "end" ? pill.fast.fastEnds : pill.time}</span>
         </div>
       ))}
     </div>
