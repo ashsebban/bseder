@@ -1,6 +1,7 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, Moon, Sun, Monitor } from "lucide-react";
+import { rememberAppearancePaint } from "../lib/appearance-paint";
 
 // Hand-tuned palettes from the original theme system. Only the catalog themes
 // marked "preserve" (Avatiach, Sukkos, Apple & Honey, Sababa) still use them;
@@ -1211,7 +1212,9 @@ function roles(theme:CatalogTheme,dark:boolean){
  const progress=["Kiddush","Earth & Heaven","Bigdei Kehunah","Rose Garden"].includes(theme.name)?primary:["Galaxy","Precious Metals","Atzei Shittim","Choshen","Day & Night"].includes(theme.name)?tertiary:["Wheat & Barley","Fig","Vineyard","Orchard","Lavender Hills","Cherry Blossom Lake","Tulip Fields","Spring","Summer","Autumn","Winter","Malchus","Techelet","Argaman","Tola\'at Shani"].includes(theme.name)?tertiary:essentials.has(theme.name)?primary:theme.name==="Havdalah"||theme.name==="Shabbos Candles"?tertiary:accent;
  return {canvas,surface,primary,accent,ink,tertiary,nav,progress};
 }
-function apply(p:Preference){
+// Applies the theme, then saves the result so the next visit can paint it before any JavaScript loads.
+function apply(p:Preference){applyTheme(p);rememberAppearancePaint(p.mode,resolvedDark(p));}
+function applyTheme(p:Preference){
  const theme=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0];
  const root=document.documentElement;
  const nextTheme=theme.name.toLowerCase(),nextMode=resolvedDark(p)?"dark":"light";
@@ -1301,7 +1304,8 @@ export function cycleAppearanceTheme(direction: -1 | 1){
  save({...p,theme:next.name});
 }
 export function AppearanceInitializer(){
- useEffect(()=>{const sync=()=>apply(read());sync();return subscribe(sync);},[]);
+ // A layout effect runs before the browser paints, so a stale saved look is corrected without a visible change.
+ useLayoutEffect(()=>{const sync=()=>apply(read());sync();return subscribe(sync);},[]);
  return null;
 }
 export function AppearanceModeToggle(){
