@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import { useDraggable } from "@dnd-kit/core";
-import { X } from "lucide-react";
+import { Clock, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { GoalListRow, EditableGoalTitle } from "@/features/calendar/components/goal-list-row";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -23,6 +23,8 @@ import { isPrebuiltGoal } from "@/features/goals/lib/prebuilt-goals";
 import type { GoalOccurrence } from "@/features/calendar/lib/goal-occurrences";
 import type { DayZmanim } from "@/features/calendar/lib/zmanim";
 import type { DailyBacklogEntry } from "@/features/goals/lib/daily-backlog";
+
+export const PlanOccurrenceContext = createContext<((date: string, assignmentId: string) => void) | null>(null);
 
 export type OccurrenceItemProps = {
   item: GoalOccurrence;
@@ -79,6 +81,9 @@ export function OccurrenceItem({
 }: OccurrenceItemProps) {
   const [isSortDragging, setIsSortDragging] = useState(false);
   const { goal } = item;
+  const plan = useContext(PlanOccurrenceContext);
+  const target = item.assignment;
+  const canPlan = plan && target && !item.collapsed && !target.disabled && !item.completed && item.date >= todayIso();
 
   // ── Drag-to-timeline DnD ──────────────────────────────────────────────────
   // useDraggable must be called unconditionally (React hook rules).
@@ -207,7 +212,14 @@ export function OccurrenceItem({
       content={(
         <div className="min-w-0">
           <div className="flex min-w-0 items-start gap-2">
-            <EditableGoalTitle
+            {canPlan ? (
+              <button type="button" aria-label={`Plan ${goal.title}`} aria-haspopup="dialog"
+                onClick={() => plan(item.date, target.id)}
+                className={cn("flex min-w-0 flex-1 items-center gap-1.5 text-left text-sm font-semibold leading-tight hover:text-brand", density === "compact" && "xl:text-[12.5px]", goalStatusTitleClass(status))}>
+                <span className="truncate">{goal.title}</span>
+                <Clock className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
+              </button>
+            ) : <EditableGoalTitle
               title={goal.title}
               onRename={onRenameGoal && !isPrebuiltGoal(goal.id)
                 ? (next) => onRenameGoal(goal.id, next)
@@ -221,7 +233,7 @@ export function OccurrenceItem({
                 "font-semibold",
                 density === "compact" ? "text-sm xl:text-[12.5px]" : "text-sm md:text-[13.5px]",
               )}
-            />
+            />}
             {backlogEntries.length > 0 && density !== "compact" && (
               <DailyBacklogBadge
                 goalTitle={goal.title}

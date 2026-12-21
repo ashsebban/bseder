@@ -16,12 +16,11 @@ import { monthHebrewMonths } from "@/features/calendar/lib/month-display";
 import { MonthGrid } from "@/features/calendar/components/month-grid";
 import { WeekGrid } from "@/features/calendar/components/week-grid";
 import { DayFocus } from "@/features/calendar/components/day-focus";
-import { EditableGoalTitle, GoalListRow } from "@/features/calendar/components/goal-list-row";
-import { DailyBacklogBadge } from "@/features/planner/components/daily-backlog-badge";
+import { OccurrenceItem, PlanOccurrenceContext } from "@/features/planner/components/occurrence-item";
+import { findPrayerGoal } from "@/features/shuls/lib/prayer-completion";
 import {
   buildGoalOccurrencesForDate,
   sortGoalOccurrences,
-  type GoalOccurrence,
 } from "@/features/calendar/lib/goal-occurrences";
 import { getGoalTimePlacementForTime, getGoalTimeWindowBands, MAARIV_GOAL_ID, type GoalTimeWindowBand } from "@/features/calendar/lib/goal-time-window";
 import { getGoalOccurrenceDateForPlannerDate } from "@/features/calendar/lib/goal-day";
@@ -50,12 +49,11 @@ import { parseSessionGroupActionId } from "@/features/planner/lib/day-assignment
 import type { Goal } from "@/features/goals/types/goal";
 import { computePeriodKey } from "@/features/planner/lib/period-key";
 import { computeRemainingCapacity } from "@/features/planner/lib/assignment-rules";
-import { getDailyBacklogEntries, type DailyBacklogEntry } from "@/features/goals/lib/daily-backlog";
+import { getDailyBacklogEntries } from "@/features/goals/lib/daily-backlog";
 import { Drawer } from "@/components/ui/drawer";
 import type { CalendarDayMetadata } from "@/features/calendar/types/calendar";
 import { CalendarMetaPills, buildCalendarMetaPills } from "@/features/planner/components/calendar-meta-pills";
 import { PlannerModalCard } from "@/features/planner/components/planner-modal-card";
-import { ReorderGrip } from "@/features/planner/components/reorder-grip";
 import { TaskListEmptyState } from "@/features/planner/components/inline-add-task";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { useCalendarData } from "@/features/calendar/hooks/use-calendar-data";
@@ -258,97 +256,8 @@ function CapBlockedPrompt({
   );
 }
 
-function SortablePanelGoalItem({
-  item,
-  iso,
-  allIds,
-  onToggleDate,
-  onToggleAssignment,
-  onReorderGoals,
-  onRenameGoal,
-  backlogEntriesByGoal,
-}: {
-  item: GoalOccurrence;
-  iso: string;
-  allIds: string[];
-  onToggleDate: (goalId: string, isoDate: string) => void;
-  onToggleAssignment: (id: string) => void;
-  onReorderGoals: (prev: string[], next: string[]) => void;
-  onRenameGoal: (goalId: string, nextTitle: string) => void;
-  backlogEntriesByGoal: Map<string, DailyBacklogEntry[]>;
-}) {
-  const done = item.completed;
-  const subtitle = [
-    item.source === "assignment" ? item.assignment.location : null,
-    item.programLabel,
-  ].filter(Boolean).join(" · ");
-
-  function handleToggle() {
-    if (item.source === "assignment") onToggleAssignment(item.actionId);
-    else onToggleDate(item.goal.id, iso);
-  }
-
-  return (
-    <GoalListRow
-      density="panel"
-      leading={(
-        <ReorderGrip
-          itemId={item.goal.id}
-          itemIds={allIds}
-          onReorder={onReorderGoals}
-          rowStepPx={44}
-          iconWidth={10}
-          iconHeight={14}
-          className="text-slate-200 hover:text-slate-400"
-        />
-      )}
-      checkbox={(
-        <button
-          type="button"
-          onClick={handleToggle}
-          className={cn(
-            "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition",
-            done ? "border-success bg-success" : "border-slate-300 bg-white hover:border-brand",
-          )}
-        >
-          {done && (
-            <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
-              <path d="M1 4L3.5 6.5L9 1" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          )}
-        </button>
-      )}
-      content={(
-        <div className="min-w-0">
-          <div className="flex min-w-0 items-center gap-2">
-            <EditableGoalTitle
-              title={item.goal.title}
-              onRename={(nextTitle) => onRenameGoal(item.goal.id, nextTitle)}
-              className={cn("truncate text-[13px] font-semibold", done ? "text-slate-400 line-through" : "text-slate-800")}
-              inputClassName="text-[13px] font-semibold"
-              suffix={item.goal.type === "quantified" && item.displayAmount > 0 ? (
-                <span className="ml-1 font-normal text-brand/70">
-                  · {item.displayAmount} {item.goal.targetUnit ?? "units"}
-                </span>
-              ) : undefined}
-            />
-            <DailyBacklogBadge
-              goalTitle={item.goal.title}
-              entries={backlogEntriesByGoal.get(item.goal.id) ?? []}
-              onResolveDate={(isoDate) => onToggleDate(item.goal.id, isoDate)}
-              compact
-            />
-          </div>
-          {subtitle ? (
-            <p className="mt-1 truncate text-[11px] text-slate-500">{subtitle}</p>
-          ) : null}
-        </div>
-      )}
-    />
-  );
-}
-
 function DayPanelContent({
+  preferences,
   date,
   metadata,
   goals,
@@ -360,6 +269,7 @@ function DayPanelContent({
   onNavigate,
   onRenameGoal,
 }: {
+  preferences: CalendarPreferences;
   date: Date;
   metadata?: CalendarDayMetadata;
   goals: Goal[];
@@ -372,7 +282,16 @@ function DayPanelContent({
   onRenameGoal: (goalId: string, nextTitle: string) => void;
 }) {
   const iso = toIsoDate(date);
-  const backlogToday = toIsoDate(new Date());
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+  const backlogToday = toIsoDate(now);
+  const zmanim = useMemo(() => {
+    const location = resolveLocation(preferences);
+    return location ? computeDayZmanim(date, location, preferences.timeFormat) ?? undefined : undefined;
+  }, [date, preferences]);
   const backlogEntriesByGoal = useMemo(
     () => new Map(goals.map((goal) => [goal.id, getDailyBacklogEntries(goal, new Date())])),
     [goals, backlogToday],
@@ -407,16 +326,23 @@ function DayPanelContent({
           <TaskListEmptyState message="No goals scheduled — drag from the Goal Library" className="text-[13px]" />
         ) : (
           <>{allItems.map((item) => (
-            <SortablePanelGoalItem
+            <OccurrenceItem
               key={item.id}
               item={item}
-              iso={iso}
+              density="compact"
+              isToday={iso === backlogToday}
+              now={now}
+              zmanim={zmanim}
+              timeFormat={preferences.timeFormat}
+              missedBehavior={preferences.missedBehavior}
               allIds={itemIds}
-              onToggleDate={onToggleDate}
-              onToggleAssignment={onToggleAssignment}
+              onToggle={() => item.source === "assignment"
+                ? onToggleAssignment(item.actionId)
+                : onToggleDate(item.goal.id, item.occurrenceDate)}
               onReorderGoals={onReorderGoals}
               onRenameGoal={onRenameGoal}
-              backlogEntriesByGoal={backlogEntriesByGoal}
+              backlogEntries={backlogEntriesByGoal.get(item.goal.id)}
+              onResolveBacklogDate={onToggleDate}
             />
           ))}</>
         )}
@@ -752,8 +678,17 @@ export function CalendarWorkspace({
     return true;
   });
   const goalLibraryCount = libraryGoals.length;
+  const searchOrigin = preferences.locationKey === "my-location" || preferences.locationKey === "zip"
+    ? preferences.customLocation : getCalendarLocationByKey(preferences.locationKey);
+  const planOccurrence = useCallback((iso: string, id: string) => {
+    calendar.setSelectedDate(new Date(iso + "T00:00:00"));
+    setSidePanelDate(null);
+    setScheduleAssignmentId(id);
+    setMobileAction("schedule");
+  }, [calendar.setSelectedDate]);
 
   return (
+    <PlanOccurrenceContext.Provider value={planOccurrence}>
     <div className={cn("min-w-0 pb-20 md:pb-0", isMonthView ? "space-y-2 md:space-y-5" : "space-y-2 md:space-y-8")}>
       <CalendarHeader
         view={calendar.view}
@@ -827,7 +762,7 @@ export function CalendarWorkspace({
                 <MonthGrid
                   month={month}
                   onSelectDate={(d) => { calendar.setSelectedDate(d); setSidePanelDate(d); }}
-                  onOpenDetails={setSidePanelDate}
+                  onOpenDetails={(d) => { calendar.setSelectedDate(d); setSidePanelDate(d); }}
                   onDoubleClickDate={(d) => { calendar.setDateAndView(d, "day"); }}
                   showOutsideMonthDays={preferences.showOutsideMonthDays}
                   compactHebrew={devicePrefs.monthCompactHebrew}
@@ -1029,16 +964,18 @@ export function CalendarWorkspace({
           }}
         />
       )}
-      {mobileAction && isPhone && (
+      {mobileAction && (isPhone || scheduleAssignmentId) && (
         <MobileCalendarActionSheet
           mode={mobileAction}
           date={calendar.selectedDate}
           defaultDuration={preferences.timelineDefaultDurationMins}
+          origin={searchOrigin ?? undefined}
           initialAssignmentId={scheduleAssignmentId}
           initialTaskTime={initialTaskTime}
-          options={plannerDayAssignments.filter(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed && (mobileAction !== "schedule" || !!scheduleAssignmentId || !a.scheduledTime)).flatMap(a => {
+          options={plannerDayAssignments.filter(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed && (mobileAction !== "schedule" || (scheduleAssignmentId ? a.id === scheduleAssignmentId : !a.scheduledTime))).flatMap(a => {
             const goal = goals.find(g => g.id === a.goalId);
-            return goal ? [{ id: a.id, title: goal.title, time: a.scheduledTime, duration: a.durationMins, location: a.location, canRename: !isPrebuiltGoal(goal.id) && goal.source !== "preset", recurring: !goal.adhoc }] : [];
+            const prayer = goal && (["shacharit", "mincha", "maariv"] as const).find(p => findPrayerGoal([goal], p));
+            return goal ? [{ prayer, id: a.id, title: goal.title, time: a.scheduledTime, duration: a.durationMins, location: a.location, canRename: !isPrebuiltGoal(goal.id) && goal.source !== "preset", recurring: !goal.adhoc }] : [];
           })}
           onClose={() => setMobileAction(null)}
           onAdd={(title, time, duration) => {
@@ -1046,7 +983,7 @@ export function CalendarWorkspace({
             setMobileAction(null);
             calendar.setDateAndView(calendar.selectedDate, "day");
           }}
-          onSchedule={(id, time, duration, title) => {
+          onSchedule={(id, time, duration, title, venue) => {
             const assignment = plannerDayAssignments.find(a => a.id === id && a.date === selectedIso && !a.disabled && !a.skipped && !a.completed);
             const goal = assignment && goals.find(g => g.id === assignment.goalId);
             if (!goal) return "This task is no longer available.";
@@ -1061,8 +998,7 @@ export function CalendarWorkspace({
             if (placement.kind === "blocked") return "This time is outside the goal’s allowed window. Choose another time.";
             if (placement.caveat) syncTimeCaveatFollowup(selectedIso, placement.caveat);
             else if (goal.id === MAARIV_GOAL_ID) syncTimeCaveatFollowup(selectedIso, null);
-            setScheduledTime(id, time);
-            setDuration(id, duration);
+            setScheduledTime(id, time, { duration, venue });
             if (nextTitle !== goal.title) renameGoal(goal.id, nextTitle);
             setFocusAssignmentId(id);
             setMobileAction(null);
@@ -1098,6 +1034,7 @@ export function CalendarWorkspace({
       >
         {sidePanelDate && (
           <DayPanelContent
+            preferences={preferences}
             date={sidePanelDate}
             metadata={metadataByDate.get(toIsoDate(sidePanelDate))}
             goals={goals}
@@ -1115,5 +1052,6 @@ export function CalendarWorkspace({
         )}
       </Drawer>
     </div>
+    </PlanOccurrenceContext.Provider>
   );
 }

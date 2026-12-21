@@ -97,7 +97,7 @@ export interface UseCalendarDataReturn {
   moveAssignment: (actionId: string, newIsoDate: string) => void;
   toggleAssignment: (assignmentId: string) => void;
   toggleDate: (goalId: string, isoDate: string, source?: "checklist" | "default") => void;
-  setScheduledTime: (assignmentId: string, time: string | null) => void;
+  setScheduledTime: (assignmentId: string, time: string | null, details?: { duration: number; venue?: string }) => void;
   unscheduleAssignment: (assignmentId: string) => void;
   setDuration: (assignmentId: string, durationMins: number) => void;
   reorderGoals: (prevIds: string[], nextIds: string[]) => void;
@@ -802,7 +802,7 @@ export function useCalendarData({
     applyCompletionTimeCaveat,
   ]);
 
-  const setScheduledTime = useCallback((assignmentId: string, time: string | null) => {
+  const setScheduledTime = useCallback((assignmentId: string, time: string | null, details?: { duration: number; venue?: string }) => {
     setDayAssignments((prev) => {
       const updated = prev.map((a) => {
         if (a.id !== assignmentId) return a;
@@ -825,6 +825,7 @@ export function useCalendarData({
           ...a,
           occurrenceDate: occurrenceDate === a.date ? undefined : occurrenceDate,
           periodKey: goal ? computePeriodKey(goal.cadence, new Date(`${occurrenceDate}T00:00:00`)) : a.periodKey,
+          ...(details && { durationMins: details.duration, location: details.venue }),
           scheduledTime: time ?? undefined,
           completedAt: a.completed && time ? time : a.completedAt,
           completedAfterWindow: newCompletedAfterWindow,
@@ -845,7 +846,7 @@ export function useCalendarData({
         const completedAfterWindow = a.completed && goal?.expiresAt && a.date < toIsoDate(new Date())
           ? true
           : a.completedAfterWindow;
-        return { ...a, occurrenceDate: undefined, scheduledTime: undefined, durationMins: undefined, completedAfterWindow };
+        return { ...a, occurrenceDate: undefined, scheduledTime: undefined, durationMins: undefined, location: undefined, completedAfterWindow };
       });
       persistDayAssignments(updated);
       return updated;
