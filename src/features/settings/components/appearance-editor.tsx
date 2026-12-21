@@ -51,7 +51,7 @@ const tunedPalettes: Record<string, TunedPalette> = {
     text: ["#294D69","#687B80","#FFF0D1","#B5CDE0"],
   },
 };
-const legacy: Record<string,string> = {"Ohr & Choshech":"Day & Night",Daisy:"Cherry Blossom Lake",Rose:"Rose Garden",Lavender:"Lavender Hills","Grape & Olive":"Vineyard","Pomegranate & Date":"Orchard",Shoham:"Atzei Shittim","Heaven & Earth":"Earth & Heaven",Blue:"Default Blue",Green:"Default Green",Purple:"Default Purple",Onyx:"Default Black","Beseder Default":"Default Blue",Blossom:"Rose Garden",Evergreen:"Bareket",Eden:"Bareket",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush",Champagne:"Matza","Shabbos Queen":"Shabbos Candles",Midnight:"Day & Night",Moonlight:"Day & Night","Sunrise, Sunset":"Sunrise & Sunset",Bougainvillea:"Choco B\'Sakit",Shuk:"Choco B\'Sakit","Cherry Blossom":"Cherry Blossom Lake",Opal:"Tulip Fields",Peony:"Tulip Fields",Wheat:"Wheat & Barley",Barley:"Wheat & Barley",Grape:"Vineyard",Olive:"Vineyard",Date:"Orchard","Grape & Pomegranate":"Vineyard","Olive & Date":"Orchard"};
+const legacy: Record<string,string> = {"Ohr & Choshech":"Day & Night",Daisy:"Cherry Blossom Lake",Rose:"Rose Garden",Lavender:"Lavender Hills","Grape & Olive":"Vineyard","Pomegranate & Date":"Orchard",Shoham:"Atzei Shittim","Heaven & Earth":"Earth & Heaven",Blue:"Default Blue",Green:"Default Green",Purple:"Default Purple",Onyx:"Default Black","Beseder Default":"Default Blue",Blossom:"Rose Garden",Evergreen:"Default Green",Eden:"Default Green",Bareket:"Default Green",Shesh:"Malchus",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush",Champagne:"Matza","Shabbos Queen":"Shabbos Candles",Midnight:"Day & Night",Moonlight:"Day & Night","Sunrise, Sunset":"Sunrise & Sunset",Bougainvillea:"Choco B\'Sakit",Shuk:"Choco B\'Sakit","Cherry Blossom":"Cherry Blossom Lake",Opal:"Tulip Fields",Peony:"Tulip Fields",Wheat:"Wheat & Barley",Barley:"Wheat & Barley",Grape:"Vineyard",Olive:"Vineyard",Date:"Orchard","Grape & Pomegranate":"Vineyard","Olive & Date":"Orchard"};
 type Mode = "light" | "dark" | "system";
 type Preference = { theme: string; mode: Mode };
 const key = "beseder.appearance.v1";
@@ -59,7 +59,7 @@ const defaults: Preference = {theme:"Default Blue",mode:"light"};
 let sessionPreference: Preference | undefined;
 function read(): Preference {
  if(sessionPreference) return sessionPreference;
- try { const p=JSON.parse(localStorage.getItem(key)||"null"); const theme=typeof p?.theme==="string"?(Object.prototype.hasOwnProperty.call(legacy,p.theme)?legacy[p.theme]:p.theme):""; return {theme:catalogThemes.some(t=>t.name===theme)?theme:theme==="Bareket"?"Default Green":theme==="Shesh"?"Malchus":"Default Blue",mode:["light","dark","system"].includes(p?.mode)?p.mode:"light"}; } catch {return defaults;}
+ try { const p=JSON.parse(localStorage.getItem(key)||"null"); const theme=typeof p?.theme==="string"?(Object.prototype.hasOwnProperty.call(legacy,p.theme)?legacy[p.theme]:p.theme):""; return {theme:catalogThemes.some(t=>t.name===theme)?theme:"Default Blue",mode:["light","dark","system"].includes(p?.mode)?p.mode:"light"}; } catch {return defaults;}
 }
 const rgb=(hex:string)=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const mix=(a:string,b:string,w:number)=>rgb(a).map((v,i)=>Math.round(v*(1-w)+rgb(b)[i]*w)).join(" ");
