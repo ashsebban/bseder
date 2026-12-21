@@ -538,7 +538,7 @@ function GoalCard({
           <button
             type="button"
             onClick={() => onRemove(def)}
-            title="Remove goal"
+            title="Archive goal"
             className="flex h-7 w-7 items-center justify-center rounded-lg text-text-subtle transition hover:bg-red-50 hover:text-red-500"
           >
             <X className="h-3.5 w-3.5" />

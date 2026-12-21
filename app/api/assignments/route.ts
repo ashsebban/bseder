@@ -116,7 +116,7 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
       durationMins: toSafeInt(a.durationMins),
       completed,
       completedAt: completed ? toSafeHHMM(a.completedAt) : null,
-      status: skipped ? "skipped" : completed ? "completed" : "planned",
+      status: skipped ? "skipped" : completed ? "completed" : a.markedMissed === true ? "missed" : "planned",
       materializedReason: loggedDate ? completionReason(loggedDate, toSafeHHMM(a.completedAt), a.completedAfterWindow === true) : typeof a.materializedReason === "string" ? a.materializedReason : null,
       originalDate: isIsoDate(a.replacedAutoDate) ? a.replacedAutoDate : isIsoDate(a.originalDate) ? a.originalDate : null,
       note: typeof a.note === "string" ? a.note.slice(0, 1000) : null,

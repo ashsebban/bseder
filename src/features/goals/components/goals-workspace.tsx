@@ -7,6 +7,8 @@ import { MobileGoalsProgress } from "@/features/goals/components/mobile-goals-pr
 import { Card } from "@/components/ui/card";
 import { Drawer } from "@/components/ui/drawer";
 import { GoalRow } from "@/features/goals/components/goal-row";
+import { ManageGoals, remember } from "./manage-goals";
+import { backup, weeklyDates, exempt, type HistoryState } from "../lib/history-edits";
 import { GoalDetails } from "@/features/goals/components/goal-details";
 import { resolveLocation } from "@/features/calendar/lib/locations";
 import { computeDayZmanim } from "@/features/calendar/lib/zmanim";
@@ -93,7 +95,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   const {prefs:devicePrefs,ready:deviceReady}=useDevicePreferences(storageScope);
   useEffect(()=>{if(!deviceReady||initialOpenCadence)return;setSection(devicePrefs.goalsStartView);setCollapsedGroups(devicePrefs.collapseLongTermGoals?{weekly:true,monthly:true,yearly:true,seasonal:true,"one-time":true,project:true}:{});},[deviceReady,storageScope,initialOpenCadence]);
   const { preferences, updatePreference } = useCalendarPreferences(undefined, storageScope);
-  const { goals, setGoals, dayAssignments, setDayAssignments, storageLoaded } = useGoalsSync(storageScope);
+  const { goals, setGoals, dayAssignments, setDayAssignments, storageLoaded,serverHydrated,syncError,retrySync } = useGoalsSync(storageScope);
 
   useEffect(() => {
     if (!initialOpenCadence) return;
@@ -109,15 +111,29 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   }, []);
 
 
+  const [manage,setManage]=useState<string|null>(null);
+  const state={goals,rows:dayAssignments};
+  function apply(state:HistoryState){
+    setGoals(state.goals);
+    setDayAssignments(state.rows);
+  }
+  function saveRecord(result:HistoryState,date:string){
+    if(!serverHydrated||syncError)throw Error("Wait for sync before editing history.");
+    const goal=result.goals[0];
+    const next={goals:goals.map(g=>g.id===goal.id?goal:g),rows:result.rows};
+    remember(storageScope,backup(state,next,[goal.id],date,date,goal.title+" · "+date));
+    apply(next);
+    return true;
+  }
   const today = startOfDay(clock);
   const todayIso = toIsoDate(today);
 
   const seasonalGoals = goals.filter(
-    (g) => !!g.endDate && g.endDate >= todayIso && g.status !== "paused" && g.status !== "done",
+    (g) => !!g.endDate && g.endDate >= todayIso && g.status !== "archived" && g.status !== "paused" && g.status !== "done",
   );
   const directGoals = activeFilter === "seasonal"
     ? seasonalGoals
-    : goals.filter((g) => g.cadence === activeFilter && !g.endDate);
+    : goals.filter((g) => g.cadence === activeFilter && !g.endDate && g.status!=="archived" && g.status!=="paused");
   const rollupCadences = activeFilter === "seasonal" ? [] : CADENCE_CONFIG[activeFilter as GoalCadence].rollups;
 
   const drawerTitle = flexibleCreate && !editingGoal ? "New goal" : editingGoal
@@ -135,7 +151,10 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
       const idx = goals.findIndex((g) => g.id === goal.id);
       if (idx >= 0) {
         const updated = [...goals];
-        updated[idx] = goal;
+        const original=goals[idx];
+        const dates=original.excludes?.individual?.filter(k=>k.startsWith("date:"))??[];
+        const keys=[...new Set([...(goal.excludes?.individual??[]),...dates])];
+        updated[idx] = {...goal,completedDates:original.completedDates,exclusions:keys,excludes:{...goal.excludes,individual:keys}};
         return updated;
       }
       return [...goals, goal];
@@ -165,17 +184,15 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   }
 
   function handleDelete(id: string) {
-    setGoals((prev) => prev.filter((g) => g.id !== id).map(g=>g.parentGoalId===id?{...g,parentGoalId:undefined}:g));
-    setDayAssignments(prev=>prev.filter(a=>a.goalId!==id));
-    saveDayAssignments(storageScope,dayAssignments.filter(a=>a.goalId!==id));
+    if (!window.confirm("Archive this goal? You can restore it with its history under Manage.")) return;
+    setGoals(prev=>prev.map(g=>g.id===id?{...g,status:"archived" as const}:g));
   }
 
   function handleAddPackGoal(goal: Goal) {
     if (!storageLoaded) return;
-    setGoals((prev) => {
-      const filtered = prev.filter((g) => g.id !== goal.id);
-      return [goal, ...filtered];
-    });
+    setGoals(prev=>prev.some(g=>g.id===goal.id)
+      ?prev.map(g=>g.id===goal.id?{...g,status:"ongoing" as const}:g)
+      :[goal,...prev]);
   }
 
   function handleRemovePackGoal(goalId: string) {
@@ -232,16 +249,6 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
     applyBinary(goal,[isoDate],completed,isoDate===currentDate?todayIso:isoDate);
   }
 
-  function handleToggleBinaryPeriod(id:string) {
-    const goal=goals.find(g=>g.id===id);
-    if(!goal)return;
-    const occurrence=getGoalOccurrenceDateForPlannerDate(goal,today,{now:clock,zmanim:todayZmanim});
-    const {start,end}=getPeriodBoundsForCadenceAndDate(goal.cadence,new Date(occurrence+"T00:00:00"),goal);
-    const from=toIsoDate(start),until=toIsoDate(end);
-    const dates=[...new Set([...(goal.completedDates??[]),...dayAssignments.filter(a=>a.goalId===id&&a.completed&&!a.skipped).map(getAssignmentOccurrenceDate)])].filter(d=>d>=from&&d<until);
-    applyBinary(goal,dates.length?dates:[occurrence],dates.length===0,todayIso);
-  }
-
   function handleKillStreakAction(
     goal: Goal,
     action: "forgive" | "backlog" | "track-failure" | "kill-streak" | "start-again" | "false-accusation",
@@ -264,7 +271,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
           case "kill-streak":
             return { ...g, status: "killed" as const };
           case "start-again":
-            return { ...g, status: "ongoing" as const, current: 0, completedDates: [], startDate: todayIso };
+            return { ...g, status: "ongoing" as const, startDate: todayIso };
           case "false-accusation":
             return { ...g, current: (g.current ?? 0) + 1 };
           default:
@@ -280,7 +287,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
 
   function handleRestartGoal(id: string) {
     setGoals((prev) => prev.map((g) =>
-      g.id === id ? { ...g, status: "ongoing" as const, current: 0, completedDates: [], startDate: todayIso } : g,
+      g.id === id ? { ...g, status: "ongoing" as const, startDate: todayIso } : g,
     ));
   }
 
@@ -328,7 +335,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
     return eng;
   }
 
-  const visibleGoals = goals.filter(g=>!g.adhoc && g.status!=="archived" && g.status!=="killed");
+  const visibleGoals = goals.filter(g=>!g.adhoc && g.status!=="paused" && g.status!=="archived" && g.status!=="killed");
   const activeGoals = visibleGoals.filter(g=>g.status==="ongoing" && (!g.endDate || g.endDate>=todayIso));
   const goalGroups = [...CADENCE_OPTIONS].reverse().map(option=>({
     ...option,
@@ -370,6 +377,15 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
         detailOverride={progress.year + " · " + progress.done + " of " + progress.total + " fasts recorded"}
         onOpen={() => setDetailGoalId(goal.id)} onDelete={() => handleDelete(goal.id)} />;
     }
+    if(goal.cadence==="weekly" && goal.activeDays?.length===1 && goal.type==="binary"){
+      const dates=weeklyDates(goal,today,0).filter(d=>(!goal.startDate||d>=goal.startDate)&&(!goal.endDate||d<=goal.endDate)&&!exempt(goal,d));
+      const count=dates.filter(d=>isBinaryOccurrenceComplete(goal,dayAssignments,d)).length;
+      return <GoalRow key={goal.id} goal={goal} showMenu showStreaks={false}
+        detailOverride={goal.activeDays[0]+" · "+count+" of "+dates.length+" recorded"}
+        doneOverride={dates.length>0&&count===dates.length}
+        rollupProgress={{total:dates.length,done:count,elapsed:dates.length,missed:0}}
+        onOpen={()=>setDetailGoalId(goal.id)} onEdit={()=>handleEdit(goal)} onDelete={()=>handleDelete(goal.id)}/>;
+    }
     const status=dailyStatus(goal);
     const upcoming = !!goal.startDate && goal.startDate>occurrence;
     const actionable = goal.status==="ongoing" && !upcoming && (!goal.endDate || goal.endDate>=occurrence);
@@ -383,7 +399,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
       occurrenceDate={occurrence}
       doneOverride={goal.type==="binary"&&goal.cadence==="daily"?isBinaryOccurrenceComplete(goal,dayAssignments,occurrence):undefined}
       onLog={actionable&&goal.type==="quantified"?()=>window.location.assign("/planner?view=day&date="+todayIso):undefined}
-      onToggleDate={actionable&&goal.type==="binary"&&status!=="Not scheduled today"?date=>goal.cadence!=="daily"?handleToggleBinaryPeriod(goal.id):handleToggleDate(goal.id,date):undefined}
+      onToggleDate={actionable&&goal.type==="binary"&&goal.cadence==="daily"&&status!=="Not scheduled today"?date=>handleToggleDate(goal.id,date):undefined}
       onKillStreakAction={action=>handleKillStreakAction(goal,action,goal.cadence)}
     />;
   }
@@ -392,12 +408,14 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
       <div className="mb-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div><h1 className="text-xl font-bold tracking-tight text-text md:text-2xl">Goals</h1><p className="mt-0.5 text-xs text-text-muted">{storageLoaded ? activeGoals.length+" active goals" : "Loading your goals…"}</p></div>
-          <div className="flex items-center gap-2"><button type="button" onClick={()=>setPacksDrawerOpen(true)} className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium theme-secondary"><Compass className="h-4 w-4"/> Discover</button>{section==="goals"&&<button type="button" onClick={openCreate} className="hidden min-h-11 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-white md:flex"><Plus className="h-4 w-4"/> New goal</button>}</div>
+          <div className="flex items-center gap-2"><button type="button" disabled={!serverHydrated||!!syncError} onClick={()=>setManage("")} className="min-h-11 rounded-lg border border-line px-3 text-sm font-semibold disabled:opacity-50">Manage</button><button type="button" onClick={()=>setPacksDrawerOpen(true)} className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium theme-secondary"><Compass className="h-4 w-4"/> Discover</button>{section==="goals"&&<button type="button" onClick={openCreate} className="hidden min-h-11 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-white md:flex"><Plus className="h-4 w-4"/> New goal</button>}</div>
         </div>
         <div className="grid grid-cols-2 gap-1 rounded-xl bg-surface-muted p-1 md:max-w-md" aria-label="Goals view">
           {([{id:"goals",label:"My goals",Icon:Target},{id:"progress",label:"Progress",Icon:ChartNoAxesCombined}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-pressed={section===id} onClick={()=>setSection(id)} className={cn("flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold",section===id?"bg-white text-brand shadow-sm theme-active":"text-text-muted")}><Icon className="h-4 w-4"/>{label}</button>)}
         </div>
       </div>
+      {syncError&&<button className="w-full p-3 text-sm text-red-500" onClick={retrySync}>{syncError} Retry sync</button>}
+      {manage!==null&&serverHydrated&&!syncError&&<ManageGoals scope={storageScope} state={state} today={todayIso} focus={manage} apply={apply} close={()=>setManage(null)} open={g=>{setManage(null);setDetailGoalId(g.id);}}/>}
       {section==="progress" && <div><MobileGoalsProgress showStreaks={devicePrefs.showStreaks} goals={goals} assignments={dayAssignments} loaded={storageLoaded} preferences={preferences} storageScope={storageScope} onOpenGoal={setDetailGoalId} /></div>}
       {section==="goals" && <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -501,7 +519,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
 
         {/* Roll-up sections (computed from lower-cadence goals) */}
         {rollupCadences.map((cadence: GoalCadence) => {
-          const rollupGoals = goals.filter((g) => g.cadence === cadence && !g.endDate);
+          const rollupGoals = goals.filter((g) => g.cadence === cadence && !g.endDate && g.status!=="archived" && g.status!=="paused");
           if (rollupGoals.length === 0) return null;
           const isExpanded = expandedRollups[cadence] ?? false;
           const sectionId = `rollup-${activeFilter}-${cadence}`;
@@ -587,7 +605,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
                       <button type="button" onClick={() => handleDelete(goal.id)}
                         className="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-text-subtle transition hover:border-red-200 hover:text-red-500"
                       >
-                        Delete
+                        Archive
                       </button>
                     </div>
                   </div>
@@ -624,7 +642,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
             </div>
           </div>
         </Drawer>
-      ) : detailGoal&&<GoalDetails goal={detailGoal} assignments={dayAssignments} today={today} onClose={()=>setDetailGoalId(null)} onEdit={()=>handleEdit(detailGoal)}/>}
+      ) : detailGoal&&<GoalDetails key={detailGoal.id} onSave={saveRecord} onManage={()=>{setManage(detailGoal.id);setDetailGoalId(null);}} goal={detailGoal} assignments={dayAssignments} today={today} onClose={()=>setDetailGoalId(null)} onEdit={()=>handleEdit(detailGoal)}/>}
       {/* New / edit goal drawer */}
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title={drawerTitle}>
         <NewGoalForm
@@ -644,7 +662,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
         description="Build your Jewish routine"
         open={packsDrawerOpen}
         onClose={() => setPacksDrawerOpen(false)}
-        goals={goals}
+        goals={goals.filter(g=>g.status!=="archived"&&g.status!=="paused")}
         today={today}
         onAddGoal={handleAddPackGoal}
         onRemoveGoal={handleRemovePackGoal}
@@ -653,7 +671,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
           handleEdit(goal);
         }}
         updatePreference={updatePreference}
-        setGoals={setGoals}
+        setGoals={next=>setGoals(prev=>[...next,...prev.filter(g=>!next.some(n=>n.id===g.id))])}
       />
     </>
   );

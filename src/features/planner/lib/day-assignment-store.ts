@@ -58,6 +58,7 @@ export interface DayAssignment {
    * the preferred day suppressed.
    */
   skipped?: boolean;
+  markedMissed?: boolean;
   /** Optional location label shown on the timeline card (e.g. shul address from the Shuls finder) */
   location?: string;
 }
@@ -120,6 +121,7 @@ const DayAssignmentSchema = z.object({
   generated: z.boolean().optional(),
   disabled: z.boolean().optional(),
   skipped: z.boolean().optional(),
+  markedMissed: z.boolean().optional(),
   location: z.string().optional(),
 });
 

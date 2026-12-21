@@ -91,6 +91,7 @@ export function buildWeeklyGoalsSummary({
       const goal = goalsById.get(group.representative.goalId);
       if (!goal) continue;
       const occurrenceDate = getAssignmentOccurrenceDate(group.representative);
+      if ((goal.startDate && occurrenceDate<goal.startDate)||goal.excludes?.individual?.includes("date:"+occurrenceDate)) continue;
       const key = occurrenceKey(goal.id, occurrenceDate);
       existingOccurrenceKeys.add(key);
       const recorded=group.assignments.every(assignment=>assignment.completed);

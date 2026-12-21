@@ -299,6 +299,7 @@ export function dbRecordToDayAssignment(record: AssignmentRow): DayAssignment {
     } : {}),
     replacedAutoDate: dateToIso(record.originalDate),
     skipped: record.status === "skipped" || undefined,
+    markedMissed: record.status === "missed" || undefined,
   };
 }
 

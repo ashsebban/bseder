@@ -32,7 +32,7 @@ export function getDailyBacklogEntries(goal: Goal, referenceDate: Date): DailyBa
   for (let cursor = start; cursor <= end; cursor = addDays(cursor, 1)) {
     const isoDate = toIsoDate(cursor);
     const dayKey = DAY_KEYS[cursor.getDay()];
-    if (!activeDays.includes(dayKey) || completedDates.has(isoDate)) {
+    if (!activeDays.includes(dayKey) || goal.excludes?.individual?.includes("date:"+isoDate) || completedDates.has(isoDate)) {
       continue;
     }
     entries.push({

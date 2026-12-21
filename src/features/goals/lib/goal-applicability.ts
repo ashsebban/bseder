@@ -31,7 +31,7 @@ function isKillStreakBroken(goal: Goal, date: Date): boolean {
     const dayKey = DAY_KEYS[cursor.getDay()];
     const dateStr = toIsoDate(cursor);
     if (goal.startDate && dateStr < goal.startDate) return false;
-    if (!activeDayKeys.includes(dayKey)) {
+    if (!activeDayKeys.includes(dayKey)||goal.excludes?.individual?.includes("date:"+dateStr)) {
       cursor.setDate(cursor.getDate() - 1);
       continue;
     }
@@ -52,6 +52,7 @@ export function isGoalExcludedOnDate(
   date: Date | string,
   excludedByGoal?: Map<string, Set<string>>,
 ): boolean {
+  if(goal.excludes?.individual?.includes("date:"+normalizeDate(date).isoDate))return true;
   if (!goal.excludes?.categories?.length && !goal.excludes?.individual?.length) return false;
   const { isoDate } = normalizeDate(date);
   return excludedByGoal?.get(goal.id)?.has(isoDate) ?? false;

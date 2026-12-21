@@ -437,7 +437,7 @@ export function useCalendarData({
     for (const assignment of plannerDayAssignments) {
       if (assignment.skipped) continue;
       const goal = goalMap.get(assignment.goalId);
-      if (!goal || goal.cadence === "daily") continue;
+      if (!goal || goal.cadence === "daily" || goal.status==="paused" || goal.status==="archived" || goal.excludes?.individual?.includes("date:"+getAssignmentOccurrenceDate(assignment))) continue;
       const existing = assignmentsByDate.get(assignment.date) ?? [];
       existing.push(assignment);
       assignmentsByDate.set(assignment.date, existing);
@@ -463,7 +463,7 @@ export function useCalendarData({
       assignmentDatesByGoal.get(a.goalId)!.add(a.date);
     }
     for (const goal of goals) {
-      if (goal.cadence === "daily") continue;
+      if (goal.cadence === "daily" || goal.status==="paused" || goal.status==="archived") continue;
       const coveredDates = assignmentDatesByGoal.get(goal.id) ?? new Set<string>();
       for (const dateStr of goal.completedDates ?? []) {
         if (coveredDates.has(dateStr)) continue;
@@ -796,7 +796,7 @@ export function useCalendarData({
           durationMins: a.loggedDate ? undefined : a.durationMins, loggedDate: undefined };
         if (a.id !== assignment.id) return { ...a, completed: true };
         return {
-          ...a, id: durableId, generated: undefined, completed: true,
+          ...a, id: durableId, generated: undefined, completed: true, markedMissed: undefined,
           loggedDate: log?.date, completedAt: completionTime, completedAfterWindow: late,
           durationMins: log ? log.duration : a.durationMins,
         };
@@ -1134,12 +1134,22 @@ export function useCalendarData({
     setAmountPrompt({ kind: "assignment", ...pa });
   }, []);
 
+  // Keep the full arrays for synchronization. Only filter the planner projection.
+  const visibleGoals = useMemo(() => goals.filter(g=>g.status!=="paused"&&g.status!=="archived"),[goals]);
+  const visibleAssignments = useMemo(() => {
+    const byId = new Map(visibleGoals.map(g=>[g.id,g]));
+    return plannerDayAssignments.filter(a=>{
+      const g=byId.get(a.goalId);
+      return g && !g.excludes?.individual?.includes("date:"+getAssignmentOccurrenceDate(a));
+    });
+  }, [visibleGoals,plannerDayAssignments]);
+
   // ── Return ─────────────────────────────────────────────────────────────────
   const capBlockedGoal = capBlockedGoalId ? goals.find((g) => g.id === capBlockedGoalId) ?? null : null;
 
   return {
-    goals,
-    assignments: plannerDayAssignments,
+    goals: visibleGoals,
+    assignments: visibleAssignments,
     logRequest, finishLog,
     goalOrder,
     isLoading: !isLoaded,

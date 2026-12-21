@@ -84,7 +84,7 @@ export function buildExcludedDates(
   categoryExcludes: string[],
   individualExcludes: string[],
 ): Set<string> {
-  const excludedDates = new Set<string>();
+  const excludedDates = new Set(individualExcludes.filter(k=>k.startsWith("date:")).map(k=>k.slice(5)));
   if (categoryExcludes.length === 0 && individualExcludes.length === 0) return excludedDates;
 
   try {
@@ -323,7 +323,7 @@ export function computeDayProgress(
   const dateIso = toIsoDate(date);
   const isPast = dateIso < todayIso();
 
-  const dailyGoals = goals.filter((g) => g.cadence === "daily" && g.status !== "paused");
+  const dailyGoals = goals.filter((g) => g.cadence === "daily" && g.status !== "paused" && g.status !== "archived");
 
   let total = 0;
   let completed = 0;
@@ -524,6 +524,11 @@ export function computeCrossperiodProgress(
       cursor.setDate(cursor.getDate() + 1);
       continue;
     }
+    if (goal.cadence==="weekly" && goal.activeDays?.length===1 &&
+        (!goal.activeDays.includes(DAY_KEYS[cursor.getDay()]) || goal.excludes?.individual?.includes("date:"+iso))) {
+      cursor.setDate(cursor.getDate()+1);
+      continue;
+    }
     const pk = computePeriodKey(goal.cadence, cursor);
     if (pk && !periods.has(pk)) {
       const { start, end } = getPeriodBoundsForCadenceAndDate(goal.cadence, cursor);
@@ -541,6 +546,7 @@ export function computeCrossperiodProgress(
       const pkAssignments = dayAssignments.filter(
         (assignment) =>
           assignment.goalId === goal.id &&
+          (!goal.startDate || getAssignmentOccurrenceDate(assignment)>=goal.startDate) &&
           (
             assignment.periodKey === pk ||
             (assignment.periodKey === undefined &&
@@ -553,7 +559,7 @@ export function computeCrossperiodProgress(
         .reduce((sum, assignment) => sum + (assignment.targetAmount ?? 1), 0);
       const manualDates = new Set(pkAssignments.map((assignment) => getAssignmentOccurrenceDate(assignment)));
       const autoShowDone = (goal.completedDates ?? []).filter(
-        (dateIso) => dateIso >= bounds.startIso && dateIso < bounds.endIso && !manualDates.has(dateIso),
+        (dateIso) => (!goal.startDate||dateIso>=goal.startDate) && dateIso >= bounds.startIso && dateIso < bounds.endIso && !manualDates.has(dateIso),
       ).length;
       done += manualDone + autoShowDone;
     }
