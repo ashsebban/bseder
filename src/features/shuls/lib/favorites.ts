@@ -15,7 +15,7 @@ export function getFavoriteIds(): Set<string> {
   return new Set(loadFavorites().map((f) => f.id));
 }
 
-export function addFavorite(occurrence: MinyanOccurrence): void {
+export function addFavorite(occurrence: Pick<MinyanOccurrence, "shulId" | "shulName" | "address" | "nusach">): void {
   const favorites = loadFavorites();
   if (!favorites.find((f) => f.id === occurrence.shulId)) {
     favorites.push({

@@ -970,6 +970,8 @@ export function CalendarWorkspace({
           date={calendar.selectedDate}
           defaultDuration={preferences.timelineDefaultDurationMins}
           storageScope={storageScope}
+          busy={plannerDayAssignments.flatMap(a => a.date === selectedIso && !a.skipped && !a.disabled && a.scheduledTime
+            ? [{ id: a.id, time: a.scheduledTime, duration: a.durationMins ?? preferences.timelineDefaultDurationMins }] : [])}
           origin={searchOrigin ?? undefined}
           initialAssignmentId={scheduleAssignmentId}
           initialTaskTime={initialTaskTime}
