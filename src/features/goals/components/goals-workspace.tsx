@@ -628,9 +628,9 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
       {section==="goals"&&!drawerOpen&&!packsDrawerOpen&&!detailGoal&&<button type="button" aria-label="Create goal" onClick={openCreate} className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-3 z-[41] flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-lg active:scale-95 md:hidden"><Plus className="h-7 w-7"/></button>}
 
       {fastYear && detailGoal ? (
-        <Drawer open title="Fast Days" subtitle={"Hebrew year "+fastYear.year} onClose={() => setDetailGoalId(null)}>
+        <Drawer open title="Fast Days" footer={<button className="min-h-12 w-full rounded-xl border border-line font-semibold disabled:opacity-50" disabled={!serverHydrated || !!syncError} onClick={()=>{setManage(detailGoal.id);setDetailGoalId(null);}}>Manage fast tracking</button>} subtitle={"Hebrew year "+fastYear.year} onClose={() => setDetailGoalId(null)}>
           <div className="space-y-3">
-            <p className="text-lg font-semibold text-text">{fastYear.done} of {fastYear.total} fasts recorded</p>
+            <p className="text-lg font-semibold text-text">{fastYear.done} of {fastYear.total} fasts recorded{fastYear.total ? " · "+Math.round(100*fastYear.done/fastYear.total)+"%" : ""}</p>
             <div className="flex gap-1.5" aria-hidden="true">
               {fastYear.days.map(day => <span key={day.date} className={"h-2 flex-1 rounded-full " + (day.done ? "bg-brand" : "bg-line")} />)}
             </div>
@@ -650,7 +650,22 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
             </div>
           </div>
         </Drawer>
-      ) : detailGoal&&<GoalDetails key={detailGoal.id} onSave={saveRecord} onManage={()=>{setManage(detailGoal.id);setDetailGoalId(null);}} goal={detailGoal} assignments={dayAssignments} today={today} onClose={()=>setDetailGoalId(null)} onEdit={()=>handleEdit(detailGoal)}/>}
+      ) : detailGoal&&<GoalDetails
+        key={detailGoal.id}
+        goal={detailGoal}
+        assignments={dayAssignments}
+        today={today}
+        checklistDate={getGoalOccurrenceDateForPlannerDate(detailGoal,today,{now:clock,zmanim:todayZmanim})}
+        showStreaks={devicePrefs.showStreaks}
+        canManage={serverHydrated && !syncError}
+        onStatus={status=>{
+          if(serverHydrated && !syncError) setGoals(prev=>prev.map(g=>g.id===detailGoal.id?{...g,status}:g));
+        }}
+        onSave={saveRecord}
+        onManage={()=>{setManage(detailGoal.id);setDetailGoalId(null);}}
+        onClose={()=>setDetailGoalId(null)}
+        onEdit={()=>handleEdit(detailGoal)}
+      />}
       {/* New / edit goal drawer */}
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} title={drawerTitle}>
         <NewGoalForm
@@ -684,3 +699,4 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
     </>
   );
 }
+

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -10,14 +10,14 @@ import {
   SlidersHorizontal,
   Eraser,
   Flame,
+  Trophy,
+  Pause,
+  Play,
 } from "lucide-react";
 import { Drawer } from "@/components/ui/drawer";
-import { addDays, toIsoDate } from "@/lib/date";
-import {
-  buildExcludedDates,
-  computeCurrentStreak,
-  DAY_KEYS,
-} from "../lib/goal-progress";
+import { trackerStreaks } from "../lib/tracker-streaks";
+import { addDays, startOfWeek, toIsoDate } from "@/lib/date";
+import { buildExcludedDates, DAY_KEYS } from "../lib/goal-progress";
 import {
   asDay,
   weeklyDates,
@@ -43,6 +43,12 @@ const short = (d: string) =>
     month: "short",
     day: "numeric",
   });
+const monthDay = (d: string, year = false) =>
+  asDay(d).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: year ? "numeric" : undefined,
+  });
 const labels: Record<Mark, string> = {
   done: "Done",
   missed: "Missed",
@@ -53,20 +59,28 @@ type Props = {
   goal: Goal;
   assignments: HistoryState["rows"];
   today: Date;
+  checklistDate?: string;
   onClose: () => void;
   onEdit: () => void;
   onSave: (state: HistoryState, date: string) => boolean;
   onManage: () => void;
+  showStreaks: boolean;
+  canManage: boolean;
+  onStatus: (status: "paused" | "ongoing") => void;
 };
 
 export function GoalDetails({
   goal: g,
   assignments,
-  today,
+  today: civilToday,
+  checklistDate,
   onClose,
   onEdit,
   onSave,
   onManage,
+  showStreaks,
+  canManage,
+  onStatus,
 }: Props) {
   const [page, setPage] = useState(0);
   const [selected, select] = useState("");
@@ -74,29 +88,59 @@ export function GoalDetails({
   const [actual, setActual] = useState("");
   const [time, setTime] = useState("");
   const [minutes, setMinutes] = useState("");
-  const now = toIsoDate(today);
-  const recorded = new Set(records(g, assignments));
+  const civilDate = toIsoDate(civilToday);
+  const now = checklistDate ?? civilDate;
+  const today = asDay(now);
+  const [weekIndex, chooseWeek] = useState(3);
+  const weekly = g.cadence === "weekly";
+  const recorded = useMemo(
+    () => new Set(records(g, assignments)),
+    [g, assignments],
+  );
   const rows = assignments.filter((a) => a.goalId === g.id && !a.skipped);
   const row = (d: string) =>
     rows.find((a) => getAssignmentOccurrenceDate(a) === d);
   const fixed = g.cadence === "weekly" && g.activeDays?.length === 1;
   const omer = g.programKey === "omer" && g.startDate;
   const start = new Date(today.getFullYear(), today.getMonth() - page, 1);
+  const weekStart = addDays(startOfWeek(today), -28 * page - 21);
   const days = fixed
     ? weeklyDates(g, today, page)
     : Array.from(
         {
-          length: omer
-            ? 49
-            : new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate(),
+          length: weekly
+            ? 28
+            : omer
+              ? 49
+              : new Date(
+                  start.getFullYear(),
+                  start.getMonth() + 1,
+                  0,
+                ).getDate(),
         },
-        (_, i) => toIsoDate(addDays(omer ? asDay(omer) : start, i)),
+        (_, i) =>
+          toIsoDate(
+            addDays(weekly ? weekStart : omer ? asDay(omer) : start, i),
+          ),
       );
-  const excluded = buildExcludedDates(
-    asDay(days[0]),
-    asDay(days[days.length - 1]),
-    g.excludes?.categories ?? [],
-    (g.excludes?.individual ?? []).filter((k) => !k.startsWith("date:")),
+  const firstRecord = useMemo(
+    () =>
+      [...recorded]
+        .filter((d) => d <= now && (!g.startDate || d >= g.startDate))
+        .sort()[0] ?? now,
+    [recorded, now, g.startDate],
+  );
+  const first = firstRecord < days[0] ? firstRecord : days[0];
+  const last = days[days.length - 1] > now ? days[days.length - 1] : now;
+  const excluded = useMemo(
+    () =>
+      buildExcludedDates(
+        asDay(first),
+        asDay(last),
+        g.excludes?.categories ?? [],
+        (g.excludes?.individual ?? []).filter((k) => !k.startsWith("date:")),
+      ),
+    [g, first, last],
   );
   const state = (d: string): Mark =>
     recorded.has(d)
@@ -106,21 +150,85 @@ export function GoalDetails({
         : row(d)?.markedMissed
           ? "missed"
           : "clear";
-  const eligible = (d: string) =>
-    d <= now &&
-    (!g.startDate || d >= g.startDate) &&
-    (!g.endDate || d <= g.endDate) &&
-    (!g.activeDays?.length ||
-      g.activeDays.includes(DAY_KEYS[asDay(d).getDay()])) &&
-    !excluded.has(d);
-  const trackable = days.filter((d) => eligible(d) && !exempt(g, d));
-  const count = trackable.filter((d) => recorded.has(d)).length;
+  const scheduled = useMemo(
+    () => (d: string) =>
+      (!g.startDate || d >= g.startDate) &&
+      (!g.endDate || d <= g.endDate) &&
+      (!g.activeDays?.length ||
+        g.activeDays.includes(DAY_KEYS[asDay(d).getDay()])) &&
+      !excluded.has(d) &&
+      !exempt(g, d),
+    [g, excluded],
+  );
+  const eligible = (d: string) => d <= now && scheduled(d);
+  const streaks = useMemo(() => {
+    if (
+      !showStreaks ||
+      g.type !== "binary" ||
+      !(weekly || g.cadence === "daily")
+    )
+      return null;
+    const missed = new Set(
+      assignments
+        .filter((a) => a.goalId === g.id && !a.skipped && a.markedMissed)
+        .map(getAssignmentOccurrenceDate),
+    );
+    return trackerStreaks(
+      firstRecord,
+      now,
+      weekly,
+      scheduled,
+      recorded,
+      missed,
+    );
+  }, [
+    showStreaks,
+    g,
+    weekly,
+    assignments,
+    firstRecord,
+    now,
+    scheduled,
+    recorded,
+  ]);
+  const weeks = weekly
+    ? Array.from({ length: 4 }, (_, i) => {
+        const dates = fixed ? [days[i]] : days.slice(i * 7, i * 7 + 7);
+        const due = dates.filter(eligible);
+        const units = rows
+          .filter(
+            (a) => a.completed && due.includes(getAssignmentOccurrenceDate(a)),
+          )
+          .reduce((sum, a) => sum + (a.targetAmount ?? 1), 0);
+        const met =
+          g.type === "binary"
+            ? due.some((d) => recorded.has(d))
+            : units >= (g.target || 1);
+        return { dates, due, units, met };
+      })
+    : [];
+  const trackable = days.filter(eligible);
+  const count = weekly
+    ? weeks.filter((w) => w.met).length
+    : trackable.filter((d) => recorded.has(d)).length;
+  const total = weekly
+    ? weeks.filter((w) => w.due.length).length
+    : omer
+      ? days.filter(scheduled).length
+      : g.cadence === "daily"
+        ? trackable.length
+        : null;
+  const percent = total ? Math.round((100 * count) / total) : null;
+  function movePage(next: number) {
+    setPage(next);
+    chooseWeek(3);
+  }
   const current = row(selected);
   function open(d: string) {
     select(d);
     setMark(state(d) === "clear" ? "done" : state(d));
     const a = row(d);
-    setActual(a?.loggedDate ?? a?.date ?? d);
+    setActual(a?.loggedDate ?? a?.date ?? (d > civilDate ? civilDate : d));
     setTime(a?.completedAt ?? a?.scheduledTime ?? "");
     setMinutes(a?.durationMins?.toString() ?? "");
   }
@@ -128,7 +236,7 @@ export function GoalDetails({
     if (
       mark === "done" &&
       (!actual ||
-        actual > now ||
+        actual > civilDate ||
         (time && new Date(actual + "T" + time) > new Date()))
     )
       return window.alert("Choose a completion in the past.");
@@ -154,8 +262,13 @@ export function GoalDetails({
       window.alert((error as Error).message);
     }
   }
-  const range = fixed
-    ? short(days[0]) + " – " + short(days[3])
+  const range = weekly
+    ? monthDay(
+        days[0],
+        days[0].slice(0, 4) !== days[days.length - 1].slice(0, 4),
+      ) +
+      " – " +
+      monthDay(days[days.length - 1], true)
     : omer
       ? "49 days of the Omer"
       : start.toLocaleDateString("en-US", { month: "long", year: "numeric" });
@@ -224,7 +337,7 @@ export function GoalDetails({
                   <input
                     className={input}
                     type="date"
-                    max={now}
+                    max={civilDate}
                     value={actual}
                     onChange={(e) => setActual(e.target.value)}
                   />
@@ -309,47 +422,6 @@ export function GoalDetails({
       a = row(d),
       active =
         eligible(d) || recorded.has(d) || !!a?.markedMissed || exempt(g, d);
-    if (fixed) {
-      const Icon = statusIcons[s];
-      return (
-        <button
-          key={d}
-          disabled={!active}
-          aria-label={
-            short(d) + " · " + (active ? labels[s] : "Outside schedule")
-          }
-          onClick={() =>
-            g.type === "binary"
-              ? open(d)
-              : window.location.assign("/planner?view=day&date=" + d)
-          }
-          className="grid min-h-16 w-full grid-cols-[minmax(0,1fr)_auto_14px] items-center gap-2 py-2 text-left disabled:opacity-50"
-        >
-          <span className="min-w-0 text-sm font-semibold">
-            {short(d)}
-            {a?.loggedDate && a.loggedDate !== d && (
-              <span className="mt-1 block text-xs font-normal text-text-muted">
-                Done {short(a.loggedDate)}
-              </span>
-            )}
-          </span>
-          <span
-            className={
-              "flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-semibold " +
-              (s === "done"
-                ? "bg-success/10 text-success"
-                : s === "missed"
-                  ? "bg-destructive/10 text-destructive"
-                  : "bg-surfaceMuted text-text-muted")
-            }
-          >
-            <Icon size={14} aria-hidden />
-            {active ? labels[s] : "Off schedule"}
-          </span>
-          <ChevronRight size={14} className="text-text-muted" aria-hidden />
-        </button>
-      );
-    }
     const color =
       s === "done"
         ? "border-success bg-success/10 text-success"
@@ -365,7 +437,9 @@ export function GoalDetails({
         key={d}
         disabled={!active}
         aria-label={
-          short(d) + " · " + (active ? labels[s] : "Outside schedule")
+          short(d) +
+          " · " +
+          (active || s === "exempt" ? labels[s] : "Outside schedule")
         }
         onClick={() =>
           g.type === "binary"
@@ -398,7 +472,7 @@ export function GoalDetails({
       subtitle="Goal details"
       footer={
         <div className="flex gap-3">
-          <button className={button} onClick={onManage}>
+          <button className={button} disabled={!canManage} onClick={onManage}>
             <SlidersHorizontal size={16} aria-hidden /> Manage
           </button>
           <button className={primary} onClick={onEdit}>
@@ -413,130 +487,179 @@ export function GoalDetails({
           <div className="flex items-center justify-between gap-1 text-sm font-semibold">
             {!omer && (
               <button
-                className="grid h-11 w-11 place-items-center"
+                className="grid h-11 w-11 shrink-0 place-items-center"
                 aria-label="Previous period"
-                onClick={() => setPage(page + 1)}
+                onClick={() => movePage(page + 1)}
               >
                 <ChevronLeft size={18} />
               </button>
             )}
-            <h3>{range}</h3>
+            <h3 className="text-center">{range}</h3>
             {!omer && (
               <button
-                className="grid h-11 w-11 place-items-center disabled:opacity-30"
+                className="grid h-11 w-11 shrink-0 place-items-center disabled:opacity-30"
                 aria-label="Next period"
                 disabled={!page}
-                onClick={() => setPage(page - 1)}
+                onClick={() => movePage(page - 1)}
               >
                 <ChevronRight size={18} />
               </button>
             )}
           </div>
-          <p className="my-2 text-lg font-semibold tracking-tight">
-            {fixed
-              ? count + " of " + trackable.length + " recorded"
-              : g.cadence === "daily" || omer
-                ? count +
-                  " of " +
-                  (omer ? 49 : trackable.length) +
-                  " days recorded"
-                : count + " days recorded"}
-          </p>
-          {(fixed || g.cadence === "daily" || omer) && (
-            <div
-              aria-hidden
-              className="mb-4 flex h-1.5 gap-1 overflow-hidden rounded-full bg-surfaceMuted"
-            >
-              {fixed ? (
-                days.map((d) => (
-                  <span
-                    key={d}
-                    className={
-                      "flex-1 rounded-full " +
-                      (state(d) === "done"
-                        ? "bg-success"
-                        : state(d) === "missed"
-                          ? "bg-destructive"
-                          : "bg-line")
-                    }
-                  />
-                ))
-              ) : (
-                <span
-                  className="rounded-full bg-brand"
-                  style={{
-                    width:
-                      Math.min(
-                        100,
-                        (count / Math.max(1, omer ? 49 : trackable.length)) *
-                          100,
-                      ) + "%",
-                  }}
-                />
-              )}
+          <div
+            className="my-2 flex flex-wrap items-baseline justify-between gap-1"
+            aria-live="polite"
+          >
+            <span className="text-sm font-semibold">
+              {total === null
+                ? count + " days recorded"
+                : !total
+                  ? "No eligible dates"
+                  : count +
+                    " of " +
+                    total +
+                    (weekly
+                      ? total === 1
+                        ? " week"
+                        : " weeks"
+                      : total === 1
+                        ? " day"
+                        : " days") +
+                    (weekly && g.type === "quantified" ? " met" : " recorded")}
+            </span>
+            {percent !== null && (
+              <strong className="text-xl tabular-nums">{percent}%</strong>
+            )}
+          </div>
+          {percent !== null && (
+            <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-surfaceMuted">
+              <div
+                className="h-full rounded-full bg-brand motion-safe:transition-[width]"
+                style={{ width: percent + "%" }}
+              />
             </div>
           )}
-          {g.cadence === "weekly" && !fixed && (
-            <div className="mb-4 space-y-2">
-              {Array.from({ length: 4 }, (_, i) => {
-                const anchor =
-                  page === 0
-                    ? today
-                    : new Date(start.getFullYear(), start.getMonth() + 1, 0);
-                const last = addDays(
-                    anchor,
-                    -anchor.getDay() - 7 * (3 - i) + 6,
-                  ),
-                  first = addDays(last, -6);
-                const sum = rows
-                  .filter(
-                    (a) =>
-                      a.completed &&
-                      (!g.startDate ||
-                        getAssignmentOccurrenceDate(a) >= g.startDate) &&
-                      getAssignmentOccurrenceDate(a) >= toIsoDate(first) &&
-                      getAssignmentOccurrenceDate(a) <= toIsoDate(last),
-                  )
-                  .reduce((n, a) => n + (a.targetAmount ?? 1), 0);
+          {weekly && (
+            <div className="grid auto-rows-fr grid-cols-2 gap-2">
+              {weeks.map(({ dates, due, met, units }, i) => {
+                const d = dates[0],
+                  a = row(d);
+                const mark =
+                  fixed && g.type === "binary"
+                    ? state(d)
+                    : met
+                      ? "done"
+                      : due.length &&
+                          due.every((day) => state(day) === "missed")
+                        ? "missed"
+                        : "clear";
+                const Icon = statusIcons[mark];
+                const active =
+                  !fixed ||
+                  eligible(d) ||
+                  recorded.has(d) ||
+                  !!a?.markedMissed ||
+                  exempt(g, d);
+                const title = fixed
+                  ? short(d)
+                  : monthDay(d) + " – " + monthDay(dates[6]);
+                const label =
+                  !due.length && mark === "clear"
+                    ? dates.some((day) => state(day) === "exempt")
+                      ? "Exempt"
+                      : "Off schedule"
+                    : g.type === "quantified"
+                      ? units +
+                        " / " +
+                        (g.target || 1) +
+                        " " +
+                        (g.targetUnit ?? "")
+                      : labels[mark];
                 return (
-                  <div key={i} className="flex items-center gap-2 text-xs">
-                    <span>{short(toIsoDate(first))}</span>
-                    <progress
-                      className="min-w-0 flex-1 accent-brand"
-                      max={g.target || 1}
-                      value={sum}
-                    />
-                    {sum}/{g.target || 1}
-                  </div>
+                  <button
+                    key={d}
+                    disabled={!active}
+                    aria-label={
+                      title +
+                      " · " +
+                      label +
+                      (a?.loggedDate && fixed && a.loggedDate !== d
+                        ? " · Done " + short(a.loggedDate)
+                        : "")
+                    }
+                    aria-pressed={fixed ? undefined : weekIndex === i}
+                    onClick={() =>
+                      !fixed
+                        ? chooseWeek(i)
+                        : g.type === "binary"
+                          ? open(d)
+                          : window.location.assign(
+                              "/planner?view=day&date=" + d,
+                            )
+                    }
+                    className={
+                      "flex min-h-20 min-w-0 flex-col justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-left disabled:opacity-60 " +
+                      (met
+                        ? "border-success/50 bg-success/10"
+                        : mark === "missed"
+                          ? "border-destructive/40 bg-destructive/5"
+                          : "border-line bg-surfaceMuted/50") +
+                      (!fixed && weekIndex === i ? " ring-2 ring-brand" : "")
+                    }
+                  >
+                    <span className="text-sm font-semibold">{title}</span>
+                    <span className="flex max-w-full items-center gap-1.5 text-xs font-medium">
+                      <Icon
+                        size={15}
+                        aria-hidden
+                        className={
+                          "shrink-0 " +
+                          (met
+                            ? "text-success"
+                            : mark === "missed"
+                              ? "text-destructive"
+                              : "text-text-muted")
+                        }
+                      />
+                      <span className="min-w-0 break-words">{label}</span>
+                    </span>
+                    {fixed && a?.loggedDate && a.loggedDate !== d && (
+                      <span className="text-xs text-text-muted">
+                        Done {short(a.loggedDate)}
+                      </span>
+                    )}
+                  </button>
                 );
               })}
             </div>
           )}
-          <div
-            className={
-              fixed
-                ? "divide-y divide-line border-t border-line"
-                : "grid grid-cols-7 gap-1"
-            }
-          >
-            {!fixed && !omer && (
-              <>
-                {"SMTWTFS".split("").map((s, i) => (
-                  <span className="text-center text-xs text-text-muted" key={i}>
-                    {s}
-                  </span>
-                ))}
-                {Array.from({ length: start.getDay() }, (_, i) => (
-                  <span key={"blank" + i} />
-                ))}
-              </>
-            )}
-            {days.map(cell)}
-          </div>
+          {!fixed && (
+            <div className="mt-3 grid grid-cols-7 gap-1">
+              {!omer && (
+                <>
+                  {"SMTWTFS".split("").map((s, i) => (
+                    <span
+                      className="text-center text-xs text-text-muted"
+                      key={i}
+                    >
+                      {s}
+                    </span>
+                  ))}
+                  {!weekly &&
+                    Array.from({ length: start.getDay() }, (_, i) => (
+                      <span key={"blank" + i} />
+                    ))}
+                </>
+              )}
+              {(weekly ? weeks[weekIndex].dates : days).map(cell)}
+            </div>
+          )}
           <p className="mt-3 text-xs leading-relaxed text-text-muted">
             {fixed
-              ? "Tap a date to edit its record."
-              : "✓ Done · × Missed · – Exempt · Blank is unrecorded"}
+              ? "Tap a date to review it. Exempt weeks don’t count."
+              : weekly
+                ? "Select a week, then tap a day to review it."
+                : "✓ Done · × Missed · – Exempt · Blank is unrecorded"}
           </p>
           {fixed &&
             [...recorded]
@@ -568,13 +691,64 @@ export function GoalDetails({
             </p>
           )}
         </section>
-        <div className="space-y-2.5 px-1">
+        {streaks && (
+          <dl className="grid grid-cols-2 divide-x divide-line rounded-2xl border border-line py-3">
+            {(
+              [
+                ["Current streak", streaks.current, Flame],
+                ["Personal best", streaks.best, Trophy],
+              ] as const
+            ).map(([label, n, Icon]) => (
+              <div className="px-3" key={label}>
+                <dt className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
+                  <Icon size={15} className="shrink-0 text-brand" aria-hidden />
+                  {label}
+                </dt>
+                <dd className="mt-1 text-lg font-semibold tabular-nums">
+                  {n} {weekly ? "week" : "day"}
+                  {n === 1 ? "" : "s"}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <div className="space-y-3 px-1">
           <Routine goal={g} />
-          {g.cadence === "daily" && g.type === "binary" && (
-            <p className="flex items-center gap-2.5 text-sm text-text-muted">
-              <Flame size={16} aria-hidden />
-              Current streak · {computeCurrentStreak(g, today)} days
-            </p>
+          {["ongoing", "paused", "archived"].includes(g.status) && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+              <span className="text-sm font-medium">
+                {g.status === "ongoing"
+                  ? "Active"
+                  : g.status === "paused"
+                    ? "Paused"
+                    : "Archived"}
+              </span>
+              <button
+                disabled={!canManage}
+                className={button}
+                onClick={() =>
+                  onStatus(g.status === "ongoing" ? "paused" : "ongoing")
+                }
+              >
+                {g.status === "ongoing" ? (
+                  <Pause size={15} aria-hidden />
+                ) : (
+                  <Play size={15} aria-hidden />
+                )}
+                {g.status === "ongoing"
+                  ? "Pause goal"
+                  : g.status === "paused"
+                    ? "Resume goal"
+                    : "Restore goal"}
+              </button>
+              <p className="w-full text-xs text-text-muted" role="status">
+                {!canManage
+                  ? "Wait for sync to manage tracking."
+                  : g.status === "ongoing"
+                    ? "Pausing keeps your history."
+                    : "Checklist entries are paused. Your history is saved."}
+              </p>
+            </div>
           )}
         </div>
       </div>
