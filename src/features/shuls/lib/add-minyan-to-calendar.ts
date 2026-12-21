@@ -1,3 +1,4 @@
+import { prayerMinutes } from "../../calendar/lib/schedule-rules";
 import type { Goal } from "@/features/goals/types/goal";
 import type { DayAssignment } from "@/features/planner/lib/day-assignment-store";
 import { loadGoals, saveGoals } from "@/features/goals/lib/goal-store";
@@ -36,10 +37,11 @@ export function addMinyanToCalendar({
   shulName,
   address,
   time,
-  durationMins = 30,
+  durationMins: requestedDuration,
   date,
 }: AddMinyanParams): AddMinyanResult {
   const isoDate = date ?? toIsoDate(new Date());
+  const durationMins = requestedDuration ?? prayerMinutes(prayer, isoDate);
   const goals = loadGoals(storageScope);
   const assignments = loadDayAssignments(storageScope);
   const locationLabel = [shulName, address].filter(Boolean).join(" · ");
@@ -58,7 +60,7 @@ export function addMinyanToCalendar({
     if (existingAssignment) {
       const updated = assignments.map((a) =>
         a.id === existingAssignment.id
-          ? { ...a, scheduledTime: time, durationMins, location: locationLabel }
+          ? { ...a, scheduledTime: time, durationMins: requestedDuration ?? a.durationMins ?? durationMins, location: locationLabel }
           : a,
       );
       saveDayAssignments(storageScope, updated);

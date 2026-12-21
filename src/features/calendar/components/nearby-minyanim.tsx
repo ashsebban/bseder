@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MapPin, SlidersHorizontal, Star, Search } from "lucide-react";
+import { MapPin, SlidersHorizontal, Star, Search, ChevronDown, Footprints, Car } from "lucide-react";
 import { toIsoDate } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { useShulSchedules } from "@/features/shuls/hooks/use-shul-schedules";
@@ -110,13 +110,13 @@ export function NearbyMinyanim({ storageScope, prayer, date, origin: fallback, b
   function choose(o: ShulGroup["occurrences"][number]) {
     onPick(o.time, [o.shulName, o.address].filter(Boolean).join(" · "));
   }
-  return <section className="space-y-3">
+  return <section className="space-y-2">
     <div className="flex items-center gap-2 text-xs text-text-muted">
       <MapPin className="h-4 w-4 shrink-0" aria-hidden="true"/>
       <span className="min-w-0 flex-1 truncate">{locating ? "Finding your location…" : origin ?
         (source === "saved" ? "Saved location · " : "") + origin.label : "No location"}</span>
       <button type="button" aria-expanded={filters} onClick={()=>setFilters(!filters)}
-        className="flex min-h-11 shrink-0 items-center gap-1 font-semibold text-brand">
+        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand/10 px-3 font-semibold text-brand">
         <SlidersHorizontal className="h-4 w-4"/>{distance} mi · {nusach === "all" ? "Filters" : nusach}
       </button>
     </div>
@@ -127,10 +127,10 @@ export function NearbyMinyanim({ storageScope, prayer, date, origin: fallback, b
         <option value="all">All</option><option value="ashkenaz">Ashkenaz</option><option value="sfard">Sfard</option>
       </select></label>
     </div>}
-    <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line px-3">
+    <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 focus-within:border-brand">
       <Search className="h-4 w-4 shrink-0 text-text-muted"/>
       <input type="search" aria-label="Search shuls" placeholder="Shul name or address" value={query}
-        onChange={e=>{setQuery(e.target.value);setLimit(8);}} className="min-w-0 flex-1 bg-transparent text-base"/>
+        onChange={e=>{setQuery(e.target.value);setLimit(8);}} className="min-w-0 flex-1 bg-transparent text-base text-text outline-none"/>
     </label>
     <div className="grid grid-cols-3 rounded-xl bg-brand/10 p-1">
       {tabs.map(t=><button type="button" key={t} aria-pressed={tab===t}
@@ -154,24 +154,24 @@ export function NearbyMinyanim({ storageScope, prayer, date, origin: fallback, b
           const key = grouped ? group.shulId : first?.o.key ?? group.shulId;
           const favorite = isSavedShul(group,ids);
           const show = grouped || expanded===key;
-          return <div key={key} className="border-b border-line py-2">
+          return <div key={key} className="border-b border-line py-3 last:border-0">
             <div className="flex items-center gap-2">
               {!grouped && first && <button type="button" onClick={()=>choose(first.o)}
                 aria-label={label(first.o.time)+" at "+group.shulName}
-                className="min-h-11 shrink-0 rounded-lg bg-brand/10 px-2 text-sm font-bold tabular-nums text-brand">{label(first.o.time)}</button>}
+                className="flex min-h-14 w-[72px] shrink-0 flex-col items-center justify-center rounded-xl bg-brand/10 font-bold tabular-nums text-brand active:scale-95"><span className="text-lg leading-5">{label(first.o.time).split(" ")[0]}</span><span className="text-[11px] tracking-wide">{label(first.o.time).split(" ")[1]}</span></button>}
               <button type="button" disabled={grouped} aria-expanded={show} onClick={()=>setExpanded(show?"":key)}
                 className="min-h-11 min-w-0 flex-1 text-left">
-                <strong className="block text-text">{group.shulName}</strong>
-                <span className="block text-xs">{group.distanceMiles.toFixed(1)} mi · ~{travel} min {walking?"walk":"drive"}</span>
-                <span className={cn("block text-xs",!show&&"truncate")}>{group.address}</span>
+                <strong className={cn("block break-words leading-snug text-text",!show && "line-clamp-2")}>{group.shulName}{!grouped && times.length>1 && <ChevronDown className={cn("ml-1 inline h-4 w-4 text-brand",show && "rotate-180")}/>}</strong>
+                <span className="mt-0.5 flex items-center gap-1 text-xs">{group.distanceMiles.toFixed(1)} mi · {walking?<Footprints className="h-3.5 w-3.5"/>:<Car className="h-3.5 w-3.5"/>}<span className="sr-only">{walking?"Walk":"Drive"}</span> ~{travel} min</span>
+                <span className={cn("block text-xs",!show&&"truncate")}>{show ? group.address : group.address.split(",")[0]}</span>
               </button>
               <button type="button" aria-label={(favorite?"Unstar ":"Star ")+group.shulName} aria-pressed={favorite}
-                className="flex h-11 w-11 shrink-0 items-center justify-center text-brand" onClick={()=>star(group)}>
+                className={cn("flex h-11 w-11 shrink-0 items-center justify-center",favorite ? "text-brand":"text-text-muted")} onClick={()=>star(group)}>
                 <Star className="h-5 w-5" fill={favorite?"currentColor":"none"}/>
               </button>
             </div>
-            {!grouped && first && <p className="text-xs font-semibold text-text-muted">{[first.tight&&"Travel time is tight",first.conflict&&"Calendar conflict"].filter(Boolean).join(" · ")}</p>}
-            {show && <div className="mt-1 flex flex-wrap gap-1">
+            {!grouped && first && (first.tight || first.conflict) && <p className="mt-1.5 inline-block rounded-lg bg-brand/10 px-2 py-1 text-xs font-semibold text-text">{[first.tight&&"Travel time is tight",first.conflict&&"Calendar conflict"].filter(Boolean).join(" · ")}</p>}
+            {show && <div className="mt-2 flex flex-wrap gap-1.5">
               {!times.length && <span className="text-xs">No upcoming times listed.</span>}
               {times.map(({o,conflict,tight,fits})=>fits && <button type="button" key={o.key} onClick={()=>choose(o)}
                 className="min-h-11 rounded-lg bg-brand/10 px-3 text-xs font-semibold text-brand">{label(o.time)}{conflict?" · Conflict":""}{tight?" · Tight":""}</button>)}

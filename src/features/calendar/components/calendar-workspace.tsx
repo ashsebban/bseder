@@ -58,7 +58,7 @@ import { TaskListEmptyState } from "@/features/planner/components/inline-add-tas
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { useCalendarData } from "@/features/calendar/hooks/use-calendar-data";
 import { timelineDropStart, type TimelineDragPreview } from "@/features/calendar/lib/timeline-drag";
-import { validateSchedule } from "@/features/calendar/lib/schedule-rules";
+import { validateSchedule, goalMinutes, prayerMinutes } from "@/features/calendar/lib/schedule-rules";
 
 
 function getTimelineDropMinutes(event: Pick<DragEndEvent, "active" | "over">, slotMinutes: number, snapMins: number, duration: number): number | null {
@@ -470,12 +470,14 @@ export function CalendarWorkspace({
     const goalId = assignment?.goalId ?? getGoalIdFromDragId(id);
     const goal = goals.find(g => g.id === goalId);
     if (!goal) return null;
-    const duration = assignment?.durationMins ?? preferences.timelineDefaultDurationMins;
+    const duration = assignment?.durationMins ?? (assignment?.scheduledTime
+      ? preferences.timelineDefaultDurationMins
+      : goalMinutes(goal.id, calendar.selectedDateIso, preferences.timelineDefaultDurationMins));
     const start = getTimelineDropMinutes(event, Number(target.slice("time-slot:".length)), preferences.timelineSnapMins, duration);
     if (start === null) return null;
     const blocked = getGoalTimePlacementForTime(goal, dayZmanim ?? undefined, toTimeString(start)).kind === "blocked";
     return { title: goal.title, start, duration, blocked };
-  }, [plannerDayAssignments, goals, preferences.timelineSnapMins, preferences.timelineDefaultDurationMins, dayZmanim]);
+  }, [calendar.selectedDateIso, plannerDayAssignments, goals, preferences.timelineSnapMins, preferences.timelineDefaultDurationMins, dayZmanim]);
 
   const updateTimelinePreview = useCallback((event: DragMoveEvent | DragOverEvent) => {
     const next = getPlacement(event);
@@ -561,7 +563,7 @@ export function CalendarWorkspace({
         // Generated assignments are synced into dayAssignments via the useLayoutEffect equality
         // check — setScheduledTime finds them there. Calling assignWithTime instead triggers a
         // false-duplicate rejection in assign() that silently drops the drop.
-        setScheduledTime(assignmentId, timeStr);
+        setScheduledTime(assignmentId, timeStr, { duration: placement.duration, venue: assignment?.location });
       } else if (activeId.startsWith("daily:")) {
         // Checklist goal dragged to timeline → create a scheduled assignment.
         // If the goal is already done for this date, keep it done and just add the time visualization.
@@ -578,16 +580,16 @@ export function CalendarWorkspace({
         });
         const alreadyDone = goal.completedDates?.includes(occurrenceDate) ?? false;
         if (alreadyDone) {
-          assignAlreadyCompleted(goalId, dayIso, periodKey, timeStr, preferences.timelineDefaultDurationMins);
+          assignAlreadyCompleted(goalId, dayIso, periodKey, timeStr, placement.duration);
           return;
         }
-        assignWithTime(goalId, dayIso, timeStr, preferences.timelineDefaultDurationMins);
+        assignWithTime(goalId, dayIso, timeStr, placement.duration);
       } else {
         const goalId = activeId;
         const goal = goals.find((g) => g.id === goalId);
         if (!goal) return;
         if (!applyPlacementCaveat(goal)) return;
-        assignWithTime(goalId, dayIso, timeStr, preferences.timelineDefaultDurationMins);
+        assignWithTime(goalId, dayIso, timeStr, placement.duration);
       }
       return;
     }
@@ -978,7 +980,9 @@ export function CalendarWorkspace({
           options={plannerDayAssignments.filter(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed && (mobileAction !== "schedule" || (scheduleAssignmentId ? a.id === scheduleAssignmentId : !a.scheduledTime))).flatMap(a => {
             const goal = goals.find(g => g.id === a.goalId);
             const prayer = goal && (["shacharit", "mincha", "maariv"] as const).find(p => findPrayerGoal([goal], p));
-            return goal ? [{ prayer, id: a.id, title: goal.title, time: a.scheduledTime, duration: a.durationMins, location: a.location, canRename: !isPrebuiltGoal(goal.id) && goal.source !== "preset", recurring: !goal.adhoc }] : [];
+            const duration = a.durationMins ?? (a.scheduledTime ? preferences.timelineDefaultDurationMins
+              : prayer ? prayerMinutes(prayer, selectedIso) : goalMinutes(a.goalId, selectedIso, preferences.timelineDefaultDurationMins));
+            return goal ? [{ prayer, id: a.id, title: goal.title, time: a.scheduledTime, duration, location: a.location, canRename: !isPrebuiltGoal(goal.id) && goal.source !== "preset", recurring: !goal.adhoc }] : [];
           })}
           onClose={() => setMobileAction(null)}
           onAdd={(title, time, duration) => {

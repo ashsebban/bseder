@@ -470,7 +470,6 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
       shulName: occurrence.shulName,
       address: occurrence.address,
       time: occurrence.time,
-      durationMins: 30,
       date: targetIsoDate,
     });
 

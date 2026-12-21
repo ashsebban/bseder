@@ -11,3 +11,21 @@ export function validateSchedule(time: unknown, duration: number): string | null
   if (h * 60 + m + duration > MINUTES_PER_DAY) return "Choose an end time within this day.";
   return null;
 }
+
+// Planning estimates for new entries only. Keep existing event lengths intact.
+export function prayerMinutes(prayer: "shacharit" | "mincha" | "maariv", iso: string) {
+  if (prayer === "shacharit") return new Date(iso + "T12:00:00").getDay() === 6 ? 120 : 45;
+  return prayer === "mincha" ? 15 : 20;
+}
+
+export function goalMinutes(id: string, iso: string, fallback: number) {
+  switch (id) {
+    case "__pack_shacharis__": return prayerMinutes("shacharit", iso);
+    case "__pack_mincha__": return prayerMinutes("mincha", iso);
+    case "__pack_maariv__": return prayerMinutes("maariv", iso);
+    case "__pack_tefillin__": return 10;
+    case "__pack_shema_morning__":
+    case "__pack_shema_night__": return 5;
+    default: return fallback;
+  }
+}
