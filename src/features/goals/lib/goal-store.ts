@@ -42,11 +42,18 @@ const MilestoneSchema = z.object({
   label: z.string(),
   markerAmount: z.number().optional(),
   completedDate: z.string().optional(),
+  completedAt: z.string().optional(),
 });
 
 const GoalSchema = z.object({
   id: z.string(),
   title: z.string(),
+  description: z.string().optional(),
+  emoji: z.string().optional(),
+  totalTarget: z.number().optional(),
+  failureMode: z.enum(["forgiving","punishing","kill_streak"]).optional(),
+  pausedAt: z.string().optional(),
+  completedAt: z.string().optional(),
   cadence: z.enum(["one-time", "project", "seasonal", "yearly", "monthly", "weekly", "daily"]),
   status: z.enum(["ongoing", "done", "paused", "archived", "killed"]),
   type: z.enum(["binary", "quantified"]),
@@ -105,7 +112,7 @@ function migrateGoalBehavior(goal: Goal): Goal {
   }
 }
 
-function normalizeGoals(goals: Goal[]): Goal[] {
+export function normalizeGoals(goals: Goal[]): Goal[] {
   return goals.map(normalizeStarterPackGoal).map(migrateGoalBehavior);
 }
 
