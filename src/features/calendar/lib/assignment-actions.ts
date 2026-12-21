@@ -38,7 +38,7 @@ export function applyQuantifiedAssignmentCompletion({
   assignmentId: string;
   goal: Goal;
   amount: number;
-  completedAt: string;
+  completedAt: string | undefined;
   createId?: () => string;
 }): DayAssignment[] {
   const original = assignments.find((assignment) => assignment.id === assignmentId);
@@ -108,8 +108,10 @@ export function reopenCollapsedSessionGroupAsSingleAssignment(
     ...representative,
     completed: false,
     completedAt: undefined,
+    loggedDate: undefined,
+    completedAfterWindow: undefined,
     scheduledTime: scheduledOwner?.scheduledTime ?? representative.scheduledTime,
-    durationMins: scheduledOwner?.durationMins ?? representative.durationMins,
+    durationMins: scheduledOwner?.loggedDate ? undefined : scheduledOwner?.durationMins ?? representative.durationMins,
     targetAmount: groupAssignments.reduce(
       (sum, assignment) => sum + (assignment.targetAmount ?? 1),
       0,

@@ -1,5 +1,6 @@
 "use client";
 
+import type { CompletionLog } from "../lib/completion-log";
 import { useState, useEffect, useCallback, useMemo, useLayoutEffect, useRef } from "react";
 import type { Goal } from "@/features/goals/types/goal";
 import type { DayAssignment } from "@/features/planner/lib/day-assignment-store";
@@ -54,12 +55,14 @@ export interface PendingAssignment {
 }
 
 export interface PendingCompletion {
+  log?: CompletionLog;
   id: string;
   defaultAmount: number;
   date: string;
 }
 
 export interface PendingDateCompletion {
+  log?: CompletionLog;
   goalId: string;
   isoDate: string;
   defaultAmount: number;
@@ -71,7 +74,11 @@ export type AmountPromptContext =
   | ({ kind: "completion" } & PendingCompletion)
   | ({ kind: "date-completion" } & PendingDateCompletion);
 
+type LogRequest = { goal: Goal; day: string; duration?: number; id?: string; occurrence?: string; source?: "checklist" | "default" };
+
 export interface UseCalendarDataReturn {
+  logRequest: LogRequest | null;
+  finishLog: (log?: CompletionLog) => void;
   goals: Goal[];
   /** Materialized planner assignments (auto-generated recurring + user-explicit) */
   assignments: DayAssignment[];
@@ -148,6 +155,7 @@ export function useCalendarData({
   const [isLoaded, setIsLoaded] = useState(false);
   const [hydratedScope, setHydratedScope] = useState<string | null>(null);
   const serverHydrated = Boolean(storageScope) && hydratedScope === storageScope;
+  const [logRequest, setLogRequest] = useState<LogRequest | null>(null);
   const [amountPrompt, setAmountPrompt] = useState<AmountPromptContext | null>(null);
   const [capBlockedGoalId, setCapBlockedGoalId] = useState<string | null>(null);
   const goalsSaveControllerRef = useRef<AbortController | null>(null);
@@ -671,12 +679,18 @@ export function useCalendarData({
     else if (goal.id === MAARIV_GOAL_ID) syncCaveatFollowup(isoDate, null);
   }, [syncCaveatFollowup, preferences]);
 
-  const toggleAssignment = useCallback((id: string) => {
+  const toggleAssignment = useCallback((id: string, log?: CompletionLog) => {
     const initialAssignmentsToToggle = resolveAssignmentsForAction(plannerDayAssignments, id);
     if (initialAssignmentsToToggle.length === 0) return;
     const initialAssignment = initialAssignmentsToToggle[0];
     const goal = goals.find((g) => g.id === initialAssignment.goalId);
     const nowCompleted = !initialAssignmentsToToggle.every((item) => item.completed);
+    if (log && (!nowCompleted || initialAssignment.scheduledTime)) return;
+    if (!log && goal && nowCompleted && !initialAssignment.scheduledTime &&
+        initialAssignment.date <= toIsoDate(new Date()) && initialAssignmentsToToggle.length === 1) {
+      setLogRequest({ id, goal, day: initialAssignment.date, duration: initialAssignment.durationMins });
+      return;
+    }
     const occurrenceDatesToToggle = goal?.cadence === "daily" && goal.type === "binary"
       ? new Set(initialAssignmentsToToggle.map((item) => getAssignmentOccurrenceDate(item)))
       : null;
@@ -737,14 +751,14 @@ export function useCalendarData({
     // Intercept quantified completions — show amount prompt
     if (nowCompleted && goal?.type === "quantified" && assignmentsToToggle.length === 1) {
       const def = assignment.targetAmount ?? suggestedAssignmentAmount(goal);
-      setAmountPrompt({ kind: "completion", id, defaultAmount: def, date: assignment.date });
+      setAmountPrompt({ kind: "completion", id, log, defaultAmount: def, date: assignment.date });
       return;
     }
 
-    const timeStr = currentTimeString();
-    const completionTime = assignment.scheduledTime ?? timeStr;
-    if (nowCompleted && goal) {
-      applyCompletionTimeCaveat(goal, assignment.date, completionTime);
+    const completionTime = assignment.scheduledTime ?? log?.finish;
+    const actualDay = log?.date ?? assignment.date;
+    if (nowCompleted && goal && completionTime) {
+      applyCompletionTimeCaveat(goal, actualDay, completionTime);
     }
 
     // Feed progress to parent project goal
@@ -760,21 +774,12 @@ export function useCalendarData({
       });
     }
 
-    const isPastDay = assignment.date < toIsoDate(new Date());
-
-    const completedAfterWindow = (() => {
-      if (!nowCompleted || !goal?.expiresAt) return false;
-      if (isPastDay) {
-        // Past day with an existing placed time: evaluate that time against that day's window.
-        // No placed time: retroactive — we can't confirm timing, so mark Late.
-        if (!assignment.scheduledTime) return true;
-        const fakeNow = new Date(`${assignment.date}T${assignment.scheduledTime}:00`);
-        const zmanim = getZmanimForDate(assignment.date, preferences);
-        return getGoalTimeStateForNow(goal, zmanim ?? undefined, true, fakeNow) === "expired";
-      }
-      const zmanim = getZmanimForDate(assignment.date, preferences);
-      return getGoalTimeStateForNow(goal, zmanim ?? undefined, true, new Date()) === "expired";
-    })();
+    // Only an explicitly known time can establish lateness. A different
+    // civil day alone says nothing about ritual validity.
+    const late = !!(goal?.expiresAt && completionTime && actualDay === assignment.date &&
+      getGoalTimeStateForNow(goal, getZmanimForDate(actualDay, preferences) ?? undefined,
+        true, new Date(actualDay + "T" + completionTime + ":00")) === "expired");
+    const durableId = nowCompleted && assignment.generated ? createDayAssignmentId() : assignment.id;
 
     setDayAssignments((prev) => {
       if (isReopeningCollapsedGroup) {
@@ -784,11 +789,14 @@ export function useCalendarData({
       }
       const updated = prev.map((a) => {
         if (!assignmentIdsToToggle.has(a.id)) return a;
-        if (!nowCompleted) return { ...a, completed: false, completedAt: undefined, completedAfterWindow: undefined };
-        // Preserve existing scheduledTime only if the user explicitly placed it on the timeline.
-        // Checkbox completion records completedAt but does not auto-schedule the item.
-        const completedAt = isPastDay ? a.completedAt : timeStr;
-        return { ...a, completed: true, completedAt, completedAfterWindow: completedAfterWindow || undefined };
+        if (!nowCompleted) return { ...a, completed: false, completedAt: undefined, completedAfterWindow: undefined,
+          durationMins: a.loggedDate ? undefined : a.durationMins, loggedDate: undefined };
+        if (a.id !== assignment.id) return { ...a, completed: true };
+        return {
+          ...a, id: durableId, generated: undefined, completed: true,
+          loggedDate: log?.date, completedAt: completionTime, completedAfterWindow: late,
+          durationMins: log ? log.duration : a.durationMins,
+        };
       });
       persistDayAssignments(updated);
       return updated;
@@ -900,30 +908,39 @@ export function useCalendarData({
     goalId: string,
     isoDate: string,
     source: "checklist" | "default" = "default",
+    log?: CompletionLog,
   ) => {
     const goal = goals.find((g) => g.id === goalId);
     const occurrenceDate = isoDate;
     const plannerIso = source === "checklist" ? calendar.selectedDateIso : isoDate;
     const isDone = goal?.completedDates?.includes(occurrenceDate) ?? false;
 
+    if (isDone && log) return;
+    if (goal && !isDone && plannerIso <= toIsoDate(new Date())) {
+      const existing = plannerDayAssignments.find(a => a.goalId === goalId && a.date === plannerIso &&
+        !a.skipped && getAssignmentOccurrenceDate(a) === occurrenceDate);
+      if (existing) {
+        if (!existing.completed) toggleAssignment(existing.id, log);
+        return;
+      }
+      if (!log) {
+        setLogRequest({ goal, day: plannerIso, occurrence: occurrenceDate, source });
+        return;
+      }
+    }
     if (!isDone && goal?.type === "quantified") {
-      setAmountPrompt({ kind: "date-completion", goalId, isoDate: occurrenceDate, defaultAmount: suggestedAssignmentAmount(goal), source });
+      setAmountPrompt({ kind: "date-completion", log, goalId, isoDate: occurrenceDate, defaultAmount: suggestedAssignmentAmount(goal), source });
       return;
     }
 
-    if (!isDone && goal && source === "checklist") {
-      const timeStr = currentTimeString();
-      applyCompletionTimeCaveat(goal, plannerIso, timeStr);
+    if (!isDone && goal && (log || source === "checklist")) {
+      if (log?.finish) applyCompletionTimeCaveat(goal, log.date, log.finish);
       const periodKey = goal.cadence === "daily"
         ? undefined
         : computePeriodKey(goal.cadence, new Date(occurrenceDate + "T00:00:00"));
-      const isPastChecklist = plannerIso < toIsoDate(new Date());
-      const afterWindow = (() => {
-        if (!goal.expiresAt) return false;
-        if (isPastChecklist) return true; // retroactive — no time to evaluate
-        const zmanim = getZmanimForDate(plannerIso, preferences);
-        return getGoalTimeStateForNow(goal, zmanim ?? undefined, true, new Date()) === "expired";
-      })();
+      const afterWindow = !!(log?.finish && log.date === plannerIso && goal.expiresAt &&
+        getGoalTimeStateForNow(goal, getZmanimForDate(plannerIso, preferences) ?? undefined, true,
+          new Date(plannerIso + "T" + log.finish + ":00")) === "expired");
       setDayAssignments((prev) => {
         const isDuplicate = goal.type !== "quantified" && prev.some(
           (a) => (
@@ -950,7 +967,7 @@ export function useCalendarData({
               occurrenceDate === plannerIso ? undefined : occurrenceDate,
             ),
             completed: true,
-            completedAt: isPastChecklist ? undefined : timeStr,
+            completedAt: log?.finish, loggedDate: log?.date, durationMins: log?.duration,
             completedAfterWindow: afterWindow || undefined,
           },
         ];
@@ -976,7 +993,14 @@ export function useCalendarData({
       persistGoals(updated);
       return updated;
     });
-  }, [calendar.selectedDateIso, goals, preferences.timelineDefaultDurationMins, persistDayAssignments, persistGoals, applyCompletionTimeCaveat]);
+  }, [calendar.selectedDateIso, goals, preferences, plannerDayAssignments, toggleAssignment, persistDayAssignments, persistGoals, applyCompletionTimeCaveat]);
+
+  function finishLog(log?: CompletionLog) {
+    setLogRequest(null);
+    if (!log || !logRequest) return;
+    if (logRequest.id) toggleAssignment(logRequest.id, log);
+    else if (logRequest.occurrence) toggleDate(logRequest.goal.id, logRequest.occurrence, logRequest.source, log);
+  }
 
   // ── Pending modal confirmations ────────────────────────────────────────────
 
@@ -998,15 +1022,15 @@ export function useCalendarData({
       const assignment = plannerDayAssignments.find((a) => a.id === id);
       const goal = assignment ? goals.find((g) => g.id === assignment.goalId) : undefined;
       if (!goal || !assignment) return;
-      const completionTimeForCaveat = assignment.scheduledTime ?? currentTimeString();
-      applyCompletionTimeCaveat(goal, assignment.date, completionTimeForCaveat);
+      const completionTime = assignment.scheduledTime ?? prompt.log?.finish;
+      if (completionTime) applyCompletionTimeCaveat(goal, prompt.log?.date ?? assignment.date, completionTime);
+      const durableId = assignment.generated ? createDayAssignmentId() : assignment.id;
       setDayAssignments((prev) => {
         const original = prev.find((a) => a.id === id);
         if (!original) return prev;
         const originalGoal = goals.find((g) => g.id === original.goalId);
         if (!originalGoal) return prev;
-        const timeStr = currentTimeString();
-        const completionTime = original.scheduledTime ?? timeStr;
+
         const updated = applyQuantifiedAssignmentCompletion({
           assignments: prev,
           assignmentId: id,
@@ -1016,7 +1040,7 @@ export function useCalendarData({
         });
         const synced = updated.map((a) => {
           if (a.id !== original.id || !a.completed) return a;
-          return { ...a, scheduledTime: completionTime, durationMins: a.durationMins ?? preferences.timelineDefaultDurationMins };
+          return { ...a, id: durableId, generated: undefined, loggedDate: prompt.log?.date, durationMins: prompt.log ? prompt.log.duration : a.durationMins };
         });
         persistDayAssignments(synced);
         return synced;
@@ -1036,8 +1060,7 @@ export function useCalendarData({
     const plannerIso = source === "checklist" ? calendar.selectedDateIso : isoDate;
     const goal = goals.find((g) => g.id === goalId);
     const periodKey = goal ? computePeriodKey(goal.cadence, new Date(occurrenceDate + "T00:00:00")) : undefined;
-    const timeStr = currentTimeString();
-    if (goal) applyCompletionTimeCaveat(goal, plannerIso, timeStr);
+    if (goal && prompt.log?.finish) applyCompletionTimeCaveat(goal, prompt.log.date, prompt.log.finish);
     setDayAssignments((prev) => {
       if (prev.some((a) => a.goalId === goalId && a.date === plannerIso && getAssignmentOccurrenceDate(a) === occurrenceDate)) return prev;
       const newAssignment: DayAssignment = {
@@ -1048,9 +1071,7 @@ export function useCalendarData({
         targetAmount: amount,
         periodKey: periodKey ?? undefined,
         completed: true,
-        scheduledTime: source === "checklist" ? timeStr : undefined,
-        durationMins: source === "checklist" ? preferences.timelineDefaultDurationMins : undefined,
-        completedAt: timeStr,
+        loggedDate: prompt.log?.date, durationMins: prompt.log?.duration, completedAt: prompt.log?.finish,
       };
       const updated = [...prev, newAssignment];
       persistDayAssignments(updated);
@@ -1116,6 +1137,7 @@ export function useCalendarData({
   return {
     goals,
     assignments: plannerDayAssignments,
+    logRequest, finishLog,
     goalOrder,
     isLoading: !isLoaded,
     excludedByGoal,

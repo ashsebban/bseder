@@ -74,7 +74,7 @@ export function materializePlannerWeekAssignments(
     const occurrenceDate = assignment.occurrenceDate ?? getOccurrenceDateForPlannerSlot(
       goal,
       assignment.date,
-      assignment.scheduledTime ?? assignment.completedAt,
+      assignment.scheduledTime ?? (assignment.loggedDate ? undefined : assignment.completedAt),
     );
     return displayKey(assignment.goalId, assignment.date, occurrenceDate);
   };
@@ -132,7 +132,7 @@ export function materializePlannerWeekAssignments(
       const ng = goalsById.get(assignment.goalId);
       if (ng) {
         const correct = getOccurrenceDateForPlannerSlot(
-          ng, assignment.date, assignment.scheduledTime ?? assignment.completedAt,
+          ng, assignment.date, assignment.scheduledTime ?? (assignment.loggedDate ? undefined : assignment.completedAt),
         );
         if (getAssignmentOccurrenceDate(assignment) !== correct) {
           changed = true;
@@ -161,7 +161,7 @@ export function materializePlannerWeekAssignments(
     // a second entry with the same ID from being appended via the additions list.
     if (genGoal && !isRuleOwnedGeneratedAssignment(assignment, { allowCompleted: true })) {
       const correct = getOccurrenceDateForPlannerSlot(
-        genGoal, assignment.date, assignment.scheduledTime ?? assignment.completedAt,
+        genGoal, assignment.date, assignment.scheduledTime ?? (assignment.loggedDate ? undefined : assignment.completedAt),
       );
       if (getAssignmentOccurrenceDate(assignment) !== correct) {
         changed = true;
@@ -187,7 +187,7 @@ export function materializePlannerWeekAssignments(
     const occurrenceDate = getOccurrenceDateForPlannerSlot(
       goal,
       assignment.date,
-      assignment.scheduledTime ?? assignment.completedAt,
+      assignment.scheduledTime ?? (assignment.loggedDate ? undefined : assignment.completedAt),
     );
     const stillApplicable = isGoalApplicableOnDate(goal, occurrenceDate, {
       excludedByGoal,

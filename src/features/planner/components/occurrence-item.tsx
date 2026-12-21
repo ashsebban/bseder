@@ -94,7 +94,7 @@ export function OccurrenceItem({
   // lockInDays = "can't be moved to another day" — that restriction is enforced in handleDragEnd
   // for cross-day drops. Same-day timeline assignment (checklist → timeline) should work for
   // locked goals too. Callers that don't want cross-day drag pass enableDrag=false.
-  const draggable = enableDrag
+  const draggable = enableDrag && !item.assignment?.loggedDate
     && (item.source === "auto" || item.assignment.disabled !== true);
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: dragId,
@@ -106,25 +106,13 @@ export function OccurrenceItem({
   // Adhoc tasks (quick todos) are always forgiven — they're not obligations.
   const isPast = !isToday && item.occurrenceDate < todayIso() && missedBehavior !== "forgive" && !goal.adhoc;
 
-  // completedAfterWindow: use stored flag when explicitly set (true or false).
-  // When undefined (generated assignments, auto items), infer:
-  //   Past day + time window + no placed scheduledTime → retroactive = Late.
-  //   Today + time window + completedAt after window → Late.
-  const storedAfterWindow = item.source === "assignment" ? item.assignment.completedAfterWindow : undefined;
-  const inferredAfterWindow = storedAfterWindow === undefined && item.completed && !!goal.expiresAt && (() => {
-    if (!isToday && item.occurrenceDate < todayIso()) {
-      // Past day: late unless a user-placed scheduledTime proves it was within the window
-      if (item.source === "assignment" && item.assignment.scheduledTime) return false;
-      return true;
-    }
-    if (isToday && item.source === "assignment" && item.assignment.completedAt && zmanim) {
-      // Today: evaluate completedAt against this day's window
-      const fakeNow = new Date(`${item.occurrenceDate}T${item.assignment.completedAt}:00`);
-      return getGoalTimeStateForNow(goal, zmanim, true, fakeNow) === "expired";
-    }
-    return false;
-  })();
-  const completedAfterWindow = storedAfterWindow === true || inferredAfterWindow;
+  // An unknown time is not evidence of a missed deadline.
+  const recorded = item.assignment;
+  const knownTime = recorded?.scheduledTime ?? recorded?.completedAt;
+  const completedAfterWindow = recorded?.completedAfterWindow ?? Boolean(
+    item.completed && goal.expiresAt && isToday && knownTime && zmanim &&
+    getGoalTimeStateForNow(goal, zmanim, true, new Date(item.date + "T" + knownTime + ":00")) === "expired"
+  );
 
   const timeState = getGoalTimeStateForNow(goal, zmanim, isToday, now);
   const countdown = isToday ? computeGoalCountdown(goal, zmanim, now, item.completed) : null;
@@ -154,12 +142,18 @@ export function OccurrenceItem({
   // Only show countdown text when it adds time-specific info ("starts in X", "ends in X").
   // "expired" / "not yet" / "done before deadline" are already communicated by the status pill.
   const stateLabel = countdown?.label?.includes(" in ") ? countdown.label : null;
-  const subtitle = [locationLabel, item.programLabel, cadenceHint, amountLabel, stateLabel]
+  const logged = recorded?.loggedDate;
+  const completionLabel = logged ? [
+    logged !== item.date ? "Done " + new Date(logged+"T12:00:00").toLocaleDateString("en-US", {weekday:"short",month:"short",day:"numeric"}) : null,
+    recorded?.completedAt ? "Finished " + formatClockTime(recorded.completedAt, timeFormat) : null,
+    recorded?.durationMins ? recorded.durationMins + " min" : null,
+  ].filter(Boolean).join(" · ") : null;
+  const subtitle = [completionLabel, locationLabel, item.programLabel, cadenceHint, amountLabel, stateLabel]
     .filter(Boolean)
     .join(" · ");
 
   // ── Trailing: status pill takes priority, time chip is secondary ──────────
-  const timeLabel = item.source === "assignment"
+  const timeLabel = !logged && item.source === "assignment"
     ? (formatClockTime(item.assignment.scheduledTime ?? item.assignment.completedAt, timeFormat) ?? null)
     : null;
 

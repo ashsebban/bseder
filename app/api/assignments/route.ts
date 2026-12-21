@@ -1,3 +1,4 @@
+import { completionReason } from "@/features/calendar/lib/completion-log";
 import { NextResponse } from "next/server";
 import { randomUUID, createHash } from "node:crypto";
 import { validClientId, clientIdentity, indexClientIds } from "@/lib/scoped-client-id";
@@ -79,6 +80,7 @@ type NormalizedAssignment = {
   durationMins: number | null;
   completed: boolean;
   completedAt: string | null;
+  loggedDate: string | null;
   status: string;
   materializedReason: string | null;
   originalDate: string | null;
@@ -90,7 +92,7 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
 
   for (const item of assignments) {
     if (!item || typeof item !== "object") throw new ApiRouteError("Invalid assignment entry", 400);
-    const a = item as Partial<Assignment> & { skipped?: boolean; replacedAutoDate?: string };
+    const a = item as Partial<Assignment> & { skipped?: boolean; loggedDate?: string; completedAfterWindow?: boolean; replacedAutoDate?: string };
 
     // Skip generated virtual assignments — they have no id or have "virtual:" prefix
     if (!validClientId(a.id)) throw new ApiRouteError("Invalid assignment identifier", 400);
@@ -101,7 +103,9 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
     const skipped = a.skipped === true || a.status === "skipped";
     const completed = !skipped && a.completed === true;
 
+    const loggedDate = completed && !a.scheduledTime && isIsoDate(a.loggedDate) ? a.loggedDate : null;
     byId.set(a.id, {
+      loggedDate,
       id: a.id,
       goalId: a.goalId,
       date: a.date,
@@ -113,7 +117,7 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
       completed,
       completedAt: completed ? toSafeHHMM(a.completedAt) : null,
       status: skipped ? "skipped" : completed ? "completed" : "planned",
-      materializedReason: typeof a.materializedReason === "string" ? a.materializedReason : null,
+      materializedReason: loggedDate ? completionReason(loggedDate, toSafeHHMM(a.completedAt), a.completedAfterWindow === true) : typeof a.materializedReason === "string" ? a.materializedReason : null,
       originalDate: isIsoDate(a.replacedAutoDate) ? a.replacedAutoDate : isIsoDate(a.originalDate) ? a.originalDate : null,
       note: typeof a.note === "string" ? a.note.slice(0, 1000) : null,
     });
@@ -203,7 +207,7 @@ export const PUT = withApiHandler(async (request: Request) => {
         scheduledTime: a.scheduledTime,
         durationMins: a.durationMins,
         completed: a.completed,
-        completedAt: a.completed && a.completedAt ? isoAndHHMMToUtcDateTime(a.date, a.completedAt) : null,
+        completedAt: a.completed && a.completedAt ? isoAndHHMMToUtcDateTime(a.loggedDate ?? a.date, a.completedAt) : null,
         status: a.status,
         materializedReason: a.materializedReason,
         originalDate: a.originalDate ? isoToUtcDate(a.originalDate) : null,

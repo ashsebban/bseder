@@ -1,5 +1,6 @@
 "use client";
 
+import { loggedBlock } from "../lib/completion-log";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useDroppable, useDraggable } from "@dnd-kit/core";
 import { Settings, X, ChevronDown, MapPin, Sun, Pencil, NotebookPen, Quote, ListChecks } from "lucide-react";
@@ -157,6 +158,7 @@ function EventBlock({
 }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `timeline:${assignment.id}`,
+    disabled: !!assignment.loggedDate,
   });
 
   // Live resize preview (px delta while dragging resize handle)
@@ -269,6 +271,7 @@ function EventBlock({
         )}
       </div>
 
+      {!assignment.loggedDate && <>
       {/* Remove — hover only */}
       <button
         type="button"
@@ -288,6 +291,7 @@ function EventBlock({
       >
         <div className="w-6 h-[2px] rounded-full bg-slate-400/30 group-hover:bg-slate-400/60 transition-colors" />
       </div>
+      </>}
     </div>
   );
 }
@@ -1037,7 +1041,11 @@ export function DayFocus({
   );
 
   const assignedItems = dayAssignments
-    .filter((a) => a.date === isoDate && !a.skipped)
+    .flatMap(a => {
+      const block = loggedBlock(a, isoDate);
+      if (block) return [block];
+      return a.date === isoDate && !a.skipped && a.scheduledTime ? [a] : [];
+    })
     .map((a) => ({ assignment: a, goal: goals.find((g) => g.id === a.goalId) }))
     .filter((item): item is { assignment: DayAssignment; goal: Goal } => item.goal !== undefined);
   const occurrences = sortGoalOccurrences(

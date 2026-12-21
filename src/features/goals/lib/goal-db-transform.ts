@@ -1,3 +1,4 @@
+import { completionReason } from "../../calendar/lib/completion-log";
 /**
  * Boundary between the v2 Prisma schema and the still-v1-shaped UI.
  *
@@ -239,9 +240,9 @@ export function dayAssignmentToDbCreate(
     scheduledTime: da.scheduledTime ?? null,
     durationMins: da.durationMins ?? null,
     completed: da.completed,
-    completedAt: da.completedAt ? isoAndHHMMToUtcDateTime(da.date, da.completedAt) : null,
+    completedAt: da.completedAt ? isoAndHHMMToUtcDateTime(da.loggedDate ?? da.date, da.completedAt) : null,
     status: da.skipped ? "skipped" : da.completed ? "completed" : "planned",
-    materializedReason: da.generated ? null : da.completed ? "user_completed" : "user_scheduled",
+    materializedReason: da.loggedDate ? completionReason(da.loggedDate, da.completedAt, da.completedAfterWindow) : da.generated ? null : da.completed ? "user_completed" : "user_scheduled",
     originalDate: da.replacedAutoDate ? isoToDate(da.replacedAutoDate) ?? null : null,
   };
 }
@@ -290,6 +291,12 @@ export function dbRecordToDayAssignment(record: AssignmentRow): DayAssignment {
     durationMins: record.durationMins ?? undefined,
     completed: record.completed,
     completedAt: dateTimeToHHMM(record.completedAt),
+    ...(["logged_time", "logged_late"].includes(record.materializedReason ?? "") ? {
+      loggedDate: dateToIso(record.completedAt),
+      completedAfterWindow: record.materializedReason === "logged_late",
+    } : record.materializedReason?.startsWith("logged_day:") ? {
+      loggedDate: record.materializedReason.slice(11),
+    } : {}),
     replacedAutoDate: dateToIso(record.originalDate),
     skipped: record.status === "skipped" || undefined,
   };

@@ -42,6 +42,8 @@ export interface DayAssignment {
   durationMins?: number;
   /** "HH:MM" — completion marker; mirrors scheduledTime when the item lives on the calendar */
   completedAt?: string;
+  /** Civil day reported by the user, independent of the checklist date. */
+  loggedDate?: string;
   /** True when the user explicitly completed this after its time window had passed */
   completedAfterWindow?: boolean;
   /** Shared by split quantified session fragments that originated from one planned session */
@@ -112,6 +114,7 @@ const DayAssignmentSchema = z.object({
   scheduledTime: z.string().optional(),
   durationMins: z.number().optional(),
   completedAt: z.string().optional(),
+  loggedDate: z.string().optional(),
   completedAfterWindow: z.boolean().optional(),
   sessionGroupId: z.string().optional(),
   generated: z.boolean().optional(),

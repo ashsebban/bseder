@@ -43,6 +43,7 @@ import { MobileGoalSheet } from "@/features/calendar/components/mobile-goal-shee
 import { Plus } from "lucide-react";
 import { MobileAddMenu } from "@/features/calendar/components/mobile-add-menu";
 import { isPrebuiltGoal } from "@/features/goals/lib/prebuilt-goals";
+import { CompletionSheet } from "./completion-sheet";
 import { MobileCalendarActionSheet } from "@/features/calendar/components/mobile-calendar-action-sheet";
 import { type DayAssignment } from "@/features/planner/lib/day-assignment-store";
 import { parseSessionGroupActionId } from "@/features/planner/lib/day-assignment-groups";
@@ -393,6 +394,7 @@ export function CalendarWorkspace({
     moveAssignment,
     toggleAssignment,
     toggleDate,
+    logRequest, finishLog,
     setScheduledTime,
     unscheduleAssignment,
     setDuration,
@@ -1059,6 +1061,15 @@ export function CalendarWorkspace({
         )}
       </Drawer>
     </div>
+      {logRequest && <CompletionSheet
+        title={logRequest.goal.title}
+        day={logRequest.day}
+        havdalah={logRequest.goal.id === "__pre_havdalah__"}
+        duration={logRequest.duration ?? (logRequest.goal.id === "__pre_havdalah__" ? 5 :
+          goalMinutes(logRequest.goal.id, logRequest.day, preferences.timelineDefaultDurationMins))}
+        onSave={finishLog}
+        onClose={() => finishLog()}
+      />}
     </PlanOccurrenceContext.Provider>
   );
 }
