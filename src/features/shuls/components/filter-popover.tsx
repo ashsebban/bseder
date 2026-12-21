@@ -18,12 +18,8 @@ const NUSACH_LABELS: Record<ShulFilters["nusach"], string> = {
   sfard: "Sfard",
 };
 
-export interface ShulFilters {
-  prayer: Prayer;
-  nusach: "all" | "ashkenaz" | "sfard";
-  distanceMi: 0.5 | 1 | 2 | 5;
-  showShulsWithoutTimes: boolean;
-}
+import type { ShulFilters } from "../lib/search-settings";
+export type { ShulFilters } from "../lib/search-settings";
 
 interface FilterPopoverProps {
   open: boolean;

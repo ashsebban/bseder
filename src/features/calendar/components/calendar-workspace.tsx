@@ -969,6 +969,7 @@ export function CalendarWorkspace({
           mode={mobileAction}
           date={calendar.selectedDate}
           defaultDuration={preferences.timelineDefaultDurationMins}
+          storageScope={storageScope}
           origin={searchOrigin ?? undefined}
           initialAssignmentId={scheduleAssignmentId}
           initialTaskTime={initialTaskTime}

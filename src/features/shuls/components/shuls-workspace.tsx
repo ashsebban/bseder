@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Circle, Clock, MapPin, Search, Star, X, Map, List, RefreshCw, Loader2, AlertCircle } from "lucide-react";
-import { defaultDevicePreferences,loadDevicePreferences } from "@/features/settings/lib/device-preferences";
+import { defaultDevicePreferences } from "@/features/settings/lib/device-preferences";
 import { defaultCalendarPreferences, loadCalendarPreferencesFromStorage } from "@/features/settings/lib/calendar-preferences";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { calendarLocationOptions, resolveLocation } from "@/features/calendar/lib/locations";
@@ -12,6 +12,8 @@ import { addMinyanToCalendar } from "@/features/shuls/lib/add-minyan-to-calendar
 import { pickMinyan,isSelectableMinyan } from "@/features/shuls/lib/minyan-selection";
 import { isSavedShul, shulIds } from "@/features/shuls/lib/consolidate-shuls";
 import { addFavorite, getFavoriteIds, removeFavorite } from "@/features/shuls/lib/favorites";
+import { useShulLocation } from "../hooks/use-shul-location";
+import { readShulSearch, orderShuls, DEFAULT_SHUL_FILTERS, DEFAULT_CLOSEST_LIMIT, savePersistedShulsSettings, type ClosestLimit } from "../lib/search-settings";
 import { useShulSchedules } from "@/features/shuls/hooks/use-shul-schedules";
 import { checkAlreadyDavened } from "@/features/shuls/lib/prayer-completion";
 import { getCurrentPrayer, getPrayerLabel } from "@/features/shuls/lib/prayer-detector";
@@ -36,12 +38,7 @@ const ShulsMap = dynamic(
 );
 
 const PRAYER_ORDER: Prayer[] = ["shacharit", "mincha", "maariv"];
-const SHULS_SETTINGS_STORAGE_KEY = "beseder.shuls.settings.v1";
 type MapMode = "next" | "all" | "saved";
-type LocationSource = "gps" | "manual" | "saved";
-const CLOSEST_LIMIT_OPTIONS = [5, 10, 15, 20] as const;
-type ClosestLimit = typeof CLOSEST_LIMIT_OPTIONS[number];
-const DEFAULT_CLOSEST_LIMIT: ClosestLimit = 5;
 
 const NUSACH_LABELS: Record<string, string> = {
   ashkenaz: "Ashkenaz",
@@ -50,13 +47,6 @@ const NUSACH_LABELS: Record<string, string> = {
   chabad: "Chabad",
   temanim: "Temanim",
   custom: "Other / unspecified",
-};
-
-const DEFAULT_SHUL_FILTERS: ShulFilters = {
-  prayer: "maariv",
-  nusach: "all",
-  distanceMi: 5,
-  showShulsWithoutTimes: true,
 };
 
 function getSmartPrayer(detectedPrayer: Prayer, davenedToday: Record<Prayer, boolean>): Prayer {
@@ -79,84 +69,6 @@ function getPreferenceLocation(prefs: CalendarPreferences): GeocodedLocation | u
 
   const option = calendarLocationOptions.find((location) => location.key === prefs.locationKey);
   return option ? { lat: option.lat, lng: option.lng, label: option.label } : undefined;
-}
-
-function isPrayer(value: unknown): value is Prayer {
-  return value === "shacharit" || value === "mincha" || value === "maariv";
-}
-
-function isNusachFilter(value: unknown): value is ShulFilters["nusach"] {
-  return value === "all" || value === "ashkenaz" || value === "sfard";
-}
-
-function isDistanceFilter(value: unknown): value is ShulFilters["distanceMi"] {
-  return value === 0.5 || value === 1 || value === 2 || value === 5;
-}
-
-function isClosestLimit(value: unknown): value is ClosestLimit {
-  return typeof value === "number" && CLOSEST_LIMIT_OPTIONS.some((option) => option === value);
-}
-
-function getSettingsStorageKey(storageScope: string): string {
-  return `${SHULS_SETTINGS_STORAGE_KEY}::${storageScope}`;
-}
-
-function loadPersistedShulsSettings(storageScope: string): {
-  filters?: ShulFilters;
-  manualLocation?: GeocodedLocation | null;
-  closestLimit?: ClosestLimit;
-} | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.localStorage.getItem(getSettingsStorageKey(storageScope));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as {
-      filters?: Partial<ShulFilters>;
-      manualLocation?: Partial<GeocodedLocation> | null;
-      closestLimit?: unknown;
-    };
-    const filters = parsed.filters;
-    const nextFilters = filters &&
-      isPrayer(filters.prayer) &&
-      isNusachFilter(filters.nusach) &&
-      isDistanceFilter(filters.distanceMi) &&
-      typeof filters.showShulsWithoutTimes === "boolean"
-        ? {
-            prayer: filters.prayer,
-            nusach: filters.nusach,
-            distanceMi: filters.distanceMi,
-            showShulsWithoutTimes: filters.showShulsWithoutTimes,
-          }
-        : undefined;
-    const location = parsed.manualLocation;
-    const nextManualLocation = location &&
-      typeof location.lat === "number" &&
-      typeof location.lng === "number" &&
-      typeof location.label === "string"
-        ? { lat: location.lat, lng: location.lng, label: location.label }
-        : null;
-    const nextClosestLimit = isClosestLimit(parsed.closestLimit) ? parsed.closestLimit : undefined;
-    return { filters: nextFilters, manualLocation: nextManualLocation, closestLimit: nextClosestLimit };
-  } catch {
-    return null;
-  }
-}
-
-function savePersistedShulsSettings(
-  storageScope: string,
-  filters: ShulFilters,
-  manualLocation: GeocodedLocation | null,
-  closestLimit: ClosestLimit,
-): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(
-      getSettingsStorageKey(storageScope),
-      JSON.stringify({ filters, manualLocation, closestLimit }),
-    );
-  } catch {
-    // Ignore localStorage quota or privacy-mode failures.
-  }
 }
 
 function formatTime(hhmm: string, timeFormat: "12h" | "24h"): string {
@@ -229,16 +141,8 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   const [prefs, setPrefs] = useState<CalendarPreferences>(defaultCalendarPreferences);
   const [device,setDevice]=useState(defaultDevicePreferences);
 
-  const [gpsLat, setGpsLat] = useState<number | null>(null);
-  const [gpsLng, setGpsLng] = useState<number | null>(null);
-  const [gpsLabel, setGpsLabel] = useState("Finding your location");
-  const [gpsSource, setGpsSource] = useState<Exclude<LocationSource, "manual">>("gps");
   const [manualLocation, setManualLocation] = useState<GeocodedLocation | null>(null);
 
-  const searchLat = manualLocation?.lat ?? gpsLat;
-  const searchLng = manualLocation?.lng ?? gpsLng;
-  const locationLabel = manualLocation?.label ?? gpsLabel;
-  const locationSource: LocationSource = manualLocation ? "manual" : gpsSource;
   const isUsingGps = manualLocation === null;
 
   const [detectedPrayer, setDetectedPrayer] = useState<Prayer>("maariv");
@@ -271,6 +175,12 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
 
   const hasPersistedFiltersRef = useRef(false);
   const [settingsHydratedScope, setSettingsHydratedScope] = useState<string | null>(null);
+  const { location, source: locationSource } = useShulLocation(
+    settingsHydratedScope === storageScope, manualLocation, getPreferenceLocation(prefs),
+  );
+  const searchLat = location?.lat ?? null;
+  const searchLng = location?.lng ?? null;
+  const locationLabel = location?.label ?? "Finding your location";
   const {groups:shulGroups,knownDirectory,loading,refetching,warning:scheduleWarning,directoryLimited,retry:retrySchedules}=useShulSchedules({lat:searchLat,lng:searchLng,distance:filters.distanceMi,nusach:filters.nusach,dateOffset,dateKey:getTargetIsoDate(dateOffset),maarivWindow:getMaarivWindowKey("maariv",dateOffset),activePrayer:filters.prayer,enabled:settingsHydratedScope===storageScope});
   const favoriteIds=useMemo(()=>new Set([...storedFavoriteIds,...[...shulGroups,...knownDirectory].filter(g=>isSavedShul(g,storedFavoriteIds)).map(g=>g.shulId)]),[storedFavoriteIds,shulGroups,knownDirectory]);
   const waitingForLocation=searchLat===null||searchLng===null;
@@ -283,14 +193,14 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
 
   useEffect(() => {
     setSettingsHydratedScope(null);
-    const stored = loadPersistedShulsSettings(storageScope);
-    const device=loadDevicePreferences(storageScope);setDevice(device);
-    setMobileView(device.shulsStartView);setSortMode(device.shulsSort);
-    hasPersistedFiltersRef.current=!!stored?.filters&&device.shulsPrayer==="remember";
-    const base=device.rememberShulFilters&&stored?.filters?stored.filters:{...DEFAULT_SHUL_FILTERS,distanceMi:device.shulsRadius,nusach:device.shulsNusach,showShulsWithoutTimes:device.shulsWithoutTimes};
-    setFilters({...base,prayer:hasPersistedFiltersRef.current?stored!.filters!.prayer:base.prayer});
+    const search = readShulSearch(storageScope);
+    setDevice(search.device);
+    setMobileView(search.device.shulsStartView);
+    setSortMode(search.device.shulsSort);
+    hasPersistedFiltersRef.current = search.rememberPrayer;
+    setFilters(search.filters);
     setClosestLimit(DEFAULT_CLOSEST_LIMIT);
-    setManualLocation(stored?.manualLocation ?? null);
+    setManualLocation(search.manualLocation);
     setSettingsHydratedScope(storageScope);
   }, [storageScope]);
 
@@ -331,61 +241,6 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
     }
   }, [prefs, storageScope]);
 
-  useEffect(() => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      fallbackToPreferences();
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setGpsLat(position.coords.latitude);
-        setGpsLng(position.coords.longitude);
-        setGpsSource("gps");
-        setGpsLabel("Finding address");
-      },
-      fallbackToPreferences,
-      { timeout: 5000 },
-    );
-
-    function fallbackToPreferences() {
-      const location = getPreferenceLocation(prefs);
-      if (!location) return;
-      setGpsLat(location.lat);
-      setGpsLng(location.lng);
-      setGpsLabel(location.label);
-      setGpsSource("saved");
-    }
-  }, [prefs]);
-
-  useEffect(() => {
-    if (gpsSource !== "gps" || gpsLat === null || gpsLng === null) return;
-
-    const controller = new AbortController();
-    let cancelled = false;
-    const params = new URLSearchParams({
-      lat: String(gpsLat),
-      lng: String(gpsLng),
-    });
-
-    fetch(`/api/shuls/reverse-geocode?${params.toString()}`, { signal: controller.signal })
-      .then((response) => response.ok ? response.json() : null)
-      .then((data: { label?: string | null } | null) => {
-        if (cancelled) return;
-        setGpsLabel(data?.label || "Current location");
-      })
-      .catch((error: unknown) => {
-        if (cancelled) return;
-        if (error instanceof DOMException && error.name === "AbortError") return;
-        setGpsLabel("Current location");
-      });
-
-    return () => {
-      cancelled = true;
-      controller.abort();
-    };
-  }, [gpsLat, gpsLng, gpsSource]);
-
   useEffect(()=>{
     setExpandedShulId(null);setSelectedShulId(null);setClusterIds([]);setSelectedMinyan(null);
     setAddedKeys(new Set());
@@ -406,10 +261,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
 
   const searchQuery = normalizeSearchValue(shulSearch);
   const searchedGroups = useMemo(() => {
-    return filteredGroups.filter((group) => shulMatchesSearch(group, searchQuery)).sort((a,b)=>{
-      if(sortMode==="soonest"){const next=(g:ShulGroup)=>Math.min(...g.occurrences.filter(o=>o.minutesUntil>=0).map(o=>o.minutesUntil),Infinity);return next(a)-next(b)||a.distanceMiles-b.distanceMiles;}
-      return a.distanceMiles-b.distanceMiles;
-    });
+    return orderShuls(filteredGroups.filter(group => shulMatchesSearch(group, searchQuery)), sortMode);
   }, [filteredGroups, searchQuery, sortMode]);
 
   const sections = useMemo(

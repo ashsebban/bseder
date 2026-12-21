@@ -14,6 +14,7 @@ type Props = {
   date: Date;
   defaultDuration: number;
   options: Option[];
+  storageScope: string;
   origin?: SearchOrigin;
   initialAssignmentId?: string;
   initialTaskTime?: string;
@@ -26,7 +27,7 @@ type Props = {
 
 const fieldClass = "mt-1 block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-line bg-white px-3 text-base font-normal text-text";
 const durations = [15, 30, 45, 60, 90, 120];
-export function MobileCalendarActionSheet({ origin, mode, date, defaultDuration, options, initialAssignmentId, initialTaskTime, onClose, onAdd, onSchedule, onUnschedule, onBackToAdd }: Props) {
+export function MobileCalendarActionSheet({ storageScope, origin, mode, date, defaultDuration, options, initialAssignmentId, initialTaskTime, onClose, onAdd, onSchedule, onUnschedule, onBackToAdd }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const initial = options.find(a => a.id === initialAssignmentId) ?? options[0];
   const direct = mode === "schedule" && options.some(a => a.id === initialAssignmentId);
@@ -70,7 +71,7 @@ export function MobileCalendarActionSheet({ origin, mode, date, defaultDuration,
           {mode==="task"||selected ? <>
             {(direct||mode==="task"||canRename)&&<label className="block text-xs font-semibold text-text-muted">Title{canRename?<input className={fieldClass} required maxLength={200} value={title} onChange={e=>{setTitle(e.target.value);setError("");}} placeholder="Task name"/>:<span className="mt-1 block py-1 text-base font-semibold text-text">{title}</span>}{mode==="schedule"&&canRename&&selected?.recurring&&<span className="mt-1 block font-normal">Renaming changes the goal on all dates.</span>}{mode==="schedule"&&!canRename&&<span className="mt-1 block font-normal">Built-in goal title</span>}</label>}
             {mode === "schedule" && selected?.prayer && (
-              <NearbyMinyanim key={assignmentId} prayer={selected.prayer} date={date} origin={origin}
+              <NearbyMinyanim storageScope={storageScope} key={assignmentId} prayer={selected.prayer} date={date} origin={origin}
                 onPick={(start, place) => { setTime(start); setVenue(place); setError(""); }} />
             )}
             {mode==="schedule" && venue && <p className="flex items-start gap-1.5 text-xs text-text-muted"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand"/><span className="break-words">{venue}</span></p>}
