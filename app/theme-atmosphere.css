@@ -22,9 +22,6 @@ html[data-theme="shabbos candles"][data-appearance] :is(.theme-progress-fill,.be
 html[data-theme="shabbos candles"][data-appearance] :is(.theme-active,[aria-pressed="true"].theme-active):not(a) {
   background: var(--atmo-active); color: var(--atmo-active-ink); box-shadow: var(--atmo-glow);
 }
-html[data-theme="shabbos candles"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {
-  color: var(--atmo-active-ink);
-}
 html[data-theme="shabbos candles"][data-appearance="dark"] .theme-progress-hero {
   box-shadow: inset 0 0 0 1px #F5C66A1F, 0 10px 30px -18px #F5B95A88;
 }
@@ -314,7 +311,6 @@ html[data-theme="rose garden"][data-appearance="light"] {
 }
 html[data-theme="rose garden"][data-appearance="dark"] {
   --bloom-page-top: #321932;
-  --atmo-canvas: linear-gradient(180deg, #321932 0 var(--bloom-fade-end), #332132 40%, #251D2A 100%);
   --atmo-card: linear-gradient(155deg, #44283E, #3E2739);
   --atmo-card-line: #6C465E;
   --atmo-hero: linear-gradient(125deg, #44283E, #332132);
@@ -370,13 +366,11 @@ html[data-theme="cherry blossom lake"][data-appearance="light"] {
 }
 html[data-theme="cherry blossom lake"][data-appearance="dark"] {
   --bloom-page-top: #354466;
-  --atmo-canvas: linear-gradient(180deg, #354466 0 var(--bloom-fade-end), #253256 36%, #1A2448 100%);
   --atmo-card: linear-gradient(155deg, #2B385A, #2B385A);
   --atmo-card-line: #536286;
   --atmo-hero: linear-gradient(125deg, #3E426A, #253256);
   --atmo-primary: linear-gradient(120deg, #E4B5D0, #D8A6C4);
   --atmo-primary-ink: #1A2448;
-  --atmo-active: linear-gradient(120deg, #BDA9D0, #ABC4E4);
   --atmo-active-ink: #1A2448;
   --atmo-progress: linear-gradient(90deg, #8DA5D1, #ABC4E4 45%, #C38EBB);
   --atmo-progress-v: linear-gradient(0deg, #8DA5D1 0 49%, #BDA9D0 50%, #C38EBB 100%);
@@ -406,7 +400,6 @@ html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-them
 html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] body {
   background: var(--atmo-canvas); background-attachment: fixed;
 }
-html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] .min-h-screen.bg-canvas { background: transparent; }
 html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] .beseder-nav-brand {
   background: rgb(var(--color-surface) / .93); border-radius: 12px; padding: 4px 8px 4px 5px;
 }
@@ -421,12 +414,6 @@ html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-them
 html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] .beseder-mobile-nav { background: var(--bloom-nav); }
 html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {
   background: var(--atmo-active); color: var(--atmo-active-ink);
-}
-html[data-theme="cherry blossom lake"][data-appearance="light"] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand):not([aria-current="page"]) {
-  box-shadow: inset 0 0 0 1px #777D92;
-}
-html[data-theme="cherry blossom lake"][data-appearance="light"] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {
-  box-shadow: inset 0 0 0 1px #777D92;
 }
 html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] :is(.theme-progress-fill,.beseder-goal-progress-fill,.flex.h-2.w-full.overflow-hidden > .bg-success) { background: var(--atmo-progress); }
 html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] :not(.beseder-goal-progress-track) > .beseder-goal-progress-fill,

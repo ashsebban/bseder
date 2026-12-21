@@ -11,9 +11,6 @@
   --lavender-moon: url("/themes/bloom/lavender/moon.svg");
   --beseder-custom-ink: #42274f;
 }
-html[data-theme="lavender hills"][data-appearance="dark"] {
-  --beseder-custom-ink: #fff4ff;
-}
 html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
   isolation: isolate;
   background: #c8bde7 var(--lavender-day) center / auto 100% repeat-x;

@@ -19,9 +19,6 @@
 html[data-theme="rose garden"] {
   --beseder-custom-ink: #552636;
 }
-html[data-theme="rose garden"][data-appearance="dark"] {
-  --beseder-custom-ink: #fff1f1;
-}
 
 /* Day: static, painted once. */
 html[data-theme="rose garden"][data-theme-art="custom"] nav[aria-label="Main navigation"] {

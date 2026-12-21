@@ -13,9 +13,6 @@
   --sakura-moon: url("/themes/bloom/cherry/moon.svg");
   --beseder-custom-ink: #2e2d4a;
 }
-html[data-theme="cherry blossom lake"][data-appearance="dark"] {
-  --beseder-custom-ink: #eef0fb;
-}
 html[data-theme="cherry blossom lake"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
   isolation: isolate;
   background: #f3e6ea var(--sakura-day) center / auto 100% no-repeat !important;
