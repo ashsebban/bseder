@@ -75,13 +75,14 @@
 .beseder-gallery-art[data-preview-theme="atzei shittim"] { background: var(--acacia-art) center / cover no-repeat, var(--acacia-band); }
 .beseder-gallery-art[data-preview-theme="choshen"] { background: var(--choshen-art) center / auto 100% no-repeat, var(--choshen-band); }
 .beseder-gallery-art[data-preview-theme="bigdei kehunah"] { background: var(--kehunah-art) center / auto 100% no-repeat, var(--kehunah-band); }
-.beseder-gallery-art[data-preview-theme="kiddush"] { background: var(--kiddush-final-art) center / auto 100% no-repeat, var(--shabbos-textile) center / 100% 100% no-repeat, var(--beseder-custom-header); }
 .beseder-gallery-art[data-preview-theme="apple & honey"] { background: var(--apple-final-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
 .beseder-gallery-art[data-preview-theme="sukkos"] { background: var(--beseder-custom-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
 .beseder-gallery-art[data-preview-theme="matza"] { background: var(--beseder-custom-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
 .beseder-gallery-art[data-preview-theme="chanukah"] { background: var(--beseder-custom-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
 
 /* Static endpoints from the current scene files, never the older illustrative icon. */
+.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="light"] { background: url("/themes/kiddush-day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="dark"] { background: url("/themes/kiddush-night.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="challah"][data-preview-mode="light"] { background: url("/themes/challah-day.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="challah"][data-preview-mode="dark"] { background: url("/themes/challah-night.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="havdalah"][data-preview-mode="light"] { background: url("/themes/havdalah-day.svg") center / cover no-repeat, var(--gallery-fallback); }

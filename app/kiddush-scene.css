@@ -9,14 +9,25 @@
 html[data-theme="kiddush"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-kiddush-scene[data-inline-ready="true"] {
   display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
 }
-/* Once the scene is in place it replaces the static header art. */
+/* Until the animation is ready, the header shows the scene's own picture as a still,
+   framed the way the animation frames it: full height, centred, and widened past the
+   720-wide drawing (the #svgView fragment) so the edges are filled in too. The switch
+   to the animation is then invisible. Browsers without #svgView show the centre only. */
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance="light"] body nav[aria-label="Main navigation"] {
+  background: url("/themes/kiddush-day.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #F6EEF3;
+}
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance="dark"] body nav[aria-label="Main navigation"] {
+  background: url("/themes/kiddush-night.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #1E1223;
+}
+/* Once the animation is in place it draws its own background. */
 html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] body nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) {
   background: none !important; isolation: isolate;
 }
-html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) .beseder-header-art::before,
-html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) .beseder-header-art::after,
-html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"])::before,
-html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"])::after {
+/* This header has no other art layers. */
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"] .beseder-header-art::before,
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"] .beseder-header-art::after,
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]::before,
+html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]::after {
   content: none !important;
 }
 .beseder-kiddush-scene > div { position: absolute; inset: 0; }

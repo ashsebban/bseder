@@ -10,14 +10,25 @@
 html[data-theme="challah"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-challah-scene[data-inline-ready="true"] {
   display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
 }
-/* Once the kitchen is in place it replaces the static loaf, textile and band. */
+/* Until the animation is ready, the header shows the scene's own picture as a still,
+   framed the way the animation frames it: full height, centred, and widened past the
+   720-wide drawing (the #svgView fragment) so the edges are filled in too. The switch
+   to the animation is then invisible. Browsers without #svgView show the centre only. */
+html[data-theme="challah"][data-theme-art="custom"][data-appearance="light"] body nav[aria-label="Main navigation"] {
+  background: url("/themes/challah-day.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #F6EAD3;
+}
+html[data-theme="challah"][data-theme-art="custom"][data-appearance="dark"] body nav[aria-label="Main navigation"] {
+  background: url("/themes/challah-night.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #1F3047;
+}
+/* Once the animation is in place it draws its own background. */
 html[data-theme="challah"][data-theme-art="custom"][data-appearance] body nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) {
   background: none !important; isolation: isolate;
 }
-html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-header-art::before,
-html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-header-art::after,
-html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"])::before,
-html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"])::after {
+/* This header has no other art layers. */
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"] .beseder-header-art::before,
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"] .beseder-header-art::after,
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]::before,
+html[data-theme="challah"][data-theme-art="custom"][data-appearance] nav[aria-label="Main navigation"]::after {
   content: none !important;
 }
 .beseder-challah-scene > div { position: absolute; inset: 0; }
@@ -119,7 +130,6 @@ html[data-theme="challah"][data-theme-art="custom"][data-appearance="dark"] nav[
    with baked-crust amber at night, deeper than butter yellow (replaces the older
    brown night palette). */
 html[data-theme="challah"][data-appearance="dark"],[data-preview-theme="challah"][data-preview-mode="dark"] {
-  --challah-final-band: linear-gradient(110deg,#15223A,#24374F 55%,#1A2940);
   --shabbos-canvas: radial-gradient(ellipse at 50% 0%,#F1C7891A,transparent 60%),linear-gradient(160deg,#15223A,#1B2B46);
   --beseder-custom-feature: #1E2F49;
   --shabbos-primary: linear-gradient(115deg,#C8873F,#DDA35E);
