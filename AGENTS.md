@@ -25,3 +25,7 @@ Themes should stay lightweight. Each one is a catalog entry in `src/features/set
 - **Dark mode uses dark art**, and light mode uses light art.
 - **Delete what nothing shows.** Remove an art file once no rule references it, unless a generator in `scripts/themes/` reads it as source art.
 - **Check by looking, not only by diffing.** Run `npm run themes:sheet` (see `scripts/themes/contact-sheet.mjs`) before and after a theme change, and look at the theme in both modes: every stage while loading, the settled header and the picker tile. A test that checks "nothing changed" also keeps existing mistakes.
+
+## Sign-in changes
+
+When changing sign-in, passwords, sessions, rate limits or settings saving (`src/lib/auth*.ts`, `src/lib/password-version.ts`, `src/features/auth/`, `src/features/settings/actions/`), run the browser tests in `e2e/` (setup steps at the top of `e2e/auth.test.mjs`); they also run on every pull request. If a change means a test must change, say why in the pull request rather than loosening the test.
