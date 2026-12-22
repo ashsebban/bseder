@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Goal } from "@/features/goals/types/goal";
-import { PREBUILT_GOALS } from "@/features/goals/lib/prebuilt-goals";
+import { DEFAULT_FIXED_GOAL_IDS } from "./fixed-goal-ids";
 import {
   clearScopedJson,
   dispatchScopedStorageEvent,
@@ -25,13 +25,7 @@ function dispatchGoalsStorageUpdated(storageScope: string, goals: Goal[]) {
 // ─── Storage key versioning ──────────────────────────────────────────────────
 // v1 key — bump to v2 if the schema changes in a breaking way and add a migration below.
 const KEY_V1 = "steinberg_goals.v1";
-const LEGACY_FIXED_GOAL_IDS = new Set(["__omer__"]);
-const DEFAULT_FIXED_GOAL_IDS = new Set([
-  ...LEGACY_FIXED_GOAL_IDS,
-  ...PREBUILT_GOALS
-    .filter((def) => def.buildGoal?.(new Date()).lockInDays)
-    .map((def) => def.id),
-]);
+
 
 // ─── Zod schema (mirrors Goal interface) ────────────────────────────────────
 // Required fields must be present and well-typed. Optional fields fall back to

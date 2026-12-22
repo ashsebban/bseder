@@ -93,6 +93,7 @@ interface ShulCardProps {
   expanded: boolean;
   isFav: boolean;
   addedKeys: Set<string>;
+  savingKey?: string | null;
   timeFormat: "12h" | "24h";
   dateOffset: number;
   routeInsight?: RouteInsight;
@@ -109,6 +110,7 @@ export function ShulCard({
   expanded,
   isFav,
   addedKeys,
+  savingKey,
   timeFormat,
   dateOffset,
   routeInsight,
@@ -230,15 +232,15 @@ export function ShulCard({
               event.stopPropagation();
               onAdd(next);
             }}
-            disabled={nextWasAdded}
+            disabled={nextWasAdded || !!savingKey}
             className={cn(
               "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/25",
               nextWasAdded
                 ? "border-green-200 bg-green-50 text-green-700"
                 : "border-brand/20 bg-brand/[0.06] text-brand hover:bg-brand/[0.12]",
             )}
-            aria-label={nextWasAdded ? "Minyan added" : `Add ${formatTime(next.time, timeFormat)} minyan`}
-            title={nextWasAdded ? "Added" : "Add to calendar"}
+            aria-label={savingKey === next.key ? "Saving minyan" : nextWasAdded ? "Minyan added" : `Add ${formatTime(next.time, timeFormat)} minyan`}
+            title={savingKey === next.key ? "Saving…" : nextWasAdded ? "Added" : "Add to calendar"}
           >
             {nextWasAdded ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
           </button>
@@ -305,7 +307,7 @@ export function ShulCard({
                           event.stopPropagation();
                           if (canAdd) onAdd(occurrence);
                         }}
-                        disabled={added || !canAdd}
+                        disabled={added || !canAdd || !!savingKey}
                         className={cn(
                           "flex min-h-9 min-w-0 items-center justify-center gap-1.5 rounded-md border px-2 text-[12px] font-bold tabular-nums transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/20",
                           added
@@ -319,7 +321,7 @@ export function ShulCard({
                         title={canAdd ? "Add to calendar" : undefined}
                       >
                         {added && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-                        <span className="truncate">{formatTime(occurrence.time, timeFormat)}</span>
+                        <span className="truncate">{savingKey === occurrence.key ? "Saving…" : formatTime(occurrence.time, timeFormat)}</span>
                         {status && (
                           <span className={cn("truncate text-[10.5px] font-semibold", added ? "text-green-600" : statusClassName(occurrence, dateOffset))}>
                             {added ? "added" : status}

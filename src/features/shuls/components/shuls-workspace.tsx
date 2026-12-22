@@ -7,7 +7,7 @@ import { defaultCalendarPreferences, loadCalendarPreferencesFromStorage } from "
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { calendarLocationOptions, resolveLocation } from "@/features/calendar/lib/locations";
 import { computeDayZmanim } from "@/features/calendar/lib/zmanim";
-import { addMinyanToCalendar } from "@/features/shuls/lib/add-minyan-to-calendar";
+import { persistMinyanToCalendar } from "@/features/shuls/lib/add-minyan-to-calendar";
 import { addFavorite, getFavoriteIds, removeFavorite } from "@/features/shuls/lib/favorites";
 import { loadShulsCache, saveShulsCache } from "@/features/shuls/lib/shuls-results-cache";
 import { checkAlreadyDavened } from "@/features/shuls/lib/prayer-completion";
@@ -271,6 +271,8 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   const [expandedShulId, setExpandedShulId] = useState<string | null>(null);
   const [selectedShulId, setSelectedShulId] = useState<string | null>(null);
   const [addedKeys, setAddedKeys] = useState<Set<string>>(new Set());
+  const [savingKey, setSavingKey] = useState<string | null>(null);
+  const saveInFlightRef = useRef(false);
   const [discoverCollapsed, setDiscoverCollapsed] = useState(true);
   const [expiredCollapsed, setExpiredCollapsed] = useState(false);
   const [noTimesCollapsed, setNoTimesCollapsed] = useState(true);
@@ -307,8 +309,8 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   }, [storageScope, filters, manualLocation, closestLimit, settingsHydratedScope]);
 
   const refreshFavorites = useCallback(() => {
-    setFavoriteIds(getFavoriteIds());
-  }, []);
+    setFavoriteIds(getFavoriteIds(storageScope));
+  }, [storageScope]);
 
   useEffect(() => {
     refreshFavorites();
@@ -660,31 +662,29 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
     setSelectedShulId((current) => current === shulId ? null : current);
   }
 
-  function handleAdd(occurrence: MinyanOccurrence) {
-    const result = addMinyanToCalendar({
-      storageScope,
-      prayer: occurrence.prayer,
-      shulName: occurrence.shulName,
-      address: occurrence.address,
-      time: occurrence.time,
-      durationMins: 30,
-      date: targetIsoDate,
-    });
-
-    setAddedKeys((current) => new Set([...current, occurrence.key]));
-
-    const verb = result.kind === "replaced" ? "Switched" : "Added";
-    toast.push({
-      message: `${verb} ${result.goalTitle} at ${occurrence.shulName}`,
-      subtext: `${formatTime(occurrence.time, prefs.timeFormat)} on ${targetIsoDate}`,
-      href: "/planner?view=day",
-      variant: "success",
-    });
+  async function handleAdd(occurrence: MinyanOccurrence) {
+    if (saveInFlightRef.current) return;
+    saveInFlightRef.current = true;
+    setSavingKey(occurrence.key);
+    try {
+      const result = await persistMinyanToCalendar({
+        storageScope, prayer: occurrence.prayer, shulName: occurrence.shulName,
+        address: occurrence.address, time: occurrence.time, durationMins: 30, date: targetIsoDate,
+      });
+      setAddedKeys(current => new Set([...current, occurrence.key]));
+      toast.push({
+        message: `${result.kind === "replaced" ? "Switched" : "Added"} ${result.goalTitle} at ${occurrence.shulName}`,
+        subtext: `${formatTime(occurrence.time, prefs.timeFormat)} on ${targetIsoDate}`,
+        href: `/planner?view=day&date=${targetIsoDate}`, variant: "success",
+      });
+    } catch {
+      toast.push({ message: "Could not save this minyan. Please try again.", variant: "info" });
+    } finally { saveInFlightRef.current = false; setSavingKey(null); }
   }
 
   function handleToggleFavorite(group: ShulGroup) {
     if (favoriteIds.has(group.shulId)) {
-      removeFavorite(group.shulId);
+      removeFavorite(storageScope, group.shulId);
     } else {
       const sample: MinyanOccurrence = group.occurrences[0] ?? {
         key: group.shulId,
@@ -701,7 +701,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         distanceMiles: group.distanceMiles,
         minutesUntil: 0,
       };
-      addFavorite(sample);
+      addFavorite(storageScope, sample);
     }
     refreshFavorites();
   }
@@ -732,6 +732,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         expanded={expandedShulId === group.shulId}
         isFav={favoriteIds.has(group.shulId)}
         addedKeys={addedKeys}
+        savingKey={savingKey}
         timeFormat={prefs.timeFormat}
         dateOffset={dateOffset}
         routeInsight={conditions?.routes[group.shulId]}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { timezoneForCoordinates } from "../lib/location-timezone";
 import { cn } from "@/lib/cn";
 import { Select } from "@/components/ui/select";
 import { calendarLocationGroups, calendarLocationOptions, getCalendarLocationByKey } from "@/features/calendar/lib/locations";
@@ -196,9 +197,10 @@ export function CalendarLocationField({
     setLocationError("");
     navigator.geolocation.getCurrentPosition(
       async (position) => {
-        const tzid = Intl.DateTimeFormat().resolvedOptions().timeZone;
         const lat = position.coords.latitude;
         const lng = position.coords.longitude;
+        let tzid: string;
+        try { tzid = timezoneForCoordinates(lat, lng); } catch { setLocationStatus("error"); setLocationError("Invalid location coordinates"); return; }
         // Label with the nearest known city so it's human-readable and
         // cross-tab matching (GPS → City) works correctly.
         const nearest = findNearestPreset(lat, lng);
@@ -235,10 +237,12 @@ export function CalendarLocationField({
       const place = data.places[0];
       if (!place) throw new Error("not found");
 
-      const tzid = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const lat = parseFloat(place.latitude);
+      const lng = parseFloat(place.longitude);
+      const tzid = timezoneForCoordinates(lat, lng);
       applyCustomLocation("zip", {
-        lat: parseFloat(place.latitude),
-        lng: parseFloat(place.longitude),
+        lat,
+        lng,
         tzid,
         label: `${place["place name"]}, ${place["state abbreviation"]} ${zip}`,
       });

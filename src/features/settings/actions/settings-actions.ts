@@ -1,6 +1,8 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { Prisma } from "@prisma/client";
+import { calendarPreferencePatchSchema, type CalendarPreferencePatch } from "../lib/custom-location";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { findActiveUserById, tombstoneDeletedUser } from "@/lib/active-user";
@@ -52,36 +54,24 @@ export async function changePassword(
 
 // ─── Update Calendar Preferences ───────────────────────────────────────────
 export async function updateCalendarPreferences(
-  prefs: Partial<{
-    locationKey: string;
-    nusach: string;
-    havdalahMode: string;
-    observanceLevel: string;
-    timeFormat: string;
-    showHebrewDates: boolean;
-    weekStartsOn: number;
-    defaultView: string;
-    showParsha: boolean;
-    showRoshChodesh: boolean;
-    showModernHolidays: boolean;
-    showOutsideMonthDays: boolean;
-    havdalahOpinion: string;
-    timelineSnapMins: number;
-    timelineDefaultDurationMins: number;
-    showHebrewDatesOnGoals: boolean;
-    hebrewDateFormat: string;
-    hebrewDateIncludeYear: boolean;
-  }>,
+  prefs: CalendarPreferencePatch,
 ): Promise<{ error?: string }> {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not authenticated." };
   const user = await findActiveUserById(session.user.id);
   if (!user) return { error: "Account not found." };
 
+  const parsed = calendarPreferencePatchSchema.safeParse(prefs);
+  if (!parsed.success) return { error: "Invalid calendar preferences." };
+  const { customLocation, ...fields } = parsed.data;
+  const values = {
+    ...fields,
+    ...(customLocation !== undefined ? { customLocation: customLocation ? { ...customLocation } : Prisma.DbNull } : {}),
+  };
   await db.userPreferences.upsert({
     where: { userId: user.id },
-    create: { userId: user.id, ...prefs },
-    update: prefs,
+    create: { userId: user.id, ...values },
+    update: values,
   });
   return {};
 }

@@ -24,8 +24,10 @@ export function useSyncedCalendarPreferences(
 
     setSaveState("saving");
     persistTimerRef.current = setTimeout(async () => {
-      const result = await updateCalendarPreferences(toPersistedCalendarPreferences(next));
-      setSaveState(result.error ? "error" : "saved");
+      try {
+        const result = await updateCalendarPreferences(toPersistedCalendarPreferences(next));
+        setSaveState(result.error ? "error" : "saved");
+      } catch { setSaveState("error"); }
 
       resetTimerRef.current = setTimeout(() => {
         setSaveState("idle");

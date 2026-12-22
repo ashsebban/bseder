@@ -1,8 +1,8 @@
 import type { Goal } from "@/features/goals/types/goal";
-import type { DayAssignment } from "@/features/planner/lib/day-assignment-store";
-import { loadGoals } from "@/features/goals/lib/goal-store";
-import { loadDayAssignments } from "@/features/planner/lib/day-assignment-store";
-import { toIsoDate } from "@/lib/date";
+import type { DayAssignment } from "../../planner/lib/day-assignment-store";
+import { loadGoals } from "../../goals/lib/goal-store";
+import { loadDayAssignments } from "../../planner/lib/day-assignment-store";
+import { toIsoDate } from "../../../lib/date";
 import type { Prayer } from "@/features/shuls/types/minyan";
 
 const PREBUILT_PRAYER_IDS: Record<Prayer, string> = {
@@ -18,6 +18,7 @@ const PRAYER_TITLE_KEYWORDS: Record<Prayer, string[]> = {
 };
 
 export function findPrayerGoal(goals: Goal[], prayer: Prayer): Goal | null {
+  goals = goals.filter(g => g.status === "ongoing" && !g.deletedAt);
   const prebuilt = goals.find((g) => g.id === PREBUILT_PRAYER_IDS[prayer]);
   if (prebuilt) return prebuilt;
   const keywords = PRAYER_TITLE_KEYWORDS[prayer];

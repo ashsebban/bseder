@@ -6,7 +6,7 @@ import {
   loadCalendarPreferencesFromStorage,
   saveCalendarPreferencesToStorage,
 } from "@/features/settings/lib/calendar-preferences";
-import { normalizeCalendarPreferences } from "@/features/settings/lib/calendar-preference-utils";
+import { normalizeCalendarPreferences, mergeCalendarPreferences } from "@/features/settings/lib/calendar-preference-utils";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 
 function isBrowser() {
@@ -32,14 +32,7 @@ export function useCalendarPreferences(
 
     try {
       const parsed = loadCalendarPreferencesFromStorage(storageScope);
-      if (parsed) {
-        setPreferencesState(normalizeCalendarPreferences({
-          ...(initialPreferences ?? {}),
-          ...parsed,
-        }));
-      } else if (initialPreferences) {
-        setPreferencesState(normalizeCalendarPreferences(initialPreferences));
-      }
+      setPreferencesState(mergeCalendarPreferences(initialPreferences, parsed));
     } catch {
       // Ignore malformed saved preferences and fall back to defaults.
     } finally {

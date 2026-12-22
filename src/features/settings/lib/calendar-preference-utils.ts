@@ -1,5 +1,6 @@
+import { customLocationSchema } from "./custom-location";
 import type { UserPreferences } from "@prisma/client";
-import { defaultCalendarPreferences } from "@/features/settings/lib/calendar-preferences";
+import { defaultCalendarPreferences } from "./calendar-preferences";
 import type {
   CalendarPreferences,
   CalendarTimeFormat,
@@ -8,7 +9,7 @@ import type {
   HavdalahMode,
   ObservanceLevel,
   HebrewDateFormat,
-} from "@/features/settings/types/calendar-preferences";
+} from "../types/calendar-preferences";
 
 function isTimeFormat(value: unknown): value is CalendarTimeFormat {
   return value === "12h" || value === "24h";
@@ -56,7 +57,7 @@ export function normalizeCalendarPreferences(raw: Partial<CalendarPreferences>):
     observanceLevel: isObservanceLevel(raw.observanceLevel) ? raw.observanceLevel : defaultCalendarPreferences.observanceLevel,
     timeFormat: isTimeFormat(raw.timeFormat) ? raw.timeFormat : defaultCalendarPreferences.timeFormat,
     havdalahOpinion: isHavdalahOpinion(raw.havdalahOpinion) ? raw.havdalahOpinion : defaultCalendarPreferences.havdalahOpinion,
-    weekStartsOn: 0,
+    weekStartsOn: 0 as const,
     defaultView: isDefaultView(raw.defaultView) ? raw.defaultView : defaultCalendarPreferences.defaultView,
     timelineSnapMins: isTimelineSnapMins(raw.timelineSnapMins) ? raw.timelineSnapMins : defaultCalendarPreferences.timelineSnapMins,
     timelineDefaultDurationMins: isTimelineDefaultDurationMins(raw.timelineDefaultDurationMins)
@@ -70,7 +71,8 @@ export function normalizeCalendarPreferences(raw: Partial<CalendarPreferences>):
     showHebrewDatesOnGoals: raw.showHebrewDatesOnGoals ?? defaultCalendarPreferences.showHebrewDatesOnGoals,
     hebrewDateFormat: isHebrewDateFormat(raw.hebrewDateFormat) ? raw.hebrewDateFormat : defaultCalendarPreferences.hebrewDateFormat,
     hebrewDateIncludeYear: raw.hebrewDateIncludeYear ?? defaultCalendarPreferences.hebrewDateIncludeYear,
-    customLocation: raw.customLocation,
+    customLocation: customLocationSchema.safeParse(raw.customLocation).success ? raw.customLocation : undefined,
+    missedBehavior: raw.missedBehavior === "forgive" ? "forgive" : "punish",
   };
 }
 
@@ -79,12 +81,14 @@ export function calendarPreferencesFromUserPreferences(preferences: UserPreferen
 
   return normalizeCalendarPreferences({
     locationKey: preferences.locationKey,
+    customLocation: customLocationSchema.safeParse(preferences.customLocation).success ? preferences.customLocation as unknown as CalendarPreferences["customLocation"] : undefined,
+    missedBehavior: preferences.missedBehavior === "forgive" ? "forgive" : "punish",
     nusach: isNusach(preferences.nusach) ? preferences.nusach : undefined,
     havdalahMode: isHavdalahMode(preferences.havdalahMode) ? preferences.havdalahMode : undefined,
     observanceLevel: isObservanceLevel(preferences.observanceLevel) ? preferences.observanceLevel : undefined,
     timeFormat: isTimeFormat(preferences.timeFormat) ? preferences.timeFormat : undefined,
     showHebrewDates: preferences.showHebrewDates,
-    weekStartsOn: 0,
+    weekStartsOn: 0 as const,
     defaultView: isDefaultView(preferences.defaultView) ? preferences.defaultView : undefined,
     showParsha: preferences.showParsha,
     showRoshChodesh: preferences.showRoshChodesh,
@@ -101,15 +105,21 @@ export function calendarPreferencesFromUserPreferences(preferences: UserPreferen
   });
 }
 
+export function mergeCalendarPreferences(initial: Partial<CalendarPreferences> | undefined, local: Partial<CalendarPreferences> | null | undefined): CalendarPreferences {
+  return normalizeCalendarPreferences(initial && Object.keys(initial).length > 0 ? { ...local, ...initial } : local ?? {});
+}
+
 export function toPersistedCalendarPreferences(preferences: CalendarPreferences) {
   return {
     locationKey: preferences.locationKey,
+    customLocation: preferences.customLocation ?? null,
+    missedBehavior: preferences.missedBehavior,
     nusach: preferences.nusach,
     havdalahMode: preferences.havdalahMode,
     observanceLevel: preferences.observanceLevel,
     timeFormat: preferences.timeFormat,
     showHebrewDates: preferences.showHebrewDates,
-    weekStartsOn: 0,
+    weekStartsOn: 0 as const,
     defaultView: preferences.defaultView,
     showParsha: preferences.showParsha,
     showRoshChodesh: preferences.showRoshChodesh,
