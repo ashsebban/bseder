@@ -41,6 +41,11 @@ function writeBaseline(scope: string, kind: string, snapshot: string) {
   } catch {}
 }
 
+// The server's answer when a save was based on an out-of-date copy (see app/api/goals/route.ts).
+function isStaleCopyError(err: unknown) {
+  return err instanceof Error && err.message.includes("Sync conflict: server data changed");
+}
+
 export function useGoalsSync(storageScope: string) {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [dayAssignments, setDayAssignments] = useState<DayAssignment[]>([]);
@@ -67,6 +72,7 @@ export function useGoalsSync(storageScope: string) {
   const acknowledgedGoals = useRef<string | null>(null);
   const acknowledgedAssignments = useRef<string | null>(null);
   const assignmentsSnapshotRef = useRef("[]");
+  const autoMerges = useRef(0);
 
   useEffect(() => {
     goalsSnapshotRef.current = JSON.stringify(goals);
@@ -320,71 +326,99 @@ export function useGoalsSync(storageScope: string) {
     };
   }, [storageLoaded, storageScope, retryCount]);
 
-  // Serialize writes: a new assignment must never arrive before its goal.
+  // Sends whatever this device changed since the server last acknowledged it. Every write
+  // carries the revision it was based on, so the server refuses a write made from an
+  // out-of-date copy instead of letting it delete what another device saved.
+  // Serialized: a new assignment must never arrive before its goal.
+  const save = useRef<(options: { signal?: AbortSignal; keepalive?: boolean; isCancelled?: () => boolean }) => void>(() => {});
+  save.current = ({ signal, keepalive, isCancelled = () => false }) => {
+    if (!storageLoaded || !serverHydrated) return;
+    saveQueue.current = saveQueue.current
+      .catch(() => {})
+      .then(async () => {
+        if (isCancelled() || activeScope.current !== storageScope) return;
+        const goalSnapshot = JSON.stringify(goals);
+        const goalIds = new Set(goals.map((g) => g.id));
+        const assignments = getPersistableDayAssignments(
+          dayAssignments,
+        ).filter((a) => goalIds.has(a.goalId));
+        const assignmentSnapshot = JSON.stringify(assignments);
+        try {
+          if (goalSnapshot !== acknowledgedGoals.current) {
+            const result = await fetchApi<{ revision: string }>(
+              "/api/goals",
+              {
+                method: "PUT",
+                headers: { "X-Sync-Revision": goalRevision.current! },
+                body: JSON.stringify({ goals }),
+                signal,
+                keepalive,
+              },
+            );
+            if (activeScope.current !== storageScope) return;
+            goalRevision.current = result.revision;
+            acknowledgedGoals.current = goalSnapshot;
+            writeBaseline(storageScope, "goals", goalSnapshot);
+            if (isCancelled()) return;
+          }
+          if (assignmentSnapshot !== acknowledgedAssignments.current) {
+            const result = await fetchApi<{ revision: string }>(
+              "/api/assignments",
+              {
+                method: "PUT",
+                headers: { "X-Sync-Revision": assignmentRevision.current! },
+                body: JSON.stringify({ assignments }),
+                signal,
+                keepalive,
+              },
+            );
+            if (activeScope.current !== storageScope) return;
+            assignmentRevision.current = result.revision;
+            acknowledgedAssignments.current = assignmentSnapshot;
+            writeBaseline(storageScope, "assignments", assignmentSnapshot);
+            if (isCancelled()) return;
+          }
+          autoMerges.current = 0;
+          if (!isCancelled()) setSyncError(null);
+        } catch (err) {
+          if (activeScope.current !== storageScope || isAbortError(err)) return;
+          setHydratedScope(null);
+          // Another device saved first. Load its copy and merge this device's changes into
+          // it; the merge asks you to choose only when both changed the same record. One
+          // automatic try at a time, so two devices can't keep refusing each other forever.
+          if (isStaleCopyError(err) && autoMerges.current < 3) {
+            autoMerges.current += 1;
+            setRetryCount((n) => n + 1);
+            return;
+          }
+          setSyncError("Changes could not be synced. Retry when connected.");
+        }
+      });
+  };
+
   useEffect(() => {
     if (!storageLoaded || !serverHydrated) return;
     let cancelled = false;
     const controller = new AbortController();
     const t = setTimeout(() => {
-      saveQueue.current = saveQueue.current
-        .catch(() => {})
-        .then(async () => {
-          if (cancelled || activeScope.current !== storageScope) return;
-          const goalSnapshot = JSON.stringify(goals);
-          const goalIds = new Set(goals.map((g) => g.id));
-          const assignments = getPersistableDayAssignments(
-            dayAssignments,
-          ).filter((a) => goalIds.has(a.goalId));
-          const assignmentSnapshot = JSON.stringify(assignments);
-          try {
-            if (goalSnapshot !== acknowledgedGoals.current) {
-              const result = await fetchApi<{ revision: string }>(
-                "/api/goals",
-                {
-                  method: "PUT",
-                  headers: { "X-Sync-Revision": goalRevision.current! },
-                  body: JSON.stringify({ goals }),
-                  signal: controller.signal,
-                },
-              );
-              if (activeScope.current !== storageScope) return;
-              goalRevision.current = result.revision;
-              acknowledgedGoals.current = goalSnapshot;
-              writeBaseline(storageScope, "goals", goalSnapshot);
-              if (cancelled) return;
-            }
-            if (assignmentSnapshot !== acknowledgedAssignments.current) {
-              const result = await fetchApi<{ revision: string }>(
-                "/api/assignments",
-                {
-                  method: "PUT",
-                  headers: { "X-Sync-Revision": assignmentRevision.current! },
-                  body: JSON.stringify({ assignments }),
-                  signal: controller.signal,
-                },
-              );
-              if (activeScope.current !== storageScope) return;
-              assignmentRevision.current = result.revision;
-              acknowledgedAssignments.current = assignmentSnapshot;
-              writeBaseline(storageScope, "assignments", assignmentSnapshot);
-              if (cancelled) return;
-            }
-            if (!cancelled) setSyncError(null);
-          } catch (err) {
-            if (activeScope.current === storageScope && !isAbortError(err)) {
-              setSyncError(
-                "Changes could not be synced. Retry when connected.",
-              );
-              setHydratedScope(null);
-            }
-          }
-        });
+      save.current({ signal: controller.signal, isCancelled: () => cancelled });
     }, 750);
     return () => {
       cancelled = true;
       clearTimeout(t);
     };
   }, [goals, dayAssignments, storageLoaded, serverHydrated, retryCount]);
+
+  // When the tab is hidden (switching apps on a phone, closing the tab), send unsaved changes
+  // now rather than after the usual delay. keepalive lets the request finish as the page goes.
+  // Anything that still doesn't arrive stays in this browser and is merged on the next visit.
+  useEffect(() => {
+    const flush = () => {
+      if (document.visibilityState === "hidden") save.current({ keepalive: true });
+    };
+    document.addEventListener("visibilitychange", flush);
+    return () => document.removeEventListener("visibilitychange", flush);
+  }, []);
 
   useEffect(() => {
     const retry = () => setRetryCount((n) => n + 1);

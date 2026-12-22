@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ChevronDown, Plus, Compass, Target, ChartNoAxesCombined, SlidersHorizontal, CloudOff } from "lucide-react";
+import { ChevronDown, Plus, Compass, Target, ChartNoAxesCombined, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { MobileGoalsProgress } from "@/features/goals/components/mobile-goals-progress";
 import { Card } from "@/components/ui/card";
 import { Drawer } from "@/components/ui/drawer";
 import { GoalRow } from "@/features/goals/components/goal-row";
-import { SyncReview } from "./sync-review";
+import { SyncPausedBanner } from "./sync-paused-banner";
 import { ManageGoals, remember } from "./manage-goals";
 import { backup, weeklyDates, exempt, type HistoryState } from "../lib/history-edits";
 import { GoalDetails } from "@/features/goals/components/goal-details";
@@ -415,14 +415,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
           {([{id:"goals",label:"My goals",Icon:Target},{id:"progress",label:"Progress",Icon:ChartNoAxesCombined}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-pressed={section===id} onClick={()=>setSection(id)} className={cn("flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold",section===id?"bg-white text-brand shadow-sm theme-active":"text-text-muted")}><Icon className="h-4 w-4"/>{label}</button>)}
         </div>
       </div>
-      {syncError&&<section role="status" className="mb-3 rounded-2xl border border-line bg-surface p-3 text-sm">
-        <h2 className="flex items-center gap-2 font-semibold"><CloudOff size={17} aria-hidden/>Sync paused</h2>
-        <p className="mb-2 mt-1 text-text-muted">{syncError}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          {review&&<SyncReview snapshot={review} resolve={resolve}/>}
-          <button className="min-h-11 rounded-xl border border-line px-3 font-semibold" onClick={retrySync}>Retry sync</button>
-        </div>
-      </section>}
+      <SyncPausedBanner syncError={syncError} review={review} resolve={resolve} retrySync={retrySync}/>
       {manage!==null&&serverHydrated&&!syncError&&<ManageGoals scope={storageScope} state={state} today={todayIso} focus={manage} apply={apply} close={()=>setManage(null)} open={g=>{setManage(null);setDetailGoalId(g.id);}}/>}
       {section==="progress" && <div><MobileGoalsProgress showStreaks={devicePrefs.showStreaks} goals={goals} assignments={dayAssignments} loaded={storageLoaded} preferences={preferences} storageScope={storageScope} onOpenGoal={setDetailGoalId} /></div>}
       {section==="goals" && <div className="space-y-2">
