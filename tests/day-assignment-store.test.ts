@@ -4,8 +4,18 @@ import assert from "node:assert/strict";
 import {
   DAY_ASSIGNMENTS_STORAGE_UPDATED_EVENT,
   saveDayAssignments,
+  getPersistableDayAssignments,
   type DayAssignment,
 } from "../src/features/planner/lib/day-assignment-store";
+
+test("completed recurring occurrences persist even without a scheduled time", () => {
+  const completed: DayAssignment = {
+    id: "generated:goal:2026-06-04", goalId: "goal", date: "2026-06-04",
+    generated: true, completed: true,
+  };
+  const virtual: DayAssignment = { ...completed, id: "generated:goal:2026-06-05", date: "2026-06-05", completed: false };
+  assert.deepEqual(getPersistableDayAssignments([completed, virtual]), [completed]);
+});
 
 function makeStorage() {
   const values = new Map<string, string>();
