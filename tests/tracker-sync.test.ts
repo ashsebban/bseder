@@ -27,6 +27,15 @@ test("audit fields, date ordering and row ordering do not block first sync", () 
   assert.equal(plan.differences.length, 0);
   assert.equal(plan.goals.length, 2);
 });
+test("on a first sync, goals only this device has (e.g. from onboarding) are kept without review", () => {
+  const starter = { ...g, id: "starter" };
+  const plan = planTrackerSync({
+    goals: { base: null, local: [starter], server: [] },
+    assignments,
+  });
+  assert.equal(plan.differences.length, 0);
+  assert.deepEqual(plan.goals.map((goal) => goal.id), ["starter"]);
+});
 test("a changed timestamp does not conflict with an unrelated phone edit", () => {
   const plan = planTrackerSync({
     goals: {

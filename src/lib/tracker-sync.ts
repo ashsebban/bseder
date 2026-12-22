@@ -151,6 +151,13 @@ export function planTrackerSync(
         rows.push(theirs);
         continue;
       }
+      // This device has never synced, and has something the server has never seen (e.g.
+      // starter goals saved during onboarding). Keep and upload it: without a last-synced
+      // copy there is no sign it was deleted elsewhere, and losing it would be worse.
+      if (!base && mine && !theirs) {
+        rows.push(mine);
+        continue;
+      }
       if (base && value(before) === value(mine)) {
         if (theirs) rows.push(theirs);
         continue;
