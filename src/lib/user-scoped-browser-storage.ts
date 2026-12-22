@@ -10,6 +10,8 @@ const LEGACY_PLANNER_STORAGE_KEYS = [
 ] as const;
 
 const SCOPED_PLANNER_STORAGE_BASE_KEYS = [
+  "beseder.server-synced-records.v1",
+  "beseder.favorite-shuls",
   "steinberg_goals.v1",
   "steinberg_day_assignments.v1",
   "steinberg_goal_order.v1",

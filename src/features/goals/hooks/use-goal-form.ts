@@ -155,6 +155,20 @@ export function useGoalForm({
 
   function handleSave() {
     const goal: Goal = {
+      userId: existingGoal?.userId,
+      parentGoalId: existingGoal?.parentGoalId,
+      description: existingGoal?.description,
+      emoji: existingGoal?.emoji,
+      totalTarget: existingGoal?.totalTarget,
+      milestones: existingGoal?.milestones,
+      source: existingGoal?.source,
+      presetId: existingGoal?.presetId,
+      adhoc: existingGoal?.adhoc,
+      createdAt: existingGoal?.createdAt,
+      completedAt: existingGoal?.completedAt,
+      pausedAt: existingGoal?.pausedAt,
+      measure: goalType === "quantified" ? "numeric" : "binary",
+      failureMode: killOnMiss ? "kill_streak" : onMiss === "track" ? "punishing" : "forgiving",
       id: existingGoal?.id ?? crypto.randomUUID(),
       title: title.trim() || "Untitled goal",
       cadence,

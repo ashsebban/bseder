@@ -21,6 +21,7 @@ import {
   saveCalendarPreferencesToStorage,
 } from "@/features/settings/lib/calendar-preferences";
 import { saveGoals, loadGoals } from "@/features/goals/lib/goal-store";
+import { fetchApi } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import type { CalendarPreferences, CustomLocation } from "@/features/settings/types/calendar-preferences";
 import type { Goal } from "@/features/goals/types/goal";
@@ -113,9 +114,17 @@ export function OnboardingWizard({ initialStorageScope }: { initialStorageScope?
     setLoading(true);
     setError(null);
     try {
+      if (selectedGoals.length > 0) {
+        const { goals: serverGoals } = await fetchApi<{ goals: Goal[] }>("/api/goals");
+        await fetchApi("/api/goals", {
+          method: "PUT",
+          body: JSON.stringify({ goals: mergeGoalsById(serverGoals, selectedGoals) }),
+        });
+      }
       const result = await completeOnboarding({
         displayName,
         locationKey,
+        customLocation,
         weekStartsOn: 0,
         timeFormat: "12h",
         havdalahOpinion,
