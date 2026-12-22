@@ -413,6 +413,8 @@ model Assignment {
 
   originalDate DateTime? @db.Date
   note         String?   @db.Text
+  // Where it happens, e.g. a shul's name and address from the Shuls page.
+  location     String?   @db.VarChar(300)
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt

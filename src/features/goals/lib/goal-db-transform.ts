@@ -289,6 +289,7 @@ export function dbRecordToDayAssignment(record: AssignmentRow): DayAssignment {
     targetAmount: record.targetAmount ?? undefined,
     scheduledTime: record.scheduledTime ?? undefined,
     durationMins: record.durationMins ?? undefined,
+    location: record.location ?? undefined,
     completed: record.completed,
     completedAt: dateTimeToHHMM(record.completedAt),
     ...(["logged_time", "logged_late"].includes(record.materializedReason ?? "") ? {

@@ -1,19 +1,14 @@
 import { prayerMinutes } from "../../calendar/lib/schedule-rules";
 import type { Goal } from "@/features/goals/types/goal";
 import type { DayAssignment } from "@/features/planner/lib/day-assignment-store";
-import { loadGoals, saveGoals } from "@/features/goals/lib/goal-store";
-import { loadDayAssignments, saveDayAssignments } from "@/features/planner/lib/day-assignment-store";
 import { findPrayerGoal } from "@/features/shuls/lib/prayer-completion";
 import type { Prayer } from "@/features/shuls/types/minyan";
 import { getPrayerLabel } from "@/features/shuls/lib/prayer-detector";
 import { toIsoDate } from "@/lib/date";
 
-function generateId(): string {
-  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
-}
+const generateId = () => crypto.randomUUID();
 
 export interface AddMinyanParams {
-  storageScope: string;
   prayer: Prayer;
   shulName: string;
   address: string;
@@ -31,19 +26,20 @@ export type AddMinyanResult = {
   shulName: string;
 };
 
-export function addMinyanToCalendar({
-  storageScope,
+/**
+ * Put a minyan on the calendar: returns the new goal and session lists, which the caller
+ * saves (the Shuls page saves them through useGoalsSync, so they reach the server).
+ */
+export function addMinyanToCalendar(goals: Goal[], assignments: DayAssignment[], {
   prayer,
   shulName,
   address,
   time,
   durationMins: requestedDuration,
   date,
-}: AddMinyanParams): AddMinyanResult {
+}: AddMinyanParams): { goals: Goal[]; assignments: DayAssignment[]; result: AddMinyanResult } {
   const isoDate = date ?? toIsoDate(new Date());
   const durationMins = requestedDuration ?? prayerMinutes(prayer, isoDate);
-  const goals = loadGoals(storageScope);
-  const assignments = loadDayAssignments(storageScope);
   const locationLabel = [shulName, address].filter(Boolean).join(" · ");
 
   // Prefer the user's existing prayer goal (prebuilt or user-created) over creating a new adhoc one.
@@ -63,15 +59,14 @@ export function addMinyanToCalendar({
           ? { ...a, scheduledTime: time, durationMins: requestedDuration ?? a.durationMins ?? durationMins, location: locationLabel }
           : a,
       );
-      saveDayAssignments(storageScope, updated);
-      return {
+      return { goals, assignments: updated, result: {
         kind: "replaced",
         assignmentId: existingAssignment.id,
         goalTitle: existingGoal.title,
         prayer,
         time,
         shulName,
-      };
+      } };
     } else {
       const newAssignment: DayAssignment = {
         id: generateId(),
@@ -82,15 +77,14 @@ export function addMinyanToCalendar({
         durationMins,
         location: locationLabel,
       };
-      saveDayAssignments(storageScope, [...assignments, newAssignment]);
-      return {
+      return { goals, assignments: [...assignments, newAssignment], result: {
         kind: "created",
         assignmentId: newAssignment.id,
         goalTitle: existingGoal.title,
         prayer,
         time,
         shulName,
-      };
+      } };
     }
   }
 
@@ -113,14 +107,12 @@ export function addMinyanToCalendar({
     durationMins,
     location: locationLabel,
   };
-  saveGoals(storageScope, [...goals, newGoal]);
-  saveDayAssignments(storageScope, [...assignments, newAssignment]);
-  return {
+  return { goals: [...goals, newGoal], assignments: [...assignments, newAssignment], result: {
     kind: "adhoc",
     assignmentId: newAssignment.id,
     goalTitle: newGoal.title,
     prayer,
     time,
     shulName,
-  };
+  } };
 }
