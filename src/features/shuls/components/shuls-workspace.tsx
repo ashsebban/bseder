@@ -9,6 +9,7 @@ import type { CalendarPreferences } from "@/features/settings/types/calendar-pre
 import { calendarLocationOptions, resolveLocation } from "@/features/calendar/lib/locations";
 import { computeDayZmanim } from "@/features/calendar/lib/zmanim";
 import { addMinyanToCalendar } from "@/features/shuls/lib/add-minyan-to-calendar";
+import { useGoalsSync } from "@/features/goals/hooks/use-goals-sync";
 import { pickMinyan,isSelectableMinyan } from "@/features/shuls/lib/minyan-selection";
 import { isSavedShul, shulIds } from "@/features/shuls/lib/consolidate-shuls";
 import { addFavorite, getFavoriteIds, removeFavorite } from "@/features/shuls/lib/favorites";
@@ -134,6 +135,8 @@ function formatLeaveHint(minutesUntil: number, route: RouteInsight,bufferMins=2)
 }
 
 export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
+  // Adding a minyan saves through the same sync as the planner, so it reaches the server now.
+  const { goals: calendarGoals, setGoals: setCalendarGoals, dayAssignments: calendarAssignments, setDayAssignments: setCalendarAssignments, storageLoaded: calendarLoaded } = useGoalsSync(storageScope);
   const toast = useToast();
   const listRef = useRef<HTMLDivElement>(null);
   const [clusterIds,setClusterIds]=useState<string[]>([]);
@@ -463,15 +466,17 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   }
 
   function handleAdd(occurrence: MinyanOccurrence) {
-    if(addedKeys.has(occurrence.key)||!isSelectableMinyan(occurrence,dateOffset))return;
-    const result = addMinyanToCalendar({
-      storageScope,
+    if(!calendarLoaded||addedKeys.has(occurrence.key)||!isSelectableMinyan(occurrence,dateOffset))return;
+    const planned = addMinyanToCalendar(calendarGoals, calendarAssignments, {
       prayer: occurrence.prayer,
       shulName: occurrence.shulName,
       address: occurrence.address,
       time: occurrence.time,
       date: targetIsoDate,
     });
+    const { result } = planned;
+    setCalendarGoals(planned.goals);
+    setCalendarAssignments(planned.assignments);
 
     setAddedKeys(new Set([occurrence.key]));
 

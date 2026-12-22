@@ -85,6 +85,7 @@ type NormalizedAssignment = {
   materializedReason: string | null;
   originalDate: string | null;
   note: string | null;
+  location: string | null;
 };
 
 function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
@@ -92,7 +93,7 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
 
   for (const item of assignments) {
     if (!item || typeof item !== "object") throw new ApiRouteError("Invalid assignment entry", 400);
-    const a = item as Partial<Assignment> & { skipped?: boolean; markedMissed?: boolean; loggedDate?: string; completedAfterWindow?: boolean; replacedAutoDate?: string };
+    const a = item as Partial<Assignment> & { location?: unknown; skipped?: boolean; markedMissed?: boolean; loggedDate?: string; completedAfterWindow?: boolean; replacedAutoDate?: string };
 
     // Skip generated virtual assignments — they have no id or have "virtual:" prefix
     if (!validClientId(a.id)) throw new ApiRouteError("Invalid assignment identifier", 400);
@@ -120,6 +121,7 @@ function normalizeAssignments(assignments: unknown[]): NormalizedAssignment[] {
       materializedReason: loggedDate ? completionReason(loggedDate, toSafeHHMM(a.completedAt), a.completedAfterWindow === true) : typeof a.materializedReason === "string" ? a.materializedReason : null,
       originalDate: isIsoDate(a.replacedAutoDate) ? a.replacedAutoDate : isIsoDate(a.originalDate) ? a.originalDate : null,
       note: typeof a.note === "string" ? a.note.slice(0, 1000) : null,
+      location: typeof a.location === "string" && a.location.trim() ? a.location.trim().slice(0, 300) : null,
     });
   }
 
@@ -207,6 +209,7 @@ export const PUT = withApiHandler(async (request: Request) => {
         materializedReason: a.materializedReason,
         originalDate: a.originalDate ? isoToUtcDate(a.originalDate) : null,
         note: a.note,
+        location: a.location,
         deletedAt: null,
       };
       await tx.assignment.upsert({
