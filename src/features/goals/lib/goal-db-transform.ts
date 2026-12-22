@@ -67,6 +67,9 @@ function measureToLegacyType(measure: string): GoalType {
 
 function normalizeFailureMode(goal: Goal): GoalFailureMode {
   if (goal.failureMode) return goal.failureMode;
+  if (goal.killOnMiss) return "kill_streak";
+  if (goal.onMiss === "track") return "punishing";
+  if (goal.onMiss === "ignore") return "forgiving";
   if (goal.ifUnfinished === "kill-streak" || goal.killOnMiss) return "kill_streak";
   if (goal.ifUnfinished === "track-failure") return "punishing";
   return "forgiving";
@@ -191,6 +194,7 @@ export function dbRecordToGoal(record: GoalWithRelations): Goal {
     totalTarget: record.totalTarget ?? undefined,
     current: undefined,
     failureMode,
+    onMiss: failureMode === "forgiving" ? "ignore" : "track",
     carryover,
     ifUnfinished: legacyIfUnfinished(record.failureMode, record.carryover),
     killOnMiss: record.failureMode === "kill_streak" || undefined,
@@ -244,6 +248,9 @@ export function dayAssignmentToDbCreate(
     status: da.skipped ? "skipped" : da.completed ? "completed" : "planned",
     materializedReason: da.generated ? null : da.completed ? "user_completed" : "user_scheduled",
     originalDate: da.replacedAutoDate ? isoToDate(da.replacedAutoDate) ?? null : null,
+    sessionGroupId: da.sessionGroupId ?? null,
+    location: da.location ?? null,
+    completedAfterWindow: da.completedAfterWindow ?? false,
   };
 }
 
@@ -281,7 +288,7 @@ export function dbRecordToAssignment(record: AssignmentRow): Assignment {
 
 export function dbRecordToDayAssignment(record: AssignmentRow): DayAssignment {
   return {
-    id: record.id,
+    id: record.clientId ?? record.id,
     goalId: record.goalId,
     date: dateToIso(record.date)!,
     occurrenceDate: dateToIso(record.occurrenceDate),
@@ -293,6 +300,9 @@ export function dbRecordToDayAssignment(record: AssignmentRow): DayAssignment {
     completedAt: dateTimeToHHMM(record.completedAt),
     replacedAutoDate: dateToIso(record.originalDate),
     skipped: record.status === "skipped" || undefined,
+    sessionGroupId: record.sessionGroupId ?? undefined,
+    location: record.location ?? undefined,
+    completedAfterWindow: record.completedAfterWindow || undefined,
   };
 }
 

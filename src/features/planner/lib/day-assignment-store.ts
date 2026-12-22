@@ -74,12 +74,13 @@ function dispatchDayAssignmentsStorageUpdated(storageScope: string, assignments:
 
 type PersistableAssignmentLike = Pick<
   Partial<DayAssignment>,
-  "id" | "generated" | "replacedAutoDate" | "scheduledTime" | "durationMins" | "sessionGroupId" | "skipped"
+  "id" | "generated" | "replacedAutoDate" | "scheduledTime" | "durationMins" | "sessionGroupId" | "skipped" | "completed"
 >;
 
 export function isEphemeralGeneratedAssignment(assignment: PersistableAssignmentLike): boolean {
   return (
     assignment.generated === true &&
+    assignment.completed !== true &&
     assignment.replacedAutoDate === undefined &&
     assignment.scheduledTime === undefined &&
     assignment.durationMins === undefined &&
