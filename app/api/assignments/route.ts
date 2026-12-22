@@ -182,19 +182,14 @@ export const PUT = withApiHandler(async (request: Request) => {
     const stored = (await tx.assignment.findMany({
       where: { userId }, select: { id: true, clientId: true, goalId: true, date: true },
     })).map(row => ({ ...row, date: row.date.toISOString().slice(0, 10) }));
-    const storedIds = new Set(stored.map(row => row.id));
     const resolved = assignments.map(a => {
       const goal = ownGoals.get(a.goalId);
       if (!goal) throw new ApiRouteError("Unknown goal in assignment snapshot", 409);
       return { a, goal };
     });
-    // One row per goal and day (deleted rows included): a new id for a day that
-    // already has a row takes that row over instead of colliding with it.
+    // A new id for a day that has a free row (usually a deleted one) reuses it.
     const plan = planAssignmentRows(resolved.map(({ a, goal }) => ({ id: a.id, goalId: goal.id, date: a.date })), stored, randomUUID);
     if (!plan.ok) throw new ApiRouteError(plan.reason, 409);
-    if (plan.evict.length) await tx.assignment.deleteMany({ where: { userId, id: { in: plan.evict } } });
-    // Update existing rows before creating new ones, so a row moving off a day frees it first.
-    resolved.sort((x, y) => Number(!storedIds.has(plan.rowIds.get(x.a.id)!)) - Number(!storedIds.has(plan.rowIds.get(y.a.id)!)));
     const incomingDbIds: string[] = [];
     for (const { a, goal } of resolved) {
       const id = plan.rowIds.get(a.id)!;
@@ -235,9 +230,6 @@ export const PUT = withApiHandler(async (request: Request) => {
       revision = await syncAssignments();
       break;
     } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-        throw new ApiRouteError("Two assignments for the same goal and day", 409);
-      }
       if (attempt === MAX_TRANSACTION_ATTEMPTS || !isRetryableTransactionError(error)) {
         throw error;
       }

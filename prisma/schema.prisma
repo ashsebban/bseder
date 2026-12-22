@@ -367,8 +367,8 @@ model GoalStatusHistory {
 //   A row only exists when something happened: user completed, partially
 //   progressed, scheduled, rescheduled, or skipped the occurrence.
 //   "Pending" occurrences are computed virtually by getDayInstances().
-//   Use Prisma upsert on all writes — the @@unique([goalId, date]) constraint
-//   ensures there is never more than one row per (goal, day).
+//   A goal can have more than one row on a day: a goal with a number target
+//   (e.g. pages) can be split into several sessions ("Add more").
 model Assignment {
   id     String @id @default(uuid()) @db.Char(36)
   clientId String? @db.VarChar(191)
@@ -422,7 +422,7 @@ model Assignment {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, clientId])
-  @@unique([goalId, date])
+  @@index([goalId, date])
   @@index([userId, date])
   @@index([userId, hebrewYear, hebrewMonth, hebrewDay])
   @@index([goalId, status])
