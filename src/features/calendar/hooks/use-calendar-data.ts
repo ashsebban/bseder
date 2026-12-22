@@ -14,6 +14,7 @@ import {
   createDayAssignmentId,
   getPersistableDayAssignments,
   areDayAssignmentsEqual,
+  toDurableAssignment,
 } from "@/features/planner/lib/day-assignment-store";
 import { loadGoalOrder, saveGoalOrder, reorderGlobal } from "@/features/planner/lib/goal-order-store";
 import { buildExcludedDates, computeDayProgress } from "@/features/goals/lib/goal-progress";
@@ -833,7 +834,7 @@ export function useCalendarData({
           return getGoalTimeStateForNow(goal, zmanim, true, fakeNow) === "expired" ? true : undefined;
         })();
         return {
-          ...a,
+          ...(time ? toDurableAssignment(a) : a),
           occurrenceDate: occurrenceDate === a.date ? undefined : occurrenceDate,
           periodKey: goal ? computePeriodKey(goal.cadence, new Date(`${occurrenceDate}T00:00:00`)) : a.periodKey,
           ...(details && { durationMins: details.duration, location: details.venue }),
@@ -866,7 +867,7 @@ export function useCalendarData({
 
   const setDuration = useCallback((assignmentId: string, durationMins: number) => {
     setDayAssignments((prev) => {
-      const updated = prev.map((a) => a.id === assignmentId ? { ...a, durationMins } : a);
+      const updated = prev.map((a) => a.id === assignmentId ? { ...toDurableAssignment(a), durationMins } : a);
       persistDayAssignments(updated);
       return updated;
     });
