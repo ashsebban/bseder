@@ -3,6 +3,8 @@
 import bcrypt from "bcryptjs";
 import { isValidPasswordInput } from "@/lib/auth-security";
 import { auth } from "@/lib/auth";
+import { passwordVersionProof } from "@/lib/password-version";
+import { calendarPreferencesInput, profileNameInput } from "@/features/settings/lib/settings-input";
 import { db } from "@/lib/db";
 import { findActiveUserById, tombstoneDeletedUser } from "@/lib/active-user";
 
@@ -12,13 +14,14 @@ export async function updateProfile(
 ): Promise<{ error?: string }> {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not authenticated." };
-  if (!displayName.trim()) return { error: "Name cannot be empty." };
+  const name = profileNameInput.safeParse(displayName);
+  if (!name.success) return { error: "Enter a name of 1 to 100 characters." };
   const user = await findActiveUserById(session.user.id);
   if (!user) return { error: "Account not found." };
 
   await db.user.update({
     where: { id: user.id },
-    data: { displayName: displayName.trim() },
+    data: { displayName: name.data },
   });
   return {};
 }
@@ -27,7 +30,7 @@ export async function updateProfile(
 export async function changePassword(
   currentPassword: string,
   newPassword: string,
-): Promise<{ error?: string }> {
+): Promise<{ error?: string; keepSignedIn?: string }> {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not authenticated." };
   if (!isValidPasswordInput(newPassword)) return { error: "Use at least 12 characters and at most 72 UTF-8 bytes." };
@@ -35,20 +38,23 @@ export async function changePassword(
   const user = await findActiveUserById(session.user.id);
   if (!user) return { error: "Account not found." };
 
-  if (!user.passwordHash) {
-    const newHash = await bcrypt.hash(newPassword, 12);
-    await db.user.update({ where: { id: user.id }, data: { passwordHash: newHash } });
-    return {};
+  if (user.passwordHash) {
+    if (!isValidPasswordInput(currentPassword, false)) return { error: "Enter your current password." };
+    const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!valid) return { error: "Current password is incorrect." };
   }
 
-  if (!isValidPasswordInput(currentPassword, false)) return { error: "Enter your current password." };
-
-  const valid = await bcrypt.compare(currentPassword, user.passwordHash);
-  if (!valid) return { error: "Current password is incorrect." };
-
+  // Changing the password signs out every other device that is signed in to this account.
   const newHash = await bcrypt.hash(newPassword, 12);
-  await db.user.update({ where: { id: user.id }, data: { passwordHash: newHash } });
-  return {};
+  const updated = await db.user.update({
+    where: { id: user.id },
+    data: { passwordHash: newHash, passwordVersion: { increment: 1 } },
+    select: { passwordVersion: true },
+  });
+  // This device keeps its login: the page passes this server-made proof to the auth library's
+  // update(), which moves its login to the new password version. (Updating the cookie here instead
+  // would make Next.js re-render the page with the old cookie, which is no longer accepted.)
+  return { keepSignedIn: passwordVersionProof(user.id, updated.passwordVersion) ?? undefined };
 }
 
 // ─── Update Calendar Preferences ───────────────────────────────────────────
@@ -76,13 +82,16 @@ export async function updateCalendarPreferences(
 ): Promise<{ error?: string }> {
   const session = await auth();
   if (!session?.user?.id) return { error: "Not authenticated." };
+  // Only known settings with allowed values reach the database (never nested writes).
+  const parsed = calendarPreferencesInput.safeParse(prefs);
+  if (!parsed.success) return { error: "Those settings could not be saved." };
   const user = await findActiveUserById(session.user.id);
   if (!user) return { error: "Account not found." };
 
   await db.userPreferences.upsert({
     where: { userId: user.id },
-    create: { userId: user.id, ...prefs },
-    update: prefs,
+    create: { ...parsed.data, userId: user.id },
+    update: parsed.data,
   });
   return {};
 }

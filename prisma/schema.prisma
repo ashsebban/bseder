@@ -21,6 +21,8 @@ model User {
   email              String    @unique @db.VarChar(320)
   displayName        String?   @db.VarChar(100)
   passwordHash       String?   @db.VarChar(255)
+  // Goes up on every password change or reset; logins issued with an older value are signed out.
+  passwordVersion    Int       @default(0)
   avatarUrl          String?   @db.VarChar(500)
   subscriptionStatus String    @default("free") @db.VarChar(20)
   isAdmin            Boolean   @default(false)

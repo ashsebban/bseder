@@ -30,6 +30,15 @@ Set as Railway variables on the service: `DATABASE_URL`, `AUTH_SECRET`,
 `BETA_GOOGLE_RECOVERY_EMAIL`. Optional: `MAPBOX_ACCESS_TOKEN` (live drive
 times on the Shuls page), `RESEND_API_KEY` (email).
 
+## Sign-in protections
+
+- Sign-in, sign-up and password-reset attempts are limited per account and per visitor IP
+  address (`src/lib/auth-rate-policy.ts`). There is no app-wide limit, so one person sending
+  many wrong passwords can't lock everyone out. The IP comes from Railway's `X-Real-IP`
+  header; if the app ever moves off Railway, check the new host sets it (or `X-Forwarded-For`).
+- Changing or resetting a password signs out every other device. Each user has a
+  `passwordVersion`; a login made before the latest change is refused.
+
 ## Database backups
 
 The live database is the `MySQL-2EPr` service (schema `beseder_beta`).
