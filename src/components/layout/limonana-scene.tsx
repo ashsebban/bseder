@@ -33,8 +33,6 @@ export function LimonanaScene(){
    const w=Math.max(750,visibleWidth);
    for(const svg of el.querySelectorAll("svg")){
     svg.setAttribute("viewBox",String(360-w/2)+" 0 "+String(w)+" 150");
-    svg.querySelector('[data-lim-edge="left"]')?.setAttribute("transform","translate("+String(360-visibleWidth/2)+" 0)");
-    svg.querySelector('[data-lim-edge="right"]')?.setAttribute("transform","translate("+String(360+visibleWidth/2)+" 0) scale(-1 1)");
    }
   };
   const resize=new ResizeObserver(fit);

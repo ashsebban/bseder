@@ -15,6 +15,11 @@ html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main 
   isolation: isolate;
   background: #c8bde7 var(--lavender-day) center / auto 100% repeat-x;
 }
+/* In dark mode the day picture sits under the night one and would show until the night
+   picture arrives. Only draw it while switching, when the cross-fade needs it. */
+html[data-theme="lavender hills"][data-theme-art="custom"][data-appearance="dark"]:not([data-celestial-motion="on"]) nav[aria-label="Main navigation"] {
+  background: #514773; /* the night picture's average colour, shown until it arrives */
+}
 html[data-theme="lavender hills"] nav[aria-label="Main navigation"]::before,
 html[data-theme="lavender hills"] nav[aria-label="Main navigation"]::after {
   content: "";

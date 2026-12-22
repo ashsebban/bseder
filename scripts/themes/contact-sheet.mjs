@@ -12,6 +12,10 @@
 //   npm run themes:sheet                                     (in another)
 //   open theme-sheet/index.html
 // Options: --url http://127.0.0.1:3000   --only "Kiddush,Challah"   --out theme-sheet
+//          --visit returning (default) | first
+//   returning: the browser has opened the app before, so it remembers the theme (it paints it
+//              before the app's code loads) but has to download the pictures again. Most visits.
+//   first:     a browser that has never opened the app, so the default look shows until the code loads.
 // The first run may need the browser: npx playwright install chromium
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -24,6 +28,8 @@ const arg = (name, fallback) => {
 const BASE = arg("url", "http://127.0.0.1:3000").replace(/\/$/, "");
 const OUT = arg("out", "theme-sheet");
 const ONLY = arg("only", "");
+const VISIT = arg("visit", "returning");
+if (!["returning", "first"].includes(VISIT)) throw new Error(`--visit must be "returning" or "first", not "${VISIT}"`);
 const PAGE = `${BASE}/auth/theme-preview`;
 const VIEWPORT = { width: 1280, height: 720 };
 const STORAGE_KEY = "beseder.appearance.v1";
@@ -64,6 +70,12 @@ async function recordLoad(browser, theme, mode) {
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Network.enable");
+  if (VISIT === "returning") {
+    // Open the app once so the browser remembers the theme, then forget the downloaded files.
+    await page.goto(PAGE, { waitUntil: "networkidle" });
+    await cdp.send("Network.clearBrowserCache");
+    await page.goto("about:blank"); // so the recording does not start on the old page
+  }
   await cdp.send("Network.emulateNetworkConditions", NETWORK);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU_SLOWDOWN });
   const frames = [];
@@ -122,7 +134,18 @@ async function distinctHeaders(tool, frames, box) {
         if (changed / (px.length / 16) <= changedShare) continue;
       }
       last = px;
-      kept.push({ ms: f.ms, src: canvas.toDataURL("image/jpeg", 0.85) });
+      // A "plain band" placeholder: the empty middle of the header (between the links and the
+      // mode button) is one colour along each row, apart from a few falling petals or snowflakes.
+      // Top-to-bottom sky gradients still count as plain.
+      let odd = 0, sampled = 0;
+      for (let y = Math.round(h * 0.1); y < h * 0.9; y += 2) {
+        const row = [];
+        for (let x = Math.round(w * 0.45); x < w * 0.8; x += 2) { const i = (y * w + x) * 4; row.push((px[i] + px[i + 1] + px[i + 2]) / 3); }
+        const mid = [...row].sort((p, q) => p - q)[row.length >> 1];
+        for (const v of row) { sampled++; if (Math.abs(v - mid) > 16) odd++; }
+      }
+      const plain = odd / sampled < 0.03;
+      kept.push({ ms: f.ms, plain, src: canvas.toDataURL("image/jpeg", 0.85) });
     }
     // Always show the first and last pictures; thin out the middle if a theme animates a lot.
     if (kept.length > maxFrames) return [...kept.slice(0, maxFrames - 1), kept[kept.length - 1]];
@@ -158,7 +181,7 @@ for (const theme of names) {
       const file = `img/${base}-load-${i}.jpg`;
       writeFileSync(join(OUT, file), Buffer.from(hdr.src.split(",")[1], "base64"));
       // A frame painted before the theme switched on shows the app's default look.
-      return { file, ms: hdr.ms, beforeTheme: rec.themeMs !== null && hdr.ms < rec.themeMs };
+      return { file, ms: hdr.ms, plain: hdr.plain, beforeTheme: rec.themeMs !== null && hdr.ms < rec.themeMs };
     });
     writeFileSync(join(OUT, `img/${base}-settled.jpg`), rec.settled);
     writeFileSync(join(OUT, `img/${base}-tile.jpg`), rec.tile);
@@ -174,8 +197,9 @@ for (const theme of names) {
     const m = row.modes[mode];
     if (m.state.theme !== theme.toLowerCase()) flags.push(`${mode}: the page settled on theme "${m.state.theme}"`);
     if (m.state.appearance !== mode) flags.push(`${mode}: the page settled in ${m.state.appearance} mode`);
-    const themed = m.files.filter((f) => !f.beforeTheme).length;
-    if (themed > 1) flags.push(`${mode}: after the theme appears, the header changes picture ${themed - 1} more time(s)`);
+    // A plain band while the art downloads is fine; a second picture replacing the first is not.
+    const pictures = m.files.filter((f) => !f.beforeTheme && !f.plain).length;
+    if (pictures > 1) flags.push(`${mode}: after the theme appears, the header changes picture ${pictures - 1} more time(s)`);
   }
   if (row.modes.dark.light > row.modes.light.light) flags.push(`dark header is brighter than light header (${row.modes.dark.light} vs ${row.modes.light.light})`);
   row.flags = flags;
@@ -183,7 +207,7 @@ for (const theme of names) {
 }
 await browser.close();
 
-const strip = (m) => m.files.map((f, i) => `<figure><img src="${f.file}" loading="lazy"><figcaption>${i + 1} of ${m.files.length} · shown at ${(f.ms / 1000).toFixed(1)}s${f.beforeTheme ? " · before the theme was applied (default look)" : ""}${i === m.files.length - 1 ? " · settled" : ""}</figcaption></figure>`).join("");
+const strip = (m) => m.files.map((f, i) => `<figure><img src="${f.file}" loading="lazy"><figcaption>${i + 1} of ${m.files.length} · shown at ${(f.ms / 1000).toFixed(1)}s${f.beforeTheme ? " · before the theme was applied (default look)" : f.plain ? " · plain band while the art downloads" : ""}${i === m.files.length - 1 ? " · settled" : ""}</figcaption></figure>`).join("");
 const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beseder theme contact sheet</title>
 <meta name="claude:search" content="A contact sheet of every Beseder colour theme. For each theme, in light and dark mode, it shows each picture the app header displays while the page loads, then the theme picker tile, with automatic warnings where the header changes picture. Used to review theme designs by eye.">
@@ -195,7 +219,7 @@ section{background:#fff;border-radius:10px;padding:14px 16px;margin:0 0 16px;box
 .strip{display:flex;flex-direction:column;gap:6px}figure{margin:0}figure img{display:block;width:100%;border:1px solid #ddd;border-radius:4px}
 figcaption{font-size:11px;color:#777}.tile img{width:180px;border-radius:6px;border:1px solid #ddd}
 </style></head><body><h1>Theme contact sheet</h1>
-<p class="lead">For each mode, the left column shows the header while the page loads on a slow phone connection: every clearly different picture, in order. The last one is what stays. The right column is the theme's tile in the theme picker.
+<p class="lead">For each mode, the left column shows the header while the page loads on a slow phone connection: every clearly different picture, in order. The last one is what stays. Visit recorded: ${VISIT === "returning" ? "a returning visitor (theme remembered, pictures downloaded again)" : "a first visit (nothing remembered)"}. The right column is the theme's tile in the theme picker.
 A good theme shows one picture (maybe after a plain band) and its tile matches it. ${results.length} themes, made ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC.</p>
 ${(() => { const waits = results.flatMap((r) => ["light", "dark"].map((mode) => r.modes[mode].themeMs)).filter((v) => v !== null); const early = results.filter((r) => ["light", "dark"].some((mode) => r.modes[mode].files.some((f) => f.beforeTheme))).length;
   return waits.length ? `<p class="flags"><b>Whole app:</b> the chosen theme switched on ${(Math.min(...waits) / 1000).toFixed(1)}–${(Math.max(...waits) / 1000).toFixed(1)}s after the page was requested. ${early} of ${results.length} themes showed the default look first.</p>` : ""; })()}
