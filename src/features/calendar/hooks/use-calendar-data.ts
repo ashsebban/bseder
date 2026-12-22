@@ -41,8 +41,7 @@ import {
   getGoalOccurrenceDateForPlannerDate,
 } from "@/features/calendar/lib/goal-day";
 import { syncTimeCaveatFollowup } from "@/features/calendar/lib/time-caveat-followups";
-import { fetchApi, isAbortError } from "@/lib/api-client";
-import { isCompleteSyncSnapshot } from "@/lib/sync-hydration";
+import { useGoalsSync } from "@/features/goals/hooks/use-goals-sync";
 import { validateSchedule } from "@/features/calendar/lib/schedule-rules";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -121,6 +120,11 @@ export interface UseCalendarDataReturn {
   /** Create a completed assignment (alreadyDone timeline drop path in handleDragEnd) */
   assignAlreadyCompleted: (goalId: string, isoDate: string, periodKey: string | undefined, scheduledTime: string, durationMins: number) => void;
   syncTimeCaveatFollowup: (isoDate: string, caveat: GoalTimeCaveat | null) => void;
+  /** Set when saving is paused, e.g. another device changed the same records. */
+  syncError: string | null;
+  review: ReturnType<typeof useGoalsSync>["review"];
+  resolve: ReturnType<typeof useGoalsSync>["resolve"];
+  retrySync: () => void;
 }
 
 // ─── Module-level helpers ─────────────────────────────────────────────────────
@@ -150,21 +154,18 @@ export function useCalendarData({
   preferences: CalendarPreferences;
 }): UseCalendarDataReturn {
   // ── State ──────────────────────────────────────────────────────────────────
-  const [goals, setGoals] = useState<Goal[]>([]);
-  const [dayAssignments, setDayAssignments] = useState<DayAssignment[]>([]);
+  // Loading and saving goals and sessions is shared with the Goals page, so every write
+  // carries a revision and the server refuses writes made from an out-of-date copy.
+  const {
+    goals, setGoals, dayAssignments, setDayAssignments,
+    storageLoaded: isLoaded, syncError, review, resolve, retrySync,
+  } = useGoalsSync(storageScope);
   const [goalOrder, setGoalOrder] = useState<string[]>([]);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [hydratedScope, setHydratedScope] = useState<string | null>(null);
-  const serverHydrated = Boolean(storageScope) && hydratedScope === storageScope;
+  const goalsRef = useRef<Goal[]>([]);
+  const dayAssignmentsRef = useRef<DayAssignment[]>([]);
   const [logRequest, setLogRequest] = useState<LogRequest | null>(null);
   const [amountPrompt, setAmountPrompt] = useState<AmountPromptContext | null>(null);
   const [capBlockedGoalId, setCapBlockedGoalId] = useState<string | null>(null);
-  const goalsSaveControllerRef = useRef<AbortController | null>(null);
-  const assignmentsSaveControllerRef = useRef<AbortController | null>(null);
-  const goalsRef = useRef<Goal[]>([]);
-  const dayAssignmentsRef = useRef<DayAssignment[]>([]);
-  const serverHydratedRef = useRef(false);
-  const isLoadedRef = useRef(false);
 
   // ── Derived ranges (cheap, computed inline) ────────────────────────────────
   const monthRangeStart = startOfWeek(startOfMonth(calendar.selectedDate), preferences.weekStartsOn);
@@ -173,8 +174,6 @@ export function useCalendarData({
   // ── Persist helpers ────────────────────────────────────────────────────────
   useLayoutEffect(() => { goalsRef.current = goals; });
   useLayoutEffect(() => { dayAssignmentsRef.current = dayAssignments; });
-  useLayoutEffect(() => { serverHydratedRef.current = serverHydrated; });
-  useLayoutEffect(() => { isLoadedRef.current = isLoaded; });
 
   const persistGoals = useCallback((next: Goal[]) => {
     if (!storageScope) return;
@@ -191,90 +190,10 @@ export function useCalendarData({
     saveGoalOrder(storageScope, next);
   }, [storageScope]);
 
-  // ── Load from localStorage ─────────────────────────────────────────────────
+  // ── Goal order is this device's own; it is not synced ───────────────────────
   useEffect(() => {
-    if (!storageScope) {
-      setGoals([]);
-      setDayAssignments([]);
-      setGoalOrder([]);
-      setIsLoaded(false);
-      setHydratedScope(null);
-      return;
-    }
-    setGoals(loadGoals(storageScope));
-    setDayAssignments(loadDayAssignments(storageScope));
-    setGoalOrder(loadGoalOrder(storageScope));
-    setIsLoaded(true);
-    setHydratedScope(null);
+    setGoalOrder(storageScope ? loadGoalOrder(storageScope) : []);
   }, [storageScope]);
-
-  // ── Hydrate from server after local load; server is authoritative ──────────
-  useEffect(() => {
-    if (!isLoaded || !storageScope) return;
-    let cancelled = false;
-
-    (async () => {
-      const [goalsResult, assignmentsResult] = await Promise.allSettled([
-        fetchApi<{ goals: Goal[] }>("/api/goals"),
-        fetchApi<{ assignments: DayAssignment[] }>("/api/assignments"),
-      ]);
-
-      if (cancelled) return;
-
-      if (goalsResult.status === "fulfilled" && Array.isArray(goalsResult.value?.goals)) {
-        const serverGoals = goalsResult.value.goals;
-        setGoals((current) => {
-          const serverMap = new Map(serverGoals.map((g) => [g.id, g]));
-          // Keep goals added locally while the fetch was in-flight.
-          const localOnly = current.filter((g) => !serverMap.has(g.id));
-          // For goals that exist on both sides, merge completedDates so a local completion
-          // that hasn't reached the server yet (pre-hydration toggle) is not discarded.
-          const merged = serverGoals.map((serverG) => {
-            const localG = current.find((g) => g.id === serverG.id);
-            if (!localG) return serverG;
-            const serverDates = serverG.completedDates ?? [];
-            const localDates = localG.completedDates ?? [];
-            const localAhead = localDates.filter((d) => !serverDates.includes(d));
-            if (localAhead.length === 0) return serverG;
-            return { ...serverG, completedDates: [...serverDates, ...localAhead] };
-          });
-          return localOnly.length > 0 ? [...localOnly, ...merged] : merged;
-        });
-      } else if (goalsResult.status === "rejected") {
-        console.warn("[use-calendar-data] server goals sync failed; keeping local goals:", goalsResult.reason);
-      }
-
-      if (assignmentsResult.status === "fulfilled" && Array.isArray(assignmentsResult.value?.assignments)) {
-        const serverAssignments = assignmentsResult.value.assignments;
-        setDayAssignments((current) => {
-          const serverIds = new Set(serverAssignments.map((a) => a.id));
-          // Keep any assignments created locally while the fetch was in-flight.
-          const localOnly = current.filter((a) => !serverIds.has(a.id));
-          // For shared assignments, prefer the local version when it is completed and the
-          // server version is not — the completion hasn't been flushed to the server yet.
-          const merged = serverAssignments.map((serverA) => {
-            const localA = current.find((a) => a.id === serverA.id);
-            return localA?.completed && !serverA.completed ? localA : serverA;
-          });
-          return localOnly.length > 0 ? [...localOnly, ...merged] : merged;
-        });
-        // localStorage mirrors the merged state; let the state-change effect handle it.
-      } else if (assignmentsResult.status === "rejected") {
-        console.warn("[use-calendar-data] server assignments sync failed; keeping local assignments:", assignmentsResult.reason);
-      }
-
-      if (isCompleteSyncSnapshot(goalsResult, assignmentsResult)) {
-        setHydratedScope(storageScope);
-      } else {
-        // A failed or malformed GET must never enable destructive snapshot PUTs.
-        setHydratedScope(null);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isLoaded, storageScope, persistGoals, persistDayAssignments]);
 
   // ── Derived: excluded dates per goal ───────────────────────────────────────
   const excludedByGoal = useMemo(() => {
@@ -294,100 +213,6 @@ export function useCalendarData({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [goals, calendar.selectedDateIso, preferences.weekStartsOn]);
 
-  // ── Server sync (goals) ────────────────────────────────────────────────────
-  useEffect(() => {
-    if (!isLoaded || !serverHydrated) return;
-    const t = setTimeout(() => {
-      goalsSaveControllerRef.current?.abort();
-      const controller = new AbortController();
-      goalsSaveControllerRef.current = controller;
-      fetchApi("/api/goals", {
-        method: "PUT",
-        body: JSON.stringify({ goals }),
-        signal: controller.signal,
-      })
-        .catch((err) => {
-          if (!isAbortError(err)) {
-            console.error("[use-calendar-data] save goals failed:", err);
-          }
-        })
-        .finally(() => {
-          if (goalsSaveControllerRef.current === controller) {
-            goalsSaveControllerRef.current = null;
-          }
-        });
-    }, 2000);
-    return () => clearTimeout(t);
-  }, [goals, isLoaded, serverHydrated]);
-
-  // ── Server sync (assignments) ──────────────────────────────────────────────
-  useEffect(() => {
-    if (!isLoaded || !serverHydrated) return;
-    const t = setTimeout(() => {
-      const persistableAssignments = getPersistableDayAssignments(dayAssignments);
-      assignmentsSaveControllerRef.current?.abort();
-      const controller = new AbortController();
-      assignmentsSaveControllerRef.current = controller;
-      fetchApi("/api/assignments", {
-        method: "PUT",
-        body: JSON.stringify({ assignments: persistableAssignments }),
-        signal: controller.signal,
-      })
-        .catch((err) => {
-          if (!isAbortError(err)) {
-            console.error("[use-calendar-data] save assignments failed:", err);
-          }
-        })
-        .finally(() => {
-          if (assignmentsSaveControllerRef.current === controller) {
-            assignmentsSaveControllerRef.current = null;
-          }
-        });
-    }, 2000);
-    return () => clearTimeout(t);
-  }, [dayAssignments, isLoaded, serverHydrated]);
-
-  // Flush pending saves immediately when the page is hidden (reload, tab switch, close).
-  // keepalive:true lets the fetch complete even as the document unloads.
-  useEffect(() => {
-    function handleVisibilityChange() {
-      if (document.visibilityState !== "hidden") return;
-      if (!isLoadedRef.current || !serverHydratedRef.current) return;
-      goalsSaveControllerRef.current?.abort();
-      assignmentsSaveControllerRef.current?.abort();
-      fetch("/api/goals", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ goals: goalsRef.current }),
-        keepalive: true,
-      }).catch(() => {});
-      fetch("/api/assignments", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ assignments: getPersistableDayAssignments(dayAssignmentsRef.current) }),
-        keepalive: true,
-      }).catch(() => {});
-    }
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
-  }, []);
-
-  useEffect(() => () => {
-    goalsSaveControllerRef.current?.abort();
-    assignmentsSaveControllerRef.current?.abort();
-  }, []);
-
-  // ── Safety net: flush latest data on tab/window close ─────────────────────
-  useEffect(() => {
-    if (!isLoaded || !serverHydrated) return;
-    const handleBeforeUnload = () => {
-      const persistableAssignments = getPersistableDayAssignments(dayAssignments);
-      navigator.sendBeacon("/api/goals", JSON.stringify({ goals }));
-      navigator.sendBeacon("/api/assignments", JSON.stringify({ assignments: persistableAssignments }));
-    };
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [goals, dayAssignments, isLoaded, serverHydrated]);
 
   // ── Materialized planner assignments ───────────────────────────────────────
   const plannerDayAssignments = useMemo(
@@ -1153,6 +978,10 @@ export function useCalendarData({
     logRequest, finishLog,
     goalOrder,
     isLoading: !isLoaded,
+    syncError,
+    review,
+    resolve,
+    retrySync,
     excludedByGoal,
     metadataByDate,
     amountPrompt,

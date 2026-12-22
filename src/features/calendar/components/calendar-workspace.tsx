@@ -40,6 +40,7 @@ import {
 } from "@dnd-kit/core";
 import { DrawerGoalTray } from "@/features/planner/components/goal-tray";
 import { MobileGoalSheet } from "@/features/calendar/components/mobile-goal-sheet";
+import { SyncPausedBanner } from "@/features/goals/components/sync-paused-banner";
 import { Plus } from "lucide-react";
 import { MobileAddMenu } from "@/features/calendar/components/mobile-add-menu";
 import { isPrebuiltGoal } from "@/features/goals/lib/prebuilt-goals";
@@ -406,6 +407,7 @@ export function CalendarWorkspace({
     openCapBlockedModal,
     openAssignmentModal,
     syncTimeCaveatFollowup,
+    syncError, review, resolve, retrySync,
   } = useCalendarData({ storageScope, calendar, preferences });
 
   const [sidePanelDate, setSidePanelDate] = useState<Date | null>(null);
@@ -694,6 +696,7 @@ export function CalendarWorkspace({
   return (
     <PlanOccurrenceContext.Provider value={planOccurrence}>
     <div className={cn("min-w-0 pb-20 md:pb-0", isMonthView ? "space-y-2 md:space-y-5" : "space-y-2 md:space-y-8")}>
+      <SyncPausedBanner syncError={syncError} review={review} resolve={resolve} retrySync={retrySync} />
       <CalendarHeader
         view={calendar.view}
         onViewChange={(v) => {
