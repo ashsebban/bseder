@@ -71,6 +71,7 @@ export function normalizeCalendarPreferences(raw: Partial<CalendarPreferences>):
     hebrewDateFormat: isHebrewDateFormat(raw.hebrewDateFormat) ? raw.hebrewDateFormat : defaultCalendarPreferences.hebrewDateFormat,
     hebrewDateIncludeYear: raw.hebrewDateIncludeYear ?? defaultCalendarPreferences.hebrewDateIncludeYear,
     customLocation: raw.customLocation,
+    missedBehavior: raw.missedBehavior === "forgive" ? "forgive" : "punish",
   };
 }
 
@@ -98,6 +99,11 @@ export function calendarPreferencesFromUserPreferences(preferences: UserPreferen
     showHebrewDatesOnGoals: preferences.showHebrewDatesOnGoals,
     hebrewDateFormat: isHebrewDateFormat(preferences.hebrewDateFormat) ? preferences.hebrewDateFormat : undefined,
     hebrewDateIncludeYear: preferences.hebrewDateIncludeYear,
+    customLocation: preferences.customLocationLabel && preferences.customLocationTzid
+      && preferences.customLocationLat !== null && preferences.customLocationLng !== null
+      ? { label: preferences.customLocationLabel, lat: preferences.customLocationLat, lng: preferences.customLocationLng, tzid: preferences.customLocationTzid }
+      : undefined,
+    missedBehavior: preferences.missedBehavior === "forgive" ? "forgive" : "punish",
   });
 }
 
@@ -121,5 +127,9 @@ export function toPersistedCalendarPreferences(preferences: CalendarPreferences)
     showHebrewDatesOnGoals: preferences.showHebrewDatesOnGoals,
     hebrewDateFormat: preferences.hebrewDateFormat,
     hebrewDateIncludeYear: preferences.hebrewDateIncludeYear,
+    customLocation: preferences.customLocation
+      ? { label: preferences.customLocation.label, lat: preferences.customLocation.lat, lng: preferences.customLocation.lng, tzid: preferences.customLocation.tzid }
+      : null,
+    missedBehavior: preferences.missedBehavior,
   };
 }

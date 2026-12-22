@@ -143,9 +143,17 @@ describe("settings", () => {
       { user: { update: { isAdmin: true } } },
       { userId: null, user: { create: { email: "x@example.test", isAdmin: true } } },
       { timeFormat: "25h" },
+      { customLocation: { label: "Teaneck", lat: 400, lng: 0, tzid: "America/New_York" } },
+      { customLocation: { label: "Teaneck", lat: 40, lng: -74, tzid: "America/New_York", extra: { user: { update: { isAdmin: true } } } } },
+      { customLocation: "Teaneck" },
+      { missedBehavior: "ignore" },
     ]) assert.match(await save(bad), /Those settings could not be saved\./, JSON.stringify(bad));
 
     assert.equal(await prefs(), "24h");
+    assert.doesNotMatch(await save({ customLocation: { label: "Teaneck, NJ", lat: 40.89, lng: -74.01, tzid: "America/New_York" } }), /"error"/);
+    assert.equal((await db.userPreferences.findFirst()).customLocationLabel, "Teaneck, NJ");
+    assert.doesNotMatch(await save({ customLocation: null }), /"error"/);
+    assert.equal((await db.userPreferences.findFirst()).customLocationLabel, null, "null clears it");
     assert.equal((await db.user.findFirst()).isAdmin, false);
     assert.equal(await db.user.count(), 1);
   });

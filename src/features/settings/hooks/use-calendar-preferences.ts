@@ -6,7 +6,8 @@ import {
   loadCalendarPreferencesFromStorage,
   saveCalendarPreferencesToStorage,
 } from "@/features/settings/lib/calendar-preferences";
-import { normalizeCalendarPreferences } from "@/features/settings/lib/calendar-preference-utils";
+import { normalizeCalendarPreferences, toPersistedCalendarPreferences } from "@/features/settings/lib/calendar-preference-utils";
+import { updateCalendarPreferences } from "@/features/settings/actions/settings-actions";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 
 function isBrowser() {
@@ -32,6 +33,15 @@ export function useCalendarPreferences(
 
     try {
       const parsed = loadCalendarPreferencesFromStorage(storageScope);
+      // These two used to be saved in this browser only. If the account doesn't have them
+      // yet, send this browser's copy up once, so other devices get them too.
+      if (parsed && initialPreferences) {
+        const upload = {
+          ...(parsed.customLocation && !initialPreferences.customLocation && { customLocation: parsed.customLocation, locationKey: parsed.locationKey }),
+          ...(parsed.missedBehavior === "forgive" && initialPreferences.missedBehavior !== "forgive" && { missedBehavior: parsed.missedBehavior }),
+        };
+        if (Object.keys(upload).length) void updateCalendarPreferences(toPersistedCalendarPreferences(normalizeCalendarPreferences({ ...initialPreferences, ...upload }))).catch(() => {});
+      }
       if (parsed) {
         setPreferencesState(normalizeCalendarPreferences({
           ...(initialPreferences ?? {}),
