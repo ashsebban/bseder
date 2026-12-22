@@ -91,6 +91,16 @@ export function isEphemeralGeneratedAssignment(assignment: PersistableAssignment
   );
 }
 
+/**
+ * A row the planner made up from a goal's rule (a `generated:` or `virtual:` id) can't be
+ * stored under that id: the server skips those ids. When the user gives it something worth
+ * keeping (a time, a duration), it becomes a real row with its own id.
+ */
+export function toDurableAssignment(assignment: DayAssignment): DayAssignment {
+  const virtual = assignment.generated === true || assignment.id.startsWith("generated:") || assignment.id.startsWith("virtual:");
+  return virtual ? { ...assignment, id: createDayAssignmentId(), generated: undefined } : assignment;
+}
+
 export function getPersistableDayAssignments(assignments: DayAssignment[]): DayAssignment[] {
   return assignments.filter((assignment) => !isEphemeralGeneratedAssignment(assignment));
 }
