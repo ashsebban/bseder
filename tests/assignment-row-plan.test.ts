@@ -33,11 +33,22 @@ test("the same day on another goal is not taken over", () => {
   assert.notEqual(plan.rowIds.get("c2"), "r1");
 });
 
-test("a row still claimed by its own id is not taken over: two entries for one day is a conflict", () => {
+test("a second session of a goal on the same day gets its own row", () => {
   const plan = planAssignmentRows(
     [{ id: "c1", goalId: "g", date: "2026-12-17" }, { id: "c2", goalId: "g", date: "2026-12-17" }],
     [row("r1", "c1", "g", "2026-12-17")], newId);
-  assert.deepEqual(plan, { ok: false, reason: "Two assignments for the same goal and day" });
+  assert.ok(plan.ok);
+  assert.equal(plan.rowIds.get("c1"), "r1");
+  assert.match(plan.rowIds.get("c2")!, /^new-/);
+});
+
+test("two new sessions on one day share out the free rows, then get new ones", () => {
+  const plan = planAssignmentRows(
+    [{ id: "c2", goalId: "g", date: "2026-12-17" }, { id: "c3", goalId: "g", date: "2026-12-17" }],
+    [row("r1", "c1", "g", "2026-12-17")], newId);
+  assert.ok(plan.ok);
+  assert.equal(plan.rowIds.get("c2"), "r1");
+  assert.match(plan.rowIds.get("c3")!, /^new-/);
 });
 
 test("a new id can use a day that its old row is moving away from", () => {
@@ -49,21 +60,13 @@ test("a new id can use a day that its old row is moving away from", () => {
   assert.match(plan.rowIds.get("c2")!, /^new-/);
 });
 
-test("moving a row onto a day held by a discarded row evicts the discarded row", () => {
-  const plan = planAssignmentRows(
-    [{ id: "c1", goalId: "g", date: "2026-12-18" }],
-    [row("r1", "c1", "g", "2026-12-17"), row("r2", "c9", "g", "2026-12-18")], newId);
-  assert.ok(plan.ok);
-  assert.equal(plan.rowIds.get("c1"), "r1");
-  assert.deepEqual(plan.evict, ["r2"]);
-});
-
-test("two rows swapping days is allowed", () => {
+test("two rows swapping days keep their rows", () => {
   const plan = planAssignmentRows(
     [{ id: "c1", goalId: "g", date: "2026-12-18" }, { id: "c2", goalId: "g", date: "2026-12-17" }],
     [row("r1", "c1", "g", "2026-12-17"), row("r2", "c2", "g", "2026-12-18")], newId);
   assert.ok(plan.ok);
-  assert.deepEqual(plan.evict, []);
+  assert.equal(plan.rowIds.get("c1"), "r1");
+  assert.equal(plan.rowIds.get("c2"), "r2");
 });
 
 test("a goal mismatch on a known id is a conflict", () => {
