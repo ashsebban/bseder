@@ -8,6 +8,7 @@
     "start": "NEXT_DIST_DIR=.next-prod next start",
     "typecheck": "tsc --noEmit -p tsconfig.typecheck.json",
     "test:unit": "rm -rf .test-dist && tsc -p tsconfig.tests.json && node --test .test-dist/tests/*.test.js",
+    "test:e2e": "node --test --test-concurrency=1 e2e/*.test.mjs",
     "themes:sheet": "node scripts/themes/contact-sheet.mjs"
   },
   "dependencies": {
