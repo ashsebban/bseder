@@ -10,7 +10,9 @@ import bcrypt from "bcryptjs";
 import { isValidPasswordInput, isValidEmailInput } from "@/lib/auth-security";
 import { db } from "@/lib/db";
 import { consumeAuthAttempt } from "@/lib/auth-rate-limit";
+import { clientIp } from "@/lib/auth-rate-policy";
 import { canRecoverWithGoogle } from "@/lib/google-recovery";
+import { isValidPasswordVersionProof, loginStillValid } from "@/lib/password-version";
 import {
   findActiveUserByEmail,
   findActiveUserById,
@@ -40,10 +42,10 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         if (!isValidEmailInput(credentials?.email) || !isValidPasswordInput(credentials?.password, false)) return null;
         const email = normalizeEmail(credentials.email);
-        if (!(await consumeAuthAttempt("login", email))) return null;
+        if (!(await consumeAuthAttempt("login", email, clientIp(request?.headers)))) return null;
 
         const user = await findActiveUserByEmail(email);
 
@@ -170,6 +172,42 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
     },
     // Attach app-specific fields to the JWT token on sign-in
     async jwt({ token, user, trigger, session }) {
+      if (user) {
+        const dbUser = user.email
+          ? await findActiveUserByEmail(user.email)
+          : user.id
+            ? await findActiveUserById(user.id)
+            : null;
+
+        if (dbUser) {
+          token.id = dbUser.id;
+          token.email = dbUser.email;
+          token.name = dbUser.displayName ?? user.name ?? null;
+          token.picture = dbUser.avatarUrl ?? user.image ?? null;
+          token.isAdmin = dbUser.isAdmin;
+          token.onboardingComplete = dbUser.onboardingComplete;
+          token.avatarUrl = dbUser.avatarUrl ?? null;
+          token.displayName = dbUser.displayName ?? null;
+          token.passwordVersion = dbUser.passwordVersion;
+        }
+        return token;
+      }
+
+      // Every later use of the login: sign it out if the account was deleted or its password
+      // changed since the login was issued (returning null clears the login cookie).
+      if (typeof token.id === "string") {
+        // If the database is briefly unreachable, keep the login rather than sign everyone out;
+        // the data routes check the account again themselves and fail without the database.
+        const account = await db.user.findUnique({ where: { id: token.id }, select: { deletedAt: true, passwordVersion: true } }).catch(() => undefined);
+        if (account === undefined) return token;
+        // The device that changed the password carries a server-made proof, so it stays signed in.
+        const proof = trigger === "update" ? (session as { passwordVersionProof?: unknown } | undefined)?.passwordVersionProof : undefined;
+        if (account && !account.deletedAt && isValidPasswordVersionProof(proof, token.id, account.passwordVersion)) {
+          token.passwordVersion = account.passwordVersion;
+        }
+        if (!loginStillValid(account, token.passwordVersion)) return null;
+      }
+
       if (trigger === "update") {
         const updatedUser = session?.user;
 
@@ -198,24 +236,6 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         return token;
       }
 
-      if (user) {
-        const dbUser = user.email
-          ? await findActiveUserByEmail(user.email)
-          : user.id
-            ? await findActiveUserById(user.id)
-            : null;
-
-        if (dbUser) {
-          token.id = dbUser.id;
-          token.email = dbUser.email;
-          token.name = dbUser.displayName ?? user.name ?? null;
-          token.picture = dbUser.avatarUrl ?? user.image ?? null;
-          token.isAdmin = dbUser.isAdmin;
-          token.onboardingComplete = dbUser.onboardingComplete;
-          token.avatarUrl = dbUser.avatarUrl ?? null;
-          token.displayName = dbUser.displayName ?? null;
-        }
-      }
       return token;
     },
     // Expose id and isAdmin on the session object used in components

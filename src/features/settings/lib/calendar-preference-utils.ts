@@ -1,5 +1,5 @@
 import type { UserPreferences } from "@prisma/client";
-import { defaultCalendarPreferences } from "@/features/settings/lib/calendar-preferences";
+import { defaultCalendarPreferences } from "./calendar-preferences";
 import type {
   CalendarPreferences,
   CalendarTimeFormat,

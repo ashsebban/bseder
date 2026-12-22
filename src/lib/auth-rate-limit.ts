@@ -2,16 +2,15 @@ import { db } from "@/lib/db";
 import { rateBucket, rateAllowed, type AuthRateAction } from "@/lib/auth-rate-policy";
 
 // MySQL atomic increments serialize concurrent attempts across all replicas.
-// No IP headers are trusted; the account and overall endpoint budgets both apply.
-export async function consumeAuthAttempt(action: AuthRateAction, subject: string): Promise<boolean> {
+// Both the account's budget and the visitor's IP budget must allow the attempt.
+export async function consumeAuthAttempt(action: AuthRateAction, account: string, ip: string): Promise<boolean> {
   const secret = process.env.AUTH_SECRET;
   if (!secret) return false;
   const now = Date.now();
-  const global = rateBucket(action, null, now, secret);
-  const account = rateBucket(action, subject, now, secret);
+  const buckets = [rateBucket(action, "ip", ip, now, secret), rateBucket(action, "account", account, now, secret)];
   try {
     const allowed = await db.$transaction(async (tx) => {
-      for (const bucket of [global, account]) {
+      for (const bucket of buckets) {
         await tx.$executeRaw`
           INSERT INTO auth_rate_buckets (bucket_key, attempts, expires_at)
           VALUES (${bucket.key}, 1, ${bucket.expiresAt})

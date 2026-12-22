@@ -320,6 +320,7 @@ function SecurityTab({
   hasGoogleAccount: boolean;
   hasPassword: boolean;
 }) {
+  const { update } = useSession();
   const [passwordEnabled, setPasswordEnabled] = useState(hasPassword);
   const [current, setCurrent] = useState("");
   const [newPw, setNewPw] = useState("");
@@ -338,6 +339,8 @@ function SecurityTab({
     if (result.error) {
       setError(result.error);
     } else {
+      // Other devices are now signed out; keep this one signed in.
+      if (result.keepSignedIn) await update({ passwordVersionProof: result.keepSignedIn });
       setPasswordEnabled(true);
       setSuccess(passwordEnabled ? "Password updated." : "Password created. You can now sign in with your email and password too.");
       setCurrent(""); setNewPw(""); setConfirm("");

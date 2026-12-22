@@ -6,7 +6,9 @@ import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { isValidPasswordInput, isValidEmailInput, hashResetToken } from "@/lib/auth-security";
 import { db } from "@/lib/db";
+import { headers } from "next/headers";
 import { consumeAuthAttempt } from "@/lib/auth-rate-limit";
+import { clientIp } from "@/lib/auth-rate-policy";
 import { sendPasswordResetEmail } from "@/lib/mail";
 import {
   findActiveUserByEmail,
@@ -29,7 +31,7 @@ export async function signUpWithEmail(
   }
   const normalizedEmail = normalizeEmail(email);
 
-  if (!(await consumeAuthAttempt("signup", normalizedEmail))) return { error: "Unable to create an account right now. Please try again later." };
+  if (!(await consumeAuthAttempt("signup", normalizedEmail, clientIp(await headers())))) return { error: "Unable to create an account right now. Please try again later." };
   const expectedInvite = process.env.BETA_INVITE_CODE;
   if (process.env.BETA_INVITE_ONLY === "true" || expectedInvite) {
     const supplied = typeof inviteCode === "string" && inviteCode.length <= 256 ? inviteCode : "";
@@ -73,7 +75,7 @@ export async function requestPasswordReset(
   if (!isValidEmailInput(email) || !process.env.RESEND_API_KEY || !process.env.NEXTAUTH_URL) return {};
   // Always return success even if email not found — prevents email enumeration
   const normalizedEmail = normalizeEmail(email);
-  if (!(await consumeAuthAttempt("resetRequest", normalizedEmail))) return {};
+  if (!(await consumeAuthAttempt("resetRequest", normalizedEmail, clientIp(await headers())))) return {};
   const user = await findActiveUserByEmail(normalizedEmail);
   if (!user) return {};
 
@@ -106,7 +108,7 @@ export async function resetPassword(
   if (!isValidEmailInput(email) || typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return { error: "Invalid or expired reset link." };
   const normalizedEmail = normalizeEmail(email);
   if (!isValidPasswordInput(newPassword)) return { error: "Use at least 12 characters and at most 72 UTF-8 bytes." };
-  if (!(await consumeAuthAttempt("resetSubmit", normalizedEmail))) return { error: "Unable to reset password right now. Please try again later." };
+  if (!(await consumeAuthAttempt("resetSubmit", normalizedEmail, clientIp(await headers())))) return { error: "Unable to reset password right now. Please try again later." };
   const tokenHash = hashResetToken(token);
 
   const record = await db.verificationToken.findFirst({
@@ -129,7 +131,8 @@ export async function resetPassword(
   const consumed = await db.$transaction(async (tx) => {
     const deleted = await tx.verificationToken.deleteMany({ where: { identifier: normalizedEmail, token: tokenHash, expires: { gt: new Date() } } });
     if (deleted.count !== 1) return false;
-    await tx.user.update({ where: { id: user.id, deletedAt: null }, data: { passwordHash } });
+    // A reset signs out every device that was signed in to this account.
+    await tx.user.update({ where: { id: user.id, deletedAt: null }, data: { passwordHash, passwordVersion: { increment: 1 } } });
     return true;
   });
   if (!consumed) return { error: "Invalid or expired reset link." };
