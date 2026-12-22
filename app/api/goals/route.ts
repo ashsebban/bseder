@@ -75,6 +75,14 @@ export const PUT = withApiHandler(async (request: Request) => {
     throw new ApiRouteError("Invalid goal or milestone identifier", 400);
   }
 
+  // Required fields, checked here so a malformed goal is refused (400) instead of failing in
+  // the database (500).
+  const CADENCES = ["daily", "weekly", "monthly", "yearly", "seasonal", "project", "one-time"];
+  if (goals.some((goal) => typeof goal.title !== "string" || goal.title.length > 500
+    || !CADENCES.includes(goal.cadence) || (goal.type !== "binary" && goal.type !== "quantified"))) {
+    throw new ApiRouteError("Invalid goal", 400);
+  }
+
   const incomingIds = new Set(goals.map((g) => g.id));
   if (incomingIds.size !== goals.length) {
     throw new ApiRouteError("Duplicate goal identifier", 400);
