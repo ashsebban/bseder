@@ -35,6 +35,7 @@ test("numeric progress respects caps and rejects invalid numbers", () => {
   const goal = { ...binary, type: "quantified" as const, target: 5, noGettingAhead: true };
   assert.deepEqual(setNumericGoalProgress(goal, [], NaN, now), []);
   assert.deepEqual(setNumericGoalProgress(goal, [], -1, now), []);
+  assert.deepEqual(setNumericGoalProgress(goal, [], 1.5, now), []);
   const capped = setNumericGoalProgress(goal, [], 8, now, () => "new");
   assert.equal(capped[0].targetAmount, 5);
 });

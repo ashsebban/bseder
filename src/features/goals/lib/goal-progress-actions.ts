@@ -45,7 +45,7 @@ export function toggleGoalPeriodAssignments(goal: Goal, assignments: DayAssignme
   return toggleMatching(goal, assignments, (a) => inPeriod(goal, a, now), todayOccurrence(goal, now), now, createId, true);
 }
 export function setNumericGoalProgress(goal: Goal, assignments: DayAssignment[], desired: number, now: Date, createId = createDayAssignmentId): DayAssignment[] {
-  if (!Number.isFinite(desired) || desired < 0) return assignments;
+  if (!Number.isSafeInteger(desired) || desired < 0) return assignments;
   const capped = goal.noGettingAhead && goal.target !== undefined ? Math.min(desired, goal.target + (goal.backlog ?? 0)) : desired;
   const current = assignments.filter((a) => a.completed && inPeriod(goal, a, now)).reduce((sum, a) => sum + amount(goal, a), 0);
   const difference = capped - current;
