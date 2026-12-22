@@ -108,6 +108,12 @@ model UserPreferences {
   showHebrewDatesOnGoals      Boolean  @default(false)
   hebrewDateFormat            String   @default("english") @db.VarChar(10)
   hebrewDateIncludeYear       Boolean  @default(false)
+  // A location picked by ZIP code or "My location" (instead of a city from the list).
+  customLocationLabel         String?  @db.VarChar(120)
+  customLocationLat           Float?
+  customLocationLng           Float?
+  customLocationTzid          String?  @db.VarChar(64)
+  missedBehavior              String   @default("punish") @db.VarChar(10)
   hebrewMode                  Boolean  @default(false)  // ★ Hebrew/Gregorian week toggle
   updatedAt                   DateTime @updatedAt
 

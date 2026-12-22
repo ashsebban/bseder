@@ -78,6 +78,8 @@ export async function updateCalendarPreferences(
     showHebrewDatesOnGoals: boolean;
     hebrewDateFormat: string;
     hebrewDateIncludeYear: boolean;
+    customLocation: { label: string; lat: number; lng: number; tzid: string } | null;
+    missedBehavior: string;
   }>,
 ): Promise<{ error?: string }> {
   const session = await auth();
@@ -88,10 +90,20 @@ export async function updateCalendarPreferences(
   const user = await findActiveUserById(session.user.id);
   if (!user) return { error: "Account not found." };
 
+  const { customLocation, ...rest } = parsed.data;
+  const data = {
+    ...rest,
+    ...(customLocation !== undefined && {
+      customLocationLabel: customLocation?.label ?? null,
+      customLocationLat: customLocation?.lat ?? null,
+      customLocationLng: customLocation?.lng ?? null,
+      customLocationTzid: customLocation?.tzid ?? null,
+    }),
+  };
   await db.userPreferences.upsert({
     where: { userId: user.id },
-    create: { ...parsed.data, userId: user.id },
-    update: parsed.data,
+    create: { ...data, userId: user.id },
+    update: data,
   });
   return {};
 }

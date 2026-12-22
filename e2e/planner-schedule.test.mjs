@@ -38,14 +38,27 @@ test("giving a daily goal a time on the planner is saved to the server", { timeo
   await phone.fill('input[type="password"]', PASSWORD);
   await phone.click('button[type="submit"]');
   await phone.waitForURL(/\/planner/, { timeout: 15000 });
-  const current = await (await phone.request.get(`${BASE}/api/goals`)).json();
-  await phone.request.put(`${BASE}/api/goals`, { headers: { "X-Sync-Revision": current.revision }, data: { goals: [{ id: randomUUID(), title: "Read Mishnah", cadence: "daily", type: "binary", status: "ongoing" }] } });
+  // Add the goal the way another device would. The planner may save at the same moment,
+  // so a refused save (409) is retried once with the newer revision.
+  const goal = { id: randomUUID(), title: "Read Mishnah", cadence: "daily", type: "binary", status: "ongoing" };
+  let status = 0;
+  for (let attempt = 0; attempt < 2 && status !== 200; attempt += 1) {
+    const current = await (await phone.request.get(`${BASE}/api/goals`)).json();
+    status = (await phone.request.put(`${BASE}/api/goals`, { headers: { "X-Sync-Revision": current.revision }, data: { goals: [...current.goals, goal] } })).status();
+  }
+  assert.equal(status, 200, "the goal was created");
   await phone.reload();
   await phone.waitForLoadState("networkidle");
   await phone.waitForTimeout(3000);
 
   // Today's Read Mishnah is a recurring item the planner makes up; it isn't stored yet.
-  await phone.getByRole("button", { name: "Plan Read Mishnah" }).filter({ visible: true }).first().click();
+  const plan = phone.getByRole("button", { name: "Plan Read Mishnah" }).filter({ visible: true }).first();
+  if (!(await plan.waitFor({ timeout: 15000 }).then(() => true, () => false))) {
+    // Say what the page shows instead, so a failure here can be understood from the log.
+    const shown = await phone.locator("button, h1, h2, [role=status]").filter({ visible: true }).evaluateAll((els) => els.map((e) => (e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 60)).filter(Boolean));
+    assert.fail(`No "Plan Read Mishnah" button. Goals on the server: ${JSON.stringify((await (await phone.request.get(`${BASE}/api/goals`)).json()).goals?.map((g) => g.title))}. The page shows: ${JSON.stringify(shown)}`);
+  }
+  await plan.click();
   await phone.getByLabel("Start time").fill("08:00");
   await phone.getByRole("button", { name: "Add to schedule" }).click();
   await phone.waitForTimeout(4000);

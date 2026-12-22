@@ -29,6 +29,14 @@ export const calendarPreferencesInput = z.strictObject({
   showHebrewDatesOnGoals: z.boolean(),
   hebrewDateFormat: z.enum(["english", "hebrew", "both"]),
   hebrewDateIncludeYear: z.boolean(),
+  // null clears it (back to a city from the list).
+  customLocation: z.strictObject({
+    label: z.string().trim().min(1).max(120),
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+    tzid: z.string().max(64).regex(/^[A-Za-z_]+(?:\/[A-Za-z0-9_+-]+)*$/),
+  }).nullable(),
+  missedBehavior: z.enum(["punish", "forgive"]),
 }).partial();
 
 export const onboardingInput = z.strictObject({
