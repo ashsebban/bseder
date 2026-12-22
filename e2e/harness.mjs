@@ -10,6 +10,7 @@ import { createServer as createHttpsServer } from "node:https";
 import { request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { connect } from "node:net";
 import { PrismaClient } from "@prisma/client";
 
 const APP_PORT = Number(process.env.E2E_APP_PORT ?? 3130);
@@ -28,6 +29,13 @@ export function testDatabaseUrl() {
 
 export async function startApp() {
   const databaseUrl = testDatabaseUrl();
+  // An app left running from an earlier run would answer instead of this build, so the
+  // tests would check old code without saying so. Refuse instead.
+  const leftover = await new Promise((resolve) => {
+    const socket = connect(APP_PORT, "127.0.0.1", () => { socket.destroy(); resolve(true); });
+    socket.on("error", () => resolve(false));
+  });
+  if (leftover) throw new Error(`Something is already running on port ${APP_PORT}. Stop it (e.g. an app left from an earlier test run) and try again.`);
   const dir = mkdtempSync(join(tmpdir(), "bseder-e2e-"));
   execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", join(dir, "key.pem"), "-out", join(dir, "cert.pem"), "-days", "1", "-subj", "/CN=localhost"], { stdio: "ignore" });
 
