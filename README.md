@@ -42,4 +42,19 @@ Development and production output use `.next-dev` and `.next-prod` respectively.
 Use `npm start` with the output from `npm run build`. Standalone typechecking
 excludes these generated directories so stale route types do not affect it.
 GitHub Actions runs typechecking, unit tests, and the production build on pushes
-and pull requests.
+and pull requests, plus browser/database workflow tests using MySQL 8.
+
+## End-to-end tests
+
+Use a disposable local MySQL database named `*_e2e`. The test command validates
+the URL before applying migrations and starts the production server itself.
+
+```sh
+export DATABASE_URL='mysql://bseder:TEST_PASSWORD@127.0.0.1:33306/bseder_e2e'
+npx playwright install chromium
+npm run build
+npm run test:e2e
+```
+
+For an existing system Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`.
+See [the workflow test guide](docs/end-to-end-testing.md) for coverage and limits.

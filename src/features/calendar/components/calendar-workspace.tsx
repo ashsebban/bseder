@@ -437,6 +437,7 @@ export function CalendarWorkspace({
   const today = startOfDay(new Date());
 
   const {
+    serverHydrated,
     goals,
     assignments: plannerDayAssignments,
     goalOrder,
@@ -708,7 +709,7 @@ export function CalendarWorkspace({
   }).length;
 
   return (
-    <div className={isMonthView ? "space-y-5" : "space-y-8"}>
+    <div className={isMonthView ? "space-y-5" : "space-y-8"} inert={!serverHydrated} aria-busy={!serverHydrated}>
       <CalendarHeader
         view={calendar.view}
         onViewChange={(v) => {

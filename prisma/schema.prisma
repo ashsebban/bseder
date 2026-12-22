@@ -88,6 +88,8 @@ model VerificationToken {
 model UserPreferences {
   userId                      String   @id @db.Char(36)
   locationKey                 String   @default("los-angeles-ca") @db.VarChar(64)
+  customLocation              Json?
+  missedBehavior              String   @default("punish") @db.VarChar(10)
   timeFormat                  String   @default("12h") @db.VarChar(3)
   showHebrewDates             Boolean  @default(true)
   weekStartsOn                Int      @default(0)
@@ -361,10 +363,10 @@ model GoalStatusHistory {
 //   A row only exists when something happened: user completed, partially
 //   progressed, scheduled, rescheduled, or skipped the occurrence.
 //   "Pending" occurrences are computed virtually by getDayInstances().
-//   Use Prisma upsert on all writes — the @@unique([goalId, date]) constraint
-//   ensures there is never more than one row per (goal, day).
+//   Session ids identify writes; several sessions may share one goal and day.
 model Assignment {
   id     String @id @default(uuid()) @db.Char(36)
+  clientId String? @db.VarChar(191)
   goalId String @db.Char(36)
   userId String @db.Char(36)
 
@@ -405,6 +407,9 @@ model Assignment {
   materializedReason String? @db.VarChar(30)
 
   originalDate DateTime? @db.Date
+  sessionGroupId String? @db.VarChar(191)
+  location String? @db.Text
+  completedAfterWindow Boolean @default(false)
   note         String?   @db.Text
 
   createdAt DateTime  @default(now())
@@ -414,7 +419,7 @@ model Assignment {
   goal Goal @relation(fields: [goalId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@unique([goalId, date])
+  @@index([goalId, date])
   @@index([userId, date])
   @@index([userId, hebrewYear, hebrewMonth, hebrewDay])
   @@index([goalId, status])
