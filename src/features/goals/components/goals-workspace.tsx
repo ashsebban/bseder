@@ -31,7 +31,7 @@ import {
   type DayAssignment,
 } from "@/features/planner/lib/day-assignment-store";
 import { materializePlannerWeekAssignments } from "@/features/planner/lib/materialize-goal-assignments";
-import { toggleGoalDate } from "@/features/goals/lib/goal-mutations";
+import { goalWithAssignmentProgress, toggleGoalDateAssignments, toggleGoalPeriodAssignments, setNumericGoalProgress } from "@/features/goals/lib/goal-progress-actions";
 import { getDailyBacklogEntries } from "@/features/goals/lib/daily-backlog";
 import type { Goal, GoalCadence } from "@/features/goals/types/goal";
 import type { RollupProgress } from "@/features/goals/lib/goal-progress";
@@ -73,7 +73,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   const [upcomingExpanded, setUpcomingExpanded] = useState(false);
 
   const { preferences, updatePreference } = useCalendarPreferences(undefined, storageScope);
-  const { goals, setGoals, dayAssignments, setDayAssignments, storageLoaded } = useGoalsSync(storageScope);
+  const { goals: goalRules, setGoals, dayAssignments, setDayAssignments, storageLoaded, serverHydrated } = useGoalsSync(storageScope);
 
   useEffect(() => {
     if (!initialOpenCadence) return;
@@ -90,6 +90,11 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
 
   const today = startOfDay(new Date());
   const todayIso = toIsoDate(today);
+  const goals = goalRules.map((goal) => goalWithAssignmentProgress(goal, dayAssignments, new Date()));
+  function persistProgressAssignments(next: DayAssignment[]) {
+    setDayAssignments(next);
+    saveDayAssignments(storageScope, next);
+  }
 
   const seasonalGoals = goals.filter(
     (g) => !!g.endDate && g.endDate >= todayIso && g.status !== "paused" && g.status !== "done",
@@ -174,15 +179,8 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   }
 
   function handleUpdateProgress(id: string, newValue: number) {
-    setGoals((prev) =>
-      prev.map((g) => {
-        if (g.id !== id) return g;
-        const cap = g.noGettingAhead && g.target !== undefined
-          ? g.target + (g.backlog ?? 0)
-          : Infinity;
-        return { ...g, current: Math.min(newValue, cap) };
-      }),
-    );
+    const goal = goals.find((item) => item.id === id);
+    if (goal) persistProgressAssignments(setNumericGoalProgress(goal, dayAssignments, newValue, new Date()));
   }
 
   function handleUpdateMilestones(id: string, milestones: Milestone[]) {
@@ -192,26 +190,12 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
   }
 
   function handleToggleDate(id: string, isoDate: string) {
-    setGoals((prev) => toggleGoalDate(prev, id, isoDate));
+    const goal = goals.find((item) => item.id === id);
+    if (goal) persistProgressAssignments(toggleGoalDateAssignments(goal, dayAssignments, isoDate, new Date()));
   }
-
   function handleToggleBinaryPeriod(id: string) {
-    const goal = goals.find((g) => g.id === id);
-    if (!goal) return;
-    const { start, end } = getPeriodBoundsForCadence(goal.cadence);
-    const startIso = toIsoDate(start);
-    const endIso = toIsoDate(end);
-    const todayStr = toIsoDate(today);
-    setGoals((prev) =>
-      prev.map((g) => {
-        if (g.id !== id) return g;
-        const hasAny = (g.completedDates ?? []).some((d) => d >= startIso && d < endIso);
-        if (hasAny) {
-          return { ...g, completedDates: (g.completedDates ?? []).filter((d) => d < startIso || d >= endIso) };
-        }
-        return { ...g, completedDates: [...(g.completedDates ?? []), todayStr] };
-      }),
-    );
+    const goal = goals.find((item) => item.id === id);
+    if (goal) persistProgressAssignments(toggleGoalPeriodAssignments(goal, dayAssignments, new Date()));
   }
 
   function handleKillStreakAction(
@@ -301,7 +285,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
 
   return (
     <>
-      <Card className="p-5 md:p-6">
+      <Card className="p-5 md:p-6" inert={!serverHydrated} aria-busy={!serverHydrated}>
         {/* Card header row */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <h2 className="text-xl font-bold tracking-tight text-text">Goals by timeframe</h2>
