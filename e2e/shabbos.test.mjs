@@ -54,6 +54,11 @@ test("shows this Shabbos, moves on after Havdalah, and clears the ticks but keep
   const shown = await times(page);
   assert.match(shown, /4:16\sPM/);
   assert.match(shown, /5:17\sPM/);
+  await page.getByRole("link", { name: /Vayechi in 5 minutes/ }).click();
+  await page.waitForURL(/\/shabbos\/parsha\/vayechi/);
+  await page.getByRole("heading", { name: "Ask the table" }).waitFor();
+  await page.getByRole("link", { name: "Shabbos", exact: true }).first().click();
+  await page.waitForURL(/\/shabbos$/);
   await page.getByText("Cook and bake").click();
   await page.getByLabel("Add something to do").fill("Buy flowers");
   await page.getByRole("button", { name: "Add", exact: true }).click();
