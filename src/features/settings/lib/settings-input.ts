@@ -8,6 +8,7 @@ const locationKey = z.string().max(64).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const displayName = z.string().trim().min(1).max(100);
 const timeFormat = z.enum(["12h", "24h"]);
 const weekStartsOn = z.union([z.literal(0), z.literal(1)]);
+const gender = z.enum(["male", "female"]);
 const havdalahOpinion = z.enum(["tzeit-8_5", "42", "50", "72"]);
 
 export const calendarPreferencesInput = z.strictObject({
@@ -15,6 +16,7 @@ export const calendarPreferencesInput = z.strictObject({
   nusach: z.enum(["ashkenaz", "sfard", "sephardi", "temanim", "chabad", "custom"]),
   havdalahMode: z.enum(["nusach", "custom"]),
   observanceLevel: z.enum(["shabbos", "not-shabbos", "mixed", "unknown"]),
+  gender,
   timeFormat,
   showHebrewDates: z.boolean(),
   weekStartsOn,
@@ -45,6 +47,7 @@ export const onboardingInput = z.strictObject({
   weekStartsOn,
   timeFormat,
   havdalahOpinion,
+  gender: gender.optional(),
   referralSource: z.string().trim().max(100).optional(),
 });
 

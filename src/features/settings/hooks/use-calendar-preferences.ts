@@ -46,6 +46,8 @@ export function useCalendarPreferences(
         setPreferencesState(normalizeCalendarPreferences({
           ...(initialPreferences ?? {}),
           ...parsed,
+          // A browser that never learned the choice takes it from the account.
+          gender: parsed.gender === "male" || parsed.gender === "female" ? parsed.gender : initialPreferences?.gender,
         }));
       } else if (initialPreferences) {
         setPreferencesState(normalizeCalendarPreferences(initialPreferences));

@@ -4,6 +4,8 @@ export type HavdalahOpinion = "tzeit-8_5" | "42" | "50" | "72";
 export type Nusach = "ashkenaz" | "sfard" | "sephardi" | "temanim" | "chabad" | "custom";
 export type HavdalahMode = "nusach" | "custom";
 export type ObservanceLevel = "shabbos" | "not-shabbos" | "mixed" | "unknown";
+/** "unspecified" is an account that has not chosen yet; it sees everything. */
+export type Gender = "male" | "female" | "unspecified";
 export type HebrewDateFormat = "english" | "hebrew" | "both";
 
 export interface CustomLocation {
@@ -21,6 +23,7 @@ export interface CalendarPreferences {
   nusach: Nusach;
   havdalahMode: HavdalahMode;
   observanceLevel: ObservanceLevel;
+  gender: Gender;
   // Times
   timeFormat: CalendarTimeFormat;
   havdalahOpinion: HavdalahOpinion;

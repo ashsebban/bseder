@@ -103,6 +103,8 @@ model UserPreferences {
   havdalahMode                String   @default("nusach") @db.VarChar(20)
   nusach                      String   @default("ashkenaz") @db.VarChar(20)
   observanceLevel             String   @default("unknown") @db.VarChar(20)
+  // male, female or unspecified (older accounts that have not chosen).
+  gender                      String   @default("unspecified") @db.VarChar(12)
   timelineSnapMins            Int      @default(15)
   timelineDefaultDurationMins Int      @default(30)
   showHebrewDatesOnGoals      Boolean  @default(false)

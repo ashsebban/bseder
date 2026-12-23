@@ -3,6 +3,7 @@ import { defaultCalendarPreferences } from "./calendar-preferences";
 import type {
   CalendarPreferences,
   CalendarTimeFormat,
+  Gender,
   HavdalahOpinion,
   Nusach,
   HavdalahMode,
@@ -30,6 +31,10 @@ function isObservanceLevel(value: unknown): value is ObservanceLevel {
   return value === "shabbos" || value === "not-shabbos" || value === "mixed" || value === "unknown";
 }
 
+function isGender(value: unknown): value is Gender {
+  return value === "male" || value === "female" || value === "unspecified";
+}
+
 function isHebrewDateFormat(value: unknown): value is HebrewDateFormat {
   return value === "english" || value === "hebrew" || value === "both";
 }
@@ -54,6 +59,7 @@ export function normalizeCalendarPreferences(raw: Partial<CalendarPreferences>):
     nusach: isNusach(raw.nusach) ? raw.nusach : defaultCalendarPreferences.nusach,
     havdalahMode: isHavdalahMode(raw.havdalahMode) ? raw.havdalahMode : defaultCalendarPreferences.havdalahMode,
     observanceLevel: isObservanceLevel(raw.observanceLevel) ? raw.observanceLevel : defaultCalendarPreferences.observanceLevel,
+    gender: isGender(raw.gender) ? raw.gender : defaultCalendarPreferences.gender,
     timeFormat: isTimeFormat(raw.timeFormat) ? raw.timeFormat : defaultCalendarPreferences.timeFormat,
     havdalahOpinion: isHavdalahOpinion(raw.havdalahOpinion) ? raw.havdalahOpinion : defaultCalendarPreferences.havdalahOpinion,
     weekStartsOn: raw.weekStartsOn===1?1:0,
@@ -83,6 +89,7 @@ export function calendarPreferencesFromUserPreferences(preferences: UserPreferen
     nusach: isNusach(preferences.nusach) ? preferences.nusach : undefined,
     havdalahMode: isHavdalahMode(preferences.havdalahMode) ? preferences.havdalahMode : undefined,
     observanceLevel: isObservanceLevel(preferences.observanceLevel) ? preferences.observanceLevel : undefined,
+    gender: isGender(preferences.gender) ? preferences.gender : undefined,
     timeFormat: isTimeFormat(preferences.timeFormat) ? preferences.timeFormat : undefined,
     showHebrewDates: preferences.showHebrewDates,
     weekStartsOn: preferences.weekStartsOn===1?1:0,
@@ -113,6 +120,8 @@ export function toPersistedCalendarPreferences(preferences: CalendarPreferences)
     nusach: preferences.nusach,
     havdalahMode: preferences.havdalahMode,
     observanceLevel: preferences.observanceLevel,
+    // Every save sends all settings. A browser that never learned the choice must not erase it.
+    ...(preferences.gender !== "unspecified" && { gender: preferences.gender }),
     timeFormat: preferences.timeFormat,
     showHebrewDates: preferences.showHebrewDates,
     weekStartsOn: preferences.weekStartsOn,

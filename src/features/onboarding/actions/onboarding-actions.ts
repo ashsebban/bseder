@@ -12,6 +12,7 @@ export async function completeOnboarding(input: {
   weekStartsOn: 0 | 1;
   timeFormat: "12h" | "24h";
   havdalahOpinion: "tzeit-8_5" | "42" | "50" | "72";
+  gender?: "male" | "female";
   referralSource?: string;
 }): Promise<{ error?: string }> {
   const session = await auth();
@@ -41,12 +42,14 @@ export async function completeOnboarding(input: {
       weekStartsOn: data.weekStartsOn,
       timeFormat: data.timeFormat,
       havdalahOpinion: data.havdalahOpinion,
+      ...(data.gender && { gender: data.gender }),
     },
     update: {
       locationKey: data.locationKey,
       weekStartsOn: data.weekStartsOn,
       timeFormat: data.timeFormat,
       havdalahOpinion: data.havdalahOpinion,
+      ...(data.gender && { gender: data.gender }),
     },
   });
 

@@ -199,7 +199,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="e.g. Wrap Tefillin"
+          placeholder="e.g. Learn Mishnah"
           className={inputClass}
         />
       </div>
