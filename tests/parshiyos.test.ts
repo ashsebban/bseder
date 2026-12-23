@@ -6,7 +6,14 @@ test("every parsha has the full shape: steps, quoted Hebrew with a link, a lesso
   for (const p of PARSHIYOS) {
     assert.ok(p.steps.length >= 5 && p.steps.length <= 7, p.name);
     const d = p.dvarTorah;
-    for (const s of [d.opening, d.answer, ...(d.questionSource ? [d.questionSource] : [])]) {
+    const quotes = d.told.filter(part => typeof part !== "string");
+    assert.ok(quotes.length >= 2, p.name);
+    d.told.forEach((part, i) => {
+      if (typeof part === "string") return;
+      assert.equal(typeof d.told[i - 1], "string", `${p.name}: lead into the quote`);
+      assert.equal(typeof d.told[i + 1], "string", `${p.name}: explain the quote`);
+    });
+    for (const s of quotes) {
       assert.match(s.hebrew, /^[\u0590-\u05FF\s.,;:?"'–-]+$/, `${p.name}: ${s.from}`);
       assert.match(s.url, /^https:\/\/www\.sefaria\.org\//);
       assert.ok(s.means);

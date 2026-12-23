@@ -6,14 +6,18 @@ only if it is there, so a missing week just doesn't show.
 ## The shape
 
 1. **What happened:** 5–7 short steps with the pesukim. Only what the pesukim say.
-2. **Dvar Torah:** source, question, answer, lesson, question for the table. About two minutes to say.
+2. **Dvar Torah:** told the way you would say it at the table, in about two minutes. Set the scene
+   (who, where, what is going on), lead into each quote, then explain it. Then the question, the
+   answer, the lesson, and a question for the table.
 
 ## Rules
 
 - **Quote the real words.** Copy the Hebrew from the source (Sefaria) and link to it. Never quote
   from memory or from someone's summary. Read the whole comment: a summary of the Sifsei Chachamim
   on Vayechi nearly gave us a lesson he doesn't support.
-- **Then say what it means,** in plain English.
+- **Never drop a quote in cold.** Assume the listener hasn't learned the parsha. Before a quote, say
+  what is happening and what it answers. After it, say what it adds. A test checks both are there.
+- **Say what it means** in plain English, and explain who a commentator is if he is less known.
 - **The question comes from the source** or a real difficulty in it, not a setup.
 - **The lesson comes from the detail in the answer.** Test: could it be said about a different
   dvar Torah? If so, it is too general. Rewrite it.
