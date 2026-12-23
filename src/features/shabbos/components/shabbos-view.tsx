@@ -88,6 +88,9 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
           <ChevronRight className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
         </Link>
       )}
+      <Link href="/shabbos/parsha" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand">
+        Dvrei Torah for other weeks<ChevronRight className="h-4 w-4" aria-hidden="true" />
+      </Link>
 
       <PrepList key={storageScope} blockKey={block?.key ?? ""} storageScope={storageScope} />
 

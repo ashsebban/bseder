@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ChevronLeft } from "lucide-react";
-import type { Parsha, Source } from "../content/parshiyos";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PARSHIYOS, type Parsha, type Source } from "../content/parshiyos";
 import { PrintButton } from "./print-button";
 
 const card = "rounded-2xl border border-line bg-white p-4 md:p-6 print:border-0 print:p-0";
@@ -19,6 +19,9 @@ function Quote({ source }: { source: Source }) {
 
 export function ParshaView({ parsha }: { parsha: Parsha }) {
   const d = parsha.dvarTorah;
+  const at = PARSHIYOS.findIndex(p => p.slug === parsha.slug);
+  const before = PARSHIYOS[at - 1];
+  const after = PARSHIYOS[at + 1];
   return (
     <article className="mx-auto w-full max-w-2xl space-y-3 print:space-y-6">
       <Link href="/shabbos" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand print:hidden">
@@ -62,6 +65,12 @@ export function ParshaView({ parsha }: { parsha: Parsha }) {
           {parsha.checkedBy && ` Checked by ${parsha.checkedBy}.`}
         </p>
       </section>
+
+      <nav aria-label="Other weeks" className="grid grid-cols-3 items-center gap-2 text-sm font-semibold text-brand print:hidden">
+        {before ? <Link href={`/shabbos/parsha/${before.slug}`} className="inline-flex min-h-11 items-center gap-1"><ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />{before.name}</Link> : <span />}
+        <Link href="/shabbos/parsha" className="inline-flex min-h-11 items-center justify-center">All weeks</Link>
+        {after ? <Link href={`/shabbos/parsha/${after.slug}`} className="inline-flex min-h-11 items-center justify-end gap-1">{after.name}<ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link> : <span />}
+      </nav>
     </article>
   );
 }

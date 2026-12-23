@@ -57,8 +57,12 @@ test("shows this Shabbos, moves on after Havdalah, and clears the ticks but keep
   await page.getByRole("link", { name: /Vayechi in 5 minutes/ }).click();
   await page.waitForURL(/\/shabbos\/parsha\/vayechi/);
   await page.getByRole("heading", { name: "Ask the table" }).waitFor();
-  await page.getByRole("link", { name: "Shabbos", exact: true }).first().click();
-  await page.waitForURL(/\/shabbos$/);
+  await page.getByRole("link", { name: "All weeks" }).click();
+  await page.waitForURL(/\/shabbos\/parsha$/);
+  await page.getByRole("link", { name: /^Bo / }).click();
+  await page.waitForURL(/\/shabbos\/parsha\/bo$/);
+  await page.goto(BASE + "/shabbos");
+  await page.getByRole("link", { name: "Dvrei Torah for other weeks" }).waitFor();
   await page.getByText("Cook and bake").click();
   await page.getByLabel("Add something to do").fill("Buy flowers");
   await page.getByRole("button", { name: "Add", exact: true }).click();
