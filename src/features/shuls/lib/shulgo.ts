@@ -27,7 +27,7 @@ export interface ShulGoSearch {
   prayer: Prayer;
   /** The day to show, YYYY-MM-DD at the searched place. */
   date: string;
-  /** Today before 6 AM: show the tail of last night's Maariv, not tonight's. */
+  /** Today before 6 AM: what is left of last night's Maariv is still useful, so include it with tonight's. */
   overnight: boolean;
   now: Date;
 }
@@ -108,7 +108,7 @@ export function buildShulGoGroups(directory: unknown[], minyanim: unknown[], q: 
     groups.set(id, group);
     const time = match[2]!;
     if (raw.tefillah !== TEFILLAH[q.prayer] || match[1] !== q.date) continue;
-    if (q.prayer === "maariv" && (time < "06:00") !== q.overnight) continue;
+    if (q.prayer === "maariv" && time < "06:00" && !q.overnight) continue;
     const nusach = raw.nusach ? mapShulGoNusach(raw.nusach) : group.nusach;
     const key = `${id}-${q.prayer}-${time}-${nusach}`;
     if (group.occurrences.some(o => o.key === key)) continue;

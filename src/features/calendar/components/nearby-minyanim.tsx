@@ -79,7 +79,7 @@ export function NearbyMinyanim({ storageScope, prayer, date, origin: fallback, b
     // Approximate travel using straight-line distance, never claim a live ETA.
     const travel = Math.ceil(group.distanceMiles * (walking ? 20 : 4)) + (walking ? 0 : 4);
     const times = group.occurrences.filter(o => o.prayer === prayer &&
-      (dateOffset > 0 || (minutes(o.time) >= current && !(overnight && prayer === "maariv" && minutes(o.time) >= 360)))
+      (dateOffset > 0 || minutes(o.time) >= current)
     ).sort((a,b) => a.time.localeCompare(b.time)).map(o => {
       const tight = !dateOffset && minutes(o.time) - current < travel + device.shulsArrivalBuffer;
       const conflict = overlaps(busy, o.time, duration);
