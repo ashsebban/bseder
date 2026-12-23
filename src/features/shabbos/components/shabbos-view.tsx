@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Check, Flame, MapPin, Moon, Plus, X } from "lucide-react";
+import { BookOpen, Check, ChevronRight, Flame, MapPin, Moon, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { getRelativeDayLabel, startOfDay } from "@/lib/date";
 import { resolveLocation } from "@/features/calendar/lib/locations";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
+import { parshaForCalendar } from "../content/parshiyos";
 import { checklistFor, loadChecklist, saveChecklist, type Checklist } from "../lib/checklist";
 import { getNextShabbos, getUpcomingDays } from "../lib/shabbos-times";
 
@@ -30,6 +31,7 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
   const block = useMemo(() => now && getNextShabbos(now, preferences), [now, preferences]);
   const upcoming = useMemo(() => now ? getUpcomingDays(now, preferences) : [], [now, preferences]);
   const location = resolveLocation(preferences);
+  const parsha = parshaForCalendar(block?.parsha);
   if (!now) return <p role="status" className="py-8 text-sm text-text-muted">Loading times…</p>;
   const today = startOfDay(now);
 
@@ -74,6 +76,17 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
         <section className={card}>
           <p className="text-sm text-text">{location ? "Times can’t be calculated for this place right now. Check your local luach." : "Choose a location to see candle lighting and Havdalah."}</p>
         </section>
+      )}
+
+      {parsha && (
+        <Link href={`/shabbos/parsha/${parsha.slug}`} className={cn(card, "flex min-h-16 items-center gap-3 hover:border-brand/40")}>
+          <BookOpen className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+          <span className="min-w-0 flex-1 text-sm">
+            <span className="block text-base font-bold text-text">{parsha.name} in 5 minutes</span>
+            <span className="text-text-muted">What happened, and a dvar Torah to share</span>
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
+        </Link>
       )}
 
       <PrepList key={storageScope} blockKey={block?.key ?? ""} storageScope={storageScope} />

@@ -10,6 +10,8 @@ export interface ShabbosBlock {
   /** Identifies this Shabbos or Yom Tov, so the checklist starts fresh for each one. */
   key: string;
   title: string;
+  /** The calendar library's name for the parsha; empty when Yom Tov replaces it. */
+  parsha: string;
   hebrewDate: string;
   candles: CandleTime[];
   ends: { date: Date; time: string };
@@ -59,6 +61,7 @@ export function getNextShabbos(now: Date, preferences: CalendarPreferences): Sha
   return {
     key: end.getDate().greg().toDateString(),
     title,
+    parsha,
     hebrewDate: new HDate(lastDay).renderGematriya(true),
     candles: lights.map((e, i) => ({
       date: e.getDate().greg(), time: time(e.eventTime),
