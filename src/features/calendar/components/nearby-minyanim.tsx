@@ -175,12 +175,13 @@ export function NearbyMinyanim({ storageScope, prayer, date, origin: fallback, b
               {!times.length && <span className="text-xs">No upcoming times listed.</span>}
               {times.map(({o,conflict,tight,fits})=>fits && <button type="button" key={o.key} onClick={()=>choose(o)}
                 className="min-h-11 rounded-lg bg-brand/10 px-3 text-xs font-semibold text-brand">{label(o.time)}{conflict?" · Conflict":""}{tight?" · Tight":""}</button>)}
+              {group.sourceUrl && <a href={group.sourceUrl} target="_blank" rel="noreferrer" className="flex min-h-11 items-center px-2 text-xs font-semibold text-brand">View on ShulGo</a>}
             </div>}
           </div>;
         })}
         {results.length>limit && <button type="button" className="min-h-11 text-brand" onClick={()=>setLimit(limit+10)}>More results</button>}
         {missing.map(f=><p key={f.id} className="py-2">{f.shulName} · Outside these results. Check filters or change location in Shuls.</p>)}
-        {!!results.length && <p className="py-3 text-xs">Travel times are estimates. Confirm GoDaven times with the shul.</p>}
+        {!!results.length && <p className="py-3 text-xs">Travel times are estimates. Times from {groups.some(g=>g.sourceUrl) ? <a className="font-semibold text-brand" href="https://shulgo.com" target="_blank" rel="noreferrer">ShulGo</a> : "GoDaven"}. Confirm with the shul.</p>}
       </>}
     </div>
   </section>;
