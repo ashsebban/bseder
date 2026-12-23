@@ -42,8 +42,12 @@ export function useSyncedCalendarPreferences(
   }, [persistPreferences, setPreferences]);
 
   const resetPreferences = useCallback(() => {
-    setPreferences(defaultCalendarPreferences);
-    persistPreferences(defaultCalendarPreferences);
+    // Resetting display settings doesn't change who the person is.
+    setPreferences((current) => {
+      const next = { ...defaultCalendarPreferences, gender: current.gender };
+      persistPreferences(next);
+      return next;
+    });
   }, [persistPreferences, setPreferences]);
 
   useEffect(() => {

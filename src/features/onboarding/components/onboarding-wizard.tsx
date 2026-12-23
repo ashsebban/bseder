@@ -15,6 +15,7 @@ import {
   type PrebuiltCategory,
   type PrebuiltGoalDef,
 } from "@/features/goals/lib/prebuilt-goals";
+import { isOfferedTo } from "@/features/goals/lib/goal-audience";
 import {
   defaultCalendarPreferences,
   loadCalendarPreferencesFromStorage,
@@ -56,6 +57,8 @@ export function OnboardingWizard({ initialStorageScope }: { initialStorageScope?
   // Step 2
   const [displayName, setDisplayName] = useState(session?.user?.displayName ?? session?.user?.name ?? "");
 
+  const [gender, setGender] = useState<"male" | "female" | null>(null);
+
   // Step 3
   const [locationKey, setLocationKey] = useState(defaultCalendarPreferences.locationKey);
   const [customLocation, setCustomLocation] = useState<CustomLocation | undefined>(undefined);
@@ -72,6 +75,12 @@ export function OnboardingWizard({ initialStorageScope }: { initialStorageScope?
   const [referralSource, setReferralSource] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  function chooseGender(next: "male" | "female") {
+    setGender(next);
+    // Someone who went back to change this may have already picked a goal that is no longer offered.
+    setSelectedGoals((current) => current.filter((goal) => isOfferedTo(goal.id, next)));
+  }
 
   function addSelectedGoal(goal: Goal) {
     setSelectedGoals((current) => mergeGoalsById(current, [goal]));
@@ -119,6 +128,7 @@ export function OnboardingWizard({ initialStorageScope }: { initialStorageScope?
         weekStartsOn: 0,
         timeFormat: "12h",
         havdalahOpinion,
+        gender: gender ?? undefined,
         referralSource: referralSource ?? undefined,
       });
 
@@ -138,6 +148,7 @@ export function OnboardingWizard({ initialStorageScope }: { initialStorageScope?
             weekStartsOn: 0,
             timeFormat: "12h",
             havdalahOpinion,
+            ...(gender && { gender }),
           } satisfies Partial<CalendarPreferences>);
         }
       } catch {
@@ -178,7 +189,7 @@ export function OnboardingWizard({ initialStorageScope }: { initialStorageScope?
     : customGoalCreatorOpen
       ? "Name it, choose the rhythm, and set the rules that make it yours."
       : "Start with a template, or create your own goal from scratch.";
-  const onboardingTemplates = PREBUILT_GOALS.filter((def): def is PrebuiltGoalDef & { buildGoal: NonNullable<PrebuiltGoalDef["buildGoal"]> } => !!def.buildGoal);
+  const onboardingTemplates = PREBUILT_GOALS.filter((def): def is PrebuiltGoalDef & { buildGoal: NonNullable<PrebuiltGoalDef["buildGoal"]> } => !!def.buildGoal && isOfferedTo(def.id, gender ?? "unspecified"));
   const templateTopics = PREBUILT_CATEGORY_ORDER
     .map((category) => ({
       category,
@@ -270,20 +281,38 @@ export function OnboardingWizard({ initialStorageScope }: { initialStorageScope?
         {/* ── Step 2: Display Name ── */}
         {step === 2 && (
           <StepCard>
-            <h2 className="mb-1 text-2xl font-bold text-text">What should we call you?</h2>
-            <p className="mb-6 text-sm text-text-subtle">This appears in the nav and on your profile.</p>
+            <h2 className="mb-1 text-2xl font-bold text-text">About you</h2>
+            <p className="mb-6 text-sm text-text-subtle">Your name appears in the nav and on your profile.</p>
             <input
               type="text"
               placeholder="Your name"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && displayName.trim()) setStep(3); }}
+              onKeyDown={(e) => { if (e.key === "Enter" && displayName.trim() && gender) setStep(3); }}
               className={inputClass}
               autoFocus
             />
+            <p id="gender-label" className="mb-2 mt-5 text-sm font-medium text-text">I am a</p>
+            <div role="group" aria-labelledby="gender-label" className="grid grid-cols-2 gap-2">
+              {([["male", "Man"], ["female", "Woman"]] as const).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={gender === value}
+                  onClick={() => chooseGender(value)}
+                  className={cn(
+                    "min-h-11 rounded-xl border px-3 text-sm font-semibold transition",
+                    gender === value ? "border-brand/40 bg-brand-soft text-brand" : "border-line bg-canvas text-text-muted hover:text-text",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-text-subtle">We use this to suggest goals that apply to you. You can change it in Settings.</p>
             <div className="mt-4 flex gap-2">
               <Button variant="secondary" className="flex-1" onClick={() => setStep(1)}>Back</Button>
-              <Button className="flex-1" onClick={() => setStep(3)} disabled={!displayName.trim()}>Next →</Button>
+              <Button className="flex-1" onClick={() => setStep(3)} disabled={!displayName.trim() || !gender}>Next →</Button>
             </div>
           </StepCard>
         )}
@@ -523,7 +552,7 @@ export function OnboardingWizard({ initialStorageScope }: { initialStorageScope?
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold text-text">Template</span>
                         <span className="mt-0.5 block text-xs leading-snug text-text-subtle">
-                          Pick Tefillin, Daf Yomi, davening, and more.
+                          Pick davening, learning, Shabbos, and more.
                         </span>
                       </span>
                     </button>

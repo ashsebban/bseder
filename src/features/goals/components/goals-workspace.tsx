@@ -50,6 +50,7 @@ import type { Goal, GoalCadence } from "@/features/goals/types/goal";
 import type { RollupProgress } from "@/features/goals/lib/goal-progress";
 import { HDate } from "@hebcal/core";
 import { useDevicePreferences } from "@/features/settings/hooks/use-device-preferences";
+import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { useCalendarPreferences } from "@/features/settings/hooks/use-calendar-preferences";
 import { AddGoalsModal } from "@/features/goals/components/add-goals-modal";
 import { useGoalsSync } from "@/features/goals/hooks/use-goals-sync";
@@ -77,7 +78,7 @@ const CADENCE_CONFIG: Record<GoalCadence, { label: string; short: string; rollup
 };
 
 
-export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageScope: string; initialOpenCadence?: string }) {
+export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCadence }: { storageScope: string; initialPreferences?: Partial<CalendarPreferences>; initialOpenCadence?: string }) {
   const [activeFilter, setActiveFilter] = useState<ActiveFilter>("daily");
   const [section,setSection] = useState<"goals"|"progress">("goals");
   const [showAll,setShowAll] = useState(true);
@@ -95,7 +96,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
 
   const {prefs:devicePrefs,ready:deviceReady}=useDevicePreferences(storageScope);
   useEffect(()=>{if(!deviceReady||initialOpenCadence)return;setSection(devicePrefs.goalsStartView);setCollapsedGroups(devicePrefs.collapseLongTermGoals?{weekly:true,monthly:true,yearly:true,seasonal:true,"one-time":true,project:true}:{});},[deviceReady,storageScope,initialOpenCadence]);
-  const { preferences, updatePreference } = useCalendarPreferences(undefined, storageScope);
+  const { preferences, updatePreference } = useCalendarPreferences(initialPreferences, storageScope);
   const { goals, setGoals, dayAssignments, setDayAssignments, storageLoaded,serverHydrated,syncError,retrySync,review,resolve } = useGoalsSync(storageScope);
 
   useEffect(() => {
@@ -679,6 +680,7 @@ export function GoalsWorkspace({ storageScope, initialOpenCadence }: { storageSc
         open={packsDrawerOpen}
         onClose={() => setPacksDrawerOpen(false)}
         goals={goals.filter(g=>g.status!=="archived"&&g.status!=="paused")}
+        gender={preferences.gender}
         today={today}
         onAddGoal={handleAddPackGoal}
         onRemoveGoal={handleRemovePackGoal}

@@ -14,13 +14,15 @@ import {
   type Bundle,
   type PackAddContext,
 } from "@/features/goals/lib/prebuilt-goals";
+import { isBundleOfferedTo, isOfferedTo } from "@/features/goals/lib/goal-audience";
 import type { Goal } from "@/features/goals/types/goal";
-import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
+import type { CalendarPreferences, Gender } from "@/features/settings/types/calendar-preferences";
 
 interface AddGoalsModalProps {
   open: boolean;
   onClose: () => void;
   goals: Goal[];
+  gender: Gender;
   today: Date;
   onAddGoal: (goal: Goal) => void;
   onRemoveGoal: (goalId: string) => void;
@@ -42,6 +44,7 @@ export function AddGoalsModal({
   open,
   onClose,
   goals,
+  gender,
   today,
   onAddGoal,
   onRemoveGoal,
@@ -98,10 +101,8 @@ export function AddGoalsModal({
   }
 
   const filteredGoals = useMemo(() => {
-    let result =
-      selectedCategory === "All"
-        ? PREBUILT_GOALS
-        : PREBUILT_GOALS.filter((g) => g.category === selectedCategory);
+    let result = PREBUILT_GOALS.filter((g) =>
+      isOfferedTo(g.id, gender) && (selectedCategory === "All" || g.category === selectedCategory));
     if (search.trim()) {
       const q = search.toLowerCase();
       result = result.filter(
@@ -111,7 +112,7 @@ export function AddGoalsModal({
       );
     }
     return browseOnly ? [...result].sort((a,b)=>Number(goals.some(g=>g.id===a.id))-Number(goals.some(g=>g.id===b.id))) : result;
-  }, [selectedCategory, search, browseOnly, goals]);
+  }, [selectedCategory, search, browseOnly, goals, gender]);
 
   function isBundleActive(bundle: Bundle): boolean {
     return bundle.goalIds.every((id) => isActive(id));
@@ -256,6 +257,7 @@ export function AddGoalsModal({
               />
             ) : (
               <BundlesTab
+                bundles={BUNDLES.filter((b) => isBundleOfferedTo(b, gender))}
                 isBundleActive={isBundleActive}
                 bundleActiveCount={bundleActiveCount}
                 onSelectBundle={setSelectedBundle}
@@ -369,12 +371,14 @@ function IndividualGoalsTab({
 // ─── Bundles tab ──────────────────────────────────────────────────────────────
 
 function BundlesTab({
+  bundles,
   isBundleActive,
   bundleActiveCount,
   onSelectBundle,
   onAddBundle,
   browseOnly=false,
 }: {
+  bundles: Bundle[];
   isBundleActive: (bundle: Bundle) => boolean;
   bundleActiveCount: (bundle: Bundle) => number;
   onSelectBundle: (bundle: Bundle) => void;
@@ -383,7 +387,7 @@ function BundlesTab({
 }) {
   return (
     <div className="flex flex-col gap-2 px-3 py-3 md:px-5">
-      {(browseOnly?[...BUNDLES].sort((a,b)=>Number(isBundleActive(a))-Number(isBundleActive(b))):BUNDLES).map((bundle) => {
+      {(browseOnly?[...bundles].sort((a,b)=>Number(isBundleActive(a))-Number(isBundleActive(b))):bundles).map((bundle) => {
         const allActive = isBundleActive(bundle);
         const name=bundle.name.toLowerCase();
         const BundleIcon=name.includes("shabbos")?Flame:name.includes("chesed")?HeartHandshake:name.includes("shema")?Moon:name.includes("tefillin")?Sunrise:name.includes("daven")?Sun:name.includes("sukkot")?CalendarDays:Layers;

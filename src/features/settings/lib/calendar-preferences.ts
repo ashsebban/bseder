@@ -26,6 +26,7 @@ export const defaultCalendarPreferences: CalendarPreferences = {
   nusach: "ashkenaz",
   havdalahMode: "nusach",
   observanceLevel: "unknown",
+  gender: "unspecified",
   timeFormat: "12h",
   showHebrewDates: true,
   havdalahOpinion: "tzeit-8_5",

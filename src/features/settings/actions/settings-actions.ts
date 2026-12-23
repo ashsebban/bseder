@@ -64,6 +64,7 @@ export async function updateCalendarPreferences(
     nusach: string;
     havdalahMode: string;
     observanceLevel: string;
+    gender: string;
     timeFormat: string;
     showHebrewDates: boolean;
     weekStartsOn: number;

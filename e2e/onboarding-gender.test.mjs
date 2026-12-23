@@ -1,0 +1,80 @@
+// Browser test: the sign-up question reaches the account and changes which goals are offered.
+// Setup steps are at the top of auth.test.mjs.
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import bcrypt from "bcryptjs";
+import { chromium } from "playwright";
+import { BASE, startApp } from "./harness.mjs";
+
+const EMAIL = "sara@example.test";
+const PASSWORD = "first-password-123";
+let app, db, browser, user;
+
+before(async () => {
+  app = await startApp();
+  db = app.db;
+  browser = await chromium.launch();
+});
+after(async () => {
+  await browser?.close();
+  await app?.stop();
+});
+beforeEach(async () => {
+  await db.authRateBucket.deleteMany({});
+  await db.assignment.deleteMany({});
+  await db.goal.deleteMany({});
+  await db.userPreferences.deleteMany({});
+  await db.user.deleteMany({});
+  user = await db.user.create({ data: { email: EMAIL, passwordHash: await bcrypt.hash(PASSWORD, 12), onboardingComplete: false } });
+});
+
+async function signIn() {
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 }, timezoneId: "UTC" });
+  const page = await context.newPage();
+  await page.goto(BASE + "/auth/sign-in");
+  await page.fill('input[type="email"]', EMAIL);
+  await page.fill('input[type="password"]', PASSWORD);
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/\/(onboarding|planner)/, { timeout: 15000 });
+  return page;
+}
+
+test("a woman signing up is not offered Tefillin, there or on another device", { timeout: 120000 }, async () => {
+  const page = await signIn();
+  await page.goto(BASE + "/onboarding");
+  await page.getByRole("button", { name: "Set up my planner" }).click();
+  await page.getByPlaceholder("Your name").fill("Sara");
+  const next = page.getByRole("button", { name: /^Next →/ });
+  assert.equal(await next.isDisabled(), true, "the question needs an answer");
+
+  // Picked as a man first, then changed: the Tefillin goal must not stay selected.
+  await page.getByRole("button", { name: "Man", exact: true }).click();
+  await next.click();
+  await next.click();
+  await page.getByRole("button", { name: /^Template/ }).click();
+  await page.getByText("Tefillin", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Add", exact: true }).first().click();
+  const back = page.getByRole("button", { name: "Back", exact: true });
+  await back.click();
+  await back.click();
+  await back.click();
+  await page.getByRole("button", { name: "Woman", exact: true }).click();
+  await next.click();
+  await next.click();
+  await page.getByRole("button", { name: /^Template/ }).click();
+  await page.getByText("Shacharis", { exact: true }).waitFor();
+  assert.equal(await page.getByText("Tefillin", { exact: true }).count(), 0);
+  assert.equal(await page.getByText(/1 goal selected/).count(), 0);
+  await back.click();
+  await page.getByRole("button", { name: "Skip goal setup" }).click();
+  await page.getByRole("button", { name: /^Go to my planner/ }).click();
+  await page.waitForURL(/\/planner/, { timeout: 15000 });
+  assert.equal((await db.userPreferences.findUnique({ where: { userId: user.id } })).gender, "female");
+
+  const other = await signIn();
+  await other.goto(BASE + "/goals");
+  await other.waitForLoadState("networkidle");
+  await other.getByRole("button", { name: /discover|browse/i }).first().click();
+  await other.getByText("Shacharis", { exact: true }).first().waitFor();
+  assert.equal(await other.getByText("Tefillin", { exact: true }).count(), 0);
+});

@@ -32,6 +32,7 @@ const SETTING_INDEX: {tab: Tab; label: string; keywords?: string; fallback?: str
   {tab:"Security",label:"Password",keywords:"change reset security"},
   {tab:"Location",label:"Planning location",keywords:"city GPS ZIP timezone time zone address home"},
   {tab:"Location",label:"Clock format",keywords:"12-hour 24-hour time AM PM"},
+  {tab:"My Judaism",label:"I am a",keywords:"man woman male female gender goals"},
   {tab:"My Judaism",label:"Nusach",keywords:"minhag tradition Sephardi Ashkenaz Chabad Sfard"},
   {tab:"Zmanim",label:"Calculation method",keywords:"Havdalah Shabbos Shabbat sunset nightfall"},
   {tab:"Zmanim",label:"End of Shabbos",keywords:"Havdalah 42 50 72 minutes nightfall",fallback:"Shabbos ends"},
