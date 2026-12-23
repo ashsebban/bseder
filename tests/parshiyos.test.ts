@@ -7,7 +7,7 @@ test("every parsha has the full shape: steps, quoted Hebrew with a link, a lesso
     assert.ok(p.steps.length >= 5 && p.steps.length <= 7, p.name);
     const d = p.dvarTorah;
     for (const s of [d.opening, d.answer, ...(d.questionSource ? [d.questionSource] : [])]) {
-      assert.match(s.hebrew, /^[\u0590-\u05FF\s.,;:"'–-]+$/, `${p.name}: ${s.from}`);
+      assert.match(s.hebrew, /^[\u0590-\u05FF\s.,;:?"'–-]+$/, `${p.name}: ${s.from}`);
       assert.match(s.url, /^https:\/\/www\.sefaria\.org\//);
       assert.ok(s.means);
     }

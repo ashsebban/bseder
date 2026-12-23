@@ -89,7 +89,7 @@ export const PARSHIYOS: Parsha[] = [
     slug: "vaera", calendarName: "Vaera", name: "Va’era", where: "Shemos 6:2–9:35",
     steps: [
       { text: "Hashem promises to take the people out, save them, redeem them and make them His. They are too crushed by the work to listen.", where: "6:2–9" },
-      { text: "The Torah stops to give the family line of Moshe and Aharon.", where: "6:10–30" },
+      { text: "Moshe says Pharaoh won’t listen to him because he struggles to speak. The Torah stops to give the family line of Moshe and Aharon.", where: "6:10–30" },
       { text: "Aharon’s staff turns into a serpent in front of Pharaoh. The magicians do the same, but his staff swallows theirs.", where: "7:1–13" },
       { text: "Blood, then frogs. Pharaoh begs for the frogs to go, and as soon as they do he changes his mind.", where: "7:14–8:11" },
       { text: "Lice, which the magicians can’t copy: “It is the finger of G-d.” Then wild animals, which stay out of Goshen, where Bnei Yisrael live.", where: "8:12–28" },
@@ -122,7 +122,7 @@ export const PARSHIYOS: Parsha[] = [
       { text: "Bnei Yisrael get their first mitzvah as a nation, the new month. Then the laws of the korban Pesach and matzah.", where: "12:1–20" },
       { text: "They put blood on their doorposts and stay inside. At midnight the firstborn of Egypt die, and Pharaoh sends them out that night.", where: "12:21–36" },
       { text: "They leave in such a hurry that their dough has no time to rise.", where: "12:37–51" },
-      { text: "Mitzvos to remember it by: the firstborn, telling your child, and tefillin.", where: "13:1–16" },
+      { text: "Mitzvos to remember it by: the firstborn, telling your child, and a sign on the arm and between the eyes, which is tefillin.", where: "13:1–16" },
     ],
     dvarTorah: {
       title: "All you have to do is wait",
@@ -159,7 +159,12 @@ export const PARSHIYOS: Parsha[] = [
         hebrew: "בִּשְׁבִיל שֶׁנִּתְעַצֵּל בַּמִּצְוָה וּמִנָּה אַחֵר תַּחְתָּיו, נִתְיַקְּרוּ יָדָיו",
         means: "Moshe’s hands grew heavy because he was slow about the mitzvah of fighting Amalek and appointed someone else in his place.",
       },
-      question: "His hands are so heavy that two people have to hold them up. Yet the pasuk says they sat him on a stone. Couldn’t anyone find him something softer?",
+      question: "His hands are so heavy that two people have to hold them up, yet the pasuk says they sat him on a stone. The Gemara asks what we would ask:",
+      questionSource: {
+        from: "Gemara, Taanis 11a", url: sefaria("Taanit.11a"),
+        hebrew: "וְכִי לֹא הָיָה לוֹ לְמֹשֶׁה כַּר אֶחָד אוֹ כֶּסֶת אַחַת לֵישֵׁב עָלֶיהָ?",
+        means: "Didn’t Moshe have a single pillow or cushion to sit on?",
+      },
       answer: {
         from: "Rashi, on the same pasuk", url: sefaria("Rashi_on_Exodus.17.12"),
         hebrew: "וְלֹא יָשַׁב לוֹ עַל כַּר וָכֶסֶת. אָמַר: יִשְׂרָאֵל שְׁרוּיִין בְּצַעַר, אַף אֲנִי אֶהְיֶה עִמָּהֶם בְּצַעַר",
