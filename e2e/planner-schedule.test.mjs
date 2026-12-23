@@ -38,8 +38,14 @@ test("giving a daily goal a time on the planner is saved to the server", { timeo
   await phone.fill('input[type="password"]', PASSWORD);
   await phone.click('button[type="submit"]');
   await phone.waitForURL(/\/planner/, { timeout: 15000 });
-  // Add the goal the way another device would. The planner may save at the same moment,
-  // so a refused save (409) is retried once with the newer revision.
+  // Let the page finish loading and its first save before the other device adds a goal, as
+  // planner-sync.test.mjs does. Adding it while that first save was still running made this
+  // test fail now and then on pull requests (the planner then showed no "Plan Read Mishnah").
+  // What happens when two devices save at once is checked in planner-sync.test.mjs.
+  await phone.waitForLoadState("networkidle");
+  await phone.waitForTimeout(3000);
+  // Add the goal the way another device would. If the planner still saves at the same moment,
+  // a refused save (409) is retried once with the newer revision.
   const goal = { id: randomUUID(), title: "Read Mishnah", cadence: "daily", type: "binary", status: "ongoing" };
   let status = 0;
   for (let attempt = 0; attempt < 2 && status !== 200; attempt += 1) {
