@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
-import { Settings, LogOut } from "lucide-react";
+import { Settings, LogOut, Waves } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 
 export function UserMenu() {
@@ -52,6 +52,14 @@ export function UserMenu() {
 
           {/* Menu items */}
           <div className="py-1">
+            <Link
+              href="/mikvahs"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-text-muted hover:bg-brand-soft hover:text-brand"
+            >
+              <Waves className="h-4 w-4" />
+              Mikvahs
+            </Link>
             <Link
               href="/settings"
               onClick={() => setOpen(false)}
