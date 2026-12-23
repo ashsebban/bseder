@@ -235,10 +235,10 @@ function getSearchWindowForPrayer(
     return { start: "18:00", end: "23:59" };
   }
 
-  // After midnight, the active Maariv belongs to the previous evening's tefila
-  // cycle. Search only the overnight tail, not the same-civil-day evening.
+  // After midnight, show what is left of last night's Maariv and then tonight's. "Tomorrow"
+  // is the next civil day, so tonight's would otherwise not appear anywhere.
   if (prayer === "maariv" && nowMins < 6 * 60) {
-    return { start: nowStr, end: "05:59" };
+    return { start: nowStr, end: "23:59" };
   }
 
   // For same-day prayers, users expect to see what they missed as well as what

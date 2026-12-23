@@ -25,6 +25,11 @@ test("other days, other tefillos, overnight Maariv and far shuls are left out", 
   assert.equal(buildShulGoGroups([shul], rows, { ...q, overnight: true })?.[0]?.occurrences[0]?.time, "00:30");
   assert.equal(buildShulGoGroups([{ ...shul, location: { lat: 41, lng: -74.21 } }], [], q)?.length, 0);
 });
+test("before 6 AM, today shows the rest of last night's Maariv and tonight's", () => {
+  const rows = [{ ...minyan, starts_at: "2026-12-22T03:15:00-05:00" }, minyan];
+  const [g] = buildShulGoGroups([shul], rows, { ...q, overnight: true, now: new Date("2026-12-22T07:53:00Z") })!;
+  assert.deepEqual(g?.occurrences.map(o => [o.time, o.minutesUntil]), [["03:15", 22], ["21:00", 1087]]);
+});
 test("nusach codes and filter", () => {
   assert.deepEqual(["A", "NS", "Ari", "EM", "T", "Nusach Sefard", "Sephardi", undefined].map(mapShulGoNusach),
     ["ashkenaz", "sfard", "chabad", "sephardi", "temanim", "sfard", "sephardi", "custom"]);

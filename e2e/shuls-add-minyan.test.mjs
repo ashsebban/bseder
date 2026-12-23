@@ -62,3 +62,29 @@ test("a minyan added on the Shuls page is saved to the account with its shul", {
   const other = await (await page.request.get(`${BASE}/api/assignments`)).json();
   assert.equal(other.assignments[0]?.location, "Test Shul · 1 Main St", "another device gets the shul back");
 });
+
+test("at 2:53 AM, today lists tonight's Maariv", { timeout: 120000 }, async () => {
+  const context = await browser.newContext({
+    ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 }, timezoneId: "America/New_York",
+    geolocation: { latitude: 40.7, longitude: -74.0 }, permissions: ["geolocation"],
+  });
+  const page = await context.newPage();
+  await page.route("**/api/minyanim?**", (route) => {
+    const prayer = new URL(route.request().url()).searchParams.get("prayer");
+    const shul = { shulId: "s1", shulName: "Test Shul", address: "1 Main St", lat: 40.7, lng: -74, nusach: "ashkenaz", distanceMiles: 0.3 };
+    route.fulfill({ json: { shulGroups: [{ ...shul, occurrences: [{ ...shul, key: `k-${prayer}`, prayer, time: "21:00", minutesUntil: 1087 }] }] } });
+  });
+  await page.route("**/api/shuls/reverse-geocode**", (route) => route.fulfill({ json: { label: "New York" } }));
+  await page.route(/openstreetmap|unpkg/, (route) => route.abort());
+  await page.goto(BASE + "/auth/sign-in");
+  await page.fill('input[type="email"]', EMAIL);
+  await page.fill('input[type="password"]', PASSWORD);
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/\/planner/, { timeout: 15000 });
+  await page.clock.setFixedTime(new Date("2026-12-23T02:53:00-05:00"));
+  await page.goto(BASE + "/shuls");
+  await page.getByRole("button", { name: "Maariv", exact: true }).first().click();
+  // Phones open on the map, so the list is there but not shown.
+  await page.getByText("1 shuls with times").first().waitFor({ state: "attached", timeout: 15000 });
+  assert.equal(await page.getByText("No Maariv times listed today").count(), 0);
+});

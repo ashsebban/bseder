@@ -250,17 +250,11 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   },[searchLat,searchLng,filters.distanceMi,filters.nusach,filters.prayer,dateOffset]);
 
   const filteredGroups = useMemo<ShulGroup[]>(() => {
-    const nowMins = minutesSinceMidnight(new Date());
-    const isOvernightMaariv = dateOffset === 0 && filters.prayer === "maariv" && nowMins < 6 * 60;
     return shulGroups.map((group) => ({
       ...group,
-      occurrences: group.occurrences.filter((occurrence) => {
-        if (occurrence.prayer !== filters.prayer) return false;
-        if (isOvernightMaariv && occurrence.minutesUntil > 6 * 60) return false;
-        return true;
-      }),
+      occurrences: group.occurrences.filter((occurrence) => occurrence.prayer === filters.prayer),
     }));
-  }, [shulGroups, filters.prayer, dateOffset]);
+  }, [shulGroups, filters.prayer]);
 
   const searchQuery = normalizeSearchValue(shulSearch);
   const searchedGroups = useMemo(() => {
