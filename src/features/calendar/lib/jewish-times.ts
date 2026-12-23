@@ -43,7 +43,9 @@ export function buildJewishTimesByDate(start: Date, end: Date, preferences: Cale
   }
 
   // ── Base events: holidays, parsha, omer (no location required) ────────────
-  const baseEvents = HebrewCalendar.calendar({ start, end, sedrot: true, omer: true });
+  const location = resolveLocation(preferences);
+  const il = location?.getIsrael() ?? false;
+  const baseEvents = HebrewCalendar.calendar({ start, end, sedrot: true, omer: true, il });
 
   for (const event of baseEvents) {
     const dateKey = toIsoDate(event.getDate().greg());
@@ -74,7 +76,6 @@ export function buildJewishTimesByDate(start: Date, end: Date, preferences: Cale
   }
 
   // ── Location-dependent: candle lighting, havdalah, fast times ─────────────
-  const location = resolveLocation(preferences);
   if (!location) return metadataByDate;
 
   const locationEvents = HebrewCalendar.calendar({
@@ -84,6 +85,7 @@ export function buildJewishTimesByDate(start: Date, end: Date, preferences: Cale
     sedrot: true,
     omer: true,
     location,
+    il,
     hour12: preferences.timeFormat === "12h",
     ...getHavdalahOptions(getEffectiveHavdalahOpinion(preferences)),
   });

@@ -16,6 +16,7 @@ const SCOPED_PLANNER_STORAGE_BASE_KEYS = [
   "planner.calendar-preferences.v1",
   "beseder.device-preferences.v1",
   "beseder.shuls.settings.v1",
+  "beseder.shabbos-checklist.v1",
 ] as const;
 
 function isBrowser() {

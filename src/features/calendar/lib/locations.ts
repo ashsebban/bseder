@@ -133,7 +133,10 @@ export function getCalendarLocationByKey(key: string | null | undefined) {
 }
 
 export function buildCustomLocation(lat: number, lng: number, tzid: string, label: string): Location {
-  return new Location(lat, lng, false, tzid, label, "");
+  // Israel keeps one day of Yom Tov, and hebcal uses the earlier candle lighting of Jerusalem
+  // and Haifa only when it knows the place is in Israel.
+  const israel = tzid === "Asia/Jerusalem" || tzid === "Asia/Hebron";
+  return new Location(lat, lng, israel, tzid, label, "");
 }
 
 export function resolveLocation(preferences: Pick<CalendarPreferences, "locationKey" | "customLocation">): Location | null {
