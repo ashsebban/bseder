@@ -2,17 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { BookOpen, Check, ChevronRight, Flame, MapPin, Moon, Plus, X } from "lucide-react";
+import { Check, ChevronRight, Flame, MapPin, Moon, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { getRelativeDayLabel, startOfDay } from "@/lib/date";
 import { resolveLocation } from "@/features/calendar/lib/locations";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { parshaForCalendar } from "../content/parshiyos";
+import { ParshaArt } from "./parsha-art";
 import { checklistFor, loadChecklist, saveChecklist, type Checklist } from "../lib/checklist";
 import { getNextShabbos, getUpcomingDays } from "../lib/shabbos-times";
 
 const card = "rounded-2xl border border-line bg-white p-4";
+const tile = "flex min-h-44 flex-col rounded-3xl p-4 transition-transform hover:-translate-y-0.5 active:scale-[.98] motion-reduce:transform-none motion-reduce:transition-none";
 const weekday = (date: Date) => date.toLocaleDateString("en-US", { weekday: "long" });
 const shortDate = (date: Date) => date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 function countdown(date: Date, today: Date): string {
@@ -78,16 +80,28 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
         </section>
       )}
 
-      {parsha && (
-        <Link href={`/shabbos/parsha/${parsha.slug}`} className={cn(card, "flex min-h-16 items-center gap-3 hover:border-brand/40")}>
-          <BookOpen className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
-          <span className="min-w-0 flex-1 text-sm">
-            <span className="block text-base font-bold text-text">{parsha.name} in 5 minutes</span>
-            <span className="text-text-muted">What happened, and a dvar Torah to share</span>
-          </span>
-          <ChevronRight className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
-        </Link>
-      )}
+      <section aria-labelledby="parsha-heading" className="space-y-2 py-2">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="parsha-heading" className="text-lg font-bold text-text">{parsha ? `Parshas ${parsha.name}` : "Parsha"}</h2>
+          <Link href="/shabbos/parsha" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand">
+            Other weeks<ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+        {parsha && (
+          <div className="grid grid-cols-2 gap-3">
+            <Link href={`/shabbos/parsha/${parsha.slug}`} className={cn(tile, "bg-brand-soft text-brand")}>
+              <ParshaArt part="story" className="h-14 w-24" />
+              <span className="mt-auto pt-4"><span className="block text-lg font-bold leading-tight text-text">Parsha Summary</span>
+                <span className="mt-1 block text-sm leading-snug text-text">What happened, in {parsha.steps.length} short steps</span></span>
+            </Link>
+            <Link href={`/shabbos/parsha/${parsha.slug}?part=dvar-torah`} className={cn(tile, "bg-warning-soft text-warning-strong")}>
+              <ParshaArt part="dvar-torah" className="h-14 w-24" />
+              <span className="mt-auto pt-4"><span className="block text-lg font-bold leading-tight text-text">Back Pocket Dvar Torah</span>
+                <span className="mt-1 block text-sm leading-snug text-text">{parsha.dvarTorah.title}</span></span>
+            </Link>
+          </div>
+        )}
+      </section>
 
       <PrepList key={storageScope} blockKey={block?.key ?? ""} storageScope={storageScope} />
 
