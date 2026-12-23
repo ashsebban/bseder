@@ -1,8 +1,13 @@
+import { unstable_cache } from "next/cache";
 import { getCurrentActiveUser } from "@/lib/current-active-user";
 import { parseGoDavenV2Response, mapGoDavenNusach, type GoDavenV2Response, type GoDavenV2Shul } from "@/features/shuls/lib/godaven-v2-parser";
 import { consolidateShuls } from "@/features/shuls/lib/consolidate-shuls";
-import { searchShulGo, SHULGO_MAX_DAYS_AHEAD } from "@/features/shuls/lib/shulgo";
+import { searchShulGo, SHULGO_MAX_DAYS_AHEAD, type SaveAnswer } from "@/features/shuls/lib/shulgo";
 import type { Prayer, ShulGroup } from "@/features/shuls/types/minyan";
+
+// unstable_cache rather than fetch's own cache: it saves nothing when the function throws, while
+// fetch would keep any 200 answer, including an error page.
+const saveAnswer: SaveAnswer = (load, key, seconds) => unstable_cache(load, key, { revalidate: seconds })();
 
 // ShulGo is the main source when SHULGO_API_KEY is set. GoDaven below is the fallback: no key,
 // ShulGo down or over its limit, past dates, or more than 30 days ahead.
@@ -292,9 +297,10 @@ export async function GET(request: Request) {
     const result = await searchShulGo({
       key: shulGoKey, lat, lng, distance, nusach, prayer,
       date: target.toISOString().slice(0, 10), // target's UTC fields hold the local clock
+      today: usersDate,
       overnight: dateOffset === 0 && prayer === "maariv" && nowMins < 6 * 60,
       now: new Date(),
-    });
+    }, saveAnswer);
     if (result) {
       const shulGroups = consolidateShuls(result.groups);
       const happeningNow = shulGroups.flatMap(group => group.occurrences)
