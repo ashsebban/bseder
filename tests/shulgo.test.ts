@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildShulGoGroups, mapShulGoNusach, searchShulGo } from "../src/features/shuls/lib/shulgo";
+import { areaCenter, buildShulGoGroups, mapShulGoNusach, searchShulGo, type SaveAnswer } from "../src/features/shuls/lib/shulgo";
 import { isSavedShul, linkFavorites } from "../src/features/shuls/lib/consolidate-shuls";
 
 const shul = { id: 7, name: "Example Shul", address: { street: "12 Main Street", city: "Lakewood", state: "NJ", zip: "08701" },
   location: { lat: 40.09, lng: -74.21 }, nusach: { code: "A", label: "Ashkenaz" }, url: "https://shulgo.com/shuls/example" };
 const minyan = { tefillah: "maariv", starts_at: "2026-12-22T21:00:00-05:00", shul: { id: 7 } };
-const q = { lat: 40.09, lng: -74.21, distance: 5, nusach: "", prayer: "maariv" as const, date: "2026-12-22", overnight: false, now: new Date("2026-12-23T01:30:00Z") };
+const q = { lat: 40.09, lng: -74.21, distance: 5, nusach: "", prayer: "maariv" as const, date: "2026-12-22", today: "2026-12-22", overnight: false, now: new Date("2026-12-23T01:30:00Z") };
 
 test("a minyan is joined to its shul with local time, countdown and link", () => {
   const [g] = buildShulGoGroups([shul], [minyan], q)!;
@@ -45,21 +45,52 @@ test("a shul starred under GoDaven stays starred", () => {
   assert.equal(isSavedShul(g!, new Set(["123"])), true);
   assert.equal(isSavedShul(linkFavorites([g!], [])[0]!, new Set(["999"])), false);
 });
-test("requests send the key as a header; a rate limit returns null for the fallback", async () => {
+test("people in the same area share one answer for the day; bad answers are never saved", async (t) => {
   const real = globalThis.fetch, warn = console.warn;
   console.warn = () => {};
-  const seen: { url: string; key: string | null }[] = [];
-  let status = 200;
+  t.mock.timers.enable({ apis: ["Date"], now: q.now });
+  const saved = new Map<string, unknown>();
+  const save: SaveAnswer = async (load, key) => {
+    const id = key.join("|");
+    if (!saved.has(id)) saved.set(id, await load());
+    return saved.get(id) as Awaited<ReturnType<typeof load>>;
+  };
+  let calls: string[] = [];
+  let answer = () => new Response("<html>maintenance</html>", { status: 200 });
+  const good = (url: string) => Response.json({ data: url.includes("/next") ? [minyan] : [shul] });
+  let healthy = false;
   globalThis.fetch = (async (url: string, init: RequestInit) => {
-    seen.push({ url, key: new Headers(init.headers).get("X-Api-Key") });
-    return Response.json({ data: url.includes("/next") ? [minyan] : [shul], meta: {} }, { status });
+    calls.push(url);
+    assert.equal(new Headers(init.headers).get("X-Api-Key"), "test-key");
+    assert.ok(!url.includes("test-key"));
+    return healthy ? good(url) : answer();
   }) as typeof fetch;
+  const search = (extra = {}) => searchShulGo({ ...q, key: "test-key", ...extra }, save);
   try {
-    const result = await searchShulGo({ ...q, key: "test-key" });
-    assert.equal(result?.groups[0]?.occurrences.length, 1);
-    assert.equal(seen.length, 2);
-    assert.ok(seen.every(s => s.key === "test-key" && !s.url.includes("test-key")));
-    status = 429;
-    assert.equal(await searchShulGo({ ...q, key: "test-key" }), null);
+    assert.equal(await search(), null, "an error page with status 200 falls back");
+    assert.equal(saved.size, 0);
+    healthy = true; calls = [];
+    assert.equal(await search(), null);
+    assert.equal(calls.length, 0, "paused right after a failure");
+    t.mock.timers.tick(61_000);
+    const both = await Promise.all([search(), search({ lat: 40.092, lng: -74.208, distance: 1 })]);
+    assert.deepEqual(both.map(r => r?.groups[0]?.occurrences.length), [1, 1]);
+    assert.equal(calls.length, 2, "two neighbors at once: one shul list, one set of times");
+    assert.notEqual(both[0]!.groups[0]!.distanceMiles, both[1]!.groups[0]!.distanceMiles, "distance is still each person's own");
+    t.mock.timers.tick(3 * 3600_000);
+    await search();
+    assert.equal(calls.length, 2, "kept through the day");
+    await search({ today: "2026-12-23" });
+    assert.equal(calls.length, 3, "times are asked for again on a new day, the shul list is not");
+    healthy = false; answer = () => new Response("{}", { status: 429, headers: { "Retry-After": "600" } });
+    assert.equal(await search({ prayer: "mincha" }), null);
+    healthy = true; calls = [];
+    t.mock.timers.tick(300_000);
+    assert.equal(await search({ prayer: "mincha" }), null, "waits as long as ShulGo asks");
+    assert.equal((await search())?.groups.length, 1, "saved answers still work while paused");
+    assert.equal(calls.length, 0);
   } finally { globalThis.fetch = real; console.warn = warn; }
+});
+test("nearby points fall in the same area", () => {
+  assert.deepEqual(areaCenter(40.7912, -73.9748), areaCenter(40.7934, -73.9712));
 });
