@@ -1,8 +1,12 @@
 import { getCurrentActiveUser } from "@/lib/current-active-user";
 import { parseGoDavenV2Response, mapGoDavenNusach, type GoDavenV2Response, type GoDavenV2Shul } from "@/features/shuls/lib/godaven-v2-parser";
 import { consolidateShuls } from "@/features/shuls/lib/consolidate-shuls";
+import { searchShulGo, SHULGO_MAX_DAYS_AHEAD } from "@/features/shuls/lib/shulgo";
 import type { Prayer, ShulGroup } from "@/features/shuls/types/minyan";
 
+// ShulGo is the main source when SHULGO_API_KEY is set. GoDaven below is the fallback: no key,
+// ShulGo down or over its limit, past dates, or more than 30 days ahead.
+//
 // GoDaven V2 API — reverse-engineered from the GoDaven SPA JS bundle.
 // Two endpoints used:
 //   1. /api/V2/shuls/radius-search  — all shuls by distance (no auth, no prayer filter)
@@ -281,6 +285,30 @@ export async function GET(request: Request) {
   const tomorrowSearch = dateOffset === 1;
   const target = dateOffset === 0 ? now : new Date(now.getTime() + dateOffset * 24 * 60 * 60 * 1000);
   const day = target.getUTCDay();
+
+  const shulGoKey = process.env.SHULGO_API_KEY?.trim();
+  if (shulGoKey && includeTimes && prayersToFetch.length === 1 && dateOffset >= 0 && dateOffset <= SHULGO_MAX_DAYS_AHEAD) {
+    const prayer = prayersToFetch[0]!;
+    const result = await searchShulGo({
+      key: shulGoKey, lat, lng, distance, nusach, prayer,
+      date: target.toISOString().slice(0, 10), // target's UTC fields hold the local clock
+      overnight: dateOffset === 0 && prayer === "maariv" && nowMins < 6 * 60,
+      now: new Date(),
+    });
+    if (result) {
+      const shulGroups = consolidateShuls(result.groups);
+      const happeningNow = shulGroups.flatMap(group => group.occurrences)
+        .filter((o) => o.minutesUntil >= 0 && o.minutesUntil <= 180)
+        .sort((a, b) => a.minutesUntil - b.minutesUntil);
+      return Response.json({
+        shulGroups,
+        happeningNow,
+        _meta: { source: "shulgo", shuls: shulGroups.length, upcoming: happeningNow.length,
+          scheduleUnavailable: false, partial: result.partial, directoryLimited: result.directoryLimited },
+      });
+    }
+  }
+
   // Shift nowMins so minutesUntil is relative to now, not midnight of the target day.
   const parserNowMins = nowMins - dateOffset * 24 * 60;
 

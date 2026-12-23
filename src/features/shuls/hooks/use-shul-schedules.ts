@@ -1,7 +1,8 @@
 "use client";
 import {useEffect,useMemo,useRef,useState} from "react";
 import type {Prayer,ShulGroup} from "@/features/shuls/types/minyan";
-import {consolidateShuls} from "@/features/shuls/lib/consolidate-shuls";
+import {consolidateShuls,linkFavorites} from "@/features/shuls/lib/consolidate-shuls";
+import {loadFavorites} from "@/features/shuls/lib/favorites";
 import {loadShulsCache,saveShulsCache,ageShulGroups} from "@/features/shuls/lib/shuls-results-cache";
 const PRAYERS:Prayer[]=["shacharit","mincha","maariv"];
 type Entry={groups:ShulGroup[]|null;receivedAt:number;pending:boolean;warning:string|null;directoryLimited:boolean};
@@ -42,7 +43,7 @@ export function useShulSchedules({lat,lng,distance,nusach,dateOffset,dateKey,maa
        const useSaved = partial && saved && !data.shulGroups.some(g => g.occurrences.length > 0);
        const warning = useSaved
          ? "Showing saved times. Confirm with the shul before traveling."
-         : unavailable ? "GoDaven didn’t return a schedule. Try again or set a time manually."
+         : unavailable ? "No schedule came back. Try again or set a time manually."
          : partial ? "Some results are missing. Confirm times with the shul." : null;
        entries[p] = {
          groups: useSaved ? ageShulGroups(previous.groups!, previous.receivedAt) : data.shulGroups,
@@ -73,7 +74,7 @@ export function useShulSchedules({lat,lng,distance,nusach,dateOffset,dateKey,maa
  },[key,enabled]);
  useEffect(()=>requestRef.current(),[activePrayer]);
  const entry=state.key===key?state.entries[activePrayer]:undefined;
- const groups=useMemo(()=>entry?.groups?consolidateShuls(ageShulGroups(entry.groups,entry.receivedAt)):EMPTY_GROUPS,[entry,activePrayer]);
- const knownDirectory=useMemo(()=>{if(state.key!==key)return EMPTY_GROUPS;const found=new Map<string,ShulGroup>();for(const p of PRAYERS){for(const g of state.entries[p]?.groups??[])if(!found.has(g.shulId))found.set(g.shulId,{...g,occurrences:[]});}return consolidateShuls([...found.values()]);},[state,key]);
+ const groups=useMemo(()=>entry?.groups?linkFavorites(consolidateShuls(ageShulGroups(entry.groups,entry.receivedAt)),loadFavorites()):EMPTY_GROUPS,[entry,activePrayer]);
+ const knownDirectory=useMemo(()=>{if(state.key!==key)return EMPTY_GROUPS;const found=new Map<string,ShulGroup>();for(const p of PRAYERS){for(const g of state.entries[p]?.groups??[])if(!found.has(g.shulId))found.set(g.shulId,{...g,occurrences:[]});}return linkFavorites(consolidateShuls([...found.values()]),loadFavorites());},[state,key]);
  return {groups,knownDirectory,loading:enabled&&(!entry||entry.pending&&entry.groups===null),refetching:!!entry?.pending&&entry.groups!==null,warning:entry?.warning??null,directoryLimited:entry?.directoryLimited??false,retry:()=>requestRef.current(true)};
 }

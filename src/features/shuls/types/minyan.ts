@@ -22,6 +22,8 @@ export interface ShulGroup {
   shulId: string;
   /** Provider listing IDs representing this congregation. */
   sourceShulIds?: string[];
+  /** The shul's page on ShulGo, when the listing came from there. */
+  sourceUrl?: string;
   shulName: string;
   address: string;
   lat: number;

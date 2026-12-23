@@ -54,6 +54,7 @@ export function SelectedMapShul(p:Props){
      {p.group.phone&&<a href={"tel:"+p.group.phone.replace(/\D/g,"")} aria-label="Call shul" className="flex h-11 w-11 shrink-0 items-center justify-center text-brand"><Phone className="h-4 w-4"/></a>}
      {p.onViewMap&&<button type="button" onClick={p.onViewMap} className="min-h-11 shrink-0 text-xs font-semibold text-brand lg:hidden">Map →</button>}
    </div>
+   {p.group.sourceUrl&&<p className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500"><a className="inline-flex min-h-11 items-center font-semibold text-brand" href={p.group.sourceUrl} target="_blank" rel="noreferrer">View on ShulGo</a><span>Confirm times with the shul.</span></p>}
    {showInfo&&<div className="space-y-1 pb-1 text-xs text-slate-600">{p.group.rabbi&&<p>Rabbi {p.group.rabbi}</p>}{p.group.phone&&<a className="text-brand" href={"tel:"+p.group.phone.replace(/\D/g,"")}>{p.group.phone}</a>}<p>{getPrayerLabel(p.prayer)} · {p.dateOffset===0?"Today":p.dateOffset===1?"Tomorrow":"Selected date"}</p></div>}
  </section>;
 }

@@ -1,6 +1,6 @@
 import type { ShulGroup } from "@/features/shuls/types/minyan";
 
-const STORAGE_PREFIX = "beseder.shuls.results.v7";
+const STORAGE_PREFIX = "beseder.shuls.results.v8";
 const FULL_CACHE_FRESH_MS = 15 * 60 * 1000;
 
 export interface ShulsCacheEntry {

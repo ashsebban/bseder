@@ -1,4 +1,4 @@
-import type { ShulGroup, MinyanOccurrence } from "../types/minyan";
+import type { ShulGroup, MinyanOccurrence, StoredFavorite } from "../types/minyan";
 
 /** Deliberately limited spelling normalization; never merge on proximity alone. */
 export function normalizeShulName(value: string): string {
@@ -64,4 +64,27 @@ export function consolidateShuls(groups: ShulGroup[]): ShulGroup[] {
       distanceMiles:Math.min(...members.map(g=>g.distanceMiles)),
       occurrences:unique.sort((a,b)=>a.minutesUntil-b.minutesUntil||a.key.localeCompare(b.key))};
   })).sort((a,b)=>a.distanceMiles-b.distanceMiles);
+}
+
+/**
+ * Favorites hold the ID of whichever source was in use when the shul was starred. Recognize the
+ * same shul from the other source by its name and numbered street address, and list the saved ID
+ * among the group's IDs so stars, "My shuls" and unstarring keep working.
+ * Run after consolidateShuls, which picks its representative from these IDs.
+ */
+export function linkFavorites(groups: ShulGroup[], favorites: readonly StoredFavorite[]): ShulGroup[] {
+  const identity = (name: string, address: string) => {
+    const street = normalizeShulAddress(address.split(",")[0]??"");
+    return name && /\d/.test(street) ? JSON.stringify([normalizeShulName(name), street]) : null;
+  };
+  const saved = new Map<string, string[]>();
+  for (const f of favorites) {
+    const key = identity(f.shulName, f.address);
+    if (key) saved.set(key, [...(saved.get(key)??[]), f.id]);
+  }
+  return groups.map(g => {
+    const key = identity(g.shulName, g.address);
+    const ids = key ? saved.get(key) : undefined;
+    return ids ? { ...g, sourceShulIds: [...new Set([...shulIds(g), ...ids])] } : g;
+  });
 }
