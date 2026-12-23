@@ -84,6 +84,7 @@ test("at 2:53 AM, today lists tonight's Maariv", { timeout: 120000 }, async () =
   await page.clock.setFixedTime(new Date("2026-12-23T02:53:00-05:00"));
   await page.goto(BASE + "/shuls");
   await page.getByRole("button", { name: "Maariv", exact: true }).first().click();
-  await page.getByText("1 shul with times").or(page.getByText("1 shuls with times")).first().waitFor({ timeout: 15000 });
+  // Phones open on the map, so the list is there but not shown.
+  await page.getByText("1 shuls with times").first().waitFor({ state: "attached", timeout: 15000 });
   assert.equal(await page.getByText("No Maariv times listed today").count(), 0);
 });
