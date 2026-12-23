@@ -1,26 +1,27 @@
 # The mikvah list
 
-The list is `src/features/mikvahs/content/mikvahs.ts`. A wrong address or time here can really
-hurt someone, so nobody but an admin sees a listing until it is confirmed.
+The list is `src/features/mikvahs/content/mikvahs.ts`. A wrong address or time here can
+really hurt someone, so the page says where each listing came from, when we read it, and to check
+with the mikvah before going.
 
-## Confirming one
+## Adding or updating one
 
-1. Call the number. Say you're with Beseder and want to list them correctly, and ask if that's OK.
-2. Check the name, who it's for, the address and door, phone, hours, booking and fee, and go through
-   the listing's `ask` questions.
-3. Fix the listing and set `confirmedOn` to the day of the call. Call again every six months.
+1. Use the mikvah's own page or its shul's page. Not another directory: they disagree with each
+   other, and mikvah.org and ShulGo listings need their permission first.
+2. Copy only what that page says. If it contradicts itself, use the narrower hours. If it leaves
+   something out, say so or leave it out.
+3. Set `checkedOn` to the day you read it. If there is no such page, or it is down, set `missing`
+   instead: only admins see that listing.
+4. Read the pages again every few months and update `checkedOn`.
 
-If they'd rather not be listed, delete the listing.
+If a mikvah would rather not be listed, delete it.
 
 ## Rules
 
-- Take details from the mikvah's own site or its shul, not from another directory. mikvah.org and
-  ShulGo listings need their permission first.
 - Never list a door code, even if a shul's website publishes it.
 - Don't save searches or visits, and don't send anyone's location to the server.
 
-## Going live
+## Next
 
-When the first listings are confirmed, show the link to everyone in `user-menu.tsx`. The plan is
-for women to get Mikvah in the bottom bar, with Shuls in the top-right menu, and for men to get a
-Shuls / Mikvahs switch on the Shuls page.
+The link is in the top-right menu. The plan is for women to get Mikvah in the bottom bar, with
+Shuls in the top-right menu, and for men to get a Shuls / Mikvahs switch on the Shuls page.

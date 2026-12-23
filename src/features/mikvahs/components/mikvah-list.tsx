@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarCheck, LocateFixed, MapPin, MessageSquare, Phone } from "lucide-react";
+import { CalendarCheck, LocateFixed, Mail, MapPin, MessageSquare, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { distanceMiles } from "@/features/shuls/lib/prayer-detector";
@@ -58,22 +58,17 @@ export function MikvahList({ mikvahs }: { mikvahs: Mikvah[] }) {
               <div><dt className="inline font-semibold">Booking: </dt><dd className="inline">{m.booking}</dd></div>
             </dl>
             <div className="mt-3 flex flex-wrap gap-2">
-              <a className={action} href={`tel:+1${m.phone.replace(/\D/g, "")}`}><Phone className="h-4 w-4" aria-hidden="true" />{m.phone}</a>
-              {m.canText && <a className={action} href={`sms:+1${m.phone.replace(/\D/g, "")}`}><MessageSquare className="h-4 w-4" aria-hidden="true" />Text</a>}
+              {m.phone && <a className={action} href={`tel:+1${m.phone.replace(/\D/g, "")}`}><Phone className="h-4 w-4" aria-hidden="true" />{m.phone}</a>}
+              {m.phone && m.canText && <a className={action} href={`sms:+1${m.phone.replace(/\D/g, "")}`}><MessageSquare className="h-4 w-4" aria-hidden="true" />Text</a>}
+              {m.email && <a className={action} href={`mailto:${m.email}`}><Mail className="h-4 w-4" aria-hidden="true" />Email</a>}
               {m.bookingUrl && <a className={action} href={m.bookingUrl} target="_blank" rel="noreferrer"><CalendarCheck className="h-4 w-4" aria-hidden="true" />Reserve</a>}
               <a className={action} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.address)}`} target="_blank" rel="noreferrer"><MapPin className="h-4 w-4" aria-hidden="true" />Map</a>
               {m.website && <a className={action} href={m.website} target="_blank" rel="noreferrer">Website</a>}
             </div>
-            {m.confirmedOn ? (
-              <p className="mt-3 text-xs text-text-muted">Confirmed by phone {day(m.confirmedOn)}. Hours can change, so call before you go.</p>
-            ) : (
-              <div className="mt-3 rounded-xl border border-line bg-canvas p-3 text-sm text-text">
-                <p className="font-semibold">Not confirmed. Only admins see this one.</p>
-                <p className="mt-1">Ask on the call:</p>
-                <ul className="ms-5 list-disc">{m.ask.map(q => <li key={q}>{q}</li>)}</ul>
-                <a className="inline-flex min-h-11 items-center font-semibold text-brand" href={m.source} target="_blank" rel="noreferrer">Where this came from</a>
-              </div>
-            )}
+            <p className="mt-2 text-xs leading-relaxed text-text-muted">
+              {m.checkedOn ? `Taken from their website on ${day(m.checkedOn)}. ` : `Only admins see this one. ${m.missing} `}
+              <a className="font-semibold text-brand underline-offset-2 hover:underline" href={m.source} target="_blank" rel="noreferrer">See the source</a>
+            </p>
           </li>
         ))}
       </ul>

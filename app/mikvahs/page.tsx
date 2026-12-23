@@ -15,7 +15,7 @@ export default async function MikvahsPage() {
   const currentUser = await getCurrentActiveUser();
   if (!currentUser) redirect("/auth/sign-in");
   const isAdmin = currentUser.user.isAdmin;
-  if (!isAdmin && !MIKVAHS.some(m => m.confirmedOn)) notFound();
+  if (!isAdmin && !MIKVAHS.some(m => m.checkedOn)) notFound();
 
   const saved = await withPrismaReconnectRetry(() => db.userPreferences.findUnique({ where: { userId: currentUser.user.id } }));
   const gender = calendarPreferencesFromUserPreferences(saved).gender ?? "unspecified";
@@ -26,7 +26,7 @@ export default async function MikvahsPage() {
         <div className="mx-auto w-full max-w-2xl space-y-3">
           <header>
             <h1 className="text-xl font-bold tracking-tight text-text md:text-2xl">Mikvahs</h1>
-            <p className="mt-1 text-sm text-text-muted">Manhattan for now. We don’t save what you look at here, and your location stays on this device.</p>
+            <p className="mt-1 text-sm text-text-muted">Manhattan for now. Times can change without notice, so check with the mikvah before you go. We don’t save what you look at here, and your location stays on this device.</p>
           </header>
           {!isAdmin && gender === "unspecified" && (
             <p className="rounded-2xl border border-line bg-white p-4 text-sm text-text">

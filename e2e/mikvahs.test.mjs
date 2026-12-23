@@ -1,4 +1,4 @@
-// Browser test: unconfirmed mikvahs are hidden from everyone but admins.
+// Browser test: who sees which mikvahs.
 // Setup steps are at the top of auth.test.mjs.
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -17,9 +17,10 @@ beforeEach(async () => {
   await db.userPreferences.deleteMany({});
   await db.user.deleteMany({});
 });
-async function signedIn(isAdmin) {
+async function signedIn({ isAdmin = false, gender }) {
   const email = "sam@example.test";
-  await db.user.create({ data: { email, displayName: "Sam", isAdmin, passwordHash: await bcrypt.hash(PASSWORD, 12), onboardingComplete: true } });
+  const user = await db.user.create({ data: { email, displayName: "Sam", isAdmin, passwordHash: await bcrypt.hash(PASSWORD, 12), onboardingComplete: true } });
+  await db.userPreferences.create({ data: { userId: user.id, gender } });
   const page = await (await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 }, timezoneId: "UTC" })).newPage();
   await page.goto(BASE + "/auth/sign-in");
   await page.fill('input[type="email"]', email);
@@ -29,20 +30,29 @@ async function signedIn(isAdmin) {
   return page;
 }
 
-test("an admin can open the list and switch between kinds", { timeout: 60000 }, async () => {
-  const page = await signedIn(true);
+async function openFromMenu(page) {
   await page.getByRole("button", { name: "User menu" }).click();
   await page.getByRole("link", { name: "Mikvahs" }).click();
+  await page.waitForURL(/\/mikvahs/);
+}
+
+test("a woman sees women's and keilim mikvahs, and none we couldn't check", { timeout: 60000 }, async () => {
+  const page = await signedIn({ gender: "female" });
+  await openFromMenu(page);
   await page.getByRole("heading", { name: "The West Side Mikvah", exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Men", exact: true }).count(), 0);
+  assert.equal(await page.getByText("The Rennert Mikvah").count(), 0);
+});
+test("a man sees men's and keilim mikvahs", { timeout: 60000 }, async () => {
+  const page = await signedIn({ gender: "male" });
+  await openFromMenu(page);
+  await page.getByRole("heading", { name: "The West Side Mikvah (men)" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Women", exact: true }).count(), 0);
+  assert.equal(await page.getByText("Dombrov Mikvah").count(), 0);
+});
+test("an admin also sees the ones held back", { timeout: 60000 }, async () => {
+  const page = await signedIn({ isAdmin: true, gender: "male" });
+  await openFromMenu(page);
   await page.getByRole("button", { name: "Men", exact: true }).click();
   await page.getByRole("heading", { name: "Dombrov Mikvah" }).waitFor();
-  assert.ok(await page.getByText("Not confirmed. Only admins see this one.").count() > 0);
-});
-test("someone else has no link and cannot see an unconfirmed listing", { timeout: 60000 }, async () => {
-  const page = await signedIn(false);
-  await page.getByRole("button", { name: "User menu" }).click();
-  await page.getByRole("link", { name: "Settings", exact: true }).waitFor();
-  assert.equal(await page.getByRole("link", { name: "Mikvahs" }).count(), 0);
-  await page.goto(BASE + "/mikvahs");
-  assert.equal((await page.content()).includes("212-579-2011"), false);
 });

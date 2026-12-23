@@ -52,17 +52,14 @@ export function UserMenu() {
 
           {/* Menu items */}
           <div className="py-1">
-            {/* Admins only until listings are confirmed: see docs/MIKVAHS.md */}
-            {user.isAdmin && (
-              <Link
-                href="/mikvahs"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-text-muted hover:bg-brand-soft hover:text-brand"
-              >
-                <Waves className="h-4 w-4" />
-                Mikvahs
-              </Link>
-            )}
+            <Link
+              href="/mikvahs"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-text-muted hover:bg-brand-soft hover:text-brand"
+            >
+              <Waves className="h-4 w-4" />
+              Mikvahs
+            </Link>
             <Link
               href="/settings"
               onClick={() => setOpen(false)}
