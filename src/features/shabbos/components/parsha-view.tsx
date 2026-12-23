@@ -20,7 +20,7 @@ function Quote({ source }: { source: Source }) {
 }
 
 const PARTS: { part: ParshaPart; label: string; on: string }[] = [
-  { part: "story", label: "The story", on: "bg-brand-soft text-brand" },
+  { part: "story", label: "Summary", on: "bg-brand-soft text-brand" },
   { part: "dvar-torah", label: "Dvar Torah", on: "bg-warning-soft text-warning-strong" },
 ];
 
@@ -58,7 +58,7 @@ export function ParshaView({ parsha, part = "story" }: { parsha: Parsha; part?: 
       </nav>
 
       <section aria-labelledby="what-happened" className={cn(card, part !== "story" && "hidden print:block")}>
-        <h2 id="what-happened" className="text-lg font-bold text-text">What happened</h2>
+        <h2 id="what-happened" className="text-2xl font-bold leading-tight tracking-tight text-text">Parsha Summary</h2>
         <ol className="mt-4">
           {parsha.steps.map((step, i) => (
             <li key={step.where} className="relative flex gap-4 pb-6 text-base leading-relaxed text-text last:pb-0 print:pb-3">
@@ -69,12 +69,13 @@ export function ParshaView({ parsha, part = "story" }: { parsha: Parsha; part?: 
           ))}
         </ol>
         <Link href={href(parsha.slug, "dvar-torah")} replace className="mt-6 flex min-h-16 items-center gap-3 rounded-2xl bg-warning-soft px-4 py-3 text-warning-strong print:hidden">
-          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Next: a dvar Torah</span><span className="block text-base font-bold text-text">{d.title}</span></span>
+          <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Next: your back pocket dvar Torah</span><span className="block text-base font-bold text-text">{d.title}</span></span>
           <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
         </Link>
       </section>
 
       <section aria-labelledby="dvar-torah" className={cn(card, part !== "dvar-torah" && "hidden print:block")}>
+        <p className="text-sm font-semibold text-warning-strong">Back Pocket Dvar Torah</p>
         <h2 id="dvar-torah" className="text-2xl font-bold leading-tight tracking-tight text-text">{d.title}</h2>
         {d.told.map((part, i) => typeof part === "string"
           ? <p key={i} className="mt-3 text-base leading-relaxed text-text">{part}</p>

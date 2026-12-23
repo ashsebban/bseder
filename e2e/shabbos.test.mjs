@@ -54,13 +54,13 @@ test("shows this Shabbos, moves on after Havdalah, and clears the ticks but keep
   const shown = await times(page);
   assert.match(shown, /4:16\sPM/);
   assert.match(shown, /5:17\sPM/);
-  await page.getByRole("link", { name: /^The story/ }).click();
+  await page.getByRole("link", { name: /^Parsha Summary/ }).click();
   await page.waitForURL(/\/shabbos\/parsha\/vayechi/);
-  await page.getByRole("heading", { name: "What happened" }).waitFor();
+  await page.getByRole("heading", { name: "Parsha Summary" }).waitFor();
   assert.equal(await page.getByRole("heading", { name: "Ask the table" }).isVisible(), false);
   await page.getByRole("link", { name: "Dvar Torah", exact: true }).click();
   await page.getByRole("heading", { name: "Ask the table" }).waitFor();
-  assert.equal(await page.getByRole("heading", { name: "What happened" }).isVisible(), false);
+  assert.equal(await page.getByRole("heading", { name: "Parsha Summary" }).isVisible(), false);
   await page.getByRole("link", { name: "All weeks" }).click();
   await page.waitForURL(/\/shabbos\/parsha$/);
   await page.getByRole("link", { name: /^Bo / }).click();

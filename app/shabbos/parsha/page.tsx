@@ -19,7 +19,7 @@ export default async function ParshiyosPage() {
           <Link href="/shabbos" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand">
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />Shabbos
           </Link>
-          <h1 className="text-2xl font-bold tracking-tight text-text">Dvrei Torah</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-text">Back Pocket Dvrei Torah</h1>
           <ul className="divide-y divide-line/60 rounded-2xl border border-line bg-white px-4">
             {PARSHIYOS.map(p => (
               <li key={p.slug}>
