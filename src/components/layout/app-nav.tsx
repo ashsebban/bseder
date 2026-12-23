@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, Target, MapPin, Settings } from "lucide-react";
+import { CalendarDays, Target, MapPin, Flame } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
@@ -50,6 +50,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
     { href: calendarHref, base: "/planner", label: "Calendar" },
     { href: "/goals", base: "/goals", label: "Goals" },
     { href: "/shuls", base: "/shuls", label: "Shuls" },
+    { href: "/shabbos", base: "/shabbos", label: "Shabbos" },
     // Admin link — only rendered for admin users
     ...(session?.user?.isAdmin ? [{ href: "/admin", base: "/admin", label: "Admin" }] : []),
   ];
@@ -58,7 +59,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
     { href: calendarHref, base: "/planner", label: "Calendar", Icon: CalendarDays },
     { href: "/goals", base: "/goals", label: "Goals", Icon: Target },
     { href: "/shuls", base: "/shuls", label: "Shuls", Icon: MapPin },
-    { href: "/settings", base: "/settings", label: "Settings", Icon: Settings },
+    { href: "/shabbos", base: "/shabbos", label: "Shabbos", Icon: Flame },
   ];
 
   return (
