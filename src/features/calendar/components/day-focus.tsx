@@ -32,9 +32,12 @@ import { getDailyEncouragement } from "@/features/goals/lib/encouragement-catalo
 import type { TimelineDragPreview } from "@/features/calendar/lib/timeline-drag";
 import { layoutEvents } from "@/features/calendar/lib/timeline-layout";
 
+import { eventsOn, type GoogleEvent } from "@/features/google-calendar/lib/events";
+import { GoogleEventBox } from "@/features/google-calendar/components/google-event";
 import type {DevicePreferences} from "@/features/settings/lib/device-preferences";
 
 interface DayFocusProps {
+  googleEvents?: GoogleEvent[];
   devicePrefs?:DevicePreferences;
   date: Date;
   relativeLabel: string;
@@ -298,7 +301,7 @@ function EventBlock({
 
 // ─── Left panel: DayTimeline ─────────────────────────────────────────────────
 function DayTimeline({
-  timelineStart="now",showZmanimStripe=true,
+  timelineStart="now",showZmanimStripe=true,googleEvents,
   assignments,
   goals,
   isoDate,
@@ -321,6 +324,7 @@ function DayTimeline({
 }: {
   timelineStart?:DevicePreferences["timelineStart"];
   showZmanimStripe?:boolean;
+  googleEvents: GoogleEvent[];
   assignments: DayAssignment[];
   goals: Goal[];
   isoDate: string;
@@ -402,12 +406,13 @@ function DayTimeline({
     [assignments, defaultDurationMins],
   );
 
+  const google = useMemo(() => eventsOn(googleEvents, isoDate), [googleEvents, isoDate]);
   // Column layout for overlapping events
   const colLayout = useMemo(() =>
-    layoutEvents(scheduledAssignments.map(({ assignment, startMins, endMins }) => ({
+    layoutEvents([...scheduledAssignments.map(({ assignment, startMins, endMins }) => ({
       id: assignment.id, startMins, endMins,
-    }))),
-    [scheduledAssignments],
+    })), ...google.timed.map(e => ({ id: e.id, startMins: e.startMins, endMins: Math.max(e.endMins, e.startMins + MIN_EVENT_HEIGHT_PX) }))]),
+    [scheduledAssignments, google],
   );
 
   const snapOptions: { label: string; value: number }[] = [
@@ -497,13 +502,18 @@ function DayTimeline({
       )}
 
       {focusedAssignment?.location && <div className="flex items-start gap-2 border-b border-line bg-brand-soft px-3 py-2 text-xs text-slate-700 md:hidden"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand"/><div className="min-w-0"><strong>{goals.find(g=>g.id===focusedAssignment.goalId)?.title} · {formatClockTime(focusedTime,timeFormat)}</strong><p className="mt-0.5 break-words">{focusedAssignment.location}</p></div></div>}
+      {google.allDay.length > 0 && (
+        <ul aria-label="All day" className="flex flex-col gap-1 border-b border-line px-3 py-2">
+          {google.allDay.map(e => <li key={e.id}><GoogleEventBox event={e} className="min-h-8 items-center px-2 py-1" /></li>)}
+        </ul>
+      )}
       {/* Phone: page scroll. Desktop: dedicated timeline scroll. */}
       <div
         ref={scrollRef}
         className="relative min-w-0 md:h-[600px] md:overflow-y-auto md:overflow-x-hidden"
       >
         <div className="relative" style={{ height: TOTAL_HEIGHT_PX }}>
-          {scheduledAssignments.length === 0 && (
+          {scheduledAssignments.length + google.timed.length === 0 && (
             <TaskListEmptyState
               message="Nothing is on the calendar yet."
               description="Drag a checklist item here to give it a start time."
@@ -586,6 +596,16 @@ function DayTimeline({
 
           {/* Event blocks — inside a gutter-offset container so % widths don't include the gutter */}
           <div className="pointer-events-none absolute top-0 bottom-0" style={{ left: LEFT_GUTTER, right: 0 }}>
+            {google.timed.map(e => {
+              const { colIdx, totalCols } = colLayout.get(e.id) ?? { colIdx: 0, totalCols: 1 };
+              const height = Math.max(MIN_EVENT_HEIGHT_PX, (e.endMins - e.startMins) * (PX_PER_HOUR / 60));
+              return (
+                <GoogleEventBox key={e.id} event={e} className={cn("pointer-events-auto absolute px-1.5", height > 36 ? "items-start py-1.5" : "items-center")}
+                  style={{ top: e.startMins * (PX_PER_HOUR / 60), height, left: `${(colIdx / totalCols) * 100}%`, width: `calc(${100 / totalCols}% - 2px)`, zIndex: 9 }}>
+                  <span className="shrink-0 text-[10px] tabular-nums text-text-muted">{formatMinutesAsTime(e.startMins, timeFormat)}</span>
+                </GoogleEventBox>
+              );
+            })}
             {scheduledAssignments.map(({ assignment }) => {
               const goal = goals.find((g) => g.id === assignment.goalId);
               if (!goal) return null;
@@ -997,7 +1017,10 @@ function DailyEncouragementCard({ date }: { date: Date }) {
   );
 }
 
+const NO_EVENTS: GoogleEvent[] = [];
+
 export function DayFocus({
+  googleEvents = NO_EVENTS,
   devicePrefs,
   date,
   relativeLabel,
@@ -1074,6 +1097,7 @@ export function DayFocus({
       </div>
       <div className="order-2 min-w-0 xl:order-none">
         <DayTimeline
+          googleEvents={googleEvents}
           timelineStart={devicePrefs?.timelineStart} showZmanimStripe={devicePrefs?.showZmanimStripe}
           assignments={assignedItems.map((i) => i.assignment)}
           goals={goals}

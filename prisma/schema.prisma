@@ -41,9 +41,24 @@ model User {
   goals       Goal[]
   assignments Assignment[]
   shabbosPlans ShabbosPlan[]
+  googleCalendar GoogleCalendarLink?
 
   @@index([deletedAt])
   @@map("users")
+}
+
+// View-only access to someone's Google Calendar. Events are read when needed and never stored.
+model GoogleCalendarLink {
+  userId          String   @id @db.Char(36)
+  // Encrypted: see google-calendar/lib/token-box.ts.
+  refreshToken    String   @db.Text
+  // Google's ids of the calendars they turned off.
+  hiddenCalendars Json
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("google_calendar_links")
 }
 
 // Guests, menu and shopping for one Shabbos or Yom Tov. The shape is in shabbos/lib/plan.ts.
