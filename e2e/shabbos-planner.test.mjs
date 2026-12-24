@@ -1,0 +1,86 @@
+// Browser test: the Shabbos planner saves to the account, can't be overwritten by an old copy, and is private.
+// Setup steps are at the top of auth.test.mjs.
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import bcrypt from "bcryptjs";
+import { chromium } from "playwright";
+import { BASE, startApp } from "./harness.mjs";
+
+const PASSWORD = "first-password-123";
+let app, db, browser;
+before(async () => { app = await startApp(); db = app.db; browser = await chromium.launch(); });
+after(async () => { await browser?.close(); await app?.stop(); });
+beforeEach(async () => {
+  await db.authRateBucket.deleteMany({});
+  await db.assignment.deleteMany({});
+  await db.goal.deleteMany({});
+  await db.userPreferences.deleteMany({});
+  await db.user.deleteMany({});
+});
+async function signedIn({ isAdmin = false, gender }) {
+  const email = "sam@example.test";
+  const user = await db.user.create({ data: { email, displayName: "Sam", isAdmin, passwordHash: await bcrypt.hash(PASSWORD, 12), onboardingComplete: true } });
+  await db.userPreferences.create({ data: { userId: user.id, gender } });
+  const page = await (await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 }, timezoneId: "UTC" })).newPage();
+  await page.goto(BASE + "/auth/sign-in");
+  await page.fill('input[type="email"]', email);
+  await page.fill('input[type="password"]', PASSWORD);
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/\/planner/, { timeout: 15000 });
+  return { page, user };
+}
+
+const saved = async (userId) => (await db.shabbosPlan.findFirst({ where: { userId }, orderBy: { endsOn: "desc" } }))?.data;
+async function until(check) {
+  for (let i = 0; i < 40; i += 1) { if (await check()) return; await new Promise(r => setTimeout(r, 250)); }
+  assert.fail("not saved in time");
+}
+
+test("a woman plans a meal, finds it after a reload, and copies the last menu", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn({ gender: "female" });
+  await db.shabbosPlan.create({ data: { userId: user.id, endsOn: "2020-01-04", data: { meals: [{ id: "night-0", guests: [{ id: "g", name: "Old Guest" }], dishes: [{ id: "d", text: "Potato kugel", done: true }] }], shopping: [] } } });
+  await page.goto(BASE + "/shabbos");
+  await page.getByRole("button", { name: /Copy last time/ }).click();
+  await page.getByText("Potato kugel").waitFor();
+  assert.equal(await page.getByText("Old Guest").count(), 0);
+  await page.getByLabel("Add a guest").fill("Rivky");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Add Soup" }).click();
+  await page.getByLabel("Add to the shopping list").fill("Grape juice");
+  await page.keyboard.press("Enter");
+  await until(async () => JSON.stringify(await saved(user.id)).includes("Grape juice"));
+  await page.reload();
+  for (const text of ["Rivky", "Soup", "Potato kugel", "Grape juice"]) await page.getByText(text, { exact: true }).waitFor();
+});
+
+test("leaving the page right after typing still saves", { timeout: 60000 }, async () => {
+  const { page, user } = await signedIn({ gender: "female" });
+  await page.goto(BASE + "/shabbos");
+  await page.getByLabel("Add to the shopping list").fill("Candles");
+  await page.keyboard.press("Enter");
+  await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Goals" }).click();
+  await until(async () => JSON.stringify(await saved(user.id) ?? "").includes("Candles"));
+});
+
+test("an old copy can't write over a newer one, and a stranger can't read it", { timeout: 60000 }, async () => {
+  const { page, user } = await signedIn({ gender: "female" });
+  const put = (revision, text) => page.evaluate(async ([revision, text]) => (await fetch("/api/shabbos-plan", { method: "PUT", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ date: "2026-12-26", revision, plan: { meals: [], shopping: [{ id: "a", text, done: false }] } }) })).status, [revision, text]);
+  assert.equal(await put(0, "first"), 200);
+  assert.equal(await put(1, "second"), 200);
+  assert.equal(await put(1, "stale"), 409);
+  assert.equal(await put(0, "stale"), 409);
+  assert.equal((await saved(user.id)).shopping[0].text, "second");
+  const stranger = await (await browser.newContext({ ignoreHTTPSErrors: true })).newPage();
+  await stranger.goto(BASE + "/auth/sign-in");
+  const answer = await stranger.evaluate(async () => { const r = await fetch("/api/shabbos-plan?date=2026-12-26"); return { url: r.url, body: await r.text() }; });
+  assert.match(answer.url, /sign-in/);
+  assert.equal(answer.body.includes("second"), false);
+});
+
+test("the men's Shabbos page has no planner", { timeout: 60000 }, async () => {
+  const { page } = await signedIn({ gender: "male" });
+  await page.goto(BASE + "/shabbos");
+  await page.getByRole("heading", { name: "Getting ready" }).waitFor();
+  assert.equal(await page.getByLabel("Add a guest").count(), 0);
+});

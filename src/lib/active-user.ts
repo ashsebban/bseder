@@ -47,6 +47,7 @@ export async function tombstoneDeletedUser(userId: string) {
     await tx.account.deleteMany({ where: { userId: user.id } });
     await tx.session.deleteMany({ where: { userId: user.id } });
     await tx.userPreferences.deleteMany({ where: { userId: user.id } });
+    await tx.shabbosPlan.deleteMany({ where: { userId: user.id } }); // has guests' names
     await tx.adminEvent.updateMany({
       where: { userId: user.id },
       data: { userId: null, userEmail: null },
