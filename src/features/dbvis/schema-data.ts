@@ -66,6 +66,7 @@ const UserModel: ModelDef = {
     { name: "subscriptionStatus", dbColumn: "subscriptionStatus", type: "String", optional: false, defaultValue: '"free"', dbType: "VarChar(20)" },
     { name: "isAdmin", dbColumn: "isAdmin", type: "Boolean", optional: false, defaultValue: "false" },
     { name: "onboardingComplete", dbColumn: "onboardingComplete", type: "Boolean", optional: false, defaultValue: "false" },
+    { name: "lastActiveAt", dbColumn: "lastActiveAt", type: "DateTime", optional: true },
     { name: "referralSource", dbColumn: "referralSource", type: "String", optional: true, dbType: "VarChar(100)" },
     ...timestamps({ softDelete: true }),
   ],

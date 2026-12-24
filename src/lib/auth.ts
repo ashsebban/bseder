@@ -20,6 +20,9 @@ import {
   releaseDeletedEmailIfNeeded,
 } from "@/lib/active-user";
 
+// Made from random bytes that were thrown away, with the same cost as real password hashes.
+const NO_ACCOUNT_HASH = "$2b$12$1EOWXCQT.4xiIey.Rgj17uYJCuZLKbYOsTAK55X5m.cQ3gxdqIBHW";
+
 export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
   providers: [
     // ── Google OAuth ───────────────────────────────────────────────────────
@@ -49,14 +52,10 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
 
         const user = await findActiveUserByEmail(email);
 
-        if (!user || !user.passwordHash) return null;
+        // Compare even when there is no account, so the time taken doesn't tell which emails have one.
+        const valid = await bcrypt.compare(credentials.password as string, user?.passwordHash ?? NO_ACCOUNT_HASH);
 
-        const valid = await bcrypt.compare(
-          credentials.password as string,
-          user.passwordHash,
-        );
-
-        if (!valid) return null;
+        if (!valid || !user?.passwordHash) return null;
 
         return {
           id: user.id,
@@ -198,42 +197,28 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
       if (typeof token.id === "string") {
         // If the database is briefly unreachable, keep the login rather than sign everyone out;
         // the data routes check the account again themselves and fail without the database.
-        const account = await db.user.findUnique({ where: { id: token.id }, select: { deletedAt: true, passwordVersion: true } }).catch(() => undefined);
+        const account = await db.user.findUnique({ where: { id: token.id }, select: { deletedAt: true, passwordVersion: true, isAdmin: true, onboardingComplete: true, displayName: true, avatarUrl: true, lastActiveAt: true } }).catch(() => undefined);
         if (account === undefined) return token;
         // The device that changed the password carries a server-made proof, so it stays signed in.
         const proof = trigger === "update" ? (session as { passwordVersionProof?: unknown } | undefined)?.passwordVersionProof : undefined;
         if (account && !account.deletedAt && isValidPasswordVersionProof(proof, token.id, account.passwordVersion)) {
           token.passwordVersion = account.passwordVersion;
         }
-        if (!loginStillValid(account, token.passwordVersion)) return null;
-      }
+        if (!account || !loginStillValid(account, token.passwordVersion)) return null;
 
-      if (trigger === "update") {
-        const updatedUser = session?.user;
+        // Always from the account, never from what a browser sends.
+        token.isAdmin = account.isAdmin;
+        token.onboardingComplete = account.onboardingComplete;
+        token.displayName = account.displayName;
+        token.name = account.displayName ?? token.name;
+        token.avatarUrl = account.avatarUrl;
+        token.picture = account.avatarUrl ?? token.picture;
 
-        if (typeof session?.onboardingComplete === "boolean") {
-          token.onboardingComplete = session.onboardingComplete;
-        } else if (typeof updatedUser?.onboardingComplete === "boolean") {
-          token.onboardingComplete = updatedUser.onboardingComplete;
+        // For "active this week" on the admin page. Only the latest time is kept, to the hour or so.
+        const now = new Date();
+        if (!account.lastActiveAt || now.getTime() - account.lastActiveAt.getTime() > 3600_000) {
+          await db.user.updateMany({ where: { id: token.id }, data: { lastActiveAt: now } }).catch(() => undefined);
         }
-
-        if (typeof session?.displayName === "string") {
-          token.displayName = session.displayName;
-          token.name = session.displayName;
-        } else if (typeof updatedUser?.displayName === "string") {
-          token.displayName = updatedUser.displayName;
-          token.name = updatedUser.displayName;
-        }
-
-        if (typeof session?.avatarUrl === "string") {
-          token.avatarUrl = session.avatarUrl;
-          token.picture = session.avatarUrl;
-        } else if (typeof updatedUser?.avatarUrl === "string") {
-          token.avatarUrl = updatedUser.avatarUrl;
-          token.picture = updatedUser.avatarUrl;
-        }
-
-        return token;
       }
 
       return token;

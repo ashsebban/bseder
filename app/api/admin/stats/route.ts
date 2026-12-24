@@ -18,7 +18,7 @@ export const GET = withApiHandler(async () => {
 
   const [totalUsers, activeThisWeek, newThisMonth, proUsers] = await Promise.all([
     db.user.count({ where: { deletedAt: null } }),
-    db.session.count({ where: { expires: { gte: sevenDaysAgo } } }),
+    db.user.count({ where: { lastActiveAt: { gte: sevenDaysAgo }, deletedAt: null } }),
     db.user.count({ where: { createdAt: { gte: monthStart }, deletedAt: null } }),
     db.user.count({ where: { subscriptionStatus: "pro", deletedAt: null } }),
   ]);

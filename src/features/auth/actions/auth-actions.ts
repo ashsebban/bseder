@@ -7,6 +7,7 @@ import crypto from "crypto";
 import { isValidPasswordInput, isValidEmailInput, hashResetToken } from "@/lib/auth-security";
 import { db } from "@/lib/db";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { consumeAuthAttempt } from "@/lib/auth-rate-limit";
 import { clientIp } from "@/lib/auth-rate-policy";
 import { sendPasswordResetEmail } from "@/lib/mail";
@@ -76,8 +77,14 @@ export async function requestPasswordReset(
   // Always return success even if email not found — prevents email enumeration
   const normalizedEmail = normalizeEmail(email);
   if (!(await consumeAuthAttempt("resetRequest", normalizedEmail, clientIp(await headers())))) return {};
+  // The rest runs after the reply is sent, so its speed doesn't tell which emails have accounts.
+  after(() => sendReset(normalizedEmail).catch((error) => console.error("[auth] password reset email failed", error)));
+  return {};
+}
+
+async function sendReset(normalizedEmail: string) {
   const user = await findActiveUserByEmail(normalizedEmail);
-  if (!user) return {};
+  if (!user) return;
 
   // Delete any existing token for this email first
   await db.verificationToken.deleteMany({ where: { identifier: normalizedEmail } });
@@ -95,8 +102,6 @@ export async function requestPasswordReset(
   await db.adminEvent.create({
     data: { type: "password-reset", userEmail: normalizedEmail, details: "Reset email sent" },
   });
-
-  return {};
 }
 
 // ─── Reset Password ───────────────────────────────────────────────────────────

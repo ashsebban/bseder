@@ -17,7 +17,7 @@ export default async function AdminPage() {
   const [totalUsers, activeThisWeek, newThisMonth, proUsers, recentLogs, recentUsers] =
     await Promise.all([
       db.user.count({ where: { deletedAt: null } }),
-      db.session.count({ where: { expires: { gte: sevenDaysAgo } } }),
+      db.user.count({ where: { lastActiveAt: { gte: sevenDaysAgo }, deletedAt: null } }),
       db.user.count({ where: { createdAt: { gte: monthStart }, deletedAt: null } }),
       db.user.count({ where: { subscriptionStatus: "pro", deletedAt: null } }),
       db.adminEvent.findMany({
@@ -38,11 +38,7 @@ export default async function AdminPage() {
           onboardingComplete: true,
           createdAt: true,
           deletedAt: true,
-          sessions: {
-            orderBy: { expires: "desc" },
-            take: 1,
-            select: { expires: true },
-          },
+          lastActiveAt: true,
         },
       }),
     ]);
@@ -73,7 +69,7 @@ export default async function AdminPage() {
             isAdmin: u.isAdmin,
             onboardingComplete: u.onboardingComplete,
             createdAt: u.createdAt.toISOString(),
-            lastActive: u.sessions[0]?.expires.toISOString() ?? null,
+            lastActive: u.lastActiveAt?.toISOString() ?? null,
           }))}
         />
       </PageContainer>
