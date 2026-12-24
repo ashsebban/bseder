@@ -63,7 +63,7 @@ export const PARSHIYOS: Parsha[] = [
         "Now go back to Rashi’s words. He doesn’t say true kindness is when you don’t get paid back. He says it’s when you don’t expect to be. Yosef did get something in the end, and it was still chesed shel emes, because of what he had in mind when he said yes.",
       ],
       lesson: "Chesed is about your kavana, not how it turns out for you. Getting something back later doesn’t undo it. Think of a nurse who stays a few extra minutes with a patient who’s scared. Yes, she gets a paycheck. But nobody promised her anything for those extra minutes, and she didn’t have to give them. That’s chesed, right in the middle of a paid shift.",
-      askTheTable: "No names if they’re at the table: when did you do something really nice for someone, and then get secretly annoyed that they didn’t say thank you?",
+      askTheTable: "Someone gives a huge donation and gets their name on the building. Is it chesed? And does it matter if the name was part of the deal from the start?",
     },
   },
   {
