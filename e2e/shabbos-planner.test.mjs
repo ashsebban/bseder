@@ -20,7 +20,7 @@ beforeEach(async () => {
 async function signedIn({ isAdmin = false, gender }) {
   const email = "sam@example.test";
   const user = await db.user.create({ data: { email, displayName: "Sam", isAdmin, passwordHash: await bcrypt.hash(PASSWORD, 12), onboardingComplete: true } });
-  await db.userPreferences.create({ data: { userId: user.id, gender } });
+  await db.userPreferences.create({ data: { userId: user.id, gender, locationKey: "new-york" } });
   const page = await (await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 }, timezoneId: "UTC" })).newPage();
   await page.goto(BASE + "/auth/sign-in");
   await page.fill('input[type="email"]', email);
@@ -73,9 +73,7 @@ test("an old copy can't write over a newer one, and a stranger can't read it", {
   assert.equal((await saved(user.id)).shopping[0].text, "second");
   const stranger = await (await browser.newContext({ ignoreHTTPSErrors: true })).newPage();
   await stranger.goto(BASE + "/auth/sign-in");
-  const answer = await stranger.evaluate(async () => { const r = await fetch("/api/shabbos-plan?date=2026-12-26"); return { url: r.url, body: await r.text() }; });
-  assert.match(answer.url, /sign-in/);
-  assert.equal(answer.body.includes("second"), false);
+  assert.equal(await stranger.evaluate(async () => (await fetch("/api/shabbos-plan?date=2026-12-26")).status), 401);
 });
 
 test("the men's Shabbos page has no planner", { timeout: 60000 }, async () => {

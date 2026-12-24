@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Check, CopyPlus, Plus, ShoppingBasket, UserPlus, UtensilsCrossed, X } from "lucide-react";
+import { Check, CopyPlus, Plus, ShoppingBasket, UserPlus, Utensils, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { copyFrom, hasFood, mealIn, withMeal, type Meal, type PlanItem, type ShabbosPlan } from "../lib/plan";
@@ -40,7 +40,7 @@ function Plan({ plan, previous, meals, update }: { plan: ShabbosPlan; previous: 
   if (!meal) return null;
   const now = mealIn(plan, meal.id);
   const setDishes = (dishes: PlanItem[]) => update(withMeal(plan, { ...now, dishes }));
-  const ideas = meal.ideas.filter(idea => !now.dishes.some(d => d.text.toLowerCase() === idea.toLowerCase()));
+  const ideas = meal.ideas.filter(idea => !now.dishes.some(d => d.text.toLowerCase().includes(idea.toLowerCase())));
 
   return (
     <div className="space-y-3">
@@ -82,7 +82,7 @@ function Plan({ plan, previous, meals, update }: { plan: ShabbosPlan; previous: 
               onAdd={name => update(withMeal(plan, { ...now, guests: [...now.guests, { id: crypto.randomUUID(), name }] }))} />
           </div>
           <div>
-            <Heading icon={<UtensilsCrossed className="h-5 w-5" />}>Menu</Heading>
+            <Heading icon={<Utensils className="h-5 w-5" />}>Menu</Heading>
             <Ticks items={now.dishes} onChange={setDishes} />
             {ideas.length > 0 && now.dishes.length < 34 && (
               <ul aria-label="Quick add" className="mt-2 flex flex-wrap gap-2">
