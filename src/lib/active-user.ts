@@ -34,7 +34,27 @@ function buildDeletedPlaceholderEmail(userId: string) {
   return `deleted+${userId}+${nowStamp()}@deleted.local`;
 }
 
-export async function tombstoneDeletedUser(userId: string) {
+/** Deletes an account and everything in it, for good. Only nightly backups still have a copy. */
+export async function eraseUser(userId: string) {
+  await db.$transaction(async (tx) => {
+    const user = await tx.user.findUnique({ where: { id: userId }, select: { email: true } });
+    if (!user) return;
+    await tx.verificationToken.deleteMany({ where: { identifier: user.email } });
+    // The admin log keeps what happened and when, but not who.
+    await tx.adminEvent.updateMany({ where: { OR: [{ userId }, { userEmail: user.email }] }, data: { userId: null, userEmail: null } });
+    // These three aren't linked to the account in the database, so they don't go with it.
+    await tx.goalSuppression.deleteMany({ where: { userId } });
+    await tx.projectProgress.deleteMany({ where: { userId } });
+    await tx.userGoalOrder.deleteMany({ where: { userId } });
+    await tx.assignment.deleteMany({ where: { userId } });
+    await tx.goal.deleteMany({ where: { userId } });
+    // Takes sign-ins, settings and Shabbos plans with it.
+    await tx.user.delete({ where: { id: userId } });
+  }, { timeout: 30_000 });
+}
+
+/** For accounts deleted before eraseUser existed, when someone signs up with that email again. */
+async function tombstoneDeletedUser(userId: string) {
   return db.$transaction(async (tx) => {
     const user = await tx.user.findUnique({ where: { id: userId } });
     if (!user) return null;

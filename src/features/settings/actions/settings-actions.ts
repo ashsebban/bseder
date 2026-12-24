@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import { passwordVersionProof } from "@/lib/password-version";
 import { calendarPreferencesInput, profileNameInput } from "@/features/settings/lib/settings-input";
 import { db } from "@/lib/db";
-import { findActiveUserById, tombstoneDeletedUser } from "@/lib/active-user";
+import { eraseUser, findActiveUserById } from "@/lib/active-user";
 
 // ─── Update Profile ────────────────────────────────────────────────────────
 export async function updateProfile(
@@ -117,6 +117,11 @@ export async function deleteAccount(): Promise<{ error?: string }> {
   const user = await findActiveUserById(session.user.id);
   if (!user) return { error: "Account not found." };
 
-  await tombstoneDeletedUser(user.id);
+  try {
+    await eraseUser(user.id);
+  } catch (error) {
+    console.error("[account] delete failed", error);
+    return { error: "Your account wasn’t deleted. Please try again." };
+  }
   return {};
 }

@@ -211,10 +211,13 @@ function AccountTab({ user, storageScope }: { user: Props["user"]; storageScope:
     setSaving(false);
   }
 
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   async function handleDelete() {
     setDeleting(true);
-    const result = await deleteAccount();
+    setDeleteError(null);
+    const result = await deleteAccount().catch(() => ({ error: "Your account wasn’t deleted. Check your connection and try again." }));
     if (result.error) {
+      setDeleteError(result.error);
       setDeleting(false);
       return;
     }
@@ -279,7 +282,7 @@ function AccountTab({ user, storageScope }: { user: Props["user"]; storageScope:
       <div className="rounded-xl border border-red-200 bg-white p-4">
         <h3 data-setting-label="Danger zone" tabIndex={-1} className="scroll-mt-24 mb-1 text-sm font-semibold text-red-700">Danger zone</h3>
         <p className="mb-4 text-xs text-text-subtle">
-          Deleting your account is permanent. Your email becomes reusable, and this account&apos;s local planner data will be cleared from this browser.
+          This deletes your account, goals, history and plans for good. It can&apos;t be undone. Our backups keep a copy for up to a year, and then it&apos;s gone from there too.
         </p>
         {!confirming ? (
           <Button
@@ -293,6 +296,7 @@ function AccountTab({ user, storageScope }: { user: Props["user"]; storageScope:
         ) : (
           <div className="space-y-2">
             <p className="text-sm font-medium text-red-700">Are you absolutely sure?</p>
+            {deleteError && <p role="alert" className="text-sm text-red-700">{deleteError}</p>}
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>Cancel</Button>
               <Button

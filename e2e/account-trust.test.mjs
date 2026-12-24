@@ -1,0 +1,91 @@
+// Browser test: deleting an account deletes everything in it, and a browser can't change its own standing.
+// Setup steps are at the top of auth.test.mjs.
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import bcrypt from "bcryptjs";
+import { chromium } from "playwright";
+import { BASE, startApp } from "./harness.mjs";
+
+const PASSWORD = "first-password-123";
+let app, db, browser;
+before(async () => { app = await startApp(); db = app.db; browser = await chromium.launch(); });
+after(async () => { await browser?.close(); await app?.stop(); });
+beforeEach(async () => {
+  await db.authRateBucket.deleteMany({});
+  await db.adminEvent.deleteMany({});
+  await db.user.deleteMany({});
+});
+const makeUser = async (email, data = {}) => db.user.create({ data: { email, displayName: "Sam", passwordHash: await bcrypt.hash(PASSWORD, 12), onboardingComplete: true, ...data } });
+async function fill(user) {
+  await db.userPreferences.create({ data: { userId: user.id, gender: "female" } });
+  await db.shabbosPlan.create({ data: { userId: user.id, endsOn: "2026-12-26", data: { meals: [], shopping: [] } } });
+  const goal = await db.goal.create({ data: { userId: user.id, clientId: "g", title: "Private goal", cadence: "daily", measure: "binary", source: "custom" } });
+  await db.goal.create({ data: { userId: user.id, clientId: "old", title: "Removed goal", cadence: "daily", measure: "binary", source: "custom", deletedAt: new Date() } });
+  await db.goalMilestone.create({ data: { goalId: goal.id, label: "Private step" } });
+  await db.assignment.create({ data: { userId: user.id, goalId: goal.id, clientId: "a", date: new Date("2026-12-01T00:00:00Z"), completed: true, status: "completed" } });
+  await db.userGoalOrder.create({ data: { userId: user.id, goalId: goal.id, sortOrder: 1 } });
+  await db.adminEvent.create({ data: { type: "signup", userEmail: user.email } });
+}
+const left = async (user) => {
+  const where = { userId: user.id };
+  return Promise.all([
+    db.user.count({ where: { id: user.id } }), db.userPreferences.count({ where }), db.shabbosPlan.count({ where }), db.goal.count({ where }),
+    db.goalMilestone.count({ where: { goal: where } }), db.assignment.count({ where }), db.userGoalOrder.count({ where }), db.adminEvent.count({ where: { OR: [where, { userEmail: user.email }] } }),
+  ]);
+};
+async function signIn(email, to = /\/planner/) {
+  const page = await (await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1280, height: 900 } })).newPage();
+  await page.goto(BASE + "/auth/sign-in");
+  await page.fill('input[type="email"]', email);
+  await page.fill('input[type="password"]', PASSWORD);
+  await page.click('button[type="submit"]');
+  await page.waitForURL(to, { timeout: 15000 });
+  return page;
+}
+
+test("deleting an account leaves nothing of it, and nobody else's is touched", { timeout: 90000 }, async () => {
+  const sam = await makeUser("sam@example.test"), other = await makeUser("other@example.test");
+  await fill(sam); await fill(other);
+  const page = await signIn(sam.email);
+  await page.goto(BASE + "/settings?tab=account");
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await page.getByRole("button", { name: "Yes, delete everything" }).click();
+  await page.waitForURL(/\/auth\/sign-in/, { timeout: 15000 });
+  assert.deepEqual(await left(sam), [0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(await left(other), [1, 1, 1, 2, 1, 1, 1, 1]);
+});
+
+test("a browser can't mark itself finished with onboarding or make itself an admin", { timeout: 60000 }, async () => {
+  await makeUser("new@example.test", { onboardingComplete: false });
+  const page = await signIn("new@example.test", /\/onboarding/);
+  const session = await page.evaluate(async () => {
+    const { csrfToken } = await (await fetch("/api/auth/csrf")).json();
+    const data = { onboardingComplete: true, isAdmin: true, user: { onboardingComplete: true, isAdmin: true } };
+    return (await fetch("/api/auth/session", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ csrfToken, data }) })).json();
+  });
+  assert.equal(session.user.onboardingComplete, false);
+  assert.equal(session.user.isAdmin, false);
+  await page.goto(BASE + "/planner");
+  assert.match(page.url(), /\/onboarding/);
+});
+
+test("losing admin rights takes effect without signing in again, and use is recorded", { timeout: 60000 }, async () => {
+  const user = await makeUser("admin@example.test", { isAdmin: true });
+  const page = await signIn(user.email);
+  assert.equal((await page.goto(BASE + "/admin")).status(), 200);
+  await page.getByText("Active this week").first().waitFor();
+  assert.ok((await db.user.findUnique({ where: { id: user.id } })).lastActiveAt);
+  await db.user.update({ where: { id: user.id }, data: { isAdmin: false } });
+  assert.equal((await page.goto(BASE + "/admin")).status(), 404);
+  assert.equal(await page.evaluate(async () => (await fetch("/api/auth/session")).json().then(s => s.user.isAdmin)), false);
+});
+
+test("every page sends the security headers", { timeout: 60000 }, async () => {
+  const page = await (await browser.newContext({ ignoreHTTPSErrors: true })).newPage();
+  const headers = (await page.goto(BASE + "/auth/sign-in")).headers();
+  assert.match(headers["content-security-policy"], /frame-ancestors 'none'/);
+  assert.equal(headers["x-content-type-options"], "nosniff");
+  assert.match(headers["strict-transport-security"], /max-age=31536000/);
+  assert.match(headers["permissions-policy"], /geolocation=\(self\)/);
+  assert.equal(headers["x-powered-by"], undefined);
+});

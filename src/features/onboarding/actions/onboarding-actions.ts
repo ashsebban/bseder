@@ -53,13 +53,8 @@ export async function completeOnboarding(input: {
     },
   });
 
-  await unstable_update({
-    user: {
-      onboardingComplete: true,
-      displayName: data.displayName,
-      name: data.displayName,
-    },
-  });
+  // Refreshes the login cookie from the account saved above.
+  await unstable_update({});
 
   return {};
 }
