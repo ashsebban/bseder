@@ -113,7 +113,10 @@ test("an admin's checklist saves, and nobody else can open it", { timeout: 90000
   assert.equal((await other.goto(BASE + "/admin")).status(), 404);
   await other.goto(BASE + "/settings");
   assert.equal(await other.getByRole("link", { name: "Admin checklist" }).count(), 0);
-  const res = await other.request.post(BASE + "/settings", { headers: { "Next-Action": serverActionId("addTodo"), "Content-Type": "text/plain;charset=UTF-8", Accept: "text/x-component" }, data: JSON.stringify(["sneaky"]) });
-  assert.equal((await res.text()).includes("Only admins"), true);
+  // Straight to the server, skipping the page. The admin's own call shows that this way in works.
+  const send = (who, path, title) => who.request.post(BASE + path, { headers: { "Next-Action": serverActionId("addTodo"), "Content-Type": "text/plain;charset=UTF-8", Accept: "text/x-component" }, data: JSON.stringify([title]) });
+  await send(page, "/admin", "from the admin");
+  for (const path of ["/admin", "/settings", "/planner"]) await send(other, path, "sneaky");
+  assert.equal(await db.adminChecklistItem.count({ where: { title: "from the admin" } }), 1);
   assert.equal(await db.adminChecklistItem.count({ where: { title: "sneaky" } }), 0);
 });
