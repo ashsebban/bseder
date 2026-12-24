@@ -154,6 +154,8 @@ const UserPreferencesModel: ModelDef = {
     { name: "nusach", dbColumn: "nusach", type: "String", optional: false, defaultValue: '"ashkenaz"', dbType: "VarChar(20)" },
     { name: "observanceLevel", dbColumn: "observanceLevel", type: "String", optional: false, defaultValue: '"unknown"', dbType: "VarChar(20)" },
     { name: "gender", dbColumn: "gender", type: "String", optional: false, defaultValue: '"unspecified"', dbType: "VarChar(12)" },
+    { name: "versionSwitchedAt", dbColumn: "versionSwitchedAt", type: "DateTime", optional: true },
+    { name: "versionSwitchedFrom", dbColumn: "versionSwitchedFrom", type: "String", optional: true, dbType: "VarChar(12)" },
     { name: "timelineSnapMins", dbColumn: "timelineSnapMins", type: "Int", optional: false, defaultValue: "15" },
     { name: "timelineDefaultDurationMins", dbColumn: "timelineDefaultDurationMins", type: "Int", optional: false, defaultValue: "30" },
     { name: "showHebrewDatesOnGoals", dbColumn: "showHebrewDatesOnGoals", type: "Boolean", optional: false, defaultValue: "false" },

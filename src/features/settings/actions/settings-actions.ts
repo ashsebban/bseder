@@ -91,7 +91,8 @@ export async function updateCalendarPreferences(
   const user = await findActiveUserById(session.user.id);
   if (!user) return { error: "Account not found." };
 
-  const { customLocation, ...rest } = parsed.data;
+  // An app left open from before may still send gender. Only switchVersion changes it.
+  const { customLocation, gender: _gender, ...rest } = parsed.data;
   const data = {
     ...rest,
     ...(customLocation !== undefined && {

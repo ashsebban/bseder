@@ -14,7 +14,7 @@ import {
   type Bundle,
   type PackAddContext,
 } from "@/features/goals/lib/prebuilt-goals";
-import { isBundleSuggestedTo, isOfferedTo, orderCategoriesFor, orderGoalsFor } from "@/features/goals/lib/goal-audience";
+import { isBundleOfferedTo, isOfferedTo, orderCategoriesFor, orderGoalsFor } from "@/features/goals/lib/goal-audience";
 import type { Goal } from "@/features/goals/types/goal";
 import type { CalendarPreferences, Gender } from "@/features/settings/types/calendar-preferences";
 
@@ -258,7 +258,7 @@ export function AddGoalsModal({
               />
             ) : (
               <BundlesTab
-                bundles={BUNDLES.filter((b) => isBundleSuggestedTo(b, gender))}
+                bundles={BUNDLES.filter((b) => isBundleOfferedTo(b, gender))}
                 isBundleActive={isBundleActive}
                 bundleActiveCount={bundleActiveCount}
                 onSelectBundle={setSelectedBundle}
