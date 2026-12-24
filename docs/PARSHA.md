@@ -22,9 +22,11 @@ only if it is there, so a missing week just doesn't show.
 - **The lesson comes from the detail in the answer.** Test: could it be said about a different
   dvar Torah? If so, it is too general. Rewrite it.
 - **The lesson has to be worth walking away with.** Say it in one line. If the answer is "of course",
-  keep digging. Vayechi first landed on "being thanked is fine". It got good when it answered
-  something people wonder about: can work you're paid for still be a mitzvah? If the bigger point goes
-  past the source, bring a second source that carries it.
+  keep digging. Vayechi first landed on "being thanked is fine". It got good when it
+  reached chesed inside a paid job.
+- **One point, all the way through.** If the bigger point needs a second set of sources, look for an
+  example that fits the first set better. Vayechi had a Gemara about scribes added on; a nurse giving
+  extra care made the same point straight from Yosef.
 - **End with a question** someone can answer about their own week. Don't end with an instruction.
 - **Keep our words apart from theirs.** The lesson and question are ours, and the page says so.
 - **Licenses:** use sources Sefaria marks public domain, CC0 or CC-BY (credit them). Modern
