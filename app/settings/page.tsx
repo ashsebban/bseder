@@ -64,6 +64,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
           hasPassword={hasPassword}
           storageScope={user.id}
           initialTab={initialTab}
+          isAdmin={user.isAdmin}
         />
       </PageContainer>
     </PageShell>

@@ -92,6 +92,7 @@ interface Props {
   hasPassword: boolean;
   storageScope: string;
   initialTab?: string;
+  isAdmin?: boolean;
 }
 
 export function SettingsClient({
@@ -101,6 +102,7 @@ export function SettingsClient({
   hasPassword,
   storageScope,
   initialTab,
+  isAdmin = false,
 }: Props) {
   const [tab, setTab] = useState<Tab>(TABS.find(t=>t===initialTab)??"Account");
   const [detail,setDetail]=useState(!!TABS.find(t=>t===initialTab));
@@ -165,7 +167,7 @@ export function SettingsClient({
         </section> : <>
         {([{name:"General",tabs:["Location","Appearance"]},{name:"Jewish life",tabs:["My Judaism","Zmanim"]},{name:"Your routine",tabs:["Calendar","Planning","Goals","Shuls"]}] as {name:string;tabs:Tab[]}[]).map(group=>{const visible=group.tabs;return visible.length>0&&<div key={group.name} className="space-y-1.5"><p className="px-1 text-xs font-semibold text-text-muted">{group.name}</p><div className="divide-y divide-line/60 rounded-xl border border-line bg-white px-2">{visible.map(t=>{const item=MENU[t];const Icon=item.icon;return <button type="button" key={t} onClick={()=>open(t)} aria-current={tab===t?"page":undefined} className={cn("flex min-h-[62px] w-full items-center gap-3 rounded-lg px-2 py-2 text-left",tab===t&&"lg:bg-brand-soft")}><span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",item.tone)}><Icon className="h-5 w-5"/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{item.title}</span><span className="mt-0.5 block text-xs leading-snug text-text-muted">{item.description}</span></span><ChevronRight className="h-4 w-4 shrink-0 text-text-muted"/></button>})}</div></div>})}
         <p className="px-1 text-xs font-semibold text-text-muted">Account</p>
-        <div className="divide-y divide-line/60 rounded-xl border border-line bg-white px-2"><button type="button" onClick={()=>open("Security")} className={cn("flex min-h-14 w-full items-center gap-3 rounded-lg px-2 text-left",tab==="Security"&&"lg:bg-brand-soft")}><ShieldCheck className="h-5 w-5 text-text-muted"/><span className="flex-1 text-sm font-semibold">Security &amp; sign-in</span><ChevronRight className="h-4 w-4 text-text-muted"/></button><button type="button" onClick={()=>signOut({callbackUrl:"/auth/sign-in"})} className="flex min-h-14 w-full items-center gap-3 px-2 text-left text-sm font-medium"><LogOut className="h-5 w-5 text-text-muted"/>Sign out</button></div>
+        <div className="divide-y divide-line/60 rounded-xl border border-line bg-white px-2"><button type="button" onClick={()=>open("Security")} className={cn("flex min-h-14 w-full items-center gap-3 rounded-lg px-2 text-left",tab==="Security"&&"lg:bg-brand-soft")}><ShieldCheck className="h-5 w-5 text-text-muted"/><span className="flex-1 text-sm font-semibold">Security &amp; sign-in</span><ChevronRight className="h-4 w-4 text-text-muted"/></button>{isAdmin&&<a href="/admin" className="flex min-h-14 w-full items-center gap-3 rounded-lg px-2 text-left"><ListChecks className="h-5 w-5 text-text-muted"/><span className="flex-1 text-sm font-semibold">Admin checklist</span><ChevronRight className="h-4 w-4 text-text-muted"/></a>}<button type="button" onClick={()=>signOut({callbackUrl:"/auth/sign-in"})} className="flex min-h-14 w-full items-center gap-3 px-2 text-left text-sm font-medium"><LogOut className="h-5 w-5 text-text-muted"/>Sign out</button></div>
         </>}
         <p className="py-2 text-center text-xs text-text-muted">Beseder · Beta</p>
       </aside>

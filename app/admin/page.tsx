@@ -14,7 +14,7 @@ export default async function AdminPage() {
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-  const [totalUsers, activeThisWeek, newThisMonth, proUsers, recentLogs, recentUsers] =
+  const [totalUsers, activeThisWeek, newThisMonth, proUsers, recentLogs, recentUsers, todos] =
     await Promise.all([
       db.user.count({ where: { deletedAt: null } }),
       db.user.count({ where: { lastActiveAt: { gte: sevenDaysAgo }, deletedAt: null } }),
@@ -41,6 +41,7 @@ export default async function AdminPage() {
           lastActiveAt: true,
         },
       }),
+      db.adminChecklistItem.findMany({ orderBy: { createdAt: "asc" } }),
     ]);
 
   return (
@@ -49,10 +50,11 @@ export default async function AdminPage() {
       <PageContainer>
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-text">Admin</h1>
-          <p className="mt-1 text-text-muted">B&apos;Seder system overview — visible to admins only.</p>
+          <p className="mt-1 text-text-muted">Only admin accounts can see this page.</p>
         </div>
         <AdminDashboard
           stats={{ totalUsers, activeThisWeek, newThisMonth, proUsers }}
+          todos={todos.map((t) => ({ id: t.id, title: t.title, done: t.doneAt !== null }))}
           logs={recentLogs.map((l) => ({
             id: l.id,
             type: l.type,
