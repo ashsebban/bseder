@@ -38,9 +38,26 @@ model User {
   adminEvents AdminEvent[]
   goals       Goal[]
   assignments Assignment[]
+  shabbosPlans ShabbosPlan[]
 
   @@index([deletedAt])
   @@map("users")
+}
+
+// Guests, menu and shopping for one Shabbos or Yom Tov. The shape is in shabbos/lib/plan.ts.
+model ShabbosPlan {
+  userId    String   @db.Char(36)
+  // YYYY-MM-DD of the day it ends.
+  endsOn    String   @db.Char(10)
+  data      Json
+  // Goes up with every save, so a device with an old copy can't write over a newer one.
+  revision  Int      @default(1)
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, endsOn])
+  @@map("shabbos_plans")
 }
 
 // ─── NextAuth: OAuth Accounts ─────────────────────────────────────────────────

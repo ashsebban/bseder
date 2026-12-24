@@ -5,13 +5,15 @@ import { useEffect, useMemo, useState } from "react";
 import { Check, ChevronRight, Flame, MapPin, Moon, Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { getRelativeDayLabel, startOfDay } from "@/lib/date";
+import { addDays, getRelativeDayLabel, startOfDay, toIsoDate } from "@/lib/date";
 import { resolveLocation } from "@/features/calendar/lib/locations";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { parshaForCalendar } from "../content/parshiyos";
 import { ParshaArt } from "./parsha-art";
 import { checklistFor, loadChecklist, saveChecklist, type Checklist } from "../lib/checklist";
+import { mealsFor } from "../lib/plan";
 import { getNextShabbos, getUpcomingDays } from "../lib/shabbos-times";
+import { ShabbosPlanner } from "./shabbos-planner";
 
 const card = "rounded-2xl border border-line bg-white p-4";
 const tile = "flex min-h-44 flex-col rounded-3xl p-4 transition-transform hover:-translate-y-0.5 active:scale-[.98] motion-reduce:transform-none motion-reduce:transition-none";
@@ -78,6 +80,11 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
         <section className={card}>
           <p className="text-sm text-text">{location ? "Times can’t be calculated for this place right now. Check your local luach." : "Choose a location to see candle lighting and Havdalah."}</p>
         </section>
+      )}
+
+      {preferences.gender === "female" && block && (
+        <ShabbosPlanner key={block.key} date={toIsoDate(block.ends.date)} title={`Plan ${block.title}`}
+          meals={mealsFor(addDays(block.candles[0]!.date, 1), block.ends.date, block.title.includes("Yom Kippur"))} />
       )}
 
       <section aria-labelledby="parsha-heading" className="space-y-2 py-2">
