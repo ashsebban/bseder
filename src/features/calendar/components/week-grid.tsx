@@ -24,9 +24,12 @@ import { CompletionCount } from "@/features/planner/components/completion-status
 import { FutureDateConfirmationModal } from "@/features/planner/components/future-date-confirmation-modal";
 import { InlineAddTask, TaskListEmptyState } from "@/features/planner/components/inline-add-task";
 import { ReorderGrip } from "@/features/planner/components/reorder-grip";
+import { eventsOn, type GoogleEvent } from "@/features/google-calendar/lib/events";
+import { GoogleEventBox } from "@/features/google-calendar/components/google-event";
 import { getDailyBacklogEntries, type DailyBacklogEntry } from "@/features/goals/lib/daily-backlog";
 
 interface WeekGridProps {
+  googleEvents?: GoogleEvent[];
   week: CalendarWeek;
   goals: Goal[];
   onToggleDate: (goalId: string, isoDate: string) => void;
@@ -228,6 +231,7 @@ function SortableWeekGoalItem({
 }
 
 function DayColumn({
+  googleEvents,
   day,
   goals,
   onToggleDate,
@@ -243,6 +247,7 @@ function DayColumn({
   backlogEntriesByGoal,
   missedBehavior,
 }: {
+  googleEvents: GoogleEvent[];
   day: CalendarDay;
   goals: Goal[];
   onToggleDate: (goalId: string, isoDate: string) => void;
@@ -276,6 +281,7 @@ function DayColumn({
   const dayIsFuture = isoDate > todayIsoStr;
   const isToday = isoDate === todayIsoStr;
   const isIdealDropZone = isOver;
+  const google = useMemo(() => { const { allDay, timed } = eventsOn(googleEvents, isoDate); return [...allDay, ...timed]; }, [googleEvents, isoDate]);
 
   function handleToggleDateMaybeConfirm(goalId: string, date: string) {
     const goal = goals.find((g) => g.id === goalId);
@@ -367,6 +373,15 @@ function DayColumn({
         </div>
       </div>
 
+      {google.length > 0 && (
+        <ul aria-label="Google Calendar" className="flex flex-col gap-1 px-2 pt-2">
+          {google.map(e => (
+            <li key={e.id}><GoogleEventBox event={e} className="min-h-7 items-center px-1.5 py-1">
+              {"startMins" in e && <span className="shrink-0 text-[10px] tabular-nums text-text-muted">{new Date(e.start).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>}
+            </GoogleEventBox></li>
+          ))}
+        </ul>
+      )}
       {/* Task list — this is the drop zone */}
       <div className="flex flex-1 flex-col gap-0.5 px-2 py-1 xl:gap-px xl:p-2">
         {occurrences.map((item) => (
@@ -431,7 +446,10 @@ function DayColumn({
   );
 }
 
+const NO_EVENTS: GoogleEvent[] = [];
+
 export function WeekGrid({
+  googleEvents = NO_EVENTS,
   week,
   goals,
   onToggleDate,
@@ -481,6 +499,7 @@ export function WeekGrid({
           return (
             <div key={day.iso} className={cn("min-w-0 md:contents", !showAll && activeIso !== day.iso && "hidden")}>
             <DayColumn
+              googleEvents={googleEvents}
               day={day}
               goals={goals}
               onToggleDate={onToggleDate}

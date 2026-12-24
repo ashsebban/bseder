@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { passwordVersionProof } from "@/lib/password-version";
 import { calendarPreferencesInput, profileNameInput } from "@/features/settings/lib/settings-input";
 import { db } from "@/lib/db";
+import { disconnect } from "@/features/google-calendar/lib/google";
 import { eraseUser, findActiveUserById } from "@/lib/active-user";
 
 // ─── Update Profile ────────────────────────────────────────────────────────
@@ -118,6 +119,7 @@ export async function deleteAccount(): Promise<{ error?: string }> {
   if (!user) return { error: "Account not found." };
 
   try {
+    await disconnect(user.id); // also tells Google to cancel our access
     await eraseUser(user.id);
   } catch (error) {
     console.error("[account] delete failed", error);

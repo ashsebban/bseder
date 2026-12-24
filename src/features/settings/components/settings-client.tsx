@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DevicePreferencesEditor } from "@/features/settings/components/device-preferences-editor";
 import { Card } from "@/components/ui/card";
+import { GoogleCalendarSettings } from "@/features/google-calendar/components/google-calendar-settings";
 import { updateProfile, changePassword, deleteAccount } from "@/features/settings/actions/settings-actions";
 import {SettingsChoice,SettingsToggle,SettingsGroup} from "@/features/settings/components/settings-fields";
 import { CalendarLocationField } from "@/features/settings/components/calendar-location-field";
@@ -49,6 +50,7 @@ const SETTING_INDEX: {tab: Tab; label: string; keywords?: string; fallback?: str
   {tab:"Calendar",label:"Weekly parsha"},
   {tab:"Calendar",label:"Rosh Chodesh"},
   {tab:"Calendar",label:"Modern Jewish holidays"},
+  {tab:"Calendar",label:"Google Calendar",keywords:"sync connect events Gmail"},
   {tab:"Planning",label:"Time grid interval",keywords:"snap timeline"},
   {tab:"Planning",label:"New task duration",keywords:"schedule minutes"},
   {tab:"Planning",label:"Missed tasks",keywords:"forgive hide"},
@@ -175,7 +177,7 @@ export function SettingsClient({
       {tab==="Location"&&<><SettingsGroup title="Calendar location" description="Used for calendar dates and zmanim. Shuls uses current GPS when available, or its own search location."><div data-setting-label="Planning location" tabIndex={-1} className="min-w-0 scroll-mt-24 py-3"><CalendarLocationField label="Planning location" value={{locationKey:preferences.locationKey,customLocation:preferences.customLocation}} onChange={next=>{updatePreference("customLocation",next.customLocation);updatePreference("locationKey",next.locationKey);}} variant="comfortable" searchableCities/><p className="mt-2 text-xs text-text-muted">Your location syncs to your account, including GPS and ZIP code locations.</p></div></SettingsGroup><SettingsGroup title="Time display">{choose("timeFormat","Clock format",opts(["12h","12-hour"],["24h","24-hour"]))}</SettingsGroup></>}
       {tab==="My Judaism"&&<MyJudaismEditor preferences={preferences} onPreferenceChange={updatePreference}/>}
       {tab==="Zmanim"&&<MyJudaismEditor section="zmanim" preferences={preferences} onPreferenceChange={updatePreference}/>}
-      {tab==="Calendar"&&<><SettingsGroup title="Calendar layout">{choose("defaultView","Open calendar on",opts(["day","Day"],["week","Week"],["month","Month"]))}{choose("weekStartsOn","First day of the week",opts(["0","Sunday"],["1","Monday"]))}{toggle("showOutsideMonthDays","Show adjacent month dates","Display days from the previous and next months in Month view.")}</SettingsGroup><SettingsGroup title="Jewish calendar overlays">{toggle("showHebrewDates","Hebrew dates")}{toggle("showParsha","Weekly parsha")}{toggle("showRoshChodesh","Rosh Chodesh")}{toggle("showModernHolidays","Modern Jewish holidays","Yom HaAtzma’ut, Yom HaShoah and Yom Yerushalayim.")}</SettingsGroup></>}
+      {tab==="Calendar"&&<><SettingsGroup title="Calendar layout">{choose("defaultView","Open calendar on",opts(["day","Day"],["week","Week"],["month","Month"]))}{choose("weekStartsOn","First day of the week",opts(["0","Sunday"],["1","Monday"]))}{toggle("showOutsideMonthDays","Show adjacent month dates","Display days from the previous and next months in Month view.")}</SettingsGroup><SettingsGroup title="Jewish calendar overlays">{toggle("showHebrewDates","Hebrew dates")}{toggle("showParsha","Weekly parsha")}{toggle("showRoshChodesh","Rosh Chodesh")}{toggle("showModernHolidays","Modern Jewish holidays","Yom HaAtzma’ut, Yom HaShoah and Yom Yerushalayim.")}</SettingsGroup><GoogleCalendarSettings/></>}
       {tab==="Planning"&&<SettingsGroup title="Scheduling defaults">{choose("timelineSnapMins","Time grid interval",opts(...[5,15,30,60].map(n=>[String(n),n+" min"] as [string,string])),"How precisely tasks snap to the schedule.")}{choose("timelineDefaultDurationMins","New task duration",opts(...[15,30,45,60,90,120].map(n=>[String(n),n+" min"] as [string,string])))}{choose("missedBehavior","Missed tasks",opts(["punish","Show missed"],["forgive","Hide missed"]),"Display only · saved on this device.")}</SettingsGroup>}
       {tab==="Goals"&&<SettingsGroup title="Seasonal goal dates">{toggle("showHebrewDatesOnGoals","Show Hebrew date ranges")}{preferences.showHebrewDatesOnGoals&&<>{choose("hebrewDateFormat","Date display",opts(["english","English"],["hebrew","Hebrew"],["both","Both"]))}{toggle("hebrewDateIncludeYear","Include Hebrew year")}</>}</SettingsGroup>}
       {tab === "Security" && (

@@ -2,6 +2,8 @@
 
 import { useMemo, useState, useEffect, useCallback } from "react";
 import { cn } from "@/lib/cn";
+import { useGoogleEvents } from "@/features/google-calendar/hooks/use-google-events";
+import { eventsOn } from "@/features/google-calendar/lib/events";
 import { useRouter } from "next/navigation";
 import { useCalendarRouterState } from "@/features/calendar/hooks/use-calendar-router-state";
 import { getRelativeDayLabel, startOfDay } from "@/lib/date";
@@ -657,6 +659,9 @@ export function CalendarWorkspace({
   const title = getViewTitle(calendar.view, calendar.selectedDate, calendar.selectedDate, preferences.weekStartsOn);
   const month = buildMonthView(calendar.selectedDate, calendar.selectedDate, today, metadataByDate, preferences.weekStartsOn);
   const week = buildWeekView(calendar.selectedDate, today, metadataByDate, preferences.weekStartsOn);
+  const googleRange = calendar.view === "day" ? [toIsoDate(calendar.selectedDate), toIsoDate(calendar.selectedDate)]
+    : calendar.view === "week" ? [week.days[0]?.iso ?? null, week.days.at(-1)?.iso ?? null] : [null, null];
+  const google = useGoogleEvents(storageScope, googleRange[0] ?? null, googleRange[1] ?? null);
   const relativeLabel = getRelativeDayLabel(calendar.selectedDate, today);
   const isMonthView = calendar.view === "month";
   const selectedLocation = getCalendarLocationByKey(preferences.locationKey);
@@ -743,6 +748,8 @@ export function CalendarWorkspace({
         }
       />
 
+      {google.problem && <p role="status" className="rounded-xl border border-line bg-white px-3 py-2 text-sm text-text">{google.problem}</p>}
+
       <div className={cn(
         "min-w-0 md:rounded-3xl md:bg-slate-100 md:p-3",
         activeGoalId ? "overflow-visible" : "overflow-hidden",
@@ -782,6 +789,7 @@ export function CalendarWorkspace({
               {calendar.view === "week" ? (
                 <WeekGrid
                   week={week}
+                  googleEvents={google.events}
                   goals={goals}
                   onToggleDate={toggleDate}
                   planMode={desktopTrayOpen}
@@ -801,6 +809,7 @@ export function CalendarWorkspace({
               ) : null}
               {calendar.view === "day" ? (
                 <DayFocus
+                  googleEvents={google.events}
                   devicePrefs={devicePrefs}
                   date={calendar.selectedDate}
                   relativeLabel={relativeLabel}
@@ -979,7 +988,9 @@ export function CalendarWorkspace({
           storageScope={storageScope}
           offerMinyanim={preferences.gender !== "female"}
           busy={plannerDayAssignments.flatMap(a => a.date === selectedIso && !a.skipped && !a.disabled && a.scheduledTime
-            ? [{ id: a.id, time: a.scheduledTime, duration: a.durationMins ?? preferences.timelineDefaultDurationMins }] : [])}
+            ? [{ id: a.id, time: a.scheduledTime, duration: a.durationMins ?? preferences.timelineDefaultDurationMins }] : [])
+            .concat(eventsOn(google.events, selectedIso).timed.map(e => ({ id: e.id, duration: Math.max(1, e.endMins - e.startMins),
+              time: `${String(Math.floor(e.startMins / 60)).padStart(2, "0")}:${String(e.startMins % 60).padStart(2, "0")}` })))}
           origin={searchOrigin ?? undefined}
           initialAssignmentId={scheduleAssignmentId}
           initialTaskTime={initialTaskTime}

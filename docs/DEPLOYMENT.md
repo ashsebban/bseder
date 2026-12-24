@@ -29,7 +29,14 @@ Set as Railway variables on the service: `DATABASE_URL`, `AUTH_SECRET`,
 `AUTH_GOOGLE_SECRET`, `BETA_INVITE_ONLY`, `BETA_INVITE_CODE`,
 `BETA_GOOGLE_RECOVERY_EMAIL`. Optional: `MAPBOX_ACCESS_TOKEN` (live drive
 times on the Shuls page), `RESEND_API_KEY` (email),
-`SHULGO_API_KEY` (minyan times from ShulGo; without it the app uses GoDaven).
+`SHULGO_API_KEY` (minyan times from ShulGo; without it the app uses GoDaven),
+`GOOGLE_CALENDAR_CLIENT_ID` and `GOOGLE_CALENDAR_CLIENT_SECRET` (showing people their Google
+events; without them the app doesn't offer it).
+
+Google Calendar uses its own Google Cloud project, not the one for Google sign-in: until Google
+verifies an app that reads calendars it is limited to 100 people, and using that up can switch off
+sign-in for the whole project. Its redirect address is `<site>/api/google-calendar/callback`, and
+its two scopes are `calendar.events.readonly` and `calendar.calendarlist.readonly`.
 
 ## Sign-in protections
 
