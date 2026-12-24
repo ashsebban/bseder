@@ -546,6 +546,22 @@ export const PREBUILT_GOALS: PrebuiltGoalDef[] = [
   },
 
   {
+    id: "__pre_hafrashas_challah__",
+    category: "Shabbos",
+    name: "Hafrashas Challah",
+    tagline: "Weekly · when you bake",
+    emoji: "🍞",
+    buildGoal: (_today) => ({
+      id: "__pre_hafrashas_challah__",
+      title: "Hafrashas Challah",
+      cadence: "weekly",
+      status: "ongoing",
+      type: "binary",
+      ifUnfinished: "forgive",
+    }),
+  },
+
+  {
     id: "__pre_havdalah__",
     category: "Shabbos",
     name: "Havdalah",

@@ -3,11 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
-import { Settings, LogOut, Waves } from "lucide-react";
+import { Settings, LogOut, MapPin, Waves } from "lucide-react";
+import { useNavAudience } from "@/components/layout/use-nav-audience";
 import { Avatar } from "@/components/ui/avatar";
 
 export function UserMenu() {
   const { data: session } = useSession();
+  const { isWoman } = useNavAudience(session?.user?.id);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -60,6 +62,16 @@ export function UserMenu() {
               <Waves className="h-4 w-4" />
               Mikvahs
             </Link>
+            {isWoman && (
+              <Link
+                href="/shuls"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-text-muted hover:bg-brand-soft hover:text-brand"
+              >
+                <MapPin className="h-4 w-4" />
+                Shuls
+              </Link>
+            )}
             <Link
               href="/settings"
               onClick={() => setOpen(false)}
