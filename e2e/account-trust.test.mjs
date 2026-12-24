@@ -89,3 +89,15 @@ test("every page sends the security headers", { timeout: 60000 }, async () => {
   assert.match(headers["permissions-policy"], /geolocation=\(self\)/);
   assert.equal(headers["x-powered-by"], undefined);
 });
+
+test("anyone can read the about and privacy pages without signing in", { timeout: 60000 }, async () => {
+  const page = await (await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 } })).newPage();
+  for (const [path, says] of [["/about", "A planner built around the Jewish week"], ["/privacy", "Limited Use requirements"]]) {
+    assert.equal((await page.goto(BASE + path)).status(), 200);
+    assert.equal(new URL(page.url()).pathname, path);
+    await page.getByText(says).waitFor();
+  }
+  await page.goto(BASE + "/auth/sign-in");
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await page.waitForURL(/\/privacy$/);
+});
