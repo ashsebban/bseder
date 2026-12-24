@@ -28,6 +28,8 @@ only if it is there, so a missing week just doesn't show.
   example that fits the first set better. Vayechi had a Gemara about scribes added on; a nurse giving
   extra care made the same point straight from Yosef.
 - **End with a question** someone can answer about their own week. Don't end with an instruction.
+  It should get a story, a laugh, a confession or an argument out of anyone at the table, whether or
+  not they learn. If it sounds like a worksheet ("where could you do that this week?"), try again.
 - **Keep our words apart from theirs.** The lesson and question are ours, and the page says so.
 - **Licenses:** use sources Sefaria marks public domain, CC0 or CC-BY (credit them). Modern
   dvrei Torah need the author's permission; otherwise link.
