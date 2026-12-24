@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, Target, MapPin, Flame } from "lucide-react";
+import { CalendarDays, Target, MapPin, Flame, Waves } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { BesederLogo } from "@/components/ui/beseder-logo";
 import { UserMenu } from "@/components/layout/user-menu";
+import { useNavAudience } from "@/components/layout/use-nav-audience";
 import { HeavyThemeScene } from "@/components/layout/heavy-theme-scene";
 import { LimonanaScene } from "@/components/layout/limonana-scene";
 import { ShokoScene } from "@/components/layout/shoko-scene";
@@ -26,6 +27,10 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
   const swipe=useRef<{x:number;y:number;id:number}|null>(null);
   const pathname = usePathname();
   const { data: session } = useSession();
+  const { isWoman, mikvahTab } = useNavAudience(session?.user?.id);
+  // Women have no Shuls tab (it is in the top-right menu), and a Mikvah tab only if they ask for one.
+  const placeLinks = !isWoman ? [{ href: "/shuls", base: "/shuls", label: "Shuls", Icon: MapPin }]
+    : mikvahTab ? [{ href: "/mikvahs", base: "/mikvahs", label: "Mikvah", Icon: Waves }] : [];
 
   // Start with SSR-safe href, hydrate from localStorage after mount
   const [calendarHref, setCalendarHref] = useState("/planner");
@@ -49,7 +54,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
   const navLinks = [
     { href: calendarHref, base: "/planner", label: "Calendar" },
     { href: "/goals", base: "/goals", label: "Goals" },
-    { href: "/shuls", base: "/shuls", label: "Shuls" },
+    ...placeLinks,
     { href: "/shabbos", base: "/shabbos", label: "Shabbos" },
     // Admin link — only rendered for admin users
     ...(session?.user?.isAdmin ? [{ href: "/admin", base: "/admin", label: "Admin" }] : []),
@@ -58,7 +63,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
   const mobileLinks = [
     { href: calendarHref, base: "/planner", label: "Calendar", Icon: CalendarDays },
     { href: "/goals", base: "/goals", label: "Goals", Icon: Target },
-    { href: "/shuls", base: "/shuls", label: "Shuls", Icon: MapPin },
+    ...placeLinks,
     { href: "/shabbos", base: "/shabbos", label: "Shabbos", Icon: Flame },
   ];
 
@@ -124,7 +129,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
       <span className="beseder-bloom-continuation-day" />
       <span className="beseder-bloom-continuation-night" />
     </div>
-    <nav aria-label="Mobile navigation" className="beseder-mobile-nav fixed inset-x-0 bottom-0 z-[39] grid grid-cols-4 border-t border-line bg-white px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-2px_12px_rgba(20,31,58,0.035)] md:hidden">
+    <nav aria-label="Mobile navigation" className="beseder-mobile-nav fixed inset-x-0 bottom-0 z-[39] grid auto-cols-fr grid-flow-col border-t border-line bg-white px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-2px_12px_rgba(20,31,58,0.035)] md:hidden">
       {mobileLinks.map(({ href, base, label, Icon }) => {
         const active = pathname === base || pathname.startsWith(base + "/");
         return <Link key={base} href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold transition-colors", active ? "bg-brand-soft text-brand theme-active" : "text-text-muted")}>

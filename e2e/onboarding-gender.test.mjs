@@ -62,7 +62,9 @@ test("a woman signing up is not offered Tefillin, there or on another device", {
   await next.click();
   await next.click();
   await page.getByRole("button", { name: /^Template/ }).click();
-  await page.getByText("Shacharis", { exact: true }).waitFor();
+  await page.getByText("Hadlakat Neirot", { exact: true }).waitFor(); // Shabbos comes first for women
+  const nextTopic = page.getByRole("button", { name: "Next topic" });
+  while (!(await page.getByText("Shacharis", { exact: true }).count())) await nextTopic.click();
   assert.equal(await page.getByText("Tefillin", { exact: true }).count(), 0);
   assert.equal(await page.getByText(/1 goal selected/).count(), 0);
   await back.click();
@@ -70,6 +72,18 @@ test("a woman signing up is not offered Tefillin, there or on another device", {
   await page.getByRole("button", { name: /^Go to my planner/ }).click();
   await page.waitForURL(/\/planner/, { timeout: 15000 });
   assert.equal((await db.userPreferences.findUnique({ where: { userId: user.id } })).gender, "female");
+
+  // Shuls is in the top-right menu, not the bottom bar, and stays that way on every page.
+  const bar = page.getByRole("navigation", { name: "Mobile navigation" });
+  await bar.getByRole("link", { name: "Shabbos" }).waitFor();
+  await bar.getByRole("link", { name: "Shuls" }).waitFor({ state: "detached" });
+  assert.equal(await bar.getByRole("link").count(), 3);
+  await page.getByRole("button", { name: "User menu" }).click();
+  await page.getByRole("link", { name: "Shuls" }).waitFor();
+  await page.getByRole("link", { name: "Mikvahs" }).click();
+  await page.getByRole("switch", { name: "Keep Mikvah in my main menu" }).click();
+  await bar.getByRole("link", { name: "Mikvah" }).waitFor();
+  assert.equal(await bar.getByRole("link").count(), 4);
 
   const other = await signIn();
   await other.goto(BASE + "/goals");

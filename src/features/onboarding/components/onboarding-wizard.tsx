@@ -15,7 +15,7 @@ import {
   type PrebuiltCategory,
   type PrebuiltGoalDef,
 } from "@/features/goals/lib/prebuilt-goals";
-import { isOfferedTo } from "@/features/goals/lib/goal-audience";
+import { isOfferedTo, orderCategoriesFor, orderGoalsFor } from "@/features/goals/lib/goal-audience";
 import {
   defaultCalendarPreferences,
   loadCalendarPreferencesFromStorage,
@@ -189,8 +189,8 @@ export function OnboardingWizard({ initialStorageScope }: { initialStorageScope?
     : customGoalCreatorOpen
       ? "Name it, choose the rhythm, and set the rules that make it yours."
       : "Start with a template, or create your own goal from scratch.";
-  const onboardingTemplates = PREBUILT_GOALS.filter((def): def is PrebuiltGoalDef & { buildGoal: NonNullable<PrebuiltGoalDef["buildGoal"]> } => !!def.buildGoal && isOfferedTo(def.id, gender ?? "unspecified"));
-  const templateTopics = PREBUILT_CATEGORY_ORDER
+  const onboardingTemplates = orderGoalsFor(PREBUILT_GOALS, gender ?? "unspecified").filter((def): def is PrebuiltGoalDef & { buildGoal: NonNullable<PrebuiltGoalDef["buildGoal"]> } => !!def.buildGoal && isOfferedTo(def.id, gender ?? "unspecified"));
+  const templateTopics = orderCategoriesFor(PREBUILT_CATEGORY_ORDER, gender ?? "unspecified")
     .map((category) => ({
       category,
       goals: onboardingTemplates.filter((def) => def.category === category),

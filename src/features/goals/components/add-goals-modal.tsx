@@ -14,7 +14,7 @@ import {
   type Bundle,
   type PackAddContext,
 } from "@/features/goals/lib/prebuilt-goals";
-import { isBundleOfferedTo, isOfferedTo } from "@/features/goals/lib/goal-audience";
+import { isBundleOfferedTo, isOfferedTo, orderCategoriesFor, orderGoalsFor } from "@/features/goals/lib/goal-audience";
 import type { Goal } from "@/features/goals/types/goal";
 import type { CalendarPreferences, Gender } from "@/features/settings/types/calendar-preferences";
 
@@ -101,7 +101,7 @@ export function AddGoalsModal({
   }
 
   const filteredGoals = useMemo(() => {
-    let result = PREBUILT_GOALS.filter((g) =>
+    let result = orderGoalsFor(PREBUILT_GOALS, gender).filter((g) =>
       isOfferedTo(g.id, gender) && (selectedCategory === "All" || g.category === selectedCategory));
     if (search.trim()) {
       const q = search.toLowerCase();
@@ -254,6 +254,7 @@ export function AddGoalsModal({
                 allowEdit={allowEditActiveGoals}
                   browseOnly={browseOnly}
                 searchPlaceholder={searchPlaceholder}
+                gender={gender}
               />
             ) : (
               <BundlesTab
@@ -287,7 +288,9 @@ function IndividualGoalsTab({
   allowEdit,
   browseOnly,
   searchPlaceholder,
+  gender,
 }: {
+  gender: Gender;
   selectedCategory: string;
   onSelectCategory: (cat: string) => void;
   search: string;
@@ -318,7 +321,7 @@ function IndividualGoalsTab({
 
       {/* Category pills — horizontal scroll, no wrap */}
       <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
-        {["All", ...PREBUILT_CATEGORY_ORDER].map((cat) => (
+        {["All", ...orderCategoriesFor(PREBUILT_CATEGORY_ORDER, gender)].map((cat) => (
           <button
             key={cat}
             type="button"

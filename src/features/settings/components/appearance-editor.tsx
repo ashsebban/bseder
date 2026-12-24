@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, Moon, Sun, Monitor } from "lucide-react";
+import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { rememberAppearancePaint } from "../lib/appearance-paint";
 
 // Hand-tuned palettes from the original theme system. Only the catalog themes
@@ -1311,10 +1312,18 @@ export function AppearanceInitializer(){
 export function AppearanceModeToggle(){
  const [dark,setDark]=useState(false);
  useEffect(()=>{const sync=()=>setDark(resolvedDark(read()));sync();return subscribe(sync);},[]);
+ const [choosing,setChoosing]=useState(false);
+ const timer=useRef<ReturnType<typeof setTimeout>|null>(null),held=useRef(false);
+ const stop=()=>{if(timer.current)clearTimeout(timer.current);timer.current=null;};
+ useEffect(()=>stop,[]);
  const label=dark?"Switch to light mode":"Switch to dark mode";
- return <button type="button" aria-label={label} title={label} onClick={()=>{const p=read();save({...p,mode:resolvedDark(p)?"light":"dark"});}} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-text transition-colors hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+ return <><button type="button" aria-label={label} title={label+" (hold for themes)"} aria-haspopup="dialog"
+  onPointerDown={e=>{if(e.button!==0)return;held.current=false;stop();timer.current=setTimeout(()=>{held.current=true;setChoosing(true);},500);}}
+  onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={e=>e.preventDefault()}
+  onClick={()=>{if(held.current){held.current=false;return;}const p=read();save({...p,mode:resolvedDark(p)?"light":"dark"});}} className="inline-flex h-11 w-11 shrink-0 touch-manipulation select-none items-center justify-center rounded-full border border-line bg-surface text-text transition-colors [-webkit-touch-callout:none] hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
  {dark?<Sun className="h-5 w-5" aria-hidden="true"/>:<Moon className="h-5 w-5" aria-hidden="true"/>}
- </button>;
+ </button>
+ <ResponsiveDialog open={choosing} onClose={()=>{held.current=false;setChoosing(false);}} title="Appearance" panelClassName="sm:max-w-[640px]"><AppearanceEditor/></ResponsiveDialog></>;
 }
 function preview(theme:CatalogTheme,dark:boolean):Palette{
  if(!referenceThemes.has(theme.name)&&theme.name!=="Sababa"){

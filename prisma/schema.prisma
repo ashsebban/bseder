@@ -105,6 +105,9 @@ model UserPreferences {
   observanceLevel             String   @default("unknown") @db.VarChar(20)
   // male, female or unspecified (older accounts that have not chosen).
   gender                      String   @default("unspecified") @db.VarChar(12)
+  // The last switch between versions. Goals it removed have exactly this deletedAt.
+  versionSwitchedAt           DateTime?
+  versionSwitchedFrom         String?  @db.VarChar(12)
   timelineSnapMins            Int      @default(15)
   timelineDefaultDurationMins Int      @default(30)
   showHebrewDatesOnGoals      Boolean  @default(false)

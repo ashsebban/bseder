@@ -46,11 +46,10 @@ test("onboarding accepts the wizard's answers and refuses anything else", () => 
   assert.equal(onboardingInput.safeParse({ ...ok, referralSource: "x".repeat(101) }).success, false);
   assert.equal(onboardingInput.safeParse({ ...ok, isAdmin: true }).success, false);
 });
-test("man or woman is saved, made-up values are refused, and an unset browser sends nothing", () => {
-  const sent = (gender: "male" | "female" | "unspecified") => toPersistedCalendarPreferences({ ...defaultCalendarPreferences, gender });
-  assert.equal(calendarPreferencesInput.safeParse(sent("female")).success, true);
+test("saving settings never carries man or woman, and made-up values are refused", () => {
+  const sent = toPersistedCalendarPreferences({ ...defaultCalendarPreferences, gender: "female" });
+  assert.equal("gender" in sent, false, "only a confirmed switch changes it");
   assert.equal(calendarPreferencesInput.safeParse({ gender: "other" }).success, false);
-  assert.equal("gender" in sent("unspecified"), false, "so it can't erase the account's choice");
 });
 test("profile names are trimmed and limited to 100 characters", () => {
   assert.equal(profileNameInput.parse("  Sam  "), "Sam");

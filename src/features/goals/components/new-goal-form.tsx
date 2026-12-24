@@ -261,7 +261,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
               type="text"
               value={targetUnit}
               onChange={(e) => setTargetUnit(e.target.value)}
-              placeholder="pages, daf, km…"
+              placeholder="pages, minutes, km…"
               className={inputClass}
             />
           </div>

@@ -1,4 +1,5 @@
 import type { CalendarPreferences, HavdalahOpinion, Nusach } from "@/features/settings/types/calendar-preferences";
+import { NAV_CHANGED_EVENT } from "../../../lib/nav-changed";
 import { buildScopedStorageKey, purgeLegacyPlannerStorage } from "../../../lib/user-scoped-browser-storage";
 
 export const CALENDAR_PREFERENCES_STORAGE_KEY = "planner.calendar-preferences.v1";
@@ -85,6 +86,7 @@ export function saveCalendarPreferencesToStorage(
       getScopedCalendarPreferencesStorageKey(storageScope),
       JSON.stringify(preferences),
     );
+    window.dispatchEvent(new Event(NAV_CHANGED_EVENT));
   } catch {
     // Ignore localStorage failures.
   }

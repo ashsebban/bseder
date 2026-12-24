@@ -120,8 +120,7 @@ export function toPersistedCalendarPreferences(preferences: CalendarPreferences)
     nusach: preferences.nusach,
     havdalahMode: preferences.havdalahMode,
     observanceLevel: preferences.observanceLevel,
-    // Every save sends all settings. A browser that never learned the choice must not erase it.
-    ...(preferences.gender !== "unspecified" && { gender: preferences.gender }),
+    // Man or woman is left out: it changes only through switchVersion, which also handles goals.
     timeFormat: preferences.timeFormat,
     showHebrewDates: preferences.showHebrewDates,
     weekStartsOn: preferences.weekStartsOn,

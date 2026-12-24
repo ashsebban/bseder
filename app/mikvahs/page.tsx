@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { AppNav } from "@/components/layout/app-nav";
 import { PageShell, PageContainer } from "@/components/ui/page-shell";
 import { MikvahList } from "@/features/mikvahs/components/mikvah-list";
+import { MikvahTabSwitch } from "@/features/mikvahs/components/mikvah-tab-switch";
 import { MIKVAHS, mikvahsFor } from "@/features/mikvahs/content/mikvahs";
 import { calendarPreferencesFromUserPreferences } from "@/features/settings/lib/calendar-preference-utils";
 import { getCurrentActiveUser } from "@/lib/current-active-user";
@@ -34,6 +35,7 @@ export default async function MikvahsPage() {
             </p>
           )}
           <MikvahList mikvahs={mikvahsFor(gender, isAdmin)} />
+          {gender === "female" && <MikvahTabSwitch userId={currentUser.user.id} />}
           <p className="text-xs leading-relaxed text-text-muted">
             Somewhere else? <a className="font-semibold text-brand" href="https://mikvah.org" target="_blank" rel="noreferrer">mikvah.org</a> has a worldwide directory of women’s mikvahs. Map points © OpenStreetMap contributors.
           </p>

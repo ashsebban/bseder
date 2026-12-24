@@ -175,7 +175,7 @@ export function FirstGoalStep({ onSave, onSkip }: FirstGoalStepProps) {
             <input
               type="text"
               autoFocus
-              placeholder="Daf Yomi, exercise, mussar"
+              placeholder="Tehillim, exercise, learning"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && title.trim()) setPage("measure"); }}
@@ -247,7 +247,7 @@ export function FirstGoalStep({ onSave, onSkip }: FirstGoalStepProps) {
                 )}
               >
                 <p className="text-sm font-semibold">Count progress</p>
-                <p className="mt-1 text-[11px] leading-snug text-text-subtle">Track a number — daf, pages, minutes…</p>
+                <p className="mt-1 text-[11px] leading-snug text-text-subtle">Track a number — pages, minutes…</p>
               </button>
             </div>
           </div>
@@ -270,7 +270,7 @@ export function FirstGoalStep({ onSave, onSkip }: FirstGoalStepProps) {
                   type="text"
                   value={targetUnit}
                   onChange={(e) => setTargetUnit(e.target.value)}
-                  placeholder="daf, pages, km…"
+                  placeholder="pages, minutes, km…"
                   className="h-10 w-full rounded-xl border border-line/60 bg-surface px-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand/40"
                 />
               </div>

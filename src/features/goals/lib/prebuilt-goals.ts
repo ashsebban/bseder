@@ -347,6 +347,82 @@ export const PREBUILT_GOALS: PrebuiltGoalDef[] = [
     }),
   },
 
+  // Offered in the women's version only: see goal-audience.ts
+
+  {
+    id: "__pre_daily_tefillah__",
+    category: "Tefila",
+    name: "Daily Tefillah",
+    tagline: "Daily · whichever tefillah you say",
+    emoji: "🌷",
+    buildGoal: (today) => ({
+      id: "__pre_daily_tefillah__",
+      title: "Daily Tefillah",
+      cadence: "daily",
+      status: "ongoing",
+      type: "binary",
+      activeDays: ALL_DAYS,
+      ifUnfinished: "forgive",
+      startDate: toIsoDate(today),
+      completedDates: [],
+    }),
+  },
+
+  {
+    id: "__pre_daily_tehillim__",
+    category: "Tefila",
+    name: "Daily Tehillim",
+    tagline: "Daily · even one perek",
+    emoji: "🎶",
+    buildGoal: (today) => ({
+      id: "__pre_daily_tehillim__",
+      title: "Daily Tehillim",
+      cadence: "daily",
+      status: "ongoing",
+      type: "binary",
+      activeDays: ALL_DAYS,
+      ifUnfinished: "forgive",
+      startDate: toIsoDate(today),
+      completedDates: [],
+    }),
+  },
+
+  {
+    id: "__pack_nishmas__",
+    category: "Tefila",
+    name: "Nishmas for 40 Days",
+    tagline: "Daily · 40 days in a row",
+    emoji: "✨",
+    buildGoal: (today) => ({
+      id: "__pack_nishmas__",
+      title: "Nishmas for 40 Days",
+      cadence: "daily",
+      status: "ongoing",
+      type: "binary",
+      activeDays: ALL_DAYS,
+      endAfterPeriods: 40,
+      ifUnfinished: "forgive",
+      startDate: toIsoDate(today),
+      completedDates: [],
+    }),
+  },
+
+  {
+    id: "__pre_meal_for_family__",
+    category: "Tzedakah & Chesed",
+    name: "Meal for a Family",
+    tagline: "Monthly · a new baby, an illness, a busy week",
+    emoji: "🍲",
+    buildGoal: (_today) => ({
+      id: "__pre_meal_for_family__",
+      title: "Meal for a Family",
+      cadence: "monthly",
+      status: "ongoing",
+      type: "binary",
+      ifUnfinished: "forgive",
+    }),
+  },
+
   // ── Learning ───────────────────────────────────────────────────────────────
 
   {
@@ -541,6 +617,22 @@ export const PREBUILT_GOALS: PrebuiltGoalDef[] = [
       startsAt: "Plag HaMincha",
       expiresAt: "Shkiyah",
       lockInDays: true,
+      ifUnfinished: "forgive",
+    }),
+  },
+
+  {
+    id: "__pre_hafrashas_challah__",
+    category: "Shabbos",
+    name: "Hafrashas Challah",
+    tagline: "Weekly · when you bake",
+    emoji: "🍞",
+    buildGoal: (_today) => ({
+      id: "__pre_hafrashas_challah__",
+      title: "Hafrashas Challah",
+      cadence: "weekly",
+      status: "ongoing",
+      type: "binary",
       ifUnfinished: "forgive",
     }),
   },

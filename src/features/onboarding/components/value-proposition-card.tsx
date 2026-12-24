@@ -17,11 +17,11 @@ interface Chip {
 }
 
 const DAY_CHIPS: Record<number, Chip[]> = {
-  0: [{ label: "Mussar", variant: "goal" }],
-  1: [{ label: "Daf Yomi", variant: "goal" }, { label: "Exercise", variant: "goal" }],
-  2: [{ label: "Daf Yomi", variant: "goal" }],
-  3: [{ label: "Daf Yomi", variant: "goal" }, { label: "Mussar", variant: "goal" }],
-  4: [{ label: "Daf Yomi", variant: "goal" }],
+  0: [{ label: "Tehillim", variant: "goal" }],
+  1: [{ label: "Learning", variant: "goal" }, { label: "Exercise", variant: "goal" }],
+  2: [{ label: "Chesed", variant: "goal" }],
+  3: [{ label: "Learning", variant: "goal" }, { label: "Tehillim", variant: "goal" }],
+  4: [{ label: "Tzedakah", variant: "goal" }],
   5: [{ label: "Candles 7:24", variant: "zman" }],
   6: [{ label: "Shabbos rest", variant: "shabbos" }],
 };

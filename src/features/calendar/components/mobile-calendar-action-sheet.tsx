@@ -15,6 +15,8 @@ type Props = {
   defaultDuration: number;
   options: Option[];
   storageScope: string;
+  /** Off for women: a davening goal just takes a time. */
+  offerMinyanim?: boolean;
   origin?: SearchOrigin;
   busy?: Busy[];
   initialAssignmentId?: string;
@@ -28,7 +30,7 @@ type Props = {
 
 const fieldClass = "mt-1 block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-line bg-white px-3 text-base font-normal text-text";
 
-export function MobileCalendarActionSheet({ busy = [], storageScope, origin, mode, date, defaultDuration, options, initialAssignmentId, initialTaskTime, onClose, onAdd, onSchedule, onUnschedule, onBackToAdd }: Props) {
+export function MobileCalendarActionSheet({ busy = [], storageScope, offerMinyanim = true, origin, mode, date, defaultDuration, options, initialAssignmentId, initialTaskTime, onClose, onAdd, onSchedule, onUnschedule, onBackToAdd }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const initial = options.find(a => a.id === initialAssignmentId) ?? options[0];
   const direct = mode === "schedule" && options.some(a => a.id === initialAssignmentId);
@@ -44,7 +46,7 @@ export function MobileCalendarActionSheet({ busy = [], storageScope, origin, mod
   const durations = prayer === "shacharit" ? [30, 45, 60, 75, 90, 120]
     : prayer ? [10, 15, 20, 25, 30, 45] : (selected?.duration ?? defaultDuration) <= 10
     ? [5, 10, 15, 20, 30, 45] : [15, 30, 45, 60, 90, 120];
-  const finding = !!prayer && browsing;
+  const finding = !!prayer && offerMinyanim && browsing;
   const otherEvents = busy.filter(b => b.id !== assignmentId);
   const canRename = mode === "task" || !!selected?.canRename;
   const hasTime = isScheduleTime(time);
@@ -83,7 +85,7 @@ export function MobileCalendarActionSheet({ busy = [], storageScope, origin, mod
                 busy={otherEvents} duration={duration}
                 onPick={(start, place) => { setTime(start); setVenue(place); setError(""); setBrowsing(false); }} />
             ) : <>
-            {prayer && <button type="button" className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand/10 text-sm font-semibold text-brand" onClick={()=>{setBrowsing(true);setError("");}}><MapPin className="h-4 w-4"/>{venue ? "Change minyan" : "Find a minyan"}</button>}
+            {prayer && offerMinyanim && <button type="button" className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand/10 text-sm font-semibold text-brand" onClick={()=>{setBrowsing(true);setError("");}}><MapPin className="h-4 w-4"/>{venue ? "Change minyan" : "Find a minyan"}</button>}
             {(!prayer || canRename) && (direct||mode==="task"||canRename)&&<label className="block text-xs font-semibold text-text-muted">Title{canRename?<input className={fieldClass} required maxLength={200} value={title} onChange={e=>{setTitle(e.target.value);setError("");}} placeholder="Task name"/>:<span className="mt-1 block py-1 text-base font-semibold text-text">{title}</span>}{mode==="schedule"&&canRename&&selected?.recurring&&<span className="mt-1 block font-normal">Renaming changes the goal on all dates.</span>}{mode==="schedule"&&!canRename&&<span className="mt-1 block font-normal">Built-in goal title</span>}</label>}
             {mode==="schedule" && venue && <p className="rounded-xl border border-line p-3"><strong className="block break-words text-base text-text">{venue.split(" · ")[0]}</strong><span className="block break-words text-xs text-text-muted">{venue.split(" · ").slice(1).join(" · ")}</span></p>}
             <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-3">

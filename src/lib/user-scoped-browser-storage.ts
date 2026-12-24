@@ -17,6 +17,7 @@ const SCOPED_PLANNER_STORAGE_BASE_KEYS = [
   "beseder.device-preferences.v1",
   "beseder.shuls.settings.v1",
   "beseder.shabbos-checklist.v1",
+  "beseder.mikvah-tab.v1",
 ] as const;
 
 function isBrowser() {
