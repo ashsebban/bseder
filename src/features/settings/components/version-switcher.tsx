@@ -35,11 +35,12 @@ export function VersionSwitcher({ gender }: { gender: Gender }) {
     setBusy(false);
   }
   function choose(to: Version) {
-    if (!status || busy || to === now) return;
-    if (status.undo?.from === to) void run(undoVersionSwitch);
+    if (busy || to === now) return;
+    if (status?.undo?.from === to) void run(undoVersionSwitch);
     else setAsking(to);
   }
 
+  const undoing = !!asking && status?.undo?.from === asking;
   const removed = asking && status ? status.wouldRemove[asking] : [];
   const until = status?.undo && new Date(status.undo.until).toLocaleString("en-US", { weekday: "long", hour: "numeric", minute: "2-digit" });
   return (
@@ -56,11 +57,11 @@ export function VersionSwitcher({ gender }: { gender: Gender }) {
         title={asking ? `Switch to the ${NAMES[asking]} version?` : ""}
         footer={<div className="grid grid-cols-2 gap-2">
           <Button variant="secondary" disabled={busy} onClick={() => { setAsking(null); setError(""); }}>Cancel</Button>
-          <Button disabled={busy} onClick={() => { if (asking) void run(() => switchVersion(asking)); }}>{busy ? "Switching…" : "Switch"}</Button>
+          <Button disabled={busy || !status} onClick={() => { if (asking) void run(() => switchVersion(asking)); }}>{busy ? "Switching…" : "Switch"}</Button>
         </div>}>
         <div className="space-y-3 text-base leading-relaxed text-text">
           <p>Your menus and ready-made goals will change.</p>
-          {removed.length > 0 ? (
+          {!status ? (!error && <p role="status">Checking your goals…</p>) : undoing ? <p>This undoes your last switch, so the goals it removed will come back.</p> : removed.length > 0 ? (
             <>
               <div>
                 <p className="font-semibold">These goals and their history will be removed:</p>
