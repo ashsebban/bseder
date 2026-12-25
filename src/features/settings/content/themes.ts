@@ -113,15 +113,18 @@ export const catalog: Collection[] = [
   },
   {
     name: "Four Holy Cities", description: "Fire, air, earth and water", themes: [
-      { name: "Jerusalem", description: "Golden stone, cypress trees and night sky", art: true,
-        light: ["#FAF0DC", "#FFFBF2", "#D5AC50", "#F0D89A", "#70502D", "#7F9058"],
-        dark: ["#191C2A", "#292D3D", "#F2CE82", "#D9AE62", "#FFF1D6", "#9DB2EA"] },
+      { name: "Jerusalem", description: "Jerusalem stone and gold", art: true,
+        light: ["#FAF0DC", "#FFFBF2", "#D5AC50", "#F0D89A", "#70502D", "#D5AC50"],
+        dark: ["#191C2A", "#292D3D", "#F2CE82", "#D9AE62", "#FFF1D6", "#9DB2EA"],
+        change: {
+          light: { "highlight-2-soft": "#E8C878" },
+        } },
       { name: "Tzfat", description: "Turquoise mountain air / cedar forest", art: true,
         light: ["#E6EFF5", "#E3E6E8", "#1767A7", "#A4C5A8", "#354957", "#299BD5"],
         dark: ["#142338", "#29394D", "#79C5FA", "#83B99A", "#E7F0FA", "#409FE0"] },
       { name: "Chevron", description: "Ancient warm earth", art: true,
-        light: ["#F2E7DD", "#FFF9F2", "#925C43", "#BBA181", "#52382C", "#84935C"],
-        dark: ["#2C201B", "#443027", "#CB987C", "#BFA780", "#F3E4D8", "#B4C288"] },
+        light: ["#F2E7DD", "#FFF9F2", "#925C43", "#BBA181", "#52382C", "#BBA181"],
+        dark: ["#2C201B", "#443027", "#CB987C", "#BFA780", "#F3E4D8", "#BFA780"] },
       { name: "Tiberias", description: "Luminous lake water", art: true,
         light: ["#E5F3F4", "#F9FFFF", "#258B9F", "#8FCBC9", "#214F60", "#8FCBC9"],
         dark: ["#102C39", "#1B4351", "#75C9DE", "#84C5B8", "#E5F8FA", "#84C5B8"] },
