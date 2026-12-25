@@ -161,11 +161,12 @@ export const catalog: Collection[] = [
   {
     name: "Bloom", description: "Romantic botanical pastels", themes: [
       { name: "Rose Garden", description: "Sissinghurst, England · Blush pink and crimson", art: true,
-        light: ["#FCEEF0", "#FFFAF9", "#B62D4E", "#F3B8C5", "#552636", "#638166"],
-        dark: ["#321932", "#44283E", "#E4A0AE", "#C1878D", "#F4E3E8", "#8FC49A"],
+        light: ["#FDE6EB", "#FFFFFF", "#C4204B", "#F78FAA", "#541B33", "#4C8F55"],
+        dark: ["#240C26", "#43183C", "#FF7A97", "#FFC3D0", "#FFF0F4", "#A6DFAC"],
+        know: { light: "#F78FAA", dark: "#FFC3D0" },
         change: {
-          light: { "success-solid": "#638166" },
-          dark: { "on-primary": "#321932", "progress-track": "#513141", "on-selected": "#321932", "success-solid": "#D7BC91" },
+          light: { "card-soft": "#FFF0F3", info: "#A01C4C", "highlight-1-soft": "#FFDDE5", "highlight-2": "#24592F", "missed-solid": "#7D2459", "on-holiday": "#8F1C42" },
+          dark: { "highlight-1-soft": "#7A1F49", "highlight-2-soft": "#5E1C50", "info-soft": "#5E1C50", "success-soft": "#5E1C50", holiday: "#A3245A", "on-holiday": "#FFF0F4", "highlight-2": "#A6DFAC", "missed-solid": "#D28BE0" },
         } },
       { name: "Lavender Hills", description: "Valensole, Provence · Blush skies and violet fields", art: true,
         light: ["#F0E5F4", "#FDF8FC", "#784C98", "#D0C8E8", "#4F4365", "#708A78"],

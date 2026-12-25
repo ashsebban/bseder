@@ -276,44 +276,49 @@ html[data-theme="lavender hills"][data-appearance] .beseder-species-progress::af
    Sakura: powder-blue lake reflections, translucent petals and indigo shadows. */
 html[data-theme="rose garden"][data-appearance="light"] {
   --bloom-page-top: #F8D8DC;
-  --atmo-canvas: linear-gradient(180deg, #F8D8DC 0 var(--bloom-fade-end), #FCEEF0 40%, #FFF8F6 100%);
-  --atmo-card: linear-gradient(155deg, #FFFAF9, #FFF8F6);
-  --atmo-card-line: #E9CCD4;
-  --atmo-hero: linear-gradient(125deg, #FCE4EB, #FFFAF9);
-  --atmo-primary: linear-gradient(125deg, #C34260, #B62D4E);
-  --atmo-primary-ink: #FFFAF9;
-  --atmo-active: linear-gradient(120deg, #F3B8C5, #F8D8DC);
-  --atmo-active-ink: #552636;
-  --atmo-progress: linear-gradient(90deg, #F9AAA0, #DE6883 63%, #B62D4E);
-  --atmo-progress-v: linear-gradient(0deg, #638166 0 29%, #B62D4E 30%, #F9AAA0 100%);
-  --atmo-track: #F0D6DC;
-  --atmo-ring: #B62D4E;
-  --atmo-complete: #638166;
-  --bloom-success-ink: #48644C;
-  --bloom-check-ink: #FFFAF9;
-  --bloom-nav: #FFFAF9;
+  --atmo-card: linear-gradient(155deg, #FFFFFF, #FFF9FA);
+  --atmo-card-line: #F2CBD6;
+  --atmo-hero: linear-gradient(125deg, #FFE1E9, #FFFFFF);
+  --atmo-primary: linear-gradient(125deg, #D93562, #BE1D47);
+  --atmo-primary-ink: #FFFFFF;
+  --atmo-active: linear-gradient(120deg, #F78FAA, #FCC3D0);
+  --atmo-active-ink: #541B33;
+  --atmo-progress: linear-gradient(90deg, #FBA9BC, #E8476F 55%, #BE1D47);
+  --atmo-progress-v: linear-gradient(0deg, #BE1D47, #E8476F 50%, #FBA9BC);
+  --atmo-track: #F6DCE3;
+  --atmo-ring: #BE1D47;
+  --atmo-complete: var(--atmo-progress);
+  --missed-fill: #6E2150;
+  --know-tile: linear-gradient(165deg, #FF9FB6, #FFC4D1 55%, #FFDCE4);
+  --know-tile-ink: #C4204B;
+  --bloom-success-ink: rgb(var(--color-success));
+  --bloom-check-ink: #FFFFFF;
+  --bloom-nav: #FFFFFF;
   --bloom-pin-ink: #805565;
-  --beseder-custom-ink: #552636;
+  --beseder-custom-ink: #541B33;
 }
 html[data-theme="rose garden"][data-appearance="dark"] {
   --bloom-page-top: #321932;
-  --atmo-card: linear-gradient(155deg, #44283E, #3E2739);
-  --atmo-card-line: #6C465E;
-  --atmo-hero: linear-gradient(125deg, #44283E, #332132);
-  --atmo-primary: linear-gradient(120deg, #E4A0AE, #D78592);
-  --atmo-primary-ink: #321932;
-  --atmo-active: linear-gradient(120deg, #C1878D, #E4A0AE);
-  --atmo-active-ink: #321932;
-  --atmo-progress: linear-gradient(90deg, #D7BC91, #B43A55 63%, #E4A0AE);
-  --atmo-progress-v: linear-gradient(0deg, #513141 0 29%, #B43A55 30%, #D78592 100%);
-  --atmo-track: #513141;
-  --atmo-ring: #E4A0AE;
-  --atmo-complete: #D7BC91;
-  --bloom-success-ink: #D7BC91;
-  --bloom-check-ink: #321932;
-  --bloom-nav: #251D2A;
-  --bloom-pin-ink: #E4A0AE;
-  --beseder-custom-ink: #F4E3E8;
+  --atmo-card: linear-gradient(155deg, #48193F, #3C1537);
+  --atmo-card-line: #7C3965;
+  --atmo-hero: linear-gradient(125deg, #6A1F4C, #3C1537);
+  --atmo-primary: linear-gradient(120deg, #FF8FA8, #FA5F84);
+  --atmo-primary-ink: #2B0A1E;
+  --atmo-active: linear-gradient(120deg, #FFA9BC, #FFD5DE);
+  --atmo-active-ink: #2B0A1E;
+  --atmo-progress: linear-gradient(90deg, #E5305E, #FF7A97 55%, #FFC9D5);
+  --atmo-progress-v: linear-gradient(0deg, #E5305E, #FF7A97 55%, #FFC9D5);
+  --atmo-track: #5C284F;
+  --atmo-ring: #FFC3D0;
+  --atmo-complete: var(--atmo-progress);
+  --missed-fill: #6A2A7C;
+  --know-tile: linear-gradient(165deg, #C52A5B, #8A1D52 60%, #5E1C50);
+  --know-tile-ink: #FFD3DD;
+  --bloom-success-ink: rgb(var(--color-success));
+  --bloom-check-ink: #2B0A1E;
+  --bloom-nav: #33122F;
+  --bloom-pin-ink: #FFC3D0;
+  --beseder-custom-ink: #FFF0F4;
 }
 html[data-theme="cherry blossom lake"][data-appearance="light"] {
   --bloom-page-top: #C9D9EA;
@@ -393,13 +398,13 @@ html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-them
   transform: translateY(-50%); background: var(--atmo-tip) center / contain no-repeat; pointer-events: none;
 }
 /* The percentage is already available on the weekly-summary artwork element. */
-html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] .beseder-species-progress {
+html:is([data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] .beseder-species-progress {
   display: block; position: relative; height: 17px; margin-top: 8px;
 }
-html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] .beseder-species-progress::before {
+html:is([data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] .beseder-species-progress::before {
   inset: 5px 0; background: var(--atmo-track); border-radius: 99px; filter: none; opacity: 1;
 }
-html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] .beseder-species-progress::after {
+html:is([data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] .beseder-species-progress::after {
   inset: 0 auto 0 0; width: var(--species-percent, 0%); clip-path: none;
   background: var(--atmo-tip) right center / 15px 15px no-repeat, var(--atmo-progress) left center / 100% 7px no-repeat;
   border-radius: 99px; transition: none;
@@ -436,7 +441,7 @@ html[data-theme="rose garden"][data-appearance="light"] {
   --atmo-canvas: linear-gradient(180deg, #F8D8DC 0 var(--bloom-fade-end), #FCEEF0 calc(var(--beseder-nav-height) + 180px), #FFF8F6 calc(var(--beseder-nav-height) + 620px));
 }
 html[data-theme="rose garden"][data-appearance="dark"] {
-  --atmo-canvas: linear-gradient(180deg, #321932 0 var(--bloom-fade-end), #332132 calc(var(--beseder-nav-height) + 180px), #251D2A calc(var(--beseder-nav-height) + 620px));
+  --atmo-canvas: linear-gradient(180deg, #321932 0 var(--bloom-fade-end), #2A0E2A calc(var(--beseder-nav-height) + 180px), #210A24 calc(var(--beseder-nav-height) + 620px));
 }
 /* iOS may size a fixed body gradient to the entire 24-hour schedule.
    Put the short, explicitly sized transition on the page shell instead. */
@@ -466,12 +471,12 @@ html[data-theme="cherry blossom lake"][data-appearance="dark"] {
   --bloom-chip-surface: #3E426A;
 }
 html[data-theme="rose garden"][data-appearance="light"] {
-  --bloom-chip-ink: #805565;
-  --bloom-chip-surface: #FBE9EB;
+  --bloom-chip-ink: #A31B42;
+  --bloom-chip-surface: #FFDCE4;
 }
 html[data-theme="rose garden"][data-appearance="dark"] {
-  --bloom-chip-ink: #F4E3E8;
-  --bloom-chip-surface: #513141;
+  --bloom-chip-ink: #FFF0F4;
+  --bloom-chip-surface: #7A1F49;
 }
 html[data-theme="cherry blossom lake"][data-appearance="light"] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand):not([aria-current="page"]) {
   box-shadow: inset 0 0 0 1px var(--bloom-control-line);
