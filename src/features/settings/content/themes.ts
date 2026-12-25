@@ -11,8 +11,13 @@ export const catalog: Collection[] = [
   {
     name: "Essentials", description: "Clean everyday design", themes: [
       { name: "Default Blue", description: "Classic everyday appearance",
-        light: ["#F5F7FA", "#FFFFFF", "#2563EB", "#E8F0FE", "#172033", "#0E7490"],
-        dark: ["#101827", "#1C293D", "#6198FF", "#263B59", "#EAF0FA", "#5CC8DB"] },
+        light: ["#F3F6FB", "#FFFFFF", "#2563EB", "#2CC8D0", "#14203A", "#2CC8D0"],
+        dark: ["#0E1424", "#19233B", "#5B94FF", "#4FD8E0", "#F1F5FD", "#4FD8E0"],
+        know: { light: "#2CC8D0", dark: "#4FD8E0" },
+        change: {
+          light: { "card-soft": "#EEF3FB", "highlight-2-soft": "#D3F4F6", "info-soft": "#D3F4F6", holiday: "#C6F0F3" },
+          dark: { "highlight-2-soft": "#0D4C5A", "info-soft": "#0D4050", "success-soft": "#0D4050", holiday: "#0F5363" },
+        } },
       { name: "Default Green", description: "Classic everyday appearance",
         light: ["#F5F8F6", "#FFFFFF", "#16834B", "#E5F3E9", "#192B22", "#A16207"],
         dark: ["#101D17", "#1C2C23", "#4BC982", "#264634", "#E8F3EC", "#E2B85A"] },
