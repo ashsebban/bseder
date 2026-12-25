@@ -176,5 +176,16 @@ test("a daily quote shows only after an admin approves it, and only admins can",
   for (let i = 0; i < 40 && !(await db.quoteTag.count()); i++) await new Promise(r => setTimeout(r, 100));
   assert.equal((await today()).id, "avos-buy-a-friend");
   await page.goto(BASE + "/planner?view=day&date=2026-12-27");
-  await page.getByText("Buy yourself a friend").first().waitFor();
+  // The phone and computer layouts each have the card; only one shows.
+  await page.getByText("Buy yourself a friend").filter({ visible: true }).waitFor();
+
+  // Straight to the server, skipping the page. The admin's own call shows that this way in works.
+  const [{ wording }] = await db.quoteTag.findMany();
+  const send = (who, path, status) => who.request.post(BASE + path, { headers: { "Next-Action": serverActionId("tagQuote"), "Content-Type": "text/plain;charset=UTF-8", Accept: "text/x-component" }, data: JSON.stringify(["avos-buy-a-friend", status, wording]) });
+  await makeUser("other@example.test");
+  const other = await signIn("other@example.test");
+  for (const path of ["/admin", "/settings", "/planner"]) await send(other, path, "hidden");
+  assert.equal((await db.quoteTag.findMany())[0].status, "confirmed");
+  await send(page, "/admin", "hidden");
+  assert.equal((await db.quoteTag.findMany())[0].status, "hidden");
 });
