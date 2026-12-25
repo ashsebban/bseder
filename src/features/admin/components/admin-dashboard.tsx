@@ -6,8 +6,10 @@ import { SegmentedTabs } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";
+import type { SavedTag } from "@/features/quotes/lib/tags";
 import { AdminChecklist, type SavedTodo } from "./admin-checklist";
 import { AdminMessages, type AdminMessage } from "./admin-messages";
+import { AdminQuotes } from "./admin-quotes";
 import { AdminReviews } from "./admin-reviews";
 
 interface AdminStats {
@@ -43,12 +45,13 @@ interface Props {
   users: UserRow[];
   todos: SavedTodo[];
   messages: AdminMessage[];
+  quoteTags: SavedTag[];
 }
 
-const TABS = ["To do", "Messages", "Reviews", "Users", "Infrastructure", "Logs"] as const;
+const TABS = ["To do", "Messages", "Quotes", "Reviews", "Users", "Infrastructure", "Logs"] as const;
 type Tab = (typeof TABS)[number];
 
-export function AdminDashboard({ stats, logs, users, todos, messages: loaded }: Props) {
+export function AdminDashboard({ stats, logs, users, todos, messages: loaded, quoteTags }: Props) {
   const [messages, setMessages] = useState(loaded);
   const [tab, setTab] = useState<Tab>("To do");
 
@@ -64,6 +67,8 @@ export function AdminDashboard({ stats, logs, users, todos, messages: loaded }: 
 
       {tab === "To do" && <AdminChecklist saved={todos} />}
       {tab === "Messages" && <AdminMessages messages={messages} onDeleted={(id) => setMessages(was => was.filter(m => m.id !== id))} />}
+      {/* Kept while other tabs are open, so that what was just tagged still shows. */}
+      <div className={cn(tab !== "Quotes" && "hidden")}><AdminQuotes saved={quoteTags} /></div>
       {tab === "Reviews" && <AdminReviews />}
       {tab === "Users" && <>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

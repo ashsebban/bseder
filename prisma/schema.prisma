@@ -606,3 +606,16 @@ model ContactMessage {
   @@index([email])
   @@map("contact_messages")
 }
+
+// Who has checked each daily quote (quotes/content/quotes.ts). No row means unreviewed.
+model QuoteTag {
+  quoteId     String   @id @db.VarChar(80)
+  // "reviewed" (an admin read it), "confirmed" (a rabbi did) or "hidden".
+  status      String   @db.VarChar(12)
+  // A fingerprint of the words that were checked. If they change, the tag no longer counts.
+  wording     String   @db.Char(16)
+  confirmedBy String?  @db.VarChar(120)
+  updatedAt   DateTime @updatedAt
+
+  @@map("quote_tags")
+}
