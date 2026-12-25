@@ -82,7 +82,7 @@ function tint(card: string, color: string, dark: boolean, deeper = 0, lively = f
   const kept = strength < 0.02 ? strength : brown ? (dark ? 0.038 : 0.03) : gold ? 0.045 : dark ? Math.min(0.095, Math.max(lively ? 0.085 : 0.065, strength * 0.6)) : Math.min(lively ? 0.075 : 0.06, Math.max(lively ? 0.06 : 0.045, strength * (lively ? 0.6 : 0.4)));
   // Pale orange looks pink too, so it leans toward apricot.
   const orange = lively && !dark && !brown && hue > 0.5 && hue < 1.05;
-  if (lively && gold && !brown) return fromLch([light + 0.09 + deeper, 0.07, hue - 0.2]);
+  if (lively && gold && !brown) return fromLch([light + 0.1 + deeper, 0.075, hue - 0.42]);
   return fromLch([dark ? light + 0.09 + deeper : light - 0.07 - deeper, kept, gold && !brown ? hue - 0.3 : orange ? Math.min(hue + 0.55, 1.25) : brown && !dark ? Math.min(hue + 0.25, 1.3) : hue]);
 }
 const onto = (fill: string, ink: string) => contrast(ink, fill) >= READABLE ? ink : contrast(WHITE, fill) >= READABLE ? WHITE : "#000000";
