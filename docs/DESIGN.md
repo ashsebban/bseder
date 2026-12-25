@@ -61,7 +61,8 @@ Pages use names. Each theme fills the names in, so a new theme never means chang
 **How a theme gets its colors.** `src/features/settings/content/themes.ts` gives each theme six colors for light and six for
 dark. `src/features/settings/lib/theme-tokens.ts` works out the whole list from those and keeps words readable.
 
-**Choosing a theme's colors.** Take all six from its picture. A color you can't point to in the art looks random on the page.
+**Choosing a theme's colors.** Take all six from what its picture is about, not from a detail. Jerusalem is stone and gold, so
+its tiles are too, even though the picture has a few green trees. When a theme is about one color, use two shades of it.
 
 **Changing one thing in one theme.** Add it to that theme's `change`. The names are in `TOKENS`:
 
