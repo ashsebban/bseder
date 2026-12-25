@@ -9,6 +9,7 @@ import orchard from "../../../themes/orchard/theme";
 import roseGarden from "../../../themes/rose-garden/theme";
 import techelet from "../../../themes/techelet/theme";
 import vineyard from "../../../themes/vineyard/theme";
+import wheatBarley from "../../../themes/wheat-barley/theme";
 
 export type { Theme };
 export type Collection = { name: string; description: string; themes: Theme[] };
@@ -218,9 +219,7 @@ export const catalog: Collection[] = [
   },
   {
     name: "Seven Species", description: "Grapes, olives, pomegranates, dates and golden harvest", themes: [
-      { name: "Wheat & Barley", description: "Golden harvest fields", art: true,
-        light: ["#FAEBC9", "#FFF9EA", "#D3A34D", "#EBD6AD", "#72502B", "#B99155"],
-        dark: ["#302319", "#493725", "#F2CD83", "#E1C6A0", "#FFF1D7", "#C79B59"] },
+      wheatBarley,
       fig,
       vineyard,
       orchard,

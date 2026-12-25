@@ -1,13 +1,10 @@
 /* Seven Species botanical assets; preserve the app layout and existing color roles. */
 .beseder-species-progress{display:none}
-html:is([data-theme="wheat & barley"],[data-counter]) .beseder-species-progress{display:block;position:relative;height:38px;width:100%;overflow:hidden;isolation:isolate;margin-top:6px}
+html[data-counter] .beseder-species-progress{display:block;position:relative;height:38px;width:100%;overflow:hidden;isolation:isolate;margin-top:6px}
 .beseder-species-progress::before,.beseder-species-progress::after{content:"";position:absolute;inset:0;background:var(--counter) center / 100% 100% no-repeat}
 .beseder-species-progress::before{filter:grayscale(1);opacity:.27}
 .beseder-species-progress::after{clip-path:inset(0 calc(100% - var(--species-percent,0%)) 0 0);transition:clip-path .45s ease}
 @media(prefers-reduced-motion:reduce){.beseder-species-progress::after{transition:none}}
 
-:is(html[data-theme="wheat & barley"][data-appearance="light"],[data-preview-theme="wheat & barley"][data-preview-mode="light"]){--species-art:url("/themes/species/harvest-light.svg");--beseder-custom-art:var(--species-art);--species-canvas:#FAEBC9;--beseder-custom-header:linear-gradient(130deg,#FAEBC9,#FFF9EA);--beseder-custom-feature:#FFF9EA;--beseder-custom-ink:#72502B;--counter:url("/themes/species/harvest-progress.svg");}
-
-:is(html[data-theme="wheat & barley"][data-appearance="dark"],[data-preview-theme="wheat & barley"][data-preview-mode="dark"]){--species-art:url("/themes/species/harvest-dark.svg");--beseder-custom-art:var(--species-art);--species-canvas:#302319;--beseder-custom-header:linear-gradient(130deg,#302319,#493725);--beseder-custom-feature:#493725;--beseder-custom-ink:#FFF1D7;--counter:url("/themes/species/harvest-progress.svg");}
 /* The clouds in every Seven Species header. */
 @keyframes species-cloud-drift{from{transform:translateX(-8px)}to{transform:translateX(12px)}}
