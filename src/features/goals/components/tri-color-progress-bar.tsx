@@ -23,7 +23,7 @@ export function TriColorProgressBar({ done, missed, total, className }: TriColor
 
   if (total === 0) {
     return (
-      <div className={cn("h-2 w-full overflow-hidden rounded-full bg-slate-100", className)} />
+      <div className={cn("h-2 w-full overflow-hidden rounded-full bg-track", className)} />
     );
   }
 
@@ -32,7 +32,7 @@ export function TriColorProgressBar({ done, missed, total, className }: TriColor
   const remainingPct = 100 - donePct - missedPct;
 
   return (
-    <div className={cn("flex h-2 w-full overflow-hidden rounded-full bg-slate-100", className)}>
+    <div className={cn("flex h-2 w-full overflow-hidden rounded-full bg-track", className)}>
       {/* Done — green */}
       <div
         className="h-full bg-success transition-[width] duration-700 ease-out"

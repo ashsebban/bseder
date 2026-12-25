@@ -104,8 +104,8 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
                     ? "bg-brand/10 text-brand"
                     : "text-text-muted hover:bg-surfaceMuted hover:text-text",
                   // Admin link gets a subtle amber tint when active
-                  base === "/admin" && active && "bg-amber-50 text-amber-700",
-                  base === "/admin" && !active && "hover:bg-amber-50 hover:text-amber-700",
+                  base === "/admin" && active && "bg-warning-soft text-warning",
+                  base === "/admin" && !active && "hover:bg-warning-soft hover:text-warning",
                 )}
               >
                 {label}
@@ -130,7 +130,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
       <span className="beseder-bloom-continuation-day" />
       <span className="beseder-bloom-continuation-night" />
     </div>
-    <nav aria-label="Mobile navigation" className="beseder-mobile-nav fixed inset-x-0 bottom-0 z-[39] grid auto-cols-fr grid-flow-col border-t border-line bg-white px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-2px_12px_rgba(20,31,58,0.035)] md:hidden">
+    <nav aria-label="Mobile navigation" className="beseder-mobile-nav fixed inset-x-0 bottom-0 z-[39] grid auto-cols-fr grid-flow-col border-t border-line bg-surface px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-2px_12px_rgba(20,31,58,0.035)] md:hidden">
       {mobileLinks.map(({ href, base, label, Icon }) => {
         const active = pathname === base || pathname.startsWith(base + "/");
         return <Link key={base} href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold transition-colors", active ? "bg-brand-soft text-brand theme-active" : "text-text-muted")}>

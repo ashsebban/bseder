@@ -26,9 +26,6 @@ html[data-theme="avatiach"][data-appearance="light"] {
   --summer-nav-ink: #2F5A3E;
   --summer-brand-ink: #204D3E;
   --summer-pin-ink: #A8303D;
-  --color-text-muted: 128 82 78 !important;
-  --color-text-subtle: 128 82 78 !important;
-  --color-progress-track: 246 221 214 !important;
 }
 html[data-theme="avatiach"][data-appearance="dark"] {
   --summer-ground: #2B4734;
@@ -52,9 +49,6 @@ html[data-theme="avatiach"][data-appearance="dark"] {
   --summer-nav-ink: #FFE4DE;
   --summer-brand-ink: #FFF1EE;
   --summer-pin-ink: #FF8976;
-  --color-text-muted: 196 214 202 !important;
-  --color-text-subtle: 196 214 202 !important;
-  --color-progress-track: 51 85 74 !important;
 }
 html[data-theme="avatiach"][data-appearance] { --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M2%206a8%208%200%200%200%2016%200Z%22%20fill%3D%22%233E7A55%22%2F%3E%3Cpath%20d%3D%22M3.5%206a6.5%206.5%200%200%200%2013%200Z%22%20fill%3D%22%23F4FBEF%22%2F%3E%3Cpath%20d%3D%22M4.5%206a5.5%205.5%200%200%200%2011%200Z%22%20fill%3D%22%23F75B59%22%2F%3E%3Cg%20fill%3D%22%232A1A1E%22%3E%3Cellipse%20cx%3D%227.5%22%20cy%3D%228.5%22%20rx%3D%22.6%22%20ry%3D%22.9%22%2F%3E%3Cellipse%20cx%3D%2210%22%20cy%3D%2210%22%20rx%3D%22.6%22%20ry%3D%22.9%22%2F%3E%3Cellipse%20cx%3D%2212.5%22%20cy%3D%228.5%22%20rx%3D%22.6%22%20ry%3D%22.9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
 html[data-theme="sababa"][data-appearance="light"] {
@@ -79,9 +73,6 @@ html[data-theme="sababa"][data-appearance="light"] {
   --summer-nav-ink: #305568;
   --summer-brand-ink: #305568;
   --summer-pin-ink: #2A6A87;
-  --color-text-muted: 107 98 82 !important;
-  --color-text-subtle: 107 98 82 !important;
-  --color-progress-track: 239 227 204 !important;
 }
 html[data-theme="sababa"][data-appearance="dark"] {
   --summer-ground: #5E6170;
@@ -105,9 +96,6 @@ html[data-theme="sababa"][data-appearance="dark"] {
   --summer-nav-ink: #FFF2D6;
   --summer-brand-ink: #FFF2D6;
   --summer-pin-ink: #F4C86C;
-  --color-text-muted: 176 196 212 !important;
-  --color-text-subtle: 176 196 212 !important;
-  --color-progress-track: 42 74 98 !important;
 }
 html[data-theme="sababa"][data-appearance] { --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cg%20stroke%3D%22%23E8AD39%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M10%201.5v2.2M10%2016.3v2.2M1.5%2010h2.2M16.3%2010h2.2M4%204l1.5%201.5M14.5%2014.5%2016%2016M4%2016l1.5-1.5M14.5%205.5%2016%204%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%224.4%22%20fill%3D%22%23FFD86B%22%20stroke%3D%22%23E8AD39%22%20stroke-width%3D%22.8%22%2F%3E%3C%2Fsvg%3E"); }
 html[data-theme="limonana"][data-appearance="light"] {
@@ -132,9 +120,6 @@ html[data-theme="limonana"][data-appearance="light"] {
   --summer-nav-ink: #235649;
   --summer-brand-ink: #235649;
   --summer-pin-ink: #1F6B49;
-  --color-text-muted: 74 104 92 !important;
-  --color-text-subtle: 74 104 92 !important;
-  --color-progress-track: 220 237 226 !important;
 }
 html[data-theme="limonana"][data-appearance="dark"] {
   --summer-ground: #2A4A3B;
@@ -158,9 +143,6 @@ html[data-theme="limonana"][data-appearance="dark"] {
   --summer-nav-ink: #D5F4E7;
   --summer-brand-ink: #D5F4E7;
   --summer-pin-ink: #91CB76;
-  --color-text-muted: 176 214 198 !important;
-  --color-text-subtle: 176 214 198 !important;
-  --color-progress-track: 44 84 71 !important;
 }
 html[data-theme="limonana"][data-appearance] { --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%228%22%20fill%3D%22%23E9B92F%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%226.6%22%20fill%3D%22%23FFF5A0%22%2F%3E%3Cg%20fill%3D%22%23F9DF6E%22%3E%3Cpath%20d%3D%22M10%2010%2010%204a6%206%200%200%201%204.2%201.8Z%22%2F%3E%3Cpath%20d%3D%22M10%2010l5.6%201.9a6%206%200%200%201-2.6%203.4Z%22%2F%3E%3Cpath%20d%3D%22M10%2010l-3%205.2A6%206%200%200%201%204.1%2011Z%22%2F%3E%3Cpath%20d%3D%22M10%2010%204.3%208A6%206%200%200%201%207.6%204.5Z%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%221%22%20fill%3D%22%23FFFBE0%22%2F%3E%3C%2Fsvg%3E"); }
 html[data-theme="choco b'sakit"][data-appearance="light"] {
@@ -185,9 +167,6 @@ html[data-theme="choco b'sakit"][data-appearance="light"] {
   --summer-nav-ink: #5B3D2D;
   --summer-brand-ink: #5B3D2D;
   --summer-pin-ink: #764B34;
-  --color-text-muted: 116 88 70 !important;
-  --color-text-subtle: 116 88 70 !important;
-  --color-progress-track: 238 223 210 !important;
 }
 html[data-theme="choco b'sakit"][data-appearance="dark"] {
   --summer-ground: #76665A;
@@ -211,9 +190,6 @@ html[data-theme="choco b'sakit"][data-appearance="dark"] {
   --summer-nav-ink: #FBE8D7;
   --summer-brand-ink: #FBE8D7;
   --summer-pin-ink: #D5A27E;
-  --color-text-muted: 214 190 172 !important;
-  --color-text-subtle: 214 190 172 !important;
-  --color-progress-track: 90 64 52 !important;
 }
 html[data-theme="choco b'sakit"][data-appearance] { --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%202c3%204%205.5%206.8%205.5%209.6a5.5%205.5%200%200%201-11%200C4.5%208.8%207%206%2010%202Z%22%20fill%3D%22%237A4E36%22%2F%3E%3Cpath%20d%3D%22M8%209.5c-1%201.2-1.5%202.3-1.3%203.4%22%20stroke%3D%22%23D5A27E%22%20stroke-width%3D%221.1%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E"); }
 
@@ -275,7 +251,7 @@ html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[d
 html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] .theme-week-day-column:not(.border-brand) { background: var(--atmo-track); }
 html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] .beseder-goal-progress-completed { background: var(--atmo-complete); }
 html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] .text-success { color: var(--summer-success-ink); }
-html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] .bg-success.text-white { color: var(--summer-check-ink); }
+html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] .bg-success:is(.text-white,.text-onSuccess) { color: var(--summer-check-ink); }
 html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] .h-2.beseder-goal-progress-track { overflow: visible; }
 html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] .h-2.beseder-goal-progress-track > :is(.beseder-goal-progress-fill,.beseder-goal-progress-completed) { position: relative; }
 html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] .h-2.beseder-goal-progress-track > :is(.beseder-goal-progress-fill,.beseder-goal-progress-completed)::after {
@@ -302,14 +278,6 @@ html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[d
   html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-theme-art="custom"] .beseder-nav-links { background: rgb(var(--color-surface) / .9); border-radius: 10px; }
 }
 
-
-/* avatiach light: signature details */
-html[data-theme="avatiach"][data-appearance="light"] {
-  --color-brand: 200 46 66 !important;
-  --color-brand-text: 179 42 59 !important;
-  --color-brand-soft: 255 220 213 !important;
-  --color-surface-muted: 234 243 228 !important;
-}
 html[data-theme="avatiach"][data-appearance="light"] :is(button.bg-brand[aria-pressed="true"],.theme-active,.beseder-mobile-nav a[aria-current="page"]) { box-shadow: inset 0 -3px 0 #3E7A55, inset 0 -5px 0 #F4FBEF; }
 html[data-theme="avatiach"][data-appearance="light"] :is(button[aria-label="Add to calendar"].w-12,button[aria-label="Create goal"]) {
   border-radius: 9999px;
@@ -319,13 +287,6 @@ html[data-theme="avatiach"][data-appearance="light"] :is(button[aria-label="Add 
 }
 html[data-theme="avatiach"][data-appearance="light"] .goal-row-missed { background: #FFE7E2; border-color: #F5B9AE; }
 
-/* avatiach dark: signature details */
-html[data-theme="avatiach"][data-appearance="dark"] {
-  --color-brand: 255 137 118 !important;
-  --color-brand-text: 255 154 138 !important;
-  --color-brand-soft: 74 51 48 !important;
-  --color-surface-muted: 42 75 59 !important;
-}
 html[data-theme="avatiach"][data-appearance="dark"] :is(button.bg-brand[aria-pressed="true"],.theme-active,.beseder-mobile-nav a[aria-current="page"]) { box-shadow: inset 0 -3px 0 #78BB91, inset 0 -5px 0 #F4FBEF; }
 html[data-theme="avatiach"][data-appearance="dark"] :is(button[aria-label="Add to calendar"].w-12,button[aria-label="Create goal"]) {
   border-radius: 9999px;

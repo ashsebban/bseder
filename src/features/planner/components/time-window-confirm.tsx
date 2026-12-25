@@ -36,7 +36,7 @@ export function TimeWindowConfirm({
         { label: isCaveat ? "Mark Ma'ariv done" : "Mark done anyway", onClick: onConfirm, variant: "primary" },
       ]}
     >
-      <p className="mt-3 text-[13px] leading-5 text-slate-500">
+      <p className="mt-3 text-[13px] leading-5 text-text-muted">
         {isCaveat
           ? `${caveat.description} ${caveat.title} will be added for later.`
           : isEarly

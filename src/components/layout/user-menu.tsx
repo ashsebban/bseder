@@ -83,7 +83,7 @@ export function UserMenu() {
 
             <button
               onClick={() => signOut({ callbackUrl: "/auth/sign-in" })}
-              className="flex w-full items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-text-muted hover:bg-red-50 hover:text-red-600"
+              className="flex w-full items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-text-muted hover:bg-destructive-soft hover:text-destructive"
             >
               <LogOut className="h-4 w-4" />
               Sign out

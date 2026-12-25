@@ -11,7 +11,7 @@ export function Select({ className, wrapperClassName, children, ...props }: Sele
     <div className={cn("relative min-w-0", wrapperClassName)}>
       <select
         className={cn(
-          "min-h-11 w-full min-w-0 appearance-none rounded-lg border border-line bg-white pl-3 pr-9 text-base font-medium text-text transition focus:border-brand/40 focus:outline-none focus:ring-4 focus:ring-brand/15",
+          "min-h-11 w-full min-w-0 appearance-none rounded-lg border border-line bg-surface pl-3 pr-9 text-base font-medium text-text transition focus:border-brand/40 focus:outline-none focus:ring-4 focus:ring-brand/15",
           className,
         )}
         {...props}

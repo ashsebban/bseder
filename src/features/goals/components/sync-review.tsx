@@ -29,7 +29,7 @@ export function SyncReview({
   return (
     <>
       <button
-        className="min-h-11 rounded-lg bg-brand px-3 text-sm font-semibold text-white"
+        className="min-h-11 rounded-lg bg-brand px-3 text-sm font-semibold text-onBrand"
         onClick={() => setOpen(true)}
       >
         Review changes ({differences.length})
@@ -42,7 +42,7 @@ export function SyncReview({
           onClose={() => setOpen(false)}
           footer={
             <button
-              className="min-h-12 w-full rounded-lg bg-brand text-sm font-semibold text-white disabled:opacity-50"
+              className="min-h-12 w-full rounded-lg bg-brand text-sm font-semibold text-onBrand disabled:opacity-50"
               disabled={remaining > 0 || invalid}
               onClick={() => {
                 if (
@@ -61,7 +61,7 @@ export function SyncReview({
         >
           <div className="mb-4 space-y-2">
             <p className="text-sm font-semibold">{differences.length-remaining} of {differences.length} reviewed</p>
-            <div className="h-1.5 overflow-hidden rounded-full bg-surfaceMuted"><div className="h-full bg-brand" style={{width:100*(1-remaining/differences.length)+"%"}}/></div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-track"><div className="h-full bg-brand" style={{width:100*(1-remaining/differences.length)+"%"}}/></div>
             <p className="text-sm text-text-muted">Choose a version for each change. Both copies stay as they are until you confirm.</p>
           </div>
           <div className="space-y-3">

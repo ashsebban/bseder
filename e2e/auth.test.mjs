@@ -110,7 +110,13 @@ describe("password change and reset", () => {
 });
 
 describe("sign-in attempt limits", () => {
+  // The count starts over every quarter hour. If that is about to happen, wait for it, so it can't happen halfway through a test.
+  const clearOfReset = async () => {
+    const left = 15 * 60_000 - (Date.now() % (15 * 60_000));
+    if (left < 45_000) await new Promise((r) => setTimeout(r, left + 500));
+  };
   test("wrong passwords from one address don't lock out people at other addresses", { timeout: 120000 }, async () => {
+    await clearOfReset();
     // 41 is one more than an address is allowed in 15 minutes.
     for (let i = 0; i < 41; i++) await attempt("203.0.113.66", `nobody${i}@example.test`, "wrong-password");
     assert.equal(await attempt("198.51.100.20", EMAIL, PASSWORD), true, "the real user at another address signs in");
@@ -118,6 +124,7 @@ describe("sign-in attempt limits", () => {
   });
 
   test("wrong passwords for one account lock that account, from any address", { timeout: 120000 }, async () => {
+    await clearOfReset();
     // 8 is what an account is allowed in 15 minutes; each try comes from a different address.
     for (let i = 0; i < 8; i++) assert.equal(await attempt(`203.0.113.${100 + i}`, EMAIL, "wrong-password"), false);
     assert.equal(await attempt("198.51.100.30", EMAIL, PASSWORD), false, "even the right password is refused for now");

@@ -20,7 +20,7 @@ export function SegmentedProgressBar({
   const visibleSegments = segments.filter((segment) => segment.widthPct > 0);
 
   return (
-    <div className={cn("w-full overflow-hidden rounded-full bg-slate-100", heightClassName, trackClassName, className)}>
+    <div className={cn("w-full overflow-hidden rounded-full bg-surfaceMuted", heightClassName, trackClassName, className)}>
       <div className="flex h-full">
         {visibleSegments.map((segment) => (
           <div

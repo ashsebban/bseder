@@ -282,7 +282,7 @@ export function GoalPill({
     ? "bg-brand"
     : plannedCount > 0
     ? "bg-planned"
-    : "bg-slate-200";
+    : "bg-surfaceMuted";
 
   return (
     <div
@@ -290,7 +290,7 @@ export function GoalPill({
       {...(draggable ? listeners : {})}
       {...(draggable ? attributes : {})}
       className={cn(
-        "group flex select-none touch-none overflow-hidden rounded-lg border border-slate-200 bg-white transition-shadow",
+        "group flex select-none touch-none overflow-hidden rounded-lg border border-line bg-surface transition-shadow",
         draggable
           ? "cursor-grab active:cursor-grabbing hover:shadow-md hover:border-brand/30"
           : "cursor-default",
@@ -303,10 +303,10 @@ export function GoalPill({
           <EditableGoalTitle
             title={goal.title}
             onRename={isPrebuiltGoal(goal.id) ? undefined : (nextTitle) => onRenameGoal(goal.id, nextTitle)}
-            className="truncate text-[12px] font-semibold leading-snug text-slate-800"
+            className="truncate text-[12px] font-semibold leading-snug text-text"
             inputClassName="text-[12px] font-semibold"
             suffix={periodLabel ? (
-              <span className="ml-1 font-normal text-slate-400">({periodLabel})</span>
+              <span className="ml-1 font-normal text-text-muted">({periodLabel})</span>
             ) : undefined}
           />
           {dailyBacklogCount > 0 ? (
@@ -318,7 +318,7 @@ export function GoalPill({
             />
           ) : null}
         </div>
-        <p className="truncate text-[11px] font-medium leading-tight text-slate-500">
+        <p className="truncate text-[11px] font-medium leading-tight text-text-muted">
           {parentTitle && (
             <span className="mr-1 text-brand/60">↑ {parentTitle} ·</span>
           )}
@@ -335,7 +335,7 @@ export function GoalPill({
         />
       </div>
       {draggable && (
-        <div className="flex shrink-0 items-center px-1.5 text-slate-300 group-hover:text-slate-400 transition-colors">
+        <div className="flex shrink-0 items-center px-1.5 text-text-subtle group-hover:text-text-muted transition-colors">
           <GoalRowGripIcon />
         </div>
       )}
@@ -412,10 +412,10 @@ function GoalColumn({
   return (
     <div className="flex flex-col">
       <div className="mb-2 flex items-center justify-between">
-        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-text-muted">
           {label}
           {colGoals.length > 0 && (
-            <span className="rounded-full bg-slate-100 px-1.5 py-[1px] text-[11px] font-bold tabular-nums text-slate-400">
+            <span className="rounded-full bg-surfaceMuted px-1.5 py-[1px] text-[11px] font-bold tabular-nums text-text-muted">
               {colGoals.length}
             </span>
           )}
@@ -426,20 +426,20 @@ function GoalColumn({
               type="button"
               onClick={() => setOffset((o) => Math.max(0, o - pageSize))}
               disabled={!canUp}
-              className="flex items-center justify-center text-slate-500 transition-colors hover:text-slate-800 disabled:pointer-events-none disabled:opacity-25"
+              className="flex items-center justify-center text-text-muted transition-colors hover:text-text disabled:pointer-events-none disabled:opacity-25"
             >
               <svg width="12" height="7" viewBox="0 0 10 6" fill="none">
                 <path d="M1 5L5 1L9 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </button>
-            <span className="text-[11px] font-semibold tabular-nums text-slate-500">
+            <span className="text-[11px] font-semibold tabular-nums text-text-muted">
               {currentPage}/{totalPages}
             </span>
             <button
               type="button"
               onClick={() => setOffset((o) => o + pageSize)}
               disabled={!canDown}
-              className="flex items-center justify-center text-slate-500 transition-colors hover:text-slate-800 disabled:pointer-events-none disabled:opacity-25"
+              className="flex items-center justify-center text-text-muted transition-colors hover:text-text disabled:pointer-events-none disabled:opacity-25"
             >
               <svg width="12" height="7" viewBox="0 0 10 6" fill="none">
                 <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -449,7 +449,7 @@ function GoalColumn({
         )}
       </div>
       {colGoals.length === 0 ? (
-        <p className="text-[11px] text-slate-300">—</p>
+        <p className="text-[11px] text-text-subtle">—</p>
       ) : (
         <div className="flex flex-col gap-2">
           {visibleGoals.map((goal) => {
@@ -641,15 +641,15 @@ export function DrawerGoalTray({
       <button
         type="button"
         onClick={() => setActiveFilter(nextFilter.id)}
-        className="flex w-full items-center justify-between rounded-lg bg-slate-100 px-3 py-1.5 text-left transition-colors hover:bg-slate-200"
+        className="flex w-full items-center justify-between rounded-lg bg-surfaceMuted px-3 py-1.5 text-left transition-colors hover:bg-line"
       >
-        <span className="text-[12px] font-semibold text-slate-700">
+        <span className="text-[12px] font-semibold text-text">
           {DRAWER_FILTERS.find((f) => f.id === activeFilter)?.label}
           {counts[activeFilter] > 0 && (
-            <span className="ml-1.5 text-[11px] font-normal text-slate-400">{counts[activeFilter]}</span>
+            <span className="ml-1.5 text-[11px] font-normal text-text-muted">{counts[activeFilter]}</span>
           )}
         </span>
-        <span className="text-[11px] text-slate-400">{nextFilter.label} →</span>
+        <span className="text-[11px] text-text-muted">{nextFilter.label} →</span>
       </button>
 
       {/* Goal list */}
@@ -657,7 +657,7 @@ export function DrawerGoalTray({
         <div className="flex flex-col gap-4">
           {CADENCE_SECTIONS.filter((s) => activeGoals.some((g) => g.cadence === s.cadence)).map((s) => (
             <div key={s.cadence}>
-              <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">{s.label}</p>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-text-muted">{s.label}</p>
               <div className="flex flex-col gap-2">
                 {activeGoals.filter((g) => g.cadence === s.cadence).map(renderPill)}
               </div>
@@ -667,7 +667,7 @@ export function DrawerGoalTray({
       ) : (
         <div className="flex flex-col gap-2">
           {filteredGoals.length === 0
-            ? <p className="text-[12px] text-slate-300">No {activeFilter} goals.</p>
+            ? <p className="text-[12px] text-text-subtle">No {activeFilter} goals.</p>
             : filteredGoals.map(renderPill)
           }
         </div>
@@ -681,7 +681,7 @@ export function DrawerGoalTray({
             ? "/goals?new=one-time"
             : `/goals?new=${activeFilter}`
         }
-        className="mt-1 block text-center text-[11px] font-medium text-slate-400 transition-colors hover:text-brand"
+        className="mt-1 block text-center text-[11px] font-medium text-text-muted transition-colors hover:text-brand"
       >
         {activeFilter === "all" ? "Manage goals →" : `+ New ${activeFilter === "projects" ? "project" : activeFilter + " goal"}`}
       </a>

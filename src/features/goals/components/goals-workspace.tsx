@@ -416,7 +416,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div><h1 className="text-xl font-bold tracking-tight text-text md:text-2xl">Goals</h1><p className="mt-0.5 text-xs text-text-muted">{storageLoaded ? activeGoals.length+" active goals" : "Loading your goals…"}</p></div>
-          <div className="flex items-center gap-2"><button type="button" disabled={!serverHydrated||!!syncError} onClick={()=>setManage("")} className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-2.5 text-sm font-semibold disabled:opacity-50"><SlidersHorizontal className="hidden min-[375px]:block" size={16} aria-hidden/>Manage</button><button type="button" onClick={()=>setPacksDrawerOpen(true)} className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-2.5 text-sm font-semibold text-brand"><Compass className="h-4 w-4"/> Discover</button>{section==="goals"&&<button type="button" onClick={openCreate} className="hidden min-h-11 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-white md:flex"><Plus className="h-4 w-4"/> New goal</button>}</div>
+          <div className="flex items-center gap-2"><button type="button" disabled={!serverHydrated||!!syncError} onClick={()=>setManage("")} className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-2.5 text-sm font-semibold disabled:opacity-50"><SlidersHorizontal className="hidden min-[375px]:block" size={16} aria-hidden/>Manage</button><button type="button" onClick={()=>setPacksDrawerOpen(true)} className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-2.5 text-sm font-semibold text-brand"><Compass className="h-4 w-4"/> Discover</button>{section==="goals"&&<button type="button" onClick={openCreate} className="hidden min-h-11 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-onBrand md:flex"><Plus className="h-4 w-4"/> New goal</button>}</div>
         </div>
       </div>
       <PageBar className="-mx-4 px-4 py-1.5 md:mx-0 md:p-0">
@@ -429,15 +429,15 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-text">{showAll?"All commitments":"Commitments"}</h2>
         <label className="flex min-w-0 items-center gap-2 text-xs font-semibold text-text-muted">Show
-          <select aria-label="Filter goals by timeframe" value={showAll?"all":activeFilter} onChange={e=>{if(e.target.value==="all")setShowAll(true);else{setShowAll(false);setActiveFilter(e.target.value as ActiveFilter);}}} className="min-h-11 min-w-0 rounded-lg border border-line bg-white px-2 text-xs font-semibold text-text md:text-sm">
+          <select aria-label="Filter goals by timeframe" value={showAll?"all":activeFilter} onChange={e=>{if(e.target.value==="all")setShowAll(true);else{setShowAll(false);setActiveFilter(e.target.value as ActiveFilter);}}} className="min-h-11 min-w-0 rounded-lg border border-line bg-surface px-2 text-xs font-semibold text-text md:text-sm">
             <option value="all">All goals</option>{goalGroups.map(g=><option key={g.value} value={g.value}>{g.label} ({g.goals.length})</option>)}
           </select>
         </label>
       </div>
       {showAll && <div className="space-y-2">
-        {!storageLoaded ? <p className="rounded-2xl border border-line bg-white p-4 text-sm text-text-muted">Loading your goals…</p> : goalGroups.every(g=>g.goals.length===0) ? <div className="rounded-2xl border border-line bg-white p-4"><h2 className="text-base font-semibold">Start with one goal</h2><p className="mt-1 text-sm text-text-muted">Create a commitment or discover a Jewish routine to add to your calendar.</p><button type="button" onClick={openCreate} className="mt-4 min-h-12 rounded-lg bg-brand px-4 text-sm font-semibold text-white">Add your first goal</button></div> : goalGroups.filter(g=>g.goals.length>0).map(group=><section key={group.value} className="rounded-2xl border border-line bg-white px-3 py-1">
+        {!storageLoaded ? <p className="rounded-2xl border border-line bg-surface p-4 text-sm text-text-muted">Loading your goals…</p> : goalGroups.every(g=>g.goals.length===0) ? <div className="rounded-2xl border border-line bg-surface p-4"><h2 className="text-base font-semibold">Start with one goal</h2><p className="mt-1 text-sm text-text-muted">Create a commitment or discover a Jewish routine to add to your calendar.</p><button type="button" onClick={openCreate} className="mt-4 min-h-12 rounded-lg bg-brand px-4 text-sm font-semibold text-onBrand">Add your first goal</button></div> : goalGroups.filter(g=>g.goals.length>0).map(group=><section key={group.value} className="rounded-2xl border border-line bg-surface px-3 py-1">
           <button type="button" aria-expanded={!collapsedGroups[group.value]} onClick={()=>setCollapsedGroups(prev=>({...prev,[group.value]:!prev[group.value]}))} className="flex min-h-11 w-full items-center gap-2 text-left"><span className="flex-1 text-sm font-bold text-text">{group.label}</span><span className="text-xs text-text-muted">{groupProgress(group).total>0?groupProgress(group).done+"/"+groupProgress(group).total+" met":group.goals.length+" goals"}</span><ChevronDown className={cn("h-4 w-4 text-text-muted",!collapsedGroups[group.value]&&"rotate-180")}/></button>
-          {devicePrefs.showGroupProgress&&groupProgress(group).total>0&&<div className="mb-2 h-1 overflow-hidden rounded-full bg-slate-100 beseder-goal-progress-track"><div className="h-full rounded-full bg-success" style={{width:100*groupProgress(group).done/groupProgress(group).total+"%"}}/></div>}
+          {devicePrefs.showGroupProgress&&groupProgress(group).total>0&&<div className="mb-2 h-1 overflow-hidden rounded-full bg-track beseder-goal-progress-track"><div className="h-full rounded-full bg-success" style={{width:100*groupProgress(group).done/groupProgress(group).total+"%"}}/></div>}
           {!collapsedGroups[group.value]&&<div className="border-t border-line/60">{group.value==="one-time"?<div className="py-2"><ProjectGoalsView directGoals={group.goals} goals={goals} handleUpdateProgress={handleUpdateProgress} handleUpdateMilestones={handleUpdateMilestones} handleSave={handleSave} handleEdit={handleEdit} handleDelete={handleDelete}/></div>:<div className="divide-y divide-line/60">{group.goals.map(renderGoal)}</div>}</div>}
         </section>)}
         {goals.some(g=>g.status==="killed")&&<p className="px-2 text-xs text-text-muted">Ended goals are available by choosing their timeframe.</p>}
@@ -542,7 +542,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
                 aria-expanded={isExpanded}
                 aria-controls={sectionId}
                 onClick={() => toggleRollupSection(cadence)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-white/60"
+                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-surface/60"
               >
                 <span className="min-w-0">
                   <span className="block border-l-2 border-brand/30 pl-2 text-xs font-semibold uppercase tracking-[0.22em] text-brand">
@@ -552,7 +552,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
                     {countLabel} roll up into this view
                   </span>
                 </span>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-text-muted shadow-soft">
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-text-muted shadow-soft">
                   {isExpanded ? "Hide" : "Show"}
                   <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
                 </span>
@@ -588,11 +588,11 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
           ));
           if (killedGoals.length === 0) return null;
           return (
-            <div className="mt-5 rounded-2xl border border-orange-200 bg-orange-50/40 p-4">
-              <h4 className="mb-3 text-sm font-semibold text-orange-700">Ended ({killedGoals.length})</h4>
+            <div className="mt-5 rounded-2xl border border-accent/30 bg-accent-soft/40 p-4">
+              <h4 className="mb-3 text-sm font-semibold text-accent">Ended ({killedGoals.length})</h4>
               <div className="space-y-2">
                 {killedGoals.map((goal) => (
-                  <div key={goal.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-100 bg-white px-3 py-2.5 shadow-soft">
+                  <div key={goal.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-accent/30 bg-surface px-3 py-2.5 shadow-soft">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-text">{goal.title}</p>
                       <p className="text-xs text-text-subtle">Streak ended</p>
@@ -611,7 +611,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
                         Restart
                       </button>
                       <button type="button" onClick={() => handleDelete(goal.id)}
-                        className="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-text-subtle transition hover:border-red-200 hover:text-red-500"
+                        className="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-text-subtle transition hover:border-destructive-line hover:text-destructive"
                       >
                         Archive
                       </button>

@@ -75,7 +75,7 @@ function useOnTrackStorage(storageScope: string) {
 function EmptyState({ message }: { message: string }) {
   return (
     <div className="flex h-24 items-center justify-center px-5">
-      <p className="text-center text-[11px] font-medium text-slate-300">{message}</p>
+      <p className="text-center text-[11px] font-medium text-text-subtle">{message}</p>
     </div>
   );
 }
@@ -88,14 +88,14 @@ function healthLabel(summary: OnTrackSummary): string {
 }
 
 function healthClass(summary: OnTrackSummary): string {
-  if (summary.offTrack > 0) return "text-red-500";
-  if (summary.attention > 0) return "text-amber-500";
-  return "text-emerald-600";
+  if (summary.offTrack > 0) return "text-destructive";
+  if (summary.attention > 0) return "text-warning";
+  return "text-success";
 }
 
 function TrackBar({ summary }: { summary: OnTrackSummary }) {
   if (summary.total === 0) {
-    return <div className="h-2 rounded-full bg-slate-100" />;
+    return <div className="h-2 rounded-full bg-track" />;
   }
 
   const onTrackPct = (summary.onTrack / summary.total) * 100;
@@ -104,12 +104,12 @@ function TrackBar({ summary }: { summary: OnTrackSummary }) {
 
   return (
     <div
-      className="flex h-2 shrink-0 overflow-hidden rounded-full bg-slate-100"
+      className="flex h-2 shrink-0 overflow-hidden rounded-full bg-track"
       title={`${summary.onTrack} on pace · ${summary.attention} watch · ${summary.offTrack} off track`}
     >
-      {onTrackPct > 0 ? <div className="bg-emerald-500" style={{ width: `${onTrackPct}%` }} /> : null}
-      {attentionPct > 0 ? <div className="bg-amber-400" style={{ width: `${attentionPct}%` }} /> : null}
-      {offTrackPct > 0 ? <div className="bg-red-400" style={{ width: `${offTrackPct}%` }} /> : null}
+      {onTrackPct > 0 ? <div className="bg-success" style={{ width: `${onTrackPct}%` }} /> : null}
+      {attentionPct > 0 ? <div className="bg-warning" style={{ width: `${attentionPct}%` }} /> : null}
+      {offTrackPct > 0 ? <div className="bg-destructive" style={{ width: `${offTrackPct}%` }} /> : null}
     </div>
   );
 }
@@ -189,9 +189,9 @@ export function OnTrackWidget({ storageScope }: { storageScope: string }) {
   const offTrackItems = summary.items.filter((item) => item.status === "off-track");
 
   return (
-    <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-      <div className="border-b border-slate-100 px-5 py-4">
-        <p className="text-[13px] font-semibold text-slate-700">On Track</p>
+    <div className="min-w-0 rounded-2xl border border-line bg-surface shadow-sm">
+      <div className="border-b border-line px-5 py-4">
+        <p className="text-[13px] font-semibold text-text">On Track</p>
       </div>
 
       {!loaded ? (
@@ -202,13 +202,13 @@ export function OnTrackWidget({ storageScope }: { storageScope: string }) {
         <div className="flex min-h-24 flex-col justify-between gap-2 px-4 py-3 xl:px-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex flex-wrap items-end gap-1.5">
-              <p className="text-3xl font-black leading-none tracking-tight text-slate-900">{summary.onTrack}</p>
-              <p className="pb-0.5 text-[11px] font-bold text-slate-400">/{summary.total}</p>
-              <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">on pace</p>
+              <p className="text-3xl font-black leading-none tracking-tight text-text">{summary.onTrack}</p>
+              <p className="pb-0.5 text-[11px] font-bold text-text-muted">/{summary.total}</p>
+              <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-text-muted">on pace</p>
             </div>
             <div className="min-w-0 text-right">
               <p className={cn("break-words text-[12px] font-bold", healthClass(summary))}>{healthLabel(summary)}</p>
-              <p className="mt-0.5 break-words text-[11px] font-semibold text-slate-400">{percent}% pace score</p>
+              <p className="mt-0.5 break-words text-[11px] font-semibold text-text-muted">{percent}% pace score</p>
             </div>
           </div>
 
@@ -218,14 +218,14 @@ export function OnTrackWidget({ storageScope }: { storageScope: string }) {
             <CountChip
               value={summary.onTrack}
               label="on pace"
-              className="bg-emerald-50 text-emerald-600"
+              className="bg-success-soft text-success"
               title={detailTitle(summary.items.filter((item) => item.status === "on-track"), "No goals on pace yet")}
             />
             {summary.attention > 0 ? (
               <CountChip
                 value={summary.attention}
                 label="watch"
-                className="bg-amber-50 text-amber-600"
+                className="bg-warning-soft text-warning"
                 title={detailTitle(attentionItems, "Nothing needs attention")}
               />
             ) : null}
@@ -233,7 +233,7 @@ export function OnTrackWidget({ storageScope }: { storageScope: string }) {
               <CountChip
                 value={summary.offTrack}
                 label="off"
-                className="bg-red-50 text-red-600"
+                className="bg-destructive-soft text-destructive"
                 title={detailTitle(offTrackItems, "Nothing off track")}
               />
             ) : null}

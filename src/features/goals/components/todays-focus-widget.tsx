@@ -118,11 +118,11 @@ function AmountPrompt({
             if (event.key === "Enter") onConfirm(Math.max(1, Number(value) || 1));
             if (event.key === "Escape") onCancel();
           }}
-          className="w-24 rounded-lg border border-slate-200 px-3 py-2 text-[13px] font-semibold text-slate-800 focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15"
+          className="w-24 rounded-lg border border-line px-3 py-2 text-[13px] font-semibold text-text focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15"
           autoFocus
         />
         {goal.targetUnit ? (
-          <span className="text-[12px] text-slate-500">{goal.targetUnit}</span>
+          <span className="text-[12px] text-text-muted">{goal.targetUnit}</span>
         ) : null}
       </div>
     </PlannerModalCard>
@@ -227,16 +227,16 @@ function FocusProgressBar({
   missed: number;
   total: number;
 }) {
-  if (total === 0) return <div className="h-1.5 rounded-full bg-slate-100" />;
+  if (total === 0) return <div className="h-1.5 rounded-full bg-track" />;
   const completedPct = (completed / total) * 100;
   const missedPct = (missed / total) * 100;
   const remainingPct = Math.max(0, 100 - completedPct - missedPct);
 
   return (
-    <div className="flex h-1.5 overflow-hidden rounded-full bg-slate-100">
-      {completedPct > 0 ? <div className="bg-emerald-500" style={{ width: `${completedPct}%` }} /> : null}
-      {missedPct > 0 ? <div className="bg-red-400" style={{ width: `${missedPct}%` }} /> : null}
-      {remainingPct > 0 ? <div className="bg-slate-200" style={{ width: `${remainingPct}%` }} /> : null}
+    <div className="flex h-1.5 overflow-hidden rounded-full bg-track">
+      {completedPct > 0 ? <div className="bg-success" style={{ width: `${completedPct}%` }} /> : null}
+      {missedPct > 0 ? <div className="bg-destructive" style={{ width: `${missedPct}%` }} /> : null}
+      {remainingPct > 0 ? <div className="bg-surfaceMuted" style={{ width: `${remainingPct}%` }} /> : null}
     </div>
   );
 }
@@ -252,10 +252,10 @@ function FocusSectionHeader({
 }) {
   return (
     <div className="mb-1 flex items-center justify-between px-2">
-      <p className={cn("text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400", className)}>
+      <p className={cn("text-[11px] font-bold uppercase tracking-[0.16em] text-text-muted", className)}>
         {label}
       </p>
-      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold tabular-nums text-slate-500">
+      <span className="rounded-full bg-surfaceMuted px-2 py-0.5 text-[11px] font-bold tabular-nums text-text-muted">
         {count}
       </span>
     </div>
@@ -590,12 +590,12 @@ export function TodaysFocusWidget({ storageScope }: { storageScope: string }) {
   const pendingGoal = pendingAmount ? goals.find((goal) => goal.id === pendingAmount.goalId) ?? null : null;
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-      <div className="border-b border-slate-100 px-5 py-4">
+    <div className="rounded-2xl border border-line bg-surface shadow-sm">
+      <div className="border-b border-line px-5 py-4">
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-[13px] font-semibold text-slate-700">Today&apos;s Focus</p>
+              <p className="text-[13px] font-semibold text-text">Today&apos;s Focus</p>
               <CompletionCount completedCount={completedCount} totalCount={occurrences.length} className="mt-1 block" />
             </div>
             <Link
@@ -611,32 +611,32 @@ export function TodaysFocusWidget({ storageScope }: { storageScope: string }) {
 
       {!loaded ? (
         <div className="flex h-48 items-center justify-center px-5">
-          <p className="text-center text-[11px] font-medium text-slate-300">Loading today&apos;s checklist…</p>
+          <p className="text-center text-[11px] font-medium text-text-subtle">Loading today&apos;s checklist…</p>
         </div>
       ) : occurrences.length === 0 ? (
         <div className="flex h-48 items-center justify-center px-5">
-          <p className="text-center text-[11px] font-medium text-slate-300">Nothing is planned for today yet.</p>
+          <p className="text-center text-[11px] font-medium text-text-subtle">Nothing is planned for today yet.</p>
         </div>
       ) : (
         <div className="h-48 overflow-y-auto px-3 py-3">
           {incompleteOccurrences.length === 0 ? (
-            <p className="px-2 py-3 text-center text-[11px] font-medium text-slate-300">
+            <p className="px-2 py-3 text-center text-[11px] font-medium text-text-subtle">
               All done for today.
             </p>
           ) : null}
           {readyOccurrences.length === 0 && laterOccurrences.length > 0 ? (
-            <p className="px-2 py-3 text-center text-[11px] font-medium text-slate-300">
+            <p className="px-2 py-3 text-center text-[11px] font-medium text-text-subtle">
               Nothing open right now. Later items are below.
             </p>
           ) : null}
           {availableOccurrences.length === 0 && incompleteOccurrences.length > 0 ? (
-            <p className="px-2 py-3 text-center text-[11px] font-medium text-slate-300">
+            <p className="px-2 py-3 text-center text-[11px] font-medium text-text-subtle">
               Nothing still available right now.
             </p>
           ) : null}
           {readyOccurrences.length > 0 ? (
             <div className="space-y-2">
-              <FocusSectionHeader label="Open now" count={readyOccurrences.length} className="text-emerald-600" />
+              <FocusSectionHeader label="Open now" count={readyOccurrences.length} className="text-success" />
               {readyOccurrences.map((item) => (
                 <OccurrenceItem
                   key={item.id}
@@ -653,7 +653,7 @@ export function TodaysFocusWidget({ storageScope }: { storageScope: string }) {
             </div>
           ) : null}
           {laterOccurrences.length > 0 ? (
-            <div className={cn("space-y-2", readyOccurrences.length > 0 && "mt-2 border-t border-slate-100 pt-2")}>
+            <div className={cn("space-y-2", readyOccurrences.length > 0 && "mt-2 border-t border-line pt-2")}>
               <FocusSectionHeader label="Later" count={laterOccurrences.length} />
               {laterOccurrences.map((item) => (
                 <OccurrenceItem
@@ -671,7 +671,7 @@ export function TodaysFocusWidget({ storageScope }: { storageScope: string }) {
             </div>
           ) : null}
           {missedOccurrences.length > 0 ? (
-            <div className={cn("mt-2", availableOccurrences.length > 0 && "border-t border-slate-100 pt-2")}>
+            <div className={cn("mt-2", availableOccurrences.length > 0 && "border-t border-line pt-2")}>
               <button
                 type="button"
                 onClick={() => setShowMissed((v) => !v)}
@@ -701,7 +701,7 @@ export function TodaysFocusWidget({ storageScope }: { storageScope: string }) {
             </div>
           ) : null}
           {completedOccurrences.length > 0 ? (
-            <div className={cn("mt-2", incompleteOccurrences.length > 0 && "border-t border-slate-100 pt-2")}>
+            <div className={cn("mt-2", incompleteOccurrences.length > 0 && "border-t border-line pt-2")}>
               <button
                 type="button"
                 onClick={() => setShowCompleted((value) => !value)}

@@ -34,7 +34,7 @@ export function DailyScheduleFields({
           role="switch"
           aria-checked={lockInDays}
           onClick={() => setLockInDays((v: boolean) => !v)}
-          className="flex w-full items-center justify-between rounded-lg border border-line bg-white px-3 py-2.5 transition hover:border-brand/30"
+          className="flex w-full items-center justify-between rounded-lg border border-line bg-surface px-3 py-2.5 transition hover:border-brand/30"
         >
           <div className="text-left">
             <p className="text-sm font-semibold text-text">Lock in days</p>
@@ -43,7 +43,7 @@ export function DailyScheduleFields({
             </p>
           </div>
           <div className={`ml-3 flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 ${lockInDays ? "bg-brand" : "bg-line"}`}>
-            <div className={`h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${lockInDays ? "translate-x-5" : "translate-x-0.5"}`} />
+            <div className={`h-5 w-5 rounded-full bg-surface shadow transition-transform duration-200 ${lockInDays ? "translate-x-5" : "translate-x-0.5"}`} />
           </div>
         </button>
       </div>
@@ -54,7 +54,7 @@ export function DailyScheduleFields({
           Time window{" "}
           <span className="font-normal normal-case tracking-normal text-text-subtle">(optional)</span>
         </label>
-        <div className="space-y-3 rounded-2xl border border-line bg-white p-3 shadow-soft">
+        <div className="space-y-3 rounded-2xl border border-line bg-surface p-3 shadow-soft">
           <button
             type="button"
             onClick={() => setTimeWindowModalOpen(true)}

@@ -25,14 +25,14 @@ export function PlannerModalCard({
 }) {
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/25 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-shade/25 backdrop-blur-[2px]"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className={cn("rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-slate-900/10", widthClassName)}>
-        <p className="text-[13px] font-bold text-slate-800">{title}</p>
-        {subtitle ? <div className="mt-1 text-[12px] text-slate-500">{subtitle}</div> : null}
+      <div className={cn("rounded-2xl bg-surface p-5 shadow-2xl ring-1 ring-line", widthClassName)}>
+        <p className="text-[13px] font-bold text-text">{title}</p>
+        {subtitle ? <div className="mt-1 text-[12px] text-text-muted">{subtitle}</div> : null}
         {children}
         {actions && actions.length > 0 ? (
           <div className="mt-4 flex gap-2">
@@ -45,8 +45,8 @@ export function PlannerModalCard({
                 className={cn(
                   "flex-1 rounded-lg py-2 text-[12px] font-semibold transition",
                   action.variant === "primary"
-                    ? "bg-brand text-white hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-40"
-                    : "border border-slate-200 text-slate-600 hover:bg-slate-50",
+                    ? "bg-brand text-onBrand hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-40"
+                    : "border border-line text-text-muted hover:bg-surfaceMuted",
                 )}
               >
                 {action.label}

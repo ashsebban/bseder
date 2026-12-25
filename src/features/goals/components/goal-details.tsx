@@ -532,7 +532,7 @@ export function GoalDetails({
             )}
           </div>
           {percent !== null && (
-            <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-surfaceMuted">
+            <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-track">
               <div
                 className="h-full rounded-full bg-brand motion-safe:transition-[width]"
                 style={{ width: percent + "%" }}

@@ -145,48 +145,7 @@ html[data-theme="challah"][data-appearance="light"],[data-preview-theme="challah
   --shabbos-secondary: linear-gradient(120deg,#D6E2EE,#EEF3F8);
 }
 
-/* Status and secondary colours come from the kitchen's main colours, so the
-   illustration's palette is the app's palette: done = honey and golden crust,
-   missed = blue tile (terracotta only for the small label, as in the art),
-   due soon = honey, secondary chips = blue tile. All text pairs meet WCAG AA 4.5:1.
-   (!important because the theme engine writes these as inline styles.) */
-html[data-theme="challah"][data-appearance="light"] {
-  --color-destructive: 176 88 47 !important;
-  --color-destructive-strong: 142 63 30 !important;
-  --color-destructive-soft: 228 236 243 !important;
-  --color-destructive-line: 185 204 221 !important;
-  --color-success: 122 74 28 !important;
-  --color-success-soft: 246 227 194 !important;
-  --color-warning: 168 106 30 !important;
-  --color-warning-strong: 126 78 18 !important;
-  --color-warning-soft: 249 233 209 !important;
-  --color-warning-line: 243 214 172 !important;
-  --color-secondary: 55 95 134 !important;
-  --color-secondary-soft: 226 234 241 !important;
-  --color-secondary-line: 183 198 208 !important;
-}
-html[data-theme="challah"][data-appearance="dark"] {
-  --color-brand: 221 163 94 !important;
-  --color-brand-strong: 230 182 124 !important;
-  --color-brand-text: 221 163 94 !important;
-  --color-brand-soft: 62 58 62 !important;
-  --color-brand-foreground: 21 34 58 !important;
-  --color-selection-solid: 221 163 94 !important;
-  --color-selection-foreground: 21 34 58 !important;
-  --color-destructive: 229 140 104 !important;
-  --color-destructive-strong: 242 180 154 !important;
-  --color-destructive-soft: 44 69 102 !important;
-  --color-destructive-line: 78 104 136 !important;
-  --color-success: 221 163 94 !important;
-  --color-success-soft: 58 46 34 !important;
-  --color-warning: 226 150 74 !important;
-  --color-warning-strong: 236 187 137 !important;
-  --color-warning-soft: 69 53 31 !important;
-  --color-warning-line: 118 93 73 !important;
-  --color-secondary: 169 196 222 !important;
-  --color-secondary-soft: 44 69 102 !important;
-  --color-secondary-line: 78 104 136 !important;
-}
+
 html[data-theme="challah"][data-appearance] .theme-secondary { color: rgb(var(--color-secondary)); }
 /* At night a done checkmark is baked crust with a navy tick, so the tick stays legible. */
 html[data-theme="challah"][data-appearance="dark"] button[aria-pressed="true"].bg-success { background: linear-gradient(120deg,#C8873F,#DDA35E); border-color: #C8873F; }

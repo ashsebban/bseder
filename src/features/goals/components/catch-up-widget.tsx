@@ -305,9 +305,9 @@ function PressureBadge({ item }: { item: PressureItem }) {
       title={item.detail}
       className={cn(
         "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold",
-        item.level === "missed" && "bg-red-50 text-red-600",
-        item.level === "soon" && "bg-amber-50 text-amber-700",
-        item.level === "behind" && "bg-slate-100 text-slate-500",
+        item.level === "missed" && "bg-destructive-soft text-destructive",
+        item.level === "soon" && "bg-warning-soft text-warning",
+        item.level === "behind" && "bg-surfaceMuted text-text-muted",
       )}
     >
       {item.label}
@@ -334,21 +334,21 @@ function ClearState({
     <div className="flex h-48 flex-col justify-between px-5 py-4">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-end gap-1.5">
-          <p className="text-3xl font-black leading-none tracking-tight text-slate-900">0</p>
-          <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-emerald-600">{unit}</p>
+          <p className="text-3xl font-black leading-none tracking-tight text-text">0</p>
+          <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-success">{unit}</p>
         </div>
-        <CircleCheck className="h-5 w-5 text-emerald-500" />
+        <CircleCheck className="h-5 w-5 text-success" />
       </div>
 
-      <div className="h-2 overflow-hidden rounded-full bg-emerald-50">
-        <div className="h-full w-full rounded-full bg-emerald-500" />
+      <div className="h-2 overflow-hidden rounded-full bg-success-soft">
+        <div className="h-full w-full rounded-full bg-success" />
       </div>
 
       <div className="flex min-w-0 items-center justify-between gap-3">
-        <span className="inline-flex min-w-0 items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-600">
+        <span className="inline-flex min-w-0 items-center rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-bold text-success">
           <span className="truncate">{title}</span>
         </span>
-        <p className="truncate text-right text-[11px] font-semibold text-slate-400">{detail}</p>
+        <p className="truncate text-right text-[11px] font-semibold text-text-muted">{detail}</p>
       </div>
     </div>
   );
@@ -357,15 +357,15 @@ function ClearState({
 function CatchUpOverview({ total, firstTitle }: { total: number; firstTitle?: string }) {
   return (
     <div
-      className="mb-3 rounded-2xl border border-blue-100 bg-blue-50/45 px-3 py-2"
+      className="mb-3 rounded-2xl border border-brand/30 bg-brand-soft/45 px-3 py-2"
       title={firstTitle ? `Start with ${firstTitle}` : `${total} carried over`}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-end gap-1.5">
-          <p className="text-2xl font-black leading-none tracking-tight text-slate-900">{total}</p>
-          <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-blue-600">owed</p>
+          <p className="text-2xl font-black leading-none tracking-tight text-text">{total}</p>
+          <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brand">owed</p>
         </div>
-        <span className="inline-flex max-w-[9rem] items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-700">
+        <span className="inline-flex max-w-[9rem] items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
           <span className="truncate">{firstTitle ? `start: ${firstTitle}` : "catch up"}</span>
           <ArrowRight className="h-3 w-3 shrink-0" />
         </span>
@@ -389,33 +389,33 @@ function RiskOverview({
 
   return (
     <div
-      className="mb-3 rounded-2xl border border-amber-100 bg-amber-50/35 px-3 py-2"
+      className="mb-3 rounded-2xl border border-warning-line bg-warning-soft/35 px-3 py-2"
       title={topItem ? `${topItem.title}: ${topItem.detail}` : `${total} items need attention`}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-end gap-1.5">
-          <p className="text-2xl font-black leading-none tracking-tight text-slate-900">{total}</p>
-          <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-amber-600">watch</p>
+          <p className="text-2xl font-black leading-none tracking-tight text-text">{total}</p>
+          <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-warning">watch</p>
         </div>
         <div className="flex gap-1.5">
           {soonCount > 0 ? (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">
+            <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-bold text-warning">
               {soonCount} soon
             </span>
           ) : null}
           {behindCount > 0 ? (
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">
+            <span className="rounded-full bg-surfaceMuted px-2 py-0.5 text-[11px] font-bold text-text-muted">
               {behindCount} behind
             </span>
           ) : null}
         </div>
       </div>
-      <div className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-slate-100">
-        {soonPct > 0 ? <div className="bg-amber-400" style={{ width: `${soonPct}%` }} /> : null}
-        {behindPct > 0 ? <div className="bg-slate-300" style={{ width: `${behindPct}%` }} /> : null}
+      <div className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-track">
+        {soonPct > 0 ? <div className="bg-warning" style={{ width: `${soonPct}%` }} /> : null}
+        {behindPct > 0 ? <div className="bg-planned" style={{ width: `${behindPct}%` }} /> : null}
       </div>
       {topItem ? (
-        <p className="mt-1.5 truncate text-[11px] font-semibold text-amber-700">
+        <p className="mt-1.5 truncate text-[11px] font-semibold text-warning">
           First up: {topItem.title}
         </p>
       ) : null}
@@ -437,12 +437,12 @@ export function CatchUpWidget({ storageScope }: { storageScope: string }) {
   const totalBacklog = backlogItems.reduce((sum, item) => sum + item.amount, 0);
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-      <div className="border-b border-slate-100 px-5 py-4">
+    <div className="rounded-2xl border border-line bg-surface shadow-sm">
+      <div className="border-b border-line px-5 py-4">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[13px] font-semibold text-slate-700">Catch Up</p>
+          <p className="text-[13px] font-semibold text-text">Catch Up</p>
           {backlogItems.length > 0 ? (
-            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">
+            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
               {totalBacklog}
             </span>
           ) : null}
@@ -451,7 +451,7 @@ export function CatchUpWidget({ storageScope }: { storageScope: string }) {
 
       {!loaded ? (
         <div className="flex h-48 items-center justify-center px-5">
-          <p className="text-center text-[11px] font-medium text-slate-300">Checking pace…</p>
+          <p className="text-center text-[11px] font-medium text-text-subtle">Checking pace…</p>
         </div>
       ) : backlogItems.length === 0 ? (
         <ClearState unit="owed" title="All caught up" detail="Nothing carried over" />
@@ -463,19 +463,19 @@ export function CatchUpWidget({ storageScope }: { storageScope: string }) {
               <div
                 key={item.goalId}
                 title={item.detail}
-                className="flex items-center gap-3 rounded-2xl border border-blue-100 bg-blue-50/40 px-3 py-2.5"
+                className="flex items-center gap-3 rounded-2xl border border-brand/30 bg-brand-soft/40 px-3 py-2.5"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100/80">
-                  <Clock3 className="h-4 w-4 text-blue-600" />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft/80">
+                  <Clock3 className="h-4 w-4 text-brand" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 items-center gap-2">
-                    <p className="truncate text-sm font-semibold text-slate-900">{item.title}</p>
-                    <span className="shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-700">
+                    <p className="truncate text-sm font-semibold text-text">{item.title}</p>
+                    <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-bold text-brand">
                       {item.amount} owed
                     </span>
                   </div>
-                  <p className="mt-0.5 truncate text-[11px] text-slate-400">{item.detail}</p>
+                  <p className="mt-0.5 truncate text-[11px] text-text-muted">{item.detail}</p>
                 </div>
               </div>
             ))}
@@ -535,12 +535,12 @@ export function AtRiskWidget({ storageScope }: { storageScope: string }) {
   const behindCount = pressureItems.filter((item) => item.level === "behind").length;
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-      <div className="border-b border-slate-100 px-5 py-4">
+    <div className="rounded-2xl border border-line bg-surface shadow-sm">
+      <div className="border-b border-line px-5 py-4">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[13px] font-semibold text-slate-700">At Risk</p>
+          <p className="text-[13px] font-semibold text-text">At Risk</p>
           {pressureItems.length > 0 ? (
-            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">
+            <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-bold text-warning">
               {pressureItems.length}
             </span>
           ) : null}
@@ -549,7 +549,7 @@ export function AtRiskWidget({ storageScope }: { storageScope: string }) {
 
       {!loaded ? (
         <div className="flex h-48 items-center justify-center px-5">
-          <p className="text-center text-[11px] font-medium text-slate-300">Checking pace…</p>
+          <p className="text-center text-[11px] font-medium text-text-subtle">Checking pace…</p>
         </div>
       ) : pressureItems.length === 0 ? (
         <ClearState unit="watch" title="All steady" detail="Nothing at risk right now" />
@@ -564,34 +564,34 @@ export function AtRiskWidget({ storageScope }: { storageScope: string }) {
                 className={cn(
                   "flex items-center gap-3 rounded-2xl border px-3 py-2.5",
                   item.level === "soon"
-                    ? "border-amber-100 bg-amber-50/25"
-                    : "border-slate-100 bg-slate-50/70",
+                    ? "border-warning-line bg-warning-soft/25"
+                    : "border-line bg-surfaceMuted",
                 )}
               >
                 <span
                   className={cn(
                     "flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-                    item.level === "soon" ? "bg-amber-100/80" : "bg-slate-100",
+                    item.level === "soon" ? "bg-warning-soft/80" : "bg-surfaceMuted",
                   )}
                 >
                   <AlertTriangle
                     className={cn(
                       "h-4 w-4",
-                      item.level === "soon" ? "text-amber-600" : "text-slate-400",
+                      item.level === "soon" ? "text-warning" : "text-text-muted",
                     )}
                   />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 items-center gap-2">
-                    <p className="truncate text-sm font-semibold text-slate-900">{item.title}</p>
+                    <p className="truncate text-sm font-semibold text-text">{item.title}</p>
                     <PressureBadge item={item} />
                   </div>
-                  <p className="mt-0.5 truncate text-[11px] text-slate-400">{item.detail}</p>
+                  <p className="mt-0.5 truncate text-[11px] text-text-muted">{item.detail}</p>
                 </div>
                 <span
                   className={cn(
                     "hidden shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold sm:inline-flex",
-                    item.level === "soon" ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-500",
+                    item.level === "soon" ? "bg-warning-soft text-warning" : "bg-surfaceMuted text-text-muted",
                   )}
                 >
                   {pressureActionLabel(item)}

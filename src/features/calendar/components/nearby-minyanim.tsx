@@ -21,7 +21,7 @@ export function overlaps(busy: Busy[], start: string, duration: number) {
   const at = minutes(start);
   return busy.some(b => at < minutes(b.time) + b.duration && minutes(b.time) < at + duration);
 }
-const field = "block min-h-11 mt-1 w-full min-w-0 rounded-lg border border-line bg-white px-2 text-base text-text";
+const field = "block min-h-11 mt-1 w-full min-w-0 rounded-lg border border-line bg-surface px-2 text-base text-text";
 const tabs = ["Upcoming", "By time", "My shuls"] as const;
 export function NearbyMinyanim({ storageScope, prayer, date, origin: fallback, busy, duration, onPick }: {
   storageScope: string;
@@ -135,7 +135,7 @@ export function NearbyMinyanim({ storageScope, prayer, date, origin: fallback, b
     <div className="grid grid-cols-3 rounded-2xl bg-brand/10 p-1">
       {tabs.map(t=><button type="button" key={t} aria-pressed={tab===t}
         onClick={()=>{setTab(t);setLimit(8);setExpanded("");}}
-        className={cn("min-h-11 rounded-lg text-sm font-semibold",tab===t?"bg-brand text-white":"text-text-muted")}>{t}</button>)}
+        className={cn("min-h-11 rounded-lg text-sm font-semibold",tab===t?"bg-brand text-onBrand":"text-text-muted")}>{t}</button>)}
     </div>
     {byTime && <div className="grid grid-cols-2 gap-x-2 text-xs">
       <label className="min-w-0">From<input type="time" className={field} value={from} onChange={e=>setFrom(e.target.value)}/></label>

@@ -153,9 +153,6 @@ for theme, modes in THEMES.items():
   --summer-nav-ink: {c['nav_ink']};
   --summer-brand-ink: {c['brand_ink']};
   --summer-pin-ink: {c['pin']};
-  --color-text-muted: {rgb(c['muted'])} !important;
-  --color-text-subtle: {rgb(c['muted'])} !important;
-  --color-progress-track: {rgb(c['track'])} !important;
 }}""")
     out.append(f"""html[data-theme="{theme}"][data-appearance] {{ --atmo-tip: url("data:image/svg+xml,{quote(TIPS[theme], safe='')}"); }}""")
 
@@ -361,15 +358,7 @@ for theme, modes in EXTRAS.items():
             check(f"{theme} {mode} text on done rows", c["muted"], a["done_bg"])
 
         sel = f'html[data-theme="{theme}"][data-appearance="{mode}"]'
-        vars_ = []
-        if a.get("brand"):
-            vars_ += [f"--color-brand: {rgb(a['brand'])} !important;", f"--color-brand-text: {rgb(a['brand_text'])} !important;",
-                      f"--color-brand-soft: {rgb(a['brand_soft'])} !important;"]
-        if a.get("muted_surface"):
-            vars_.append(f"--color-surface-muted: {rgb(a['muted_surface'])} !important;")
         block = [f"\n/* {theme} {mode}: signature details */"]
-        if vars_:
-            block.append(f"{sel} {{\n  " + "\n  ".join(vars_) + "\n}")
         chips = f'{sel} :is(button.bg-brand[aria-pressed="true"],.theme-active,.beseder-mobile-nav a[aria-current="page"])'
         if a["edge"] == "box":
             # A two-tone rind along the bottom, like the edge of a slice.
