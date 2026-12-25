@@ -534,7 +534,7 @@ export function GoalDetails({
           {percent !== null && (
             <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-track">
               <div
-                className="h-full rounded-full bg-brand motion-safe:transition-[width]"
+                className="h-full rounded-full bg-progress motion-safe:transition-[width]"
                 style={{ width: percent + "%" }}
               />
             </div>
@@ -701,7 +701,7 @@ export function GoalDetails({
             ).map(([label, n, Icon]) => (
               <div className="px-3" key={label}>
                 <dt className="flex items-center gap-1.5 text-xs font-medium text-text-muted">
-                  <Icon size={15} className="shrink-0 text-brand" aria-hidden />
+                  <Icon size={15} className="shrink-0 text-info" aria-hidden />
                   {label}
                 </dt>
                 <dd className="mt-1 text-lg font-semibold tabular-nums">

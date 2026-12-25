@@ -853,7 +853,7 @@ export function CalendarWorkspace({
                   <span className="flex min-w-0 flex-1 items-center gap-2 text-[13px] font-semibold text-text">
                     Goal Library
                     {goalLibraryCount > 0 && (
-                      <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-bold text-brand">{goalLibraryCount}</span>
+                      <span className="rounded-full bg-info/10 px-2 py-0.5 text-[11px] font-bold text-info">{goalLibraryCount}</span>
                     )}
                   </span>
                   <button

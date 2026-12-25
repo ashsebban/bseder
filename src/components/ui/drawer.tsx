@@ -55,9 +55,10 @@ export function Drawer({ open, onClose, title, subtitle, children, footer, mobil
         aria-hidden={!open}
         inert={!open}
         className={cn(
-          "fixed right-0 top-0 z-50 flex h-[100dvh] w-full max-w-md flex-col bg-surface shadow-panel transition-transform duration-300 ease-out",
+          "fixed right-0 top-0 z-50 flex h-[100dvh] w-full max-w-md flex-col bg-surface transition-transform duration-300 ease-out",
           mobileSheet && "max-sm:top-auto max-sm:bottom-0 max-sm:h-auto max-sm:max-h-[92dvh] max-sm:max-w-none max-sm:rounded-t-3xl",
-          open ? "translate-x-0" : "translate-x-full",
+          // No shadow while closed: it would still fall on the edge of the page.
+          open ? "translate-x-0 shadow-panel" : "translate-x-full",
         )}
       >
         {/* Header */}

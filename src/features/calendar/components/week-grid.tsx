@@ -154,7 +154,7 @@ function DraggableWeeklyTaskItem({
             />
             {displayAmount > 0 ? (
               <span
-                className="shrink-0 text-[11px] font-medium tracking-tight text-brand/75"
+                className="shrink-0 text-[11px] font-medium tracking-tight text-info/75"
                 title={`${displayAmount} ${goal.targetUnit ?? "units"}`}
               >
                 · {displayAmount}
@@ -366,7 +366,7 @@ function DayColumn({
               {[...new Set([...meta.holidays,meta.parsha].filter(Boolean))].join(" · ")}
             </p>
           ) : meta?.parsha ? (
-            <p className="break-words text-xs font-medium leading-tight text-brand/85 xl:truncate xl:text-[11px] xl:leading-none">
+            <p className="break-words text-xs font-medium leading-tight text-info/85 xl:truncate xl:text-[11px] xl:leading-none">
               {meta.parsha}
             </p>
           ) : null}

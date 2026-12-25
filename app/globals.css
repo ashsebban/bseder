@@ -11,61 +11,70 @@
 /* Default Blue in light mode, for the moment before the chosen theme is known. A test keeps this the same as the theme itself. */
 /* Default Blue in light mode, for the moment before the chosen theme is known. A test keeps this the same as the theme itself. */
 :root {
-  --color-canvas: 245 247 250;
+  --color-canvas: 243 246 251;
   --color-surface: 255 255 255;
-  --color-surface-muted: 246 246 247;
-  --color-line: 220 222 224;
-  --color-line-strong: 144 146 153;
-  --color-text: 23 32 51;
-  --color-text-muted: 83 90 104;
-  --color-text-subtle: 83 90 104;
-  --color-shadow: 23 32 51;
+  --color-surface-muted: 238 243 251;
+  --color-line: 220 222 225;
+  --color-line-strong: 143 146 155;
+  --color-text: 20 32 58;
+  --color-text-muted: 81 90 109;
+  --color-text-subtle: 81 90 109;
+  --color-shadow: 20 32 58;
   --color-brand: 37 99 235;
   --color-brand-strong: 34 89 209;
   --color-brand-foreground: 255 255 255;
   --color-brand-text: 37 99 235;
-  --color-brand-soft: 221 232 254;
+  --color-brand-soft: 221 232 253;
+  --color-brand-wash: 238 244 254;
   --color-button-2: 255 255 255;
-  --color-button-2-foreground: 23 32 51;
+  --color-button-2-foreground: 20 32 58;
   --color-selection-solid: 37 99 235;
   --color-selection-foreground: 255 255 255;
-  --color-nav-solid: 37 99 235;
-  --color-nav-foreground: 255 255 255;
-  --color-progress-solid: 37 99 235;
-  --color-progress-foreground: 255 255 255;
-  --color-progress-track: 225 226 228;
-  --color-secondary-solid: 232 240 254;
-  --color-secondary-foreground: 23 32 51;
-  --color-secondary: 94 101 113;
-  --color-secondary-ink: 94 101 113;
-  --color-secondary-soft: 220 233 255;
-  --color-secondary-line: 224 235 255;
-  --color-tertiary-solid: 14 116 144;
-  --color-tertiary-foreground: 255 255 255;
-  --color-tertiary: 6 113 141;
-  --color-tertiary-ink: 6 113 141;
-  --color-tertiary-soft: 200 239 254;
-  --color-tertiary-line: 144 202 221;
-  --color-planned: 144 146 153;
+  --color-nav-solid: 44 200 208;
+  --color-nav-foreground: 20 32 58;
+  --color-progress-solid: 23 161 167;
+  --color-progress-foreground: 20 32 58;
+  --color-progress-track: 224 226 229;
+  --color-progress-ring: 23 161 167;
+  --color-progress-small: 23 161 167;
+  --color-info: 6 117 123;
+  --color-info-solid: 44 200 208;
+  --color-info-soft: 211 244 246;
+  --color-secondary-solid: 44 200 208;
+  --color-secondary-foreground: 20 32 58;
+  --color-secondary: 6 117 123;
+  --color-secondary-ink: 6 117 123;
+  --color-secondary-soft: 211 244 246;
+  --color-secondary-line: 161 231 235;
+  --color-holiday: 198 240 243;
+  --color-holiday-foreground: 20 32 58;
+  --color-holiday-line: 152 228 233;
+  --color-tertiary-solid: 44 200 208;
+  --color-tertiary-foreground: 20 32 58;
+  --color-tertiary: 9 117 122;
+  --color-tertiary-ink: 9 117 122;
+  --color-tertiary-soft: 211 244 246;
+  --color-tertiary-line: 134 233 238;
+  --color-planned: 143 146 155;
   --color-penalty: 220 38 38;
   --color-urgent: 144 87 6;
-  --color-urgent-soft: 255 226 199;
-  --color-success-strong: 25 118 86;
-  --color-success: 25 118 86;
-  --color-success-soft: 205 242 224;
-  --color-success-line: 139 196 172;
-  --color-success-solid: 39 128 95;
-  --color-success-foreground: 255 255 255;
+  --color-urgent-soft: 254 226 199;
+  --color-success-strong: 3 116 121;
+  --color-success: 3 116 121;
+  --color-success-soft: 182 245 248;
+  --color-success-line: 118 211 216;
+  --color-success-solid: 23 161 167;
+  --color-success-foreground: 20 32 58;
   --color-warning-strong: 144 87 6;
   --color-warning: 144 87 6;
-  --color-warning-soft: 255 226 199;
-  --color-warning-line: 243 191 124;
+  --color-warning-soft: 254 226 199;
+  --color-warning-line: 242 191 124;
   --color-warning-solid: 224 138 11;
-  --color-warning-foreground: 23 32 51;
+  --color-warning-foreground: 20 32 58;
   --color-destructive-strong: 207 15 25;
   --color-destructive: 207 15 25;
-  --color-destructive-soft: 253 224 220;
-  --color-destructive-line: 240 150 147;
+  --color-destructive-soft: 255 224 219;
+  --color-destructive-line: 241 150 147;
   --color-destructive-solid: 220 38 38;
   --color-destructive-foreground: 255 255 255;
 }
@@ -1405,18 +1414,27 @@ html[data-color-roles="balanced"][data-appearance] .theme-tertiary-icon {color:r
 html[data-color-roles="balanced"][data-appearance] nav[aria-label="Main navigation"] a[aria-current="page"],
 html[data-color-roles="balanced"][data-appearance] .beseder-mobile-nav a[aria-current="page"] {
  background:rgb(var(--color-nav-solid));color:rgb(var(--color-nav-foreground));
+ background-image:linear-gradient(135deg,var(--know-stops));
 }
+/* A theme can give its second color as a gradient, such as Jerusalem's fire: `--know-stops` for the menu, progress, done and
+   holidays, and `--know-tile` for the dvar Torah tile. Without them these do nothing and the plain color shows. */
+:where(.bg-progress,.bg-success,.beseder-goal-progress-fill,.beseder-goal-progress-completed) { background-image:linear-gradient(90deg,var(--know-stops)); }
+:where(.theme-week-day-column .bg-success) { background-image:linear-gradient(0deg,var(--know-stops)); }
+/* The missed part of a day on the Progress page. A see-through red turns muddy on some cards, so a theme can pick a clean one. */
+.theme-week-day-column .theme-week-missed { background-color:var(--missed-fill,rgb(var(--color-destructive-solid) / .6)); }
+html[data-theme="default blue"][data-appearance="dark"] { --missed-fill:#B4475A; }
+.theme-know-tile { background-image:var(--know-tile); color:var(--know-tile-ink,rgb(var(--color-tertiary))); }
 html[data-color-roles="balanced"][data-appearance] .beseder-goal-progress-track {background:rgb(var(--color-progress-track));}
 html[data-color-roles="balanced"][data-appearance] .beseder-goal-progress-fill {background:rgb(var(--color-progress-solid));}
 html[data-color-roles="balanced"][data-appearance] button.bg-brand:is(.text-white,.text-onBrand) {color:rgb(var(--color-brand-foreground));}
 
 /* Theme-specific art direction, batch 1. The same art variables power live chrome and settings previews. */
-:is(html[data-theme="techelet"][data-appearance="light"],[data-preview-theme="techelet"][data-preview-mode="light"]) { --beseder-custom-header:linear-gradient(110deg,#D5E8FC,#B9C9F1,#829FD8); --beseder-custom-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20340%2084%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22silk%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23335DA8%22%2F%3E%3Cstop%20offset%3D%220.3333333333333333%22%20stop-color%3D%22%2383AFE8%22%2F%3E%3Cstop%20offset%3D%220.6666666666666666%22%20stop-color%3D%22%23C8DDFB%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23536CB4%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M234%20-10C174%2025%20287%2050%20219%2094H350V-10Z%22%20fill%3D%22url(%23silk)%22%2F%3E%3Cpath%20d%3D%22M238%20-10C178%2025%20291%2050%20223%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M260%20-10C200%2025%20311%2050%20247%2094%22%20stroke%3D%22%231E3B77%22%20stroke-width%3D%228%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M282%20-10C222%2025%20331%2050%20271%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M304%20-10C244%2025%20351%2050%20295%2094%22%20stroke%3D%22%231E3B77%22%20stroke-width%3D%228%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M326%20-10C266%2025%20371%2050%20319%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M234%20-10C174%2025%20287%2050%20219%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E"); --beseder-custom-feature:linear-gradient(130deg,#EFF4FF,#E0EAFB); --beseder-custom-ink:#293E6C; }
-:is(html[data-theme="techelet"][data-appearance="dark"],[data-preview-theme="techelet"][data-preview-mode="dark"]) { --beseder-custom-header:linear-gradient(110deg,#14223E,#293E73,#4D6098); --beseder-custom-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20340%2084%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22silk%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231C3061%22%2F%3E%3Cstop%20offset%3D%220.3333333333333333%22%20stop-color%3D%22%23486EB6%22%2F%3E%3Cstop%20offset%3D%220.6666666666666666%22%20stop-color%3D%22%239AB9F1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2335467E%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M234%20-10C174%2025%20287%2050%20219%2094H350V-10Z%22%20fill%3D%22url(%23silk)%22%2F%3E%3Cpath%20d%3D%22M238%20-10C178%2025%20291%2050%20223%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M260%20-10C200%2025%20311%2050%20247%2094%22%20stroke%3D%22%231E3B77%22%20stroke-width%3D%228%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M282%20-10C222%2025%20331%2050%20271%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M304%20-10C244%2025%20351%2050%20295%2094%22%20stroke%3D%22%231E3B77%22%20stroke-width%3D%228%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M326%20-10C266%2025%20371%2050%20319%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M234%20-10C174%2025%20287%2050%20219%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E"); --beseder-custom-feature:linear-gradient(130deg,#202F50,#111D38); --beseder-custom-ink:#E8F0FF; }
+:is(html[data-theme="techelet"][data-appearance="light"],[data-preview-theme="techelet"][data-preview-mode="light"]) { --beseder-custom-header:linear-gradient(110deg,#F4FAFF,#CFE7FF,#8FC6FF); --beseder-custom-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20340%2084%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22silk%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23335DA8%22%2F%3E%3Cstop%20offset%3D%220.3333333333333333%22%20stop-color%3D%22%2383AFE8%22%2F%3E%3Cstop%20offset%3D%220.6666666666666666%22%20stop-color%3D%22%23C8DDFB%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23536CB4%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M234%20-10C174%2025%20287%2050%20219%2094H350V-10Z%22%20fill%3D%22url(%23silk)%22%2F%3E%3Cpath%20d%3D%22M238%20-10C178%2025%20291%2050%20223%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M260%20-10C200%2025%20311%2050%20247%2094%22%20stroke%3D%22%231E3B77%22%20stroke-width%3D%228%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M282%20-10C222%2025%20331%2050%20271%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M304%20-10C244%2025%20351%2050%20295%2094%22%20stroke%3D%22%231E3B77%22%20stroke-width%3D%228%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M326%20-10C266%2025%20371%2050%20319%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M234%20-10C174%2025%20287%2050%20219%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E"); --beseder-custom-feature:linear-gradient(130deg,#FFFFFF,#D9EBFF); --beseder-custom-ink:#12295C; }
+:is(html[data-theme="techelet"][data-appearance="dark"],[data-preview-theme="techelet"][data-preview-mode="dark"]) { --beseder-custom-header:linear-gradient(110deg,#03182F,#07366E,#0D4C99); --beseder-custom-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20340%2084%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22silk%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%231C3061%22%2F%3E%3Cstop%20offset%3D%220.3333333333333333%22%20stop-color%3D%22%23486EB6%22%2F%3E%3Cstop%20offset%3D%220.6666666666666666%22%20stop-color%3D%22%239AB9F1%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2335467E%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M234%20-10C174%2025%20287%2050%20219%2094H350V-10Z%22%20fill%3D%22url(%23silk)%22%2F%3E%3Cpath%20d%3D%22M238%20-10C178%2025%20291%2050%20223%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M260%20-10C200%2025%20311%2050%20247%2094%22%20stroke%3D%22%231E3B77%22%20stroke-width%3D%228%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M282%20-10C222%2025%20331%2050%20271%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M304%20-10C244%2025%20351%2050%20295%2094%22%20stroke%3D%22%231E3B77%22%20stroke-width%3D%228%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M326%20-10C266%2025%20371%2050%20319%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M234%20-10C174%2025%20287%2050%20219%2094%22%20stroke%3D%22%23E3EFFF%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E"); --beseder-custom-feature:linear-gradient(130deg,#0A2D54,#03182F); --beseder-custom-ink:#E8F0FF; }
 :is(html[data-theme="argaman"][data-appearance="light"],[data-preview-theme="argaman"][data-preview-mode="light"]) { --beseder-custom-header:linear-gradient(110deg,#E5D5F4,#D9BCE8,#BC87CA); --beseder-custom-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20340%2084%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22silk%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23704078%22%2F%3E%3Cstop%20offset%3D%220.3333333333333333%22%20stop-color%3D%22%23B77CB9%22%2F%3E%3Cstop%20offset%3D%220.6666666666666666%22%20stop-color%3D%22%23E8BDE5%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2392568F%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M220%20-10C280%2025%20194%2050%20267%2094H350V-10Z%22%20fill%3D%22url(%23silk)%22%2F%3E%3Cpath%20d%3D%22M224%20-10C284%2025%20198%2050%20271%2094%22%20stroke%3D%22%23F4D9F5%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M246%20-10C306%2025%20218%2050%20295%2094%22%20stroke%3D%22%234B235E%22%20stroke-width%3D%228%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M268%20-10C328%2025%20238%2050%20319%2094%22%20stroke%3D%22%23F4D9F5%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M290%20-10C350%2025%20258%2050%20343%2094%22%20stroke%3D%22%234B235E%22%20stroke-width%3D%228%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M312%20-10C372%2025%20278%2050%20367%2094%22%20stroke%3D%22%23F4D9F5%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M220%20-10C280%2025%20194%2050%20267%2094%22%20stroke%3D%22%23F4D9F5%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E"); --beseder-custom-feature:linear-gradient(130deg,#F8EFFA,#EEE2F5); --beseder-custom-ink:#4E305F; }
 :is(html[data-theme="argaman"][data-appearance="dark"],[data-preview-theme="argaman"][data-preview-mode="dark"]) { --beseder-custom-header:linear-gradient(110deg,#281331,#50265E,#78446F); --beseder-custom-art:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20340%2084%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22silk%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2342204F%22%2F%3E%3Cstop%20offset%3D%220.3333333333333333%22%20stop-color%3D%22%238A4789%22%2F%3E%3Cstop%20offset%3D%220.6666666666666666%22%20stop-color%3D%22%23C58AC9%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23633064%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M220%20-10C280%2025%20194%2050%20267%2094H350V-10Z%22%20fill%3D%22url(%23silk)%22%2F%3E%3Cpath%20d%3D%22M224%20-10C284%2025%20198%2050%20271%2094%22%20stroke%3D%22%23F4D9F5%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M246%20-10C306%2025%20218%2050%20295%2094%22%20stroke%3D%22%234B235E%22%20stroke-width%3D%228%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M268%20-10C328%2025%20238%2050%20319%2094%22%20stroke%3D%22%23F4D9F5%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M290%20-10C350%2025%20258%2050%20343%2094%22%20stroke%3D%22%234B235E%22%20stroke-width%3D%228%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M312%20-10C372%2025%20278%2050%20367%2094%22%20stroke%3D%22%23F4D9F5%22%20stroke-width%3D%222%22%20opacity%3D%22.23%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M220%20-10C280%2025%20194%2050%20267%2094%22%20stroke%3D%22%23F4D9F5%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E"); --beseder-custom-feature:linear-gradient(130deg,#39213F,#231329); --beseder-custom-ink:#F5E6F9; }
 :is(html[data-theme="jerusalem"][data-appearance="light"],[data-preview-theme="jerusalem"][data-preview-mode="light"]) { --beseder-custom-header:linear-gradient(110deg,#F5D78D,#FFF4D8,#EBC68B); --beseder-custom-art:url("/themes/cities/jerusalem/card-light.svg"); --beseder-custom-feature:linear-gradient(120deg,#FFFBF2,#FAF0DC); --beseder-custom-ink:#70502D; }
-:is(html[data-theme="jerusalem"][data-appearance="dark"],[data-preview-theme="jerusalem"][data-preview-mode="dark"]) { --beseder-custom-header:linear-gradient(110deg,#191C2A,#343344,#713B36,#AC7343); --beseder-custom-art:url("/themes/cities/jerusalem/card-dark.svg"); --beseder-custom-feature:linear-gradient(120deg,#292D3D,#191C2A); --beseder-custom-ink:#FFF1D6; }
+:is(html[data-theme="jerusalem"][data-appearance="dark"],[data-preview-theme="jerusalem"][data-preview-mode="dark"]) { --beseder-custom-header:linear-gradient(110deg,#0B1030,#161E4A,#1D2766,#4A4A86); --beseder-custom-art:url("/themes/cities/jerusalem/card-dark.svg"); --beseder-custom-feature:linear-gradient(120deg,#161E4A,#0B1030); --beseder-custom-ink:#FFFFFF; }
 :is(html[data-theme="tzfat"][data-appearance="light"],[data-preview-theme="tzfat"][data-preview-mode="light"]) { --beseder-custom-header:linear-gradient(110deg,#C5E1F4,#E8EDF1,#B9D2BE); --beseder-custom-art:url("/themes/cities/tzfat/card-light.svg"); --beseder-custom-feature:linear-gradient(120deg,#E3E6E8,#E6EFF5); --beseder-custom-ink:#354957; }
 :is(html[data-theme="tzfat"][data-appearance="dark"],[data-preview-theme="tzfat"][data-preview-mode="dark"]) { --beseder-custom-header:linear-gradient(110deg,#14253F,#304B70,#254F49); --beseder-custom-art:url("/themes/cities/tzfat/card-dark.svg"); --beseder-custom-feature:linear-gradient(120deg,#29394D,#142338); --beseder-custom-ink:#E7F0FA; }
 
@@ -1503,12 +1521,6 @@ html[data-theme="fig"] .beseder-header-art::before { background-size:contain; in
 @media(max-width:380px){html[data-theme="wheat & barley"] .beseder-header-art::before,
 html[data-theme="fig"] .beseder-header-art::before { inset:5px 3px; max-height:28px; max-width:60px; }}
 
-html[data-theme="jerusalem"][data-appearance="light"] .beseder-goal-progress-fill,html[data-theme="jerusalem"][data-appearance="light"] .theme-progress-fill { background:linear-gradient(90deg,#B83D32,#E68B42,#F5CF79); }
-
-html[data-theme="jerusalem"][data-appearance="dark"] .beseder-goal-progress-fill,html[data-theme="jerusalem"][data-appearance="dark"] .theme-progress-fill { background:linear-gradient(90deg,#A82E38,#D65A39,#F2B65D); }
-
-html[data-theme="jerusalem"][data-appearance="dark"] .theme-secondary { color:#FFF1D6; text-shadow:0 1px 2px #40231C; }
-html[data-theme="jerusalem"][data-appearance="dark"] .theme-secondary { background:linear-gradient(90deg,rgba(40,20,18,.55),rgba(40,20,18,.55)),linear-gradient(90deg,#A82E38,#D65A39,#F2B65D); }
 
 html[data-theme="jerusalem"] .beseder-header-art::before { background-size:contain; background-position:center; inset:0 2px; }
 

@@ -23,7 +23,7 @@ export function GoalProgressBar({ value, className }: GoalProgressBarProps) {
       <div
         className={cn(
           "h-full rounded-full transition-[width,background-color] duration-700 ease-out",
-          displayValue >= 100 ? "bg-success beseder-goal-progress-completed" : "bg-brand beseder-goal-progress-fill",
+          displayValue >= 100 ? "bg-success beseder-goal-progress-completed" : "bg-progress beseder-goal-progress-fill",
         )}
         style={{ width: `${displayValue}%` }}
       />

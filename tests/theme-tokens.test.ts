@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { catalogThemes } from "../src/features/settings/content/themes";
-import { cssColors, themeTokens, unreadable, type BaseColors } from "../src/features/settings/lib/theme-tokens";
+import { contrast, cssColors, themeTokens, unreadable, type BaseColors } from "../src/features/settings/lib/theme-tokens";
 
 const cherry: BaseColors = ["#E7EAF2", "#FFF8F9", "#EDC3D4", "#DEDCEA", "#3A3650", "#A2B0CB"];
 const cherryDark: BaseColors = ["#1A2448", "#2B385A", "#E4B5D0", "#BDA9D0", "#F5EBF1", "#ABC4E4"];
@@ -23,7 +23,7 @@ test("an override that can't be read is noticed", () => {
 });
 test("every theme can be read, in light and dark", () => {
   for (const theme of catalogThemes) for (const mode of ["light", "dark"] as const)
-    assert.deepEqual(unreadable(themeTokens(theme[mode], mode === "dark", theme.change?.[mode])), [], `${theme.name}, ${mode}`);
+    assert.deepEqual(unreadable(themeTokens(theme[mode], mode === "dark", theme.change?.[mode], theme.know?.[mode])), [], `${theme.name}, ${mode}`);
 });
 test("soft backgrounds keep their color instead of turning gray", () => {
   const spread = (color: string) => { const c = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c); };
@@ -34,7 +34,7 @@ test("soft backgrounds keep their color instead of turning gray", () => {
 });
 test("the colors shown before the theme is known are Default Blue's", () => {
   const css = readFileSync("app/globals.css", "utf8"), blue = catalogThemes[0]!;
-  for (const [name, color] of Object.entries(cssColors(themeTokens(blue.light, false, blue.change?.light), false)))
+  for (const [name, color] of Object.entries(cssColors(themeTokens(blue.light, false, blue.change?.light, blue.know?.light), false)))
     assert.ok(css.includes(`  --color-${name}: ${color};`), `Update --color-${name} in app/globals.css to ${color}`);
 });
 test("a theme's colors live in content/themes.ts, not in its style file", () => {
@@ -52,4 +52,14 @@ test("Goals, Calendar and the shared buttons only use named colors", () => {
   const fixed = /\b(?:bg|text|border|ring|divide|from|via|to|fill|stroke|decoration|placeholder)-(?:(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+|white|black)\b/;
   for (const file of files) readFileSync(file, "utf8").split("\n").forEach((line, i) =>
     assert.doesNotMatch(line, fixed, `${file}:${i + 1} has a fixed color. Use a name from docs/DESIGN.md, such as bg-surface or text-warning`));
+});
+test("a theme's second color is for things you know, and its main color for things you do", () => {
+  const fig = catalogThemes.find(t => t.name === "Fig")!;
+  for (const mode of ["light", "dark"] as const) {
+    const t = themeTokens(fig[mode], mode === "dark", fig.change?.[mode], fig.know![mode]);
+    assert.equal(t.nav, fig.know![mode], "the menu shows the second color exactly as picked");
+    assert.deepEqual([t.primary, t.selected], [fig[mode][2], fig[mode][2]]);
+    assert.equal(t.progress, t["success-solid"], "progress and done are the same color");
+    assert.ok(contrast(t.progress, t["progress-track"]) >= 2.4, "a progress bar can be seen on its track");
+  }
 });

@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 const solid = (name: string) => ({ DEFAULT: `rgb(var(--color-${name}-solid) / <alpha-value>)` });
-const solids = { success: solid("success"), warning: solid("warning"), destructive: solid("destructive") };
+const solids = { info: solid("info"), success: solid("success"), warning: solid("warning"), destructive: solid("destructive") };
 
 const config: Config = {
   content: [
@@ -34,6 +34,7 @@ const config: Config = {
           DEFAULT: "rgb(var(--color-brand) / <alpha-value>)",
           strong: "rgb(var(--color-brand-strong) / <alpha-value>)",
           soft: "rgb(var(--color-brand-soft) / <alpha-value>)",
+          wash: "rgb(var(--color-brand-wash) / <alpha-value>)",
         },
         destructive: {
           DEFAULT: "rgb(var(--color-destructive) / <alpha-value>)",
@@ -64,6 +65,11 @@ const config: Config = {
           DEFAULT: "rgb(var(--color-tertiary) / <alpha-value>)",
           soft: "rgb(var(--color-tertiary-soft) / <alpha-value>)",
         },
+        // Things you know, such as times. Things you do, such as buttons and links, are brand.
+        info: { DEFAULT: "rgb(var(--color-info) / <alpha-value>)", soft: "rgb(var(--color-info-soft) / <alpha-value>)" },
+        progress: "rgb(var(--color-progress-solid) / <alpha-value>)", // the filled part of a progress bar
+        onProgress: "rgb(var(--color-progress-foreground) / <alpha-value>)",
+        "progress-ring": "rgb(var(--color-progress-ring) / <alpha-value>)",
         track: "rgb(var(--color-progress-track) / <alpha-value>)", // the empty part of a progress bar
         planned: "rgb(var(--color-planned) / <alpha-value>)",
         penalty: "rgb(var(--color-penalty) / <alpha-value>)",

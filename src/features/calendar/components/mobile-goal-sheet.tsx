@@ -55,7 +55,7 @@ export function MobileGoalSheet({ goals, date, assignments, excludedByGoal, getP
               <div className="min-w-0 flex-1">
                 <p className="break-words text-sm font-semibold text-text">{goal.title}</p>
                 <p className="mt-1 text-xs capitalize text-text-muted">{goal.cadence === "one-time" ? "Project" : goal.cadence} · {status}</p>
-                {planDate !== iso && <p className="mt-1 text-xs text-brand">Preferred date: {dateLabel(new Date(planDate + "T00:00:00"))}</p>}
+                {planDate !== iso && <p className="mt-1 text-xs text-info">Preferred date: {dateLabel(new Date(planDate + "T00:00:00"))}</p>}
               </div>
               <button type="button" disabled={disabled} onClick={() => onPlan(goal.id)} aria-label={disabled ? goal.title + ": " + status : "Plan " + goal.title} className={cn("flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg px-3 text-xs font-semibold", disabled ? "bg-surfaceMuted text-text-muted" : "bg-brand-soft text-brand")}>
                 {planned && disabled ? <Check className="h-4 w-4 text-success" aria-hidden="true" /> : !disabled ? <Plus className="h-4 w-4" aria-hidden="true" /> : null}
