@@ -14,3 +14,6 @@ test("Calendar and Goals have no tiny text and no odd corners", () => {
   assert.deepEqual(uses(paths, /text-\[(\d|10)(\.\d+)?px\]/), []);
   assert.deepEqual(uses(paths, /rounded(-[tblr]{1,2})?-(xl|3xl)\b/), []);
 });
+test("Shabbos pages use only colors that follow the theme", () => {
+  assert.deepEqual(uses(files("src/features/shabbos"), /\b(warning|amber|orange|yellow)(-|\b)/), []);
+});

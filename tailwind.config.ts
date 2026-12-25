@@ -45,6 +45,11 @@ const config: Config = {
           DEFAULT: "rgb(var(--color-success) / <alpha-value>)",
           soft: "rgb(var(--color-success-soft) / <alpha-value>)",
         },
+        // The theme's other colour, for telling things apart. Readable in every theme; secondary isn't.
+        accent: {
+          DEFAULT: "rgb(var(--color-tertiary) / <alpha-value>)",
+          soft: "rgb(var(--color-tertiary-soft) / <alpha-value>)",
+        },
         planned: "rgb(var(--color-planned) / <alpha-value>)",
         penalty: "rgb(var(--color-penalty) / <alpha-value>)",
       },

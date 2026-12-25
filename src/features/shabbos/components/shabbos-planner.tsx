@@ -52,14 +52,14 @@ function Plan({ plan, previous, meals, update }: { plan: ShabbosPlan; previous: 
         </button>
       )}
       <div className="overflow-hidden rounded-3xl border border-line bg-white">
-        <div role="group" aria-label="Meal" className="no-scrollbar flex gap-2 overflow-x-auto bg-warning-soft p-3">
+        <div role="group" aria-label="Meal" className="no-scrollbar flex gap-2 overflow-x-auto bg-accent-soft p-3">
           {meals.map(m => {
             const { guests, dishes } = mealIn(plan, m.id);
             return (
               <button key={m.id} type="button" aria-pressed={m.id === meal.id} onClick={() => setChosen(m.id)}
                 className={cn("min-h-14 shrink-0 rounded-2xl px-4 py-2 text-left", m.id === meal.id ? "bg-white shadow-soft" : "")}>
                 <span className="block whitespace-nowrap text-base font-bold text-text">{m.label}</span>
-                <span className="block whitespace-nowrap text-sm text-warning-strong">{guests.length || dishes.length
+                <span className="block whitespace-nowrap text-sm text-accent">{guests.length || dishes.length
                   ? [guests.length && count(guests.length, "guest"), dishes.length && count(dishes.length, "dish", "dishes")].filter(Boolean).join(" · ") : "Nothing yet"}</span>
               </button>
             );
