@@ -1,20 +1,24 @@
 import { defineTheme } from "../define";
 
-// Jerusalem of gold: white stone, gold that shines, night-blue words. Fire is a spark, in the flames and thin lines. Before, gold,
-// orange, rust, tan and brown were all the same warmth and strength, so nothing stood out and the gold looked like mustard.
+// Jerusalem of gold, softly: white stone, candlelight gold and the blue of dusk. Nothing shouts. Hot orange, brick red and strong
+// yellow next to dark navy were tiring to look at, so even the flames are golden.
 export default defineTheme({
   name: "Jerusalem", description: "Jerusalem stone and gold", art: true, counter: true, // flames
   light: {
-    page: "#FBF4E4", card: "#FFFFFF", text: "#26305C", do: "#F5CB56", know: "#FFE3A0",
-    gradient: ["#F7CF6B", "#FFE6A8 50%", "#FFF8E3"],
-    tile: { background: "linear-gradient(165deg, #FFE39B, #FFF0C9 55%, #FFFAEB)", picture: "#E0701A" },
-    missed: "#C9583A",
-    change: { link: "#2F4490", progress: "#F28C1E", info: "#2F4490", success: "#2F4490", "success-solid": "#F2A02A", "success-soft": "#FFF3D6", "highlight-2": "#A24408", "highlight-2-soft": "#FFF0CC", "card-soft": "#F6ECD6", border: "#EFE3C8", "highlight-1-soft": "#FFF1CC", "on-nav": "#26305C" },
+    page: "#FBF5E9", card: "#FFFEFB", text: "#3B4673", do: "#F2D793", know: "#FBE6B8",
+    gradient: ["#F3D38C", "#FAE5B6 50%", "#FEF7E6"],
+    tile: { background: "linear-gradient(165deg, #D5E2F6, #E9EFFA 55%, #FBF1DA)", picture: "#5468AE" },
+    missed: "#EDC193",
+    change: {
+      link: "#4A5CA3", missed: "#98501F", progress: "#DDA94F", info: "#4A5CA3", success: "#4A5CA3", "success-solid": "#EBC375", "success-soft": "#FDF4DF",
+      "highlight-2": "#4A5CA3", "highlight-2-soft": "#EEF2FB", "highlight-1-soft": "#FCEFD0", "card-soft": "#F5ECDA", border: "#EFE6D2", "on-nav": "#3B4673",
+    },
   },
   dark: {
-    page: "#0B1030", card: "#171F4E", text: "#FFFFFF", do: "#F8D06A", know: "#FFE0A0",
-    gradient: ["#F6BE55", "#FFDF98 50%", "#FFF6DD"],
-    tile: { background: "linear-gradient(165deg, #3A4AA8, #2A367F 55%, #1E2866)", picture: "#FFD67A" },
-    change: { progress: "#FFA33C", border: "#33407F", "highlight-1-soft": "#2A3878", "highlight-2-soft": "#243070", "on-nav": "#141A40" },
+    page: "#1A2350", card: "#273263", text: "#F8F4EA", do: "#F3D999", know: "#FAE6BA",
+    gradient: ["#EFCB86", "#F8E2B2 50%", "#FDF4DF"],
+    tile: { background: "linear-gradient(165deg, #55649F, #43518B 55%, #364278)", picture: "#F8E2B2" },
+    missed: "#6E659E",
+    change: { missed: "#F0BC98", progress: "#F1CF8C", border: "#414D85", "card-soft": "#313D72", "highlight-1-soft": "#3B4880", "highlight-2-soft": "#374479", "on-nav": "#1F2856" },
   },
 });

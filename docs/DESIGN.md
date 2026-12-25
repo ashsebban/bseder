@@ -79,8 +79,8 @@ readable. Themes without a folder yet are written out in `content/themes.ts`, an
 
 **Choosing a theme's colors.** Take all six from what its picture is about, not from a detail. Jerusalem is stone and gold, so
 its tiles are too, even though the picture has a few green trees. It has a little fire, because it is the city of
-fire: a color can come from what a theme means, even when the picture doesn't show it. Keep it to a spark. Gold, orange, rust and tan
-together are all one warmth, so nothing stands out: give a warm theme one cool color to rest on, such as night-blue words. Flowers have green leaves, so a flower theme can have a
+fire: a color can come from what a theme means, even when the picture doesn't show it. Keep strong colors from
+meeting: hot orange, brick red and strong yellow next to dark navy were tiring to look at. A theme should blend, so soften both sides. Flowers have green leaves, so a flower theme can have a
 little green, but as a small accent, not as its second color. When a theme is about one color, use two shades of it.
 
 A second color can be a gradient, such as Jerusalem's candlelight. The menu, progress, done and holidays all follow.
