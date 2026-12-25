@@ -21,7 +21,16 @@ export function addDays(iso: string, days: number) {
   return date.toISOString().slice(0, 10);
 }
 
-export interface Plan { id: string; date: string; time: string; minutes: number; title: string; location: string | null; done: boolean }
+export interface Plan {
+  id: string; date: string; time: string; minutes: number; title: string; location: string | null; done: boolean;
+  /** The day it belongs to, when that isn't the day it starts: something finished just after midnight. */
+  day?: string;
+}
+/** A goal ticked off with a finish time and no plan. It goes where the day's timeline shows it: the minutes before it was finished. */
+export function finishedPlan(finishedAt: Date, minutes: number): Pick<Plan, "date" | "time" | "day"> {
+  const start = new Date(finishedAt.getTime() - minutes * 60_000).toISOString(); // clock times are stored as if they were UTC
+  return { date: start.slice(0, 10), time: start.slice(11, 16), day: finishedAt.toISOString().slice(0, 10) };
+}
 export interface PlanEvent { id: string; body: Record<string, unknown> }
 export interface SavedEvent { id: string; mark?: string; date?: string }
 
@@ -35,7 +44,7 @@ export function toPlanEvent(plan: Plan, timeZone: string): PlanEvent {
   };
   const mark = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 16);
   // Google allows only some letters in an id. A row's id without dashes fits, and never repeats.
-  return { id: plan.id.replaceAll("-", ""), body: { ...body, extendedProperties: { private: { beseder: mark, besederDate: plan.date } } } };
+  return { id: plan.id.replaceAll("-", ""), body: { ...body, extendedProperties: { private: { beseder: mark, besederDate: plan.day ?? plan.date } } } };
 }
 const markOf = (event: PlanEvent) => (event.body.extendedProperties as { private: { beseder: string } }).private.beseder;
 

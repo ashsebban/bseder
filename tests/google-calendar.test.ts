@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { eventsOn, toEvent, type GoogleEvent } from "../src/features/google-calendar/lib/events";
-import { dateIn, isTimeZone, planChanges, toPlanEvent, type Plan } from "../src/features/google-calendar/lib/plans";
+import { dateIn, finishedPlan, isTimeZone, planChanges, toPlanEvent, type Plan } from "../src/features/google-calendar/lib/plans";
 import { open, seal } from "../src/features/google-calendar/lib/token-box";
 
 const at = (iso: string) => new Date(iso).toISOString(); // no zone: this machine's clock, like the app
@@ -45,6 +45,12 @@ test("a plan becomes a Google event on the same clock time, even past midnight",
   assert.match(id, /^[a-v0-9]{32}$/);
   assert.deepEqual([body.start, body.end], [{ dateTime: "2026-12-31T23:30:00", timeZone: "America/New_York" }, { dateTime: "2027-01-01T00:30:00", timeZone: "America/New_York" }]);
   assert.equal(toPlanEvent({ ...plan, done: true }, "America/New_York").body.summary, "✓ Night seder");
+});
+test("a goal finished at a time is sent where the timeline shows it, and still belongs to that day after midnight", () => {
+  assert.deepEqual(finishedPlan(new Date("2026-12-25T08:05:00Z"), 15), { date: "2026-12-25", time: "07:50", day: "2026-12-25" });
+  const late = toPlanEvent({ ...plan, ...finishedPlan(new Date("2026-12-26T00:10:00Z"), 30), minutes: 30, done: true }, "America/New_York").body;
+  assert.deepEqual([late.start, late.end].map(x => (x as { dateTime: string }).dateTime), ["2026-12-25T23:40:00", "2026-12-26T00:10:00"]);
+  assert.equal((late.extendedProperties as { private: { besederDate: string } }).private.besederDate, "2026-12-26");
 });
 test("only what changed is sent, and past days and other people's events are left alone", () => {
   const same = toPlanEvent(plan, "UTC"), moved = toPlanEvent({ ...plan, id: "b", time: "20:00" }, "UTC"), fresh = toPlanEvent({ ...plan, id: "c" }, "UTC");
