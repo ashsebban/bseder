@@ -170,7 +170,7 @@ export function NearbyMinyanim({ storageScope, prayer, date, origin: fallback, b
                 <Star className="h-5 w-5" fill={favorite?"currentColor":"none"}/>
               </button>
             </div>
-            {!grouped && first && (first.tight || first.conflict) && <p className="mt-1.5 inline-block rounded-lg bg-brand/10 px-2 py-1 text-xs font-semibold text-text">{[first.tight&&"Travel time is tight",first.conflict&&"Calendar conflict"].filter(Boolean).join(" · ")}</p>}
+            {!grouped && first && (first.tight || first.conflict) && <p className="mt-1.5 inline-block rounded-lg bg-info/10 px-2 py-1 text-xs font-semibold text-text">{[first.tight&&"Travel time is tight",first.conflict&&"Calendar conflict"].filter(Boolean).join(" · ")}</p>}
             {show && <div className="mt-2 flex flex-wrap gap-1.5">
               {!times.length && <span className="text-xs">No upcoming times listed.</span>}
               {times.map(({o,conflict,tight,fits})=>fits && <button type="button" key={o.key} onClick={()=>choose(o)}

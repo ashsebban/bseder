@@ -55,21 +55,21 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
           <dl className="mt-3 divide-y divide-line/60">
             {block.candles.map(c => (
               <div key={c.date.toISOString()} className="flex items-center gap-3 py-3">
-                <Flame className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+                <Flame className="h-5 w-5 shrink-0 text-info" aria-hidden="true" />
                 <dt className="min-w-0 flex-1 text-sm text-text">
                   <span className="block font-semibold">{c.afterNightfall ? "Light candles after" : "Candle lighting"}</span>
                   <span className="text-text-muted">{weekday(c.date)} · {countdown(c.date, today)}</span>
                 </dt>
-                <dd className="text-xl font-bold tabular-nums text-brand">{c.time}</dd>
+                <dd className="text-xl font-bold tabular-nums text-info">{c.time}</dd>
               </div>
             ))}
             <div className="flex items-center gap-3 py-3">
-              <Moon className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+              <Moon className="h-5 w-5 shrink-0 text-info" aria-hidden="true" />
               <dt className="min-w-0 flex-1 text-sm text-text">
                 <span className="block font-semibold">Havdalah</span>
                 <span className="text-text-muted">{weekday(block.ends.date)} · {countdown(block.ends.date, today)}</span>
               </dt>
-              <dd className="text-xl font-bold tabular-nums text-brand">{block.ends.time}</dd>
+              <dd className="text-xl font-bold tabular-nums text-info">{block.ends.time}</dd>
             </div>
           </dl>
           <p className="border-t border-line/60 pt-3 text-xs leading-relaxed text-text-muted">
@@ -162,7 +162,7 @@ function PrepList({ blockKey, storageScope }: { blockKey: string; storageScope: 
               <label className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 py-2 text-sm">
                 <input type="checkbox" checked={done} className="peer sr-only"
                   onChange={() => update({ ...list, done: done ? list.done.filter(id => id !== item.id) : [...list.done, item.id] })} />
-                <span aria-hidden="true" className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-md border peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40", done ? "border-brand bg-brand text-white" : "border-line")}>
+                <span aria-hidden="true" className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-md border peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40", done ? "border-progress bg-progress text-onProgress" : "border-line")}>
                   {done && <Check className="h-4 w-4" />}
                 </span>
                 <span className={cn("min-w-0 break-words", done ? "text-text-muted line-through" : "text-text")}>{item.text}</span>

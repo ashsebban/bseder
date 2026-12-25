@@ -28,7 +28,7 @@ function apply(p:Preference){
  else if(root.dataset.appearance!==mode)root.dataset.celestialMotion="on";
  if(theme.art)root.dataset.themeArt="custom";else delete root.dataset.themeArt;
  root.dataset.colorRoles="balanced";root.dataset.appearance=mode;root.dataset.theme=name;
- for(const [css,value] of Object.entries(cssColors(themeTokens(theme[mode],dark,theme.change?.[mode]),dark)))root.style.setProperty("--color-"+css,value);
+ for(const [css,value] of Object.entries(cssColors(themeTokens(theme[mode],dark,theme.change?.[mode],theme.know?.[mode]),dark)))root.style.setProperty("--color-"+css,value);
  rememberAppearancePaint(p.mode,dark);
 }
 function save(next:Preference){

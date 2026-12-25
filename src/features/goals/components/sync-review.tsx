@@ -61,7 +61,7 @@ export function SyncReview({
         >
           <div className="mb-4 space-y-2">
             <p className="text-sm font-semibold">{differences.length-remaining} of {differences.length} reviewed</p>
-            <div className="h-1.5 overflow-hidden rounded-full bg-track"><div className="h-full bg-brand" style={{width:100*(1-remaining/differences.length)+"%"}}/></div>
+            <div className="h-1.5 overflow-hidden rounded-full bg-track"><div className="h-full bg-progress" style={{width:100*(1-remaining/differences.length)+"%"}}/></div>
             <p className="text-sm text-text-muted">Choose a version for each change. Both copies stay as they are until you confirm.</p>
           </div>
           <div className="space-y-3">

@@ -25,6 +25,7 @@
   --color-brand-foreground: 255 255 255;
   --color-brand-text: 37 99 235;
   --color-brand-soft: 221 232 254;
+  --color-brand-wash: 233 239 253;
   --color-button-2: 255 255 255;
   --color-button-2-foreground: 23 32 51;
   --color-selection-solid: 37 99 235;
@@ -34,6 +35,11 @@
   --color-progress-solid: 37 99 235;
   --color-progress-foreground: 255 255 255;
   --color-progress-track: 225 226 228;
+  --color-progress-ring: 23 32 51;
+  --color-progress-small: 32 75 169;
+  --color-info: 37 99 235;
+  --color-info-solid: 37 99 235;
+  --color-info-soft: 221 232 254;
   --color-secondary-solid: 232 240 254;
   --color-secondary-foreground: 23 32 51;
   --color-secondary: 94 101 113;

@@ -107,7 +107,7 @@ function Plan({ plan, previous, meals, update }: { plan: ShabbosPlan; previous: 
 }
 
 function Heading({ icon, children }: { icon: ReactNode; children: ReactNode }) {
-  return <h3 className="flex items-center gap-2 text-base font-bold text-text"><span aria-hidden="true" className="text-brand">{icon}</span>{children}</h3>;
+  return <h3 className="flex items-center gap-2 text-base font-bold text-text"><span aria-hidden="true" className="text-info">{icon}</span>{children}</h3>;
 }
 function Remove({ what, onClick }: { what: string; onClick: () => void }) {
   return <button type="button" aria-label={`Remove ${what}`} onClick={onClick} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-muted hover:text-text"><X className="h-4 w-4" aria-hidden="true" /></button>;
@@ -120,7 +120,7 @@ function Ticks({ items, onChange }: { items: PlanItem[]; onChange: (items: PlanI
         <li key={item.id} className="flex items-center">
           <label className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 py-2 text-base">
             <input type="checkbox" checked={item.done} className="peer sr-only" onChange={() => onChange(items.map(i => i.id === item.id ? { ...i, done: !i.done } : i))} />
-            <span aria-hidden="true" className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40", item.done ? "border-brand bg-brand text-white" : "border-line")}>
+            <span aria-hidden="true" className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40", item.done ? "border-progress bg-progress text-onProgress" : "border-line")}>
               {item.done && <Check className="h-4 w-4" />}
             </span>
             <span className={cn("min-w-0 break-words", item.done ? "text-text-muted line-through" : "text-text")}>{item.text}</span>

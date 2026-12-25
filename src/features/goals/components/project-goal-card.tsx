@@ -20,7 +20,7 @@ function ProjectProgressBar({
   return (
     <div className="relative h-2 w-full rounded-full bg-track">
       <div
-        className="h-full rounded-full bg-brand transition-all duration-300"
+        className="h-full rounded-full bg-progress transition-all duration-300"
         style={{ width: `${pct}%` }}
       />
       {milestones?.map((m) => {
@@ -196,7 +196,7 @@ export function ProjectGoalCard({
         <span className="text-text-muted">
           {current}{unit ? ` ${unit}` : ""} / {target}{unit ? ` ${unit}` : ""}
         </span>
-        <span className={cn("font-semibold", pct >= 100 ? "text-success" : "text-brand")}>
+        <span className={cn("font-semibold", pct >= 100 ? "text-success" : "text-info")}>
           {pct}%
         </span>
       </div>

@@ -264,7 +264,7 @@ export function OccurrenceItem({
             // In a narrow week column the label would push out the name; the red row already shows it.
             <GoalStatusPill className={cn("checklist-badge", density === "compact" && status === "missed" && "xl:sr-only")} status={status} />
           ) : timeLabel ? (
-            <span className={cn("checklist-slot shrink-0 rounded-full border border-brand/15 bg-brand/[0.08] px-2 py-[2px] text-[11px] font-semibold text-brand", density === "compact" && "md:hidden")}>
+            <span className={cn("checklist-slot shrink-0 rounded-full border border-info/15 bg-info/[0.08] px-2 py-[2px] text-[11px] font-semibold text-info", density === "compact" && "md:hidden")}>
               {timeLabel}
             </span>
           ) : null}

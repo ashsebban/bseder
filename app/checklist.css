@@ -55,7 +55,7 @@ html[data-appearance="dark"] .checklist-item .checklist-check[aria-pressed="fals
   border-color: var(--ring);
 }
 html[data-appearance="dark"][data-theme] .checklist-item .checklist-check[aria-pressed="true"] {
-  background: rgb(var(--color-brand-text, var(--color-text)));
+  background: rgb(var(--color-info));
   border-color: transparent;
 }
 html[data-appearance="dark"][data-theme] .checklist-item .checklist-check[aria-pressed="true"] > svg {
@@ -79,7 +79,7 @@ html[data-appearance="dark"] .checklist-item :is(.checklist-badge, .checklist-sl
   letter-spacing: 0;
 }
 html[data-appearance="dark"] .checklist-item .checklist-slot {
-  --signal: rgb(var(--color-brand-text, var(--color-text)));
+  --signal: rgb(var(--color-info));
 }
 @media (hover: hover) {
   html[data-appearance="dark"][data-theme] .checklist-item:not(.checklist-dragging):hover,
@@ -98,5 +98,5 @@ html[data-appearance="dark"] .checklist-item .checklist-slot {
 }
 html[data-appearance="dark"][data-theme] .day-checklist .checklist-section.text-success,
 html[data-appearance="dark"] .checklist-item .checklist-name + svg {
-  color: rgb(var(--color-brand-text, var(--color-text)));
+  color: rgb(var(--color-info));
 }

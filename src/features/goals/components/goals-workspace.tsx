@@ -545,7 +545,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
                 className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-surface/60"
               >
                 <span className="min-w-0">
-                  <span className="block border-l-2 border-brand/30 pl-2 text-xs font-semibold uppercase tracking-[0.22em] text-brand">
+                  <span className="block border-l-2 border-info/30 pl-2 text-xs font-semibold uppercase tracking-[0.22em] text-info">
                     From {CADENCE_CONFIG[cadence].label} Goals
                   </span>
                   <span className="mt-1 block pl-2 text-xs font-medium text-text-subtle">
@@ -632,7 +632,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
           <div className="space-y-3">
             <p className="text-lg font-semibold text-text">{fastYear.done} of {fastYear.total} fasts recorded{fastYear.total ? " · "+Math.round(100*fastYear.done/fastYear.total)+"%" : ""}</p>
             <div className="flex gap-1.5" aria-hidden="true">
-              {fastYear.days.map(day => <span key={day.date} className={"h-2 flex-1 rounded-full " + (day.done ? "bg-brand" : "bg-line")} />)}
+              {fastYear.days.map(day => <span key={day.date} className={"h-2 flex-1 rounded-full " + (day.done ? "bg-progress" : "bg-line")} />)}
             </div>
             <p className="text-sm text-text-muted">Check off each fast you observed. Upcoming dates unlock on the day.</p>
             <div className="divide-y divide-line rounded-2xl border border-line px-3">

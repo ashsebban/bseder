@@ -279,7 +279,7 @@ export function GoalPill({
     : missedCount > 0
     ? "bg-penalty"
     : completedCount > 0
-    ? "bg-brand"
+    ? "bg-progress"
     : plannedCount > 0
     ? "bg-planned"
     : "bg-surfaceMuted";
@@ -328,7 +328,7 @@ export function GoalPill({
           className="mt-0.5"
           heightClassName="h-[5px]"
           segments={[
-            { key: "done", widthPct: completedPct, className: allDone ? "bg-success" : "bg-brand" },
+            { key: "done", widthPct: completedPct, className: allDone ? "bg-success" : "bg-progress" },
             { key: "missed", widthPct: missedPct, className: "bg-penalty" },
             { key: "pending", widthPct: pendingPct, className: "bg-planned" },
           ]}

@@ -92,7 +92,7 @@ export function CompletionSheet({title, day, duration, havdalah, onSave, onClose
         </div>
         <div role="status" className="text-xs font-normal leading-relaxed text-text-muted">
           {finish && !validEnd ? "Choose a finish time that has already passed." : !validDuration ? "Enter 1–1,440 minutes." : finish ?
-            <span className="block rounded-2xl bg-brand/10 px-3 py-2 text-center text-sm font-semibold tabular-nums text-text">{toIsoDate(start)!==date ? dayName(toIsoDate(start))+" " : ""}{clock(start)} – {clock(end)} · {mins} min</span> :
+            <span className="block rounded-2xl bg-info/10 px-3 py-2 text-center text-sm font-semibold tabular-nums text-text">{toIsoDate(start)!==date ? dayName(toIsoDate(start))+" " : ""}{clock(start)} – {clock(end)} · {mins} min</span> :
             "Set a finish time to show this on your timeline."}
         </div>
       </div>

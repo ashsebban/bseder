@@ -14,6 +14,7 @@ export const TOKENS = {
   "secondary-button": "Other buttons", "on-secondary-button": "Text on other buttons",
   selected: "The chosen tab or day", "on-selected": "Text on the chosen tab",
   nav: "The page you are on, in the menu", "on-nav": "Its text",
+  info: "Things you read, such as times: words and icons", "info-solid": "The same color as it is", "info-soft": "Behind them",
   progress: "Filled part of progress bars", "progress-track": "Empty part of progress bars",
   "label-1": "Solid label, first color", "on-label-1": "Text on it", "label-2": "Solid label, second color", "on-label-2": "Text on it",
   "highlight-1": "First highlight: text and icons", "highlight-1-soft": "First highlight: background",
@@ -59,11 +60,12 @@ function fromLch([light, strength, hue]: LCH): string {
   }
 }
 /** The same color, darker or lighter only as far as it takes to read it on all of these. */
-function readable(color: string, on: readonly string[], minimum = READABLE) {
+function readable(color: string, on: readonly string[], minimum = READABLE, richer = 1) {
   const works = (c: string) => on.every(back => contrast(c, back) >= minimum);
   const darker = Math.min(...on.map(back => contrast(BLACK, back))) >= Math.min(...on.map(back => contrast(WHITE, back)));
   if (works(color)) return color;
-  const [light, strength, hue] = lch(color), end = darker ? 0.1 : 1;
+  // `richer` adds color on the way: a pale green that is only made darker turns to mud.
+  const [light, pale, hue] = lch(color), strength = pale * (darker ? richer : 1), end = darker ? 0.1 : 1;
   for (let step = 1; step <= 40; step += 1) { const c = fromLch([light + ((end - light) * step) / 40, strength, hue]); if (works(c)) return c; }
   return darker ? BLACK : WHITE;
 }
@@ -73,24 +75,32 @@ function apart(a: string, b: string) {
   return Math.min(c1, c2) < 0.035 ? 0 : Math.min(turn, 360 - turn);
 }
 /** A soft background that still looks like its color. */
-function tint(card: string, color: string, dark: boolean, deeper = 0) {
+function tint(card: string, color: string, dark: boolean, deeper = 0, lively = false) {
   const [light] = lch(card), [, strength, hue] = lch(color);
   // Two that need care. Pale brown looks pink unless it is quieter. Dark gold looks like mud unless it is quieter and warmer.
-  const brown = hue > 0.55 && hue < 1.3 && strength < 0.12, gold = dark && hue > 0.9 && hue < 2.1;
-  const kept = strength < 0.02 ? strength : brown ? (dark ? 0.038 : 0.03) : gold ? 0.045 : dark ? Math.min(0.095, Math.max(0.065, strength * 0.6)) : Math.min(0.06, Math.max(0.045, strength * 0.4));
+  const brown = hue > 0.55 && hue < 1.3 && strength < 0.12, gold = dark && hue > 0.9 && hue < (lively ? 1.9 : 2.1);
+  const kept = strength < 0.02 ? strength : brown ? (dark ? 0.038 : 0.03) : gold ? 0.045 : dark ? Math.min(0.095, Math.max(lively ? 0.085 : 0.065, strength * 0.6)) : Math.min(lively ? 0.075 : 0.06, Math.max(lively ? 0.06 : 0.045, strength * (lively ? 0.6 : 0.4)));
   return fromLch([dark ? light + 0.09 + deeper : light - 0.07 - deeper, kept, gold && !brown ? hue - 0.3 : brown && !dark ? Math.min(hue + 0.25, 1.3) : hue]);
 }
 const onto = (fill: string, ink: string) => contrast(ink, fill) >= READABLE ? ink : contrast(WHITE, fill) >= READABLE ? WHITE : "#000000";
 
-export function themeTokens([page, card, primary, first, ink, second]: BaseColors, dark: boolean, overrides: Overrides = {}): ThemeTokens {
+/**
+ * `know` is the theme's second color: things you know, such as the page you are on, times, progress and done. The main color is
+ * for things you do. Each theme picks it by hand. One that hasn't yet uses its main color for both, as every theme used to.
+ */
+export function themeTokens([page, card, primary, first, ink, second]: BaseColors, dark: boolean, overrides: Overrides = {}, know?: string): ThemeTokens {
   const soft = mix(card, ink, dark ? 0.07 : 0.04);
   const back = [page, card, soft];
-  const meaning = (color: string) => { const under = tint(card, color, dark); return [readable(color, [...back, under]), under] as const; };
+  const meaning = (color: string) => { const under = tint(card, color, dark, 0, Boolean(know)); return [readable(color, [...back, under]), under] as const; };
   // The second highlight is whichever color is further from the main one, so two things side by side look different.
   // In a theme of all one color, such as Techelet, it is a deeper shade instead.
-  const other = apart(first, primary) > apart(second, primary) + 15 ? first : second;
-  const one = tint(card, primary, dark), two = tint(card, other, dark, apart(other, primary) < 25 ? 0.05 : 0);
-  const solids = { "success-solid": dark ? "#7ED3A1" : "#27805F", "warning-solid": dark ? "#F5C36E" : "#E08A0B", "missed-solid": dark ? "#F88787" : "#DC2626" };
+  const other = know ?? (apart(first, primary) > apart(second, primary) + 15 ? first : second);
+  const lively = Boolean(know);
+  const one = tint(card, primary, dark, 0, lively), two = tint(card, other, dark, apart(other, primary) < 25 ? 0.05 : 0, lively);
+  const track = mix(card, ink, dark ? 0.22 : 0.13);
+  // A pale second color is lovely behind the menu, but a thin bar or a tick in it would vanish, so those are a little stronger.
+  const bar = know ? readable(know, [card, track], 2.4, 1.4) : primary;
+  const solids = { "success-solid": know ? bar : dark ? "#7ED3A1" : "#27805F", "warning-solid": dark ? "#F5C36E" : "#E08A0B", "missed-solid": dark ? "#F88787" : "#DC2626" };
   const [success, successSoft] = meaning(solids["success-solid"]);
   const [warning, warningSoft] = meaning(solids["warning-solid"]);
   const [missed, missedSoft] = meaning(solids["missed-solid"]);
@@ -101,10 +111,11 @@ export function themeTokens([page, card, primary, first, ink, second]: BaseColor
     primary, "on-primary": onto(primary, ink), link: readable(primary, back),
     "secondary-button": card, "on-secondary-button": readable(ink, back),
     selected: primary, "on-selected": onto(primary, ink),
-    nav: primary, "on-nav": onto(primary, ink), progress: primary, "progress-track": mix(card, ink, dark ? 0.22 : 0.13),
-    "label-1": first, "on-label-1": onto(first, ink), "label-2": second, "on-label-2": onto(second, ink),
+    nav: know ?? primary, "on-nav": onto(know ?? primary, ink), progress: bar, "progress-track": track,
+    info: know ? readable(know, [...back, two], READABLE, 1.4) : readable(primary, back), "info-solid": know ?? primary, "info-soft": know ? two : one,
+    "label-1": know ?? first, "on-label-1": onto(know ?? first, ink), "label-2": second, "on-label-2": onto(second, ink),
     "highlight-1": readable(primary, [...back, one]), "highlight-1-soft": one,
-    "highlight-2": readable(other, [...back, two]), "highlight-2-soft": two,
+    "highlight-2": readable(other, [...back, two], READABLE, know ? 1.4 : 1), "highlight-2-soft": two,
     ...solids, success, "success-soft": successSoft, warning, "warning-soft": warningSoft, missed, "missed-soft": missedSoft,
   };
   const result = { ...tokens };
@@ -127,17 +138,23 @@ const ON: [Token, Token][] = [["primary", "on-primary"], ["secondary-button", "o
 
 /** The CSS names the pages use, as "r g b". A few in-between shades are worked out from the list here. */
 export function cssColors(t: ThemeTokens, dark: boolean) {
+  const twoColors = t["info-solid"] !== t.primary;
   const back = [t.page, t.card, t["card-soft"]];
-  const family = (color: string) => { const soft = tint(t.card, color, dark); return { soft, line: mix(soft, color, 0.3), text: readable(color, [...back, soft]) }; };
+  const family = (color: string) => { const soft = tint(t.card, color, dark, 0, twoColors); return { soft, line: mix(soft, color, 0.3), text: readable(color, [...back, soft]) }; };
   const [one, two] = [family(t["label-1"]), family(t["label-2"])];
   const colors: Record<string, string> = {
     canvas: t.page, surface: t.card, "surface-muted": t["card-soft"], line: t.border, "line-strong": t["border-strong"],
     text: t.text, "text-muted": t["text-quiet"], "text-subtle": t["text-quiet"], shadow: t.shadow,
     brand: t.primary, "brand-strong": mix(t.primary, dark ? WHITE : BLACK, 0.12), "brand-foreground": t["on-primary"],
     "brand-text": t.link, "brand-soft": t["highlight-1-soft"],
+    // Behind Shabbos in the month and things on the schedule. Half the soft color, because a little pink over pale green is gray.
+    "brand-wash": twoColors ? mix(t.card, t["highlight-1-soft"], 0.5) : mix(t.card, t.primary, 0.1),
     "button-2": t["secondary-button"], "button-2-foreground": t["on-secondary-button"],
     "selection-solid": t.selected, "selection-foreground": t["on-selected"], "nav-solid": t.nav, "nav-foreground": t["on-nav"],
     "progress-solid": t.progress, "progress-foreground": onto(t.progress, t.text), "progress-track": t["progress-track"],
+    // Until every theme has its second color, the ones without keep their old ring and small bars.
+    "progress-ring": twoColors ? t.progress : t.text, "progress-small": twoColors ? t.progress : mix(t.progress, t.text, 0.36),
+    info: t.info, "info-solid": t["info-solid"], "info-soft": t["info-soft"],
     "secondary-solid": t["label-1"], "secondary-foreground": t["on-label-1"], secondary: one.text, "secondary-ink": one.text, "secondary-soft": one.soft, "secondary-line": one.line,
     "tertiary-solid": t["label-2"], "tertiary-foreground": t["on-label-2"], tertiary: t["highlight-2"], "tertiary-ink": t["highlight-2"], "tertiary-soft": t["highlight-2-soft"], "tertiary-line": two.line,
     planned: t["border-strong"], penalty: t["missed-solid"], urgent: t.warning, "urgent-soft": t["warning-soft"],
@@ -156,6 +173,9 @@ export function unreadable(t: ThemeTokens) {
     ...(["text", "text-quiet"] as const).flatMap(x => (["page", "card", "card-soft", "highlight-1-soft", "highlight-2-soft"] as const).map((y): [Token, Token] => [x, y])),
     ...ON.map(([fill, text]): [Token, Token] => [text, fill]),
     ...(["page", "card"] as const).map((y): [Token, Token] => ["link", y]),
+    ["info", "page"], ["info", "card"],
+    // A theme without a second color yet keeps its old link color here, which was only ever made for the page and cards.
+    ...(t["info-solid"] !== t.primary ? [["info", "info-soft"] as [Token, Token]] : []),
     ...(["highlight-1", "highlight-2", "success", "warning", "missed"] as const).flatMap((x): [Token, Token][] => [[x, "card"], [x, `${x}-soft`]]),
   ];
   return pairs.filter(([text, fill]) => contrast(t[text], t[fill]) < READABLE).map(([text, fill]) => `${text} on ${fill}`);

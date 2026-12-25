@@ -1,9 +1,10 @@
 // The themes: six colors for light and six for dark, in the order [page, card, primary, highlight 1, text, highlight 2].
 // `change` holds the few places a theme differs from the template in lib/theme-tokens.ts (see docs/DESIGN.md).
+// `know` is the second color, for things you know: the page you are on, times, progress and done (see docs/DESIGN.md).
 // `art` themes have their own pictures in app/*.css.
 import type { BaseColors, Overrides } from "../lib/theme-tokens";
 
-export type Theme = { name: string; description: string; light: BaseColors; dark: BaseColors; art?: true; change?: { light?: Overrides; dark?: Overrides } };
+export type Theme = { name: string; description: string; light: BaseColors; dark: BaseColors; know?: { light: `#${string}`; dark: `#${string}` }; art?: true; change?: { light?: Overrides; dark?: Overrides } };
 export type Collection = { name: string; description: string; themes: Theme[] };
 
 export const catalog: Collection[] = [
@@ -233,7 +234,8 @@ export const catalog: Collection[] = [
         dark: ["#302319", "#493725", "#F2CD83", "#E1C6A0", "#FFF1D7", "#C79B59"] },
       { name: "Fig", description: "Pistachio, raspberry and fig purple", art: true,
         light: ["#E8F1D3", "#F8FBEF", "#B44778", "#B8D18A", "#56334F", "#EBA0B9"],
-        dark: ["#301C35", "#49304D", "#F0A0C2", "#C6DD91", "#FCECF5", "#A8C779"] },
+        dark: ["#301C35", "#49304D", "#F0A0C2", "#C6DD91", "#FCECF5", "#A8C779"],
+        know: { light: "#B8D18A", dark: "#C6DD91" } },
       { name: "Vineyard", description: "Vineyard purple and silvery olive", art: true,
         light: ["#E9EDDC", "#F7F8F0", "#79479F", "#B4C28F", "#483254", "#C9ADE2"],
         dark: ["#252132", "#3B3248", "#D0A8F0", "#B8C99A", "#F5EDF9", "#8EAA70"] },

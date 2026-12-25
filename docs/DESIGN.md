@@ -43,6 +43,10 @@ now. Shuls, Mikvahs, Shabbos, Settings and Admin are next.
 
 Pages use names. Each theme fills the names in, so a new theme never means changing a page.
 
+**Two colors, two jobs.** The main color is for things you **do**: buttons, tabs, the day you picked, links, the + button.
+The second is for things you **know**: the page you are on in the menu, times, progress, done. If it is both, such as a
+minyan time you tap to choose, it is something you do.
+
 | For | Use |
 | --- | --- |
 | Behind everything, cards, quiet areas | `bg-canvas`, `bg-surface`, `bg-surfaceMuted` |
@@ -50,19 +54,23 @@ Pages use names. Each theme fills the names in, so a new theme never means chang
 | Lines and card edges; boxes you type in or tick | `border-line`; `border-line-strong` |
 | The main button; other buttons | `bg-brand text-onBrand`; `bg-button2 text-onButton2` |
 | Links and icons you tap | `text-brand` |
+| Times and other things you read, and their icons | `text-info`, on `bg-info-soft` |
+| Things on the schedule | `bg-brand-wash` |
 | Telling things apart, decoration | `-soft` backgrounds with their words: `brand`, `accent`, `secondary` |
 | Done | `bg-success text-onSuccess` for ticks and bars, `bg-success-soft text-success` for labels |
 | Due soon; missed, errors, delete | the same with `warning`; the same with `destructive` |
-| The empty part of a progress bar | `bg-track` |
+| A progress bar, and its empty part | `bg-progress`, `bg-track` |
 | Behind an open sheet | `bg-shade/40` |
 
 `warning` only means something needs attention. For decoration use `accent`.
 
 **How a theme gets its colors.** `src/features/settings/content/themes.ts` gives each theme six colors for light and six for
-dark. `src/features/settings/lib/theme-tokens.ts` works out the whole list from those and keeps words readable.
+dark, and its second color as `know`. `src/features/settings/lib/theme-tokens.ts` works out the whole list from those and
+keeps words readable. Pick `know` by hand and look at it. Until a theme has one, its main color does both jobs.
 
 **Choosing a theme's colors.** Take all six from what its picture is about, not from a detail. Jerusalem is stone and gold, so
-its tiles are too, even though the picture has a few green trees. When a theme is about one color, use two shades of it.
+its tiles are too, even though the picture has a few green trees. Flowers have green leaves, so a flower theme can have a
+little green, but as a small accent, not as its second color. When a theme is about one color, use two shades of it.
 
 **Changing one thing in one theme.** Add it to that theme's `change`. The names are in `TOKENS`:
 
@@ -73,8 +81,8 @@ change: { light: { "secondary-button": "primary", "missed-solid": "#A03A5C" } }
 The first makes every secondary button look like the main one. The second gives missed its own red, and the words and
 background for missed follow from it.
 
-Add one only if someone would miss it, such as silver for done in Kiddush. The main color means "chosen" or "progress" in
-every theme, so the menu highlight and progress bars don't get their own. If many themes need the same change, fix the template.
+Add one only if someone would miss it, such as silver for done in Kiddush. The menu highlight, progress and done come from
+`know`, so they don't get their own. If many themes need the same change, fix the template.
 
 **What keeps its own colors:** pictures of real things, such as the notes paper, a candle flame and the sky in Zmanim, and
 the art in `app/*.css`.

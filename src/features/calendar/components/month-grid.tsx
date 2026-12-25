@@ -131,7 +131,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                           {day.dayNumber}
                         </div>
                         {showMeta && meta?.hebrewDateLabel && (
-                          <p lang="he" dir="rtl" className={cn("mt-0.5 w-full px-[3px] text-center text-[11px] leading-[14px] [overflow-wrap:anywhere] md:mt-1 md:px-0 md:text-left md:text-xs",rosh?"font-semibold text-brand":"text-text-muted")}>
+                          <p lang="he" dir="rtl" className={cn("mt-0.5 w-full px-[3px] text-center text-[11px] leading-[14px] [overflow-wrap:anywhere] md:mt-1 md:px-0 md:text-left md:text-xs",rosh?"font-semibold text-info":"text-text-muted")}>
                             <span className="whitespace-pre-line md:hidden">
                               {compactHebrew
                                 ? monthCellHebrewLabel(days, days.indexOf(day), showOutsideMonthDays)
@@ -158,7 +158,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                       </p>
                     )}
                     {!isParsha && meta?.parsha && showMeta && (
-                      <p className="mt-0.5 hidden truncate text-[11px] font-medium leading-tight text-brand/60 md:block">
+                      <p className="mt-0.5 hidden truncate text-[11px] font-medium leading-tight text-info/60 md:block">
                         {meta.parsha}
                       </p>
                     )}
