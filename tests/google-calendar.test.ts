@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { eventsOn, toEvent, type GoogleEvent } from "../src/features/google-calendar/lib/events";
+import { dateIn, isTimeZone, planChanges, toPlanEvent, type Plan } from "../src/features/google-calendar/lib/plans";
 import { open, seal } from "../src/features/google-calendar/lib/token-box";
 
 const at = (iso: string) => new Date(iso).toISOString(); // no zone: this machine's clock, like the app
@@ -36,4 +37,25 @@ test("the saved key opens only for its own account and secret", () => {
   assert.equal(open(sealed, "user-2", "secret"), null);
   assert.equal(open(sealed, "user-1", "other"), null);
   assert.equal(open("junk", "user-1", "secret"), null);
+});
+
+const plan: Plan = { id: "0b0f7c1e-1111-4222-8333-944455556666", date: "2026-12-31", time: "23:30", minutes: 60, title: "Night seder", location: null, done: false };
+test("a plan becomes a Google event on the same clock time, even past midnight", () => {
+  const { id, body } = toPlanEvent(plan, "America/New_York");
+  assert.match(id, /^[a-v0-9]{32}$/);
+  assert.deepEqual([body.start, body.end], [{ dateTime: "2026-12-31T23:30:00", timeZone: "America/New_York" }, { dateTime: "2027-01-01T00:30:00", timeZone: "America/New_York" }]);
+  assert.equal(toPlanEvent({ ...plan, done: true }, "America/New_York").body.summary, "✓ Night seder");
+});
+test("only what changed is sent, and past days and other people's events are left alone", () => {
+  const same = toPlanEvent(plan, "UTC"), moved = toPlanEvent({ ...plan, id: "b", time: "20:00" }, "UTC"), fresh = toPlanEvent({ ...plan, id: "c" }, "UTC");
+  const mark = (same.body.extendedProperties as { private: { beseder: string } }).private.beseder;
+  const changes = planChanges([same, moved, fresh], [
+    { id: same.id, mark, date: "2026-12-31" }, { id: "b", mark: "old", date: "2026-12-31" },
+    { id: "gone", mark: "x", date: "2026-12-30" }, { id: "past", mark: "x", date: "2026-12-29" }, { id: "theirs" },
+  ], "2026-12-30");
+  assert.deepEqual([changes.add.map(e => e.id), changes.change.map(e => e.id), changes.remove], [["c"], ["b"], ["gone"]]);
+});
+test("today is worked out in the person's own time zone", () => {
+  assert.equal(dateIn("America/New_York", new Date("2026-12-25T03:00:00Z")), "2026-12-24");
+  assert.deepEqual(["Asia/Jerusalem", "Mars/Base", "", null].map(isTimeZone), [true, false, false, false]);
 });

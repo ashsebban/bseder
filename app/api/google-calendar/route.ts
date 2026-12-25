@@ -3,14 +3,14 @@ import { z } from "zod";
 import { ApiRouteError, readJsonBody, withApiHandler } from "@/lib/api-route";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/require-auth";
-import { disconnect, googleConfig, GoogleDisconnected, listCalendars } from "@/features/google-calendar/lib/google";
+import { disconnect, googleConfig, getStatus, GoogleDisconnected } from "@/features/google-calendar/lib/google";
 
 /** Whether Google Calendar is set up and connected, and which calendars there are. */
 export const GET = withApiHandler(async () => {
   const { user } = await requireAuth();
   if (!googleConfig()) return NextResponse.json({ available: false, calendars: null });
   try {
-    return NextResponse.json({ available: true, calendars: await listCalendars(user.id) });
+    return NextResponse.json({ available: true, ...await getStatus(user.id) });
   } catch (error) {
     if (error instanceof GoogleDisconnected) return NextResponse.json({ available: true, calendars: null, ended: true });
     throw error;
@@ -28,6 +28,5 @@ export const PUT = withApiHandler(async (request) => {
 
 export const DELETE = withApiHandler(async () => {
   const { user } = await requireAuth();
-  await disconnect(user.id);
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ removed: await disconnect(user.id) });
 }, { label: "api/google-calendar DELETE" });

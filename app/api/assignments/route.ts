@@ -1,5 +1,6 @@
 import { completionReason } from "@/features/calendar/lib/completion-log";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { copyPlans } from "@/features/google-calendar/lib/google";
 import { randomUUID, createHash } from "node:crypto";
 import { validClientId, clientIdentity, indexClientIds } from "@/lib/scoped-client-id";
 import { Prisma } from "@prisma/client";
@@ -245,6 +246,7 @@ export const PUT = withApiHandler(async (request: Request) => {
     }
   }
 
+  after(() => copyPlans(userId));
   return NextResponse.json({ ok: true, revision });
 }, { label: "api/assignments PUT" });
 

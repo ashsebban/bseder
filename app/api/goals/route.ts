@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { copyPlans } from "@/features/google-calendar/lib/google";
 import { randomUUID, createHash } from "node:crypto";
 import { validClientId, clientIdentity, indexClientIds } from "@/lib/scoped-client-id";
 import { db } from "@/lib/db";
@@ -225,6 +226,7 @@ export const PUT = withApiHandler(async (request: Request) => {
     return revisionOf(await tx.goal.findMany({ where: { userId, deletedAt: null }, select: { id: true, updatedAt: true } }));
   }, { maxWait: 10_000, timeout: 30_000 });
 
+  after(() => copyPlans(userId));
   return NextResponse.json({ ok: true, revision });
 }, { label: "api/goals PUT" });
 

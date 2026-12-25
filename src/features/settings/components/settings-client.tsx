@@ -50,7 +50,7 @@ const SETTING_INDEX: {tab: Tab; label: string; keywords?: string; fallback?: str
   {tab:"Calendar",label:"Weekly parsha"},
   {tab:"Calendar",label:"Rosh Chodesh"},
   {tab:"Calendar",label:"Modern Jewish holidays"},
-  {tab:"Calendar",label:"Google Calendar",keywords:"sync connect events Gmail"},
+  {tab:"Calendar",label:"Google Calendar",keywords:"sync connect events Gmail copy plans send"},
   {tab:"Planning",label:"Time grid interval",keywords:"snap timeline"},
   {tab:"Planning",label:"New task duration",keywords:"schedule minutes"},
   {tab:"Planning",label:"Missed tasks",keywords:"forgive hide"},

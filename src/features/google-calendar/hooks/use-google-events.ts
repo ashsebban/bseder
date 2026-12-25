@@ -20,7 +20,7 @@ export function useGoogleEvents(userId: string, firstIso: string | null, lastIso
       to.setDate(to.getDate() + 1);
       loadedAt = Date.now();
       try {
-        const answer = await fetchApi<Answer>(`/api/google-calendar/events?${new URLSearchParams({ from: from.toISOString(), to: to.toISOString() })}`);
+        const answer = await fetchApi<Answer>(`/api/google-calendar/events?${new URLSearchParams({ from: from.toISOString(), to: to.toISOString(), timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone })}`);
         if (!stopped) setState({ key, events: answer.events, failed: false, partial: answer.partial });
       } catch {
         // Keep showing what was there; say so rather than let a busy day look free.
