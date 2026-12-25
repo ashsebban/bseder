@@ -56,6 +56,7 @@ minyan time you tap to choose, it is something you do.
 | Links and icons you tap | `text-brand` |
 | Times and other things you read, and their icons | `text-info`, on `bg-info-soft` |
 | Things on the schedule | `bg-brand-wash` |
+| Holidays on the calendar | `--color-holiday`, in `app/calendar-colors.css` |
 | Telling things apart, decoration | `-soft` backgrounds with their words: `brand`, `accent`, `secondary` |
 | Done | `bg-success text-onSuccess` for ticks and bars, `bg-success-soft text-success` for labels |
 | Due soon; missed, errors, delete | the same with `warning`; the same with `destructive` |

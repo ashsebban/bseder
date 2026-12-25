@@ -19,6 +19,7 @@ export const TOKENS = {
   "label-1": "Solid label, first color", "on-label-1": "Text on it", "label-2": "Solid label, second color", "on-label-2": "Text on it",
   "highlight-1": "First highlight: text and icons", "highlight-1-soft": "First highlight: background",
   "highlight-2": "Second highlight: text and icons", "highlight-2-soft": "Second highlight: background",
+  holiday: "Holidays on the calendar", "on-holiday": "Their names",
   success: "Done: words", "success-solid": "Done: ticks and bars", "success-soft": "Behind done",
   warning: "Due soon: words", "warning-solid": "Due soon: bars", "warning-soft": "Behind due soon",
   missed: "Missed, errors, delete: words", "missed-solid": "Missed: bars", "missed-soft": "Behind missed",
@@ -107,6 +108,7 @@ export function themeTokens([page, card, primary, first, ink, second]: BaseColor
   const [success, successSoft] = meaning(solids["success-solid"]);
   const [warning, warningSoft] = meaning(solids["warning-solid"]);
   const [missed, missedSoft] = meaning(solids["missed-solid"]);
+  const holiday = know ? two : tint(card, first, dark);
   const tokens: ThemeTokens = {
     page, card, "card-soft": soft,
     text: readable(ink, [...back, one, two]), "text-quiet": readable(mix(ink, card, 0.26), [...back, one, two]),
@@ -119,6 +121,7 @@ export function themeTokens([page, card, primary, first, ink, second]: BaseColor
     "label-1": know ?? first, "on-label-1": onto(know ?? first, ink), "label-2": second, "on-label-2": onto(second, ink),
     "highlight-1": readable(primary, [...back, one]), "highlight-1-soft": one,
     "highlight-2": readable(other, [...back, two], READABLE, know ? 1.4 : 1), "highlight-2-soft": two,
+    holiday, "on-holiday": know ? readable(know, [...back, two], READABLE, 1.4) : readable(first, [...back, holiday]),
     ...solids, success, "success-soft": successSoft, warning, "warning-soft": warningSoft, missed, "missed-soft": missedSoft,
   };
   const result = { ...tokens };
@@ -137,7 +140,7 @@ export function themeTokens([page, card, primary, first, ink, second]: BaseColor
   for (const [fill, text] of ON) if (overrides[fill] && !overrides[text]) result[text] = onto(result[fill], ink);
   return result;
 }
-const ON: [Token, Token][] = [["primary", "on-primary"], ["secondary-button", "on-secondary-button"], ["selected", "on-selected"], ["nav", "on-nav"], ["label-1", "on-label-1"], ["label-2", "on-label-2"]];
+const ON: [Token, Token][] = [["primary", "on-primary"], ["secondary-button", "on-secondary-button"], ["selected", "on-selected"], ["nav", "on-nav"], ["label-1", "on-label-1"], ["label-2", "on-label-2"], ["holiday", "on-holiday"]];
 
 /** The CSS names the pages use, as "r g b". A few in-between shades are worked out from the list here. */
 export function cssColors(t: ThemeTokens, dark: boolean) {
@@ -161,6 +164,7 @@ export function cssColors(t: ThemeTokens, dark: boolean) {
     info: t.info, "info-solid": t["info-solid"], "info-soft": t["info-soft"],
     "secondary-solid": t["label-1"], "secondary-foreground": t["on-label-1"], secondary: one.text, "secondary-ink": one.text, "secondary-soft": one.soft, "secondary-line": one.line,
     "tertiary-solid": t["label-2"], "tertiary-foreground": t["on-label-2"], tertiary: t["highlight-2"], "tertiary-ink": t["highlight-2"], "tertiary-soft": t["highlight-2-soft"], "tertiary-line": two.line,
+    holiday: t.holiday, "holiday-foreground": t["on-holiday"], "holiday-line": mix(t.holiday, t["label-1"], 0.3),
     planned: t["border-strong"], penalty: t["missed-solid"], urgent: t.warning, "urgent-soft": t["warning-soft"],
   };
   for (const [css, name] of [["success", "success"], ["warning", "warning"], ["destructive", "missed"]] as const) {

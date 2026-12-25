@@ -25,7 +25,7 @@ test("theme CSS protects selected days and distinguishes missed progress without
   const css = source("app/calendar-colors.css");
   assert.match(css, /\.calendar-shabbos:not\(\[aria-pressed="true"\]\)/);
   assert.match(css, /\.calendar-progress-missed\s*\{\s*background:\s*repeating-linear-gradient/);
-  assert.match(css, /--color-secondary-soft/);
+  assert.match(css, /--color-holiday\)/);
   assert.match(css, /--color-progress-small/);
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i);
   assert.ok(source("app/layout.tsx").includes('import "./calendar-colors.css";'));

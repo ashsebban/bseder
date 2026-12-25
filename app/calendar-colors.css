@@ -6,9 +6,9 @@
 }
 .calendar-festival-ribbon,
 .calendar-observance-pill {
-  background-color: rgb(var(--color-secondary-soft));
-  color: rgb(var(--color-secondary));
-  border-color: rgb(var(--color-secondary-line));
+  background-color: rgb(var(--color-holiday));
+  color: rgb(var(--color-holiday-foreground));
+  border-color: rgb(var(--color-holiday-line));
 }
 .calendar-festival-label {
   color: rgb(var(--color-secondary-ink, var(--color-text)));

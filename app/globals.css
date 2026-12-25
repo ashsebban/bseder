@@ -46,6 +46,9 @@
   --color-secondary-ink: 94 101 113;
   --color-secondary-soft: 220 233 255;
   --color-secondary-line: 224 235 255;
+  --color-holiday: 220 233 255;
+  --color-holiday-foreground: 94 101 113;
+  --color-holiday-line: 224 235 255;
   --color-tertiary-solid: 14 116 144;
   --color-tertiary-foreground: 255 255 255;
   --color-tertiary: 6 113 141;

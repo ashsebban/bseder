@@ -116,11 +116,11 @@ export const catalog: Collection[] = [
     name: "Four Holy Cities", description: "Fire, air, earth and water", themes: [
       { name: "Jerusalem", description: "Jerusalem stone and gold", art: true,
         light: ["#F7E9CB", "#FFFDF7", "#E2A92F", "#CC4A17", "#553716", "#CC4A17"],
-        dark: ["#0B1030", "#161E4A", "#F5BF4A", "#FF8A3D", "#FFFFFF", "#FF8A3D"],
-        know: { light: "#CC4A17", dark: "#FF8A3D" },
+        dark: ["#0B1030", "#161E4A", "#F5BF4A", "#FF6D1A", "#FFFFFF", "#FF6D1A"],
+        know: { light: "#CC4A17", dark: "#FF6D1A" },
         change: {
           light: { nav: "primary", link: "#94580A", "warning-solid": "#C08A12", "missed-solid": "#85330F" },
-          dark: { nav: "primary", border: "#33407F", "highlight-1-soft": "#2A3878", "highlight-2-soft": "#232E66", "info-soft": "#2A3878", "success-soft": "#2A3878", "warning-soft": "#2A3878", "warning-solid": "#F5D98E", "missed-solid": "#E5484D" },
+          dark: { border: "#33407F", "highlight-1-soft": "#2A3878", "info-soft": "#1F2A60", "success-soft": "#1F2A60", "warning-soft": "#2A3878", holiday: "#C63D0A", "highlight-2-soft": "#B0350A", "highlight-2": "#FFDB6B", "warning-solid": "#F5D98E", "missed-solid": "#E5484D" },
         } },
       { name: "Tzfat", description: "Turquoise mountain air / cedar forest", art: true,
         light: ["#E6EFF5", "#E3E6E8", "#1767A7", "#A4C5A8", "#354957", "#299BD5"],
