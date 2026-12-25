@@ -167,6 +167,13 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         });
       }
 
+      // The one way to become an admin without editing the database. It takes Google's word for
+      // the address: email sign-ups here aren't verified, so a matching address alone isn't enough.
+      if (dbUserId && canRecoverWithGoogle(email, process.env.ADMIN_EMAIL, profile)) {
+        const promoted = await db.user.updateMany({ where: { id: dbUserId, isAdmin: false }, data: { isAdmin: true } });
+        if (promoted.count) await db.adminEvent.create({ data: { type: "admin-action", userId: dbUserId, userEmail: email, details: "Made an admin by ADMIN_EMAIL" } });
+      }
+
       return true;
     },
     // Attach app-specific fields to the JWT token on sign-in

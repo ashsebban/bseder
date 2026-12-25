@@ -4,7 +4,7 @@ import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import bcrypt from "bcryptjs";
 import { chromium } from "playwright";
-import { BASE, startApp } from "./harness.mjs";
+import { BASE, startApp, serverActionId } from "./harness.mjs";
 
 const PASSWORD = "first-password-123";
 let app, db, browser;
@@ -73,6 +73,7 @@ test("losing admin rights takes effect without signing in again, and use is reco
   const user = await makeUser("admin@example.test", { isAdmin: true });
   const page = await signIn(user.email);
   assert.equal((await page.goto(BASE + "/admin")).status(), 200);
+  await page.getByRole("button", { name: "Users", exact: true }).or(page.getByRole("tab", { name: "Users", exact: true })).click();
   await page.getByText("Active this week").first().waitFor();
   assert.ok((await db.user.findUnique({ where: { id: user.id } })).lastActiveAt);
   await db.user.update({ where: { id: user.id }, data: { isAdmin: false } });
@@ -88,4 +89,34 @@ test("every page sends the security headers", { timeout: 60000 }, async () => {
   assert.match(headers["strict-transport-security"], /max-age=31536000/);
   assert.match(headers["permissions-policy"], /geolocation=\(self\)/);
   assert.equal(headers["x-powered-by"], undefined);
+});
+
+test("an admin's checklist saves, and nobody else can open it", { timeout: 90000 }, async () => {
+  await db.adminChecklistItem.deleteMany({});
+  await makeUser("admin@example.test", { isAdmin: true });
+  await makeUser("other@example.test");
+  const page = await signIn("admin@example.test");
+  await page.goto(BASE + "/settings");
+  await page.getByRole("link", { name: "Admin checklist" }).click();
+  await page.waitForURL(/\/admin$/);
+  await page.getByLabel("Add a to-do").fill("Call Rafi");
+  await page.keyboard.press("Enter");
+  await page.getByText("Call Rafi").waitFor();
+  await page.getByText("GitHub: require tests to pass before code goes live").click();
+  const done = () => db.adminChecklistItem.count({ where: { id: "github-tests-rule", doneAt: { not: null } } });
+  for (let i = 0; i < 40 && !(await done()); i++) await new Promise((r) => setTimeout(r, 100));
+  await page.reload();
+  await page.getByText("Call Rafi").waitFor();
+  assert.equal(await page.getByRole("checkbox", { name: "GitHub: require tests to pass before code goes live" }).isChecked(), true);
+
+  const other = await signIn("other@example.test");
+  assert.equal((await other.goto(BASE + "/admin")).status(), 404);
+  await other.goto(BASE + "/settings");
+  assert.equal(await other.getByRole("link", { name: "Admin checklist" }).count(), 0);
+  // Straight to the server, skipping the page. The admin's own call shows that this way in works.
+  const send = (who, path, title) => who.request.post(BASE + path, { headers: { "Next-Action": serverActionId("addTodo"), "Content-Type": "text/plain;charset=UTF-8", Accept: "text/x-component" }, data: JSON.stringify([title]) });
+  await send(page, "/admin", "from the admin");
+  for (const path of ["/admin", "/settings", "/planner"]) await send(other, path, "sneaky");
+  assert.equal(await db.adminChecklistItem.count({ where: { title: "from the admin" } }), 1);
+  assert.equal(await db.adminChecklistItem.count({ where: { title: "sneaky" } }), 0);
 });
