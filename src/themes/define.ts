@@ -1,6 +1,6 @@
 // The form every theme fills in. A theme is `src/themes/<name>/theme.ts`, its pictures in `public/themes/<name>/`, and, if it has
 // art of its own, `theme.css` beside the form. See "Adding a theme" in docs/DESIGN.md.
-import type { BaseColors, Overrides } from "../features/settings/lib/theme-tokens";
+import { onto, type BaseColors, type Overrides } from "../features/settings/lib/theme-tokens";
 
 type Color = `#${string}`;
 /** One look, for day or for night. */
@@ -28,7 +28,7 @@ export type Theme = {
   touches?: { light: Touches; dark: Touches };
 };
 export type Touches = Partial<Record<(typeof TOUCHES)[number], string>>;
-export const TOUCHES = ["--know-stops", "--know-tile", "--know-tile-ink", "--missed-fill", "--counter"] as const;
+export const TOUCHES = ["--know-stops", "--check-image", "--know-tile", "--know-tile-ink", "--missed-fill", "--counter"] as const;
 
 /** `day & night` becomes `day-night`, the name of its folders. */
 export const slug = (name: string) => name.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-");
@@ -43,6 +43,8 @@ export function defineTheme({ name, description, art, counter, light, dark }: {
   const colors = (l: Look): BaseColors => [l.page, l.card, l.do, l.know, l.text, l.extra ?? l.know];
   const touches = (l: Look, night: boolean): Touches => ({
     ...(l.gradient && { "--know-stops": l.gradient.join(",") }),
+    // A white checkmark disappears on the light end of a gradient, so that circle is one plain color.
+    ...(l.gradient && l.change?.["success-solid"]?.startsWith("#") && onto(l.change["success-solid"], l.text) === "#FFFFFF" && { "--check-image": "none" }),
     ...(l.tile && { "--know-tile": l.tile.background, "--know-tile-ink": l.tile.picture }),
     // By day a see-through red is clean. On a dark card it turns to mud, so at night it is solid.
     ...((l.missed || night) && { "--missed-fill": l.missed ?? "#9E3344" }),

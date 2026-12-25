@@ -1419,6 +1419,7 @@ html[data-color-roles="balanced"][data-appearance] .beseder-mobile-nav a[aria-cu
 /* A theme can give its second color as a gradient, such as Jerusalem's fire: `--know-stops` for the menu, progress, done and
    holidays, and `--know-tile` for the dvar Torah tile. Without them these do nothing and the plain color shows. */
 :where(.bg-progress,.bg-success,.beseder-goal-progress-fill,.beseder-goal-progress-completed) { background-image:linear-gradient(90deg,var(--know-stops)); }
+:where(.border-success.bg-success) { background-image:var(--check-image,linear-gradient(90deg,var(--know-stops))); }
 :where(.theme-week-day-column .bg-success) { background-image:linear-gradient(0deg,var(--know-stops)); }
 /* The missed part of a day on the Progress page. A see-through red turns muddy on some cards, so a theme can pick a clean one. */
 .theme-week-day-column .theme-week-missed { background-color:var(--missed-fill,rgb(var(--color-destructive-solid) / .6)); }
@@ -1738,7 +1739,6 @@ html[data-theme="sukkos"][data-appearance] :is(.theme-progress-fill,.beseder-goa
 html[data-appearance]:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"]) .beseder-header-art::before { inset:0 2px; background:var(--beseder-custom-art) center / contain no-repeat; max-width:none; max-height:none; margin:0; opacity:1; }
 html[data-appearance]:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"]) .theme-progress-hero { background:var(--summer-card); }
 
-/* Bloom — Tulip Fields lives in app/tulip-fields.css. */
 
 /* Settings · theme gallery: swipeable rows of theme art. */
 .beseder-gallery-row { scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }

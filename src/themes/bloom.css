@@ -1,0 +1,54 @@
+/* What the four flower themes share: a full picture in the header that melts into the page below it.
+   Each theme gives --bloom-page-top (the color it melts into) and --bloom-strip-day/night (its pictures). */
+html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] {
+  --bloom-extension-height: 16px;
+  --bloom-fade-end: calc(var(--beseder-nav-height) + var(--bloom-extension-height));
+}
+html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] :is(body, .min-h-screen.bg-canvas), html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] body {
+  background: var(--atmo-canvas, linear-gradient(180deg, var(--bloom-page-top) 0 var(--bloom-fade-end), rgb(var(--color-canvas)) calc(var(--beseder-nav-height) + 260px)));
+  background-attachment: scroll;
+}
+html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] .beseder-nav-brand {
+  background: rgb(var(--color-surface) / .93); border-radius: 12px; padding: 4px 8px 4px 5px;
+}
+html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  background-clip: padding-box;
+}
+
+/* A short mirrored strip of the picture's lower edge, fading out under the header. */
+.beseder-bloom-continuation { display: none; }
+html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-theme-art="custom"] .beseder-bloom-continuation {
+  display: block;
+  position: sticky;
+  top: var(--beseder-nav-height);
+  z-index: 38;
+  height: var(--bloom-extension-height);
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  background: var(--bloom-page-top);
+}
+html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-theme-art="custom"] .beseder-bloom-continuation > span {
+  position: absolute;
+  inset: 0;
+  background-position: center bottom;
+  background-size: auto var(--beseder-nav-height);
+  background-repeat: var(--bloom-strip-repeat, no-repeat);
+  transform: scaleY(-1);
+}
+.beseder-bloom-continuation-day { background-image: var(--bloom-strip-day); background-color: var(--bloom-strip-day-base, var(--bloom-page-top)); }
+.beseder-bloom-continuation-night { background-image: var(--bloom-strip-night); background-color: var(--bloom-strip-night-base, var(--bloom-page-top)); opacity: 0; }
+html[data-appearance="dark"] .beseder-bloom-continuation-night { opacity: 1; }
+.beseder-bloom-continuation::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bloom-page-top) 55%, transparent) 25%, var(--bloom-page-top) 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:is([data-theme="lavender hills"],[data-theme="cherry blossom lake"])[data-celestial-motion="on"] .beseder-bloom-continuation-night { transition: opacity 1.65s ease-in-out; }
+}

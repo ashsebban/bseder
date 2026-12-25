@@ -16,7 +16,7 @@ from xml.etree import ElementTree as ET
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-BLOOM = ROOT / "public/themes/bloom"
+THEMES = ROOT / "public/themes"
 SVG = "http://www.w3.org/2000/svg"
 XLINK = "http://www.w3.org/1999/xlink"
 ET.register_namespace("", SVG)
@@ -149,13 +149,13 @@ def main():
     tulip = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tulip)
     for mode in ("day","night"):
-        folder=BLOOM/"lavender"
+        folder=THEMES/"lavender-hills"
         sky=render((folder/f"{mode}Sky.svg").read_text(),2)
         field=render(lavender_field((folder/f"{mode}Field.svg").read_text(),mode),2)
         Image.alpha_composite(sky,field).convert("RGB").save(folder/f"{mode}.webp",quality=86,method=6)
-        source=tulip_field((BLOOM/f"tulip-{mode}.svg").read_text(),mode)
+        source=tulip_field((THEMES/"tulip-fields"/f"source-{mode}.svg").read_text(),mode)
         scene=getattr(tulip,mode)(source)
-        render(scene,3).convert("RGB").save(BLOOM/"tulip"/f"{mode}.webp",quality=86,method=6)
+        render(scene,3).convert("RGB").save(THEMES/"tulip-fields"/f"{mode}.webp",quality=86,method=6)
 
 
 if __name__=="__main__":

@@ -197,6 +197,51 @@ html[data-theme="rose garden"][data-celestial-motion="on"][data-appearance="dark
   }
 }
 
+html[data-theme="rose garden"][data-appearance] :is(.rounded-xl.border.bg-white,.rounded-2xl.border.bg-white,.rounded-xl.border.bg-surface,.rounded-2xl.border.bg-surface) {
+  background: var(--atmo-card); border-color: var(--atmo-card-line);
+}
+html[data-theme="rose garden"][data-appearance] :is(.theme-week-card.border,.theme-progress-hero) { background: var(--atmo-hero); }
+html[data-theme="rose garden"][data-appearance] .theme-progress-hero svg { color: var(--atmo-ring); }
+html[data-theme="rose garden"][data-appearance] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand):not([aria-current="page"]) {
+  background: var(--atmo-primary); color: var(--atmo-primary-ink);
+}
+html[data-theme="rose garden"][data-appearance] .beseder-mobile-nav { background: var(--bloom-nav); }
+html[data-theme="rose garden"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {
+  background: var(--atmo-active); color: var(--atmo-active-ink);
+}
+html[data-theme="rose garden"][data-appearance] :is(.theme-progress-fill,.beseder-goal-progress-fill,.flex.h-2.w-full.overflow-hidden > .bg-success) { background: var(--atmo-progress); }
+html[data-theme="rose garden"][data-appearance] :not(.beseder-goal-progress-track) > .beseder-goal-progress-fill,
+html[data-theme="rose garden"][data-appearance] .theme-week-day-column > .bg-success { background: var(--atmo-progress-v); }
+html[data-theme="rose garden"][data-appearance] .theme-week-day-column:not(.border-brand) { background: var(--atmo-track); }
+html[data-theme="rose garden"][data-appearance] .beseder-goal-progress-completed { background: var(--atmo-complete); }
+html[data-theme="rose garden"][data-appearance] .text-success { color: var(--bloom-success-ink); }
+html[data-theme="rose garden"][data-appearance] .bg-success:is(.text-white,.text-onSuccess) { color: var(--bloom-check-ink); }
+html[data-theme="rose garden"][data-appearance] .h-2.beseder-goal-progress-track { overflow: visible; }
+html[data-theme="rose garden"][data-appearance] .h-2.beseder-goal-progress-track > :is(.beseder-goal-progress-fill,.beseder-goal-progress-completed) { position: relative; }
+html[data-theme="rose garden"][data-appearance] .h-2.beseder-goal-progress-track > :is(.beseder-goal-progress-fill,.beseder-goal-progress-completed)::after {
+  content: ""; position: absolute; inset-block-start: 50%; inset-inline-end: -6px; width: 15px; height: 15px;
+  transform: translateY(-50%); background: var(--atmo-tip) center / contain no-repeat; pointer-events: none;
+}
+html[data-theme="rose garden"][data-appearance] .beseder-shul-pin {
+  background: rgb(var(--color-surface)) !important; color: var(--bloom-pin-ink) !important; border-color: var(--bloom-pin-ink) !important;
+}
+html[data-theme="rose garden"][data-appearance] .beseder-shul-pin--selected {
+  background: var(--atmo-primary) !important; color: var(--atmo-primary-ink) !important; border-color: var(--bloom-pin-ink) !important;
+}
+html[data-theme="rose garden"][data-appearance] .theme-progress-hero svg text {
+  fill: rgb(var(--color-text));
+}
+html[data-theme="rose garden"][data-appearance] .calendar-zman-countdown:is(.theme-primary,.theme-secondary,.theme-tertiary) {
+  color: var(--bloom-chip-ink);
+  background: var(--bloom-chip-surface);
+}
+html[data-theme="rose garden"][data-appearance] :is(.theme-primary,.theme-primary-icon) {
+  color: rgb(var(--color-brand-text, var(--color-text)));
+}
+html[data-theme="rose garden"][data-appearance] .theme-primary .theme-primary-icon { color: inherit; }
+html[data-theme="rose garden"][data-appearance] .calendar-zman-countdown:is(.theme-primary,.theme-secondary,.theme-tertiary),
+html[data-theme="rose garden"][data-appearance] .calendar-zman-countdown:is(.theme-primary,.theme-secondary,.theme-tertiary) > svg { color: var(--bloom-chip-ink); }
+
 .beseder-gallery-art[data-preview-theme="rose garden"][data-preview-mode="light"] {
   background: url("/themes/rose-garden/day.webp") center / auto 100% repeat-x,
     radial-gradient(circle calc(var(--gallery-art-height) * .16) at 24% 47%, #fff8d6 75%, transparent 80%),
