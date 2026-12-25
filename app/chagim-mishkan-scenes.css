@@ -8,16 +8,16 @@ html[data-theme="apple & honey"][data-appearance="dark"], [data-preview-theme="a
   --beseder-panoramic-art: url("/themes/chagim/apple-honey-night.svg");
 }
 html[data-theme="matza"][data-appearance="light"], [data-preview-theme="matza"][data-preview-mode="light"] {
-  --beseder-panoramic-art: url("/themes/chagim/matza-day.svg");
+  --beseder-panoramic-art: url("/themes/matza/day.svg");
 }
 html[data-theme="matza"][data-appearance="dark"], [data-preview-theme="matza"][data-preview-mode="dark"] {
-  --beseder-panoramic-art: url("/themes/chagim/matza-night.svg");
+  --beseder-panoramic-art: url("/themes/matza/night.svg");
 }
 html[data-theme="sukkos"][data-appearance="light"], [data-preview-theme="sukkos"][data-preview-mode="light"] {
-  --beseder-panoramic-art: url("/themes/chagim/sukkos-day.svg");
+  --beseder-panoramic-art: url("/themes/sukkos/day.svg");
 }
 html[data-theme="sukkos"][data-appearance="dark"], [data-preview-theme="sukkos"][data-preview-mode="dark"] {
-  --beseder-panoramic-art: url("/themes/chagim/sukkos-night.svg");
+  --beseder-panoramic-art: url("/themes/sukkos/night.svg");
 }
 html[data-theme="atzei shittim"][data-appearance="light"], [data-preview-theme="atzei shittim"][data-preview-mode="light"] {
   --beseder-panoramic-art: url("/themes/mishkan/atzei-shittim-day.svg");
