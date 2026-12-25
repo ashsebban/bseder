@@ -48,8 +48,11 @@ export function defineTheme({ name, description, art, counter, light, dark }: {
     ...((l.missed || night) && { "--missed-fill": l.missed ?? "#9E3344" }),
     ...(counter && { "--counter": `url("/themes/${slug(name)}/counter.svg")` }),
   });
+  // Words on the holiday ribbon have to read on the gradient, so they are the theme's darkest color.
+  const change = (l: Look, night: boolean): Overrides | undefined =>
+    l.gradient ? { holiday: "info-solid", "on-holiday": night ? l.page : l.text, ...l.change } : l.change;
   return {
     name, description, ...(art && { art }), light: colors(light), dark: colors(dark), know: { light: light.know, dark: dark.know },
-    change: { light: light.change, dark: dark.change }, touches: { light: touches(light, false), dark: touches(dark, true) },
+    change: { light: change(light, false), dark: change(dark, true) }, touches: { light: touches(light, false), dark: touches(dark, true) },
   };
 }

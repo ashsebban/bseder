@@ -7,8 +7,6 @@ import "./creation-scene.css";
 import "./sun-moon-scene.css";
 import "./kochavim-scene.css";
 import "./sunrise-scene.css";
-import "./vineyard-scene.css";
-import "./orchard-scene.css";
 import "./harvest-scene.css";
 import "./avatiach-scene.css";
 import "./sababa-scene.css";
