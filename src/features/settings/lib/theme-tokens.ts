@@ -40,18 +40,44 @@ export function contrast(a: string, b: string) { const [x, y] = [light(a), light
 
 const READABLE = 4.5; // the usual minimum for small text
 const BLACK = "#0B0D12", WHITE = "#FFFFFF";
-/** The same color, darkened or lightened only as far as it takes to read it on all of these. */
+// Lightness, strength and hue, as the eye sees them (OKLCH). Mixing plain red, green and blue turns purple on cream gray;
+// changing only the lightness keeps a color itself.
+type LCH = [lightness: number, strength: number, hue: number];
+function lch(color: string): LCH {
+  const [r, g, b] = rgb(color).map(n => { const v = n / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }) as RGB;
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const x = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, y = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(x, y), Math.atan2(y, x)];
+}
+/** Back to #hex. A color screens can't show is made a little weaker until they can. */
+function fromLch([light, strength, hue]: LCH): string {
+  for (let c = strength; ; c -= 0.004) {
+    const x = Math.max(0, c) * Math.cos(hue), y = Math.max(0, c) * Math.sin(hue);
+    const l = (light + 0.3963377774 * x + 0.2158037573 * y) ** 3, m = (light - 0.1055613458 * x - 0.0638541728 * y) ** 3, s = (light - 0.0894841775 * x - 1.291485548 * y) ** 3;
+    const out = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+    if (c <= 0 || out.every(v => v >= -0.0005 && v <= 1.0005)) return hex(out.map(v => { const u = Math.min(1, Math.max(0, v)); return 255 * (u <= 0.0031308 ? u * 12.92 : 1.055 * u ** (1 / 2.4) - 0.055); }));
+  }
+}
+/** The same color, darker or lighter only as far as it takes to read it on all of these. */
 function readable(color: string, on: readonly string[], minimum = READABLE) {
   const works = (c: string) => on.every(back => contrast(c, back) >= minimum);
-  const towards = Math.min(...on.map(back => contrast(BLACK, back))) >= Math.min(...on.map(back => contrast(WHITE, back))) ? BLACK : WHITE;
-  for (let step = 0; step <= 20; step += 1) { const c = mix(color, towards, step / 20); if (works(c)) return c; }
-  return towards;
+  const darker = Math.min(...on.map(back => contrast(BLACK, back))) >= Math.min(...on.map(back => contrast(WHITE, back)));
+  if (works(color)) return color;
+  const [light, strength, hue] = lch(color), end = darker ? 0.1 : 1;
+  for (let step = 1; step <= 40; step += 1) { const c = fromLch([light + ((end - light) * step) / 40, strength, hue]); if (works(c)) return c; }
+  return darker ? BLACK : WHITE;
 }
-const distance = (a: string, b: string) => Math.hypot(...rgb(a).map((n, i) => n - rgb(b)[i]!));
-/** A tint you can see. Pale colors need more of themselves than strong ones. */
-function tint(card: string, color: string, dark: boolean) {
-  const wanted = Math.min(dark ? 44 : 36, distance(card, color));
-  return mix(card, color, wanted / Math.max(1, distance(card, color)));
+/** How far apart two colors are around the color wheel, from 0 to 180. Too gray to have a real color counts as 0. */
+function apart(a: string, b: string) {
+  const [[, c1, h1], [, c2, h2]] = [lch(a), lch(b)], turn = (Math.abs(h1 - h2) * 180) / Math.PI;
+  return Math.min(c1, c2) < 0.035 ? 0 : Math.min(turn, 360 - turn);
+}
+/** A soft background that still looks like its color. */
+function tint(card: string, color: string, dark: boolean, deeper = 0) {
+  const [light] = lch(card), [, strength, hue] = lch(color);
+  const gold = hue > 0.9 && hue < 2.1; // dark gold is mud, so it stays closer to gray
+  const kept = strength < 0.02 ? strength : dark ? (gold ? 0.042 : Math.min(0.095, Math.max(0.065, strength * 0.6))) : Math.min(0.06, Math.max(0.045, strength * 0.4));
+  return fromLch([dark ? light + 0.09 + deeper : light - 0.07 - deeper, kept, hue]);
 }
 const onto = (fill: string, ink: string) => contrast(ink, fill) >= READABLE ? ink : contrast(WHITE, fill) >= READABLE ? WHITE : "#000000";
 
@@ -59,7 +85,10 @@ export function themeTokens([page, card, primary, first, ink, second]: BaseColor
   const soft = mix(card, ink, dark ? 0.07 : 0.04);
   const back = [page, card, soft];
   const meaning = (color: string) => { const under = tint(card, color, dark); return [readable(color, [...back, under]), under] as const; };
-  const one = tint(card, primary, dark), two = tint(card, distance(second, primary) > 40 ? second : first, dark);
+  // The second highlight is whichever color is further from the main one, so two things side by side look different.
+  // In a theme of all one color, such as Techelet, it is a deeper shade instead.
+  const other = apart(first, primary) > apart(second, primary) + 15 ? first : second;
+  const one = tint(card, primary, dark), two = tint(card, other, dark, apart(other, primary) < 25 ? 0.05 : 0);
   const solids = { "success-solid": dark ? "#7ED3A1" : "#27805F", "warning-solid": dark ? "#F5C36E" : "#E08A0B", "missed-solid": dark ? "#F88787" : "#DC2626" };
   const [success, successSoft] = meaning(solids["success-solid"]);
   const [warning, warningSoft] = meaning(solids["warning-solid"]);
@@ -74,7 +103,7 @@ export function themeTokens([page, card, primary, first, ink, second]: BaseColor
     nav: primary, "on-nav": onto(primary, ink), progress: primary, "progress-track": mix(card, ink, dark ? 0.22 : 0.13),
     "label-1": first, "on-label-1": onto(first, ink), "label-2": second, "on-label-2": onto(second, ink),
     "highlight-1": readable(primary, [...back, one]), "highlight-1-soft": one,
-    "highlight-2": readable(second, [...back, two]), "highlight-2-soft": two,
+    "highlight-2": readable(other, [...back, two]), "highlight-2-soft": two,
     ...solids, success, "success-soft": successSoft, warning, "warning-soft": warningSoft, missed, "missed-soft": missedSoft,
   };
   const result = { ...tokens };
@@ -85,8 +114,10 @@ export function themeTokens([page, card, primary, first, ink, second]: BaseColor
     result[`${name}-soft`] = soft;
     if (!overrides[name]) result[name] = soft === under ? text : readable(solid, [...back, soft]);
   }
-  for (const [name, color] of [["highlight-1", primary], ["highlight-2", second]] as const)
+  for (const [name, color] of [["highlight-1", primary], ["highlight-2", other]] as const)
     if (overrides[`${name}-soft`] && !overrides[name]) result[name] = readable(color, [...back, result[`${name}-soft`]]);
+  if (overrides["card-soft"] || overrides["highlight-1-soft"] || overrides["highlight-2-soft"]) for (const name of ["text", "text-quiet"] as const)
+    if (!overrides[name]) result[name] = readable(result[name], [page, card, result["card-soft"], result["highlight-1-soft"], result["highlight-2-soft"]]);
   // A new background may need new text on it, unless the theme chose that too.
   for (const [fill, text] of ON) if (overrides[fill] && !overrides[text]) result[text] = onto(result[fill], ink);
   return result;

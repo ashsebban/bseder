@@ -68,6 +68,9 @@ change: { light: { "secondary-button": "primary", "missed-solid": "#A03A5C" } }
 The first makes every secondary button look like the main one. The second gives missed its own red, and the words and
 background for missed follow from it.
 
+Add one only if someone would miss it, such as silver for done in Kiddush. The main color means "chosen" or "progress" in
+every theme, so the menu highlight and progress bars don't get their own. If many themes need the same change, fix the template.
+
 **What keeps its own colors:** pictures of real things, such as the notes paper, a candle flame and the sky in Zmanim, and
 the art in `app/*.css`.
 
