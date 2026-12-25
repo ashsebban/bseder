@@ -1,24 +1,24 @@
 import { defineTheme } from "../define";
 
-// Gold leads, and fire answers it, because Jerusalem is the city of fire. White and stone by day. By night the city is lit in gold
-// under a deep blue sky: dark gold is brown, so gold and fire are only ever bright.
+// Jerusalem of gold, softly: white stone, candlelight gold and the blue of dusk. Nothing shouts. Hot orange, brick red and strong
+// yellow next to dark navy were tiring to look at, so even the flames are golden.
 export default defineTheme({
   name: "Jerusalem", description: "Jerusalem stone and gold", art: true, counter: true, // flames
   light: {
-    page: "#F7E9CB", card: "#FFFDF7", text: "#553716", do: "#E2A92F", know: "#F0641E",
-    gradient: ["#EE5A1C", "#F98A2B 55%", "#FFC14D"],
-    tile: { background: "linear-gradient(165deg,#FFC55C,#FFAA62 45%,#FFDDB8)", picture: "#B83A0A" },
-    missed: "#A3301A",
-    change: { link: "#94580A", "on-nav": "#3B1503", holiday: "info-solid", "on-holiday": "#3B1503", "warning-solid": "#C08A12", "missed-solid": "#85330F" },
+    page: "#FBF5E9", card: "#FFFEFB", text: "#3B4673", do: "#F2D793", know: "#FBE6B8",
+    gradient: ["#F3D38C", "#FAE5B6 50%", "#FEF7E6"],
+    tile: { background: "linear-gradient(165deg, #D5E2F6, #E9EFFA 55%, #FBF1DA)", picture: "#5468AE" },
+    missed: "#EDC193",
+    change: {
+      link: "#4A5CA3", missed: "#98501F", progress: "#DDA94F", info: "#4A5CA3", success: "#4A5CA3", "success-solid": "#EBC375", "success-soft": "#FDF4DF",
+      "highlight-2": "#4A5CA3", "highlight-2-soft": "#EEF2FB", "highlight-1-soft": "#FCEFD0", "card-soft": "#F5ECDA", border: "#EFE6D2", "on-nav": "#3B4673",
+    },
   },
   dark: {
-    page: "#0B1030", card: "#161E4A", text: "#FFFFFF", do: "#F5BF4A", know: "#FF6D1A",
-    gradient: ["#FF4B14", "#FF7F1F 55%", "#FFC247"],
-    tile: { background: "linear-gradient(165deg,#FFB43C,#FF6A1C 22%,#C2360D 48%,#8A1D14)", picture: "#FFF6E0" },
-    missed: "#8F1D22",
-    change: {
-      border: "#33407F", "highlight-1-soft": "#2A3878", "highlight-2-soft": "#1F2A60", "warning-soft": "#2A3878",
-      "on-nav": "#2B0F02", holiday: "info-solid", "on-holiday": "#2B0F02", "warning-solid": "#F5D98E", "missed-solid": "#E5484D",
-    },
+    page: "#1A2350", card: "#273263", text: "#F8F4EA", do: "#F3D999", know: "#FAE6BA",
+    gradient: ["#EFCB86", "#F8E2B2 50%", "#FDF4DF"],
+    tile: { background: "linear-gradient(165deg, #55649F, #43518B 55%, #364278)", picture: "#F8E2B2" },
+    missed: "#6E659E",
+    change: { missed: "#F0BC98", progress: "#F1CF8C", border: "#414D85", "card-soft": "#313D72", "highlight-1-soft": "#3B4880", "highlight-2-soft": "#374479", "on-nav": "#1F2856" },
   },
 });

@@ -78,11 +78,12 @@ minyan time you tap to choose, it is something you do.
 readable. Themes without a folder yet are written out in `content/themes.ts`, and their main color does both jobs.
 
 **Choosing a theme's colors.** Take all six from what its picture is about, not from a detail. Jerusalem is stone and gold, so
-its tiles are too, even though the picture has a few green trees. Its second color is fire, because it is the city of
-fire: a color can come from what a theme means, even when the picture doesn't show it. Flowers have green leaves, so a flower theme can have a
+its tiles are too, even though the picture has a few green trees. It has a little fire, because it is the city of
+fire: a color can come from what a theme means, even when the picture doesn't show it. Keep strong colors from
+meeting: hot orange, brick red and strong yellow next to dark navy were tiring to look at. A theme should blend, so soften both sides. Flowers have green leaves, so a flower theme can have a
 little green, but as a small accent, not as its second color. When a theme is about one color, use two shades of it.
 
-A second color can be a gradient. Jerusalem's is fire: ember, flame, amber. The menu, progress, done and holidays all follow.
+A second color can be a gradient, such as Jerusalem's candlelight. The menu, progress, done and holidays all follow.
 Dark words go on top, because the gradient gets light at one end. Gold and honey need one too: a flat block of either looks orange or
 brown. By day, thin lines and checkmarks next to them use the theme's dark main color, such as sapphire or garnet.
 
