@@ -82,7 +82,7 @@ function SummaryStat({
   return (
     <div className="min-w-0">
       <p className={cn("text-[13px] font-bold tabular-nums", className)}>{value}</p>
-      <p className="mt-0.5 break-words text-[9.5px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+      <p className="mt-0.5 break-words text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
         {label}
       </p>
     </div>
@@ -159,7 +159,7 @@ export function ThisWeekWidget({ storageScope }: { storageScope: string }) {
       <div className="border-b border-slate-100 px-5 py-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[13px] font-semibold text-slate-700">This Week</p>
-          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">{summary.label}</span>
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">{summary.label}</span>
         </div>
       </div>
 
@@ -183,13 +183,13 @@ export function ThisWeekWidget({ storageScope }: { storageScope: string }) {
               {summary.dueToday > 0 ? (
                 <Link
                   href={`/planner?view=day&date=${todayIso}`}
-                  className="mt-0.5 inline-flex rounded-full bg-brand/[0.08] px-2 py-0.5 text-[10px] font-semibold text-brand transition hover:bg-brand/10"
+                  className="mt-0.5 inline-flex rounded-full bg-brand/[0.08] px-2 py-0.5 text-[11px] font-semibold text-brand transition hover:bg-brand/10"
                   title="Open today's planner"
                 >
                   {todayLabel}
                 </Link>
               ) : (
-                <p className="mt-0.5 text-[10px] font-semibold text-emerald-600">{todayLabel}</p>
+                <p className="mt-0.5 text-[11px] font-semibold text-emerald-600">{todayLabel}</p>
               )}
             </div>
           </div>

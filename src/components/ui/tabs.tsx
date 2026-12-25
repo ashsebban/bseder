@@ -22,7 +22,7 @@ export function SegmentedTabs<T extends string>({
   size = "md",
 }: TabsProps<T>) {
   return (
-    <div className={cn("inline-flex max-w-full flex-wrap gap-0.5 rounded-xl bg-surface-muted p-1 md:flex-nowrap", className)}>
+    <div className={cn("inline-flex max-w-full flex-wrap gap-0.5 rounded-xl bg-surfaceMuted p-1 md:flex-nowrap", className)}>
       {options.map((option) => {
         const active = option.value === value;
         return (

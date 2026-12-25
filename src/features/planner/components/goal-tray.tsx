@@ -318,7 +318,7 @@ export function GoalPill({
             />
           ) : null}
         </div>
-        <p className="truncate text-[10px] font-medium leading-tight text-slate-500">
+        <p className="truncate text-[11px] font-medium leading-tight text-slate-500">
           {parentTitle && (
             <span className="mr-1 text-brand/60">↑ {parentTitle} ·</span>
           )}
@@ -412,10 +412,10 @@ function GoalColumn({
   return (
     <div className="flex flex-col">
       <div className="mb-2 flex items-center justify-between">
-        <p className="flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wide text-slate-400">
+        <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">
           {label}
           {colGoals.length > 0 && (
-            <span className="rounded-full bg-slate-100 px-1.5 py-[1px] text-[9px] font-bold tabular-nums text-slate-400">
+            <span className="rounded-full bg-slate-100 px-1.5 py-[1px] text-[11px] font-bold tabular-nums text-slate-400">
               {colGoals.length}
             </span>
           )}
@@ -432,7 +432,7 @@ function GoalColumn({
                 <path d="M1 5L5 1L9 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
             </button>
-            <span className="text-[10px] font-semibold tabular-nums text-slate-500">
+            <span className="text-[11px] font-semibold tabular-nums text-slate-500">
               {currentPage}/{totalPages}
             </span>
             <button
@@ -494,7 +494,7 @@ export function GoalTray({ goals, dayAssignments, selectedDate, view, weekStarts
   if (libraryGoals.length === 0) {
     if (allLibraryGoals.length === 0) {
       return (
-        <div className="rounded-xl border border-dashed border-line/60 bg-surface-muted/50 px-4 py-3">
+        <div className="rounded-2xl border border-dashed border-line/60 bg-surfaceMuted/50 px-4 py-3">
           <p className="text-[12px] text-text-muted">
             No goals yet.{" "}
             <a href="/goals" className="font-semibold text-brand underline-offset-2 hover:underline">
@@ -506,7 +506,7 @@ export function GoalTray({ goals, dayAssignments, selectedDate, view, weekStarts
       );
     }
     return (
-      <div className="rounded-xl border border-dashed border-line/60 bg-surface-muted/50 px-4 py-3">
+      <div className="rounded-2xl border border-dashed border-line/60 bg-surfaceMuted/50 px-4 py-3">
         <p className="text-[12px] text-text-muted">No active goals for this date.</p>
       </div>
     );
@@ -649,7 +649,7 @@ export function DrawerGoalTray({
             <span className="ml-1.5 text-[11px] font-normal text-slate-400">{counts[activeFilter]}</span>
           )}
         </span>
-        <span className="text-[10px] text-slate-400">{nextFilter.label} →</span>
+        <span className="text-[11px] text-slate-400">{nextFilter.label} →</span>
       </button>
 
       {/* Goal list */}
@@ -657,7 +657,7 @@ export function DrawerGoalTray({
         <div className="flex flex-col gap-4">
           {CADENCE_SECTIONS.filter((s) => activeGoals.some((g) => g.cadence === s.cadence)).map((s) => (
             <div key={s.cadence}>
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-slate-400">{s.label}</p>
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">{s.label}</p>
               <div className="flex flex-col gap-2">
                 {activeGoals.filter((g) => g.cadence === s.cadence).map(renderPill)}
               </div>

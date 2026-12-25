@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ChevronDown, Plus, Compass, Target, ChartNoAxesCombined, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, Plus, Compass, SlidersHorizontal } from "lucide-react";
+import { AddButton } from "@/components/ui/add-button";
+import { PageBar } from "@/components/ui/page-bar";
+import { SegmentedTabs } from "@/components/ui/tabs";
 import { cn } from "@/lib/cn";
 import { MobileGoalsProgress } from "@/features/goals/components/mobile-goals-progress";
 import { Card } from "@/components/ui/card";
@@ -101,6 +104,9 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
 
   useEffect(() => {
     if (!initialOpenCadence) return;
+    // So that reloading the page doesn't open it again.
+    window.history.replaceState(window.history.state, "", "/goals");
+    if (initialOpenCadence === "goal") { openCreate(); return; } // "New goal" on the calendar
     const valid = ["daily", "weekly", "monthly", "yearly", "one-time", "seasonal"];
     if (!valid.includes(initialOpenCadence)) return;
     const filter = initialOpenCadence as ActiveFilter;
@@ -407,15 +413,15 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
   }
   return (
     <>
-      <div className="mb-4 space-y-3">
+      <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div><h1 className="text-xl font-bold tracking-tight text-text md:text-2xl">Goals</h1><p className="mt-0.5 text-xs text-text-muted">{storageLoaded ? activeGoals.length+" active goals" : "Loading your goals…"}</p></div>
-          <div className="flex items-center gap-2"><button type="button" disabled={!serverHydrated||!!syncError} onClick={()=>setManage("")} className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-2.5 text-sm font-semibold disabled:opacity-50"><SlidersHorizontal className="hidden min-[375px]:block" size={16} aria-hidden/>Manage</button><button type="button" onClick={()=>setPacksDrawerOpen(true)} className="flex min-h-11 items-center gap-1.5 rounded-xl border border-line px-2.5 text-sm font-semibold text-brand"><Compass className="h-4 w-4"/> Discover</button>{section==="goals"&&<button type="button" onClick={openCreate} className="hidden min-h-11 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-white md:flex"><Plus className="h-4 w-4"/> New goal</button>}</div>
-        </div>
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-surfaceMuted p-1 md:max-w-md" aria-label="Goals view">
-          {([{id:"goals",label:"My goals",Icon:Target},{id:"progress",label:"Progress",Icon:ChartNoAxesCombined}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-pressed={section===id} onClick={()=>setSection(id)} className={cn("flex min-h-11 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold",section===id?"bg-white text-brand shadow-sm theme-active":"text-text-muted")}><Icon className="h-4 w-4"/>{label}</button>)}
+          <div className="flex items-center gap-2"><button type="button" disabled={!serverHydrated||!!syncError} onClick={()=>setManage("")} className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-2.5 text-sm font-semibold disabled:opacity-50"><SlidersHorizontal className="hidden min-[375px]:block" size={16} aria-hidden/>Manage</button><button type="button" onClick={()=>setPacksDrawerOpen(true)} className="flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-2.5 text-sm font-semibold text-brand"><Compass className="h-4 w-4"/> Discover</button>{section==="goals"&&<button type="button" onClick={openCreate} className="hidden min-h-11 items-center gap-1.5 rounded-lg bg-brand px-3 text-sm font-semibold text-white md:flex"><Plus className="h-4 w-4"/> New goal</button>}</div>
         </div>
       </div>
+      <PageBar className="-mx-4 px-4 py-1.5 md:mx-0 md:p-0">
+        <SegmentedTabs value={section} onValueChange={next=>{if(next!==section)window.scrollTo({top:0});setSection(next);}} options={[{value:"goals",label:"My goals"},{value:"progress",label:"Progress"}]} size="sm" className="grid w-full grid-cols-2 md:max-w-md"/>
+      </PageBar>
       <SyncPausedBanner syncError={syncError} review={review} resolve={resolve} retrySync={retrySync}/>
       {manage!==null&&serverHydrated&&!syncError&&<ManageGoals scope={storageScope} state={state} today={todayIso} focus={manage} apply={apply} close={()=>setManage(null)} open={g=>{setManage(null);setDetailGoalId(g.id);}}/>}
       {section==="progress" && <div><MobileGoalsProgress showStreaks={devicePrefs.showStreaks} goals={goals} assignments={dayAssignments} loaded={storageLoaded} preferences={preferences} storageScope={storageScope} onOpenGoal={setDetailGoalId} /></div>}
@@ -429,7 +435,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
         </label>
       </div>
       {showAll && <div className="space-y-2">
-        {!storageLoaded ? <p className="rounded-xl border border-line bg-white p-4 text-sm text-text-muted">Loading your goals…</p> : goalGroups.every(g=>g.goals.length===0) ? <div className="rounded-xl border border-line bg-white p-4"><h2 className="text-base font-semibold">Start with one goal</h2><p className="mt-1 text-sm text-text-muted">Create a commitment or discover a Jewish routine to add to your calendar.</p><button type="button" onClick={openCreate} className="mt-4 min-h-12 rounded-lg bg-brand px-4 text-sm font-semibold text-white">Create your first goal</button></div> : goalGroups.filter(g=>g.goals.length>0).map(group=><section key={group.value} className="rounded-xl border border-line bg-white px-3 py-1">
+        {!storageLoaded ? <p className="rounded-2xl border border-line bg-white p-4 text-sm text-text-muted">Loading your goals…</p> : goalGroups.every(g=>g.goals.length===0) ? <div className="rounded-2xl border border-line bg-white p-4"><h2 className="text-base font-semibold">Start with one goal</h2><p className="mt-1 text-sm text-text-muted">Create a commitment or discover a Jewish routine to add to your calendar.</p><button type="button" onClick={openCreate} className="mt-4 min-h-12 rounded-lg bg-brand px-4 text-sm font-semibold text-white">Add your first goal</button></div> : goalGroups.filter(g=>g.goals.length>0).map(group=><section key={group.value} className="rounded-2xl border border-line bg-white px-3 py-1">
           <button type="button" aria-expanded={!collapsedGroups[group.value]} onClick={()=>setCollapsedGroups(prev=>({...prev,[group.value]:!prev[group.value]}))} className="flex min-h-11 w-full items-center gap-2 text-left"><span className="flex-1 text-sm font-bold text-text">{group.label}</span><span className="text-xs text-text-muted">{groupProgress(group).total>0?groupProgress(group).done+"/"+groupProgress(group).total+" met":group.goals.length+" goals"}</span><ChevronDown className={cn("h-4 w-4 text-text-muted",!collapsedGroups[group.value]&&"rotate-180")}/></button>
           {devicePrefs.showGroupProgress&&groupProgress(group).total>0&&<div className="mb-2 h-1 overflow-hidden rounded-full bg-slate-100 beseder-goal-progress-track"><div className="h-full rounded-full bg-success" style={{width:100*groupProgress(group).done/groupProgress(group).total+"%"}}/></div>}
           {!collapsedGroups[group.value]&&<div className="border-t border-line/60">{group.value==="one-time"?<div className="py-2"><ProjectGoalsView directGoals={group.goals} goals={goals} handleUpdateProgress={handleUpdateProgress} handleUpdateMilestones={handleUpdateMilestones} handleSave={handleSave} handleEdit={handleEdit} handleDelete={handleDelete}/></div>:<div className="divide-y divide-line/60">{group.goals.map(renderGoal)}</div>}</div>}
@@ -437,7 +443,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
         {goals.some(g=>g.status==="killed")&&<p className="px-2 text-xs text-text-muted">Ended goals are available by choosing their timeframe.</p>}
       </div>}
       {!showAll && <div>
-      <Card className="min-w-0 rounded-xl p-3 md:p-6">
+      <Card className="min-w-0 rounded-2xl p-3 md:p-6">
         {/* Direct goals */}
         <div>
           {activeFilter === "one-time" ? (
@@ -586,7 +592,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
               <h4 className="mb-3 text-sm font-semibold text-orange-700">Ended ({killedGoals.length})</h4>
               <div className="space-y-2">
                 {killedGoals.map((goal) => (
-                  <div key={goal.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange-100 bg-white px-3 py-2.5 shadow-soft">
+                  <div key={goal.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-100 bg-white px-3 py-2.5 shadow-soft">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-text">{goal.title}</p>
                       <p className="text-xs text-text-subtle">Streak ended</p>
@@ -619,10 +625,10 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
       </Card>
       </div>}
       </div>}
-      {section==="goals"&&!drawerOpen&&!packsDrawerOpen&&!detailGoal&&<button type="button" aria-label="Create goal" onClick={openCreate} className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] right-3 z-[41] flex h-12 w-12 items-center justify-center rounded-xl bg-brand text-white shadow-lg active:scale-95 md:hidden"><Plus className="h-7 w-7"/></button>}
+      {section==="goals"&&!drawerOpen&&!packsDrawerOpen&&!detailGoal&&<AddButton label="New goal" onClick={openCreate}/>}
 
       {fastYear && detailGoal ? (
-        <Drawer open title="Fast Days" footer={<button className="min-h-12 w-full rounded-xl border border-line font-semibold disabled:opacity-50" disabled={!serverHydrated || !!syncError} onClick={()=>{setManage(detailGoal.id);setDetailGoalId(null);}}>Manage fast tracking</button>} subtitle={"Hebrew year "+fastYear.year} onClose={() => setDetailGoalId(null)}>
+        <Drawer open title="Fast Days" footer={<button className="min-h-12 w-full rounded-lg border border-line font-semibold disabled:opacity-50" disabled={!serverHydrated || !!syncError} onClick={()=>{setManage(detailGoal.id);setDetailGoalId(null);}}>Manage fast tracking</button>} subtitle={"Hebrew year "+fastYear.year} onClose={() => setDetailGoalId(null)}>
           <div className="space-y-3">
             <p className="text-lg font-semibold text-text">{fastYear.done} of {fastYear.total} fasts recorded{fastYear.total ? " · "+Math.round(100*fastYear.done/fastYear.total)+"%" : ""}</p>
             <div className="flex gap-1.5" aria-hidden="true">

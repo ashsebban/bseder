@@ -53,7 +53,7 @@ const WEEKDAY_LABELS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 const WEEK_TITLE_PILL_CLASSES = {
   preset: "bg-brand-soft text-brand",
   edited: "bg-amber-100 text-amber-700",
-  custom: "bg-surface-muted text-text-muted",
+  custom: "bg-surfaceMuted text-text-muted",
   task: "bg-slate-100 text-slate-600",
 } as const;
 
@@ -154,7 +154,7 @@ function DraggableWeeklyTaskItem({
             />
             {displayAmount > 0 ? (
               <span
-                className="shrink-0 text-[10px] font-medium tracking-tight text-brand/75"
+                className="shrink-0 text-[11px] font-medium tracking-tight text-brand/75"
                 title={`${displayAmount} ${goal.targetUnit ?? "units"}`}
               >
                 · {displayAmount}
@@ -328,7 +328,7 @@ function DayColumn({
         onDoubleClickDate(day.date);
       }}
       className={cn(
-        "flex min-w-0 flex-col rounded-xl border transition-all duration-200 xl:min-h-[22rem] xl:rounded-[1.2rem]",
+        "flex min-w-0 flex-col rounded-2xl border transition-all duration-200 xl:min-h-[22rem] xl:rounded-[1.2rem]",
         day.isToday
           ? "border-brand/30 bg-white shadow-[0_2px_14px_rgba(0,0,0,0.07)]"
           : "border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]",
@@ -338,10 +338,10 @@ function DayColumn({
       {/* Header */}
       <div className="border-b border-slate-100 px-3 py-2 md:p-3">
         <button type="button" onClick={() => onDoubleClickDate(day.date)} className="mb-1 flex min-h-11 w-full items-center justify-between text-left text-sm font-semibold text-slate-700 xl:hidden"><span>{day.date.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}</span><span className="text-[11px] normal-case tracking-normal text-brand">Open day →</span></button>
-        <p className="mb-2 hidden text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 xl:block">
+        <p className="mb-2 hidden text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400 xl:block">
           {weekdayLabel}
         </p>
-        <div className="flex flex-wrap items-start justify-between gap-2 xl:flex-nowrap xl:gap-1">
+        <div className="flex flex-wrap items-start justify-between gap-2 xl:gap-1">
           <div className="flex flex-col gap-1">
             <div
               className={cn(
@@ -352,7 +352,7 @@ function DayColumn({
               {day.dayNumber}
             </div>
             {meta?.hebrewDateLabel && (
-              <p className="whitespace-nowrap text-[9.5px] font-medium leading-none text-slate-500">
+              <p className="whitespace-nowrap text-[11px] font-medium leading-none text-slate-500">
                 {meta.hebrewDateLabel}
               </p>
             )}
@@ -362,11 +362,11 @@ function DayColumn({
         {/* Holiday details — show every observance */}
         <div className="mt-0.5 xl:mt-1.5">
           {meta?.holidays?.[0] ? (
-            <p className="break-words text-xs font-semibold leading-tight calendar-festival-label xl:text-[10px]">
+            <p className="break-words text-xs font-semibold leading-tight calendar-festival-label xl:text-[11px]">
               {[...new Set([...meta.holidays,meta.parsha].filter(Boolean))].join(" · ")}
             </p>
           ) : meta?.parsha ? (
-            <p className="break-words text-xs font-medium leading-tight text-brand/85 xl:truncate xl:text-[10px] xl:leading-none">
+            <p className="break-words text-xs font-medium leading-tight text-brand/85 xl:truncate xl:text-[11px] xl:leading-none">
               {meta.parsha}
             </p>
           ) : null}
@@ -377,7 +377,7 @@ function DayColumn({
         <ul aria-label="Google Calendar" className="flex flex-col gap-1 px-2 pt-2">
           {google.map(e => (
             <li key={e.id}><GoogleEventBox event={e} className="min-h-7 items-center px-1.5 py-1">
-              {"startMins" in e && <span className="shrink-0 text-[10px] tabular-nums text-text-muted">{new Date(e.start).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>}
+              {"startMins" in e && <span className="shrink-0 text-[11px] tabular-nums text-text-muted">{new Date(e.start).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}</span>}
             </GoogleEventBox></li>
           ))}
         </ul>
@@ -477,7 +477,7 @@ export function WeekGrid({
 
   return (
     <div className="min-w-0">
-      <div className="mb-2 rounded-xl border border-line bg-white p-1.5 md:hidden">
+      <div className="mb-2 rounded-2xl border border-line bg-white p-1.5 md:hidden">
         <div className="grid grid-cols-7 gap-0.5" aria-label="Select a day">
           {week.days.map(day => <button key={day.iso} type="button" onClick={() => { onSelectDate(day.date); setShowFullWeek(false); }} aria-pressed={activeIso === day.iso} aria-label={day.date.toLocaleDateString("en-US", { dateStyle: "full" }) + (day.metadata?.progress?.total ? `, ${day.metadata.progress.completed} of ${day.metadata.progress.total} done` : "")} className={cn("flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium", activeIso === day.iso ? "bg-brand text-white" : day.isToday ? "bg-brand-soft text-brand" : "text-text-muted")}>
             <span>{day.date.toLocaleDateString("en-US", { weekday: "short" })}</span><span className="text-base font-bold">{day.dayNumber}</span><span aria-hidden="true" className={cn("h-1 w-7 overflow-hidden rounded-full",activeIso===day.iso?"calendar-progress-active-track":"calendar-progress-track")}><span className={cn("block h-full rounded-full",activeIso===day.iso?"calendar-progress-active-fill":"calendar-progress-done")} style={{width: (day.metadata?.progress?.total ? Math.min(100,100*day.metadata.progress.completed/day.metadata.progress.total):0)+"%"}}/></span>

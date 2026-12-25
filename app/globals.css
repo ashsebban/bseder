@@ -1543,7 +1543,7 @@ html[data-theme="precious metals"][data-appearance] .theme-secondary,
 html[data-theme="precious metals"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] { color:#211810; }
 html[data-theme="galaxy"][data-appearance="light"] :is(button,a).bg-brand.text-white { color:#171027; }
 html[data-theme="galaxy"][data-appearance="dark"] :is(button,a).bg-brand.text-white { color:#100920; }
-html[data-theme="galaxy"][data-appearance] :is(.theme-progress-hero,.rounded-xl.border.bg-white,.rounded-2xl.border.bg-surface) { border-color:#A081CC; }
+html[data-theme="galaxy"][data-appearance] :is(.theme-progress-hero,.rounded-xl.border.bg-white,.rounded-2xl.border.bg-white,.rounded-2xl.border.bg-surface) { border-color:#A081CC; }
 html[data-theme="earth & heaven"][data-appearance="dark"] .theme-progress-fill { box-shadow:0 0 9px #DCEBFF55; }
 
 /* Choshen: twelve artistic gemstone colors; illumination follows actual daily completion. */

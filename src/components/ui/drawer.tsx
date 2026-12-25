@@ -73,7 +73,7 @@ export function Drawer({ open, onClose, title, subtitle, children, footer, mobil
           <button
             type="button"
             onClick={onClose}
-            className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-text-muted transition hover:bg-surface-muted hover:text-text"
+            className="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-text-muted transition hover:bg-surfaceMuted hover:text-text"
             aria-label="Close"
           >
             <X className="h-5 w-5" />

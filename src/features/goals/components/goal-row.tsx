@@ -176,7 +176,7 @@ export function GoalRow({
           <div className="flex min-w-0 flex-wrap items-center gap-2 lg:flex-nowrap">
             {(onOpen||onEdit)?<button type="button" onClick={onOpen??onEdit} className="min-w-0 break-words text-left font-semibold text-text hover:text-brand lg:truncate">{goal.title}</button>:<span className="break-words font-semibold text-text lg:truncate">{goal.title}</span>}
             {streak >= 1 ? (
-              <span className="shrink-0 rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-600">
+              <span className="shrink-0 rounded-full bg-orange-100 px-1.5 py-0.5 text-[11px] font-bold text-orange-600">
                 <Flame className="inline h-3 w-3"/> {streak}
               </span>
             ) : null}
@@ -226,7 +226,7 @@ export function GoalRow({
                 <button
                   type="button"
                   onClick={() => setUpdatingProgress(false)}
-                  className="flex h-11 w-11 items-center justify-center lg:h-7 lg:w-7 rounded-lg border border-line bg-surface text-text-muted transition hover:bg-surface-muted"
+                  className="flex h-11 w-11 items-center justify-center lg:h-7 lg:w-7 rounded-lg border border-line bg-surface text-text-muted transition hover:bg-surfaceMuted"
                   aria-label="Cancel"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -288,7 +288,7 @@ export function GoalRow({
                   <button
                     type="button"
                     onClick={onEdit}
-                    className="flex h-11 w-11 items-center justify-center lg:h-7 lg:w-7 rounded-lg text-text-subtle transition hover:bg-surface-muted hover:text-text"
+                    className="flex h-11 w-11 items-center justify-center lg:h-7 lg:w-7 rounded-lg text-text-subtle transition hover:bg-surfaceMuted hover:text-text"
                     title="Edit"
                   >
                     <Pencil className="h-3.5 w-3.5" />

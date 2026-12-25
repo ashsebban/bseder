@@ -289,7 +289,7 @@ export function GoalDetails({
             <button
               className={
                 mark === "clear"
-                  ? "min-h-12 flex-1 rounded-xl border border-destructive text-sm font-semibold text-destructive"
+                  ? "min-h-12 flex-1 rounded-lg border border-destructive text-sm font-semibold text-destructive"
                   : primary
               }
               onClick={save}
@@ -316,7 +316,7 @@ export function GoalDetails({
                     aria-pressed={mark === m}
                     onClick={() => setMark(m)}
                     className={
-                      "flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border text-sm font-semibold " +
+                      "flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg border text-sm font-semibold " +
                       (mark === m
                         ? "border-brand bg-brand/10 text-brand"
                         : "border-line text-text-muted")
@@ -383,7 +383,7 @@ export function GoalDetails({
           {(current?.scheduledTime || mark !== "done") && (
             <div
               aria-live="polite"
-              className="rounded-xl bg-surfaceMuted p-3 text-sm leading-relaxed text-text-muted"
+              className="rounded-2xl bg-surfaceMuted p-3 text-sm leading-relaxed text-text-muted"
             >
               {mark === "clear"
                 ? "Saving will remove the status and logged time. "
@@ -447,7 +447,7 @@ export function GoalDetails({
             : window.location.assign("/planner?view=day&date=" + d)
         }
         className={
-          "flex min-w-0 items-center rounded-xl border text-sm " +
+          "flex min-w-0 items-center rounded-lg border text-sm " +
           color +
           " min-h-11 flex-col justify-center" +
           (d === now ? " ring-2 ring-brand" : "")
@@ -598,7 +598,7 @@ export function GoalDetails({
                             )
                     }
                     className={
-                      "flex min-h-20 min-w-0 flex-col justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-left disabled:opacity-60 " +
+                      "flex min-h-20 min-w-0 flex-col justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-left disabled:opacity-60 " +
                       (met
                         ? "border-success/50 bg-success/10"
                         : mark === "missed"

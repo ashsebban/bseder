@@ -15,7 +15,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
 
   return (
     <PageShell>
-      <AppNav />
+      <AppNav pageBar />
       <PageContainer className="flex flex-col gap-2 pb-20 md:gap-6 md:pb-16">
 
         <GoalsWorkspace storageScope={currentUser.user.id} initialPreferences={initialPreferences} initialOpenCadence={initialOpenCadence} />

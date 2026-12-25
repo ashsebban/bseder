@@ -44,6 +44,7 @@ import { DrawerGoalTray } from "@/features/planner/components/goal-tray";
 import { MobileGoalSheet } from "@/features/calendar/components/mobile-goal-sheet";
 import { SyncPausedBanner } from "@/features/goals/components/sync-paused-banner";
 import { Plus } from "lucide-react";
+import { AddButton } from "@/components/ui/add-button";
 import { MobileAddMenu } from "@/features/calendar/components/mobile-add-menu";
 import { isPrebuiltGoal } from "@/features/goals/lib/prebuilt-goals";
 import { CompletionSheet } from "./completion-sheet";
@@ -209,7 +210,7 @@ function AmountPrompt({
               if (e.key === "Enter") onConfirm(clamp(Number(value) || 1));
               if (e.key === "Escape") onCancel();
             }}
-            className="w-24 rounded-xl border border-slate-200 px-3 py-2 text-[13px] font-semibold text-slate-800 focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15"
+            className="w-24 rounded-lg border border-slate-200 px-3 py-2 text-[13px] font-semibold text-slate-800 focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15"
             autoFocus
           />
           {goal.targetUnit && (
@@ -253,7 +254,7 @@ function CapBlockedPrompt({
         { label: "Edit Policy", onClick: onEditPolicy, variant: "primary" },
       ]}
     >
-      <p className="mt-2 text-[11.5px] text-slate-400">
+      <p className="mt-2 text-[12px] text-slate-400">
         To add more, update the cap in your goal settings.
       </p>
     </PlannerModalCard>
@@ -356,7 +357,7 @@ function DayPanelContent({
       <button
         type="button"
         onClick={onNavigate}
-        className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-brand/20 bg-brand/[0.06] py-2.5 text-[13px] font-semibold text-brand transition hover:bg-brand/10"
+        className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-brand/20 bg-brand/[0.06] py-2.5 text-[13px] font-semibold text-brand transition hover:bg-brand/10"
       >
         Open Day View
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -700,7 +701,7 @@ export function CalendarWorkspace({
 
   return (
     <PlanOccurrenceContext.Provider value={planOccurrence}>
-    <div className={cn("min-w-0 pb-20 md:pb-0", isMonthView ? "space-y-2 md:space-y-5" : "space-y-2 md:space-y-8")}>
+    <div className={cn("flex min-w-0 flex-col gap-2 pb-20 md:pb-0", isMonthView ? "md:gap-5" : "md:gap-8")}>
       <SyncPausedBanner syncError={syncError} review={review} resolve={resolve} retrySync={retrySync} />
       <CalendarHeader
         view={calendar.view}
@@ -739,7 +740,7 @@ export function CalendarWorkspace({
               </svg>
               Goal library
               {goalLibraryCount > 0 && (
-                <span className={cn("rounded-full px-1.5 py-px text-[10px] font-bold", trayOpen ? "bg-white/20 text-white" : "bg-brand-soft text-brand")}>
+                <span className={cn("rounded-full px-1.5 py-px text-[11px] font-bold", trayOpen ? "bg-white/20 text-white" : "bg-brand-soft text-brand")}>
                   {goalLibraryCount}
                 </span>
               )}
@@ -748,10 +749,10 @@ export function CalendarWorkspace({
         }
       />
 
-      {google.problem && <p role="status" className="rounded-xl border border-line bg-white px-3 py-2 text-sm text-text">{google.problem}</p>}
+      {google.problem && <p role="status" className="rounded-2xl border border-line bg-white px-3 py-2 text-sm text-text">{google.problem}</p>}
 
       <div className={cn(
-        "min-w-0 md:rounded-3xl md:bg-slate-100 md:p-3",
+        "min-w-0 md:rounded-2xl md:bg-slate-100 md:p-3",
         activeGoalId ? "overflow-visible" : "overflow-hidden",
       )}>
         <DndContext
@@ -770,7 +771,7 @@ export function CalendarWorkspace({
             {/* Calendar content — always fills remaining space */}
             <div className={cn(
               "min-w-0 flex-1 md:rounded-2xl md:border md:border-slate-200/80 md:bg-white md:shadow-sm",
-              calendar.view === "day" ? "md:p-4" : calendar.view === "week" ? "md:p-4" : "overflow-hidden rounded-xl border border-line bg-white md:p-0",
+              calendar.view === "day" ? "md:p-4" : calendar.view === "week" ? "md:p-4" : "overflow-hidden rounded-2xl border border-line bg-white md:p-0",
             )}>
               {calendar.view === "month" ? (
                 <MonthGrid
@@ -852,7 +853,7 @@ export function CalendarWorkspace({
                   <span className="flex min-w-0 flex-1 items-center gap-2 text-[13px] font-semibold text-slate-700">
                     Goal Library
                     {goalLibraryCount > 0 && (
-                      <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand">{goalLibraryCount}</span>
+                      <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-bold text-brand">{goalLibraryCount}</span>
                     )}
                   </span>
                   <button
@@ -950,7 +951,7 @@ export function CalendarWorkspace({
               const g = goalId ? goals.find((gl) => gl.id === goalId) : null;
               if (!g) return null;
               return (
-                <div className="flex w-[11.5rem] max-w-[calc(100vw-2rem)] cursor-grabbing select-none items-center gap-2 rounded-xl border border-brand/30 bg-white px-3 py-2 shadow-xl ring-1 ring-brand/20">
+                <div className="flex w-[11.5rem] max-w-[calc(100vw-2rem)] cursor-grabbing select-none items-center gap-2 rounded-2xl border border-brand/30 bg-white px-3 py-2 shadow-xl ring-1 ring-brand/20">
                   <div className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand/60" />
                   <span className="truncate text-[13px] font-semibold text-slate-800">{g.title}</span>
                 </div>
@@ -962,21 +963,19 @@ export function CalendarWorkspace({
       </div>
 
       {!mobileAddOpen && !mobileSheetOpen && !mobileAction && !sidePanelDate && !amountPrompt && !capBlockedGoal && !activeGoalId && (
-        <div className={cn("flex items-center justify-end gap-2 md:hidden",isMonthView?"px-1 pt-1":"pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom))] z-[41] px-3")} aria-label="Quick calendar actions">
-          <button type="button" onClick={() => setMobileAddOpen(true)} aria-haspopup="dialog" aria-label="Add to calendar" className={cn("pointer-events-auto flex h-12 items-center justify-center gap-2 rounded-lg bg-brand text-white active:scale-95",isMonthView?"px-4 text-sm font-semibold":"w-12 shadow-lg")}><Plus className={isMonthView?"h-5 w-5":"h-7 w-7"} aria-hidden="true" />{isMonthView&&"Add to calendar"}</button>
-        </div>
+        <AddButton label="Add something" aria-haspopup="dialog" onClick={() => setMobileAddOpen(true)} />
       )}
       {mobileAddOpen && isPhone && (
         <MobileAddMenu
           date={calendar.selectedDate}
-          hasUnscheduled={plannerDayAssignments.some(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed && !a.scheduledTime && goals.some(g => g.id === a.goalId))}
           onClose={() => setMobileAddOpen(false)}
           onChoose={(action) => {
             setMobileAddOpen(false);
             setScheduleAssignmentId(undefined);
             setInitialTaskTime(undefined);
-            if (action === "goal") setMobileSheetOpen(true);
-            else setMobileAction(action);
+            if (action === "task") setMobileAction("task");
+            else if (action === "my-goal") setMobileSheetOpen(true);
+            else router.push("/goals?new=goal");
           }}
         />
       )}
@@ -994,7 +993,7 @@ export function CalendarWorkspace({
           origin={searchOrigin ?? undefined}
           initialAssignmentId={scheduleAssignmentId}
           initialTaskTime={initialTaskTime}
-          options={plannerDayAssignments.filter(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed && (mobileAction !== "schedule" || (scheduleAssignmentId ? a.id === scheduleAssignmentId : !a.scheduledTime))).flatMap(a => {
+          options={plannerDayAssignments.filter(a => a.date === selectedIso && !a.skipped && !a.disabled && !a.completed && (mobileAction !== "schedule" || a.id === scheduleAssignmentId)).flatMap(a => {
             const goal = goals.find(g => g.id === a.goalId);
             const prayer = goal && (["shacharit", "mincha", "maariv"] as const).find(p => findPrayerGoal([goal], p));
             const duration = a.durationMins ?? (a.scheduledTime ? preferences.timelineDefaultDurationMins

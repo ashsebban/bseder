@@ -23,14 +23,14 @@ const DENSITY_CLASSES: Record<
     trailing: "flex shrink-0 items-center justify-center",
   },
   comfortable: {
-    root: "group flex w-full min-w-0 items-center min-h-11 gap-2 rounded-xl px-1.5 py-0.5 transition md:min-h-0 md:gap-3 md:px-2 md:py-1.5",
+    root: "group flex w-full min-w-0 items-center min-h-11 gap-2 rounded-lg px-1.5 py-0.5 transition md:min-h-0 md:gap-3 md:px-2 md:py-1.5",
     leading: "flex h-5 w-3 shrink-0 items-center justify-center",
     checkbox: "flex shrink-0 items-center justify-center",
     content: "min-w-0 flex-1",
     trailing: "flex shrink-0 items-center justify-center",
   },
   panel: {
-    root: "group flex w-full items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm",
+    root: "group flex w-full items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm",
     leading: "flex h-5 w-3.5 shrink-0 items-center justify-center",
     checkbox: "flex shrink-0 items-center justify-center",
     content: "min-w-0 flex-1",

@@ -142,7 +142,7 @@ html[data-theme="shabbos candles"][data-appearance] :is(.rounded-xl.border.bg-wh
   background: var(--lichter-card);
   border-color: var(--lichter-card-line);
 }
-html[data-theme="shabbos candles"][data-appearance] :is(.theme-week-card.rounded-xl.border,.theme-progress-hero,.beseder-choshen-daily) {
+html[data-theme="shabbos candles"][data-appearance] :is(.theme-week-card.border,.theme-progress-hero,.beseder-choshen-daily) {
   background: var(--lichter-hero);
   border-color: var(--lichter-card-line);
   box-shadow: none;

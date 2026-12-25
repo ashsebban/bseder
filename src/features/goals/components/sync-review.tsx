@@ -29,7 +29,7 @@ export function SyncReview({
   return (
     <>
       <button
-        className="min-h-11 rounded-xl bg-brand px-3 text-sm font-semibold text-white"
+        className="min-h-11 rounded-lg bg-brand px-3 text-sm font-semibold text-white"
         onClick={() => setOpen(true)}
       >
         Review changes ({differences.length})
@@ -42,7 +42,7 @@ export function SyncReview({
           onClose={() => setOpen(false)}
           footer={
             <button
-              className="min-h-12 w-full rounded-xl bg-brand text-sm font-semibold text-white disabled:opacity-50"
+              className="min-h-12 w-full rounded-lg bg-brand text-sm font-semibold text-white disabled:opacity-50"
               disabled={remaining > 0 || invalid}
               onClick={() => {
                 if (
@@ -77,7 +77,7 @@ export function SyncReview({
                     aria-pressed={choices[d.key] === side}
                     onClick={() => pick((old) => ({ ...old, [d.key]: side }))}
                     className={
-                      "w-full rounded-xl border p-3 text-left text-sm " +
+                      "w-full rounded-lg border p-3 text-left text-sm " +
                       (choices[d.key] === side
                         ? "border-brand bg-brand/10"
                         : "border-line")

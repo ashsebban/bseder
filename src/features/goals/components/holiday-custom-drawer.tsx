@@ -69,13 +69,13 @@ export function HolidayCustomDrawer({ value, onChange, onBack }: HolidayCustomPa
           return (
             <div key={group.key}>
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-brand/70">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand/70">
                   {group.label}
                 </span>
                 <button
                   type="button"
                   onClick={() => toggleGroup(group.key)}
-                  className="text-[10px] font-semibold text-text-muted underline underline-offset-2 transition hover:text-text"
+                  className="text-[11px] font-semibold text-text-muted underline underline-offset-2 transition hover:text-text"
                 >
                   {allInGroup ? "Deselect all" : "Select all"}
                 </button>
@@ -90,15 +90,15 @@ export function HolidayCustomDrawer({ value, onChange, onBack }: HolidayCustomPa
                       type="button"
                       onClick={() => toggleItem(item.key)}
                       className={cn(
-                        "flex items-start gap-2 rounded-xl border px-2.5 py-2 text-left transition",
+                        "flex items-start gap-2 rounded-lg border px-2.5 py-2 text-left transition",
                         checked
                           ? "border-brand/40 bg-brand-soft/60 text-brand"
-                          : "border-line bg-surface text-text hover:border-brand/30 hover:bg-surface-muted",
+                          : "border-line bg-surface text-text hover:border-brand/30 hover:bg-surfaceMuted",
                       )}
                     >
                       <span
                         className={cn(
-                          "mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border text-[8px] font-bold",
+                          "mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border text-[11px] font-bold",
                           checked ? "border-brand bg-brand text-white" : "border-line bg-surface",
                         )}
                       >
@@ -107,7 +107,7 @@ export function HolidayCustomDrawer({ value, onChange, onBack }: HolidayCustomPa
                       <span className="text-xs font-medium leading-tight">
                         {item.label}
                         {item.days ? (
-                          <span className="ml-1 text-[10px] font-normal text-text-subtle">
+                          <span className="ml-1 text-[11px] font-normal text-text-subtle">
                             ({item.days}d)
                           </span>
                         ) : null}

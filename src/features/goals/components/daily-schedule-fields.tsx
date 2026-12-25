@@ -20,7 +20,7 @@ export function DailyScheduleFields({
   const labelClass = "text-xs font-semibold uppercase tracking-[0.2em] text-text-muted";
 
   return (
-    <div className="space-y-4 rounded-2xl border border-line/60 bg-surface-muted/40 p-4">
+    <div className="space-y-4 rounded-2xl border border-line/60 bg-surfaceMuted/40 p-4">
       {/* 1. Days */}
       <div className="space-y-2">
         <label className={labelClass}>Days</label>
@@ -34,7 +34,7 @@ export function DailyScheduleFields({
           role="switch"
           aria-checked={lockInDays}
           onClick={() => setLockInDays((v: boolean) => !v)}
-          className="flex w-full items-center justify-between rounded-xl border border-line bg-white px-3 py-2.5 transition hover:border-brand/30"
+          className="flex w-full items-center justify-between rounded-lg border border-line bg-white px-3 py-2.5 transition hover:border-brand/30"
         >
           <div className="text-left">
             <p className="text-sm font-semibold text-text">Lock in days</p>
@@ -58,7 +58,7 @@ export function DailyScheduleFields({
           <button
             type="button"
             onClick={() => setTimeWindowModalOpen(true)}
-            className="flex w-full items-start justify-between gap-3 rounded-xl px-1 py-0.5 text-left transition hover:bg-surface-muted/60"
+            className="flex w-full items-start justify-between gap-3 rounded-lg px-1 py-0.5 text-left transition hover:bg-surfaceMuted/60"
           >
             <div>
               <p className="text-sm font-semibold text-text">{timeWindowSummary.title}</p>

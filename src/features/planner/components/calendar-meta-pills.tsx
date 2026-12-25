@@ -87,15 +87,15 @@ export function CalendarMetaPills({
   );
 
   const labelClassName = cn(
-    "font-bold uppercase tracking-wide",
-    density === "compact" && "text-[7.5px]",
-    density === "comfortable" && "text-[9px]",
-    density === "inline" && "text-[9px]",
+    "font-bold",
+    density === "compact" ? "text-[11px]" : "uppercase tracking-wide",
+    density === "comfortable" && "text-[11px]",
+    density === "inline" && "text-[11px]",
   );
 
   const timeClassName = cn(
     "tabular-nums font-semibold",
-    density === "compact" && "whitespace-nowrap text-[9.5px]",
+    density === "compact" && "whitespace-nowrap text-[11px]",
     density === "comfortable" && "text-[11px]",
     density === "inline" && "text-[11px]",
   );

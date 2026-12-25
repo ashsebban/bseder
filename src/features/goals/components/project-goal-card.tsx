@@ -168,7 +168,7 @@ export function ProjectGoalCard({
             </svg>
           </button>
           {menuOpen && (
-            <div className="absolute right-0 top-7 z-30 w-32 rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
+            <div className="absolute right-0 top-7 z-30 w-32 rounded-2xl border border-slate-200 bg-white py-1 shadow-lg">
               <button
                 type="button"
                 onClick={() => { setMenuOpen(false); onEdit(); }}
@@ -244,7 +244,7 @@ export function ProjectGoalCard({
             </span>
           </div>
         ) : linkOpen ? (
-          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-brand/20 bg-brand/[0.04] p-2.5 w-full">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-brand/20 bg-brand/[0.04] p-2.5 w-full">
             <div className="flex gap-1">
               {(["daily", "weekly", "monthly"] as GoalCadence[]).map((c) => (
                 <button
@@ -333,7 +333,7 @@ export function ProjectGoalCard({
                 <span className={cn("flex-1 text-[12px]", m.completedDate ? "text-slate-400 line-through" : "text-slate-600")}>
                   {m.label}
                   {m.markerAmount && (
-                    <span className="ml-1.5 text-[10px] text-slate-400">({m.markerAmount} {unit})</span>
+                    <span className="ml-1.5 text-[11px] text-slate-400">({m.markerAmount} {unit})</span>
                   )}
                 </span>
                 <button

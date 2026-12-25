@@ -304,7 +304,7 @@ function PressureBadge({ item }: { item: PressureItem }) {
     <span
       title={item.detail}
       className={cn(
-        "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold",
+        "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold",
         item.level === "missed" && "bg-red-50 text-red-600",
         item.level === "soon" && "bg-amber-50 text-amber-700",
         item.level === "behind" && "bg-slate-100 text-slate-500",
@@ -345,10 +345,10 @@ function ClearState({
       </div>
 
       <div className="flex min-w-0 items-center justify-between gap-3">
-        <span className="inline-flex min-w-0 items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[9.5px] font-bold text-emerald-600">
+        <span className="inline-flex min-w-0 items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-600">
           <span className="truncate">{title}</span>
         </span>
-        <p className="truncate text-right text-[10px] font-semibold text-slate-400">{detail}</p>
+        <p className="truncate text-right text-[11px] font-semibold text-slate-400">{detail}</p>
       </div>
     </div>
   );
@@ -363,9 +363,9 @@ function CatchUpOverview({ total, firstTitle }: { total: number; firstTitle?: st
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-end gap-1.5">
           <p className="text-2xl font-black leading-none tracking-tight text-slate-900">{total}</p>
-          <p className="pb-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-blue-600">owed</p>
+          <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-blue-600">owed</p>
         </div>
-        <span className="inline-flex max-w-[9rem] items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-[9.5px] font-bold text-blue-700">
+        <span className="inline-flex max-w-[9rem] items-center gap-1 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-700">
           <span className="truncate">{firstTitle ? `start: ${firstTitle}` : "catch up"}</span>
           <ArrowRight className="h-3 w-3 shrink-0" />
         </span>
@@ -395,16 +395,16 @@ function RiskOverview({
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-end gap-1.5">
           <p className="text-2xl font-black leading-none tracking-tight text-slate-900">{total}</p>
-          <p className="pb-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-600">watch</p>
+          <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-amber-600">watch</p>
         </div>
         <div className="flex gap-1.5">
           {soonCount > 0 ? (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[9.5px] font-bold text-amber-700">
+            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-700">
               {soonCount} soon
             </span>
           ) : null}
           {behindCount > 0 ? (
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9.5px] font-bold text-slate-500">
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">
               {behindCount} behind
             </span>
           ) : null}
@@ -415,7 +415,7 @@ function RiskOverview({
         {behindPct > 0 ? <div className="bg-slate-300" style={{ width: `${behindPct}%` }} /> : null}
       </div>
       {topItem ? (
-        <p className="mt-1.5 truncate text-[10px] font-semibold text-amber-700">
+        <p className="mt-1.5 truncate text-[11px] font-semibold text-amber-700">
           First up: {topItem.title}
         </p>
       ) : null}
@@ -442,7 +442,7 @@ export function CatchUpWidget({ storageScope }: { storageScope: string }) {
         <div className="flex items-center justify-between gap-3">
           <p className="text-[13px] font-semibold text-slate-700">Catch Up</p>
           {backlogItems.length > 0 ? (
-            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">
               {totalBacklog}
             </span>
           ) : null}
@@ -471,7 +471,7 @@ export function CatchUpWidget({ storageScope }: { storageScope: string }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 items-center gap-2">
                     <p className="truncate text-sm font-semibold text-slate-900">{item.title}</p>
-                    <span className="shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-bold text-blue-700">
+                    <span className="shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-bold text-blue-700">
                       {item.amount} owed
                     </span>
                   </div>
@@ -540,7 +540,7 @@ export function AtRiskWidget({ storageScope }: { storageScope: string }) {
         <div className="flex items-center justify-between gap-3">
           <p className="text-[13px] font-semibold text-slate-700">At Risk</p>
           {pressureItems.length > 0 ? (
-            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+            <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">
               {pressureItems.length}
             </span>
           ) : null}
@@ -590,7 +590,7 @@ export function AtRiskWidget({ storageScope }: { storageScope: string }) {
                 </div>
                 <span
                   className={cn(
-                    "hidden shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-bold sm:inline-flex",
+                    "hidden shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold sm:inline-flex",
                     item.level === "soon" ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-500",
                   )}
                 >

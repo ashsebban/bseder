@@ -97,9 +97,9 @@ test("a change made on the planner still reaches the server when you switch away
   await saveFromAnotherDevice(laptop, "goals", (goals) => [...goals, { ...goal("Read Mishnah"), cadence: "weekly" }]);
   const phone = await device("/planner");
 
-  await phone.getByRole("button", { name: "Add to calendar" }).click();
-  await phone.getByRole("button", { name: /Plan a goal/ }).click();
-  await phone.getByRole("dialog", { name: "Plan a goal" }).getByRole("button", { name: "Plan Read Mishnah" }).click();
+  await phone.getByRole("button", { name: "Add something" }).click();
+  await phone.getByRole("button", { name: /One of my goals/ }).click();
+  await phone.getByRole("dialog", { name: "One of my goals" }).getByRole("button", { name: "Plan Read Mishnah" }).click();
   await switchAway(phone); // straight away, before the usual save delay
   await phone.waitForTimeout(2500);
   assert.equal(await db.assignment.count({ where: { userId: user.id, deletedAt: null } }), 1, "the planned session was saved");
@@ -116,9 +116,9 @@ test("when both devices change the same list, the planner keeps both changes ins
   await saveFromAnotherDevice(laptop, "assignments", (rows) => [...rows, { id: randomUUID(), goalId: mishnah.id, date: tomorrow, completed: false, scheduledTime: "07:30" }]);
   // The phone plans Learn Halacha for today. The server refuses that save at first, because
   // it was made from a copy without tomorrow's session.
-  await phone.getByRole("button", { name: "Add to calendar" }).click();
-  await phone.getByRole("button", { name: /Plan a goal/ }).click();
-  await phone.getByRole("dialog", { name: "Plan a goal" }).getByRole("button", { name: "Plan Learn Halacha" }).click();
+  await phone.getByRole("button", { name: "Add something" }).click();
+  await phone.getByRole("button", { name: /One of my goals/ }).click();
+  await phone.getByRole("dialog", { name: "One of my goals" }).getByRole("button", { name: "Plan Learn Halacha" }).click();
   await phone.waitForTimeout(6000);
 
   const sessions = await db.assignment.findMany({ where: { userId: user.id, deletedAt: null }, include: { goal: true }, orderBy: { date: "asc" } });

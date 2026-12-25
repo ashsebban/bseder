@@ -149,7 +149,7 @@ function CadenceChip({ item, total }: { item: ActiveGoalCadenceSummary; total: n
   return (
     <span
       className={cn(
-        "inline-flex min-w-0 items-center rounded-full px-2 py-0.5 text-[9.5px] font-bold transition ring-1 ring-transparent hover:ring-current/10",
+        "inline-flex min-w-0 items-center rounded-full px-2 py-0.5 text-[11px] font-bold transition ring-1 ring-transparent hover:ring-current/10",
         colors.chip,
         colors.text,
       )}
@@ -172,7 +172,7 @@ function StatusChip({
   return (
     <span
       title={title}
-      className={cn("inline-flex min-w-0 items-center rounded-full px-2 py-0.5 text-[9.5px] font-bold", className)}
+      className={cn("inline-flex min-w-0 items-center rounded-full px-2 py-0.5 text-[11px] font-bold", className)}
     >
       <span className="break-words">{label}</span>
     </span>
@@ -213,7 +213,7 @@ export function ActiveGoalsWidget({ storageScope }: { storageScope: string }) {
               <p className="break-words text-[12px] font-bold text-slate-700">
                 {primaryCadence ? formatCadenceCount(primaryCadence) : "No live goals"}
               </p>
-              <p className="mt-0.5 break-words text-[10px] font-semibold text-slate-400" title={statusLabel(summary)}>
+              <p className="mt-0.5 break-words text-[11px] font-semibold text-slate-400" title={statusLabel(summary)}>
                 {statusLabel(summary)}
               </p>
             </div>
@@ -225,7 +225,7 @@ export function ActiveGoalsWidget({ storageScope }: { storageScope: string }) {
             {topCadences.length > 0 ? (
               topCadences.map((item) => <CadenceChip key={item.cadence} item={item} total={summary.active} />)
             ) : (
-              <span className="break-words text-[10px] font-semibold text-slate-300">Nothing live today</span>
+              <span className="break-words text-[11px] font-semibold text-slate-300">Nothing live today</span>
             )}
             {summary.queued > 0 ? (
               <StatusChip

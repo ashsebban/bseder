@@ -1320,7 +1320,7 @@ export function AppearanceModeToggle(){
  return <><button type="button" aria-label={label} title={label+" (hold for themes)"} aria-haspopup="dialog"
   onPointerDown={e=>{if(e.button!==0)return;held.current=false;stop();timer.current=setTimeout(()=>{held.current=true;setChoosing(true);},500);}}
   onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={e=>e.preventDefault()}
-  onClick={()=>{if(held.current){held.current=false;return;}const p=read();save({...p,mode:resolvedDark(p)?"light":"dark"});}} className="inline-flex h-11 w-11 shrink-0 touch-manipulation select-none items-center justify-center rounded-full border border-line bg-surface text-text transition-colors [-webkit-touch-callout:none] hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+  onClick={()=>{if(held.current){held.current=false;return;}const p=read();save({...p,mode:resolvedDark(p)?"light":"dark"});}} className="inline-flex h-11 w-11 shrink-0 touch-manipulation select-none items-center justify-center rounded-full border border-line bg-surface text-text transition-colors [-webkit-touch-callout:none] hover:bg-surfaceMuted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
  {dark?<Sun className="h-5 w-5" aria-hidden="true"/>:<Moon className="h-5 w-5" aria-hidden="true"/>}
  </button>
  <ResponsiveDialog open={choosing} onClose={()=>{held.current=false;setChoosing(false);}} title="Appearance" panelClassName="sm:max-w-[640px]"><AppearanceEditor/></ResponsiveDialog></>;

@@ -128,7 +128,7 @@ function CountChip({
   return (
     <span
       title={title}
-      className={cn("inline-flex min-w-0 items-center rounded-full px-2 py-0.5 text-[9.5px] font-bold", className)}
+      className={cn("inline-flex min-w-0 items-center rounded-full px-2 py-0.5 text-[11px] font-bold", className)}
     >
       <span className="break-words">{value} {label}</span>
     </span>
@@ -208,7 +208,7 @@ export function OnTrackWidget({ storageScope }: { storageScope: string }) {
             </div>
             <div className="min-w-0 text-right">
               <p className={cn("break-words text-[12px] font-bold", healthClass(summary))}>{healthLabel(summary)}</p>
-              <p className="mt-0.5 break-words text-[10px] font-semibold text-slate-400">{percent}% pace score</p>
+              <p className="mt-0.5 break-words text-[11px] font-semibold text-slate-400">{percent}% pace score</p>
             </div>
           </div>
 

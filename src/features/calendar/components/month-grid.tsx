@@ -158,7 +158,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                       </p>
                     )}
                     {!isParsha && meta?.parsha && showMeta && (
-                      <p className="mt-0.5 hidden truncate text-[10px] font-medium leading-tight text-brand/60 md:block">
+                      <p className="mt-0.5 hidden truncate text-[11px] font-medium leading-tight text-brand/60 md:block">
                         {meta.parsha}
                       </p>
                     )}
@@ -196,7 +196,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                     key={event.label + "-" + event.start}
                     title={event.label}
                     style={{ gridColumn: (event.start + 1) + " / " + (event.end + 2) }}
-                    className="calendar-festival-ribbon mx-[3px] min-w-0 truncate rounded-md px-0.5 py-0.5 text-center text-[10px] font-semibold leading-4"
+                    className="calendar-festival-ribbon mx-[3px] min-w-0 truncate rounded-md px-0.5 py-0.5 text-center text-[11px] font-semibold leading-4"
                   >
                     {event.label}
                   </span>
@@ -206,13 +206,13 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
           </div>
         );
       })}
-      {selected&&<div className="flex flex-wrap items-center gap-2 px-3 py-2 md:px-4">
-        <button type="button" onClick={()=>onOpenDetails(selected.date)} className="min-h-11 min-w-0 flex-[1_1_140px] rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+      {selected&&<div className="px-3 py-2 md:flex md:items-center md:gap-2 md:px-4">
+        <button type="button" onClick={()=>onOpenDetails(selected.date)} className="block min-h-11 w-full min-w-0 rounded-lg text-left md:w-auto md:flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
           <span className="block text-sm font-semibold text-text">{selected.date.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}</span>
           {selected.metadata?.hebrewDateLabel&&<span lang="he" dir="rtl" className="mt-0.5 block w-fit text-xs text-text-muted">{selected.metadata.hebrewDateLabel}</span>}
           <span className="mt-0.5 block break-words text-xs leading-relaxed text-text-muted">{[selected.metadata?.holidays?.join(" · "),selected.metadata?.parsha,selected.metadata?.progress?.total?selected.metadata.progress.completed+" of "+selected.metadata.progress.total+" goals complete":null].filter(Boolean).join(" · ")||"Day details"}</span>
         </button>
-        <button type="button" onClick={()=>onDoubleClickDate(selected.date)} className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-brand">View day<ChevronRight className="h-4 w-4"/></button>
+        <button type="button" onClick={()=>onDoubleClickDate(selected.date)} className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg text-sm font-semibold text-brand md:px-2">View day<ChevronRight className="h-4 w-4"/></button>
       </div>}
     </div>
   );

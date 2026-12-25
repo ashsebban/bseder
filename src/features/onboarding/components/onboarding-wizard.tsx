@@ -379,7 +379,7 @@ export function OnboardingWizard({ initialStorageScope }: { initialStorageScope?
                             type="button"
                             onClick={() => handleRemoveSelectedGoal(goal.id)}
                             aria-label={`Remove ${goal.title}`}
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-subtle transition hover:bg-surface-muted hover:text-text"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-text-subtle transition hover:bg-surfaceMuted hover:text-text"
                           >
                             <X className="h-4 w-4" />
                           </button>
@@ -485,7 +485,7 @@ export function OnboardingWizard({ initialStorageScope }: { initialStorageScope?
                     type="button"
                     onClick={() => setTemplateTopicIndex((index) => Math.max(0, index - 1))}
                     disabled={safeTemplateTopicIndex === 0}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-text-muted transition hover:bg-surface-muted hover:text-text disabled:cursor-not-allowed disabled:opacity-35"
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-text-muted transition hover:bg-surfaceMuted hover:text-text disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <ChevronLeft className="h-3.5 w-3.5" />
                     Previous topic
@@ -497,7 +497,7 @@ export function OnboardingWizard({ initialStorageScope }: { initialStorageScope?
                     type="button"
                     onClick={() => setTemplateTopicIndex((index) => Math.min(templateTopicCount - 1, index + 1))}
                     disabled={safeTemplateTopicIndex >= templateTopicCount - 1}
-                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-text-muted transition hover:bg-surface-muted hover:text-text disabled:cursor-not-allowed disabled:opacity-35"
+                    className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-text-muted transition hover:bg-surfaceMuted hover:text-text disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     Next topic
                     <ChevronRight className="h-3.5 w-3.5" />

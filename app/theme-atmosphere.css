@@ -243,7 +243,7 @@ html[data-theme="lavender hills"][data-appearance] .beseder-nav-brand {
 html[data-theme="lavender hills"][data-appearance] :is(.rounded-xl.border.bg-white,.rounded-2xl.border.bg-white,.rounded-xl.border.bg-surface,.rounded-2xl.border.bg-surface) {
   background: var(--atmo-card); border-color: var(--atmo-card-line);
 }
-html[data-theme="lavender hills"][data-appearance] :is(.theme-week-card.rounded-xl.border,.theme-progress-hero) { background: var(--atmo-hero); }
+html[data-theme="lavender hills"][data-appearance] :is(.theme-week-card.border,.theme-progress-hero) { background: var(--atmo-hero); }
 html[data-theme="lavender hills"][data-appearance] .theme-progress-hero svg { color: var(--atmo-ring); }
 html[data-theme="lavender hills"][data-appearance] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand):not([aria-current="page"]) {
   background: var(--atmo-primary); color: var(--atmo-primary-ink);
@@ -406,7 +406,7 @@ html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-them
 html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] :is(.rounded-xl.border.bg-white,.rounded-2xl.border.bg-white,.rounded-xl.border.bg-surface,.rounded-2xl.border.bg-surface) {
   background: var(--atmo-card); border-color: var(--atmo-card-line);
 }
-html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] :is(.theme-week-card.rounded-xl.border,.theme-progress-hero) { background: var(--atmo-hero); }
+html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] :is(.theme-week-card.border,.theme-progress-hero) { background: var(--atmo-hero); }
 html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] .theme-progress-hero svg { color: var(--atmo-ring); }
 html:is([data-theme="rose garden"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand):not([aria-current="page"]) {
   background: var(--atmo-primary); color: var(--atmo-primary-ink);

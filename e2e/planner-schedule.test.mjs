@@ -66,7 +66,7 @@ test("giving a daily goal a time on the planner is saved to the server", { timeo
   }
   await plan.click();
   await phone.getByLabel("Start time").fill("08:00");
-  await phone.getByRole("button", { name: "Add to schedule" }).click();
+  await phone.getByRole("button", { name: "Set time" }).click();
   await phone.waitForTimeout(4000);
 
   const rows = await db.assignment.findMany({ where: { userId: user.id, deletedAt: null } });

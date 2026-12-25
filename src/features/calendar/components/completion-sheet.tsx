@@ -7,7 +7,7 @@ import type { CompletionLog } from "../lib/completion-log";
 
 // Keep native iOS pickers inside a fixed-size hit area. Their intrinsic
 // width and internal padding must not participate in the form grid.
-const field = "relative mt-1.5 flex h-12 w-full min-w-0 items-center justify-center gap-2 overflow-hidden rounded-xl border border-line bg-white px-2 text-base font-medium tabular-nums text-text focus-within:border-brand focus-within:ring-1 focus-within:ring-brand";
+const field = "relative mt-1.5 flex h-12 w-full min-w-0 items-center justify-center gap-2 overflow-hidden rounded-lg border border-line bg-white px-2 text-base font-medium tabular-nums text-text focus-within:border-brand focus-within:ring-1 focus-within:ring-brand";
 const picker = "absolute inset-0 m-0 box-border h-full w-full min-w-0 max-w-full cursor-pointer appearance-none border-0 p-0 text-base opacity-0 [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:w-full";
 
 const dayName = (iso: string) => new Date(iso+"T12:00:00").toLocaleDateString("en-US", {weekday:"long",month:"short",day:"numeric"});
@@ -42,7 +42,7 @@ export function CompletionSheet({title, day, duration, havdalah, onSave, onClose
   }
   return <dialog ref={dialog} aria-labelledby="completion-title" onCancel={e=>{e.preventDefault();onClose();}}
     onClick={e=>{if(e.target===e.currentTarget)onClose();}}
-    className="fixed inset-x-0 bottom-0 top-auto mx-auto my-0 max-h-[92dvh] w-full max-w-lg overflow-hidden rounded-t-3xl border-0 bg-white p-0 text-text shadow-xl backdrop:bg-slate-900/40 sm:inset-y-0 sm:my-auto sm:rounded-3xl">
+    className="fixed inset-x-0 bottom-0 top-auto mx-auto my-0 max-h-[92dvh] w-full max-w-lg overflow-hidden rounded-t-2xl border-0 bg-white p-0 text-text shadow-xl backdrop:bg-slate-900/40 sm:inset-y-0 sm:my-auto sm:rounded-2xl">
     <form className="flex max-h-[92dvh] min-w-0 flex-col" onSubmit={e=>{
       e.preventDefault();
       if(validEnd && validDuration) onSave({date, finish, duration:Number(mins)});
@@ -70,7 +70,7 @@ export function CompletionSheet({title, day, duration, havdalah, onSave, onClose
             "This stays on the original checklist."}</p>
         </div>}
         {date===today && <button type="button" aria-pressed={justNow} onClick={now}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-brand/10 text-sm font-semibold text-brand">
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand/10 text-sm font-semibold text-brand">
           <Clock className="h-4 w-4"/>Just finished</button>}
         <div className="grid min-w-0 grid-cols-2 gap-3">
           <label className="min-w-0">Finished at
@@ -92,12 +92,12 @@ export function CompletionSheet({title, day, duration, havdalah, onSave, onClose
         </div>
         <div role="status" className="text-xs font-normal leading-relaxed text-text-muted">
           {finish && !validEnd ? "Choose a finish time that has already passed." : !validDuration ? "Enter 1–1,440 minutes." : finish ?
-            <span className="block rounded-xl bg-brand/10 px-3 py-2 text-center text-sm font-semibold tabular-nums text-text">{toIsoDate(start)!==date ? dayName(toIsoDate(start))+" " : ""}{clock(start)} – {clock(end)} · {mins} min</span> :
+            <span className="block rounded-2xl bg-brand/10 px-3 py-2 text-center text-sm font-semibold tabular-nums text-text">{toIsoDate(start)!==date ? dayName(toIsoDate(start))+" " : ""}{clock(start)} – {clock(end)} · {mins} min</span> :
             "Set a finish time to show this on your timeline."}
         </div>
       </div>
       <footer className="shrink-0 space-y-1 border-t border-line px-4 pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        <button type="submit" disabled={!validEnd||!validDuration} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand font-semibold text-white disabled:opacity-40"><Check className="h-4 w-4"/>Save completion</button>
+        <button type="submit" disabled={!validEnd||!validDuration} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand font-semibold text-white disabled:opacity-40"><Check className="h-4 w-4"/>Save completion</button>
         <button type="button" disabled={!date||date<day||date>today} className="min-h-11 w-full text-sm font-semibold text-brand" onClick={()=>onSave({date})}>Done without a time</button>
       </footer>
     </form>
