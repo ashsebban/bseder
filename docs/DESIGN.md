@@ -73,8 +73,8 @@ its tiles are too, even though the picture has a few green trees. Its second col
 fire: a color can come from what a theme means, even when the picture doesn't show it. Flowers have green leaves, so a flower theme can have a
 little green, but as a small accent, not as its second color. When a theme is about one color, use two shades of it.
 
-Dark mode is the same place at night, made of the same things. Jerusalem's dark cards are stone by torchlight, because a cool
-gray-blue under a warm picture looked like a different app.
+Dark mode is the same place at night. Dark gold is brown, so a gold theme needs another color behind it: Jerusalem at night is
+a deep blue sky with the city lit in gold, and every gold and orange on it is bright. Set its soft backgrounds in `change`.
 
 **Changing one thing in one theme.** Add it to that theme's `change`. The names are in `TOKENS`:
 

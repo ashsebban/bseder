@@ -145,6 +145,7 @@ export function cssColors(t: ThemeTokens, dark: boolean) {
   const back = [t.page, t.card, t["card-soft"]];
   const family = (color: string) => { const soft = tint(t.card, color, dark, 0, twoColors); return { soft, line: mix(soft, color, 0.3), text: readable(color, [...back, soft]) }; };
   const [one, two] = [family(t["label-1"]), family(t["label-2"])];
+  if (t["label-1"] === t["info-solid"]) Object.assign(one, { soft: t["info-soft"], line: mix(t["info-soft"], t["info-solid"], 0.3), text: t.info });
   const colors: Record<string, string> = {
     canvas: t.page, surface: t.card, "surface-muted": t["card-soft"], line: t.border, "line-strong": t["border-strong"],
     text: t.text, "text-muted": t["text-quiet"], "text-subtle": t["text-quiet"], shadow: t.shadow,
