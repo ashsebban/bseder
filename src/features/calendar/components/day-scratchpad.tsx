@@ -87,7 +87,7 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
 
   return (
     <div
-      className={cn("flex flex-col overflow-hidden rounded-xl", className)}
+      className={cn("flex flex-col overflow-hidden rounded-2xl", className)}
       style={{ border: "1px solid rgba(210, 220, 240, 0.8)" }}
     >
       {/* Header */}
@@ -149,7 +149,7 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
             title="Copy notes"
             aria-label="Copy notes"
             className={cn(
-              "flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold transition md:min-h-0 md:h-6 md:px-1.5 md:text-[10px]",
+              "flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold transition md:min-h-0 md:h-6 md:px-1.5 md:text-[11px]",
               copied ? "bg-emerald-100/80 text-emerald-600" : "hover:bg-amber-100/60",
             )}
             style={copied ? undefined : { color: "rgba(175, 135, 90, 0.75)" }}
@@ -183,7 +183,7 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
                       e.preventDefault(); // keep textarea focus
                       insertChar(char);
                     }}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-[14px] transition hover:bg-amber-50 hover:border-amber-300 active:bg-amber-100"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-sm transition hover:bg-amber-50 hover:border-amber-300 active:bg-amber-100"
                     style={{
                       color: "#5a3e1b",
                       fontFamily: "serif",
@@ -201,7 +201,7 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
             <button
               type="button"
               onMouseDown={(e) => { e.preventDefault(); insertChar(" "); }}
-              className="flex h-9 flex-1 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-[10px] text-amber-700/60 transition hover:bg-amber-50"
+              className="flex h-9 flex-1 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-[11px] text-amber-700/60 transition hover:bg-amber-50"
             >
               space
             </button>
@@ -229,7 +229,7 @@ export function DayScratchpad({ isoDate, className }: { isoDate: string; classNa
                   });
                 }
               }}
-              className="flex h-9 w-14 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-[10px] text-amber-700/60 transition hover:bg-amber-50"
+              className="flex h-9 w-14 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-[11px] text-amber-700/60 transition hover:bg-amber-50"
             >
               ⌫
             </button>

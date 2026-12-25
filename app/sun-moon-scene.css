@@ -63,7 +63,7 @@ html[data-theme="day & night"][data-appearance] :is(button,a).bg-brand.text-whit
 html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
   border-bottom-color:transparent!important;
 }
-html[data-theme="day & night"][data-appearance] :is(.bg-slate-50,.bg-slate-100,.bg-surface-muted,.bg-surfaceMuted):not(.leaflet-container *) {
+html[data-theme="day & night"][data-appearance] :is(.bg-slate-50,.bg-slate-100,.bg-surfaceMuted):not(.leaflet-container *) {
   background-color:rgb(var(--color-surface-muted));
 }
 html[data-theme="day & night"][data-appearance="light"] :is(.border-slate-100,.border-slate-200,.border-slate-200\/80,.border-slate-300):not(.leaflet-container *) {

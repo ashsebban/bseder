@@ -26,10 +26,10 @@ export function EncouragementWidget() {
       <div className="relative flex flex-col gap-5 px-8 py-7 md:flex-row md:items-center md:gap-10">
         {/* Label + quote */}
         <div className="flex flex-1 flex-col gap-3">
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-brand/40">
+          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-brand/40">
             Encouragement of the Day
           </p>
-          <blockquote className="text-[16px] font-[500] leading-[1.7] text-slate-800">
+          <blockquote className="text-base font-[500] leading-[1.7] text-slate-800">
             {quote?.text ?? " "}
           </blockquote>
         </div>
@@ -41,7 +41,7 @@ export function EncouragementWidget() {
         <div className="shrink-0 md:w-52">
           {quote && (
             <>
-              <p className="text-[14px] font-bold leading-snug text-slate-700">
+              <p className="text-sm font-bold leading-snug text-slate-700">
                 {quote.attribution}
               </p>
               {quote.source && (

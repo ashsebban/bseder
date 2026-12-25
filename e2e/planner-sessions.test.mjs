@@ -42,9 +42,9 @@ async function phone() {
   return page;
 }
 async function planFromPhoneSheet(page) {
-  await page.getByRole("button", { name: "Add to calendar" }).click();
-  await page.getByRole("button", { name: /Plan a goal/ }).click();
-  await page.getByRole("dialog", { name: "Plan a goal" }).getByRole("button", { name: `Plan ${goal.title}` }).click();
+  await page.getByRole("button", { name: "Add something" }).click();
+  await page.getByRole("button", { name: /One of my goals/ }).click();
+  await page.getByRole("dialog", { name: "One of my goals" }).getByRole("button", { name: `Plan ${goal.title}` }).click();
   // "How many pages?" — keep the suggested amount.
   await page.getByRole("button", { name: "Plan", exact: true }).click();
 }
@@ -62,4 +62,18 @@ test("a second session of a goal on the same day is saved, and saving keeps work
   const other = await phone();
   const seen = (await (await other.request.get(BASE + "/api/assignments")).json()).assignments.filter((a) => a.goalId === goal.id);
   assert.equal(seen.length, 2, "another device sees both sessions");
+});
+
+test("on a phone the date stays at the top while scrolling, and + can start a new goal", { timeout: 60000 }, async () => {
+  const page = await phone();
+  await page.goto(BASE + "/planner?view=day");
+  await page.getByRole("button", { name: "Add something" }).waitFor();
+  await page.evaluate(() => window.scrollTo(0, 700));
+  const tops = await page.evaluate(() => ["[data-page-bar]", 'nav[aria-label="Main navigation"]'].map(q => Math.round(document.querySelector(q).getBoundingClientRect().bottom)));
+  assert.ok(tops[0] > 40 && tops[0] < 90, `the date bar is held at the top (${tops[0]})`);
+  assert.ok(tops[1] <= 0, `the logo has scrolled away (${tops[1]})`);
+  await page.getByRole("button", { name: "Add something" }).click();
+  await page.getByRole("button", { name: /^New goal/ }).click();
+  await page.waitForURL(/\/goals/);
+  await page.getByRole("heading", { name: "New goal" }).waitFor();
 });

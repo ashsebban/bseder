@@ -288,7 +288,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
 
       {/* Weekly: day-of-week picker */}
       {cadence === "weekly" ? (
-        <div className="space-y-3 rounded-2xl border border-line/60 bg-surface-muted/40 p-4">
+        <div className="space-y-3 rounded-2xl border border-line/60 bg-surfaceMuted/40 p-4">
           <label className={labelClass}>Preferred days (optional)</label>
           <DayPicker value={activeDays} onChange={setActiveDays} />
           <p className="mt-1 text-xs text-text-subtle">
@@ -298,7 +298,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
             <button
               type="button"
               onClick={() => setLockInDays((v) => !v)}
-              className="flex w-full items-center justify-between rounded-xl border border-line bg-white px-3 py-2.5 transition hover:border-brand/30"
+              className="flex w-full items-center justify-between rounded-lg border border-line bg-white px-3 py-2.5 transition hover:border-brand/30"
             >
               <div className="text-left">
                 <p className="text-sm font-semibold text-text">Lock in days</p>
@@ -316,7 +316,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
 
       {/* Monthly: when in the month? */}
       {cadence === "monthly" ? (
-        <div className="space-y-3 rounded-2xl border border-line/60 bg-surface-muted/40 p-4">
+        <div className="space-y-3 rounded-2xl border border-line/60 bg-surfaceMuted/40 p-4">
           <label className={labelClass}>When in the month?</label>
           <div className="flex flex-wrap gap-2">
             {(["first", "last", "specific", "flexible"] as const).map((opt) => (
@@ -325,7 +325,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
                 type="button"
                 onClick={() => setMonthDayType(opt)}
                 className={cn(
-                  "rounded-xl px-3 py-1.5 text-sm font-medium transition",
+                  "rounded-lg px-3 py-1.5 text-sm font-medium transition",
                   monthDayType === opt
                     ? "bg-brand text-white"
                     : "border border-line bg-white text-text-muted hover:border-brand/30",
@@ -367,7 +367,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
         </div>
       ) : null}
 
-      <details className="rounded-xl border border-line bg-white p-3" open={isEditing||undefined}>
+      <details className="rounded-2xl border border-line bg-white p-3" open={isEditing||undefined}>
         <summary className="cursor-pointer py-1 text-sm font-semibold">Advanced schedule & rules</summary>
         <div className="mt-3 space-y-3">
       {/* Calendar system — not shown for one-time goals */}
@@ -447,7 +447,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
                 <button
                   type="button"
                   onClick={() => setEndType("none")}
-                  className="shrink-0 rounded-lg p-1 text-text-subtle transition hover:bg-surface-muted hover:text-text"
+                  className="shrink-0 rounded-lg p-1 text-text-subtle transition hover:bg-surfaceMuted hover:text-text"
                   aria-label="Clear end date"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -467,7 +467,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
                 <button
                   type="button"
                   onClick={() => setEndType("none")}
-                  className="ml-auto shrink-0 rounded-lg p-1 text-text-subtle transition hover:bg-surface-muted hover:text-text"
+                  className="ml-auto shrink-0 rounded-lg p-1 text-text-subtle transition hover:bg-surfaceMuted hover:text-text"
                   aria-label="Clear end condition"
                 >
                   <X className="h-3.5 w-3.5" />

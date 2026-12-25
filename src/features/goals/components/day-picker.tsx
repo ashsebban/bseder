@@ -35,7 +35,7 @@ export function DayPicker({ value, onChange }: DayPickerProps) {
             type="button"
             onClick={() => toggle(day.key)}
             className={cn(
-              "flex flex-1 items-center justify-center rounded-xl py-2 text-sm font-semibold transition duration-150",
+              "flex flex-1 items-center justify-center rounded-lg py-2 text-sm font-semibold transition duration-150",
               active
                 ? "bg-brand text-white shadow-sm"
                 : "border border-line bg-surface text-text-muted hover:border-brand/40 hover:text-text",

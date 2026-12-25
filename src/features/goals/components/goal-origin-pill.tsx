@@ -7,7 +7,7 @@ type GoalOriginTone = "preset" | "edited" | "custom" | "task";
 const TONE_CLASSES: Record<GoalOriginTone, string> = {
   preset: "bg-brand-soft text-brand",
   edited: "bg-amber-100 text-amber-700",
-  custom: "bg-surface-muted text-text-muted",
+  custom: "bg-surfaceMuted text-text-muted",
   task: "bg-slate-100 text-slate-600",
 };
 
@@ -33,7 +33,7 @@ export function GoalOriginPill({
   return (
     <span
       className={cn(
-        "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold",
+        "shrink-0 rounded-full px-1.5 py-0.5 text-[11px] font-semibold",
         TONE_CLASSES[origin.tone],
         className,
       )}

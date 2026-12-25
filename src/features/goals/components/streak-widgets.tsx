@@ -157,7 +157,7 @@ function StreakStatChip({
   className: string;
 }) {
   return (
-    <span className={`inline-flex min-w-0 items-center rounded-full px-2 py-0.5 text-[9.5px] font-bold ${className}`}>
+    <span className={`inline-flex min-w-0 items-center rounded-full px-2 py-0.5 text-[11px] font-bold ${className}`}>
       <span className="break-words">{label}</span>
     </span>
   );
@@ -186,7 +186,7 @@ export function BestStreakWidget({ storageScope }: { storageScope: string }) {
             </div>
             <div className="min-w-0 text-right">
               <p className="break-words text-[12px] font-bold text-slate-700">{bestStreak.title}</p>
-              <p className="mt-0.5 break-words text-[10px] font-semibold text-slate-400">
+              <p className="mt-0.5 break-words text-[11px] font-semibold text-slate-400">
                 {lastCompletedLabel ? `Last ${lastCompletedLabel}` : "Still active"}
               </p>
             </div>
@@ -217,7 +217,7 @@ export function ActiveStreaksWidget({ storageScope }: { storageScope: string }) 
       title="Streaks"
       meta={streaks.length > 0 ? (
         <span
-          className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold tabular-nums text-orange-700"
+          className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-bold tabular-nums text-orange-700"
           title={`${streaks.length} active streak${streaks.length === 1 ? "" : "s"}`}
         >
           <Flame className="h-3 w-3 fill-orange-500/15 text-orange-500" />

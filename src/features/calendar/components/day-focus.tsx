@@ -258,17 +258,17 @@ function EventBlock({
             title={goal.title}
             onRename={isPrebuiltGoal(goal.id) ? undefined : (nextTitle) => onRenameGoal(goal.id, nextTitle)}
             className={cn(
-              "min-w-0 flex-1 truncate text-[10.5px] font-semibold leading-none",
+              "min-w-0 flex-1 truncate text-[11px] font-semibold leading-none",
               assignment.completed ? "text-slate-400 line-through decoration-slate-300" : "text-slate-800",
             )}
-            inputClassName="text-[10.5px] font-semibold"
+            inputClassName="text-[11px] font-semibold"
           /></div>
-          <span className="shrink-0 text-[9px] tabular-nums leading-none text-slate-400">
+          <span className="shrink-0 text-[11px] tabular-nums leading-none text-slate-400">
             {timeRange}
           </span>
         </div>
         {assignment.location && heightPx > 44 && (
-          <p className="mt-0.5 truncate text-[9px] leading-none text-slate-400">
+          <p className="mt-0.5 truncate text-[11px] leading-none text-slate-400">
             📍 {assignment.location}
           </p>
         )}
@@ -351,7 +351,7 @@ function DayTimeline({
     if (!el || !Number.isFinite(minutes)) return;
     const top = Math.max(0, minutes - 30);
     if (window.matchMedia("(max-width: 767px)").matches) {
-      const header = document.querySelector('nav[aria-label="Main navigation"]')?.getBoundingClientRect().height ?? 56;
+      const header = document.querySelector("[data-page-bar]")?.getBoundingClientRect().height ?? 56;
       window.scrollBy({ top: el.getBoundingClientRect().top + top - header - 12 });
     } else {
       el.scrollTop = top;
@@ -431,7 +431,7 @@ function DayTimeline({
   ];
 
   return (
-    <div data-day-timeline className="relative flex scroll-mt-20 flex-col rounded-xl border border-slate-200/80 bg-white shadow-sm md:rounded-2xl">
+    <div data-day-timeline className="relative flex scroll-mt-16 flex-col rounded-2xl border border-slate-200/80 bg-white shadow-sm md:rounded-2xl">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-x-2 border-b border-slate-100 px-3 py-1 md:px-4 md:py-3">
         <p className="text-sm font-semibold text-slate-700">Schedule</p>
@@ -459,7 +459,7 @@ function DayTimeline({
       {settingsOpen && (
         <div className="min-w-0 space-y-2 border-b border-line bg-slate-50/50 px-3 py-2 md:px-4 md:py-3"><div className="flex items-center justify-between md:hidden"><span className="text-xs font-bold">Timeline settings</span><button type="button" aria-label="Close timeline settings" onClick={()=>setSettingsOpen(false)} className="flex h-11 w-11 items-center justify-center"><X className="h-4 w-4"/></button></div>
           <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2.5">
-            <span className="md:w-28 shrink-0 text-[10.5px] font-semibold text-slate-500">Snap to grid</span>
+            <span className="md:w-28 shrink-0 text-[11px] font-semibold text-slate-500">Snap to grid</span>
             <div className="flex flex-wrap gap-1">
               {snapOptions.map(({ label, value }) => (
                 <button
@@ -467,7 +467,7 @@ function DayTimeline({
                   type="button"
                   onClick={() => onPreferenceChange("timelineSnapMins", value)}
                   className={cn(
-                    "min-h-11 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors md:min-h-0 md:text-[10.5px]",
+                    "min-h-11 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors md:min-h-0 md:text-[11px]",
                     snapMins === value
                       ? "bg-brand text-white"
                       : "bg-slate-100 text-slate-500 hover:bg-slate-200",
@@ -479,7 +479,7 @@ function DayTimeline({
             </div>
           </div>
           <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2.5">
-            <span className="md:w-28 shrink-0 text-[10.5px] font-semibold text-slate-500">Default duration</span>
+            <span className="md:w-28 shrink-0 text-[11px] font-semibold text-slate-500">Default duration</span>
             <div className="flex flex-wrap gap-1">
               {durationOptions.map(({ label, value }) => (
                 <button
@@ -487,7 +487,7 @@ function DayTimeline({
                   type="button"
                   onClick={() => onPreferenceChange("timelineDefaultDurationMins", value)}
                   className={cn(
-                    "min-h-11 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors md:min-h-0 md:text-[10.5px]",
+                    "min-h-11 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors md:min-h-0 md:text-[11px]",
                     defaultDurationMins === value
                       ? "bg-brand text-white"
                       : "bg-slate-100 text-slate-500 hover:bg-slate-200",
@@ -517,7 +517,7 @@ function DayTimeline({
             <TaskListEmptyState
               message="Nothing is on the calendar yet."
               description="Drag a checklist item here to give it a start time."
-              className="pointer-events-none absolute left-[68px] right-4 top-5 z-10 hidden md:block rounded-xl border border-dashed border-slate-200 bg-slate-50/85 px-4 py-3 shadow-sm"
+              className="pointer-events-none absolute left-[68px] right-4 top-5 z-10 hidden md:block rounded-2xl border border-dashed border-slate-200 bg-slate-50/85 px-4 py-3 shadow-sm"
             />
           )}
 
@@ -543,7 +543,7 @@ function DayTimeline({
                 className={cn("absolute flex h-3 items-center justify-end pr-1.5", hour !== TIMELINE_START_HOUR && "-translate-y-1/2")}
                 style={{ top: (hour - TIMELINE_START_HOUR) * PX_PER_HOUR, left: 4, width: LEFT_GUTTER - 4 }}
               >
-                <span className="block whitespace-nowrap text-[10.5px] leading-3 font-medium tabular-nums text-slate-600">{formatHourLabel(hour, timeFormat)}</span>
+                <span className="block whitespace-nowrap text-[11px] leading-3 font-medium tabular-nums text-slate-600">{formatHourLabel(hour, timeFormat)}</span>
               </div>
             ))}
           </div>
@@ -602,7 +602,7 @@ function DayTimeline({
               return (
                 <GoogleEventBox key={e.id} event={e} className={cn("pointer-events-auto absolute px-1.5", height > 36 ? "items-start py-1.5" : "items-center")}
                   style={{ top: e.startMins * (PX_PER_HOUR / 60), height, left: `${(colIdx / totalCols) * 100}%`, width: `calc(${100 / totalCols}% - 2px)`, zIndex: 9 }}>
-                  <span className="shrink-0 text-[10px] tabular-nums text-text-muted">{formatMinutesAsTime(e.startMins, timeFormat)}</span>
+                  <span className="shrink-0 text-[11px] tabular-nums text-text-muted">{formatMinutesAsTime(e.startMins, timeFormat)}</span>
                 </GoogleEventBox>
               );
             })}
@@ -637,7 +637,7 @@ function DayTimeline({
               timelinePreview.blocked ? "border-red-400 bg-red-50 text-red-800" : "border-brand bg-brand-soft text-text")}
               style={{left: LEFT_GUTTER, right: 2, top: timelinePreview.start * PX_PER_HOUR / 60, height: Math.max(MIN_EVENT_HEIGHT_PX, timelinePreview.duration * PX_PER_HOUR / 60)}}>
               <span className="min-w-0 flex-1 truncate text-[11px] font-bold">{timelinePreview.title}</span>
-              <span className="shrink-0 text-[10px] font-semibold tabular-nums">{formatMinutesAsTime(timelinePreview.start,timeFormat)}–{formatMinutesAsTime(timelinePreview.start+timelinePreview.duration,timeFormat)}</span>
+              <span className="shrink-0 text-[11px] font-semibold tabular-nums">{formatMinutesAsTime(timelinePreview.start,timeFormat)}–{formatMinutesAsTime(timelinePreview.start+timelinePreview.duration,timeFormat)}</span>
               {timelinePreview.blocked && <X className="h-3 w-3 shrink-0" aria-hidden="true"/>}
             </div>
           )}
@@ -648,7 +648,7 @@ function DayTimeline({
               className="absolute pointer-events-none z-20 flex items-center gap-1"
               style={{ top: ctMinsFromStart, left: LEFT_GUTTER, right: 0 }}
             >
-              <span className="rounded-full bg-brand px-1.5 py-[1px] text-[9px] font-bold tabular-nums text-white">
+              <span className="rounded-full bg-brand px-1.5 py-[1px] text-[11px] font-bold tabular-nums text-white">
                 {currentTimeLabel}
               </span>
               <div className="h-[2px] flex-1 rounded-full bg-brand/40" />
@@ -686,7 +686,7 @@ function ChecklistSectionHeader({
       ? "bg-destructive-soft text-destructive-strong"
       : tone === "completed"
         ? "bg-success-soft text-success"
-        : "bg-surface-muted text-text-muted";
+        : "bg-surfaceMuted text-text-muted";
 
   const content = (
     <>
@@ -695,7 +695,7 @@ function ChecklistSectionHeader({
         <span className="checklist-section-action">{onToggle ? `${expanded ? "Hide" : "Show"} ${label.toLowerCase()}` : label}</span>
         <span className="checklist-section-title hidden">{label}</span>
       </span>
-      <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums", countClass)}>
+      <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums", countClass)}>
         {count}
       </span>
     </>
@@ -714,7 +714,7 @@ function ChecklistSectionHeader({
       type="button"
       onClick={onToggle}
       aria-expanded={expanded}
-      className={cn("checklist-section flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11px] font-semibold transition", colorClass)}
+      className={cn("checklist-section flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] font-semibold transition", colorClass)}
     >
       {content}
     </button>
@@ -923,7 +923,7 @@ function DayChecklist({
             type="button"
             onClick={() => onNavigateToDate(tomorrow)}
             className={cn(
-              "rounded-xl px-4 py-2 text-[12.5px] font-semibold transition-all",
+              "rounded-lg px-4 py-2 text-[12px] font-semibold transition-all",
               allDone
                 ? "animate-pulse bg-success text-white shadow-sm hover:bg-success/90 [animation-iteration-count:3]"
                 : "text-slate-400 hover:text-brand",
@@ -943,7 +943,7 @@ function ThemedDailyProgress({ completed, total }: { completed: number; total: n
   const illuminated = Math.floor(rate * 12);
   const percent = rate === 1 ? 100 : Math.min(99, Math.round(rate * 100));
   return (
-    <div className="beseder-choshen-daily mx-3 mt-3 items-center gap-3 rounded-xl border border-line p-3 md:mx-5">
+    <div className="beseder-choshen-daily mx-3 mt-3 items-center gap-3 rounded-2xl border border-line p-3 md:mx-5">
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold text-text">Daily completion</p>
         <p className="my-1 text-xl font-semibold tabular-nums text-text">{percent}%</p>
@@ -1010,7 +1010,7 @@ function DailyEncouragementCard({ date }: { date: Date }) {
   useEffect(() => { setQuote(getDailyEncouragement(date)); }, [date]);
 
   return (
-    <div className="rounded-xl border border-line bg-white px-3 py-3 md:px-4">
+    <div className="rounded-2xl border border-line bg-white px-3 py-3 md:px-4">
       <blockquote className="border-l-2 border-[#b79560] pl-3 font-serif text-base leading-relaxed text-slate-800">{quote?.text??" "}</blockquote>
       {quote&&<p className="mt-2 pl-3 text-xs text-text-muted"><span className="font-semibold text-slate-700">{quote.attribution}</span>{quote.source?" · "+quote.source:""}</p>}
     </div>
@@ -1089,7 +1089,7 @@ export function DayFocus({
     <div className="grid grid-cols-1 gap-2 md:gap-4 xl:grid-cols-[minmax(0,27fr)_minmax(0,51fr)_minmax(0,22fr)]">
       {zmanimOpen && zmanim && <dialog ref={zmanDialogRef} aria-labelledby="zmanim-title" onCancel={e=>{e.preventDefault();setZmanimOpen(false);}} onClick={e=>{if(e.target===e.currentTarget)setZmanimOpen(false);}} className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-2xl border-0 bg-white p-0 text-text shadow-xl backdrop:bg-slate-900/35 md:inset-0 md:m-auto md:max-w-md md:rounded-2xl"><div className="flex max-h-[82dvh] flex-col"><div className="border-b border-line px-4 py-3"><div className="flex items-center justify-between"><h2 id="zmanim-title" className="text-lg font-bold">Zmanim</h2><button type="button" onClick={()=>setZmanimOpen(false)} aria-label="Close zmanim" className="flex h-11 w-11 items-center justify-center"><X className="h-5 w-5"/></button></div><p className="text-xs text-text-muted">{date.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})} · {zmanim.tzid.replaceAll("_"," ")}</p>{selectedZman && <p className="mt-1 text-sm font-semibold text-brand">{zmanDisplayLabel(selectedZman)}</p>}</div><div className="min-h-0 overflow-y-auto overscroll-contain px-4"><p className="py-2 text-xs text-text-muted">The timeline stripe and current morning deadline rules use GRA. MGA below uses fixed 72-minute dawn/nightfall; other calculations exist.</p>{getZmanDisplayTimes(zmanim).map((item,i)=><div key={i} className={cn("flex min-h-11 items-center gap-2 border-t border-line/50 py-2",selectedZman && item.label===zmanDisplayLabel(selectedZman) && "bg-brand-soft")}><span className="calendar-zman-color h-2.5 w-2.5 shrink-0 rounded-full" data-zman-color={item.color} style={{backgroundColor:item.color}}/><span className="min-w-0 flex-1 text-sm font-medium">{item.label}</span><span className="shrink-0 text-sm font-semibold tabular-nums">{formatZmanTime(item.time,zmanim.tzid,timeFormat)}</span></div>)}</div><p className="border-t border-line px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-text-muted">Calculated times; follow your local luach and minhag. The stripe marks the interval after each displayed boundary, not a ruling on twilight.</p></div></dialog>}
       <div className="order-first min-w-0 md:hidden">
-        <button type="button" onClick={toggleChecklist} aria-expanded={checklistExpanded} aria-controls="mobile-daily-checklist" className="checklist-summary w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-left">
+        <button type="button" onClick={toggleChecklist} aria-expanded={checklistExpanded} aria-controls="mobile-daily-checklist" className="checklist-summary w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-left">
           <span className="flex min-h-7 items-center gap-2 text-sm font-semibold text-slate-800"><ListChecks className="h-4 w-4 text-brand" aria-hidden="true"/> Daily goals <span className="ml-auto text-xs tabular-nums text-slate-500">{occurrences.filter(o=>o.completed).length}/{occurrences.length} done</span><ChevronDown className={cn("h-4 w-4 text-slate-500",checklistExpanded&&"rotate-180")}/></span>
           <span className="mt-1 block h-1 overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-brand" style={{width: (occurrences.length ? 100 * occurrences.filter(o=>o.completed).length / occurrences.length : 0) + "%"}}/></span>
           <span className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-xs text-slate-500"><span>{occurrences.filter(o=>!o.completed && !o.assignment?.scheduledTime).length} left to schedule</span></span>
@@ -1144,10 +1144,10 @@ export function DayFocus({
       </div>
       {(devicePrefs?.showNotes!==false||devicePrefs?.showInspiration!==false)&&<div className="order-3 flex min-w-0 flex-col gap-2 md:gap-4 xl:order-none">
         {devicePrefs?.showNotes!==false&&<>
-        <button type="button" onClick={()=>setNotesExpanded(v=>!v)} aria-expanded={notesExpanded} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 md:hidden"><span className="flex items-center gap-2"><NotebookPen className="h-4 w-4 text-brand"/>Notes</span><ChevronDown className={cn("h-4 w-4",notesExpanded&&"rotate-180")}/></button>
+        <button type="button" onClick={()=>setNotesExpanded(v=>!v)} aria-expanded={notesExpanded} className="flex min-h-11 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 md:hidden"><span className="flex items-center gap-2"><NotebookPen className="h-4 w-4 text-brand"/>Notes</span><ChevronDown className={cn("h-4 w-4",notesExpanded&&"rotate-180")}/></button>
         <div className={cn("min-w-0 md:order-2 md:block",!notesExpanded&&"hidden")}><DayScratchpad isoDate={isoDate} className="flex-1"/></div>
         </>}{devicePrefs?.showInspiration!==false&&<>
-        <button type="button" onClick={()=>setInspirationExpanded(v=>!v)} aria-expanded={inspirationExpanded} className="flex min-h-11 w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 md:hidden"><span className="flex items-center gap-2"><Quote className="h-4 w-4 text-brand"/>Daily inspiration</span><ChevronDown className={cn("h-4 w-4",inspirationExpanded&&"rotate-180")}/></button>
+        <button type="button" onClick={()=>setInspirationExpanded(v=>!v)} aria-expanded={inspirationExpanded} className="flex min-h-11 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 md:hidden"><span className="flex items-center gap-2"><Quote className="h-4 w-4 text-brand"/>Daily inspiration</span><ChevronDown className={cn("h-4 w-4",inspirationExpanded&&"rotate-180")}/></button>
         <div className={cn("md:order-1 md:block",!inspirationExpanded&&"hidden")}><DailyEncouragementCard date={date}/></div></>}
       </div>}
     </div>

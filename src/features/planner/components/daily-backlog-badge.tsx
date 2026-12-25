@@ -78,8 +78,8 @@ export function DailyBacklogBadge({
         onPointerDown={(event) => event.stopPropagation()}
         title={`${n} missed ${n === 1 ? "day" : "days"} — tap to catch up`}
         className={cn(
-          "shrink-0 rounded-full border border-slate-200/80 bg-slate-100/70 px-2 py-[1px] text-[10px] font-medium text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-600",
-          compact && "px-1.5 text-[9px]",
+          "shrink-0 rounded-full border border-slate-200/80 bg-slate-100/70 px-2 py-[1px] text-[11px] font-medium text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-600",
+          compact && "px-1.5 text-[11px]",
           className,
         )}
       >
@@ -134,7 +134,7 @@ export function DailyBacklogBadge({
                   <button
                     type="button"
                     onClick={() => handleResolve(entry.date)}
-                    className="flex shrink-0 items-center gap-1.5 rounded-xl border border-brand/20 bg-brand-soft/60 px-3 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand-soft"
+                    className="flex shrink-0 items-center gap-1.5 rounded-lg border border-brand/20 bg-brand-soft/60 px-3 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand-soft"
                   >
                     <Check className="h-3 w-3" strokeWidth={2.5} />
                     Done

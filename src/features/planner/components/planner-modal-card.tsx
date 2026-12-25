@@ -31,7 +31,7 @@ export function PlannerModalCard({
       }}
     >
       <div className={cn("rounded-2xl bg-white p-5 shadow-2xl ring-1 ring-slate-900/10", widthClassName)}>
-        <p className="text-[13.5px] font-bold text-slate-800">{title}</p>
+        <p className="text-[13px] font-bold text-slate-800">{title}</p>
         {subtitle ? <div className="mt-1 text-[12px] text-slate-500">{subtitle}</div> : null}
         {children}
         {actions && actions.length > 0 ? (
@@ -43,7 +43,7 @@ export function PlannerModalCard({
                 onClick={action.onClick}
                 disabled={action.disabled}
                 className={cn(
-                  "flex-1 rounded-xl py-2 text-[12px] font-semibold transition",
+                  "flex-1 rounded-lg py-2 text-[12px] font-semibold transition",
                   action.variant === "primary"
                     ? "bg-brand text-white hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-40"
                     : "border border-slate-200 text-slate-600 hover:bg-slate-50",

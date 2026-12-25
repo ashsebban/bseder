@@ -23,7 +23,8 @@ import {
   loadCalendarPreferencesFromStorage,
 } from "@/features/settings/lib/calendar-preferences";
 
-export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClassName?: string } = {}) {
+/** pageBar: the page has a PageBar, so on phones this one scrolls away and leaves the top to it. */
+export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }: { maxWidthClassName?: string; pageBar?: boolean } = {}) {
   const swipe=useRef<{x:number;y:number;id:number}|null>(null);
   const pathname = usePathname();
   const { data: session } = useSession();
@@ -69,7 +70,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
 
   return (
     <>
-    <nav aria-label="Main navigation" className="sticky top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm touch-pan-y"
+    <nav aria-label="Main navigation" className={cn("top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm touch-pan-y", pageBar ? "relative md:sticky" : "sticky")}
       onTouchStart={e=>{if(e.touches.length!==1||(e.target instanceof Element&&e.target.closest("button,a,input,select,textarea,[role=button],[role=menuitem]"))){swipe.current=null;return;}const p=e.touches[0];swipe.current={x:p.clientX,y:p.clientY,id:p.identifier};}}
       onTouchCancel={()=>{swipe.current=null;}}
       onTouchEnd={e=>{const start=swipe.current;swipe.current=null;if(!start)return;const p=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!p)return;const dx=p.clientX-start.x,dy=p.clientY-start.y;if(Math.abs(dx)>=36&&Math.abs(dx)>Math.abs(dy)*1.5)cycleAppearanceTheme(dx<0?1:-1);}}>
@@ -101,7 +102,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
                   "flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-lg px-2 py-2 text-center text-sm font-medium transition-colors md:min-h-0 md:flex-none md:px-3 md:py-1.5",
                   active
                     ? "bg-brand/10 text-brand"
-                    : "text-text-muted hover:bg-surface-muted hover:text-text",
+                    : "text-text-muted hover:bg-surfaceMuted hover:text-text",
                   // Admin link gets a subtle amber tint when active
                   base === "/admin" && active && "bg-amber-50 text-amber-700",
                   base === "/admin" && !active && "hover:bg-amber-50 hover:text-amber-700",
@@ -125,7 +126,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]" }: { maxWidthClass
         </div>
       </div>
     </nav>
-    <div className="beseder-bloom-continuation" aria-hidden="true">
+    <div className={cn("beseder-bloom-continuation", pageBar && "max-md:!relative max-md:!top-0")} aria-hidden="true">
       <span className="beseder-bloom-continuation-day" />
       <span className="beseder-bloom-continuation-night" />
     </div>

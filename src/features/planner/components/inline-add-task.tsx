@@ -16,8 +16,8 @@ const DENSITY_CLASSES: Record<
     button: "flex w-full items-center gap-1 rounded-lg px-1.5 py-1 text-left text-[11px] text-brand transition md:text-text-subtle md:hover:text-brand",
   },
   comfortable: {
-    input: "mx-2 rounded-xl border border-brand/30 px-3 py-2 text-[13px] text-text placeholder-text-subtle outline-none focus:ring-1 focus:ring-brand/20",
-    button: "flex items-center gap-1.5 rounded-xl px-2 py-2 text-left text-[12px] text-brand transition md:text-text-subtle md:hover:text-brand",
+    input: "mx-2 rounded-2xl border border-brand/30 px-3 py-2 text-[13px] text-text placeholder-text-subtle outline-none focus:ring-1 focus:ring-brand/20",
+    button: "flex items-center gap-1.5 rounded-2xl px-2 py-2 text-left text-[12px] text-brand transition md:text-text-subtle md:hover:text-brand",
   },
 };
 

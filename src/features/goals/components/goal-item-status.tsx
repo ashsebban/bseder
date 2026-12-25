@@ -46,12 +46,12 @@ export function getGoalItemStatus({
 export function goalStatusRowClass(status: GoalItemStatus): string {
   if (status === "missed") return "goal-row-missed border border-destructive-line/50 bg-destructive-soft/45 hover:bg-destructive-soft/70";
   if (status === "due-soon") return "border border-warning-line/70 bg-warning-soft/60 hover:bg-warning-soft";
-  if (status === "not-yet") return "bg-surface-muted/50 hover:bg-surface-muted";
+  if (status === "not-yet") return "bg-surfaceMuted/50 hover:bg-surfaceMuted";
   if (status === "completed-late") return "goal-row-done bg-success-soft/40 hover:bg-success-soft/70";
   if (status === "completed") return "goal-row-done bg-success-soft/45 hover:bg-success-soft/70";
   if (status === "backlog") return "border border-brand/20 bg-brand-soft/50 hover:bg-brand-soft";
   if (status === "behind-pace") return "border border-warning-line/60 bg-warning-soft/50 hover:bg-warning-soft";
-  return "hover:bg-surface-muted";
+  return "hover:bg-surfaceMuted";
 }
 
 export function goalStatusTitleClass(status: GoalItemStatus): string {
@@ -90,11 +90,11 @@ export function GoalStatusPill({
   return (
     <span
       className={cn(
-        "shrink-0 rounded-full px-2 py-[2px] text-[9.5px] font-semibold tracking-wide",
+        "shrink-0 rounded-full px-2 py-[2px] text-[11px] font-semibold tracking-wide",
         status === "missed" && "bg-destructive-soft text-destructive-strong",
         (status === "due-soon" || status === "behind-pace") && "bg-warning-soft text-warning-strong",
         status === "completed-late" && "bg-success-soft text-success",
-        status === "not-yet" && "bg-surface-muted text-text-muted",
+        status === "not-yet" && "bg-surfaceMuted text-text-muted",
         status === "backlog" && "bg-brand-soft text-brand",
         className,
       )}

@@ -53,7 +53,7 @@ export function ResponsiveDialog({ open, onClose, title, children, footer, descr
       <div className="flex max-h-[min(calc(100dvh-1rem),var(--sheet-height,100dvh))] min-w-0 flex-col">
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-2">
           <div className="min-w-0 flex-1"><h2 id={titleId} className="break-words text-lg font-semibold">{title}</h2>{description && <p id={descriptionId} className="mt-1 break-words text-sm text-text-muted">{description}</p>}</div>
-          <button type="button" autoFocus onClick={onClose} aria-label="Close" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><X className="h-5 w-5" /></button>
+          <button type="button" autoFocus onClick={onClose} aria-label="Close" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-muted hover:bg-surfaceMuted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><X className="h-5 w-5" /></button>
         </header>
         <div className={cn("min-h-0 min-w-0 flex-1", bodyClassName ?? "overflow-y-auto overscroll-contain p-4")}>{children}</div>
         {footer ? <footer className="shrink-0 border-t border-line px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">{footer}</footer> : <div aria-hidden="true" className="shrink-0 pb-[env(safe-area-inset-bottom)]" />}

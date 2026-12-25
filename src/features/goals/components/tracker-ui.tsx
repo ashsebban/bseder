@@ -10,11 +10,11 @@ import type { Goal } from "../types/goal";
 import type { Mark } from "../lib/history-edits";
 
 export const field =
-  "mt-1.5 block h-12 w-full min-w-0 max-w-full box-border appearance-none rounded-xl border border-line bg-surfaceMuted px-2 text-center text-base font-medium tabular-nums text-text focus:border-brand disabled:opacity-50 [&::-webkit-date-and-time-value]:m-0 [&::-webkit-date-and-time-value]:text-center [&::-webkit-date-and-time-value]:leading-[46px] [&::-webkit-inner-spin-button]:appearance-none";
+  "mt-1.5 block h-12 w-full min-w-0 max-w-full box-border appearance-none rounded-lg border border-line bg-surfaceMuted px-2 text-center text-base font-medium tabular-nums text-text focus:border-brand disabled:opacity-50 [&::-webkit-date-and-time-value]:m-0 [&::-webkit-date-and-time-value]:text-center [&::-webkit-date-and-time-value]:leading-[46px] [&::-webkit-inner-spin-button]:appearance-none";
 export const secondary =
-  "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-line px-4 text-sm font-semibold text-text hover:bg-surfaceMuted disabled:opacity-40";
+  "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-2xl border border-line px-4 text-sm font-semibold text-text hover:bg-surfaceMuted disabled:opacity-40";
 export const primary =
-  "inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white disabled:opacity-50";
+  "inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white disabled:opacity-50";
 export const statusIcons: Record<Mark, typeof Circle> = {
   done: CheckCircle2,
   missed: CircleX,

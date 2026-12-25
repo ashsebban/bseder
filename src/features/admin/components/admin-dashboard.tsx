@@ -102,7 +102,7 @@ function UsersTab({ users }: { users: UserRow[] }) {
       <div className="overflow-hidden rounded-2xl border border-line/60">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-line/60 bg-surface-muted text-left text-xs font-semibold uppercase tracking-wide text-text-subtle">
+            <tr className="border-b border-line/60 bg-surfaceMuted text-left text-xs font-semibold uppercase tracking-wide text-text-subtle">
               <th className="px-4 py-3">User</th>
               <th className="px-4 py-3">Plan</th>
               <th className="px-4 py-3 hidden sm:table-cell">Joined</th>
@@ -112,7 +112,7 @@ function UsersTab({ users }: { users: UserRow[] }) {
           </thead>
           <tbody className="divide-y divide-line/40">
             {filtered.map((u) => (
-              <tr key={u.id} className="bg-surface hover:bg-surface-muted/50">
+              <tr key={u.id} className="bg-surface hover:bg-surfaceMuted/50">
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
                     <Avatar name={u.displayName ?? u.email} imageUrl={u.avatarUrl} size="sm" />
@@ -265,7 +265,7 @@ function LogsTab({ logs }: { logs: LogEntry[] }) {
               "rounded-full px-3 py-1 text-xs font-medium transition-colors",
               filter === t
                 ? "bg-brand text-white"
-                : "border border-line/60 text-text-muted hover:bg-surface-muted",
+                : "border border-line/60 text-text-muted hover:bg-surfaceMuted",
             )}
           >
             {t}
@@ -276,7 +276,7 @@ function LogsTab({ logs }: { logs: LogEntry[] }) {
       <div className="overflow-hidden rounded-2xl border border-line/60">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-line/60 bg-surface-muted text-left text-xs font-semibold uppercase tracking-wide text-text-subtle">
+            <tr className="border-b border-line/60 bg-surfaceMuted text-left text-xs font-semibold uppercase tracking-wide text-text-subtle">
               <th className="px-4 py-3">Time</th>
               <th className="px-4 py-3">Type</th>
               <th className="px-4 py-3">User</th>
@@ -285,7 +285,7 @@ function LogsTab({ logs }: { logs: LogEntry[] }) {
           </thead>
           <tbody className="divide-y divide-line/40">
             {filtered.map((l) => (
-              <tr key={l.id} className="bg-surface hover:bg-surface-muted/50">
+              <tr key={l.id} className="bg-surface hover:bg-surfaceMuted/50">
                 <td className="px-4 py-2.5 text-xs text-text-subtle whitespace-nowrap">
                   {formatDateTime(l.createdAt)}
                 </td>
@@ -345,7 +345,7 @@ function EventTypeBadge({ type }: { type: string }) {
     "admin-action": "bg-purple-50 text-purple-700",
   };
   return (
-    <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", colors[type] ?? "bg-surface-muted text-text-muted")}>
+    <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", colors[type] ?? "bg-surfaceMuted text-text-muted")}>
       {type}
     </span>
   );

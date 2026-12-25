@@ -70,7 +70,7 @@ export function KillStreakModal({
                 ? "border-brand/40 bg-brand-soft/60 hover:bg-brand-soft"
                 : action.variant === "destructive"
                   ? "border-destructive-line bg-destructive-soft hover:bg-destructive-soft/80"
-                  : "border-line bg-surface hover:bg-surface-muted",
+                  : "border-line bg-surface hover:bg-surfaceMuted",
             )}
           >
             <span className={cn(

@@ -217,7 +217,7 @@ export function OccurrenceItem({
             {canPlan ? (
               <button type="button" aria-label={`Plan ${goal.title}`} aria-haspopup="dialog"
                 onClick={() => plan(item.date, target.id)}
-                className={cn("flex min-w-0 flex-1 items-center gap-1.5 text-left text-sm font-semibold leading-tight hover:text-brand", density === "compact" && "xl:text-[12.5px]", goalStatusTitleClass(status))}>
+                className={cn("flex min-w-0 flex-1 items-center gap-1.5 text-left text-sm font-semibold leading-tight hover:text-brand", density === "compact" && "xl:text-[12px]", goalStatusTitleClass(status))}>
                 <span className="checklist-name truncate">{goal.title}</span>
                 <Clock className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden="true" />
               </button>
@@ -228,12 +228,12 @@ export function OccurrenceItem({
                 : undefined}
               className={cn(
                 "font-semibold leading-tight transition-colors",
-                density === "compact" ? "text-sm xl:text-[12.5px]" : "text-sm md:text-[13.5px]",
+                density === "compact" ? "text-sm xl:text-[12px]" : "text-sm md:text-[13px]",
                 goalStatusTitleClass(status),
               )}
               inputClassName={cn(
                 "font-semibold",
-                density === "compact" ? "text-sm xl:text-[12.5px]" : "text-sm md:text-[13.5px]",
+                density === "compact" ? "text-sm xl:text-[12px]" : "text-sm md:text-[13px]",
               )}
             />}
             {backlogEntries.length > 0 && density !== "compact" && (
@@ -250,7 +250,7 @@ export function OccurrenceItem({
           {subtitle ? (
             <p className={cn(
               "checklist-meta mt-0.5 break-words leading-tight md:truncate",
-              density === "compact" ? "text-[10px] leading-tight" : "text-[11px]",
+              density === "compact" ? "text-[11px] leading-tight" : "text-[11px]",
               goalStatusSubtitleClass(status),
             )}>
               {subtitle}
@@ -261,9 +261,10 @@ export function OccurrenceItem({
       trailing={(
         <div className="flex shrink-0 items-center gap-1">
           {status !== "available" && status !== "completed" ? (
-            <GoalStatusPill className="checklist-badge" status={status} />
+            // In a narrow week column the label would push out the name; the red row already shows it.
+            <GoalStatusPill className={cn("checklist-badge", density === "compact" && status === "missed" && "xl:sr-only")} status={status} />
           ) : timeLabel ? (
-            <span className={cn("checklist-slot shrink-0 rounded-full border border-brand/15 bg-brand/[0.08] px-2 py-[2px] text-[9.5px] font-semibold text-brand", density === "compact" && "md:hidden")}>
+            <span className={cn("checklist-slot shrink-0 rounded-full border border-brand/15 bg-brand/[0.08] px-2 py-[2px] text-[11px] font-semibold text-brand", density === "compact" && "md:hidden")}>
               {timeLabel}
             </span>
           ) : null}

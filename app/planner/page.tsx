@@ -17,7 +17,7 @@ export default async function PlannerPage() {
 
   return (
     <PageShell>
-      <AppNav maxWidthClassName="max-w-[1560px]" />
+      <AppNav maxWidthClassName="max-w-[1560px]" pageBar />
       <PageContainer className="max-w-[1560px] space-y-4 px-3 py-3 md:space-y-8 md:px-6 md:py-8 xl:px-8">
         <Suspense fallback={null}>
           <CalendarWorkspace

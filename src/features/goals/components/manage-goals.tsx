@@ -209,7 +209,7 @@ export function ManageGoals({
                 Back
               </button>
               <button
-                className="min-h-12 flex-1 rounded-xl border border-destructive px-2 text-sm font-semibold text-destructive disabled:opacity-40"
+                className="min-h-12 flex-1 rounded-lg border border-destructive px-2 text-sm font-semibold text-destructive disabled:opacity-40"
                 disabled={!copy.parts.length || review !== signature}
                 onClick={save}
               >
@@ -236,7 +236,7 @@ export function ManageGoals({
       onClose={close}
     >
       <div className="space-y-4">
-        <div className="grid grid-cols-[1fr_1.25fr_1.1fr] rounded-xl bg-surfaceMuted p-1">
+        <div className="grid grid-cols-[1fr_1.25fr_1.1fr] rounded-2xl bg-surfaceMuted p-1">
           {(["Goals", "Edit history", "Recovery"] as const).map((t) => (
             <button
               aria-pressed={t === tab}
@@ -257,7 +257,7 @@ export function ManageGoals({
           ))}
         </div>
         {message && (
-          <p role="status" className="rounded-xl bg-surfaceMuted p-3 text-sm">
+          <p role="status" className="rounded-2xl bg-surfaceMuted p-3 text-sm">
             {message}
           </p>
         )}
@@ -296,7 +296,7 @@ export function ManageGoals({
               anytime.
             </p>
             {!goals.some((g) => g.status === status) ? (
-              <p className="rounded-xl bg-surfaceMuted px-4 py-8 text-center text-sm text-text-muted">
+              <p className="rounded-2xl bg-surfaceMuted px-4 py-8 text-center text-sm text-text-muted">
                 No {status === "ongoing" ? "active" : status} goals
               </p>
             ) : (
@@ -331,7 +331,7 @@ export function ManageGoals({
                           aria-label={"Actions for " + g.title}
                           aria-expanded={expanded === g.id}
                           onClick={() => expand(expanded === g.id ? "" : g.id)}
-                          className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-text-muted aria-expanded:bg-surfaceMuted"
+                          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-text-muted aria-expanded:bg-surfaceMuted"
                         >
                           <Ellipsis size={20} />
                         </button>
@@ -401,7 +401,7 @@ export function ManageGoals({
                   {ids.length ? "Deselect all" : "Select all"}
                 </button>
               </div>
-              <div className="max-h-48 divide-y divide-line overflow-y-auto overscroll-contain rounded-xl border border-line px-3">
+              <div className="max-h-48 divide-y divide-line overflow-y-auto overscroll-contain rounded-2xl border border-line px-3">
                 {goals.map((g) => (
                   <label
                     key={g.id}
@@ -430,7 +430,7 @@ export function ManageGoals({
                     key={value}
                     aria-pressed={value === task}
                     className={
-                      "min-h-11 rounded-xl border px-2 text-sm font-semibold " +
+                      "min-h-11 rounded-lg border px-2 text-sm font-semibold " +
                       (task === value
                         ? "border-brand bg-brand/10 text-brand"
                         : "border-line text-text-muted")
@@ -565,7 +565,7 @@ export function ManageGoals({
                 {selected.map((g) => (
                   <span
                     key={g.id}
-                    className="max-w-full break-words rounded-xl bg-surfaceMuted px-2 py-1 text-xs font-medium"
+                    className="max-w-full break-words rounded-2xl bg-surfaceMuted px-2 py-1 text-xs font-medium"
                   >
                     {g.title}
                   </span>

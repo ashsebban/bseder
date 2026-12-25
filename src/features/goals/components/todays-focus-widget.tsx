@@ -118,7 +118,7 @@ function AmountPrompt({
             if (event.key === "Enter") onConfirm(Math.max(1, Number(value) || 1));
             if (event.key === "Escape") onCancel();
           }}
-          className="w-24 rounded-xl border border-slate-200 px-3 py-2 text-[13px] font-semibold text-slate-800 focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15"
+          className="w-24 rounded-lg border border-slate-200 px-3 py-2 text-[13px] font-semibold text-slate-800 focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15"
           autoFocus
         />
         {goal.targetUnit ? (
@@ -252,10 +252,10 @@ function FocusSectionHeader({
 }) {
   return (
     <div className="mb-1 flex items-center justify-between px-2">
-      <p className={cn("text-[9.5px] font-bold uppercase tracking-[0.16em] text-slate-400", className)}>
+      <p className={cn("text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400", className)}>
         {label}
       </p>
-      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9.5px] font-bold tabular-nums text-slate-500">
+      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold tabular-nums text-slate-500">
         {count}
       </span>
     </div>
@@ -675,10 +675,10 @@ export function TodaysFocusWidget({ storageScope }: { storageScope: string }) {
               <button
                 type="button"
                 onClick={() => setShowMissed((v) => !v)}
-                className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11px] font-semibold text-destructive-strong transition hover:bg-destructive-soft"
+                className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] font-semibold text-destructive-strong transition hover:bg-destructive-soft"
               >
                 <span>{showMissed ? "Hide" : "Show"} missed</span>
-                <span className="rounded-full bg-destructive-soft px-2 py-0.5 text-[10px] font-bold tabular-nums text-destructive-strong">
+                <span className="rounded-full bg-destructive-soft px-2 py-0.5 text-[11px] font-bold tabular-nums text-destructive-strong">
                   {missedOccurrences.length}
                 </span>
               </button>
@@ -705,10 +705,10 @@ export function TodaysFocusWidget({ storageScope }: { storageScope: string }) {
               <button
                 type="button"
                 onClick={() => setShowCompleted((value) => !value)}
-                className="flex w-full items-center justify-between rounded-xl px-2 py-1.5 text-[11px] font-semibold text-success transition hover:bg-success-soft"
+                className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[11px] font-semibold text-success transition hover:bg-success-soft"
               >
                 <span>{showCompleted ? "Hide" : "Show"} completed</span>
-                <span className="rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-bold tabular-nums text-success">
+                <span className="rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-bold tabular-nums text-success">
                   {completedOccurrences.length}
                 </span>
               </button>

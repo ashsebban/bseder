@@ -15,7 +15,7 @@ export function SyncPausedBanner({ syncError, review, resolve, retrySync }: Pick
       <p className="mb-2 mt-1 text-text-muted">{syncError}</p>
       <div className="flex flex-wrap items-center gap-2">
         {review && <SyncReview snapshot={review} resolve={resolve} />}
-        <button className="min-h-11 rounded-xl border border-line px-3 font-semibold" onClick={retrySync}>Retry sync</button>
+        <button className="min-h-11 rounded-lg border border-line px-3 font-semibold" onClick={retrySync}>Retry sync</button>
       </div>
     </section>
   );

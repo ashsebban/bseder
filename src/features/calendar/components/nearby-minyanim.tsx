@@ -116,7 +116,7 @@ export function NearbyMinyanim({ storageScope, prayer, date, origin: fallback, b
       <span className="min-w-0 flex-1 truncate">{locating ? "Finding your location…" : origin ?
         (source === "saved" ? "Saved location · " : "") + origin.label : "No location"}</span>
       <button type="button" aria-expanded={filters} onClick={()=>setFilters(!filters)}
-        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-brand/10 px-3 font-semibold text-brand">
+        className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg bg-brand/10 px-3 font-semibold text-brand">
         <SlidersHorizontal className="h-4 w-4"/>{distance} mi · {nusach === "all" ? "Filters" : nusach}
       </button>
     </div>
@@ -127,12 +127,12 @@ export function NearbyMinyanim({ storageScope, prayer, date, origin: fallback, b
         <option value="all">All</option><option value="ashkenaz">Ashkenaz</option><option value="sfard">Sfard</option>
       </select></label>
     </div>}
-    <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line px-3 focus-within:border-brand">
+    <label className="flex min-h-11 items-center gap-2 rounded-lg border border-line px-3 focus-within:border-brand">
       <Search className="h-4 w-4 shrink-0 text-text-muted"/>
       <input type="search" aria-label="Search shuls" placeholder="Shul name or address" value={query}
         onChange={e=>{setQuery(e.target.value);setLimit(8);}} className="min-w-0 flex-1 bg-transparent text-base text-text outline-none"/>
     </label>
-    <div className="grid grid-cols-3 rounded-xl bg-brand/10 p-1">
+    <div className="grid grid-cols-3 rounded-2xl bg-brand/10 p-1">
       {tabs.map(t=><button type="button" key={t} aria-pressed={tab===t}
         onClick={()=>{setTab(t);setLimit(8);setExpanded("");}}
         className={cn("min-h-11 rounded-lg text-sm font-semibold",tab===t?"bg-brand text-white":"text-text-muted")}>{t}</button>)}
@@ -158,7 +158,7 @@ export function NearbyMinyanim({ storageScope, prayer, date, origin: fallback, b
             <div className="flex items-center gap-2">
               {!grouped && first && <button type="button" onClick={()=>choose(first.o)}
                 aria-label={label(first.o.time)+" at "+group.shulName}
-                className="flex min-h-14 w-[72px] shrink-0 flex-col items-center justify-center rounded-xl bg-brand/10 font-bold tabular-nums text-brand active:scale-95"><span className="text-lg leading-5">{label(first.o.time).split(" ")[0]}</span><span className="text-[11px] tracking-wide">{label(first.o.time).split(" ")[1]}</span></button>}
+                className="flex min-h-14 w-[72px] shrink-0 flex-col items-center justify-center rounded-lg bg-brand/10 font-bold tabular-nums text-brand active:scale-95"><span className="text-lg leading-5">{label(first.o.time).split(" ")[0]}</span><span className="text-[11px] tracking-wide">{label(first.o.time).split(" ")[1]}</span></button>}
               <button type="button" disabled={grouped} aria-expanded={show} onClick={()=>setExpanded(show?"":key)}
                 className="min-h-11 min-w-0 flex-1 text-left">
                 <strong className={cn("block break-words leading-snug text-text",!show && "line-clamp-2")}>{group.shulName}{!grouped && times.length>1 && <ChevronDown className={cn("ml-1 inline h-4 w-4 text-brand",show && "rotate-180")}/>}</strong>

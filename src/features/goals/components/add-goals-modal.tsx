@@ -315,7 +315,7 @@ function IndividualGoalsTab({
           placeholder={searchPlaceholder}
           value={search}
           onChange={(e) => onSearch(e.target.value)}
-          className="w-full rounded-xl border border-line bg-surface-muted/50 min-h-11 py-2 pl-9 pr-3 text-base md:text-sm text-text placeholder:text-text-subtle transition focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/10"
+          className="w-full rounded-lg border border-line bg-surfaceMuted/50 min-h-11 py-2 pl-9 pr-3 text-base md:text-sm text-text placeholder:text-text-subtle transition focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/10"
         />
       </div>
 
@@ -330,7 +330,7 @@ function IndividualGoalsTab({
               "min-h-11 shrink-0 rounded-lg px-3 text-xs font-semibold transition",
               cat === selectedCategory
                 ? "bg-brand-soft text-brand"
-                : "bg-surface-muted text-text-muted hover:bg-surface-muted/80 hover:text-text",
+                : "bg-surfaceMuted text-text-muted hover:bg-surfaceMuted/80 hover:text-text",
             )}
           >
             {cat}
@@ -340,7 +340,7 @@ function IndividualGoalsTab({
 
       {/* Goal list */}
       {filteredGoals.length > 0 ? (
-        <div className={browseOnly?"divide-y divide-line/60 rounded-xl border border-line bg-white px-2":"flex flex-col gap-2"}>
+        <div className={browseOnly?"divide-y divide-line/60 rounded-2xl border border-line bg-white px-2":"flex flex-col gap-2"}>
           {filteredGoals.map((def) => (
             <GoalCard
               key={def.id}
@@ -404,7 +404,7 @@ function BundlesTab({
         return (
           <div
             key={bundle.id}
-            className="flex items-start gap-2 rounded-xl border border-line/60 bg-white p-3 transition hover:border-line hover:shadow-sm"
+            className="flex items-start gap-2 rounded-2xl border border-line/60 bg-white p-3 transition hover:border-line hover:shadow-sm"
           >
             {/* Emoji icon */}
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
@@ -416,7 +416,7 @@ function BundlesTab({
               <div className="flex items-center gap-2">
                 <p className="text-sm font-semibold text-text">{bundle.name}</p>
                 {activeCount > 0 && (
-                  <span className="rounded-full bg-brand-soft px-1.5 py-0.5 text-[10px] font-bold text-brand">
+                  <span className="rounded-full bg-brand-soft px-1.5 py-0.5 text-[11px] font-bold text-brand">
                     {activeCount}/{bundle.goalIds.length}
                   </span>
                 )}
@@ -506,7 +506,7 @@ function GoalCard({
       )}
     >
       {/* Emoji */}
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-muted text-xl">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surfaceMuted text-xl">
         {def.emoji}
       </div>
 
@@ -515,7 +515,7 @@ function GoalCard({
         <div className="flex flex-wrap items-center gap-1.5">
           <p className="text-sm font-semibold text-text">{def.name}</p>
           {showCategory && (
-            <span className="rounded-full bg-surface-muted px-1.5 py-0.5 text-[10px] font-medium text-text-muted">
+            <span className="rounded-full bg-surfaceMuted px-1.5 py-0.5 text-[11px] font-medium text-text-muted">
               {def.category}
             </span>
           )}
@@ -537,7 +537,7 @@ function GoalCard({
               type="button"
               onClick={() => onEdit(activeGoal)}
               title="Edit goal"
-              className="flex h-7 w-7 items-center justify-center rounded-lg text-text-subtle transition hover:bg-surface-muted hover:text-text"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-text-subtle transition hover:bg-surfaceMuted hover:text-text"
             >
               <Pencil className="h-3.5 w-3.5" />
             </button>
