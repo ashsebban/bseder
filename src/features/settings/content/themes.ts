@@ -101,7 +101,7 @@ export const catalog: Collection[] = [
         dark: ["#0D241B", "#153D2B", "#BD994D", "#226044", "#F3E9CF", "#A47C4B"],
         change: {
           light: { "card-soft": "#E1EAD7" },
-          dark: { link: "#DECDA6", "on-primary": "#0D241B", "progress-track": "#226044", "card-soft": "#226044", "highlight-1-soft": "#226044", "on-selected": "#0D241B" },
+          dark: { link: "#DECDA6", "on-primary": "#0D241B", "progress-track": "#226044", "card-soft": "#226044", "on-selected": "#0D241B" },
         } },
       { name: "Matza", description: "Rustic toasted wheat", art: true,
         light: ["#F1E4D4", "#FFF9EF", "#93633F", "#C3A17B", "#60432E", "#C3A17B"],
@@ -113,15 +113,15 @@ export const catalog: Collection[] = [
   },
   {
     name: "Four Holy Cities", description: "Fire, air, earth and water", themes: [
-      { name: "Jerusalem", description: "Golden sandstone / sacred embers", art: true,
-        light: ["#FAF0DC", "#FFFBF2", "#D5AC50", "#F0D89A", "#70502D", "#C45A40"],
-        dark: ["#191C2A", "#292D3D", "#F2CE82", "#D9AE62", "#FFF1D6", "#D65A39"] },
+      { name: "Jerusalem", description: "Golden stone, cypress trees and night sky", art: true,
+        light: ["#FAF0DC", "#FFFBF2", "#D5AC50", "#F0D89A", "#70502D", "#7F9058"],
+        dark: ["#191C2A", "#292D3D", "#F2CE82", "#D9AE62", "#FFF1D6", "#9DB2EA"] },
       { name: "Tzfat", description: "Turquoise mountain air / cedar forest", art: true,
         light: ["#E6EFF5", "#E3E6E8", "#1767A7", "#A4C5A8", "#354957", "#299BD5"],
         dark: ["#142338", "#29394D", "#79C5FA", "#83B99A", "#E7F0FA", "#409FE0"] },
       { name: "Chevron", description: "Ancient warm earth", art: true,
-        light: ["#F2E7DD", "#FFF9F2", "#925C43", "#BBA181", "#52382C", "#BBA181"],
-        dark: ["#2C201B", "#443027", "#CB987C", "#BFA780", "#F3E4D8", "#BFA780"] },
+        light: ["#F2E7DD", "#FFF9F2", "#925C43", "#BBA181", "#52382C", "#84935C"],
+        dark: ["#2C201B", "#443027", "#CB987C", "#BFA780", "#F3E4D8", "#B4C288"] },
       { name: "Tiberias", description: "Luminous lake water", art: true,
         light: ["#E5F3F4", "#F9FFFF", "#258B9F", "#8FCBC9", "#214F60", "#8FCBC9"],
         dark: ["#102C39", "#1B4351", "#75C9DE", "#84C5B8", "#E5F8FA", "#84C5B8"] },
@@ -137,7 +137,7 @@ export const catalog: Collection[] = [
           dark: { link: "#CEDDF7", "progress-track": "#35466A", "card-soft": "#1D2A47", "success-solid": "#D4E3FC", "warning-solid": "#CEDDF7", "missed-solid": "#A5B5D4" },
         } },
       { name: "Earth & Heaven", description: "Living woodland and luminous heavens", art: true,
-        light: ["#DFEFFB", "#E5F2E5", "#477D59", "#704735", "#344C3D", "#A9D6F5"],
+        light: ["#DFEFFB", "#E5F2E5", "#477D59", "#4F9CC4", "#344C3D", "#A9D6F5"],
         dark: ["#080E1E", "#142441", "#91B9FF", "#F4F9FF", "#EDF5FF", "#DCEBFF"] },
       { name: "Galaxy", description: "Spiral galaxies and translucent nebulae", art: true,
         light: ["#DDF3F6", "#F4EDFF", "#7952B9", "#91E1E3", "#45335F", "#EAB3E6"],
@@ -148,14 +148,14 @@ export const catalog: Collection[] = [
     name: "Bloom", description: "Romantic botanical pastels", themes: [
       { name: "Rose Garden", description: "Sissinghurst, England · Blush pink and crimson", art: true,
         light: ["#FCEEF0", "#FFFAF9", "#B62D4E", "#F3B8C5", "#552636", "#638166"],
-        dark: ["#321932", "#44283E", "#E4A0AE", "#C1878D", "#F4E3E8", "#D7BC91"],
+        dark: ["#321932", "#44283E", "#E4A0AE", "#C1878D", "#F4E3E8", "#8FC49A"],
         change: {
           light: { "success-solid": "#638166" },
           dark: { "on-primary": "#321932", "progress-track": "#513141", "on-selected": "#321932", "success-solid": "#D7BC91" },
         } },
       { name: "Lavender Hills", description: "Valensole, Provence · Blush skies and violet fields", art: true,
         light: ["#F0E5F4", "#FDF8FC", "#784C98", "#D0C8E8", "#4F4365", "#708A78"],
-        dark: ["#24213F", "#3D3558", "#D7B1E5", "#C1A1E7", "#EFE3F5", "#F2DAAA"],
+        dark: ["#24213F", "#3D3558", "#D7B1E5", "#C1A1E7", "#EFE3F5", "#A3CBA6"],
         change: {
           light: { "success-solid": "#708A78" },
           dark: { "progress-track": "#52426C", "success-solid": "#F2DAAA" },
@@ -172,7 +172,7 @@ export const catalog: Collection[] = [
         dark: ["#1C2644", "#2B385F", "#F6B5CB", "#FFD0BD", "#FFF2F5", "#F7D896"],
         change: {
           light: { link: "#A64170", "success-solid": "#FAE5A0" },
-          dark: { "text-quiet": "#CBD0E5", "on-primary": "#422A40", "progress-track": "#435174", "highlight-1-soft": "#454166", "on-selected": "#422A40", "success-solid": "#F7D896" },
+          dark: { "text-quiet": "#CBD0E5", "on-primary": "#422A40", "progress-track": "#435174", "on-selected": "#422A40", "success-solid": "#F7D896" },
         } },
     ],
   },
@@ -220,7 +220,7 @@ export const catalog: Collection[] = [
         dark: ["#1E1A28", "#2A2030", "#FFB352", "#FF7A45", "#FFF0E0", "#DC421E"] },
       { name: "Winter", description: "Snow, silver and alpine blue", art: true,
         light: ["#F4F8FC", "#FFFFFF", "#3D6480", "#B9DCEE", "#1F3A52", "#518BAB"],
-        dark: ["#0E2440", "#152C4A", "#A2CFFA", "#F2D7BD", "#EAF3FF", "#498AB0"] },
+        dark: ["#0E2440", "#152C4A", "#A2CFFA", "#B4B8F0", "#EAF3FF", "#498AB0"] },
     ],
   },
   {

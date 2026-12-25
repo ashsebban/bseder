@@ -57,8 +57,6 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
     { href: "/goals", base: "/goals", label: "Goals" },
     ...placeLinks,
     { href: "/shabbos", base: "/shabbos", label: "Shabbos" },
-    // Admin link — only rendered for admin users
-    ...(session?.user?.isAdmin ? [{ href: "/admin", base: "/admin", label: "Admin" }] : []),
   ];
 
   const mobileLinks = [
@@ -103,9 +101,6 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
                   active
                     ? "bg-brand/10 text-brand"
                     : "text-text-muted hover:bg-surfaceMuted hover:text-text",
-                  // Admin link gets a subtle amber tint when active
-                  base === "/admin" && active && "bg-warning-soft text-warning",
-                  base === "/admin" && !active && "hover:bg-warning-soft hover:text-warning",
                 )}
               >
                 {label}
@@ -119,7 +114,6 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
         />
 
         {/* User avatar + dropdown */}
-        {session?.user?.isAdmin && <Link href="/admin" className="beseder-nav-admin relative flex h-9 shrink-0 items-center rounded-full after:absolute after:-inset-y-1 after:inset-x-0 border border-line bg-surface px-3 text-sm font-semibold text-text md:hidden">Admin</Link>}
         <div className="beseder-nav-actions flex shrink-0 items-center gap-2">
           <AppearanceModeToggle />
           <UserMenu />

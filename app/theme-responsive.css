@@ -74,7 +74,6 @@ html[data-appearance] { background-color: rgb(var(--color-canvas)); }
     gap: 8px;
   }
   nav[aria-label="Main navigation"] .beseder-nav-links { display: none !important; }
-  nav[aria-label="Main navigation"] .beseder-nav-admin { display: inline-flex; }
   nav[aria-label="Main navigation"] .beseder-nav-brand,
   nav[aria-label="Main navigation"] .beseder-nav-actions { flex-shrink: 0; }
   html[data-appearance] .beseder-mobile-nav {

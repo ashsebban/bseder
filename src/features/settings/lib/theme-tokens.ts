@@ -75,9 +75,10 @@ function apart(a: string, b: string) {
 /** A soft background that still looks like its color. */
 function tint(card: string, color: string, dark: boolean, deeper = 0) {
   const [light] = lch(card), [, strength, hue] = lch(color);
-  const gold = hue > 0.9 && hue < 2.1; // dark gold is mud, so it stays closer to gray
-  const kept = strength < 0.02 ? strength : dark ? (gold ? 0.042 : Math.min(0.095, Math.max(0.065, strength * 0.6))) : Math.min(0.06, Math.max(0.045, strength * 0.4));
-  return fromLch([dark ? light + 0.09 + deeper : light - 0.07 - deeper, kept, hue]);
+  // Two that need care. Pale brown looks pink unless it is quieter. Dark gold looks like mud unless it is quieter and warmer.
+  const brown = hue > 0.55 && hue < 1.3 && strength < 0.12, gold = dark && hue > 0.9 && hue < 2.1;
+  const kept = strength < 0.02 ? strength : brown ? (dark ? 0.038 : 0.03) : gold ? 0.045 : dark ? Math.min(0.095, Math.max(0.065, strength * 0.6)) : Math.min(0.06, Math.max(0.045, strength * 0.4));
+  return fromLch([dark ? light + 0.09 + deeper : light - 0.07 - deeper, kept, gold && !brown ? hue - 0.3 : brown && !dark ? hue + 0.25 : hue]);
 }
 const onto = (fill: string, ink: string) => contrast(ink, fill) >= READABLE ? ink : contrast(WHITE, fill) >= READABLE ? WHITE : "#000000";
 
