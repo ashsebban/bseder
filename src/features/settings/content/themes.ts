@@ -3,6 +3,7 @@
 import type { Theme } from "../../../themes/define";
 import chanukah from "../../../themes/chanukah/theme";
 import cherryBlossomLake from "../../../themes/cherry-blossom-lake/theme";
+import chevron from "../../../themes/chevron/theme";
 import defaultBlue from "../../../themes/default-blue/theme";
 import fig from "../../../themes/fig/theme";
 import jerusalem from "../../../themes/jerusalem/theme";
@@ -10,7 +11,9 @@ import lavenderHills from "../../../themes/lavender-hills/theme";
 import orchard from "../../../themes/orchard/theme";
 import roseGarden from "../../../themes/rose-garden/theme";
 import techelet from "../../../themes/techelet/theme";
+import tiberias from "../../../themes/tiberias/theme";
 import tulipFields from "../../../themes/tulip-fields/theme";
+import tzfat from "../../../themes/tzfat/theme";
 import vineyard from "../../../themes/vineyard/theme";
 import wheatBarley from "../../../themes/wheat-barley/theme";
 
@@ -119,15 +122,9 @@ export const catalog: Collection[] = [
   {
     name: "Four Holy Cities", description: "Fire, air, earth and water", themes: [
       jerusalem,
-      { name: "Tzfat", description: "Turquoise mountain air / cedar forest", art: true,
-        light: ["#E6EFF5", "#E3E6E8", "#1767A7", "#A4C5A8", "#354957", "#299BD5"],
-        dark: ["#142338", "#29394D", "#79C5FA", "#83B99A", "#E7F0FA", "#409FE0"] },
-      { name: "Chevron", description: "Ancient warm earth", art: true,
-        light: ["#F2E7DD", "#FFF9F2", "#925C43", "#BBA181", "#52382C", "#BBA181"],
-        dark: ["#2C201B", "#443027", "#CB987C", "#BFA780", "#F3E4D8", "#BFA780"] },
-      { name: "Tiberias", description: "Luminous lake water", art: true,
-        light: ["#E5F3F4", "#F9FFFF", "#258B9F", "#8FCBC9", "#214F60", "#8FCBC9"],
-        dark: ["#102C39", "#1B4351", "#75C9DE", "#84C5B8", "#E5F8FA", "#84C5B8"] },
+      tzfat,
+      chevron,
+      tiberias,
     ],
   },
   {
