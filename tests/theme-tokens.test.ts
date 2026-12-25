@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { catalogThemes } from "../src/features/settings/content/themes";
 import { contrast, cssColors, themeTokens, unreadable, type BaseColors } from "../src/features/settings/lib/theme-tokens";
+import { slug } from "../src/themes/define";
 
 const cherry: BaseColors = ["#E7EAF2", "#FFF8F9", "#EDC3D4", "#DEDCEA", "#3A3650", "#A2B0CB"];
 const cherryDark: BaseColors = ["#1A2448", "#2B385A", "#E4B5D0", "#BDA9D0", "#F5EBF1", "#ABC4E4"];
@@ -37,9 +38,11 @@ test("the colors shown before the theme is known are Default Blue's", () => {
   for (const [name, color] of Object.entries(cssColors(themeTokens(blue.light, false, blue.change?.light, blue.know?.light), false)))
     assert.ok(css.includes(`  --color-${name}: ${color};`), `Update --color-${name} in app/globals.css to ${color}`);
 });
-test("a theme's colors live in content/themes.ts, not in its style file", () => {
-  for (const file of readdirSync("app").filter(f => f.endsWith(".css")))
-    for (const [, selector, body] of readFileSync(`app/${file}`, "utf8").matchAll(/([^{}]+)\{([^{}]*)\}/g))
+const FOLDERS = readdirSync("src/themes", { withFileTypes: true }).filter(f => f.isDirectory()).map(f => f.name);
+test("a theme's colors live in its form, not in its style file", () => {
+  const styles = [...readdirSync("app").map(f => `app/${f}`), ...FOLDERS.map(f => `src/themes/${f}/theme.css`)].filter(f => f.endsWith(".css") && existsSync(f));
+  for (const file of styles)
+    for (const [, selector, body] of readFileSync(file, "utf8").matchAll(/([^{}]+)\{([^{}]*)\}/g))
       assert.ok(!(selector!.includes("data-theme=") && /--color-[a-z0-9-]+\s*:/.test(body!)), `${file}: ${selector!.trim().slice(0, 80)}`);
 });
 
@@ -62,4 +65,28 @@ test("a theme's second color is for things you know, and its main color for thin
     assert.equal(t.progress, t["success-solid"], "progress and done are the same color");
     assert.ok(contrast(t.progress, t["progress-track"]) >= 2.4, "a progress bar can be seen on its track");
   }
+});
+test("every theme folder is complete and in the list", () => {
+  const styles = readFileSync("src/themes/themes.css", "utf8");
+  for (const folder of FOLDERS) {
+    const theme = catalogThemes.find(t => slug(t.name) === folder);
+    assert.ok(theme, `Add src/themes/${folder} to content/themes.ts, and name the folder after the theme`);
+    assert.ok(theme.know, `${folder} needs a second color`);
+    const css = `src/themes/${folder}/theme.css`;
+    assert.equal(styles.includes(`./${folder}/theme.css`), existsSync(css), `src/themes/themes.css should list ${folder}/theme.css only if that file exists`);
+    for (const [, picture] of `${theme.touches?.light["--counter"] ?? ""}${existsSync(css) ? readFileSync(css, "utf8") : ""}`.matchAll(/url\("(\/themes\/[^"?]+)/g))
+      assert.ok(existsSync(`public${picture}`), `${folder} uses public${picture}, which is missing`);
+  }
+});
+test("a warm second color doesn't turn a night theme brown", () => {
+  const t = themeTokens(["#0B1030", "#161E4A", "#F5BF4A", "#FF6D1A", "#FFFFFF", "#FF6D1A"], true, {}, "#FF6D1A");
+  for (const name of ["highlight-1-soft", "highlight-2-soft", "holiday", "warning-soft"] as const) {
+    const [r, , b] = [1, 3, 5].map(i => parseInt(t[name].slice(i, i + 2), 16)) as [number, number, number];
+    assert.ok(b > r, `${name} is ${t[name]}, which should be blue like the card`);
+  }
+});
+test("gold doesn't turn mustard when it is darkened to be read by day", () => {
+  const t = themeTokens(["#E3ECFF", "#FFFFFF", "#2350CC", "#FFCB47", "#152C6B", "#FFCB47"], false, {}, "#FFCB47");
+  const [r, g] = [1, 3].map(i => parseInt(t.progress.slice(i, i + 2), 16)) as [number, number];
+  assert.ok(g < r * 0.65, `the progress bar is ${t.progress}, which should be amber`);
 });
