@@ -74,6 +74,10 @@ its tiles are too, even though the picture has a few green trees. Its second col
 fire: a color can come from what a theme means, even when the picture doesn't show it. Flowers have green leaves, so a flower theme can have a
 little green, but as a small accent, not as its second color. When a theme is about one color, use two shades of it.
 
+A second color can be a gradient. Jerusalem's is fire: ember, flame, amber. A theme sets `--know-stops` in its CSS, and the menu,
+progress, done and holidays all follow. `--know-tile` does the same for the dvar Torah tile. Dark words go on top, because the
+gradient gets light at one end.
+
 Dark mode is the same place at night. Dark gold is brown, so a gold theme needs another color behind it: Jerusalem at night is
 a deep blue sky with the city lit in gold, and every gold and orange on it is bright. Set its soft backgrounds in `change`.
 

@@ -10,6 +10,7 @@
   color: rgb(var(--color-holiday-foreground));
   border-color: rgb(var(--color-holiday-line));
 }
+.calendar-festival-ribbon { background-image: linear-gradient(90deg, var(--know-stops)); }
 .calendar-festival-label {
   color: rgb(var(--color-secondary-ink, var(--color-text)));
 }

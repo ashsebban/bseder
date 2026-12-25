@@ -1414,7 +1414,13 @@ html[data-color-roles="balanced"][data-appearance] .theme-tertiary-icon {color:r
 html[data-color-roles="balanced"][data-appearance] nav[aria-label="Main navigation"] a[aria-current="page"],
 html[data-color-roles="balanced"][data-appearance] .beseder-mobile-nav a[aria-current="page"] {
  background:rgb(var(--color-nav-solid));color:rgb(var(--color-nav-foreground));
+ background-image:linear-gradient(135deg,var(--know-stops));
 }
+/* A theme can give its second color as a gradient, such as Jerusalem's fire: `--know-stops` for the menu, progress, done and
+   holidays, and `--know-tile` for the dvar Torah tile. Without them these do nothing and the plain color shows. */
+:where(.bg-progress,.bg-success,.beseder-goal-progress-fill,.beseder-goal-progress-completed) { background-image:linear-gradient(90deg,var(--know-stops)); }
+:where(.theme-week-day-column .bg-success) { background-image:linear-gradient(0deg,var(--know-stops)); }
+.theme-know-tile { background-image:var(--know-tile); color:var(--know-tile-ink,rgb(var(--color-tertiary))); }
 html[data-color-roles="balanced"][data-appearance] .beseder-goal-progress-track {background:rgb(var(--color-progress-track));}
 html[data-color-roles="balanced"][data-appearance] .beseder-goal-progress-fill {background:rgb(var(--color-progress-solid));}
 html[data-color-roles="balanced"][data-appearance] button.bg-brand:is(.text-white,.text-onBrand) {color:rgb(var(--color-brand-foreground));}
