@@ -27,8 +27,13 @@ export const catalog: Collection[] = [
   {
     name: "Sacred Colors", description: "Sacred dyes and royal splendor", themes: [
       { name: "Techelet", description: "Celestial silk", art: true,
-        light: ["#E0EAFB", "#EFF4FF", "#4269B4", "#93B8EC", "#293E6C", "#8BB9E7"],
-        dark: ["#111D38", "#202F50", "#91B6F4", "#6FA2E8", "#E8F0FF", "#C4DDFB"] },
+        light: ["#D9EBFF", "#FFFFFF", "#1A4FC9", "#6DB8FF", "#12295C", "#6DB8FF"],
+        dark: ["#03182F", "#0A2D54", "#3F92FF", "#A9E1FF", "#F2F9FF", "#A9E1FF"],
+        know: { light: "#6DB8FF", dark: "#A9E1FF" },
+        change: {
+          light: { "card-soft": "#EEF6FF", info: "#0A5AAE", "highlight-1-soft": "#D3E4FF", "highlight-2": "#0A5AAE", "on-holiday": "#0A5AAE", border: "#CFE0F5" },
+          dark: { "highlight-1-soft": "#14478F", "highlight-2-soft": "#0C5AA6", "info-soft": "#0F3F78", "success-soft": "#0F3F78", holiday: "#0C5AA6" },
+        } },
       { name: "Argaman", description: "Imperial amethyst and reddish royal purple", art: true,
         light: ["#EEE2F5", "#F8EFFA", "#80457F", "#D6A6CE", "#4E305F", "#B6A0DE"],
         dark: ["#231329", "#39213F", "#C99DDB", "#C17EA9", "#F5E6F9", "#A89BDD"] },
