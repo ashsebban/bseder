@@ -42,6 +42,7 @@ export async function eraseUser(userId: string) {
     await tx.verificationToken.deleteMany({ where: { identifier: user.email } });
     // The admin log keeps what happened and when, but not who.
     await tx.adminEvent.updateMany({ where: { OR: [{ userId }, { userEmail: user.email }] }, data: { userId: null, userEmail: null } });
+    await tx.contactMessage.deleteMany({ where: { email: user.email } });
     // These three aren't linked to the account in the database, so they don't go with it.
     await tx.goalSuppression.deleteMany({ where: { userId } });
     await tx.projectProgress.deleteMany({ where: { userId } });

@@ -1,4 +1,5 @@
-// Recovery is deliberately opt-in for a single existing beta account.
+// True when Google vouches that this person owns the one configured address. Used for account
+// recovery (BETA_GOOGLE_RECOVERY_EMAIL) and for making the owner an admin (ADMIN_EMAIL).
 export function canRecoverWithGoogle(
   accountEmail: string,
   configuredEmail: string | undefined,

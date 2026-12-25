@@ -8,6 +8,7 @@ export const AUTH_RATE_POLICIES = {
   signup: { perAccount: 3, perIp: 10, windowMs: 60 * 60_000 },
   resetRequest: { perAccount: 3, perIp: 10, windowMs: 60 * 60_000 },
   resetSubmit: { perAccount: 8, perIp: 30, windowMs: 15 * 60_000 },
+  contact: { perAccount: 3, perIp: 6, windowMs: 60 * 60_000 },
 } as const;
 
 export type AuthRateAction = keyof typeof AUTH_RATE_POLICIES;

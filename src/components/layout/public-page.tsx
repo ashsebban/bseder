@@ -24,7 +24,7 @@ export function PublicLinks({ className = "" }: { className?: string }) {
     <footer className={`flex flex-wrap justify-center gap-x-6 text-sm text-text-muted ${className}`}>
       <Link href="/about" className="flex min-h-11 items-center hover:text-brand">About</Link>
       <Link href="/privacy" className="flex min-h-11 items-center hover:text-brand">Privacy</Link>
-      {siteConfig.contactEmail && <a href={`mailto:${siteConfig.contactEmail}`} className="flex min-h-11 items-center hover:text-brand">Contact</a>}
+      <Link href="/contact" className="flex min-h-11 items-center hover:text-brand">Contact</Link>
     </footer>
   );
 }

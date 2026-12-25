@@ -27,7 +27,8 @@ every pull request, so problems show up before merging.
 Set as Railway variables on the service: `DATABASE_URL`, `AUTH_SECRET`,
 `AUTH_URL`/`NEXTAUTH_URL`, `AUTH_TRUST_HOST`, `AUTH_GOOGLE_ID`,
 `AUTH_GOOGLE_SECRET`, `BETA_INVITE_ONLY`, `BETA_INVITE_CODE`,
-`BETA_GOOGLE_RECOVERY_EMAIL`. Optional: `MAPBOX_ACCESS_TOKEN` (live drive
+`BETA_GOOGLE_RECOVERY_EMAIL`. `ADMIN_EMAIL` makes that person an admin the next time they sign in
+with Google (removing it later doesn't undo that). Optional: `MAPBOX_ACCESS_TOKEN` (live drive
 times on the Shuls page), `RESEND_API_KEY` (email),
 `SHULGO_API_KEY` (minyan times from ShulGo; without it the app uses GoDaven),
 `GOOGLE_CALENDAR_CLIENT_ID` and `GOOGLE_CALENDAR_CLIENT_SECRET` (showing people their Google

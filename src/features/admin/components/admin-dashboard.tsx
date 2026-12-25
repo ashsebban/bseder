@@ -6,6 +6,9 @@ import { SegmentedTabs } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";
+import { AdminChecklist, type SavedTodo } from "./admin-checklist";
+import { AdminMessages, type AdminMessage } from "./admin-messages";
+import { AdminReviews } from "./admin-reviews";
 
 interface AdminStats {
   totalUsers: number;
@@ -38,31 +41,39 @@ interface Props {
   stats: AdminStats;
   logs: LogEntry[];
   users: UserRow[];
+  todos: SavedTodo[];
+  messages: AdminMessage[];
 }
 
-const TABS = ["Users", "Infrastructure", "Logs"] as const;
+const TABS = ["To do", "Messages", "Reviews", "Users", "Infrastructure", "Logs"] as const;
 type Tab = (typeof TABS)[number];
 
-export function AdminDashboard({ stats, logs, users }: Props) {
-  const [tab, setTab] = useState<Tab>("Users");
+export function AdminDashboard({ stats, logs, users, todos, messages: loaded }: Props) {
+  const [messages, setMessages] = useState(loaded);
+  const [tab, setTab] = useState<Tab>("To do");
 
   return (
     <div className="space-y-6">
-      {/* Stats row */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatCard icon={Users} label="Total users" value={stats.totalUsers} />
-        <StatCard icon={Activity} label="Active this week" value={stats.activeThisWeek} />
-        <StatCard icon={UserPlus} label="New this month" value={stats.newThisMonth} />
-        <StatCard icon={Star} label="Pro subscribers" value={stats.proUsers} />
+      <div className="no-scrollbar -mx-1 overflow-x-auto px-1">
+        <SegmentedTabs
+          value={tab}
+          onValueChange={(t) => setTab(t as Tab)}
+          options={TABS.map((t) => ({ label: t === "Messages" && messages.length ? `Messages (${messages.length})` : t, value: t }))}
+        />
       </div>
 
-      <SegmentedTabs
-        value={tab}
-        onValueChange={(t) => setTab(t as Tab)}
-        options={TABS.map((t) => ({ label: t, value: t }))}
-      />
-
-      {tab === "Users" && <UsersTab users={users} />}
+      {tab === "To do" && <AdminChecklist saved={todos} />}
+      {tab === "Messages" && <AdminMessages messages={messages} onDeleted={(id) => setMessages(was => was.filter(m => m.id !== id))} />}
+      {tab === "Reviews" && <AdminReviews />}
+      {tab === "Users" && <>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatCard icon={Users} label="Total users" value={stats.totalUsers} />
+          <StatCard icon={Activity} label="Active this week" value={stats.activeThisWeek} />
+          <StatCard icon={UserPlus} label="New this month" value={stats.newThisMonth} />
+          <StatCard icon={Star} label="Pro subscribers" value={stats.proUsers} />
+        </div>
+        <UsersTab users={users} />
+      </>}
       {tab === "Infrastructure" && <InfraTab stats={stats} />}
       {tab === "Logs" && <LogsTab logs={logs} />}
     </div>

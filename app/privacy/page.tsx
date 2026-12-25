@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { PublicPage } from "@/components/layout/public-page";
-import { siteConfig } from "@/config/site";
 
 // Keep this true. When the app starts keeping something new, or sending it somewhere new, change
 // this page and its date in the same pull request.
@@ -27,6 +27,7 @@ export default function PrivacyPage() {
           <li><strong>Your planner:</strong> goals, history, schedule and settings, including whether you chose man or woman, your minhagim, and your calendar location if you save one.</li>
           <li><strong>Shabbos plans:</strong> menus, shopping lists, and any guests’ names and notes you type.</li>
           <li><strong>Basic records:</strong> when you signed up, signed in and last used Beseder, how you heard about us if you told us, and scrambled codes that limit repeated sign-in attempts.</li>
+          <li><strong>Messages you send us:</strong> what you write and the email you give, until we’ve dealt with it and delete it.</li>
         </ul>
         <p>Some things stay only on your device, such as your daily notes and whether you keep Mikvah in your menu. We don’t record what you look at on the Mikvahs page.</p>
       </Part>
@@ -54,11 +55,11 @@ export default function PrivacyPage() {
 
       <Part title="How long we keep it, and deleting it">
         <ul>
-          <li>You can delete your account in Settings, under Your account. That erases your account, goals, history and plans right away.</li>
+          <li>You can delete your account in Settings, under Your account. That erases your account, goals, history and plans right away, along with any messages you sent us from that email.</li>
           <li>If you remove a single goal, it leaves the app, but we keep a hidden copy until you delete your account.</li>
           <li>Backups are separate. Daily ones are kept for 30 days and one a month is kept for a year. One copy of our first test version, from December 2026, is kept longer.</li>
         </ul>
-        {siteConfig.contactEmail && <p>To ask for a copy of your information, or for help deleting it, write to us.</p>}
+        <p>For a copy of your information, or help deleting it, <Link className={link} href="/contact">send us a message</Link>.</p>
       </Part>
 
       <Part title="Children">
@@ -66,7 +67,7 @@ export default function PrivacyPage() {
       </Part>
 
       <Part title="Changes and questions">
-        <p>If we change how we handle your information, we’ll update this page and its date.{siteConfig.contactEmail && <> Questions? Write to <a className={link} href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>.</>}</p>
+        <p>If we change how we handle your information, we’ll update this page and its date. Questions? <Link className={link} href="/contact">Send us a message</Link>.</p>
       </Part>
     </PublicPage>
   );

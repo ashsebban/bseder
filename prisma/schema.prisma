@@ -577,3 +577,25 @@ model AuthRateBucket {
   @@index([expiresAt])
   @@map("auth_rate_buckets")
 }
+
+// Shared by all admins. A built-in to-do has a row only once it is ticked, and no title here.
+model AdminChecklistItem {
+  id        String    @id @db.VarChar(64)
+  title     String?   @db.VarChar(300)
+  doneAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@map("admin_checklist")
+}
+
+// From the contact form. Anyone can send one, so the address is only what they typed.
+model ContactMessage {
+  id        String   @id @default(uuid()) @db.Char(36)
+  email     String   @db.VarChar(254)
+  message   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([email])
+  @@map("contact_messages")
+}
