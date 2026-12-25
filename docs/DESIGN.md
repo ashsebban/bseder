@@ -83,7 +83,8 @@ fire: a color can come from what a theme means, even when the picture doesn't sh
 little green, but as a small accent, not as its second color. When a theme is about one color, use two shades of it.
 
 A second color can be a gradient. Jerusalem's is fire: ember, flame, amber. The menu, progress, done and holidays all follow.
-Dark words go on top, because the gradient gets light at one end. Save it for themes about light or fire, so it stays special.
+Dark words go on top, because the gradient gets light at one end. Gold and honey need one too: a flat block of either looks orange or
+brown. By day, thin lines and checkmarks next to them use the theme's dark main color, such as sapphire or garnet.
 
 Dark mode is the same place at night. Dark gold is brown, so a gold theme needs another color behind it: Jerusalem at night is
 a deep blue sky with the city lit in gold, and every gold and orange on it is bright. The template does this by itself: behind a

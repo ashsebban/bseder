@@ -1,6 +1,6 @@
 /* Seven Species botanical assets; preserve the app layout and existing color roles. */
 .beseder-species-progress{display:none}
-html:is([data-theme="wheat & barley"],[data-theme="vineyard"],[data-theme="orchard"],[data-counter]) .beseder-species-progress{display:block;position:relative;height:38px;width:100%;overflow:hidden;isolation:isolate;margin-top:6px}
+html:is([data-theme="wheat & barley"],[data-counter]) .beseder-species-progress{display:block;position:relative;height:38px;width:100%;overflow:hidden;isolation:isolate;margin-top:6px}
 .beseder-species-progress::before,.beseder-species-progress::after{content:"";position:absolute;inset:0;background:var(--counter) center / 100% 100% no-repeat}
 .beseder-species-progress::before{filter:grayscale(1);opacity:.27}
 .beseder-species-progress::after{clip-path:inset(0 calc(100% - var(--species-percent,0%)) 0 0);transition:clip-path .45s ease}
@@ -9,11 +9,5 @@ html:is([data-theme="wheat & barley"],[data-theme="vineyard"],[data-theme="orcha
 :is(html[data-theme="wheat & barley"][data-appearance="light"],[data-preview-theme="wheat & barley"][data-preview-mode="light"]){--species-art:url("/themes/species/harvest-light.svg");--beseder-custom-art:var(--species-art);--species-canvas:#FAEBC9;--beseder-custom-header:linear-gradient(130deg,#FAEBC9,#FFF9EA);--beseder-custom-feature:#FFF9EA;--beseder-custom-ink:#72502B;--counter:url("/themes/species/harvest-progress.svg");}
 
 :is(html[data-theme="wheat & barley"][data-appearance="dark"],[data-preview-theme="wheat & barley"][data-preview-mode="dark"]){--species-art:url("/themes/species/harvest-dark.svg");--beseder-custom-art:var(--species-art);--species-canvas:#302319;--beseder-custom-header:linear-gradient(130deg,#302319,#493725);--beseder-custom-feature:#493725;--beseder-custom-ink:#FFF1D7;--counter:url("/themes/species/harvest-progress.svg");}
-
-:is(html[data-theme="vineyard"][data-appearance="light"],[data-preview-theme="vineyard"][data-preview-mode="light"]){--species-art:url("/themes/species/vineyard-light.svg");--beseder-custom-art:var(--species-art);--species-canvas:#E9EDDC;--beseder-custom-header:linear-gradient(130deg,#E9EDDC,#F7F8F0);--beseder-custom-feature:#F7F8F0;--beseder-custom-ink:#483254;--counter:url("/themes/species/vineyard-progress.svg");}
-
-:is(html[data-theme="vineyard"][data-appearance="dark"],[data-preview-theme="vineyard"][data-preview-mode="dark"]){--species-art:url("/themes/species/vineyard-dark.svg");--beseder-custom-art:var(--species-art);--species-canvas:#252132;--beseder-custom-header:linear-gradient(130deg,#252132,#3B3248);--beseder-custom-feature:#3B3248;--beseder-custom-ink:#F5EDF9;--counter:url("/themes/species/vineyard-progress.svg");}
-
-:is(html[data-theme="orchard"][data-appearance="light"],[data-preview-theme="orchard"][data-preview-mode="light"]){--species-art:url("/themes/species/orchard-light.svg");--beseder-custom-art:var(--species-art);--species-canvas:#F9E5D7;--beseder-custom-header:linear-gradient(130deg,#F9E5D7,#FFF6EB);--beseder-custom-feature:#FFF6EB;--beseder-custom-ink:#70373D;--counter:url("/themes/species/orchard-progress.svg");}
-
-:is(html[data-theme="orchard"][data-appearance="dark"],[data-preview-theme="orchard"][data-preview-mode="dark"]){--species-art:url("/themes/species/orchard-dark.svg");--beseder-custom-art:var(--species-art);--species-canvas:#351820;--beseder-custom-header:linear-gradient(130deg,#351820,#502831);--beseder-custom-feature:#502831;--beseder-custom-ink:#FFF0DF;--counter:url("/themes/species/orchard-progress.svg");}
+/* The clouds in every Seven Species header. */
+@keyframes species-cloud-drift{from{transform:translateX(-8px)}to{transform:translateX(12px)}}

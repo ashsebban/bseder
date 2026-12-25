@@ -103,10 +103,6 @@
 .beseder-gallery-art[data-preview-theme="choco b'sakit"][data-preview-mode="dark"] { background: url("/themes/shoko-night.svg?v=2") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="wheat & barley"][data-preview-mode="light"] { background: url("/themes/species/harvest-light.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="wheat & barley"][data-preview-mode="dark"] { background: url("/themes/species/harvest-dark.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="vineyard"][data-preview-mode="light"] { background: url("/themes/species/vineyard-light.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="vineyard"][data-preview-mode="dark"] { background: url("/themes/species/vineyard-dark.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="orchard"][data-preview-mode="light"] { background: url("/themes/species/orchard-light.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="orchard"][data-preview-mode="dark"] { background: url("/themes/species/orchard-dark.svg") center / cover no-repeat, var(--gallery-fallback); }
 
 /* The city's compact composite contains the approved skyline, sky and celestial body.
    Keep its proportions instead of stretching it into a narrow rectangle. */

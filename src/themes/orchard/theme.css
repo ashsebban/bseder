@@ -1,0 +1,19 @@
+:is(html[data-theme="orchard"][data-appearance="light"],[data-preview-theme="orchard"][data-preview-mode="light"]){--species-art:url("/themes/orchard/day.svg");--beseder-custom-art:var(--species-art);--species-canvas:#FCE5D8;--beseder-custom-header:linear-gradient(130deg,#FCE5D8,#FFFCF8);--beseder-custom-feature:#FFFCF8;--beseder-custom-ink:#5E1F2C;}
+:is(html[data-theme="orchard"][data-appearance="dark"],[data-preview-theme="orchard"][data-preview-mode="dark"]){--species-art:url("/themes/orchard/night.svg");--beseder-custom-art:var(--species-art);--species-canvas:#280916;--beseder-custom-header:linear-gradient(130deg,#280916,#48152C);--beseder-custom-feature:#48152C;--beseder-custom-ink:#FFF1E8;}
+
+.beseder-orchard-scene{display:none}
+html[data-theme="orchard"][data-theme-art="custom"] nav[aria-label="Main navigation"]{isolation:isolate;background:var(--species-canvas)}
+html[data-theme="orchard"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-orchard-scene{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--species-canvas)}
+.beseder-orchard-scene>svg{display:block;width:100%;height:100%}
+html[data-theme="orchard"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme="orchard"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after{content:none!important}
+.beseder-orchard-scene .pd-frond{transform-origin:535px 13px;animation:pd-sway 8s ease-in-out infinite alternate}
+@keyframes pd-sway{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+@media(prefers-reduced-motion:reduce){.beseder-orchard-scene .pd-frond{animation:none}}
+html[data-celestial-motion="off"] .beseder-orchard-scene .pd-frond{animation:none}
+.beseder-orchard-scene .species-cloud{animation:species-cloud-drift 24s ease-in-out infinite alternate}
+
+.beseder-gallery-art[data-preview-theme="orchard"][data-preview-mode="light"] { background: url("/themes/orchard/day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="orchard"][data-preview-mode="dark"] { background: url("/themes/orchard/night.svg") center / cover no-repeat, var(--gallery-fallback); }
+
+/* By day a checked circle is plain garnet: a white check disappears on honey. */
+html[data-theme="orchard"][data-appearance="light"] .border-success.bg-success{background-image:none}

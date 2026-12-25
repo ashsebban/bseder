@@ -5,8 +5,10 @@ import chanukah from "../../../themes/chanukah/theme";
 import defaultBlue from "../../../themes/default-blue/theme";
 import fig from "../../../themes/fig/theme";
 import jerusalem from "../../../themes/jerusalem/theme";
+import orchard from "../../../themes/orchard/theme";
 import roseGarden from "../../../themes/rose-garden/theme";
 import techelet from "../../../themes/techelet/theme";
+import vineyard from "../../../themes/vineyard/theme";
 
 export type { Theme };
 export type Collection = { name: string; description: string; themes: Theme[] };
@@ -220,12 +222,8 @@ export const catalog: Collection[] = [
         light: ["#FAEBC9", "#FFF9EA", "#D3A34D", "#EBD6AD", "#72502B", "#B99155"],
         dark: ["#302319", "#493725", "#F2CD83", "#E1C6A0", "#FFF1D7", "#C79B59"] },
       fig,
-      { name: "Vineyard", description: "Vineyard purple and silvery olive", art: true,
-        light: ["#E9EDDC", "#F7F8F0", "#79479F", "#B4C28F", "#483254", "#C9ADE2"],
-        dark: ["#252132", "#3B3248", "#D0A8F0", "#B8C99A", "#F5EDF9", "#8EAA70"] },
-      { name: "Orchard", description: "Ruby fruit and golden caramel", art: true,
-        light: ["#F9E5D7", "#FFF6EB", "#BC3453", "#E2B17F", "#70373D", "#C98D56"],
-        dark: ["#351820", "#502831", "#F58DA5", "#E7B47E", "#FFF0DF", "#CE925F"] },
+      vineyard,
+      orchard,
     ],
   },
   {
