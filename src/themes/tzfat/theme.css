@@ -1,0 +1,27 @@
+html[data-theme="tzfat"] {
+  --city-day: url("/themes/tzfat/day.svg");
+  --city-night: url("/themes/tzfat/night.svg");
+  --city-sky: url("/themes/tzfat/sky-day.svg");
+  --city-sun: url("/themes/tzfat/sun.svg");
+  --city-moon: url("/themes/tzfat/moon.svg");
+  --city-sun-y: 0.183;
+  --city-moon-y: 0.171;
+  --city-body-size: 0.847;
+}
+html[data-theme="tzfat"][data-appearance="dark"] { --city-sky: url("/themes/tzfat/sky-night.svg"); }
+@media (min-width: 768px), (orientation: landscape) and (max-height: 540px) {
+  html[data-theme="tzfat"] { --city-day: url("/themes/tzfat/day-wide.svg"); --city-night: url("/themes/tzfat/night-wide.svg"); --city-sky: url("/themes/tzfat/sky-day-wide.svg"); }
+  html[data-theme="tzfat"][data-appearance="dark"] { --city-sky: url("/themes/tzfat/sky-night-wide.svg"); }
+}
+:is(html[data-theme="tzfat"][data-appearance="light"], [data-preview-theme="tzfat"][data-preview-mode="light"]) {
+  --beseder-custom-header: linear-gradient(110deg, #E9F0FC, #FFFFFF);
+  --beseder-custom-art: url("/themes/tzfat/preview-light.svg");
+  --beseder-custom-feature: #FFFFFF;
+  --beseder-custom-ink: #24355F;
+}
+:is(html[data-theme="tzfat"][data-appearance="dark"], [data-preview-theme="tzfat"][data-preview-mode="dark"]) {
+  --beseder-custom-header: linear-gradient(110deg, #141B45, #222C63);
+  --beseder-custom-art: url("/themes/tzfat/preview-dark.svg");
+  --beseder-custom-feature: #222C63;
+  --beseder-custom-ink: #F3F4FF;
+}

@@ -77,6 +77,9 @@ minyan time you tap to choose, it is something you do.
 `src/features/settings/lib/theme-tokens.ts` is the template. It works out every color the app uses from the form and keeps words
 readable. Themes without a folder yet are written out in `content/themes.ts`, and their main color does both jobs.
 
+Themes that work the same way share one style file: `src/themes/bloom.css` for the flowers and `src/themes/cities.css` for the Four Holy
+Cities. Each city's sky is its element (fire, air, earth, water) and comes from `scripts/themes/city-skies.py`.
+
 **Choosing a theme's colors.** Take all six from what its picture is about, not from a detail. Jerusalem is stone and gold, so
 its tiles are too, even though the picture has a few green trees. It has a little fire, because it is the city of
 fire: a color can come from what a theme means, even when the picture doesn't show it. Keep strong colors from

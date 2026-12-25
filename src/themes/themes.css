@@ -1,13 +1,17 @@
 /* The styles of every theme that has its own folder. */
 @import "./bloom.css";
+@import "./cities.css";
 @import "./chanukah/theme.css";
 @import "./cherry-blossom-lake/theme.css";
+@import "./chevron/theme.css";
 @import "./fig/theme.css";
 @import "./jerusalem/theme.css";
 @import "./lavender-hills/theme.css";
 @import "./orchard/theme.css";
 @import "./rose-garden/theme.css";
 @import "./techelet/theme.css";
+@import "./tiberias/theme.css";
 @import "./tulip-fields/theme.css";
+@import "./tzfat/theme.css";
 @import "./vineyard/theme.css";
 @import "./wheat-barley/theme.css";

@@ -5,7 +5,7 @@ import { PublicPage } from "@/components/layout/public-page";
 
 // Keep this true. When the app starts keeping something new, or sending it somewhere new, change
 // this page and its date in the same pull request.
-const UPDATED = "December 24, 2026";
+const UPDATED = "December 25, 2026";
 
 export const metadata: Metadata = { title: "Privacy · Beseder", description: "What Beseder keeps, who it is shared with, and how to delete it." };
 

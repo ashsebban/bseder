@@ -95,14 +95,12 @@ html[data-appearance] { background-color: rgb(var(--color-canvas)); }
      phones. Keep the shared sun/moon column aligned to the 960-unit scene. */
   html[data-theme-art="custom"]:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"]) {
     --city-scene-ratio: 11.707317;
+    --city-body-x: calc(50% + var(--beseder-nav-height) * 70 / 82);
     /* Grow only enough for the native panoramic art to span a rotated
        phone, without stretching it or fading into a blank foreground. */
     --beseder-nav-height: max(64px, calc(100vw / var(--city-scene-ratio)));
     scroll-padding-top: calc(var(--beseder-nav-height) + 8px);
   }
-  html[data-theme-art="custom"][data-theme="tzfat"] { --tzfat-body-x: calc(50% + var(--beseder-nav-height) * 70 / 82); }
-  html[data-theme-art="custom"][data-theme="chevron"] { --chevron-body-x: calc(50% + var(--beseder-nav-height) * 70 / 82); }
-  html[data-theme-art="custom"][data-theme="tiberias"] { --tiberias-body-x: calc(50% + var(--beseder-nav-height) * 70 / 82); }
   html[data-theme-art="custom"]:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"])
     nav[aria-label="Main navigation"]::before,
   html[data-theme-art="custom"]:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"])

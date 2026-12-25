@@ -107,9 +107,6 @@
 .beseder-gallery-art:is([data-preview-theme="jerusalem"],[data-preview-theme="tzfat"],[data-preview-theme="chevron"],[data-preview-theme="tiberias"]) {
   background: var(--beseder-custom-art) center / cover no-repeat, var(--beseder-custom-header);
 }
-.beseder-gallery-art[data-preview-theme="tzfat"] { background-position: 64% center; }
-.beseder-gallery-art[data-preview-theme="chevron"] { background-position: 60% center; }
-.beseder-gallery-art[data-preview-theme="tiberias"] { background-position: 57% center; }
 
 /* Use the current layered season landscapes. The sky fills the entire card; the
    celestial body stays above the landscape rather than overpowering the subject. */
