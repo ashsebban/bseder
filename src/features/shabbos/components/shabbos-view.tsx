@@ -98,12 +98,12 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
           <div className="grid grid-cols-2 gap-3">
             <Link href={`/shabbos/parsha/${parsha.slug}`} className={cn(tile, "bg-brand-soft text-brand")}>
               <ParshaArt part="story" className="h-14 w-24" />
-              <span className="mt-auto pt-4"><span className="block text-lg font-bold leading-tight text-text">Parsha Summary</span>
+              <span className="pt-3"><span className="block text-lg font-bold leading-tight text-text">Parsha Summary</span>
                 <span className="mt-1 block text-sm leading-snug text-text">What happened, in {parsha.steps.length} short steps</span></span>
             </Link>
             <Link href={`/shabbos/parsha/${parsha.slug}?part=dvar-torah`} className={cn(tile, "bg-accent-soft text-accent")}>
               <ParshaArt part="dvar-torah" className="h-14 w-24" />
-              <span className="mt-auto pt-4"><span className="block text-lg font-bold leading-tight text-text">Back Pocket Dvar Torah</span>
+              <span className="pt-3"><span className="block text-lg font-bold leading-tight text-text">Back Pocket Dvar Torah</span>
                 <span className="mt-1 block text-sm leading-snug text-text">{parsha.dvarTorah.title}</span></span>
             </Link>
           </div>

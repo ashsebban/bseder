@@ -5,12 +5,14 @@
 /* Default Blue in light mode, for the moment before the chosen theme is known. A test keeps this the same as the theme itself. */
 /* Default Blue in light mode, for the moment before the chosen theme is known. A test keeps this the same as the theme itself. */
 /* Default Blue in light mode, for the moment before the chosen theme is known. A test keeps this the same as the theme itself. */
+/* Default Blue in light mode, for the moment before the chosen theme is known. A test keeps this the same as the theme itself. */
+/* Default Blue in light mode, for the moment before the chosen theme is known. A test keeps this the same as the theme itself. */
 :root {
   --color-canvas: 245 247 250;
   --color-surface: 255 255 255;
   --color-surface-muted: 246 246 247;
   --color-line: 220 222 224;
-  --color-line-strong: 141 144 151;
+  --color-line-strong: 144 146 153;
   --color-text: 23 32 51;
   --color-text-muted: 83 90 104;
   --color-text-subtle: 83 90 104;
@@ -19,7 +21,7 @@
   --color-brand-strong: 34 89 209;
   --color-brand-foreground: 255 255 255;
   --color-brand-text: 37 99 235;
-  --color-brand-soft: 226 234 252;
+  --color-brand-soft: 221 232 254;
   --color-button-2: 255 255 255;
   --color-button-2-foreground: 23 32 51;
   --color-selection-solid: 37 99 235;
@@ -31,36 +33,36 @@
   --color-progress-track: 225 226 228;
   --color-secondary-solid: 232 240 254;
   --color-secondary-foreground: 23 32 51;
-  --color-secondary: 99 104 112;
-  --color-secondary-ink: 99 104 112;
-  --color-secondary-soft: 232 240 254;
-  --color-secondary-line: 232 240 254;
+  --color-secondary: 94 101 113;
+  --color-secondary-ink: 94 101 113;
+  --color-secondary-soft: 220 233 255;
+  --color-secondary-line: 224 235 255;
   --color-tertiary-solid: 14 116 144;
   --color-tertiary-foreground: 255 255 255;
-  --color-tertiary: 14 116 144;
-  --color-tertiary-ink: 14 116 144;
-  --color-tertiary-soft: 226 238 242;
-  --color-tertiary-line: 162 201 213;
-  --color-planned: 141 144 151;
+  --color-tertiary: 6 113 141;
+  --color-tertiary-ink: 6 113 141;
+  --color-tertiary-soft: 200 239 254;
+  --color-tertiary-line: 144 202 221;
+  --color-planned: 144 146 153;
   --color-penalty: 220 38 38;
-  --color-urgent: 149 94 13;
-  --color-urgent-soft: 251 240 223;
-  --color-success-strong: 36 117 87;
-  --color-success: 36 117 87;
-  --color-success-soft: 229 240 236;
-  --color-success-line: 153 195 180;
+  --color-urgent: 144 87 6;
+  --color-urgent-soft: 255 226 199;
+  --color-success-strong: 25 118 86;
+  --color-success: 25 118 86;
+  --color-success-soft: 205 242 224;
+  --color-success-line: 139 196 172;
   --color-success-solid: 39 128 95;
   --color-success-foreground: 255 255 255;
-  --color-warning-strong: 149 94 13;
-  --color-warning: 149 94 13;
-  --color-warning-soft: 251 240 223;
-  --color-warning-line: 240 199 138;
+  --color-warning-strong: 144 87 6;
+  --color-warning: 144 87 6;
+  --color-warning-soft: 255 226 199;
+  --color-warning-line: 243 191 124;
   --color-warning-solid: 224 138 11;
   --color-warning-foreground: 23 32 51;
-  --color-destructive-strong: 199 36 36;
-  --color-destructive: 199 36 36;
-  --color-destructive-soft: 251 230 230;
-  --color-destructive-line: 239 153 153;
+  --color-destructive-strong: 207 15 25;
+  --color-destructive: 207 15 25;
+  --color-destructive-soft: 253 224 220;
+  --color-destructive-line: 240 150 147;
   --color-destructive-solid: 220 38 38;
   --color-destructive-foreground: 255 255 255;
 }

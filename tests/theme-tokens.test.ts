@@ -25,6 +25,13 @@ test("every theme can be read, in light and dark", () => {
   for (const theme of catalogThemes) for (const mode of ["light", "dark"] as const)
     assert.deepEqual(unreadable(themeTokens(theme[mode], mode === "dark", theme.change?.[mode])), [], `${theme.name}, ${mode}`);
 });
+test("soft backgrounds keep their color instead of turning gray", () => {
+  const spread = (color: string) => { const c = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c); };
+  const grapes = catalogThemes.find(t => t.name === "Vineyard")!, light = themeTokens(grapes.light, false);
+  assert.ok(spread(light["highlight-1-soft"]) > 25, `purple became ${light["highlight-1-soft"]}`);
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(light["highlight-2-soft"].slice(i, i + 2), 16)) as [number, number, number];
+  assert.ok(g > r && g > b, "the second highlight is olive, not a second purple");
+});
 test("the colors shown before the theme is known are Default Blue's", () => {
   const css = readFileSync("app/globals.css", "utf8"), blue = catalogThemes[0]!;
   for (const [name, color] of Object.entries(cssColors(themeTokens(blue.light, false, blue.change?.light), false)))
