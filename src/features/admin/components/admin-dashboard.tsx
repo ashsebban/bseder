@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";
 import { AdminChecklist, type SavedTodo } from "./admin-checklist";
+import { AdminMessages, type AdminMessage } from "./admin-messages";
 import { AdminReviews } from "./admin-reviews";
 
 interface AdminStats {
@@ -41,12 +42,14 @@ interface Props {
   logs: LogEntry[];
   users: UserRow[];
   todos: SavedTodo[];
+  messages: AdminMessage[];
 }
 
-const TABS = ["To do", "Reviews", "Users", "Infrastructure", "Logs"] as const;
+const TABS = ["To do", "Messages", "Reviews", "Users", "Infrastructure", "Logs"] as const;
 type Tab = (typeof TABS)[number];
 
-export function AdminDashboard({ stats, logs, users, todos }: Props) {
+export function AdminDashboard({ stats, logs, users, todos, messages: loaded }: Props) {
+  const [messages, setMessages] = useState(loaded);
   const [tab, setTab] = useState<Tab>("To do");
 
   return (
@@ -55,11 +58,12 @@ export function AdminDashboard({ stats, logs, users, todos }: Props) {
         <SegmentedTabs
           value={tab}
           onValueChange={(t) => setTab(t as Tab)}
-          options={TABS.map((t) => ({ label: t, value: t }))}
+          options={TABS.map((t) => ({ label: t === "Messages" && messages.length ? `Messages (${messages.length})` : t, value: t }))}
         />
       </div>
 
       {tab === "To do" && <AdminChecklist saved={todos} />}
+      {tab === "Messages" && <AdminMessages messages={messages} onDeleted={(id) => setMessages(was => was.filter(m => m.id !== id))} />}
       {tab === "Reviews" && <AdminReviews />}
       {tab === "Users" && <>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

@@ -91,6 +91,18 @@ test("every page sends the security headers", { timeout: 60000 }, async () => {
   assert.equal(headers["x-powered-by"], undefined);
 });
 
+test("anyone can read the about and privacy pages without signing in", { timeout: 60000 }, async () => {
+  const page = await (await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 } })).newPage();
+  for (const [path, says] of [["/about", "A planner built around the Jewish week"], ["/privacy", "Limited Use requirements"]]) {
+    assert.equal((await page.goto(BASE + path)).status(), 200);
+    assert.equal(new URL(page.url()).pathname, path);
+    await page.getByText(says).waitFor();
+  }
+  await page.goto(BASE + "/auth/sign-in");
+  await page.getByRole("link", { name: "Privacy" }).click();
+  await page.waitForURL(/\/privacy$/);
+});
+
 test("an admin's checklist saves, and nobody else can open it", { timeout: 90000 }, async () => {
   await db.adminChecklistItem.deleteMany({});
   await makeUser("admin@example.test", { isAdmin: true });
@@ -119,4 +131,29 @@ test("an admin's checklist saves, and nobody else can open it", { timeout: 90000
   for (const path of ["/admin", "/settings", "/planner"]) await send(other, path, "sneaky");
   assert.equal(await db.adminChecklistItem.count({ where: { title: "from the admin" } }), 1);
   assert.equal(await db.adminChecklistItem.count({ where: { title: "sneaky" } }), 0);
+});
+
+test("a message from the contact page reaches the admin, who can delete it; too many are refused", { timeout: 90000 }, async () => {
+  await db.contactMessage.deleteMany({});
+  await makeUser("admin@example.test", { isAdmin: true });
+  const visitor = await (await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 } })).newPage();
+  const send = async (text) => {
+    await visitor.goto(BASE + "/contact");
+    await visitor.getByLabel("Your email").fill("visitor@example.test");
+    await visitor.getByLabel("Message").fill(text);
+    await visitor.getByRole("button", { name: "Send message" }).click();
+  };
+  for (const text of ["<b>Shul times</b> are off", "two", "three"]) { await send(text); await visitor.getByText("Thanks, we got your message.").waitFor(); }
+  await send("four");
+  await visitor.getByText("Please try again in an hour").waitFor();
+  assert.equal(await db.contactMessage.count(), 3);
+
+  const page = await signIn("admin@example.test");
+  await page.goto(BASE + "/admin");
+  await page.getByRole("button", { name: "Messages (3)" }).click();
+  const item = page.getByRole("listitem").filter({ hasText: "<b>Shul times</b> are off" });
+  await item.getByRole("button", { name: "Delete" }).click();
+  await item.getByRole("button", { name: "Yes, delete" }).click();
+  await page.getByRole("button", { name: "Messages (2)" }).waitFor();
+  assert.equal(await db.contactMessage.count(), 2);
 });

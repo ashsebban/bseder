@@ -14,7 +14,7 @@ export default async function AdminPage() {
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-  const [totalUsers, activeThisWeek, newThisMonth, proUsers, recentLogs, recentUsers, todos] =
+  const [totalUsers, activeThisWeek, newThisMonth, proUsers, recentLogs, recentUsers, todos, messages] =
     await Promise.all([
       db.user.count({ where: { deletedAt: null } }),
       db.user.count({ where: { lastActiveAt: { gte: sevenDaysAgo }, deletedAt: null } }),
@@ -42,6 +42,7 @@ export default async function AdminPage() {
         },
       }),
       db.adminChecklistItem.findMany({ orderBy: { createdAt: "asc" } }),
+      db.contactMessage.findMany({ orderBy: { createdAt: "desc" }, take: 200 }),
     ]);
 
   return (
@@ -54,6 +55,7 @@ export default async function AdminPage() {
         </div>
         <AdminDashboard
           stats={{ totalUsers, activeThisWeek, newThisMonth, proUsers }}
+          messages={messages.map((m) => ({ id: m.id, email: m.email, message: m.message, createdAt: m.createdAt.toISOString() }))}
           todos={todos.map((t) => ({ id: t.id, title: t.title, done: t.doneAt !== null }))}
           logs={recentLogs.map((l) => ({
             id: l.id,

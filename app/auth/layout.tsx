@@ -1,5 +1,6 @@
 import { PageShell } from "@/components/ui/page-shell";
 import { StarOfDavid } from "@/components/ui/star-of-david";
+import { PublicLinks } from "@/components/layout/public-page";
 import { siteConfig } from "@/config/site";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -16,6 +17,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="w-full max-w-sm">
           {children}
         </div>
+        <PublicLinks className="mt-8" />
       </div>
     </PageShell>
   );

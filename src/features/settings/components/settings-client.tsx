@@ -169,7 +169,7 @@ export function SettingsClient({
         <p className="px-1 text-xs font-semibold text-text-muted">Account</p>
         <div className="divide-y divide-line/60 rounded-xl border border-line bg-white px-2"><button type="button" onClick={()=>open("Security")} className={cn("flex min-h-14 w-full items-center gap-3 rounded-lg px-2 text-left",tab==="Security"&&"lg:bg-brand-soft")}><ShieldCheck className="h-5 w-5 text-text-muted"/><span className="flex-1 text-sm font-semibold">Security &amp; sign-in</span><ChevronRight className="h-4 w-4 text-text-muted"/></button>{isAdmin&&<a href="/admin" className="flex min-h-14 w-full items-center gap-3 rounded-lg px-2 text-left"><ListChecks className="h-5 w-5 text-text-muted"/><span className="flex-1 text-sm font-semibold">Admin checklist</span><ChevronRight className="h-4 w-4 text-text-muted"/></a>}<button type="button" onClick={()=>signOut({callbackUrl:"/auth/sign-in"})} className="flex min-h-14 w-full items-center gap-3 px-2 text-left text-sm font-medium"><LogOut className="h-5 w-5 text-text-muted"/>Sign out</button></div>
         </>}
-        <p className="py-2 text-center text-xs text-text-muted">Beseder · Beta</p>
+        <p className="flex min-h-11 items-center justify-center gap-1 text-xs text-text-muted">Beseder · Beta · <a href="/privacy" className="inline-flex min-h-11 items-center font-semibold text-brand">Privacy</a></p>
       </aside>
       <main ref={detailRef} className={cn("min-w-0 space-y-4",!detail&&"hidden lg:block")}>
         <button type="button" onClick={backToSettings} className="flex min-h-11 items-center gap-1 text-sm font-semibold text-brand lg:hidden"><ChevronLeft className="h-5 w-5"/> Settings</button>

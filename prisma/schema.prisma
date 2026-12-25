@@ -587,3 +587,15 @@ model AdminChecklistItem {
 
   @@map("admin_checklist")
 }
+
+// From the contact form. Anyone can send one, so the address is only what they typed.
+model ContactMessage {
+  id        String   @id @default(uuid()) @db.Char(36)
+  email     String   @db.VarChar(254)
+  message   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([email])
+  @@map("contact_messages")
+}

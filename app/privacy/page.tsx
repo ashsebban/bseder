@@ -1,0 +1,74 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { PublicPage } from "@/components/layout/public-page";
+
+// Keep this true. When the app starts keeping something new, or sending it somewhere new, change
+// this page and its date in the same pull request.
+const UPDATED = "December 24, 2026";
+
+export const metadata: Metadata = { title: "Privacy · Beseder", description: "What Beseder keeps, who it is shared with, and how to delete it." };
+
+const link = "font-semibold text-brand underline-offset-2 hover:underline";
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return <section className="mt-8 space-y-3 text-base leading-relaxed text-text [&_ul]:ms-5 [&_ul]:list-disc [&_ul]:space-y-2"><h2 className="text-xl font-bold">{title}</h2>{children}</section>;
+}
+
+export default function PrivacyPage() {
+  return (
+    <PublicPage>
+      <h1 className="text-3xl font-bold leading-tight tracking-tight text-text">Privacy</h1>
+      <p className="mt-2 text-sm text-text-muted">Updated {UPDATED}</p>
+      <p className="mt-4 text-lg leading-relaxed text-text">Beseder keeps what it needs to be your planner. We don’t sell your information, show ads, or use tracking or analytics companies.</p>
+
+      <Part title="What we keep">
+        <ul>
+          <li><strong>Your account:</strong> name, email, and profile picture if you sign in with Google. Passwords are scrambled so that we can’t read them.</li>
+          <li><strong>Your planner:</strong> goals, history, schedule and settings, including whether you chose man or woman, your minhagim, and your calendar location if you save one.</li>
+          <li><strong>Shabbos plans:</strong> menus, shopping lists, and any guests’ names and notes you type.</li>
+          <li><strong>Basic records:</strong> when you signed up, signed in and last used Beseder, how you heard about us if you told us, and scrambled codes that limit repeated sign-in attempts.</li>
+          <li><strong>Messages you send us:</strong> what you write and the email you give, until we’ve dealt with it and delete it.</li>
+        </ul>
+        <p>Some things stay only on your device, such as your daily notes and whether you keep Mikvah in your menu. We don’t record what you look at on the Mikvahs page.</p>
+      </Part>
+
+      <Part title="Google Calendar">
+        <p>Connecting Google Calendar is up to you. If you do, Beseder asks Google for permission to view your list of calendars and your events. It can’t add, change or delete anything.</p>
+        <ul>
+          <li>We use your events only to show them to you beside your goals.</li>
+          <li>We read them when you open your calendar and don’t save them. We do save the key Google gives us, encrypted, and which calendars you turned off.</li>
+          <li>We don’t share your calendar with anyone, use it for ads, or use it to train AI. People don’t read it, unless you ask us to for support, or we have to for security or by law.</li>
+          <li>You can disconnect at any time in Settings, under Calendar, or in <a className={link} href="https://myaccount.google.com/connections" target="_blank" rel="noreferrer">your Google account</a>. When you disconnect in Beseder we delete the key and tell Google to cancel it.</li>
+        </ul>
+        <p>Beseder’s use and transfer of information received from Google APIs will adhere to the <a className={link} href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+      </Part>
+
+      <Part title="Who else is involved">
+        <ul>
+          <li><strong>Railway</strong> runs our servers, database and backups.</li>
+          <li><strong>Google</strong> signs you in, if you choose that. <strong>Resend</strong> sends password reset emails.</li>
+          <li><strong>Finding shuls and places:</strong> to answer a search we send the location you searched, or your current one if you allow it, to services such as ShulGo, GoDaven, OpenStreetMap, Mapbox, Open-Meteo and Zippopotam. We don’t send your name or email with it.</li>
+          <li><strong>Maps</strong> load from MapTiler or OpenStreetMap, and a style file loads from unpkg. Like any website you visit, they can see your internet address.</li>
+        </ul>
+        <p>We would also share information if the law required it.</p>
+      </Part>
+
+      <Part title="How long we keep it, and deleting it">
+        <ul>
+          <li>You can delete your account in Settings, under Your account. That erases your account, goals, history and plans right away, along with any messages you sent us from that email.</li>
+          <li>If you remove a single goal, it leaves the app, but we keep a hidden copy until you delete your account.</li>
+          <li>Backups are separate. Daily ones are kept for 30 days and one a month is kept for a year. One copy of our first test version, from December 2026, is kept longer.</li>
+        </ul>
+        <p>For a copy of your information, or help deleting it, <Link className={link} href="/contact">send us a message</Link>.</p>
+      </Part>
+
+      <Part title="Children">
+        <p>Beseder isn’t meant for children under 13.</p>
+      </Part>
+
+      <Part title="Changes and questions">
+        <p>If we change how we handle your information, we’ll update this page and its date. Questions? <Link className={link} href="/contact">Send us a message</Link>.</p>
+      </Part>
+    </PublicPage>
+  );
+}
