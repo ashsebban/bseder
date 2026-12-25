@@ -51,6 +51,8 @@ function lch(color: string): LCH {
   const x = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, y = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
   return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(x, y), Math.atan2(y, x)];
 }
+/** How strong a color is: 0 is gray, a calm gold about 0.10, a hot orange 0.22. */
+export const strength = (color: string) => lch(color)[1];
 /** Back to #hex. A color screens can't show is made a little weaker until they can. */
 function fromLch([light, strength, hue]: LCH): string {
   for (let c = strength; ; c -= 0.004) {

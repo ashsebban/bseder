@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { catalogThemes } from "../src/features/settings/content/themes";
-import { contrast, cssColors, themeTokens, unreadable, type BaseColors } from "../src/features/settings/lib/theme-tokens";
+import { contrast, cssColors, strength, themeTokens, unreadable, type BaseColors } from "../src/features/settings/lib/theme-tokens";
 import { slug } from "../src/themes/define";
 
 const cherry: BaseColors = ["#E7EAF2", "#FFF8F9", "#EDC3D4", "#DEDCEA", "#3A3650", "#A2B0CB"];
@@ -64,6 +64,17 @@ test("a theme's second color is for things you know, and its main color for thin
     assert.deepEqual([t.primary, t.selected], [fig[mode][2], fig[mode][2]]);
     assert.equal(t.progress, t["success-solid"], "progress and done are the same color");
     assert.ok(contrast(t.progress, t["progress-track"]) >= 2.4, "a progress bar can be seen on its track");
+  }
+});
+// Jerusalem's first fire was 0.22 and tiring to look at. A theme that is meant to be loud goes here, with the reason.
+const LOUD: string[] = [], CALM = 0.16;
+test("a theme's second color is calm enough to look at all day", () => {
+  assert.ok(strength("#FF4B14") > CALM, "that fire would be noticed");
+  for (const theme of catalogThemes) for (const mode of ["light", "dark"] as const) {
+    if (!theme.know || LOUD.includes(theme.name)) continue;
+    const touches = theme.touches?.[mode];
+    for (const color of [theme.know[mode], ...(`${touches?.["--know-stops"] ?? ""}${touches?.["--missed-fill"] ?? ""}`.match(/#[0-9a-f]{6}/gi) ?? [])])
+      assert.ok(strength(color) <= CALM, `${theme.name}, ${mode}: ${color} is too strong (${strength(color).toFixed(2)}). Soften it, or add the theme to LOUD`);
   }
 });
 test("every theme folder is complete and in the list", () => {
