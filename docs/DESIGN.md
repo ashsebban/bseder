@@ -32,6 +32,9 @@ now. Shuls, Mikvahs, Shabbos, Settings and Admin are next.
 - Corners: `rounded-lg` for things you tap or type in, `rounded-2xl` for cards and sheets,
   `rounded-full` for pills and round things.
 - Choosing between views of a page: `SegmentedTabs`. The theme draws the chosen one.
+- Colors that only decorate or tell things apart follow the theme: `brand-soft` with `text-brand`, and
+  `accent-soft` with `text-accent`. `warning`, amber and orange don't change with the theme, so they are
+  only for something that needs attention.
 - One filled `bg-brand` button for each thing being asked. Others are `secondary` or plain.
 - Sheets: `ResponsiveDialog`. The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
 - Anything you tap is at least 44px tall on a phone (`min-h-11`).

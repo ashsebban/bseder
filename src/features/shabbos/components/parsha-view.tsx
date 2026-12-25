@@ -21,7 +21,7 @@ function Quote({ source }: { source: Source }) {
 
 const PARTS: { part: ParshaPart; label: string; on: string }[] = [
   { part: "story", label: "Summary", on: "bg-brand-soft text-brand" },
-  { part: "dvar-torah", label: "Dvar Torah", on: "bg-warning-soft text-warning-strong" },
+  { part: "dvar-torah", label: "Dvar Torah", on: "bg-accent-soft text-accent" },
 ];
 
 /** One half shows at a time on screen. Printing always gives both. */
@@ -68,20 +68,20 @@ export function ParshaView({ parsha, part = "story" }: { parsha: Parsha; part?: 
             </li>
           ))}
         </ol>
-        <Link href={href(parsha.slug, "dvar-torah")} replace className="mt-6 flex min-h-16 items-center gap-3 rounded-2xl bg-warning-soft px-4 py-3 text-warning-strong print:hidden">
+        <Link href={href(parsha.slug, "dvar-torah")} replace className="mt-6 flex min-h-16 items-center gap-3 rounded-2xl bg-accent-soft px-4 py-3 text-accent print:hidden">
           <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Next: your back pocket dvar Torah</span><span className="block text-base font-bold text-text">{d.title}</span></span>
           <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
         </Link>
       </section>
 
       <section aria-labelledby="dvar-torah" className={cn(card, part !== "dvar-torah" && "hidden print:block")}>
-        <p className="text-sm font-semibold text-warning-strong">Back Pocket Dvar Torah</p>
+        <p className="text-sm font-semibold text-accent">Back Pocket Dvar Torah</p>
         <h2 id="dvar-torah" className="text-2xl font-bold leading-tight tracking-tight text-text">{d.title}</h2>
         {d.told.map((part, i) => typeof part === "string"
           ? <p key={i} className="mt-3 text-base leading-relaxed text-text">{part}</p>
           : <Quote key={i} source={part} />)}
-        <div className="mt-6 rounded-3xl bg-warning-soft p-5 print:break-inside-avoid print:p-0">
-          <h3 className="text-base font-bold text-warning-strong">The lesson</h3>
+        <div className="mt-6 rounded-3xl bg-accent-soft p-5 print:break-inside-avoid print:p-0">
+          <h3 className="text-base font-bold text-accent">The lesson</h3>
           <p className="mt-1 text-lg leading-relaxed text-text">{d.lesson}</p>
         </div>
         <div className="mt-3 rounded-3xl rounded-es-md bg-brand-soft p-5 print:break-inside-avoid print:p-0">
