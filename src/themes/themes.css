@@ -1,4 +1,5 @@
 /* The styles of every theme that has its own folder. */
+@import "./chanukah/theme.css";
 @import "./fig/theme.css";
 @import "./jerusalem/theme.css";
 @import "./rose-garden/theme.css";

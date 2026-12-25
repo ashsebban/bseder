@@ -75,7 +75,6 @@
 .beseder-gallery-art[data-preview-theme="apple & honey"] { background: var(--apple-final-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
 .beseder-gallery-art[data-preview-theme="sukkos"] { background: var(--beseder-custom-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
 .beseder-gallery-art[data-preview-theme="matza"] { background: var(--beseder-custom-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
-.beseder-gallery-art[data-preview-theme="chanukah"] { background: var(--beseder-custom-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
 
 /* Static endpoints from the current scene files, never the older illustrative icon. */
 .beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="light"] { background: url("/themes/kiddush-day.svg") center / cover no-repeat, var(--gallery-fallback); }

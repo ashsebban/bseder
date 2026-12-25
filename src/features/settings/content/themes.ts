@@ -1,6 +1,7 @@
 // Every theme, in the order people see them. One with a folder in src/themes is imported here. The rest are still written out below
 // as six colors, in the order [page, card, primary, highlight 1, text, highlight 2], until they get a folder and a second color.
 import type { Theme } from "../../../themes/define";
+import chanukah from "../../../themes/chanukah/theme";
 import defaultBlue from "../../../themes/default-blue/theme";
 import fig from "../../../themes/fig/theme";
 import jerusalem from "../../../themes/jerusalem/theme";
@@ -106,9 +107,7 @@ export const catalog: Collection[] = [
       { name: "Matza", description: "Rustic toasted wheat", art: true,
         light: ["#F1E4D4", "#FFF9EF", "#93633F", "#C3A17B", "#60432E", "#C3A17B"],
         dark: ["#241A15", "#3D2B21", "#BD8B60", "#D8B696", "#F3E0CA", "#D8B696"] },
-      { name: "Chanukah", description: "Royal sapphire and miraculous golden light", art: true,
-        light: ["#E2ECFC", "#F0F5FF", "#365CA8", "#F0CE7E", "#233E75", "#A9C4F0"],
-        dark: ["#101B38", "#1D3056", "#8DB5F5", "#F4CE79", "#E9F1FF", "#E9F1FF"] },
+      chanukah,
     ],
   },
   {

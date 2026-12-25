@@ -1,0 +1,14 @@
+html[data-theme="chanukah"][data-appearance="light"], [data-preview-theme="chanukah"][data-preview-mode="light"] {
+  --beseder-panoramic-art: url("/themes/chanukah/day.svg");
+}
+html[data-theme="chanukah"][data-appearance="dark"], [data-preview-theme="chanukah"][data-preview-mode="dark"] {
+  --beseder-panoramic-art: url("/themes/chanukah/night.svg");
+}
+
+/* The menorah on the day's checklist, which lights up as goals are done. */
+html[data-theme="chanukah"][data-appearance] .beseder-choshen-daily { display: flex; }
+html[data-theme="chanukah"][data-appearance] .beseder-choshen-gems { display: none; }
+html[data-theme="chanukah"][data-appearance] .beseder-chanukah-progress { display: block; width: clamp(70px, 25vw, 112px); height: 88px; flex-shrink: 0; }
+
+/* By day a checked circle is plain sapphire: a white check disappears on pale gold. */
+html[data-theme="chanukah"][data-appearance="light"] .border-success.bg-success { background-image: none; }
