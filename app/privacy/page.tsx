@@ -37,7 +37,7 @@ export default function PrivacyPage() {
         <ul>
           <li>We use your events only to show them to you beside your goals.</li>
           <li>We read them when you open your calendar and don’t save them. We do save the key Google gives us, encrypted, and which calendars you turned off.</li>
-          <li>If you turn on “Copy my plans to Google”, Beseder also asks to make a calendar of its own there. It puts the name, time and place of your planned items in it, for today and the next two weeks. That permission covers only the calendar Beseder made. Google then keeps those copies under its own privacy policy, and anyone you share that calendar with can see them.</li>
+          <li>If you turn on “Copy my plans to Google”, Beseder also asks to make a calendar of its own there. It puts the name, time and place of your planned items in it, for today and the next two weeks, and of goals you finish with a time. That permission covers only the calendar Beseder made. Google then keeps those copies under its own privacy policy, and anyone you share that calendar with can see them.</li>
           <li>We don’t share your calendar with anyone, use it for ads, or use it to train AI. People don’t read it, unless you ask us to for support, or we have to for security or by law.</li>
           <li>You can disconnect at any time in Settings, under Calendar, or in <a className={link} href="https://myaccount.google.com/connections" target="_blank" rel="noreferrer">your Google account</a>. When you disconnect in Beseder we remove the calendar we made, delete the key and tell Google to cancel it.</li>
         </ul>

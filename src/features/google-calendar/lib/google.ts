@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { open, seal } from "./token-box";
-import { addDays, calendarDescription, dateIn, DAYS_AHEAD, isBesederCalendar, planChanges, toPlanEvent, type SavedEvent } from "./plans";
+import { addDays, calendarDescription, dateIn, DAYS_AHEAD, finishedPlan, isBesederCalendar, planChanges, toPlanEvent, type SavedEvent } from "./plans";
 import { safeColor, toEvent, type GoogleCalendarInfo, type GoogleEvent, type RawEvent } from "./events";
 
 // View only: with these, Google refuses any change to their own calendars.
@@ -197,17 +197,22 @@ async function copyOnce(userId: string) {
   const today = dateIn(timeZone, new Date()), day = (iso: string) => new Date(iso + "T00:00:00Z");
   const [rows, preferences, token] = await Promise.all([
     db.assignment.findMany({
-      where: { userId, deletedAt: null, scheduledTime: { not: null }, status: { not: "skipped" }, date: { gte: day(today), lte: day(addDays(today, DAYS_AHEAD)) }, goal: { userId, deletedAt: null } },
-      select: { id: true, date: true, scheduledTime: true, durationMins: true, location: true, completed: true, goal: { select: { title: true } } },
+      where: { userId, deletedAt: null, status: { not: "skipped" }, goal: { userId, deletedAt: null }, OR: [
+        { scheduledTime: { not: null }, date: { gte: day(today), lte: day(addDays(today, DAYS_AHEAD)) } },
+        // Not planned for a time, but finished at one. The same ones as loggedBlock in calendar/lib/completion-log.ts.
+        { scheduledTime: null, completed: true, completedAt: { gte: day(today) }, durationMins: { gt: 0 }, materializedReason: { in: ["logged_time", "logged_late"] } },
+      ] },
+      select: { id: true, date: true, scheduledTime: true, durationMins: true, location: true, completed: true, completedAt: true, goal: { select: { title: true } } },
       orderBy: [{ date: "asc" }, { scheduledTime: "asc" }], take: 500,
     }),
     db.userPreferences.findUnique({ where: { userId }, select: { timelineDefaultDurationMins: true } }),
     accessToken(config, userId, link.refreshToken),
   ]);
-  const wanted = rows.map(row => toPlanEvent({
-    id: row.id, date: row.date.toISOString().slice(0, 10), time: row.scheduledTime!, title: row.goal.title, location: row.location, done: row.completed,
-    minutes: Math.max(5, row.durationMins ?? preferences?.timelineDefaultDurationMins ?? 30),
-  }, timeZone));
+  const wanted = rows.map(row => {
+    const minutes = Math.max(5, row.durationMins ?? preferences?.timelineDefaultDurationMins ?? 30);
+    const when = row.scheduledTime ? { date: row.date.toISOString().slice(0, 10), time: row.scheduledTime } : finishedPlan(row.completedAt!, minutes);
+    return toPlanEvent({ id: row.id, ...when, minutes, title: row.goal.title, location: row.location, done: row.completed }, timeZone);
+  });
   const path = `/calendars/${encodeURIComponent(besederCalendarId)}/events`;
   try {
     const saved: SavedEvent[] = [];

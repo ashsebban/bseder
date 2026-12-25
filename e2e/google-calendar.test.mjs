@@ -173,6 +173,15 @@ test("plans are copied to a separate calendar, follow changes, and go away when 
   await until("a plan that comes back is shown again", () => live().length === 1);
   assert.equal(live()[0].id, soon.id.replaceAll("-", ""));
 
+  // Ticked off with a finish time and no plan: on the day's timeline, so in Google too. Without a time it's on neither.
+  const today = { goalId: "chavrusa", date: iso, completed: true, loggedDate: iso };
+  assert.equal(await send([item, { ...today, id: "finished", completedAt: "08:05", durationMins: 15 }]), 200);
+  await until("a finished goal reaches Google", () => live().length === 2);
+  const finished = live().find(e => e.summary.startsWith("✓"));
+  assert.deepEqual([finished.summary, finished.start.dateTime, finished.end.dateTime], ["✓ Learn with Dovid", iso + "T07:50:00", iso + "T08:05:00"]);
+  assert.equal(await send([item, { ...today, id: "finished" }]), 200);
+  await until("without a time it leaves Google", () => live().length === 1);
+
   await page.getByRole("switch", { name: "Copy my plans to Google" }).click();
   await page.getByText("removed from Google").waitFor();
   assert.deepEqual([ours, (await db.assignment.count({ where: { userId: user.id, deletedAt: null } })) > 0], [null, true]);
