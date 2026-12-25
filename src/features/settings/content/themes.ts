@@ -2,13 +2,17 @@
 // as six colors, in the order [page, card, primary, highlight 1, text, highlight 2], until they get a folder and a second color.
 import type { Theme } from "../../../themes/define";
 import chanukah from "../../../themes/chanukah/theme";
+import cherryBlossomLake from "../../../themes/cherry-blossom-lake/theme";
 import defaultBlue from "../../../themes/default-blue/theme";
 import fig from "../../../themes/fig/theme";
 import jerusalem from "../../../themes/jerusalem/theme";
+import lavenderHills from "../../../themes/lavender-hills/theme";
 import orchard from "../../../themes/orchard/theme";
 import roseGarden from "../../../themes/rose-garden/theme";
 import techelet from "../../../themes/techelet/theme";
+import tulipFields from "../../../themes/tulip-fields/theme";
 import vineyard from "../../../themes/vineyard/theme";
+import wheatBarley from "../../../themes/wheat-barley/theme";
 
 export type { Theme };
 export type Collection = { name: string; description: string; themes: Theme[] };
@@ -146,27 +150,9 @@ export const catalog: Collection[] = [
   {
     name: "Bloom", description: "Romantic botanical pastels", themes: [
       roseGarden,
-      { name: "Lavender Hills", description: "Valensole, Provence · Blush skies and violet fields", art: true,
-        light: ["#F0E5F4", "#FDF8FC", "#784C98", "#D0C8E8", "#4F4365", "#708A78"],
-        dark: ["#24213F", "#3D3558", "#D7B1E5", "#C1A1E7", "#EFE3F5", "#A3CBA6"],
-        change: {
-          light: { "success-solid": "#708A78" },
-          dark: { "progress-track": "#52426C", "success-solid": "#F2DAAA" },
-        } },
-      { name: "Cherry Blossom Lake", description: "Lake Kawaguchi, Japan · Sakura, Fuji and still blue water", art: true,
-        light: ["#E7EAF2", "#FFF8F9", "#EDC3D4", "#DEDCEA", "#3A3650", "#A2B0CB"],
-        dark: ["#1A2448", "#2B385A", "#E4B5D0", "#BDA9D0", "#F5EBF1", "#ABC4E4"],
-        change: {
-          light: { link: "#625771", "success-solid": "#A2B0CB" },
-          dark: { "text-quiet": "#D6D3E6", "on-primary": "#1A2448", "on-selected": "#1A2448", "success-solid": "#ABC4E4" },
-        } },
-      { name: "Tulip Fields", description: "Pink and apricot tulips in spring; a moonlit Dutch blue hour", art: true,
-        light: ["#FFFAF8", "#FFFDFC", "#F3ABC4", "#FAD8C7", "#4D3340", "#FAE5A0"],
-        dark: ["#1C2644", "#2B385F", "#F6B5CB", "#FFD0BD", "#FFF2F5", "#F7D896"],
-        change: {
-          light: { link: "#A64170", "success-solid": "#FAE5A0" },
-          dark: { "text-quiet": "#CBD0E5", "on-primary": "#422A40", "progress-track": "#435174", "on-selected": "#422A40", "success-solid": "#F7D896" },
-        } },
+      lavenderHills,
+      cherryBlossomLake,
+      tulipFields,
     ],
   },
   {
@@ -218,9 +204,7 @@ export const catalog: Collection[] = [
   },
   {
     name: "Seven Species", description: "Grapes, olives, pomegranates, dates and golden harvest", themes: [
-      { name: "Wheat & Barley", description: "Golden harvest fields", art: true,
-        light: ["#FAEBC9", "#FFF9EA", "#D3A34D", "#EBD6AD", "#72502B", "#B99155"],
-        dark: ["#302319", "#493725", "#F2CD83", "#E1C6A0", "#FFF1D7", "#C79B59"] },
+      wheatBarley,
       fig,
       vineyard,
       orchard,

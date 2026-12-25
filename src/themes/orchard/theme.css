@@ -14,6 +14,3 @@ html[data-celestial-motion="off"] .beseder-orchard-scene .pd-frond{animation:non
 
 .beseder-gallery-art[data-preview-theme="orchard"][data-preview-mode="light"] { background: url("/themes/orchard/day.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="orchard"][data-preview-mode="dark"] { background: url("/themes/orchard/night.svg") center / cover no-repeat, var(--gallery-fallback); }
-
-/* By day a checked circle is plain garnet: a white check disappears on honey. */
-html[data-theme="orchard"][data-appearance="light"] .border-success.bg-success{background-image:none}

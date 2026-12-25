@@ -1,0 +1,16 @@
+:is(html[data-theme="wheat & barley"][data-appearance="light"],[data-preview-theme="wheat & barley"][data-preview-mode="light"]){--species-art:url("/themes/wheat-barley/day.svg");--beseder-custom-art:var(--species-art);--species-canvas:#FFF5D6;--beseder-custom-header:linear-gradient(130deg,#FFF5D6,#FFFEF9);--beseder-custom-feature:#FFFEF9;--beseder-custom-ink:#1D3B5E;}
+:is(html[data-theme="wheat & barley"][data-appearance="dark"],[data-preview-theme="wheat & barley"][data-preview-mode="dark"]){--species-art:url("/themes/wheat-barley/night.svg");--beseder-custom-art:var(--species-art);--species-canvas:#0A2338;--beseder-custom-header:linear-gradient(130deg,#0A2338,#123A58);--beseder-custom-feature:#123A58;--beseder-custom-ink:#F6FBFF;}
+
+.beseder-harvest-scene{display:none}
+html[data-theme="wheat & barley"][data-theme-art="custom"] nav[aria-label="Main navigation"]{isolation:isolate;background:var(--species-canvas)}
+html[data-theme="wheat & barley"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-harvest-scene{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--species-canvas)}
+.beseder-harvest-scene>svg{display:block;width:100%;height:100%}
+html[data-theme="wheat & barley"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme="wheat & barley"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after{content:none!important}
+.beseder-harvest-scene .hv-stalk{transform-box:fill-box;transform-origin:50% 100%;animation:hv-sway 6s ease-in-out infinite alternate}
+@keyframes hv-sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+@media(prefers-reduced-motion:reduce){.beseder-harvest-scene .hv-stalk{animation:none}}
+html[data-celestial-motion="off"] .beseder-harvest-scene .hv-stalk{animation:none}
+.beseder-harvest-scene .species-cloud{animation:species-cloud-drift 24s ease-in-out infinite alternate}
+
+.beseder-gallery-art[data-preview-theme="wheat & barley"][data-preview-mode="light"] { background: url("/themes/wheat-barley/day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="wheat & barley"][data-preview-mode="dark"] { background: url("/themes/wheat-barley/night.svg") center / cover no-repeat, var(--gallery-fallback); }

@@ -2,8 +2,8 @@
 
 python3 scripts/themes/tulip-fields.py
 
-Works on the Apricot & Orchid art. Reads the approved scenes in public/themes/bloom/tulip-day.svg and tulip-night.svg and writes
-public/themes/bloom/tulip/: day.webp, night.webp, land.webp, sun.svg, moon.svg.
+Works on the Apricot & Orchid art. Reads the approved scenes in public/themes/tulip-fields/source-day.svg and source-night.svg and writes
+the same folder: day.webp, night.webp, land.webp, sun.svg, moon.svg.
 
 * The sun, moon and their glows are taken out of the painted scenes. As in Rose Garden, CSS draws
   them as gradients that travel along an arc, masked by land.webp (the land with a transparent
@@ -24,8 +24,7 @@ from PIL import Image
 from bloom_panorama import tulip_field
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SRC = ROOT / "public/themes/bloom"
-OUT = SRC / "tulip"
+SRC = OUT = ROOT / "public/themes/tulip-fields"
 OUT.mkdir(exist_ok=True)
 SCALE = 3
 SUN_X, SUN_Y = 147, 17          # where the sun and moon sit in the scene
@@ -166,8 +165,8 @@ def sprites():
     (OUT / "moon.svg").write_text(moon)
 
 def main():
-    d_src = tulip_field((SRC / "tulip-day.svg").read_text(), "day")
-    n_src = tulip_field((SRC / "tulip-night.svg").read_text(), "night")
+    d_src = tulip_field((SRC / "source-day.svg").read_text(), "day")
+    n_src = tulip_field((SRC / "source-night.svg").read_text(), "night")
     d, n = day(d_src), night(n_src)
     (OUT / "day.svg.tmp").write_text(d)
     (OUT / "night.svg.tmp").write_text(n)

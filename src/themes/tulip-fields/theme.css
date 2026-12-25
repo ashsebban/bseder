@@ -12,11 +12,11 @@
   inherits: false;
 }
 :is(html[data-theme="tulip fields"], [data-preview-theme="tulip fields"]) {
-  --tulip-day: url("/themes/bloom/tulip/day.webp?v=3");
-  --tulip-night: url("/themes/bloom/tulip/night.webp?v=3");
-  --tulip-land: url("/themes/bloom/tulip/land.webp?v=2");
-  --tulip-sun: url("/themes/bloom/tulip/sun.svg?v=2");
-  --tulip-moon: url("/themes/bloom/tulip/moon.svg?v=2");
+  --tulip-day: url("/themes/tulip-fields/day.webp");
+  --tulip-night: url("/themes/tulip-fields/night.webp");
+  --tulip-land: url("/themes/tulip-fields/land.webp");
+  --tulip-sun: url("/themes/tulip-fields/sun.svg");
+  --tulip-moon: url("/themes/tulip-fields/moon.svg");
 }
 html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
   isolation: isolate;
@@ -95,4 +95,28 @@ html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main na
     background: rgb(var(--color-surface) / .92);
     border-radius: 10px;
   }
+}
+
+/* The colors the header melts into. */
+html[data-theme="tulip fields"] {
+  --beseder-custom-ink: #4A2246;
+  --bloom-page-top: #FFDDE8;
+  --bloom-strip-day: var(--tulip-day);
+  --bloom-strip-night: var(--tulip-night);
+}
+html[data-theme="tulip fields"][data-appearance="dark"] { --beseder-custom-ink: #FFF4F8; --bloom-page-top: #2C2E6E; }
+html[data-theme="tulip fields"][data-appearance] { --bloom-extension-height: 8px; }
+html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  background-color: var(--bloom-page-top) !important;
+  background-size: auto 100% !important;
+}
+html[data-theme="tulip fields"][data-theme-art="custom"] .beseder-bloom-continuation::after {
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bloom-page-top) 84%, transparent) 50%, var(--bloom-page-top) 100%);
+}
+
+.beseder-gallery-art[data-preview-theme="tulip fields"][data-preview-mode="light"] {
+  background: var(--tulip-sun) 13% center / auto 100% no-repeat, var(--tulip-day) center / auto 100% no-repeat, #cfe3f3;
+}
+.beseder-gallery-art[data-preview-theme="tulip fields"][data-preview-mode="dark"] {
+  background: var(--tulip-moon) 60% center / auto 100% no-repeat, var(--tulip-night) center / auto 100% no-repeat, #1f2752;
 }

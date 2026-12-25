@@ -101,8 +101,6 @@
 .beseder-gallery-art[data-preview-theme="limonana"][data-preview-mode="dark"] { background: url("/themes/limonana-night.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="choco b'sakit"][data-preview-mode="light"] { background: url("/themes/shoko-day.svg?v=2") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="choco b'sakit"][data-preview-mode="dark"] { background: url("/themes/shoko-night.svg?v=2") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="wheat & barley"][data-preview-mode="light"] { background: url("/themes/species/harvest-light.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="wheat & barley"][data-preview-mode="dark"] { background: url("/themes/species/harvest-dark.svg") center / cover no-repeat, var(--gallery-fallback); }
 
 /* The city's compact composite contains the approved skyline, sky and celestial body.
    Keep its proportions instead of stretching it into a narrow rectangle. */
@@ -126,24 +124,6 @@
 
 /* Bloom scenes have independent celestial and painted layers. Keep the
    layer scale and position consistent with the actual banner. */
-.beseder-gallery-art[data-preview-theme="lavender hills"][data-preview-mode="light"] {
-  background: var(--lavender-sun) center / auto 100% no-repeat, var(--lavender-day) center / auto 100% repeat-x, #c8bde7;
-}
-.beseder-gallery-art[data-preview-theme="lavender hills"][data-preview-mode="dark"] {
-  background: var(--lavender-moon) center / auto 100% no-repeat, var(--lavender-night) center / auto 100% repeat-x, #576e83;
-}
-.beseder-gallery-art[data-preview-theme="cherry blossom lake"][data-preview-mode="light"] {
-  background: var(--sakura-sun) center / auto 100% no-repeat, var(--sakura-day) center / auto 100% no-repeat, #f3e6ea;
-}
-.beseder-gallery-art[data-preview-theme="cherry blossom lake"][data-preview-mode="dark"] {
-  background: var(--sakura-moon) center / auto 100% no-repeat, var(--sakura-night) center / auto 100% no-repeat, #3b4a78;
-}
-.beseder-gallery-art[data-preview-theme="tulip fields"][data-preview-mode="light"] {
-  background: var(--tulip-sun) 13% center / auto 100% no-repeat, var(--tulip-day) center / auto 100% no-repeat, #cfe3f3;
-}
-.beseder-gallery-art[data-preview-theme="tulip fields"][data-preview-mode="dark"] {
-  background: var(--tulip-moon) 60% center / auto 100% no-repeat, var(--tulip-night) center / auto 100% no-repeat, #1f2752;
-}
 
 /* Tile-specific focal points: keep both the sun and the landscape in the
    frame even when the actual header spans the entire screen. */
@@ -176,10 +156,4 @@
 }
 .beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="winter"][data-preview-mode="dark"] {
   background: url("/themes/gallery/winter-night.webp?v=2") center / cover no-repeat, var(--gallery-fallback);
-}
-.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="cherry blossom lake"][data-preview-mode="light"] {
-  background: url("/themes/gallery/cherry-day.webp?v=2") center / cover no-repeat, var(--gallery-fallback);
-}
-.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="cherry blossom lake"][data-preview-mode="dark"] {
-  background: url("/themes/gallery/cherry-night.webp?v=2") center / cover no-repeat, var(--gallery-fallback);
 }

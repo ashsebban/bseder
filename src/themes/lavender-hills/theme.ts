@@ -1,0 +1,19 @@
+import { defineTheme } from "../define";
+
+// Violet for the fields, and the lilac-pink of a Provence sky. Sage is only for stems and small dots: as a big tile at night it
+// turned into a forest.
+export default defineTheme({
+  name: "Lavender Hills", description: "Valensole, Provence · Blush skies and violet fields", art: true, counter: true, // lavender
+  light: {
+    page: "#F1EAFD", card: "#FFFFFF", text: "#38285F", do: "#6D48C8", know: "#D3AAF2", extra: "#5E9270",
+    gradient: ["#B98CEB", "#D3AAF2 50%", "#F6DDF5"],
+    tile: { background: "linear-gradient(165deg, #CDB4F8, #E3CDFA 55%, #FBE1F1)", picture: "#6D48C8" },
+    change: { progress: "#A068DE", info: "#7A3DB0", success: "#7A3DB0", "success-solid": "#8B4FCB", border: "#E1D6F5" },
+  },
+  dark: {
+    page: "#17123D", card: "#2A2160", text: "#F7F1FF", do: "#B9A2FF", know: "#F3BFEF", extra: "#A9D6B4",
+    gradient: ["#C98BF0", "#EDB4F0 50%", "#FFE0F3"],
+    tile: { background: "linear-gradient(165deg, #8E5BD6, #6A3FB4 55%, #4C2F92)", picture: "#FFD3F1" },
+    change: { border: "#4A3D8C", "highlight-1-soft": "#443590", "highlight-2-soft": "#4A2F86" },
+  },
+});
