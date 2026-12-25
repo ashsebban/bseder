@@ -5,11 +5,10 @@
   inherits: false;
 }
 :is(html[data-theme="lavender hills"], [data-preview-theme="lavender hills"]) {
-  --lavender-day: url("/themes/bloom/lavender/day.webp?v=2");
-  --lavender-night: url("/themes/bloom/lavender/night.webp?v=2");
-  --lavender-sun: url("/themes/bloom/lavender/sun.svg");
-  --lavender-moon: url("/themes/bloom/lavender/moon.svg");
-  --beseder-custom-ink: #42274f;
+  --lavender-day: url("/themes/lavender-hills/day.webp");
+  --lavender-night: url("/themes/lavender-hills/night.webp");
+  --lavender-sun: url("/themes/lavender-hills/sun.svg");
+  --lavender-moon: url("/themes/lavender-hills/moon.svg");
 }
 html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
   isolation: isolate;
@@ -69,4 +68,23 @@ html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main 
     background: rgb(var(--color-surface) / .92);
     border-radius: 10px;
   }
+}
+
+/* The colors the header melts into. */
+html[data-theme="lavender hills"] {
+  --beseder-custom-ink: #38285F;
+  --bloom-page-top: #CFC2F2;
+  --bloom-strip-day: var(--lavender-day);
+  --bloom-strip-night: var(--lavender-night);
+  --bloom-strip-day-base: #C8BDE7;
+  --bloom-strip-night-base: #24213F;
+  --bloom-strip-repeat: repeat-x;
+}
+html[data-theme="lavender hills"][data-appearance="dark"] { --beseder-custom-ink: #F7F1FF; --bloom-page-top: #231B52; }
+
+.beseder-gallery-art[data-preview-theme="lavender hills"][data-preview-mode="light"] {
+  background: var(--lavender-sun) center / auto 100% no-repeat, var(--lavender-day) center / auto 100% repeat-x, #c8bde7;
+}
+.beseder-gallery-art[data-preview-theme="lavender hills"][data-preview-mode="dark"] {
+  background: var(--lavender-moon) center / auto 100% no-repeat, var(--lavender-night) center / auto 100% repeat-x, #576e83;
 }

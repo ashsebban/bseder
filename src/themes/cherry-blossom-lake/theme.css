@@ -7,11 +7,10 @@
   inherits: false;
 }
 :is(html[data-theme="cherry blossom lake"], [data-preview-theme="cherry blossom lake"]) {
-  --sakura-day: url("/themes/bloom/cherry/day.webp?v=7");
-  --sakura-night: url("/themes/bloom/cherry/night.webp?v=7");
-  --sakura-sun: url("/themes/bloom/cherry/sun.svg");
-  --sakura-moon: url("/themes/bloom/cherry/moon.svg");
-  --beseder-custom-ink: #2e2d4a;
+  --sakura-day: url("/themes/cherry-blossom-lake/day.webp");
+  --sakura-night: url("/themes/cherry-blossom-lake/night.webp");
+  --sakura-sun: url("/themes/cherry-blossom-lake/sun.svg");
+  --sakura-moon: url("/themes/cherry-blossom-lake/moon.svg");
 }
 html[data-theme="cherry blossom lake"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
   isolation: isolate;
@@ -68,3 +67,26 @@ html[data-theme="cherry blossom lake"][data-theme-art="custom"] nav[aria-label="
   }
 }
 
+/* The colors the header melts into. */
+html[data-theme="cherry blossom lake"] {
+  --beseder-custom-ink: #2E3158;
+  --bloom-page-top: #DCE8F8;
+  --bloom-strip-day: var(--sakura-day);
+  --bloom-strip-night: var(--sakura-night);
+  --bloom-strip-day-base: #F3E6EA;
+  --bloom-strip-night-base: #3B4A78;
+}
+html[data-theme="cherry blossom lake"][data-appearance="dark"] { --beseder-custom-ink: #F8F4FF; --bloom-page-top: #33477A; }
+
+.beseder-gallery-art[data-preview-theme="cherry blossom lake"][data-preview-mode="light"] {
+  background: var(--sakura-sun) center / auto 100% no-repeat, var(--sakura-day) center / auto 100% no-repeat, #f3e6ea;
+}
+.beseder-gallery-art[data-preview-theme="cherry blossom lake"][data-preview-mode="dark"] {
+  background: var(--sakura-moon) center / auto 100% no-repeat, var(--sakura-night) center / auto 100% no-repeat, #3b4a78;
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="cherry blossom lake"][data-preview-mode="light"] {
+  background: url("/themes/cherry-blossom-lake/tile-day.webp") center / cover no-repeat, var(--gallery-fallback);
+}
+.beseder-gallery-art[data-gallery-variant="tile"][data-preview-theme="cherry blossom lake"][data-preview-mode="dark"] {
+  background: url("/themes/cherry-blossom-lake/tile-night.webp") center / cover no-repeat, var(--gallery-fallback);
+}

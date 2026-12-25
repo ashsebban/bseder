@@ -91,7 +91,7 @@ function tint(card: string, color: string, dark: boolean, deeper = 0, lively = f
   if (lively && dark && hue > 0.55 && hue < 1.9) { const [, own, cardHue] = lch(card); return fromLch([light + 0.1 + deeper, Math.min(0.1, Math.max(0.05, own * 1.25)), cardHue]); }
   return fromLch([dark ? light + 0.09 + deeper : light - 0.07 - deeper, kept, gold && !brown ? hue - 0.3 : orange ? Math.min(hue + 0.55, 1.25) : brown && !dark ? Math.min(hue + 0.25, 1.3) : hue]);
 }
-const onto = (fill: string, ink: string) => contrast(ink, fill) >= READABLE ? ink : contrast(WHITE, fill) >= READABLE ? WHITE : "#000000";
+export const onto = (fill: string, ink: string) => contrast(ink, fill) >= READABLE ? ink : contrast(WHITE, fill) >= READABLE ? WHITE : "#000000";
 
 /**
  * `know` is the theme's second color: things you know, such as the page you are on, times, progress and done. The main color is
