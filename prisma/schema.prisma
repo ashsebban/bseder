@@ -47,13 +47,20 @@ model User {
   @@map("users")
 }
 
-// View-only access to someone's Google Calendar. Events are read when needed and never stored.
+// Access to someone's Google Calendar: view-only, plus one calendar of our own if they turn that on.
+// Events are read when needed and never stored.
 model GoogleCalendarLink {
   userId          String   @id @db.Char(36)
   // Encrypted: see google-calendar/lib/token-box.ts.
   refreshToken    String   @db.Text
   // Google's ids of the calendars they turned off.
   hiddenCalendars Json
+  // They allowed Beseder to make its own calendar.
+  canAddPlans       Boolean @default(false)
+  // The calendar we made. Set only while plans are being copied to it.
+  besederCalendarId String? @db.VarChar(300)
+  // Their device's time zone, since a planned time is just "14:00".
+  timeZone          String? @db.VarChar(64)
   createdAt       DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

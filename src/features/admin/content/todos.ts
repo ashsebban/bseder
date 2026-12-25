@@ -11,6 +11,8 @@ export const TODOS: Todo[] = [
     url: "https://console.cloud.google.com/auth/branding", urlLabel: "Branding" },
   { id: "google-keys", group: "Do next", title: "Google Calendar: make the two keys and put them in Railway", why: "The Connect button shows up once they’re in. Never paste them into a chat.",
     url: "https://console.cloud.google.com/auth/clients", urlLabel: "Clients" },
+  { id: "google-plans-permission", group: "Do next", title: "Google Calendar: add the permission for copying plans", why: "Add calendar.app.created on Google’s Data Access page, so it’s included when Google verifies the app.",
+    url: "https://console.cloud.google.com/auth/scopes", urlLabel: "Data Access" },
   { id: "github-tests-rule", group: "Do next", title: "GitHub: require tests to pass before code goes live", why: "Without it, a change can go live even when its tests fail.",
     url: "https://github.com/ashsebban/bseder/settings/rules", urlLabel: "Repository rules" },
 

@@ -37,7 +37,9 @@ events; without them the app doesn't offer it).
 Google Calendar uses its own Google Cloud project, not the one for Google sign-in: until Google
 verifies an app that reads calendars it is limited to 100 people, and using that up can switch off
 sign-in for the whole project. Its redirect address is `<site>/api/google-calendar/callback`, and
-its two scopes are `calendar.events.readonly` and `calendar.calendarlist.readonly`.
+its scopes are `calendar.events.readonly` and `calendar.calendarlist.readonly`, plus
+`calendar.app.created` for people who turn on copying their plans to Google. That one only reaches
+calendars Beseder made. Copying is one way: nothing in that calendar is read back into the planner.
 
 ## Sign-in protections
 

@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import type { Prisma } from "@prisma/client";
+import { copyPlans } from "@/features/google-calendar/lib/google";
 import { getCurrentActiveUser } from "@/lib/current-active-user";
 import { clientIdentity } from "@/lib/scoped-client-id";
 import { db } from "@/lib/db";
@@ -63,6 +65,7 @@ export async function switchVersion(to: unknown): Promise<{ error?: string }> {
     const data = { gender: to, versionSwitchedAt: at, versionSwitchedFrom: from };
     await tx.userPreferences.upsert({ where: { userId }, create: { userId, ...data }, update: data });
   });
+  after(() => copyPlans(userId));
   return {};
 }
 
@@ -70,6 +73,7 @@ export async function undoVersionSwitch(): Promise<{ error?: string }> {
   const current = await getCurrentActiveUser();
   if (!current) return { error: "Please sign in again." };
   const userId = current.user.id;
+  after(() => copyPlans(userId));
   return db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
     const saved = await tx.userPreferences.findUnique({ where: { userId }, select: { versionSwitchedAt: true, versionSwitchedFrom: true } });
