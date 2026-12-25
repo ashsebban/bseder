@@ -65,26 +65,34 @@ minyan time you tap to choose, it is something you do.
 
 `warning` only means something needs attention. For decoration use `accent`.
 
-**How a theme gets its colors.** `src/features/settings/content/themes.ts` gives each theme six colors for light and six for
-dark, and its second color as `know`. `src/features/settings/lib/theme-tokens.ts` works out the whole list from those and
-keeps words readable. Pick `know` by hand and look at it. Until a theme has one, its main color does both jobs.
+**Adding a theme.** One folder, named after it, such as `day-night` for Day & Night:
+
+1. `src/themes/<name>/theme.ts` is the form. Copy `src/themes/fig/theme.ts` and fill in the page, card, text, `do` and `know`
+   for day and night. `src/themes/define.ts` explains each line, and the ones you can add: a gradient, the dvar Torah tile, missed.
+2. Add it to the list in `src/features/settings/content/themes.ts`. That is also the order people see.
+3. Pictures go in `public/themes/<name>/`, because that is where the browser can reach them. `counter: true` shows
+   `counter.svg`, ten little pictures that fill in over the week.
+4. Only if it has art of its own: `theme.css` in its folder, added to `src/themes/themes.css`.
+
+`src/features/settings/lib/theme-tokens.ts` is the template. It works out every color the app uses from the form and keeps words
+readable. Themes without a folder yet are written out in `content/themes.ts`, and their main color does both jobs.
 
 **Choosing a theme's colors.** Take all six from what its picture is about, not from a detail. Jerusalem is stone and gold, so
 its tiles are too, even though the picture has a few green trees. Its second color is fire, because it is the city of
 fire: a color can come from what a theme means, even when the picture doesn't show it. Flowers have green leaves, so a flower theme can have a
 little green, but as a small accent, not as its second color. When a theme is about one color, use two shades of it.
 
-A second color can be a gradient. Jerusalem's is fire: ember, flame, amber. A theme sets `--know-stops` in its CSS, and the menu,
-progress, done and holidays all follow. `--know-tile` does the same for the dvar Torah tile. Dark words go on top, because the
-gradient gets light at one end.
+A second color can be a gradient. Jerusalem's is fire: ember, flame, amber. The menu, progress, done and holidays all follow.
+Dark words go on top, because the gradient gets light at one end. Save it for themes about light or fire, so it stays special.
 
 Dark mode is the same place at night. Dark gold is brown, so a gold theme needs another color behind it: Jerusalem at night is
-a deep blue sky with the city lit in gold, and every gold and orange on it is bright. Set its soft backgrounds in `change`.
+a deep blue sky with the city lit in gold, and every gold and orange on it is bright. The template does this by itself: behind a
+warm color at night it uses the card's color, a little lighter.
 
-**Changing one thing in one theme.** Add it to that theme's `change`. The names are in `TOKENS`:
+**Changing one thing in one theme.** Add it to `change`, under `light` or `dark` in its form. The names are in `TOKENS`:
 
 ```ts
-change: { light: { "secondary-button": "primary", "missed-solid": "#A03A5C" } }
+change: { "secondary-button": "primary", "missed-solid": "#A03A5C" }
 ```
 
 The first makes every secondary button look like the main one. The second gives missed its own red, and the words and
@@ -94,7 +102,7 @@ Add one only if someone would miss it, such as silver for done in Kiddush. The m
 `know`, so they don't get their own. If many themes need the same change, fix the template.
 
 **What keeps its own colors:** pictures of real things, such as the notes paper, a candle flame and the sky in Zmanim, and
-the art in `app/*.css`.
+the art in each theme's CSS.
 
 Goals, Calendar and the shared parts in `src/components/ui` follow this, and `tests/theme-tokens.test.ts` checks them. Other
 pages still have some fixed colors, which `app/globals.css` adjusts for dark mode. Add each folder to the test as it is done,

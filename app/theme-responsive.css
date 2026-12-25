@@ -100,10 +100,6 @@ html[data-appearance] { background-color: rgb(var(--color-canvas)); }
     --beseder-nav-height: max(64px, calc(100vw / var(--city-scene-ratio)));
     scroll-padding-top: calc(var(--beseder-nav-height) + 8px);
   }
-  html[data-theme-art="custom"][data-theme="jerusalem"] {
-    --city-scene-ratio: 15.483871;
-    --jerusalem-body-x: calc(50% + var(--beseder-nav-height) * 70 / 62);
-  }
   html[data-theme-art="custom"][data-theme="tzfat"] { --tzfat-body-x: calc(50% + var(--beseder-nav-height) * 70 / 82); }
   html[data-theme-art="custom"][data-theme="chevron"] { --chevron-body-x: calc(50% + var(--beseder-nav-height) * 70 / 82); }
   html[data-theme-art="custom"][data-theme="tiberias"] { --tiberias-body-x: calc(50% + var(--beseder-nav-height) * 70 / 82); }
@@ -149,4 +145,3 @@ html[data-appearance] { background-color: rgb(var(--color-canvas)); }
     .beseder-gallery-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
 }
-

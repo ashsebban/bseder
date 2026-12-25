@@ -19,7 +19,7 @@ const scenes: Record<string, ComponentType> = {
   vineyard: dynamic(() => import("./vineyard-scene").then((m) => m.VineyardScene)),
   orchard: dynamic(() => import("./orchard-scene").then((m) => m.OrchardScene)),
   "wheat & barley": dynamic(() => import("./harvest-scene").then((m) => m.HarvestScene)),
-  fig: dynamic(() => import("./fig-scene").then((m) => m.FigScene)),
+  fig: dynamic(() => import("@/themes/fig/scene").then((m) => m.FigScene)),
   avatiach: dynamic(() => import("./avatiach-scene").then((m) => m.AvatiachScene)),
   sababa: dynamic(() => import("./sababa-scene").then((m) => m.SababaScene)),
 };

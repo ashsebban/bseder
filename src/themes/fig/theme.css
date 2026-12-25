@@ -1,0 +1,16 @@
+:is(html[data-theme="fig"][data-appearance="light"],[data-preview-theme="fig"][data-preview-mode="light"]){--species-art:url("/themes/fig/day.svg");--beseder-custom-art:var(--species-art);--species-canvas:#E8F1D3;--beseder-custom-header:linear-gradient(130deg,#E8F1D3,#F8FBEF);--beseder-custom-feature:#F8FBEF;--beseder-custom-ink:#56334F;}
+:is(html[data-theme="fig"][data-appearance="dark"],[data-preview-theme="fig"][data-preview-mode="dark"]){--species-art:url("/themes/fig/night.svg");--beseder-custom-art:var(--species-art);--species-canvas:#301C35;--beseder-custom-header:linear-gradient(130deg,#301C35,#49304D);--beseder-custom-feature:#49304D;--beseder-custom-ink:#FCECF5;}
+
+.beseder-fig-scene{display:none}
+html[data-theme="fig"][data-theme-art="custom"] nav[aria-label="Main navigation"]{isolation:isolate;background:var(--species-canvas)}
+html[data-theme="fig"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-fig-scene{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--species-canvas)}
+.beseder-fig-scene>svg{display:block;width:100%;height:100%}
+html[data-theme="fig"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme="fig"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after{content:none!important}
+.beseder-fig-scene .fg-leaves{transform-origin:360px 20px;animation:fg-sway 8s ease-in-out infinite alternate}
+@keyframes fg-sway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+@media(prefers-reduced-motion:reduce){.beseder-fig-scene .fg-leaves{animation:none}}
+html[data-celestial-motion="off"] .beseder-fig-scene .fg-leaves{animation:none}
+.beseder-fig-scene .species-cloud{animation:species-cloud-drift 24s ease-in-out infinite alternate}
+
+.beseder-gallery-art[data-preview-theme="fig"][data-preview-mode="light"] { background: url("/themes/fig/day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="fig"][data-preview-mode="dark"] { background: url("/themes/fig/night.svg") center / cover no-repeat, var(--gallery-fallback); }

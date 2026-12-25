@@ -1,23 +1,19 @@
-// The themes: six colors for light and six for dark, in the order [page, card, primary, highlight 1, text, highlight 2].
-// `change` holds the few places a theme differs from the template in lib/theme-tokens.ts (see docs/DESIGN.md).
-// `know` is the second color, for things you know: the page you are on, times, progress and done (see docs/DESIGN.md).
-// `art` themes have their own pictures in app/*.css.
-import type { BaseColors, Overrides } from "../lib/theme-tokens";
+// Every theme, in the order people see them. One with a folder in src/themes is imported here. The rest are still written out below
+// as six colors, in the order [page, card, primary, highlight 1, text, highlight 2], until they get a folder and a second color.
+import type { Theme } from "../../../themes/define";
+import defaultBlue from "../../../themes/default-blue/theme";
+import fig from "../../../themes/fig/theme";
+import jerusalem from "../../../themes/jerusalem/theme";
+import roseGarden from "../../../themes/rose-garden/theme";
+import techelet from "../../../themes/techelet/theme";
 
-export type Theme = { name: string; description: string; light: BaseColors; dark: BaseColors; know?: { light: `#${string}`; dark: `#${string}` }; art?: true; change?: { light?: Overrides; dark?: Overrides } };
+export type { Theme };
 export type Collection = { name: string; description: string; themes: Theme[] };
 
 export const catalog: Collection[] = [
   {
     name: "Essentials", description: "Clean everyday design", themes: [
-      { name: "Default Blue", description: "Classic everyday appearance",
-        light: ["#F3F6FB", "#FFFFFF", "#2563EB", "#2CC8D0", "#14203A", "#2CC8D0"],
-        dark: ["#0E1424", "#19233B", "#5B94FF", "#4FD8E0", "#F1F5FD", "#4FD8E0"],
-        know: { light: "#2CC8D0", dark: "#4FD8E0" },
-        change: {
-          light: { "card-soft": "#EEF3FB", "highlight-2-soft": "#D3F4F6", "info-soft": "#D3F4F6", holiday: "#C6F0F3" },
-          dark: { "highlight-2-soft": "#0D4C5A", "info-soft": "#0D4050", "success-soft": "#0D4050", holiday: "#0F5363" },
-        } },
+      defaultBlue,
       { name: "Default Green", description: "Classic everyday appearance",
         light: ["#F5F8F6", "#FFFFFF", "#16834B", "#E5F3E9", "#192B22", "#A16207"],
         dark: ["#101D17", "#1C2C23", "#4BC982", "#264634", "#E8F3EC", "#E2B85A"] },
@@ -31,14 +27,7 @@ export const catalog: Collection[] = [
   },
   {
     name: "Sacred Colors", description: "Sacred dyes and royal splendor", themes: [
-      { name: "Techelet", description: "Celestial silk", art: true,
-        light: ["#D9EBFF", "#FFFFFF", "#1A4FC9", "#6DB8FF", "#12295C", "#6DB8FF"],
-        dark: ["#03182F", "#0A2D54", "#3F92FF", "#A9E1FF", "#F2F9FF", "#A9E1FF"],
-        know: { light: "#6DB8FF", dark: "#A9E1FF" },
-        change: {
-          light: { "card-soft": "#EEF6FF", info: "#0A5AAE", "highlight-1-soft": "#D3E4FF", "highlight-2": "#0A5AAE", "on-holiday": "#0A5AAE", border: "#CFE0F5" },
-          dark: { "highlight-1-soft": "#14478F", "highlight-2-soft": "#0C5AA6", "info-soft": "#0F3F78", "success-soft": "#0F3F78", holiday: "#0C5AA6" },
-        } },
+      techelet,
       { name: "Argaman", description: "Imperial amethyst and reddish royal purple", art: true,
         light: ["#EEE2F5", "#F8EFFA", "#80457F", "#D6A6CE", "#4E305F", "#B6A0DE"],
         dark: ["#231329", "#39213F", "#C99DDB", "#C17EA9", "#F5E6F9", "#A89BDD"] },
@@ -124,17 +113,7 @@ export const catalog: Collection[] = [
   },
   {
     name: "Four Holy Cities", description: "Fire, air, earth and water", themes: [
-      { name: "Jerusalem", description: "Jerusalem stone and gold", art: true,
-        light: ["#F7E9CB", "#FFFDF7", "#E2A92F", "#F0641E", "#553716", "#F0641E"],
-        dark: ["#0B1030", "#161E4A", "#F5BF4A", "#FF6D1A", "#FFFFFF", "#FF6D1A"],
-        know: { light: "#F0641E", dark: "#FF6D1A" },
-        change: {
-          light: { link: "#94580A", "on-nav": "#3B1503", holiday: "info-solid", "on-holiday": "#3B1503", "warning-solid": "#C08A12", "missed-solid": "#85330F" },
-          dark: {
-            border: "#33407F", "highlight-1-soft": "#2A3878", "highlight-2-soft": "#1F2A60", "info-soft": "#1F2A60", "success-soft": "#1F2A60", "warning-soft": "#2A3878",
-            "on-nav": "#2B0F02", holiday: "info-solid", "on-holiday": "#2B0F02", "warning-solid": "#F5D98E", "missed-solid": "#E5484D",
-          },
-        } },
+      jerusalem,
       { name: "Tzfat", description: "Turquoise mountain air / cedar forest", art: true,
         light: ["#E6EFF5", "#E3E6E8", "#1767A7", "#A4C5A8", "#354957", "#299BD5"],
         dark: ["#142338", "#29394D", "#79C5FA", "#83B99A", "#E7F0FA", "#409FE0"] },
@@ -165,14 +144,7 @@ export const catalog: Collection[] = [
   },
   {
     name: "Bloom", description: "Romantic botanical pastels", themes: [
-      { name: "Rose Garden", description: "Sissinghurst, England · Blush pink and crimson", art: true,
-        light: ["#FDE6EB", "#FFFFFF", "#C4204B", "#F78FAA", "#541B33", "#4C8F55"],
-        dark: ["#240C26", "#43183C", "#FF7A97", "#FFC3D0", "#FFF0F4", "#A6DFAC"],
-        know: { light: "#F78FAA", dark: "#FFC3D0" },
-        change: {
-          light: { "card-soft": "#FFF0F3", info: "#A01C4C", "highlight-1-soft": "#FFDDE5", "highlight-2": "#24592F", "missed-solid": "#7D2459", "on-holiday": "#8F1C42" },
-          dark: { "highlight-1-soft": "#7A1F49", "highlight-2-soft": "#5E1C50", "info-soft": "#5E1C50", "success-soft": "#5E1C50", holiday: "#A3245A", "on-holiday": "#FFF0F4", "highlight-2": "#A6DFAC", "missed-solid": "#D28BE0" },
-        } },
+      roseGarden,
       { name: "Lavender Hills", description: "Valensole, Provence · Blush skies and violet fields", art: true,
         light: ["#F0E5F4", "#FDF8FC", "#784C98", "#D0C8E8", "#4F4365", "#708A78"],
         dark: ["#24213F", "#3D3558", "#D7B1E5", "#C1A1E7", "#EFE3F5", "#A3CBA6"],
@@ -248,10 +220,7 @@ export const catalog: Collection[] = [
       { name: "Wheat & Barley", description: "Golden harvest fields", art: true,
         light: ["#FAEBC9", "#FFF9EA", "#D3A34D", "#EBD6AD", "#72502B", "#B99155"],
         dark: ["#302319", "#493725", "#F2CD83", "#E1C6A0", "#FFF1D7", "#C79B59"] },
-      { name: "Fig", description: "Pistachio, raspberry and fig purple", art: true,
-        light: ["#E8F1D3", "#F8FBEF", "#B44778", "#B8D18A", "#56334F", "#EBA0B9"],
-        dark: ["#301C35", "#49304D", "#F0A0C2", "#C6DD91", "#FCECF5", "#A8C779"],
-        know: { light: "#B8D18A", dark: "#C6DD91" } },
+      fig,
       { name: "Vineyard", description: "Vineyard purple and silvery olive", art: true,
         light: ["#E9EDDC", "#F7F8F0", "#79479F", "#B4C28F", "#483254", "#C9ADE2"],
         dark: ["#252132", "#3B3248", "#D0A8F0", "#B8C99A", "#F5EDF9", "#8EAA70"] },

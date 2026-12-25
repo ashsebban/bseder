@@ -79,11 +79,12 @@ function apart(a: string, b: string) {
 function tint(card: string, color: string, dark: boolean, deeper = 0, lively = false) {
   const [light] = lch(card), [, strength, hue] = lch(color);
   // Two that need care. Pale brown looks pink unless it is quieter. Dark gold looks like mud unless it is quieter and warmer.
-  const brown = hue > 0.55 && hue < 1.3 && strength < 0.12, gold = dark && hue > 0.9 && hue < (lively ? 1.9 : 2.1);
+  const brown = hue > 0.55 && hue < 1.3 && strength < 0.12, gold = dark && hue > 0.9 && hue < 2.1 && !lively;
   const kept = strength < 0.02 ? strength : brown ? (dark ? 0.038 : 0.03) : gold ? 0.045 : dark ? Math.min(0.095, Math.max(lively ? 0.085 : 0.065, strength * 0.6)) : Math.min(lively ? 0.075 : 0.06, Math.max(lively ? 0.06 : 0.045, strength * (lively ? 0.6 : 0.4)));
   // Pale orange looks pink too, so it leans toward apricot.
   const orange = lively && !dark && !brown && hue > 0.5 && hue < 1.05;
-  if (lively && gold && !brown) return fromLch([light + 0.1 + deeper, 0.075, hue - 0.42]);
+  // Dark gold and dark orange are brown. So at night, behind a warm color, comes the card's own color, lighter.
+  if (lively && dark && hue > 0.55 && hue < 1.9) { const [, own, cardHue] = lch(card); return fromLch([light + 0.1 + deeper, Math.min(0.1, Math.max(0.05, own * 1.25)), cardHue]); }
   return fromLch([dark ? light + 0.09 + deeper : light - 0.07 - deeper, kept, gold && !brown ? hue - 0.3 : orange ? Math.min(hue + 0.55, 1.25) : brown && !dark ? Math.min(hue + 0.25, 1.3) : hue]);
 }
 const onto = (fill: string, ink: string) => contrast(ink, fill) >= READABLE ? ink : contrast(WHITE, fill) >= READABLE ? WHITE : "#000000";
@@ -92,7 +93,11 @@ const onto = (fill: string, ink: string) => contrast(ink, fill) >= READABLE ? in
  * `know` is the theme's second color: things you know, such as the page you are on, times, progress and done. The main color is
  * for things you do. Each theme picks it by hand. One that hasn't yet uses its main color for both, as every theme used to.
  */
-export function themeTokens([page, card, primary, first, ink, second]: BaseColors, dark: boolean, overrides: Overrides = {}, know?: string): ThemeTokens {
+export function themeTokens([page, card, primary, first, ink, second]: BaseColors, dark: boolean, changes: Overrides = {}, know?: string): ThemeTokens {
+  // These three soft backgrounds go together, so changing the first changes the others.
+  const overrides = { ...changes };
+  if (know) for (const [from, to] of [["highlight-2-soft", "info-soft"], ["info-soft", "success-soft"], ["highlight-2-soft", "holiday"]] as const)
+    if (overrides[from] && !overrides[to]) overrides[to] = overrides[from];
   const soft = mix(card, ink, dark ? 0.07 : 0.04);
   const back = [page, card, soft];
   const meaning = (color: string) => { const under = tint(card, color, dark, 0, Boolean(know)); return [readable(color, [...back, under]), under] as const; };
@@ -100,7 +105,8 @@ export function themeTokens([page, card, primary, first, ink, second]: BaseColor
   // In a theme of all one color, such as Techelet, it is a deeper shade instead.
   const other = know ?? (apart(first, primary) > apart(second, primary) + 15 ? first : second);
   const lively = Boolean(know);
-  const one = tint(card, primary, dark, 0, lively), two = tint(card, other, dark, apart(other, primary) < 25 ? 0.05 : 0, lively);
+  const one = tint(card, primary, dark, 0, lively), chosen = know && overrides["info-soft"];
+  const two = chosen?.startsWith("#") ? chosen : tint(card, other, dark, apart(other, primary) < 25 ? 0.05 : 0, lively);
   const track = mix(card, ink, dark ? 0.22 : 0.13);
   // A pale second color is lovely behind the menu, but a thin bar or a tick in it would vanish, so those are a little stronger.
   const bar = know ? readable(know, [card, track], 2.4, 1.4) : primary;
@@ -132,6 +138,7 @@ export function themeTokens([page, card, primary, first, ink, second]: BaseColor
     result[`${name}-soft`] = soft;
     if (!overrides[name]) result[name] = soft === under ? text : readable(solid, [...back, soft]);
   }
+  if (know && overrides["success-soft"] && !overrides.success) result.success = readable(result["success-solid"], [...back, result["success-soft"]]);
   for (const [name, color] of [["highlight-1", primary], ["highlight-2", other]] as const)
     if (overrides[`${name}-soft`] && !overrides[name]) result[name] = readable(color, [...back, result[`${name}-soft`]]);
   if (overrides["card-soft"] || overrides["highlight-1-soft"] || overrides["highlight-2-soft"]) for (const name of ["text", "text-quiet"] as const)

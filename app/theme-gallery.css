@@ -65,9 +65,6 @@
   outline-offset: 2px;
 }
 .beseder-gallery-collection-check { color: rgb(var(--color-brand-text, var(--color-text))); }
-
-/* Sacred Colors and Mishkan: reuse the approved actual art variables. */
-.beseder-gallery-art[data-preview-theme="techelet"] { background: var(--techelet-silk) center / cover no-repeat, var(--techelet-band); }
 .beseder-gallery-art[data-preview-theme="argaman"] { background: var(--argaman-silk) center / cover no-repeat, var(--argaman-band); }
 .beseder-gallery-art[data-preview-theme="tola'at shani"] { background: var(--shani-silk) center / cover no-repeat, var(--shani-band); }
 .beseder-gallery-art[data-preview-theme="malchus"] { background: var(--malchus-art) center / auto 100% repeat-x, var(--malchus-band); }
@@ -107,8 +104,6 @@
 .beseder-gallery-art[data-preview-theme="choco b'sakit"][data-preview-mode="dark"] { background: url("/themes/shoko-night.svg?v=2") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="wheat & barley"][data-preview-mode="light"] { background: url("/themes/species/harvest-light.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="wheat & barley"][data-preview-mode="dark"] { background: url("/themes/species/harvest-dark.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="fig"][data-preview-mode="light"] { background: url("/themes/species/fig-light.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="fig"][data-preview-mode="dark"] { background: url("/themes/species/fig-dark.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="vineyard"][data-preview-mode="light"] { background: url("/themes/species/vineyard-light.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="vineyard"][data-preview-mode="dark"] { background: url("/themes/species/vineyard-dark.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="orchard"][data-preview-mode="light"] { background: url("/themes/species/orchard-light.svg") center / cover no-repeat, var(--gallery-fallback); }
@@ -119,7 +114,6 @@
 .beseder-gallery-art:is([data-preview-theme="jerusalem"],[data-preview-theme="tzfat"],[data-preview-theme="chevron"],[data-preview-theme="tiberias"]) {
   background: var(--beseder-custom-art) center / cover no-repeat, var(--beseder-custom-header);
 }
-.beseder-gallery-art[data-preview-theme="jerusalem"] { background-position: 61% center; }
 .beseder-gallery-art[data-preview-theme="tzfat"] { background-position: 64% center; }
 .beseder-gallery-art[data-preview-theme="chevron"] { background-position: 60% center; }
 .beseder-gallery-art[data-preview-theme="tiberias"] { background-position: 57% center; }
@@ -154,19 +148,6 @@
 }
 .beseder-gallery-art[data-preview-theme="tulip fields"][data-preview-mode="dark"] {
   background: var(--tulip-moon) 60% center / auto 100% no-repeat, var(--tulip-night) center / auto 100% no-repeat, #1f2752;
-}
-.beseder-gallery-art[data-preview-theme="rose garden"][data-preview-mode="light"] {
-  background: url("/themes/bloom/rose/day.webp") center / auto 100% repeat-x,
-    radial-gradient(circle calc(var(--gallery-art-height) * .16) at 24% 47%, #fff8d6 75%, transparent 80%),
-    radial-gradient(circle calc(var(--gallery-art-height) * .68) at 24% 47%, #ffda93, transparent),
-    url("/themes/bloom/rose/clouds.svg") center / auto 100% no-repeat,
-    linear-gradient(#94bbdc, #eac4da 17%, #ffb8bb 32%, #ffe3bd 49%, #ffe9c2);
-}
-.beseder-gallery-art[data-preview-theme="rose garden"][data-preview-mode="dark"] {
-  background: url("/themes/bloom/rose/night.webp") center / auto 100% repeat-x,
-    radial-gradient(circle calc(var(--gallery-art-height) * .16) at 76% 40%, #ffdc88 75%, transparent 80%),
-    radial-gradient(circle calc(var(--gallery-art-height) * .68) at 76% 40%, #ff964c, transparent),
-    linear-gradient(#382347, #873453 17%, #df4c63 32%, #ff806c 49%, #ffc291);
 }
 
 /* Tile-specific focal points: keep both the sun and the landscape in the
