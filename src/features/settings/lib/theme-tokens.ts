@@ -67,7 +67,11 @@ function readable(color: string, on: readonly string[], minimum = READABLE, rich
   if (works(color)) return color;
   // `richer` adds color on the way: a pale green that is only made darker turns to mud.
   const [light, pale, hue] = lch(color), strength = pale * (darker ? richer : 1), end = darker ? 0.1 : 1;
-  for (let step = 1; step <= 40; step += 1) { const c = fromLch([light + ((end - light) * step) / 40, strength, hue]); if (works(c)) return c; }
+  // Gold that is only made darker turns mustard and then brown, so it goes toward amber on the way.
+  const amber = darker && richer > 1 && hue > 1.1 && hue < 1.8 ? 1.06 - hue : 0;
+  for (let step = 1; step <= 40; step += 1) {
+    const c = fromLch([light + ((end - light) * step) / 40, strength, hue + amber * Math.min(1, step / 8)]); if (works(c)) return c;
+  }
   return darker ? BLACK : WHITE;
 }
 /** How far apart two colors are around the color wheel, from 0 to 180. Too gray to have a real color counts as 0. */

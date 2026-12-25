@@ -85,3 +85,8 @@ test("a warm second color doesn't turn a night theme brown", () => {
     assert.ok(b > r, `${name} is ${t[name]}, which should be blue like the card`);
   }
 });
+test("gold doesn't turn mustard when it is darkened to be read by day", () => {
+  const t = themeTokens(["#E3ECFF", "#FFFFFF", "#2350CC", "#FFCB47", "#152C6B", "#FFCB47"], false, {}, "#FFCB47");
+  const [r, g] = [1, 3].map(i => parseInt(t.progress.slice(i, i + 2), 16)) as [number, number];
+  assert.ok(g < r * 0.65, `the progress bar is ${t.progress}, which should be amber`);
+});
