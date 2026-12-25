@@ -72,10 +72,10 @@ function WidgetFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-      <div className="border-b border-slate-100 px-5 py-4">
+    <div className="min-w-0 rounded-2xl border border-line bg-surface shadow-sm">
+      <div className="border-b border-line px-5 py-4">
         <div className="flex items-center justify-between gap-3">
-          <p className="text-[13px] font-semibold text-slate-700">{title}</p>
+          <p className="text-[13px] font-semibold text-text">{title}</p>
           {meta}
         </div>
       </div>
@@ -87,10 +87,10 @@ function WidgetFrame({
 function StreakChip({ streak }: { streak: number }) {
   return (
     <span
-      className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-1 text-sm font-bold text-orange-600"
+      className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-sm font-bold text-accent"
       title={`${streak} day active streak`}
     >
-      <Flame className="h-3.5 w-3.5 fill-orange-500/20 text-orange-500" />
+      <Flame className="h-3.5 w-3.5 fill-accent/20 text-accent" />
       {streak}d
     </span>
   );
@@ -105,7 +105,7 @@ function EmptyState({
 }) {
   return (
     <div className={`flex items-center justify-center px-5 ${height}`}>
-      <p className="text-center text-[11px] font-medium text-slate-300">{message}</p>
+      <p className="text-center text-[11px] font-medium text-text-subtle">{message}</p>
     </div>
   );
 }
@@ -113,7 +113,7 @@ function EmptyState({
 function StreakMeta({ streak }: { streak: GoalStreakSummary }) {
   const lastCompletedLabel = formatShortDate(streak.lastCompletedDate);
   return (
-    <p className="text-xs text-slate-500">
+    <p className="text-xs text-text-muted">
       {lastCompletedLabel ? `Last completed ${lastCompletedLabel}` : "Current run is still active"}
     </p>
   );
@@ -137,10 +137,10 @@ function StreakHistoryStrip({ goal, today }: { goal: Goal; today: Date }) {
             title={`${dateLabel}: ${completed ? "completed" : active ? "scheduled" : "rest day"}`}
             className={
               completed
-                ? "h-2 flex-1 rounded-full bg-orange-400"
+                ? "h-2 flex-1 rounded-full bg-accent"
                 : active
-                  ? "h-2 flex-1 rounded-full bg-slate-200"
-                  : "h-2 flex-1 rounded-full bg-slate-100"
+                  ? "h-2 flex-1 rounded-full bg-track"
+                  : "h-2 flex-1 rounded-full bg-track"
             }
           />
         );
@@ -180,24 +180,24 @@ export function BestStreakWidget({ storageScope }: { storageScope: string }) {
         <div className="flex min-h-24 flex-col justify-between gap-2 px-4 py-3 xl:px-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-end gap-1.5">
-              <Flame className="mb-0.5 h-6 w-6 fill-orange-500/15 text-orange-500" />
-              <p className="text-3xl font-black leading-none tracking-tight text-slate-900">{bestStreak.currentStreak}</p>
-              <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-orange-600">days</p>
+              <Flame className="mb-0.5 h-6 w-6 fill-accent/15 text-accent" />
+              <p className="text-3xl font-black leading-none tracking-tight text-text">{bestStreak.currentStreak}</p>
+              <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-accent">days</p>
             </div>
             <div className="min-w-0 text-right">
-              <p className="break-words text-[12px] font-bold text-slate-700">{bestStreak.title}</p>
-              <p className="mt-0.5 break-words text-[11px] font-semibold text-slate-400">
+              <p className="break-words text-[12px] font-bold text-text">{bestStreak.title}</p>
+              <p className="mt-0.5 break-words text-[11px] font-semibold text-text-muted">
                 {lastCompletedLabel ? `Last ${lastCompletedLabel}` : "Still active"}
               </p>
             </div>
           </div>
 
-          {bestGoal ? <StreakHistoryStrip goal={bestGoal} today={today} /> : <div className="h-2 rounded-full bg-slate-100" />}
+          {bestGoal ? <StreakHistoryStrip goal={bestGoal} today={today} /> : <div className="h-2 rounded-full bg-track" />}
 
           <div className="flex min-w-0 flex-wrap gap-1.5">
-            <StreakStatChip label="current run" className="bg-orange-50 text-orange-600" />
+            <StreakStatChip label="current run" className="bg-accent-soft text-accent" />
             {lastCompletedLabel ? (
-              <StreakStatChip label={`last ${lastCompletedLabel}`} className="bg-slate-100 text-slate-500" />
+              <StreakStatChip label={`last ${lastCompletedLabel}`} className="bg-surfaceMuted text-text-muted" />
             ) : null}
           </div>
         </div>
@@ -217,10 +217,10 @@ export function ActiveStreaksWidget({ storageScope }: { storageScope: string }) 
       title="Streaks"
       meta={streaks.length > 0 ? (
         <span
-          className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-[11px] font-bold tabular-nums text-orange-700"
+          className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-bold tabular-nums text-accent"
           title={`${streaks.length} active streak${streaks.length === 1 ? "" : "s"}`}
         >
-          <Flame className="h-3 w-3 fill-orange-500/15 text-orange-500" />
+          <Flame className="h-3 w-3 fill-accent/15 text-accent" />
           {streaks.length}
         </span>
       ) : undefined}
@@ -235,11 +235,11 @@ export function ActiveStreaksWidget({ storageScope }: { storageScope: string }) 
             {streaks.map((streak) => (
               <div
                 key={streak.goalId}
-                className="rounded-2xl border border-slate-100 bg-slate-50/70 px-3 py-2.5 transition hover:border-orange-100 hover:bg-orange-50/20"
+                className="rounded-2xl border border-line bg-surfaceMuted px-3 py-2.5 transition hover:border-accent/30 hover:bg-accent-soft/20"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-slate-900">{streak.title}</p>
+                    <p className="truncate text-sm font-bold text-text">{streak.title}</p>
                     <StreakMeta streak={streak} />
                   </div>
                   <StreakChip streak={streak.currentStreak} />

@@ -73,30 +73,8 @@
   --atmo-glow: none;
   --atmo-tip: url("/themes/shabbos/lichter/candle-tip.svg");
 }
-html[data-theme="shabbos candles"][data-appearance="light"] {
-  --color-text-muted: 113 101 84 !important;
-  --color-text-subtle: 113 101 84 !important;
-  --color-brand-text: 98 83 60 !important;
-  --color-brand-foreground: 71 72 66 !important;
-  --color-nav-solid: 242 227 196 !important;
-  --color-nav-foreground: 91 74 48 !important;
-  --color-progress-solid: 220 185 105 !important;
-  --color-progress-track: 239 229 210 !important;
-  --color-success: 245 221 167;
-  --color-success-soft: 250 239 214;
-}
-html[data-theme="shabbos candles"][data-appearance="dark"] {
-  --color-text-muted: 220 206 197 !important;
-  --color-text-subtle: 220 206 197 !important;
-  --color-brand-text: 255 229 179 !important;
-  --color-brand-foreground: 54 44 54 !important;
-  --color-nav-solid: 81 67 79 !important;
-  --color-nav-foreground: 255 229 179 !important;
-  --color-progress-solid: 255 210 139 !important;
-  --color-progress-track: 84 70 80 !important;
-  --color-success: 255 224 163;
-  --color-success-soft: 79 62 60;
-}
+
+
 
 /* Header: contain the complete panorama instead of stretching the old small
    portrait-art slot. Always leave controls on their original interactive layers. */
@@ -181,7 +159,7 @@ html[data-theme="shabbos candles"][data-appearance] .theme-week-day-column > .bg
 html[data-theme="shabbos candles"][data-appearance] .theme-week-day-column:not(.border-brand) { background: var(--lichter-track); }
 html[data-theme="shabbos candles"][data-appearance] .beseder-goal-progress-completed { background: var(--lichter-complete); box-shadow: none; }
 html[data-theme="shabbos candles"][data-appearance] .text-success { color: var(--lichter-success-ink); }
-html[data-theme="shabbos candles"][data-appearance] .bg-success.text-white { color: var(--lichter-check-ink); }
+html[data-theme="shabbos candles"][data-appearance] .bg-success:is(.text-white,.text-onSuccess) { color: var(--lichter-check-ink); }
 html[data-theme="shabbos candles"][data-appearance] .h-2.beseder-goal-progress-track { overflow: visible; }
 html[data-theme="shabbos candles"][data-appearance] .h-2.beseder-goal-progress-track > :is(.beseder-goal-progress-fill,.beseder-goal-progress-completed) { position: relative; }
 html[data-theme="shabbos candles"][data-appearance] .h-2.beseder-goal-progress-track > :is(.beseder-goal-progress-fill,.beseder-goal-progress-completed)::after {

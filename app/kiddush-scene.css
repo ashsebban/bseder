@@ -115,36 +115,8 @@ html[data-theme="kiddush"][data-theme-art="custom"][data-appearance="dark"] nav[
 html[data-theme="kiddush"][data-appearance="dark"],[data-preview-theme="kiddush"][data-preview-mode="dark"] {
   --shabbos-secondary: linear-gradient(120deg,#2E2A3A,#3A3548);
 }
-html[data-theme="kiddush"][data-appearance="light"] {
-  --color-destructive: 168 50 74 !important;
-  --color-destructive-strong: 134 32 58 !important;
-  --color-destructive-soft: 248 225 230 !important;
-  --color-destructive-line: 232 180 192 !important;
-  --color-success: 86 94 114 !important;
-  --color-success-soft: 230 233 240 !important;
-  --color-warning: 176 96 42 !important;
-  --color-warning-strong: 138 69 24 !important;
-  --color-warning-soft: 251 230 214 !important;
-  --color-warning-line: 240 196 164 !important;
-  --color-secondary: 93 100 118 !important;
-  --color-secondary-soft: 232 234 240 !important;
-  --color-secondary-line: 196 201 214 !important;
-}
-html[data-theme="kiddush"][data-appearance="dark"] {
-  --color-destructive: 240 138 160 !important;
-  --color-destructive-strong: 247 179 194 !important;
-  --color-destructive-soft: 74 31 51 !important;
-  --color-destructive-line: 116 54 79 !important;
-  --color-success: 212 217 230 !important;
-  --color-success-soft: 46 42 58 !important;
-  --color-warning: 240 160 96 !important;
-  --color-warning-strong: 246 192 142 !important;
-  --color-warning-soft: 71 48 31 !important;
-  --color-warning-line: 122 82 54 !important;
-  --color-secondary: 212 217 230 !important;
-  --color-secondary-soft: 46 42 58 !important;
-  --color-secondary-line: 78 72 96 !important;
-}
+
+
 html[data-theme="kiddush"][data-appearance] .theme-secondary { color: rgb(var(--color-secondary)); }
 /* A done checkmark is a polished silver medallion with a plum tick, like the cup. */
 html[data-theme="kiddush"][data-appearance] button[aria-pressed="true"].bg-success { background: linear-gradient(120deg,#AEB6C6,#F4F6FB 48%,#C9CFDA); border-color: #8E95A6; }

@@ -53,11 +53,11 @@ export function Checkbox({
         disabled && "cursor-not-allowed opacity-50",
         checked
           ? cn("border-success bg-success", checkedClassName)
-          : cn("border-slate-300 bg-white hover:border-brand/50", uncheckedClassName),
+          : cn("border-line-strong bg-surface hover:border-brand/50", uncheckedClassName),
         className,
       )}
     >
-      {checked && <Check className={cn("text-white", sizeClass.icon)} strokeWidth={3} />}
+      {checked && <Check className={cn("text-onSuccess", sizeClass.icon)} strokeWidth={3} />}
     </button>
   );
 }

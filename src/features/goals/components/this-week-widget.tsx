@@ -82,7 +82,7 @@ function SummaryStat({
   return (
     <div className="min-w-0">
       <p className={cn("text-[13px] font-bold tabular-nums", className)}>{value}</p>
-      <p className="mt-0.5 break-words text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+      <p className="mt-0.5 break-words text-[11px] font-semibold uppercase tracking-[0.12em] text-text-muted">
         {label}
       </p>
     </div>
@@ -96,12 +96,12 @@ function WeekProgressBar({ summary }: { summary: WeeklyGoalsSummary }) {
 
   return (
     <div
-      className="flex h-2 shrink-0 overflow-hidden rounded-full bg-slate-100"
+      className="flex h-2 shrink-0 overflow-hidden rounded-full bg-track"
       title={`${summary.completed} done · ${summary.missed} missed · ${summary.remaining} left`}
     >
-      {completedPct > 0 ? <div className="bg-emerald-500" style={{ width: `${completedPct}%` }} /> : null}
-      {missedPct > 0 ? <div className="bg-red-400" style={{ width: `${missedPct}%` }} /> : null}
-      {remainingPct > 0 ? <div className="bg-slate-200" style={{ width: `${remainingPct}%` }} /> : null}
+      {completedPct > 0 ? <div className="bg-success" style={{ width: `${completedPct}%` }} /> : null}
+      {missedPct > 0 ? <div className="bg-destructive" style={{ width: `${missedPct}%` }} /> : null}
+      {remainingPct > 0 ? <div className="bg-surfaceMuted" style={{ width: `${remainingPct}%` }} /> : null}
     </div>
   );
 }
@@ -155,31 +155,31 @@ export function ThisWeekWidget({ storageScope }: { storageScope: string }) {
   const todayIso = toIsoDate(today);
 
   return (
-    <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-      <div className="border-b border-slate-100 px-5 py-4">
+    <div className="min-w-0 rounded-2xl border border-line bg-surface shadow-sm">
+      <div className="border-b border-line px-5 py-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[13px] font-semibold text-slate-700">This Week</p>
-          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">{summary.label}</span>
+          <p className="text-[13px] font-semibold text-text">This Week</p>
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-text-muted">{summary.label}</span>
         </div>
       </div>
 
       {!loaded ? (
         <div className="flex h-24 items-center justify-center px-5">
-          <p className="text-center text-[11px] font-medium text-slate-300">Reading the week…</p>
+          <p className="text-center text-[11px] font-medium text-text-subtle">Reading the week…</p>
         </div>
       ) : summary.total === 0 ? (
         <div className="flex h-24 items-center justify-center px-5">
-          <p className="text-center text-[11px] font-medium text-slate-300">Nothing scheduled this week.</p>
+          <p className="text-center text-[11px] font-medium text-text-subtle">Nothing scheduled this week.</p>
         </div>
       ) : (
         <div className="flex min-h-24 flex-col justify-between gap-2 px-4 py-3 xl:px-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-end gap-1.5">
-              <p className="text-3xl font-black leading-none tracking-tight text-slate-900">{summary.completed}</p>
-              <p className="pb-0.5 text-[11px] font-bold text-slate-400">/{summary.total}</p>
+              <p className="text-3xl font-black leading-none tracking-tight text-text">{summary.completed}</p>
+              <p className="pb-0.5 text-[11px] font-bold text-text-muted">/{summary.total}</p>
             </div>
             <div className="text-right">
-              <p className="text-[13px] font-bold text-emerald-600">{percent}%</p>
+              <p className="text-[13px] font-bold text-success">{percent}%</p>
               {summary.dueToday > 0 ? (
                 <Link
                   href={`/planner?view=day&date=${todayIso}`}
@@ -189,7 +189,7 @@ export function ThisWeekWidget({ storageScope }: { storageScope: string }) {
                   {todayLabel}
                 </Link>
               ) : (
-                <p className="mt-0.5 text-[11px] font-semibold text-emerald-600">{todayLabel}</p>
+                <p className="mt-0.5 text-[11px] font-semibold text-success">{todayLabel}</p>
               )}
             </div>
           </div>
@@ -197,9 +197,9 @@ export function ThisWeekWidget({ storageScope }: { storageScope: string }) {
           <WeekProgressBar summary={summary} />
 
           <div className="grid grid-cols-3 gap-2">
-            <SummaryStat label="Done" value={summary.completed} className="text-emerald-600" />
-            <SummaryStat label="Missed" value={summary.missed} className="text-red-500" />
-            <SummaryStat label="Left" value={summary.remaining} className="text-slate-600" />
+            <SummaryStat label="Done" value={summary.completed} className="text-success" />
+            <SummaryStat label="Missed" value={summary.missed} className="text-destructive" />
+            <SummaryStat label="Left" value={summary.remaining} className="text-text-muted" />
           </div>
         </div>
       )}

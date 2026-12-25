@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { themeTokens, unreadable, type BaseColors } from "../src/features/settings/lib/theme-tokens";
+import { readFileSync, readdirSync } from "node:fs";
+import { catalogThemes } from "../src/features/settings/content/themes";
+import { cssColors, themeTokens, unreadable, type BaseColors } from "../src/features/settings/lib/theme-tokens";
 
 const cherry: BaseColors = ["#E7EAF2", "#FFF8F9", "#EDC3D4", "#DEDCEA", "#3A3650", "#A2B0CB"];
 const cherryDark: BaseColors = ["#1A2448", "#2B385A", "#E4B5D0", "#BDA9D0", "#F5EBF1", "#ABC4E4"];
@@ -18,4 +20,29 @@ test("a theme can point one name at another, or give it its own color", () => {
 });
 test("an override that can't be read is noticed", () => {
   assert.ok(unreadable(themeTokens(cherry, false, { text: "#EEEEEE" })).includes("text on card"));
+});
+test("every theme can be read, in light and dark", () => {
+  for (const theme of catalogThemes) for (const mode of ["light", "dark"] as const)
+    assert.deepEqual(unreadable(themeTokens(theme[mode], mode === "dark", theme.change?.[mode])), [], `${theme.name}, ${mode}`);
+});
+test("the colors shown before the theme is known are Default Blue's", () => {
+  const css = readFileSync("app/globals.css", "utf8"), blue = catalogThemes[0]!;
+  for (const [name, color] of Object.entries(cssColors(themeTokens(blue.light, false, blue.change?.light), false)))
+    assert.ok(css.includes(`  --color-${name}: ${color};`), `Update --color-${name} in app/globals.css to ${color}`);
+});
+test("a theme's colors live in content/themes.ts, not in its style file", () => {
+  for (const file of readdirSync("app").filter(f => f.endsWith(".css")))
+    for (const [, selector, body] of readFileSync(`app/${file}`, "utf8").matchAll(/([^{}]+)\{([^{}]*)\}/g))
+      assert.ok(!(selector!.includes("data-theme=") && /--color-[a-z0-9-]+\s*:/.test(body!)), `${file}: ${selector!.trim().slice(0, 80)}`);
+});
+
+// Pictures of real things keep their own colors: notes paper, a flame, the sky.
+const PICTURES = /day-scratchpad|zmanim|beseder-logo/;
+test("Goals, Calendar and the shared buttons only use named colors", () => {
+  const files = ["src/features/goals", "src/features/calendar", "src/features/planner", "src/components/ui"]
+    .flatMap(dir => (readdirSync(dir, { recursive: true }) as string[]).map(f => `${dir}/${f}`)).filter(f => f.endsWith(".tsx") && !PICTURES.test(f));
+  assert.ok(files.length > 40);
+  const fixed = /\b(?:bg|text|border|ring|divide|from|via|to|fill|stroke|decoration|placeholder)-(?:(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+|white|black)\b/;
+  for (const file of files) readFileSync(file, "utf8").split("\n").forEach((line, i) =>
+    assert.doesNotMatch(line, fixed, `${file}:${i + 1} has a fixed color. Use a name from docs/DESIGN.md, such as bg-surface or text-warning`));
 });

@@ -131,7 +131,7 @@ function buildSummary(fields: {
 
 // Shared input class
 const inputClass =
-  "min-h-11 w-full min-w-0 rounded-lg border border-line bg-white px-3 text-base text-text transition placeholder:text-text-subtle focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15";
+  "min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-base text-text transition placeholder:text-text-subtle focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15";
 
 const labelClass = "text-sm font-semibold text-text-muted";
 
@@ -222,7 +222,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
                   "min-h-11 rounded-lg border px-2 py-1.5 text-sm font-semibold transition",
                   cadence === opt.value
                     ? "border-brand/50 bg-brand-soft text-brand"
-                    : "border-line bg-white text-text-muted hover:border-brand/30 hover:text-text",
+                    : "border-line bg-surface text-text-muted hover:border-brand/30 hover:text-text",
                 )}
               >
                 {opt.label}
@@ -298,7 +298,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
             <button
               type="button"
               onClick={() => setLockInDays((v) => !v)}
-              className="flex w-full items-center justify-between rounded-lg border border-line bg-white px-3 py-2.5 transition hover:border-brand/30"
+              className="flex w-full items-center justify-between rounded-lg border border-line bg-surface px-3 py-2.5 transition hover:border-brand/30"
             >
               <div className="text-left">
                 <p className="text-sm font-semibold text-text">Lock in days</p>
@@ -307,7 +307,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
                 </p>
               </div>
               <div className={`ml-3 flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 ${lockInDays ? "bg-brand" : "bg-line"}`}>
-                <div className={`h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${lockInDays ? "translate-x-5" : "translate-x-0.5"}`} />
+                <div className={`h-5 w-5 rounded-full bg-surface shadow transition-transform duration-200 ${lockInDays ? "translate-x-5" : "translate-x-0.5"}`} />
               </div>
             </button>
           )}
@@ -327,8 +327,8 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
                 className={cn(
                   "rounded-lg px-3 py-1.5 text-sm font-medium transition",
                   monthDayType === opt
-                    ? "bg-brand text-white"
-                    : "border border-line bg-white text-text-muted hover:border-brand/30",
+                    ? "bg-brand text-onBrand"
+                    : "border border-line bg-surface text-text-muted hover:border-brand/30",
                 )}
               >
                 {opt === "first" ? "First day" : opt === "last" ? "Last day" : opt === "specific" ? "Specific date" : "Flexible"}
@@ -367,7 +367,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
         </div>
       ) : null}
 
-      <details className="rounded-2xl border border-line bg-white p-3" open={isEditing||undefined}>
+      <details className="rounded-2xl border border-line bg-surface p-3" open={isEditing||undefined}>
         <summary className="cursor-pointer py-1 text-sm font-semibold">Advanced schedule & rules</summary>
         <div className="mt-3 space-y-3">
       {/* Calendar system — not shown for one-time goals */}
@@ -384,7 +384,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
                   "flex-1 rounded-2xl border px-4 py-3 text-left transition",
                   (dayModel ?? "civil") === value
                     ? "border-brand/50 bg-brand-soft"
-                    : "border-line bg-white hover:border-brand/30",
+                    : "border-line bg-surface hover:border-brand/30",
                 )}
               >
                 <div className={cn("text-sm font-semibold", (dayModel ?? "civil") === value ? "text-brand" : "text-text")}>
@@ -403,7 +403,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
             ))}
           </div>
           {dayModel === "jewish" && (
-            <p className="text-xs text-amber-700">
+            <p className="text-xs text-warning">
               Sunset times use your location from Settings. Without a location, nightfall defaults to 6 PM.
             </p>
           )}
@@ -415,7 +415,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
       {!isOneTime ? (
         <div className="space-y-1.5">
           <label className={labelClass}>Duration</label>
-          <div className="flex flex-wrap min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-2 py-1">
+          <div className="flex flex-wrap min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-2 py-1">
             {/* Start date */}
             <input
               type="date"
@@ -483,7 +483,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
         <button
           type="button"
           onClick={() => setNoGettingAhead((v) => !v)}
-          className="flex w-full items-center justify-between rounded-2xl border border-line bg-white px-4 py-3 shadow-soft transition hover:border-brand/30"
+          className="flex w-full items-center justify-between rounded-2xl border border-line bg-surface px-4 py-3 shadow-soft transition hover:border-brand/30"
         >
           <div className="text-left">
             <p className="text-sm font-semibold text-text">Cap at target (no getting ahead)</p>
@@ -494,7 +494,7 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
             </p>
           </div>
           <div className={`ml-3 flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 ${noGettingAhead ? "bg-brand" : "bg-line"}`}>
-            <div className={`h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${noGettingAhead ? "translate-x-5" : "translate-x-0.5"}`} />
+            <div className={`h-5 w-5 rounded-full bg-surface shadow transition-transform duration-200 ${noGettingAhead ? "translate-x-5" : "translate-x-0.5"}`} />
           </div>
         </button>
       ) : null}
@@ -567,9 +567,9 @@ export function NewGoalForm({ defaultCadence, existingGoal, onSave, onClose, all
       </Modal>
 
       {/* Live summary */}
-      {isNumeric&&(!Number.isFinite(Number(target))||Number(target)<=0)&&<p className="text-xs text-red-600">Enter a positive target amount.</p>}
-      {isDaily&&activeDays.length===0&&<p className="text-xs text-red-600">Choose at least one active day.</p>}
-      {endType==="date"&&(!endDate||endDate<startDate)&&<p className="text-xs text-red-600">Choose an end date on or after the start date.</p>}
+      {isNumeric&&(!Number.isFinite(Number(target))||Number(target)<=0)&&<p className="text-xs text-destructive">Enter a positive target amount.</p>}
+      {isDaily&&activeDays.length===0&&<p className="text-xs text-destructive">Choose at least one active day.</p>}
+      {endType==="date"&&(!endDate||endDate<startDate)&&<p className="text-xs text-destructive">Choose an end date on or after the start date.</p>}
       <div className="rounded-2xl border border-brand/20 bg-brand-soft/40 px-4 py-3">
         <p className="text-sm font-medium leading-relaxed text-text">{summary}</p>
       </div>

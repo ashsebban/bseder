@@ -174,36 +174,8 @@ html[data-theme="havdalah"][data-appearance="light"],[data-preview-theme="havdal
 html[data-theme="havdalah"][data-appearance="dark"],[data-preview-theme="havdalah"][data-preview-mode="dark"] {
   --shabbos-secondary: linear-gradient(120deg,#2F2450,#3B2E62);
 }
-html[data-theme="havdalah"][data-appearance="light"] {
-  --color-destructive: 160 58 92 !important;
-  --color-destructive-strong: 133 40 74 !important;
-  --color-destructive-soft: 246 225 234 !important;
-  --color-destructive-line: 228 182 200 !important;
-  --color-success: 122 84 24 !important;
-  --color-success-soft: 246 230 196 !important;
-  --color-warning: 176 88 47 !important;
-  --color-warning-strong: 142 63 30 !important;
-  --color-warning-soft: 251 230 218 !important;
-  --color-warning-line: 242 195 168 !important;
-  --color-secondary: 95 90 134 !important;
-  --color-secondary-soft: 233 230 243 !important;
-  --color-secondary-line: 196 192 218 !important;
-}
-html[data-theme="havdalah"][data-appearance="dark"] {
-  --color-destructive: 229 138 166 !important;
-  --color-destructive-strong: 242 179 198 !important;
-  --color-destructive-soft: 71 33 63 !important;
-  --color-destructive-line: 106 58 94 !important;
-  --color-success: 246 210 140 !important;
-  --color-success-soft: 62 48 72 !important;
-  --color-warning: 245 139 99 !important;
-  --color-warning-strong: 248 176 143 !important;
-  --color-warning-soft: 69 35 58 !important;
-  --color-warning-line: 122 74 85 !important;
-  --color-secondary: 201 194 230 !important;
-  --color-secondary-soft: 47 36 80 !important;
-  --color-secondary-line: 79 68 120 !important;
-}
+
+
 html[data-theme="havdalah"][data-appearance] .theme-secondary { color: rgb(var(--color-secondary)); }
 html[data-theme="havdalah"][data-appearance] :is(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) { color: rgb(var(--color-warning-strong)); }
 html[data-appearance] .beseder-havdalah-scene :is(.hv-star, .hv-flame) { transition-timing-function: cubic-bezier(.22,.78,.26,1); }

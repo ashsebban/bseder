@@ -52,9 +52,9 @@ const WEEKDAY_LABELS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
 const WEEK_TITLE_PILL_CLASSES = {
   preset: "bg-brand-soft text-brand",
-  edited: "bg-amber-100 text-amber-700",
+  edited: "bg-warning-soft text-warning",
   custom: "bg-surfaceMuted text-text-muted",
-  task: "bg-slate-100 text-slate-600",
+  task: "bg-surfaceMuted text-text-muted",
 } as const;
 
 function WeekGoalTitlePill({
@@ -122,7 +122,7 @@ function DraggableWeeklyTaskItem({
       rootProps={!locked ? { ...listeners, ...attributes } : undefined}
       style={dragStyle}
       className={cn(
-        "hover:bg-slate-50",
+        "hover:bg-surfaceMuted",
         isDragging && "opacity-50",
       )}
         leading={(
@@ -133,7 +133,7 @@ function DraggableWeeklyTaskItem({
             rowStepPx={28}
             iconWidth={6}
             iconHeight={10}
-            className="text-slate-200 hover:text-slate-400"
+            className="text-text-subtle hover:text-text-muted"
           />
         )}
         checkbox={
@@ -141,7 +141,7 @@ function DraggableWeeklyTaskItem({
             checked={isDone}
             onChange={() => onToggle(goal.id, isoDate)}
             size="sm"
-            uncheckedClassName="border-slate-400 hover:border-slate-500"
+            uncheckedClassName="border-line-strong hover:border-line-strong"
           />
         }
       content={(
@@ -330,15 +330,15 @@ function DayColumn({
       className={cn(
         "flex min-w-0 flex-col rounded-2xl border transition-all duration-200 xl:min-h-[22rem] xl:rounded-[1.2rem]",
         day.isToday
-          ? "border-brand/30 bg-white shadow-[0_2px_14px_rgba(0,0,0,0.07)]"
-          : "border-slate-200/70 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]",
-        isIdealDropZone && "border-brand/50 bg-brand/[0.03] shadow-[0_0_0_2px_rgba(99,102,241,0.15)]",
+          ? "border-brand/30 bg-surface shadow-[0_2px_14px_rgba(0,0,0,0.07)]"
+          : "border-line bg-surface shadow-[0_1px_3px_rgba(0,0,0,0.04)]",
+        isIdealDropZone && "border-brand/50 bg-brand/[0.03] shadow-[0_0_0_2px_rgb(var(--color-brand)/0.15)]",
       )}
     >
       {/* Header */}
-      <div className="border-b border-slate-100 px-3 py-2 md:p-3">
-        <button type="button" onClick={() => onDoubleClickDate(day.date)} className="mb-1 flex min-h-11 w-full items-center justify-between text-left text-sm font-semibold text-slate-700 xl:hidden"><span>{day.date.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}</span><span className="text-[11px] normal-case tracking-normal text-brand">Open day →</span></button>
-        <p className="mb-2 hidden text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400 xl:block">
+      <div className="border-b border-line px-3 py-2 md:p-3">
+        <button type="button" onClick={() => onDoubleClickDate(day.date)} className="mb-1 flex min-h-11 w-full items-center justify-between text-left text-sm font-semibold text-text xl:hidden"><span>{day.date.toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" })}</span><span className="text-[11px] normal-case tracking-normal text-brand">Open day →</span></button>
+        <p className="mb-2 hidden text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted xl:block">
           {weekdayLabel}
         </p>
         <div className="flex flex-wrap items-start justify-between gap-2 xl:gap-1">
@@ -346,13 +346,13 @@ function DayColumn({
             <div
               className={cn(
                 "hidden h-9 w-9 items-center justify-center rounded-full text-[1.5rem] font-black leading-none tracking-tight xl:flex",
-                day.isToday ? "bg-brand text-white" : "text-slate-900",
+                day.isToday ? "bg-brand text-onBrand" : "text-text",
               )}
             >
               {day.dayNumber}
             </div>
             {meta?.hebrewDateLabel && (
-              <p className="whitespace-nowrap text-[11px] font-medium leading-none text-slate-500">
+              <p className="whitespace-nowrap text-[11px] font-medium leading-none text-text-muted">
                 {meta.hebrewDateLabel}
               </p>
             )}
@@ -416,13 +416,13 @@ function DayColumn({
         )}
 
         {!planMode && totalCount === 0 && (
-          <TaskListEmptyState message="No tasks" className="px-1.5 pt-0.5 text-[11px] text-slate-400/70" />
+          <TaskListEmptyState message="No tasks" className="px-1.5 pt-0.5 text-[11px] text-text-muted" />
         )}
       </div>
 
       {/* Footer */}
       {totalCount > 0 && (
-        <div className="border-t border-slate-100 px-3 py-2">
+        <div className="border-t border-line px-3 py-2">
           <CompletionCount completedCount={completedCount} totalCount={totalCount} density="compact" />
         </div>
       )}
@@ -477,9 +477,9 @@ export function WeekGrid({
 
   return (
     <div className="min-w-0">
-      <div className="mb-2 rounded-2xl border border-line bg-white p-1.5 md:hidden">
+      <div className="mb-2 rounded-2xl border border-line bg-surface p-1.5 md:hidden">
         <div className="grid grid-cols-7 gap-0.5" aria-label="Select a day">
-          {week.days.map(day => <button key={day.iso} type="button" onClick={() => { onSelectDate(day.date); setShowFullWeek(false); }} aria-pressed={activeIso === day.iso} aria-label={day.date.toLocaleDateString("en-US", { dateStyle: "full" }) + (day.metadata?.progress?.total ? `, ${day.metadata.progress.completed} of ${day.metadata.progress.total} done` : "")} className={cn("flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium", activeIso === day.iso ? "bg-brand text-white" : day.isToday ? "bg-brand-soft text-brand" : "text-text-muted")}>
+          {week.days.map(day => <button key={day.iso} type="button" onClick={() => { onSelectDate(day.date); setShowFullWeek(false); }} aria-pressed={activeIso === day.iso} aria-label={day.date.toLocaleDateString("en-US", { dateStyle: "full" }) + (day.metadata?.progress?.total ? `, ${day.metadata.progress.completed} of ${day.metadata.progress.total} done` : "")} className={cn("flex min-h-[48px] min-w-0 flex-col items-center justify-center gap-1 rounded-lg text-xs font-medium", activeIso === day.iso ? "bg-brand text-onBrand" : day.isToday ? "bg-brand-soft text-brand" : "text-text-muted")}>
             <span>{day.date.toLocaleDateString("en-US", { weekday: "short" })}</span><span className="text-base font-bold">{day.dayNumber}</span><span aria-hidden="true" className={cn("h-1 w-7 overflow-hidden rounded-full",activeIso===day.iso?"calendar-progress-active-track":"calendar-progress-track")}><span className={cn("block h-full rounded-full",activeIso===day.iso?"calendar-progress-active-fill":"calendar-progress-done")} style={{width: (day.metadata?.progress?.total ? Math.min(100,100*day.metadata.progress.completed/day.metadata.progress.total):0)+"%"}}/></span>
           </button>)}
         </div>

@@ -99,7 +99,7 @@ export function HolidayCustomDrawer({ value, onChange, onBack }: HolidayCustomPa
                       <span
                         className={cn(
                           "mt-0.5 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border text-[11px] font-bold",
-                          checked ? "border-brand bg-brand text-white" : "border-line bg-surface",
+                          checked ? "border-brand bg-brand text-onBrand" : "border-line bg-surface",
                         )}
                       >
                         {checked ? "✓" : ""}
@@ -124,7 +124,7 @@ export function HolidayCustomDrawer({ value, onChange, onBack }: HolidayCustomPa
       <button
         type="button"
         onClick={onBack}
-        className="mt-6 w-full rounded-2xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand/90"
+        className="mt-6 w-full rounded-2xl bg-brand px-4 py-2.5 text-sm font-semibold text-onBrand transition hover:bg-brand/90"
       >
         Done{selectedCount > 0 ? ` (${selectedCount})` : ""}
       </button>

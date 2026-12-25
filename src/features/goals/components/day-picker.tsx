@@ -37,7 +37,7 @@ export function DayPicker({ value, onChange }: DayPickerProps) {
             className={cn(
               "flex flex-1 items-center justify-center rounded-lg py-2 text-sm font-semibold transition duration-150",
               active
-                ? "bg-brand text-white shadow-sm"
+                ? "bg-brand text-onBrand shadow-sm"
                 : "border border-line bg-surface text-text-muted hover:border-brand/40 hover:text-text",
             )}
           >

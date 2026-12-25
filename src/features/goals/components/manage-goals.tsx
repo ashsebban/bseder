@@ -243,7 +243,7 @@ export function ManageGoals({
               key={t}
               className={
                 "min-h-11 flex-1 rounded-lg text-sm font-semibold " +
-                (t === tab ? "bg-brand text-white" : "")
+                (t === tab ? "bg-brand text-onBrand" : "")
               }
               onClick={() => {
                 setTab(t);

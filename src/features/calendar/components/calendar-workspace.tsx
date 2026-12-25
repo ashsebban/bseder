@@ -195,7 +195,7 @@ function AmountPrompt({
       ]}
     >
       {maxAmount === 0 ? (
-        <p className="mt-4 text-[12px] text-slate-500">
+        <p className="mt-4 text-[12px] text-text-muted">
           There&apos;s nothing left to enter for this session.
         </p>
       ) : (
@@ -210,14 +210,14 @@ function AmountPrompt({
               if (e.key === "Enter") onConfirm(clamp(Number(value) || 1));
               if (e.key === "Escape") onCancel();
             }}
-            className="w-24 rounded-lg border border-slate-200 px-3 py-2 text-[13px] font-semibold text-slate-800 focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15"
+            className="w-24 rounded-lg border border-line px-3 py-2 text-[13px] font-semibold text-text focus:border-brand/40 focus:outline-none focus:ring-2 focus:ring-brand/15"
             autoFocus
           />
           {goal.targetUnit && (
-            <span className="text-[12px] text-slate-500">{goal.targetUnit}</span>
+            <span className="text-[12px] text-text-muted">{goal.targetUnit}</span>
           )}
           {maxAmount !== undefined && (
-            <span className="text-[11px] text-slate-400">max {maxAmount}</span>
+            <span className="text-[11px] text-text-muted">max {maxAmount}</span>
           )}
         </div>
       )}
@@ -254,7 +254,7 @@ function CapBlockedPrompt({
         { label: "Edit Policy", onClick: onEditPolicy, variant: "primary" },
       ]}
     >
-      <p className="mt-2 text-[12px] text-slate-400">
+      <p className="mt-2 text-[12px] text-text-muted">
         To add more, update the cap in your goal settings.
       </p>
     </PlannerModalCard>
@@ -319,7 +319,7 @@ function DayPanelContent({
       {metadata && (
         <div className="flex flex-wrap items-center gap-2">
           {metadata.hebrewDateLabel && (
-            <span className="text-[13px] font-semibold text-slate-500">{metadata.hebrewDateLabel}</span>
+            <span className="text-[13px] font-semibold text-text-muted">{metadata.hebrewDateLabel}</span>
           )}
           <CalendarMetaPills pills={timePills} density="inline" orientation="horizontal" align="start" />
         </div>
@@ -731,8 +731,8 @@ export function CalendarWorkspace({
               className={cn(
                 "hidden h-9 items-center gap-2 rounded-full border px-3 text-xs font-semibold shadow-soft transition-colors md:inline-flex",
                 trayOpen
-                  ? "border-brand bg-brand text-white theme-active"
-                  : "border-line bg-white/80 text-text-muted hover:border-brand/30 hover:bg-white hover:text-brand",
+                  ? "border-brand bg-brand text-onBrand theme-active"
+                  : "border-line bg-surface/80 text-text-muted hover:border-brand/30 hover:bg-surface hover:text-brand",
               )}
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -740,7 +740,7 @@ export function CalendarWorkspace({
               </svg>
               Goal library
               {goalLibraryCount > 0 && (
-                <span className={cn("rounded-full px-1.5 py-px text-[11px] font-bold", trayOpen ? "bg-white/20 text-white" : "bg-brand-soft text-brand")}>
+                <span className={cn("rounded-full px-1.5 py-px text-[11px] font-bold", trayOpen ? "bg-onBrand/20 text-onBrand" : "bg-brand-soft text-brand")}>
                   {goalLibraryCount}
                 </span>
               )}
@@ -749,10 +749,10 @@ export function CalendarWorkspace({
         }
       />
 
-      {google.problem && <p role="status" className="rounded-2xl border border-line bg-white px-3 py-2 text-sm text-text">{google.problem}</p>}
+      {google.problem && <p role="status" className="rounded-2xl border border-line bg-surface px-3 py-2 text-sm text-text">{google.problem}</p>}
 
       <div className={cn(
-        "min-w-0 md:rounded-2xl md:bg-slate-100 md:p-3",
+        "min-w-0 md:rounded-2xl md:bg-surfaceMuted md:p-3",
         activeGoalId ? "overflow-visible" : "overflow-hidden",
       )}>
         <DndContext
@@ -770,8 +770,8 @@ export function CalendarWorkspace({
           <div className="flex min-w-0 flex-col gap-2 xl:flex-row">
             {/* Calendar content — always fills remaining space */}
             <div className={cn(
-              "min-w-0 flex-1 md:rounded-2xl md:border md:border-slate-200/80 md:bg-white md:shadow-sm",
-              calendar.view === "day" ? "md:p-4" : calendar.view === "week" ? "md:p-4" : "overflow-hidden rounded-2xl border border-line bg-white md:p-0",
+              "min-w-0 flex-1 md:rounded-2xl md:border md:border-line md:bg-surface md:shadow-sm",
+              calendar.view === "day" ? "md:p-4" : calendar.view === "week" ? "md:p-4" : "overflow-hidden rounded-2xl border border-line bg-surface md:p-0",
             )}>
               {calendar.view === "month" ? (
                 <MonthGrid
@@ -848,9 +848,9 @@ export function CalendarWorkspace({
               "min-w-0 shrink-0 transition-all duration-300 ease-in-out xl:overflow-hidden",
               desktopTrayOpen ? "hidden md:block md:w-full xl:w-72" : "hidden xl:block xl:w-0",
             )}>
-              <div className="flex w-full flex-col rounded-2xl xl:w-72 border border-slate-200/80 bg-white shadow-sm">
+              <div className="flex w-full flex-col rounded-2xl xl:w-72 border border-line bg-surface shadow-sm">
                 <div className="flex items-center px-4 py-3">
-                  <span className="flex min-w-0 flex-1 items-center gap-2 text-[13px] font-semibold text-slate-700">
+                  <span className="flex min-w-0 flex-1 items-center gap-2 text-[13px] font-semibold text-text">
                     Goal Library
                     {goalLibraryCount > 0 && (
                       <span className="rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-bold text-brand">{goalLibraryCount}</span>
@@ -859,14 +859,14 @@ export function CalendarWorkspace({
                   <button
                     type="button"
                     onClick={() => { setTrayOpen(false); localStorage.setItem("goal-tray-open", "false"); }}
-                    className="rounded-md p-1 text-slate-400 transition-colors hover:text-slate-600"
+                    className="rounded-md p-1 text-text-muted transition-colors hover:text-text-muted"
                   >
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                       <path d="M1 1L11 11M11 1L1 11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
                     </svg>
                   </button>
                 </div>
-                <div className="border-t border-slate-100 px-4 pb-4 pt-3 xl:max-h-[calc(100dvh-12rem)] xl:overflow-y-auto xl:overscroll-contain" >
+                <div className="border-t border-line px-4 pb-4 pt-3 xl:max-h-[calc(100dvh-12rem)] xl:overflow-y-auto xl:overscroll-contain" >
                   <DrawerGoalTray
                     goals={goals}
                     dayAssignments={plannerDayAssignments}
@@ -951,9 +951,9 @@ export function CalendarWorkspace({
               const g = goalId ? goals.find((gl) => gl.id === goalId) : null;
               if (!g) return null;
               return (
-                <div className="flex w-[11.5rem] max-w-[calc(100vw-2rem)] cursor-grabbing select-none items-center gap-2 rounded-2xl border border-brand/30 bg-white px-3 py-2 shadow-xl ring-1 ring-brand/20">
+                <div className="flex w-[11.5rem] max-w-[calc(100vw-2rem)] cursor-grabbing select-none items-center gap-2 rounded-2xl border border-brand/30 bg-surface px-3 py-2 shadow-xl ring-1 ring-brand/20">
                   <div className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand/60" />
-                  <span className="truncate text-[13px] font-semibold text-slate-800">{g.title}</span>
+                  <span className="truncate text-[13px] font-semibold text-text">{g.title}</span>
                 </div>
               );
             })() : null}

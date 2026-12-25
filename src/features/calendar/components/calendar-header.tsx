@@ -62,7 +62,6 @@ function getAmbientContext(hour: number) {
     return {
       label: "Morning",
       Icon: Sunrise,
-      headerClass: "from-amber-50/80 via-sky-50/50 to-white",
       chipClass: "theme-tertiary",
       iconClass: "theme-tertiary-icon",
     };
@@ -71,7 +70,6 @@ function getAmbientContext(hour: number) {
     return {
       label: "Daylight",
       Icon: Sun,
-      headerClass: "from-sky-50/80 via-white to-white",
       chipClass: "theme-secondary",
       iconClass: "theme-secondary-icon",
     };
@@ -80,7 +78,6 @@ function getAmbientContext(hour: number) {
     return {
       label: "Evening",
       Icon: Sunset,
-      headerClass: "from-orange-50/70 via-indigo-50/40 to-white",
       chipClass: "theme-tertiary",
       iconClass: "theme-tertiary-icon",
     };
@@ -88,7 +85,6 @@ function getAmbientContext(hour: number) {
   return {
     label: "Night",
     Icon: Moon,
-    headerClass: "from-indigo-50/80 via-slate-50/60 to-white",
     chipClass: "theme-primary",
     iconClass: "theme-primary-icon",
   };
@@ -203,7 +199,7 @@ export function CalendarHeader({
         <Button variant="ghost" size="sm" className="px-1" onClick={onToday}>Today</Button>
         <Button variant="ghost" size="sm" className="w-11 px-0" onClick={onNext} aria-label="Next"><ChevronRight className="h-5 w-5" /></Button>
     </PageBar>
-    <header className="relative min-w-0 border-b border-line pb-2 pt-0 md:rounded-2xl md:border md:bg-white md:px-4 md:py-3">
+    <header className="relative min-w-0 border-b border-line pb-2 pt-0 md:rounded-2xl md:border md:bg-surface md:px-4 md:py-3">
       <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 md:grid-cols-1 lg:gap-x-4 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="hidden min-w-0 items-center gap-x-1 md:flex md:flex-wrap md:gap-x-3 md:gap-y-2 lg:row-start-1">
           <h1 className="min-w-0 break-words text-2xl font-bold leading-tight text-text">{title}</h1>
@@ -211,7 +207,7 @@ export function CalendarHeader({
             <span className="shrink-0 text-sm font-semibold text-text-muted">{hebrewYear}</span>
           )}
 
-          <div className="flex shrink-0 items-center gap-1 rounded-full border border-line bg-white/70 p-1 shadow-soft">
+          <div className="flex shrink-0 items-center gap-1 rounded-full border border-line bg-surface/70 p-1 shadow-soft">
             <Button variant="ghost" size="sm" className="h-8 min-h-0 w-8 rounded-lg px-0" onClick={onPrev} aria-label="Previous">
               <ChevronLeft className="h-4 w-4" />
             </Button>

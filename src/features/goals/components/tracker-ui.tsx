@@ -14,7 +14,7 @@ export const field =
 export const secondary =
   "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-2xl border border-line px-4 text-sm font-semibold text-text hover:bg-surfaceMuted disabled:opacity-40";
 export const primary =
-  "inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white disabled:opacity-50";
+  "inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-onBrand disabled:opacity-50";
 export const statusIcons: Record<Mark, typeof Circle> = {
   done: CheckCircle2,
   missed: CircleX,

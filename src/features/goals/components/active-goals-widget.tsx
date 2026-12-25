@@ -22,34 +22,34 @@ const CADENCE_COLOR_CLASSES: Record<GoalCadence, { bar: string; chip: string; te
     text: "text-brand",
   },
   weekly: {
-    bar: "bg-sky-300",
-    chip: "bg-sky-50",
-    text: "text-sky-700",
+    bar: "bg-brand",
+    chip: "bg-brand-soft",
+    text: "text-brand",
   },
   monthly: {
-    bar: "bg-indigo-300",
-    chip: "bg-indigo-50",
-    text: "text-indigo-600",
+    bar: "bg-accent",
+    chip: "bg-accent-soft",
+    text: "text-accent",
   },
   yearly: {
-    bar: "bg-violet-300",
-    chip: "bg-violet-50",
-    text: "text-violet-600",
+    bar: "bg-secondary",
+    chip: "bg-secondary-soft",
+    text: "text-secondary",
   },
   seasonal: {
-    bar: "bg-emerald-300",
-    chip: "bg-emerald-50",
-    text: "text-emerald-700",
+    bar: "bg-success",
+    chip: "bg-success-soft",
+    text: "text-success",
   },
   project: {
-    bar: "bg-slate-400",
-    chip: "bg-slate-100",
-    text: "text-slate-700",
+    bar: "bg-planned",
+    chip: "bg-surfaceMuted",
+    text: "text-text",
   },
   "one-time": {
-    bar: "bg-slate-300",
-    chip: "bg-slate-100",
-    text: "text-slate-600",
+    bar: "bg-planned",
+    chip: "bg-surfaceMuted",
+    text: "text-text-muted",
   },
 };
 
@@ -101,7 +101,7 @@ function useActiveGoalsStorage(storageScope: string) {
 function EmptyState({ message }: { message: string }) {
   return (
     <div className="flex h-24 items-center justify-center px-5">
-      <p className="text-center text-[11px] font-medium text-slate-300">{message}</p>
+      <p className="text-center text-[11px] font-medium text-text-subtle">{message}</p>
     </div>
   );
 }
@@ -125,11 +125,11 @@ function statusLabel(summary: ActiveGoalsSummary): string {
 
 function CadenceBar({ summary }: { summary: ActiveGoalsSummary }) {
   if (summary.active === 0) {
-    return <div className="h-2 rounded-full bg-slate-100" />;
+    return <div className="h-2 rounded-full bg-track" />;
   }
 
   return (
-    <div className="flex h-2 shrink-0 overflow-hidden rounded-full bg-slate-100">
+    <div className="flex h-2 shrink-0 overflow-hidden rounded-full bg-track">
       {summary.cadenceBreakdown
         .filter((item) => item.count > 0)
         .map((item) => (
@@ -193,9 +193,9 @@ export function ActiveGoalsWidget({ storageScope }: { storageScope: string }) {
   }, []);
 
   return (
-    <div className="min-w-0 rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-      <div className="border-b border-slate-100 px-5 py-4">
-        <p className="text-[13px] font-semibold text-slate-700">Active Goals</p>
+    <div className="min-w-0 rounded-2xl border border-line bg-surface shadow-sm">
+      <div className="border-b border-line px-5 py-4">
+        <p className="text-[13px] font-semibold text-text">Active Goals</p>
       </div>
 
       {!loaded ? (
@@ -206,14 +206,14 @@ export function ActiveGoalsWidget({ storageScope }: { storageScope: string }) {
         <div className="flex min-h-24 flex-col justify-between gap-2 px-4 py-3 xl:px-5">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-end gap-1.5">
-              <p className="text-3xl font-black leading-none tracking-tight text-slate-900">{summary.active}</p>
-              <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">live</p>
+              <p className="text-3xl font-black leading-none tracking-tight text-text">{summary.active}</p>
+              <p className="pb-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-text-muted">live</p>
             </div>
             <div className="min-w-0 text-right">
-              <p className="break-words text-[12px] font-bold text-slate-700">
+              <p className="break-words text-[12px] font-bold text-text">
                 {primaryCadence ? formatCadenceCount(primaryCadence) : "No live goals"}
               </p>
-              <p className="mt-0.5 break-words text-[11px] font-semibold text-slate-400" title={statusLabel(summary)}>
+              <p className="mt-0.5 break-words text-[11px] font-semibold text-text-muted" title={statusLabel(summary)}>
                 {statusLabel(summary)}
               </p>
             </div>
@@ -225,20 +225,20 @@ export function ActiveGoalsWidget({ storageScope }: { storageScope: string }) {
             {topCadences.length > 0 ? (
               topCadences.map((item) => <CadenceChip key={item.cadence} item={item} total={summary.active} />)
             ) : (
-              <span className="break-words text-[11px] font-semibold text-slate-300">Nothing live today</span>
+              <span className="break-words text-[11px] font-semibold text-text-subtle">Nothing live today</span>
             )}
             {summary.queued > 0 ? (
               <StatusChip
                 label={`${summary.queued} queued`}
                 title={`${summary.queued} goal${summary.queued === 1 ? "" : "s"} scheduled to start later`}
-                className="bg-slate-100 text-slate-500"
+                className="bg-surfaceMuted text-text-muted"
               />
             ) : null}
             {summary.paused > 0 ? (
               <StatusChip
                 label={`${summary.paused} paused`}
                 title={`${summary.paused} paused goal${summary.paused === 1 ? "" : "s"}`}
-                className="bg-orange-50 text-orange-600"
+                className="bg-accent-soft text-accent"
               />
             ) : null}
           </div>

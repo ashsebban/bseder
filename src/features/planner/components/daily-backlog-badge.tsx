@@ -78,7 +78,7 @@ export function DailyBacklogBadge({
         onPointerDown={(event) => event.stopPropagation()}
         title={`${n} missed ${n === 1 ? "day" : "days"} — tap to catch up`}
         className={cn(
-          "shrink-0 rounded-full border border-slate-200/80 bg-slate-100/70 px-2 py-[1px] text-[11px] font-medium text-slate-500 transition hover:bg-slate-200/70 hover:text-slate-600",
+          "shrink-0 rounded-full border border-line bg-surfaceMuted px-2 py-[1px] text-[11px] font-medium text-text-muted transition hover:bg-line hover:text-text-muted",
           compact && "px-1.5 text-[11px]",
           className,
         )}
@@ -101,7 +101,7 @@ export function DailyBacklogBadge({
             <button
               type="button"
               onClick={handleResolveAll}
-              className="w-full rounded-2xl bg-brand py-2.5 text-sm font-semibold text-white transition hover:bg-brand-strong"
+              className="w-full rounded-2xl bg-brand py-2.5 text-sm font-semibold text-onBrand transition hover:bg-brand-strong"
             >
               Mark all done
             </button>
@@ -110,8 +110,8 @@ export function DailyBacklogBadge({
       >
         {allDone ? (
           <div className="flex flex-col items-center gap-3 py-6">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100">
-              <Check className="h-7 w-7 text-emerald-600" strokeWidth={2.5} />
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-success-soft">
+              <Check className="h-7 w-7 text-success" strokeWidth={2.5} />
             </div>
             <p className="text-sm text-text-muted">Closing…</p>
           </div>

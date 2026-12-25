@@ -37,7 +37,7 @@ export function ReorderGrip({
       title={disabled ? "Reordering unavailable" : "Reorder within this day"}
       className={cn(
         "shrink-0 touch-none transition-all active:scale-105",
-        disabled ? "cursor-default text-slate-200/70" : "cursor-grab text-slate-300 hover:text-slate-400 active:cursor-grabbing",
+        disabled ? "cursor-default text-text-subtle" : "cursor-grab text-text-subtle hover:text-text-muted active:cursor-grabbing",
         className,
       )}
       onMouseDown={(event) => event.stopPropagation()}

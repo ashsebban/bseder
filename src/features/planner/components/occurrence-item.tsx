@@ -189,8 +189,8 @@ export function OccurrenceItem({
           className={cn(
             "checklist-grip",
             density === "compact"
-              ? "text-slate-200 hover:text-slate-400"
-              : "text-slate-300 md:mt-[3px] group-hover:text-slate-400",
+              ? "text-text-subtle hover:text-text-muted"
+              : "text-text-subtle md:mt-[3px] group-hover:text-text-muted",
             activeDrag && "text-brand",
           )}
         />
@@ -205,8 +205,8 @@ export function OccurrenceItem({
           size={density === "compact" ? "sm" : "md"}
           uncheckedClassName={cn(
             density === "compact"
-              ? "border-slate-400 hover:border-slate-500"
-              : "hover:border-slate-300",
+              ? "border-line-strong hover:border-line-strong"
+              : "hover:border-line-strong",
             goalStatusCheckboxClass(status, item.completed),
           )}
         />
@@ -277,7 +277,7 @@ export function OccurrenceItem({
             className={cn(
               "flex h-9 w-7 items-center justify-center rounded-full p-0.5 transition md:h-auto md:w-auto",
               onRemove && !goal.lockInDays
-                ? "text-slate-500 opacity-100 hover:text-red-400 md:text-slate-300 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+                ? "text-text-muted opacity-100 hover:text-destructive md:text-text-subtle md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
                 : "hidden pointer-events-none md:invisible md:flex",
             )}
           >

@@ -26,7 +26,7 @@ Before adding or changing a quote, read `docs/QUOTES.md`.
 
 ## Theme design rules
 
-Themes should stay lightweight. Each one is a catalog entry in `src/features/settings/components/appearance-editor.tsx`, its CSS in `app/*.css`, its art in `public/themes/`, and sometimes an animated scene in `src/components/layout/*-scene.tsx`.
+Themes should stay lightweight. Each one is six colors in `src/features/settings/content/themes.ts` (see Colors in `docs/DESIGN.md`), its CSS in `app/*.css`, its art in `public/themes/`, and sometimes an animated scene in `src/components/layout/*-scene.tsx`.
 
 - **Replace, don't layer.** When a theme's art or colours change, edit or delete the old rule and file in the same change. Do not add a newer "final" rule further down that overrides the old one, and do not use `!important` to win against an older rule of the same theme. Old layers keep showing through: during loading, in the picker, or in the other mode.
 - **One picture per theme and mode.** The header placeholder, the animated scene (if any) and the picker tile must show the same design. If a theme has a scene, its CSS placeholder points at the scene's own file, so the swap from placeholder to scene is invisible (see `app/lichter.css`).

@@ -32,9 +32,45 @@ now. Shuls, Mikvahs, Shabbos, Settings and Admin are next.
 - Corners: `rounded-lg` for things you tap or type in, `rounded-2xl` for cards and sheets,
   `rounded-full` for pills and round things.
 - Choosing between views of a page: `SegmentedTabs`. The theme draws the chosen one.
-- Colors that only decorate or tell things apart follow the theme: `brand-soft` with `text-brand`, and
-  `accent-soft` with `text-accent`. `warning`, amber and orange don't change with the theme, so they are
-  only for something that needs attention.
+- Colors: see below. Never a fixed one such as `bg-amber-100`, `text-slate-500` or `bg-white`.
 - One filled `bg-brand` button for each thing being asked. Others are `secondary` or plain.
 - Sheets: `ResponsiveDialog`. The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
 - Anything you tap is at least 44px tall on a phone (`min-h-11`).
+
+## Colors
+
+Pages use names. Each theme fills the names in, so a new theme never means changing a page.
+
+| For | Use |
+| --- | --- |
+| Behind everything, cards, quiet areas | `bg-canvas`, `bg-surface`, `bg-surfaceMuted` |
+| Words, quieter words | `text-text`, `text-text-muted` |
+| Lines and card edges; boxes you type in or tick | `border-line`; `border-line-strong` |
+| The main button; other buttons | `bg-brand text-onBrand`; `bg-button2 text-onButton2` |
+| Links and icons you tap | `text-brand` |
+| Telling things apart, decoration | `-soft` backgrounds with their words: `brand`, `accent`, `secondary` |
+| Done | `bg-success text-onSuccess` for ticks and bars, `bg-success-soft text-success` for labels |
+| Due soon; missed, errors, delete | the same with `warning`; the same with `destructive` |
+| The empty part of a progress bar | `bg-track` |
+| Behind an open sheet | `bg-shade/40` |
+
+`warning` only means something needs attention. For decoration use `accent`.
+
+**How a theme gets its colors.** `src/features/settings/content/themes.ts` gives each theme six colors for light and six for
+dark. `src/features/settings/lib/theme-tokens.ts` works out the whole list from those and keeps words readable.
+
+**Changing one thing in one theme.** Add it to that theme's `change`. The names are in `TOKENS`:
+
+```ts
+change: { light: { "secondary-button": "primary", "missed-solid": "#A03A5C" } }
+```
+
+The first makes every secondary button look like the main one. The second gives missed its own red, and the words and
+background for missed follow from it.
+
+**What keeps its own colors:** pictures of real things, such as the notes paper, a candle flame and the sky in Zmanim, and
+the art in `app/*.css`.
+
+Goals, Calendar and the shared parts in `src/components/ui` follow this, and `tests/theme-tokens.test.ts` checks them. Other
+pages still have some fixed colors, which `app/globals.css` adjusts for dark mode. Add each folder to the test as it is done,
+then delete the rules in `globals.css` that nothing needs.

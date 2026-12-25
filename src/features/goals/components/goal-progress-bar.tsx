@@ -19,7 +19,7 @@ export function GoalProgressBar({ value, className }: GoalProgressBarProps) {
   }, [clamped]);
 
   return (
-    <div className={cn("h-2 w-full overflow-hidden rounded-full bg-slate-100 beseder-goal-progress-track", className)}>
+    <div className={cn("h-2 w-full overflow-hidden rounded-full bg-track beseder-goal-progress-track", className)}>
       <div
         className={cn(
           "h-full rounded-full transition-[width,background-color] duration-700 ease-out",

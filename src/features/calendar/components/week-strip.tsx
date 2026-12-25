@@ -19,7 +19,7 @@ export function WeekStrip({ week, onSelectDate }: WeekStripProps) {
             "rounded-[1.75rem] border p-5 text-left shadow-soft transition hover:-translate-y-0.5",
             day.isSelected
               ? "border-brand bg-brand-soft/90"
-              : "border-white/70 bg-white/90 hover:border-brand/30",
+              : "border-surface/70 bg-surface/90 hover:border-brand/30",
           )}
         >
           <div className="flex items-center justify-between gap-3">

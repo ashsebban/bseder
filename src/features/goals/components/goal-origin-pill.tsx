@@ -6,9 +6,9 @@ type GoalOriginTone = "preset" | "edited" | "custom" | "task";
 
 const TONE_CLASSES: Record<GoalOriginTone, string> = {
   preset: "bg-brand-soft text-brand",
-  edited: "bg-amber-100 text-amber-700",
+  edited: "bg-warning-soft text-warning",
   custom: "bg-surfaceMuted text-text-muted",
-  task: "bg-slate-100 text-slate-600",
+  task: "bg-surfaceMuted text-text-muted",
 };
 
 export function getGoalOriginLabel(goal: Goal): { label: string; tone: GoalOriginTone } {

@@ -32,7 +32,7 @@ export function CompletionCount({
       className={cn(
         "font-semibold tabular-nums transition-colors",
         density === "compact" ? "text-[11px]" : "text-[12px]",
-        allDone ? "text-success" : "text-slate-500",
+        allDone ? "text-success" : "text-text-muted",
         className,
       )}
     >

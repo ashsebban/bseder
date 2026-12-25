@@ -56,7 +56,7 @@ html[data-theme="day & night"][data-appearance] :is(.theme-progress-fill,.besede
   html[data-theme="day & night"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-brand{transition:none}
 }
 
-html[data-theme="day & night"][data-appearance] :is(button,a).bg-brand.text-white{color:rgb(var(--color-brand-foreground))!important;}
+html[data-theme="day & night"][data-appearance] :is(button,a).bg-brand:is(.text-white,.text-onBrand){color:rgb(var(--color-brand-foreground))!important;}
 
 /* Extend the artwork's colour into the page without the hard header divider.
    Scope all neutral utility compatibility to this theme, not the map tiles. */
@@ -80,37 +80,9 @@ html[data-theme="day & night"][data-appearance] :is(nav[aria-label="Main navigat
    roles derive from the artwork. Text and symbols still distinguish states.
    Keep these CSS-scoped so switching themes never leaves stale inline tokens. */
 html[data-theme="day & night"][data-appearance="light"] {
-  --color-success:36 111 168;
-  --color-success-soft:255 244 215;
-  --color-destructive:92 111 137;
-  --color-destructive-strong:70 91 117;
-  --color-destructive-soft:231 238 245;
-  --color-destructive-line:183 203 219;
-  --color-warning:137 96 29;
-  --color-warning-strong:115 80 28;
-  --color-warning-soft:255 244 215;
-  --color-warning-line:232 211 157;
-  --color-urgent:137 96 29;
-  --color-urgent-soft:255 244 215;
-  --color-planned:127 154 179;
-  --color-penalty:92 111 137;
   --sy-complete-fill:#F6C04D;--sy-complete-ink:#213C55;--sy-complete-edge:#DCA62D;
 }
 html[data-theme="day & night"][data-appearance="dark"] {
-  --color-success:212 227 252;
-  --color-success-soft:45 65 105;
-  --color-destructive:165 181 212;
-  --color-destructive-strong:198 210 233;
-  --color-destructive-soft:42 53 79;
-  --color-destructive-line:82 103 142;
-  --color-warning:206 221 247;
-  --color-warning-strong:225 233 252;
-  --color-warning-soft:48 68 103;
-  --color-warning-line:83 106 148;
-  --color-urgent:206 221 247;
-  --color-urgent-soft:48 68 103;
-  --color-planned:99 119 153;
-  --color-penalty:165 181 212;
   --sy-complete-fill:#BED1F3;--sy-complete-ink:#182D50;--sy-complete-edge:#99B1DC;
 }
 html[data-theme="day & night"][data-appearance] :is([class^="bg-green-"],[class*=" bg-green-"],[class^="bg-emerald-"],[class*=" bg-emerald-"],[class^="bg-teal-"],[class*=" bg-teal-"],[class^="bg-lime-"],[class*=" bg-lime-"]):not(.leaflet-container *) {background-color:rgb(var(--color-success-soft));}
@@ -131,7 +103,7 @@ html[data-theme="day & night"][data-appearance] :is([class^="fill-red-"],[class*
 
 html[data-theme="day & night"][data-appearance] .bg-success{background-color:var(--sy-complete-fill);color:var(--sy-complete-ink);}
 html[data-theme="day & night"][data-appearance] .border-success{border-color:var(--sy-complete-edge);}
-html[data-theme="day & night"][data-appearance] .bg-success.text-white,html[data-theme="day & night"][data-appearance] .bg-success .text-white{color:var(--sy-complete-ink)!important;}
+html[data-theme="day & night"][data-appearance] .bg-success:is(.text-white,.text-onSuccess),html[data-theme="day & night"][data-appearance] .bg-success :is(.text-white,.text-onSuccess){color:var(--sy-complete-ink)!important;}
 html[data-theme="day & night"][data-appearance] .bg-success svg :is([stroke="white"],[stroke="#fff"],[stroke="#ffffff"]){stroke:var(--sy-complete-ink);}
 html[data-theme="day & night"][data-appearance] .hover\:bg-success\/90:hover{background:color-mix(in srgb,var(--sy-complete-fill) 90%,rgb(var(--color-text)) 10%);}
 html[data-theme="day & night"][data-appearance] :is(.bg-success\/10,.bg-success\/20,.bg-success\/\[0\.08\]){background-color:rgb(var(--color-success-soft));}

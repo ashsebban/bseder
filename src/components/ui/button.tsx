@@ -6,9 +6,9 @@ type ButtonSize = "md" | "sm";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-brand text-white hover:bg-brand-strong focus-visible:ring-brand/40",
+    "bg-brand text-onBrand hover:bg-brand-strong focus-visible:ring-brand/40",
   secondary:
-    "bg-surface text-text border border-line hover:border-brand/30 hover:bg-brand-soft/60 focus-visible:ring-brand/20",
+    "bg-button2 text-onButton2 border border-line hover:border-brand/30 focus-visible:ring-brand/20",
   ghost:
     "bg-transparent text-text-muted hover:bg-brand-soft/50 hover:text-text focus-visible:ring-brand/20",
   destructive:

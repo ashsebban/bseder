@@ -121,7 +121,7 @@ export function MonthGrid({ month, onSelectDate, onDoubleClickDate, showOutsideM
                           className={cn(
                             "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-base md:h-8 md:w-8 md:text-lg font-semibold tabular-nums leading-none",
                             day.isToday && day.inCurrentPeriod
-                              ? "bg-brand text-white theme-date-selected"
+                              ? "bg-brand text-onBrand theme-date-selected"
                               : day.inCurrentPeriod
                                 ? "text-text"
                                 : "text-text-subtle",

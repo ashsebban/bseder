@@ -340,7 +340,7 @@ function IndividualGoalsTab({
 
       {/* Goal list */}
       {filteredGoals.length > 0 ? (
-        <div className={browseOnly?"divide-y divide-line/60 rounded-2xl border border-line bg-white px-2":"flex flex-col gap-2"}>
+        <div className={browseOnly?"divide-y divide-line/60 rounded-2xl border border-line bg-surface px-2":"flex flex-col gap-2"}>
           {filteredGoals.map((def) => (
             <GoalCard
               key={def.id}
@@ -404,7 +404,7 @@ function BundlesTab({
         return (
           <div
             key={bundle.id}
-            className="flex items-start gap-2 rounded-2xl border border-line/60 bg-white p-3 transition hover:border-line hover:shadow-sm"
+            className="flex items-start gap-2 rounded-2xl border border-line/60 bg-surface p-3 transition hover:border-line hover:shadow-sm"
           >
             {/* Emoji icon */}
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand">
@@ -492,7 +492,7 @@ function GoalCard({
   browseOnly?: boolean;
 }) {
   const active = !!activeGoal;
-  const categoryTone=def.category==="Learning"?"bg-emerald-50 text-emerald-700":def.category==="Shabbos"?"bg-amber-50 text-amber-700":def.category==="Jewish Calendar"?"bg-violet-50 text-violet-700":def.category==="Tzedakah & Chesed"?"bg-rose-50 text-rose-700":"bg-brand-soft text-brand";
+  const categoryTone=def.category==="Learning"?"bg-secondary-soft text-secondary":def.category==="Shabbos"||def.category==="Jewish Calendar"?"bg-accent-soft text-accent":"bg-brand-soft text-brand";
    const CategoryIcon = def.category==="Tefila"?Sun:def.category==="Learning"?BookOpen:def.category==="Jewish Calendar"||def.category==="Shabbos"?CalendarDays:def.category==="Tzedakah & Chesed"?HeartHandshake:Target;
   if (browseOnly) return <div className="flex min-h-16 items-center gap-2 py-2 md:gap-3"><span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",categoryTone)}><CategoryIcon className="h-4 w-4" aria-hidden="true"/></span><div className="min-w-0 flex-1"><p className="break-words text-sm font-semibold">{def.name}</p>{showCategory&&<p className="text-[11px] font-medium text-text-muted">{def.category}</p>}<p className="mt-0.5 break-words text-xs leading-snug text-text-muted">{def.tagline}</p></div>{active?<span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-success"><Check className="h-4 w-4"/>Added</span>:<button type="button" onClick={()=>onAdd(def)} aria-label={"Add "+def.name} className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-brand"><Plus className="h-4 w-4"/>Add</button>}</div>;
 
@@ -502,7 +502,7 @@ function GoalCard({
         "flex items-center gap-3.5 rounded-2xl border px-4 py-3.5 transition",
         active
           ? "border-success/40 bg-success/5"
-          : "border-line/60 bg-white hover:border-line hover:shadow-sm",
+          : "border-line/60 bg-surface hover:border-line hover:shadow-sm",
       )}
     >
       {/* Emoji */}
@@ -546,7 +546,7 @@ function GoalCard({
             type="button"
             onClick={() => onRemove(def)}
             title="Archive goal"
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-text-subtle transition hover:bg-red-50 hover:text-red-500"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-text-subtle transition hover:bg-destructive-soft hover:text-destructive"
           >
             <X className="h-3.5 w-3.5" />
           </button>

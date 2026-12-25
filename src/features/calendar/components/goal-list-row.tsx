@@ -30,7 +30,7 @@ const DENSITY_CLASSES: Record<
     trailing: "flex shrink-0 items-center justify-center",
   },
   panel: {
-    root: "group flex w-full items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm",
+    root: "group flex w-full items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 py-2.5 shadow-sm",
     leading: "flex h-5 w-3.5 shrink-0 items-center justify-center",
     checkbox: "flex shrink-0 items-center justify-center",
     content: "min-w-0 flex-1",
@@ -176,7 +176,7 @@ export function EditableGoalTitle({
         onClick={(event) => event.stopPropagation()}
         onPointerDown={(event) => event.stopPropagation()}
         className={cn(
-          "block w-full rounded-md border border-brand/20 bg-white px-1 py-0.5 text-inherit outline-none ring-2 ring-brand/15",
+          "block w-full rounded-md border border-brand/20 bg-surface px-1 py-0.5 text-inherit outline-none ring-2 ring-brand/15",
           inputClassName,
         )}
       />
