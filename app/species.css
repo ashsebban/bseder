@@ -1,6 +1,7 @@
 /* Seven Species botanical assets; preserve the app layout and existing color roles. */
 .beseder-species-progress{display:none}
-html:is([data-theme="wheat & barley"],[data-theme="fig"],[data-theme="vineyard"],[data-theme="orchard"]) .beseder-species-progress{display:block;position:relative;height:38px;width:100%;overflow:hidden;isolation:isolate;margin-top:6px}
+html[data-theme="jerusalem"]{--species-progress:url("/themes/cities/jerusalem/flames.svg")} /* the city of fire */
+html:is([data-theme="wheat & barley"],[data-theme="fig"],[data-theme="vineyard"],[data-theme="orchard"],[data-theme="jerusalem"]) .beseder-species-progress{display:block;position:relative;height:38px;width:100%;overflow:hidden;isolation:isolate;margin-top:6px}
 .beseder-species-progress::before,.beseder-species-progress::after{content:"";position:absolute;inset:0;background:var(--species-progress) center / 100% 100% no-repeat}
 .beseder-species-progress::before{filter:grayscale(1);opacity:.27}
 .beseder-species-progress::after{clip-path:inset(0 calc(100% - var(--species-percent,0%)) 0 0);transition:clip-path .45s ease}

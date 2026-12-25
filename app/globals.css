@@ -1509,12 +1509,6 @@ html[data-theme="fig"] .beseder-header-art::before { background-size:contain; in
 @media(max-width:380px){html[data-theme="wheat & barley"] .beseder-header-art::before,
 html[data-theme="fig"] .beseder-header-art::before { inset:5px 3px; max-height:28px; max-width:60px; }}
 
-html[data-theme="jerusalem"][data-appearance="light"] .beseder-goal-progress-fill,html[data-theme="jerusalem"][data-appearance="light"] .theme-progress-fill { background:linear-gradient(90deg,#B83D32,#E68B42,#F5CF79); }
-
-html[data-theme="jerusalem"][data-appearance="dark"] .beseder-goal-progress-fill,html[data-theme="jerusalem"][data-appearance="dark"] .theme-progress-fill { background:linear-gradient(90deg,#A82E38,#D65A39,#F2B65D); }
-
-html[data-theme="jerusalem"][data-appearance="dark"] .theme-secondary { color:#FFF1D6; text-shadow:0 1px 2px #40231C; }
-html[data-theme="jerusalem"][data-appearance="dark"] .theme-secondary { background:linear-gradient(90deg,rgba(40,20,18,.55),rgba(40,20,18,.55)),linear-gradient(90deg,#A82E38,#D65A39,#F2B65D); }
 
 html[data-theme="jerusalem"] .beseder-header-art::before { background-size:contain; background-position:center; inset:0 2px; }
 

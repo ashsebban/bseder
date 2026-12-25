@@ -115,10 +115,12 @@ export const catalog: Collection[] = [
   {
     name: "Four Holy Cities", description: "Fire, air, earth and water", themes: [
       { name: "Jerusalem", description: "Jerusalem stone and gold", art: true,
-        light: ["#FAF0DC", "#FFFBF2", "#D5AC50", "#F0D89A", "#70502D", "#D5AC50"],
-        dark: ["#191C2A", "#292D3D", "#F2CE82", "#D9AE62", "#FFF1D6", "#9DB2EA"],
+        light: ["#FAF0DC", "#FFFBF2", "#E3AE35", "#CC4A17", "#5E3F1E", "#CC4A17"],
+        dark: ["#191C2A", "#292D3D", "#F5C761", "#FF9A4D", "#FFF1D6", "#FF9A4D"],
+        know: { light: "#CC4A17", dark: "#FF9A4D" },
         change: {
-          light: { "highlight-2-soft": "#E8C878" },
+          light: { nav: "primary", link: "#8F5F00", "warning-solid": "#C08A12", "missed-solid": "#85330F" },
+          dark: { nav: "primary", "warning-solid": "#F5D98E", "missed-solid": "#E2725B" },
         } },
       { name: "Tzfat", description: "Turquoise mountain air / cedar forest", art: true,
         light: ["#E6EFF5", "#E3E6E8", "#1767A7", "#A4C5A8", "#354957", "#299BD5"],

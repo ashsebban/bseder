@@ -69,7 +69,8 @@ dark, and its second color as `know`. `src/features/settings/lib/theme-tokens.ts
 keeps words readable. Pick `know` by hand and look at it. Until a theme has one, its main color does both jobs.
 
 **Choosing a theme's colors.** Take all six from what its picture is about, not from a detail. Jerusalem is stone and gold, so
-its tiles are too, even though the picture has a few green trees. Flowers have green leaves, so a flower theme can have a
+its tiles are too, even though the picture has a few green trees. Its second color is fire, because it is the city of
+fire: a color can come from what a theme means, even when the picture doesn't show it. Flowers have green leaves, so a flower theme can have a
 little green, but as a small accent, not as its second color. When a theme is about one color, use two shades of it.
 
 **Changing one thing in one theme.** Add it to that theme's `change`. The names are in `TOKENS`:
