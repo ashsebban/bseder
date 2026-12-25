@@ -20,6 +20,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 Before adding or changing a page, a + button, a sheet or a top bar, read `docs/DESIGN.md`.
 
+## Daily quotes
+
+Before adding or changing a quote, read `docs/QUOTES.md`.
+
 ## Theme design rules
 
 Themes should stay lightweight. Each one is a catalog entry in `src/features/settings/components/appearance-editor.tsx`, its CSS in `app/*.css`, its art in `public/themes/`, and sometimes an animated scene in `src/components/layout/*-scene.tsx`.

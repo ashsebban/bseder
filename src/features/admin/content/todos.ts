@@ -18,6 +18,7 @@ export const TODOS: Todo[] = [
 
   { id: "try-google-calendar", group: "Check", title: "Connect your own Google Calendar and look at a busy day", why: "It has only been tested against a pretend Google.", url: "/settings?tab=calendar", urlLabel: "Calendar settings" },
   { id: "check-vayechi", group: "Check", title: "Have someone who learns check the Vayechi dvar Torah", why: "It says Draft until someone has. Tell Claude who checked it.", url: "/shabbos/parsha/vayechi?part=dvar-torah", urlLabel: "Vayechi" },
+  { id: "review-quotes", group: "Check", title: "Read the daily quotes and tag them", why: "Nobody sees one until you or a rabbi approves it. They’re under Quotes, on this page." },
   { id: "rav-goal-lists", group: "Check", title: "Ask a rav about the men’s and women’s goal lists", why: "Which mitzvos we suggest to whom is partly a halachic question." },
   { id: "ask-women", group: "Check", title: "Ask three or four women what they keep track of every week", why: "Some single, some married. If the same answer keeps coming up, that’s the fourth tab." },
   { id: "read-privacy", group: "Check", title: "Read the privacy page and make sure you agree with it", why: "It makes promises in your name." },

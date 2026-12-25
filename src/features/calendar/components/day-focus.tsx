@@ -3,7 +3,7 @@
 import { loggedBlock } from "../lib/completion-log";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { useDroppable, useDraggable } from "@dnd-kit/core";
-import { Settings, X, ChevronDown, MapPin, Sun, Pencil, NotebookPen, Quote, ListChecks } from "lucide-react";
+import { Settings, X, ChevronDown, MapPin, Sun, Pencil, NotebookPen, ListChecks } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { toIsoDate, todayIso, addDays } from "@/lib/date";
 import type { CalendarDayMetadata } from "@/features/calendar/types/calendar";
@@ -28,7 +28,7 @@ import { InlineAddTask, TaskListEmptyState } from "@/features/planner/components
 import { getDailyBacklogEntries, type DailyBacklogEntry } from "@/features/goals/lib/daily-backlog";
 import { OccurrenceItem } from "@/features/planner/components/occurrence-item";
 import { DayScratchpad } from "@/features/calendar/components/day-scratchpad";
-import { getDailyEncouragement } from "@/features/goals/lib/encouragement-catalog";
+import { DailyQuoteCard, useDailyQuote } from "@/features/quotes/components/daily-quote";
 import type { TimelineDragPreview } from "@/features/calendar/lib/timeline-drag";
 import { layoutEvents } from "@/features/calendar/lib/timeline-layout";
 
@@ -1005,18 +1005,6 @@ function ThemedDailyProgress({ completed, total }: { completed: number; total: n
 }
 
 // ─── Main export ──────────────────────────────────────────────────────────────
-function DailyEncouragementCard({ date }: { date: Date }) {
-  const [quote, setQuote] = useState<ReturnType<typeof getDailyEncouragement> | null>(null);
-  useEffect(() => { setQuote(getDailyEncouragement(date)); }, [date]);
-
-  return (
-    <div className="rounded-2xl border border-line bg-white px-3 py-3 md:px-4">
-      <blockquote className="border-l-2 border-[#b79560] pl-3 font-serif text-base leading-relaxed text-slate-800">{quote?.text??" "}</blockquote>
-      {quote&&<p className="mt-2 pl-3 text-xs text-text-muted"><span className="font-semibold text-slate-700">{quote.attribution}</span>{quote.source?" · "+quote.source:""}</p>}
-    </div>
-  );
-}
-
 const NO_EVENTS: GoogleEvent[] = [];
 
 export function DayFocus({
@@ -1055,7 +1043,7 @@ export function DayFocus({
   useEffect(()=>setChecklistExpanded(devicePrefs?.checklistInitiallyOpen??false),[devicePrefs?.checklistInitiallyOpen]);
   function toggleChecklist(){setChecklistExpanded(v=>!v);}
   const [notesExpanded, setNotesExpanded] = useState(false);
-  const [inspirationExpanded, setInspirationExpanded] = useState(false);
+  const quote = useDailyQuote(isoDate, devicePrefs?.showInspiration !== false);
   const [zmanimOpen, setZmanimOpen] = useState(false);
   const [selectedZman, setSelectedZman] = useState<string>();
   const zmanDialogRef = useRef<HTMLDialogElement>(null);
@@ -1095,6 +1083,7 @@ export function DayFocus({
           <span className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-xs text-slate-500"><span>{occurrences.filter(o=>!o.completed && !o.assignment?.scheduledTime).length} left to schedule</span></span>
         </button>
       </div>
+      {quote&&<div className="order-first md:hidden"><DailyQuoteCard quote={quote}/></div>}
       <div className="order-2 min-w-0 xl:order-none">
         <DayTimeline
           googleEvents={googleEvents}
@@ -1142,13 +1131,11 @@ export function DayFocus({
           missedBehavior={missedBehavior}
         />
       </div>
-      {(devicePrefs?.showNotes!==false||devicePrefs?.showInspiration!==false)&&<div className="order-3 flex min-w-0 flex-col gap-2 md:gap-4 xl:order-none">
+      {(devicePrefs?.showNotes!==false||quote)&&<div className="order-3 flex min-w-0 flex-col gap-2 md:gap-4 xl:order-none">
         {devicePrefs?.showNotes!==false&&<>
         <button type="button" onClick={()=>setNotesExpanded(v=>!v)} aria-expanded={notesExpanded} className="flex min-h-11 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 md:hidden"><span className="flex items-center gap-2"><NotebookPen className="h-4 w-4 text-brand"/>Notes</span><ChevronDown className={cn("h-4 w-4",notesExpanded&&"rotate-180")}/></button>
         <div className={cn("min-w-0 md:order-2 md:block",!notesExpanded&&"hidden")}><DayScratchpad isoDate={isoDate} className="flex-1"/></div>
-        </>}{devicePrefs?.showInspiration!==false&&<>
-        <button type="button" onClick={()=>setInspirationExpanded(v=>!v)} aria-expanded={inspirationExpanded} className="flex min-h-11 w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 md:hidden"><span className="flex items-center gap-2"><Quote className="h-4 w-4 text-brand"/>Daily inspiration</span><ChevronDown className={cn("h-4 w-4",inspirationExpanded&&"rotate-180")}/></button>
-        <div className={cn("md:order-1 md:block",!inspirationExpanded&&"hidden")}><DailyEncouragementCard date={date}/></div></>}
+        </>}{quote&&<div className="hidden md:order-1 md:block"><DailyQuoteCard quote={quote}/></div>}
       </div>}
     </div>
   );
