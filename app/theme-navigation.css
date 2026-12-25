@@ -227,8 +227,6 @@ html[data-theme="challah"] :is(.theme-progress-fill,.beseder-goal-progress-fill,
 html[data-theme="apple & honey"][data-theme-art="custom"] nav[aria-label="Main navigation"]{background:var(--beseder-custom-header)!important;}
 html[data-theme="apple & honey"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before{background:var(--apple-final-art) center / contain no-repeat;}
 
-/* Chanukah: identical daytime illustration, with all nine flames and their halos removed. Night remains untouched. */
-html[data-theme="chanukah"][data-appearance="light"],[data-preview-theme="chanukah"][data-preview-mode="light"]{--beseder-custom-art:url("/themes/chagim/chanukah/art-light-2.svg")!important;}
 
 /* Sukkos final approved: Arba Minim by day, beneath the illuminated schach by night. */
 html[data-theme="sukkos"][data-appearance="light"],[data-preview-theme="sukkos"][data-preview-mode="light"]{--beseder-custom-art:url("/themes/chagim/sukkos/art-light-2.svg")!important;--beseder-custom-header:linear-gradient(90deg,#FAF6E8,#E9ECD4 55%,#D0DCB5)!important;--sukkos-progress:linear-gradient(90deg,#A88835,#D5B751 50%,#F4D98D);}

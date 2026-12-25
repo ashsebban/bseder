@@ -19,12 +19,6 @@ html[data-theme="sukkos"][data-appearance="light"], [data-preview-theme="sukkos"
 html[data-theme="sukkos"][data-appearance="dark"], [data-preview-theme="sukkos"][data-preview-mode="dark"] {
   --beseder-panoramic-art: url("/themes/chagim/sukkos-night.svg");
 }
-html[data-theme="chanukah"][data-appearance="light"], [data-preview-theme="chanukah"][data-preview-mode="light"] {
-  --beseder-panoramic-art: url("/themes/chagim/chanukah-day.svg");
-}
-html[data-theme="chanukah"][data-appearance="dark"], [data-preview-theme="chanukah"][data-preview-mode="dark"] {
-  --beseder-panoramic-art: url("/themes/chagim/chanukah-night.svg");
-}
 html[data-theme="atzei shittim"][data-appearance="light"], [data-preview-theme="atzei shittim"][data-preview-mode="light"] {
   --beseder-panoramic-art: url("/themes/mishkan/atzei-shittim-day.svg");
 }
