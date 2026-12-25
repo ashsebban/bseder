@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
-import { Settings, LogOut, MapPin, Waves } from "lucide-react";
+import { Settings, LogOut, MapPin, ShieldCheck, Waves } from "lucide-react";
 import { useNavAudience } from "@/components/layout/use-nav-audience";
 import { Avatar } from "@/components/ui/avatar";
 
@@ -80,6 +80,16 @@ export function UserMenu() {
               <Settings className="h-4 w-4" />
               Settings
             </Link>
+            {user.isAdmin && (
+              <Link
+                href="/admin"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-text-muted hover:bg-brand-soft hover:text-brand"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Admin
+              </Link>
+            )}
 
             <button
               onClick={() => signOut({ callbackUrl: "/auth/sign-in" })}

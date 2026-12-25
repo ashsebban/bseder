@@ -27,6 +27,8 @@ now. Shuls, Mikvahs, Shabbos, Settings and Admin are next.
 
 ## Look
 
+- The header picture stays clear. The logo, the light and dark button and the profile picture are the only things on it on a
+  phone. Anything else, such as Admin, goes in the menu under the profile picture.
 - Page title: `text-xl font-bold`, `md:text-2xl`. Section title: `text-sm` or `text-base`, bold.
 - Nothing smaller than 11px. 11px is for labels in tight grids; text people read is `text-sm` or more.
 - Corners: `rounded-lg` for things you tap or type in, `rounded-2xl` for cards and sheets,
@@ -58,6 +60,8 @@ Pages use names. Each theme fills the names in, so a new theme never means chang
 
 **How a theme gets its colors.** `src/features/settings/content/themes.ts` gives each theme six colors for light and six for
 dark. `src/features/settings/lib/theme-tokens.ts` works out the whole list from those and keeps words readable.
+
+**Choosing a theme's colors.** Take all six from its picture. A color you can't point to in the art looks random on the page.
 
 **Changing one thing in one theme.** Add it to that theme's `change`. The names are in `TOKENS`:
 
