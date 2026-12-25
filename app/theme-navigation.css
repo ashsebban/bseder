@@ -26,16 +26,6 @@ html[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-
 /* Portrait pieces use the full safe height; wide illustrations use the available width.
    Aspect ratio is always intrinsic. */
 html:is([data-theme="choshen"],[data-theme="shabbos candles"]) {--beseder-art-width:120px;}
-/* Botanical illustrations have a background, unlike the transparent object SVGs.
-   Feather the sides of their own image bounds to blend into the navigation band. */
-html[data-theme-art="custom"]:is([data-theme="wheat & barley"]) nav[aria-label="Main navigation"] .beseder-header-art::before{
-  width:min(100%,calc(var(--beseder-art-height) * 2.15));max-width:none;
-  background:var(--species-art) center / contain no-repeat;
-  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
-}
-html[data-theme-art="custom"]:is([data-theme="wheat & barley"]) nav[aria-label="Main navigation"]{
-  background:var(--species-canvas);
-}
 /* Seasons now share the compact navigation band. Controls remain above the landscape. */
 html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"]{isolation:isolate;}
 html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"] .beseder-header-art::after,html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"]::before,html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"]) nav[aria-label="Main navigation"]::after{content:none!important;}
