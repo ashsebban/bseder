@@ -8,7 +8,7 @@ const PARTS = [
   ["Goals", "Track what you want to keep up with, from Tehillim to exercise, each day, week or month."],
   ["Calendar", "Plan your day with Hebrew dates, zmanim and Yom Tov already on it. If you choose to connect Google Calendar, your events show up beside your goals. Beseder can look at them but never change them."],
   ["Shabbos", "Candle lighting, a parsha summary, a dvar Torah for the table, and a list for getting ready."],
-  ["Shuls and mikvahs", "Find a minyan near you, or a mikvah in Manhattan."],
+  ["Shuls and mikvahs", "Find a minyan or a women’s mikvah near you."],
 ] as const;
 
 export default function AboutPage() {

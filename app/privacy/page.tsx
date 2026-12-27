@@ -5,7 +5,7 @@ import { PublicPage } from "@/components/layout/public-page";
 
 // Keep this true. When the app starts keeping something new, or sending it somewhere new, change
 // this page and its date in the same pull request.
-const UPDATED = "December 25, 2026";
+const UPDATED = "December 27, 2026";
 
 export const metadata: Metadata = { title: "Privacy · Beseder", description: "What Beseder keeps, who it is shared with, and how to delete it." };
 
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
           <li><strong>Basic records:</strong> when you signed up, signed in and last used Beseder, how you heard about us if you told us, and scrambled codes that limit repeated sign-in attempts.</li>
           <li><strong>Messages you send us:</strong> what you write and the email you give, until we’ve dealt with it and delete it.</li>
         </ul>
-        <p>Some things stay only on your device, such as your daily notes and whether you keep Mikvah in your menu. We don’t record what you look at on the Mikvahs page.</p>
+        <p>Some things stay only on your device, such as your daily notes and whether you keep Mikvah in your menu. We don’t record what you look at or search for on the Mikvahs page.</p>
       </Part>
 
       <Part title="Google Calendar">
@@ -49,6 +49,7 @@ export default function PrivacyPage() {
           <li><strong>Railway</strong> runs our servers, database and backups.</li>
           <li><strong>Google</strong> signs you in, if you choose that. <strong>Resend</strong> sends password reset emails.</li>
           <li><strong>Finding shuls and places:</strong> to answer a search we send the location you searched, or your current one if you allow it, to services such as ShulGo, GoDaven, OpenStreetMap, Mapbox, Open-Meteo and Zippopotam. We don’t send your name or email with it.</li>
+          <li><strong>Finding women’s mikvahs:</strong> the listings come from mikvah.org. Our server asks them which mikvahs are around a place, rounded to about half a mile. They aren’t told who is asking.</li>
           <li><strong>Maps</strong> load from MapTiler or OpenStreetMap, and a style file loads from unpkg. Like any website you visit, they can see your internet address.</li>
         </ul>
         <p>We would also share information if the law required it.</p>
