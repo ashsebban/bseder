@@ -13,4 +13,4 @@ html[data-theme="apple & honey"] {
   --horizon-body-size: 0.707;
 }
 [data-preview-theme="apple & honey"][data-preview-mode="light"] { --beseder-custom-art: url("/themes/apple-honey/preview-light.svg"); --beseder-custom-header: #FFFFFF; }
-[data-preview-theme="apple & honey"][data-preview-mode="dark"] { --beseder-custom-art: url("/themes/apple-honey/preview-dark.svg"); --beseder-custom-header: #2A1550; }
+[data-preview-theme="apple & honey"][data-preview-mode="dark"] { --beseder-custom-art: url("/themes/apple-honey/preview-dark.svg"); --beseder-custom-header: #3A0D22; }

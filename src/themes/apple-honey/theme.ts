@@ -1,19 +1,20 @@
 import { defineTheme } from "../define";
 
-// Rosh Hashanah: the apple is what you do, the honey is what you know. By day thin things are apple red, because thin honey turns brown.
+// Rosh Hashanah: the apple is what you do, the honey is what you know. The page itself is honey by day and deep apple red at night.
+// By day thin things are apple red, because thin honey turns brown.
+// At night the buttons stay real apple red, and only links are lighter, so they can be read.
 export default defineTheme({
-  name: "Apple & Honey", description: "A sweet new year in the orchard", art: true, counter: true, // apples
+  name: "Apple & Honey", description: "Apple red and golden honey", art: true, counter: true, // apples
   light: {
-    page: "#FFF6E3", card: "#FFFEFA", text: "#5A1520", do: "#C42E3A", know: "#FAD98C",
-    gradient: ["#F5C35F", "#FAD98C 50%", "#FEEFC6"],
-    tile: { background: "linear-gradient(165deg, #FEF0C8, #FAD889)", picture: "#C42E3A" },
-    change: { progress: "#C42E3A", info: "#9C2230", success: "#9C2230", "success-solid": "#9C2230", "success-soft": "#FDE6E4", "highlight-2": "#9C2230", border: "#F3E2C4" },
+    page: "#FDEBC0", card: "#FFF9E9", text: "#5E1A26", do: "#B5333F", know: "#F9D27A",
+    gradient: ["#F0B94E", "#F9D27A 50%", "#FDE8B4"],
+    tile: { background: "linear-gradient(165deg, #FCE3A4, #F8CF78)", picture: "#B5333F" },
+    change: { progress: "#B5333F", info: "#8F2634", success: "#8F2634", "success-solid": "#8F2634", "success-soft": "#FBE0D2", "highlight-2": "#8F2634", border: "#F0DBAA", "card-soft": "#FDF0CF" },
   },
-  // The orchard at night, plum and violet, with the sliver of a new moon.
   dark: {
-    page: "#23103D", card: "#3A1E5A", text: "#FFF4E6", do: "#FF8C96", know: "#FFDB8E",
-    gradient: ["#F7C364", "#FFDB8E 50%", "#FFEFC8"],
-    tile: { background: "linear-gradient(165deg, #9A3E7C, #6B3182 60%, #4C2B7C)", picture: "#FFDB8E" },
-    change: { border: "#55347C", "highlight-1-soft": "#5C2E6A", "highlight-2-soft": "#4F3080" },
+    page: "#380C1B", card: "#54172A", text: "#FFF1DA", do: "#C93A48", know: "#FFD683",
+    gradient: ["#F2BC58", "#FFD683 50%", "#FFECC0"],
+    tile: { background: "linear-gradient(165deg, #A83246, #86243A 60%, #6B1C32)", picture: "#FFD683" },
+    change: { link: "#FF9F9A", border: "#75283C", "highlight-1-soft": "#74263A", "highlight-2-soft": "#6B2536" },
   },
 });

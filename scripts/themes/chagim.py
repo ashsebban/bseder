@@ -62,9 +62,10 @@ class Scene:
         k = r * .13
         self.add(f'<path d="M{n(x)} {n(y - r)}Q{n(x + k)} {n(y - k)} {n(x + r)} {n(y)}Q{n(x + k)} {n(y + k)} {n(x)} {n(y + r)}Q{n(x - k)} {n(y + k)} {n(x - r)} {n(y)}Q{n(x - k)} {n(y - k)} {n(x)} {n(y - r)}Z" fill="{color}"/>')
 
-    def cloth(self, y, night, trim):
+    def cloth(self, y, night, trim, warm=False):
         """The white tablecloth, with a stitched border along the bottom."""
-        self.band(y, 82 - y, self.grad([(0, "#FFFFFF"), (.35, "#FBFAFD"), (1, "#E6E8F4")] if not night else [(0, "#E2E2F6"), (.35, "#BDBFE2"), (1, "#8488BC")]))
+        white = [(0, "#FFFDF5"), (.35, "#FFF6E0"), (1, "#F6E2B6")] if not night else [(0, "#F9DDC4"), (.35, "#E3AF9F"), (1, "#A9606B")]
+        self.band(y, 82 - y, self.grad(white if warm else [(0, "#FFFFFF"), (.35, "#FBFAFD"), (1, "#E6E8F4")] if not night else [(0, "#E2E2F6"), (.35, "#BDBFE2"), (1, "#8488BC")]))
         self.add(f'<path d="M{LEFT} {n(y)}H{RIGHT}" stroke="{"#FFFFFF" if not night else "#F4EEFF"}" stroke-width=".9"/>')
         d = "".join(f"M{x} 76.6q3.5 -3.4 7 0q3.5 3.4 7 0" for x in range(LEFT, RIGHT, 14))
         dots = "".join(f"M{x + 3.5} 78.4h.01M{x + 10.5} 74.8h.01" for x in range(LEFT, RIGHT, 14))
@@ -333,7 +334,7 @@ def piece(name): return (Path(__file__).parent / "pieces" / f"{name}.svg").read_
 
 def tree(s, x, y, k, night):
     """An apple tree: one round green top, a lighter side, and apples."""
-    dark, light, trunk, red = ("#6FB06A", "#8CC67F", "#A98467", "#D8434B") if not night else ("#46407F", "#574F96", "#383068", "#C4527A")
+    dark, light, trunk, red = ("#86B06A", "#A2C67E", "#A98467", "#D8434B") if not night else ("#5E1C38", "#742645", "#4A142B", "#F0797C")
     s.add(f'<g transform="translate({n(x)} {n(y)}) scale({n(k)})"><path d="M-1 0L-.7 -7H.7L1 0Z" fill="{trunk}"/><path d="M-7.6 -8.4C-9.4 -13.6 -4.6 -18.6 .4 -17.8C5.6 -18.4 9.4 -13.4 7.6 -8.6C6 -4.6 -5.8 -4.6 -7.6 -8.4Z" fill="{dark}"/>'
           f'<path d="M-6.4 -9.8C-7 -13.8 -3.6 -17 0 -16.6C2.4 -13.4 .6 -8.6 -3 -7.4C-5 -7.2 -6 -8.2 -6.4 -9.8Z" fill="{light}"/><path d="M-4 -10.4h.01M.8 -13.6h.01M4.4 -10.4h.01M.6 -8h.01" stroke="{red}" stroke-width="2" stroke-linecap="round"/></g>')
 
@@ -341,36 +342,36 @@ def tree(s, x, y, k, night):
 def bough(s, x, flip, night, seed):
     """A leafy branch with two apples, hanging in from above."""
     q, side = random.Random(seed), -1 if flip else 1
-    s.add(f'<g transform="translate({x} 0) scale({side} 1)"><path d="M-8 -2Q14 1 44 6" fill="none" stroke="{"#A98467" if not night else "#4A3F7C"}" stroke-width="1.4" stroke-linecap="round"/>')
+    s.add(f'<g transform="translate({x} 0) scale({side} 1)"><path d="M-8 -2Q14 1 44 6" fill="none" stroke="{"#A98467" if not night else "#7E3148"}" stroke-width="1.4" stroke-linecap="round"/>')
     for i in range(13):
         t = i / 12
         px, py, a = -4 + 48 * t, -1.4 + 7.4 * t, (35 if i % 2 else -30) + q.randint(-10, 10)
-        c = (("#7DBB6E", "#5FA25B") if not night else ("#5E569E", "#4C458A"))[i % 2]
+        c = (("#7DBB6E", "#5FA25B") if not night else ("#8A3350", "#712843"))[i % 2]
         s.add(f'<path d="M0 0Q3 -2.6 7 0Q3 2.6 0 0Z" fill="{c}" transform="translate({n(px)} {n(py)}) rotate({a})"/>')
     for px, py in ((14, 3.4), (33, 6.2)):
-        s.add(f'<path d="M{px} {py - 2}v2.4" stroke="#8A6A4F" stroke-width=".6"/><path d="M{px} {py + .8}c-3.6 -1.9 -5.2 1.4 -4 4c1 2.6 2.6 2.9 4 2.1c1.4 .8 3 .5 4 -2.1c1.2 -2.6 -.4 -5.9 -4 -4Z" fill="{"#DB3F48" if not night else "#C24A70"}"/><path d="M{px - 2.2} {py + 2.4}q-.8 1.2 0 2.4" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linecap="round" opacity=".6"/>')
+        s.add(f'<path d="M{px} {py - 2}v2.4" stroke="#8A6A4F" stroke-width=".6"/><path d="M{px} {py + .8}c-3.6 -1.9 -5.2 1.4 -4 4c1 2.6 2.6 2.9 4 2.1c1.4 .8 3 .5 4 -2.1c1.2 -2.6 -.4 -5.9 -4 -4Z" fill="{"#DB3F48" if not night else "#E0555E"}"/><path d="M{px - 2.2} {py + 2.4}q-.8 1.2 0 2.4" fill="none" stroke="#FFFFFF" stroke-width=".7" stroke-linecap="round" opacity=".6"/>')
     s.add("</g>")
 
 
 def apple_sky(night):
     s = Scene("apple sky")
     if night:
-        s.band(0, 82, s.grad([(0, "#2A1550"), (.35, "#4A2870"), (.62, "#8A4C8C"), (1, "#8A4C8C")])); s.stars(200, 32)
+        s.band(0, 82, s.grad([(0, "#3A0D22"), (.32, "#661A35"), (.62, "#B0485A"), (1, "#B0485A")])); s.stars(200, 32)
         for x, y in ((130, 9), (330, 12), (-120, 11), (560, 8), (820, 14), (-400, 9)): s.twinkle(x, y, 2.3, "#FFE9D0")
     else:
-        s.band(0, 82, s.grad([(0, "#7EC4F3"), (.4, "#C3E5FA"), (.62, "#FFF6E2"), (1, "#FFF6E2")])); s.glow(276, 20, 74, "#FFF0C0", .8, 36)
+        s.band(0, 82, s.grad([(0, "#FBD581"), (.34, "#FDE5AE"), (.62, "#FFF7E3"), (1, "#FFF7E3")])); s.glow(276, 20, 74, "#FFF0C0", .8, 36)
         for x, y, k in ((140, 21, 3.2), (320, 25, 3), (-90, 18, 4), (-300, 22, 4), (-560, 17, 4), (470, 19, 4), (690, 23, 4), (930, 17, 4)): s.cloud(x, y, k)
     return s
 
 
 def apple_front(night):
     s = Scene("apple")
-    s.hills(47, 12, 190, "#B9DFA6" if not night else "#5B3A80", 13); s.hills(55, 9, 130, "#9ACF8B" if not night else "#4A2F72", 18)
+    s.hills(47, 12, 190, "#D3DDA0" if not night else "#7A2440", 13); s.hills(55, 9, 130, "#B4CD86" if not night else "#631B35", 18)
     q = random.Random(4)
     for i, x in enumerate(range(-770, 1170, 27)):
         if not 140 < x < 262: tree(s, x + q.randint(-4, 4), 60 + q.random() * 3, .95 + q.random() * .35, night)
     for x, flip in ((104, False), (322, True), (-330, False), (-560, True), (560, False), (840, True), (1040, False)): bough(s, x, flip, night, x)
-    s.cloth(62, night, "#CF4A52" if not night else "#FFB0BC")
+    s.cloth(62, night, "#CF4A52" if not night else "#8A2438", warm=True)
     s.shadow(195, 78, 60, 4.5, night)
     s.add(piece("apple-and-honey"))
     return s
