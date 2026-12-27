@@ -7,7 +7,9 @@ now. Shuls, Mikvahs, Shabbos, Settings and Admin are next.
 
 - One slim bar at the top says **where you are**, with the control you'd need while scrolling. Use
   `PageBar` (`src/components/ui/page-bar.tsx`), and `pageBar` on `AppNav` so the logo scrolls away.
-- The tabs at the bottom always stay. Everything else scrolls.
+- The four tabs at the bottom always stay. People choose their own in Settings; pages left out go in the menu under the
+  profile picture. A new page goes in `src/lib/nav-tabs.ts`, and both menus and the setting follow.
+- Everything else scrolls.
 
 | Page | In the bar |
 |---|---|
@@ -15,6 +17,7 @@ now. Shuls, Mikvahs, Shabbos, Settings and Admin are next.
 | Goals | My goals / Progress |
 | Shuls | The day and the tefillah |
 | Shabbos | Candle lighting |
+| Mikvahs | The page's name and the place |
 | Others | The page's name |
 
 ## Adding things

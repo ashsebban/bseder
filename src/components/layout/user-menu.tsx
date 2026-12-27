@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import Link from "next/link";
-import { Settings, LogOut, MapPin, ShieldCheck, Waves } from "lucide-react";
-import { useNavAudience } from "@/components/layout/use-nav-audience";
+import { Settings, LogOut, ShieldCheck } from "lucide-react";
+import { NAV_ICONS, useNavTabs } from "@/components/layout/use-nav-tabs";
 import { Avatar } from "@/components/ui/avatar";
+import { NAV_PAGES } from "@/lib/nav-tabs";
 
 export function UserMenu() {
   const { data: session } = useSession();
-  const { isWoman } = useNavAudience(session?.user?.id);
+  const { rest } = useNavTabs(session?.user?.id);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -54,24 +55,21 @@ export function UserMenu() {
 
           {/* Menu items */}
           <div className="py-1">
-            <Link
-              href="/mikvahs"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-text-muted hover:bg-brand-soft hover:text-brand"
-            >
-              <Waves className="h-4 w-4" />
-              Mikvahs
-            </Link>
-            {isWoman && (
-              <Link
-                href="/shuls"
-                onClick={() => setOpen(false)}
-                className="flex items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-text-muted hover:bg-brand-soft hover:text-brand"
-              >
-                <MapPin className="h-4 w-4" />
-                Shuls
-              </Link>
-            )}
+            {/* The pages that aren't in the bar. */}
+            {rest.map(page => {
+              const Icon = NAV_ICONS[page];
+              return (
+                <Link
+                  key={page}
+                  href={NAV_PAGES[page].path}
+                  onClick={() => setOpen(false)}
+                  className="flex items-center gap-2.5 min-h-11 px-4 py-2.5 text-sm text-text-muted hover:bg-brand-soft hover:text-brand"
+                >
+                  <Icon className="h-4 w-4" />
+                  {NAV_PAGES[page].label}
+                </Link>
+              );
+            })}
             <Link
               href="/settings"
               onClick={() => setOpen(false)}

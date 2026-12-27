@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { dial, readDetails, readSearch, roughly } from "../src/features/mikvahs/lib/directory";
 import { readFileSync, readdirSync } from "node:fs";
-import { MIKVAHS, mikvahsFor, type Mikvah } from "../src/features/mikvahs/content/mikvahs";
+import { kindsFor, MIKVAHS, mikvahsFor, type Mikvah } from "../src/features/mikvahs/content/mikvahs";
 
 test("unchecked listings are for admins only", () => {
   const unchecked = MIKVAHS.map(m => ({ ...m, checkedOn: undefined }));
@@ -55,4 +55,9 @@ test("mikvah.org's private addresses are not in this public repo", () => {
   const files = ["src", "app", "docs", "tests", "e2e", "scripts"].flatMap(dir => (readdirSync(dir, { recursive: true }) as string[]).filter(f => /\.(tsx?|mjs|md|py)$/.test(f)).map(f => `${dir}/${f}`));
   const address = new RegExp("mikvah\\.org/" + "api", "i");
   assert.deepEqual(files.filter(f => address.test(readFileSync(f, "utf8"))), []);
+});
+test("each person's own mikvahs come first, for admins too", () => {
+  assert.deepEqual(kindsFor("male", mikvahsFor("male", true)), ["men", "keilim", "women"]);
+  assert.deepEqual(kindsFor("female", mikvahsFor("female", false)), ["women", "keilim"]);
+  assert.deepEqual(kindsFor("unspecified", mikvahsFor("unspecified", false)), ["keilim"]);
 });

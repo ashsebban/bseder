@@ -43,7 +43,8 @@ If a mikvah would rather not be listed, delete it.
 - Never list a door code, even if a shul's website publishes it.
 - Don't save searches or visits, or write anyone's location in a log.
 
-## Next
+## Who sees what
 
-The link is in the top-right menu. The plan is for women to get Mikvah in the bottom bar, with
-Shuls in the top-right menu, and for men to get a Shuls / Mikvahs switch on the Shuls page.
+- Women: women's and keilim. Men: men's and keilim. Admins: everything, their own first.
+- The usual bottom bar has Mikvahs for women and Shuls for men. Anyone can change theirs in Settings, Appearance, Main menu.
+  That choice stays on the device and is never sent to us. `src/lib/nav-tabs.ts` has the pages and the usual four.
