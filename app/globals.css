@@ -1338,23 +1338,6 @@ html[data-theme="avatiach"][data-appearance] :is(nav[aria-label="Main navigation
 html[data-theme="avatiach"][data-appearance] nav[aria-label="Main navigation"] > div > div:first-child > span,
 html[data-theme="avatiach"][data-appearance] .beseder-mobile-nav a:not([aria-current="page"]) { color:var(--avatiach-frame-ink); }
 
-html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] a[aria-current="page"] { background:rgb(var(--color-nav-solid)); color:rgb(var(--color-nav-foreground)); }
-
-/* Apple & Honey: wine framing with honey accents. */
-html[data-theme="apple & honey"][data-appearance="dark"] { --orchard-frame:#3E222B; --orchard-ink:#EBC477; }
-html[data-theme="apple & honey"][data-appearance="light"] { --orchard-frame:#FFFAEF; --orchard-ink:#743039; }
-html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] { background:var(--orchard-frame); border-bottom-color:#B58B49; }
-html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] > div > div:first-child > span,
-html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] a:not([aria-current="page"]) { color:var(--orchard-ink); }
-html[data-theme="apple & honey"][data-appearance="dark"] .beseder-mobile-nav a:not([aria-current="page"]) { color:#D1A760; }
-html[data-theme="apple & honey"][data-appearance="dark"] button[aria-label="User menu"] > * { color:#EBC477; border-color:#D1A760; }
-html[data-theme="apple & honey"][data-appearance="dark"] :is(.theme-primary,.theme-primary-icon) { color:#EBC477; }
-html[data-theme="apple & honey"][data-appearance] .theme-secondary { background:rgb(var(--color-secondary-solid)); color:rgb(var(--color-secondary-foreground)); border-color:rgb(var(--color-secondary-solid)); }
-
-html[data-theme="apple & honey"][data-appearance="light"] .beseder-mobile-nav a:not([aria-current="page"]) { color:#86551E; }
-html[data-theme="apple & honey"][data-appearance="light"] button[aria-label="User menu"] > * { color:#743039; border-color:#B58B49; }
-html[data-theme="apple & honey"][data-appearance="light"] :is(.theme-primary,.theme-primary-icon) { color:#86551E; }
-
 /* Sababa coastal framing. */
 html[data-theme="sababa"][data-appearance="light"] { --sababa-frame:#B8D8EB; --sababa-ink:#294D69; }
 html[data-theme="sababa"][data-appearance="dark"] { --sababa-frame:#294F70; --sababa-ink:#FFF0D1; }
@@ -1665,16 +1648,6 @@ html[data-theme="kiddush"] .beseder-kiddush-cup-foot { display:block; bottom:5px
 @keyframes shabbos-arrive { from { opacity:.45; } to { opacity:1; } }
 @media(prefers-reduced-motion:reduce) { html[data-appearance]:is([data-theme="shabbos candles"]) .beseder-header-art::before { animation:none; } .beseder-shabbos-flame-light,.beseder-challah-segment { transition:none; } }
 
-/* Approved Apple & Honey art. */
-:is(html[data-theme="apple & honey"][data-appearance="light"],[data-preview-theme="apple & honey"][data-preview-mode="light"]) { --beseder-custom-art:url("/themes/chagim/apple-honey/art-light.svg"); --beseder-custom-header:linear-gradient(145deg,#FFF2D5,#FBE4B5); --chagim-canvas:radial-gradient(ellipse at top,#E3AE4225,transparent 60%),linear-gradient(145deg,#FFF2D5,#FBE4B5); --beseder-custom-feature:linear-gradient(140deg,#FFFBEE,#FFF1D5); --chagim-primary:linear-gradient(115deg,#B83B42,#A6323B); --chagim-ink:#FFFFFF; --chagim-progress:linear-gradient(90deg,#B57A24,#E3AE42); --chagim-nav:linear-gradient(120deg,#E3AE42,#F5D590); }
-:is(html[data-theme="apple & honey"][data-appearance="dark"],[data-preview-theme="apple & honey"][data-preview-mode="dark"]) { --beseder-custom-art:url("/themes/chagim/apple-honey/art-dark.svg"); --beseder-custom-header:linear-gradient(145deg,#32151D,#49222C); --chagim-canvas:radial-gradient(ellipse at top,#EAC16B25,transparent 60%),linear-gradient(145deg,#32151D,#49222C); --beseder-custom-feature:linear-gradient(140deg,#49222C,#50252D); --chagim-primary:linear-gradient(115deg,#D56D72,#F09C99); --chagim-ink:#32151D; --chagim-progress:linear-gradient(90deg,#C89036,#EAC16B); --chagim-nav:linear-gradient(120deg,#EAC16B,#F6DCA6); }
-html[data-appearance][data-theme="apple & honey"] body { background:var(--chagim-canvas); background-attachment:fixed; }
-html[data-appearance][data-theme="apple & honey"] .min-h-screen.bg-canvas { background:transparent; }
-html[data-appearance][data-theme="apple & honey"] .beseder-header-art::before { inset:0 2px; background:var(--beseder-custom-art) center / contain no-repeat; max-width:none; max-height:none; margin:0; opacity:1; }
-html[data-appearance][data-theme="apple & honey"] :is(.theme-progress-hero,.rounded-xl.border.bg-white,.rounded-2xl.border.bg-white,.rounded-xl.border.bg-surface,.rounded-2xl.border.bg-surface) { background:var(--beseder-custom-feature); }
-html[data-appearance][data-theme="apple & honey"] :is(button,a).bg-brand:is(.text-white,.text-onBrand) { background:var(--chagim-primary); color:var(--chagim-ink); }
-html[data-appearance][data-theme="apple & honey"] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] { background:var(--chagim-nav); color:#392B26; }
-html[data-appearance][data-theme="apple & honey"] :is(.theme-progress-fill,.beseder-goal-progress-fill,.beseder-goal-progress-completed) { background:var(--chagim-progress); box-shadow:inset 0 1px 1px #FFFFFF50; }
 .beseder-chanukah-progress { display:none; }
 .beseder-chanukah-progress-flame { transition:opacity .45s ease; }
 @media(prefers-reduced-motion:reduce) { .beseder-chanukah-progress-flame { transition:none; } }

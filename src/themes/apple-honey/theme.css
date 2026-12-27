@@ -1,0 +1,16 @@
+html[data-theme="apple & honey"] {
+  --horizon-day: url("/themes/apple-honey/day.svg");
+  --horizon-night: url("/themes/apple-honey/night.svg");
+  --horizon-sky: url("/themes/apple-honey/sky-day.svg");
+  --horizon-sky-night: url("/themes/apple-honey/sky-night.svg");
+  --horizon-sun: url("/themes/apple-honey/sun.svg");
+  --horizon-moon: url("/themes/apple-honey/moon.svg");
+  /* The pictures are very wide and centered, so the sun's place is measured from the middle. */
+  --horizon-fit: cover;
+  --horizon-body-x: calc(50% + var(--beseder-nav-height) * 83 / 82);
+  --horizon-sun-y: 0.293;
+  --horizon-moon-y: 0.293;
+  --horizon-body-size: 0.707;
+}
+[data-preview-theme="apple & honey"][data-preview-mode="light"] { --beseder-custom-art: url("/themes/apple-honey/preview-light.svg"); --beseder-custom-header: #FFFFFF; }
+[data-preview-theme="apple & honey"][data-preview-mode="dark"] { --beseder-custom-art: url("/themes/apple-honey/preview-dark.svg"); --beseder-custom-header: #2A1550; }

@@ -79,7 +79,8 @@ readable. Themes without a folder yet are written out in `content/themes.ts`, an
 
 Themes that work the same way share one style file: `src/themes/bloom.css` for the flowers and `src/themes/horizon.css` for
 pictures with a sky, where the sun sets and the moon rises: the Four Holy Cities (each sky is its element, from
-`scripts/themes/city-skies.py`), Matza and Sukkos (`scripts/themes/chagim.py`).
+`scripts/themes/city-skies.py`), and the Chagim (`scripts/themes/chagim.py`). The sun and moon are
+flat, one color and small, like the drawings they hang over.
 
 **Switching between day and night.** The header fades from one to the other by itself (`src/themes/day-night.css`), so a new theme
 needs nothing. A theme whose header moves on its own, such as a setting sun, goes on the list in that file so it isn't faded twice.

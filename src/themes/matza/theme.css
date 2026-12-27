@@ -8,9 +8,9 @@ html[data-theme="matza"] {
   /* The pictures are very wide and centered, so the sun's place is measured from the middle. */
   --horizon-fit: cover;
   --horizon-body-x: calc(50% + var(--beseder-nav-height) * 84 / 82);
-  --horizon-sun-y: 0.207;
-  --horizon-moon-y: 0.207;
-  --horizon-body-size: 0.646;
+  --horizon-sun-y: 0.232;
+  --horizon-moon-y: 0.232;
+  --horizon-body-size: 0.707;
 }
 [data-preview-theme="matza"][data-preview-mode="light"] { --beseder-custom-art: url("/themes/matza/preview-light.svg"); --beseder-custom-header: #FFFFFF; }
 [data-preview-theme="matza"][data-preview-mode="dark"] { --beseder-custom-art: url("/themes/matza/preview-dark.svg"); --beseder-custom-header: #1B1F4A; }

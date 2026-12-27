@@ -1,9 +1,19 @@
-html[data-theme="chanukah"][data-appearance="light"], [data-preview-theme="chanukah"][data-preview-mode="light"] {
-  --beseder-panoramic-art: url("/themes/chanukah/day.svg");
+html[data-theme="chanukah"] {
+  --horizon-day: url("/themes/chanukah/day.svg");
+  --horizon-night: url("/themes/chanukah/night.svg");
+  --horizon-sky: url("/themes/chanukah/sky-day.svg");
+  --horizon-sky-night: url("/themes/chanukah/sky-night.svg");
+  --horizon-sun: url("/themes/chanukah/sun.svg");
+  --horizon-moon: url("/themes/chanukah/moon.svg");
+  /* The pictures are very wide and centered, so the sun's place is measured from the middle. */
+  --horizon-fit: cover;
+  --horizon-body-x: calc(50% + var(--beseder-nav-height) * 73 / 82);
+  --horizon-sun-y: 0.293;
+  --horizon-moon-y: 0.293;
+  --horizon-body-size: 0.707;
 }
-html[data-theme="chanukah"][data-appearance="dark"], [data-preview-theme="chanukah"][data-preview-mode="dark"] {
-  --beseder-panoramic-art: url("/themes/chanukah/night.svg");
-}
+[data-preview-theme="chanukah"][data-preview-mode="light"] { --beseder-custom-art: url("/themes/chanukah/preview-light.svg"); --beseder-custom-header: #FFFFFF; }
+[data-preview-theme="chanukah"][data-preview-mode="dark"] { --beseder-custom-art: url("/themes/chanukah/preview-dark.svg"); --beseder-custom-header: #0A1650; }
 
 /* The menorah on the day's checklist, which lights up as goals are done. */
 html[data-theme="chanukah"][data-appearance] .beseder-choshen-daily { display: flex; }

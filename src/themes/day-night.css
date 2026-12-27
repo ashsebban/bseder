@@ -7,7 +7,7 @@ html:active-view-transition:not([data-theme-art="custom"]:is([data-theme="fig"],
   [data-theme="autumn"],[data-theme="winter"],[data-theme="day & night"],[data-theme="galaxy"],[data-theme="sunrise & sunset"],
   [data-theme="earth & heaven"],[data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"],
   [data-theme="shabbos candles"],[data-theme="challah"],[data-theme="kiddush"],[data-theme="havdalah"],[data-theme="jerusalem"],
-  [data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"])) nav[aria-label="Main navigation"] { view-transition-name: beseder-header; }
+  [data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])) nav[aria-label="Main navigation"] { view-transition-name: beseder-header; }
 /* A plain header is slightly see-through, so the page behind it would show the jump. */
 html:active-view-transition:not([data-theme-art="custom"]) nav[aria-label="Main navigation"] { background-color: rgb(var(--color-surface)); }
 ::view-transition { pointer-events: none; }

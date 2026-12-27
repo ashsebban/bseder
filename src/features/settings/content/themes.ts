@@ -1,5 +1,6 @@
 // Every theme, in the order people see them. One with a folder in src/themes is imported here. The rest are still written out below
 // as six colors, in the order [page, card, primary, highlight 1, text, highlight 2], until they get a folder and a second color.
+import appleHoney from "../../../themes/apple-honey/theme";
 import type { Theme } from "../../../themes/define";
 import chanukah from "../../../themes/chanukah/theme";
 import cherryBlossomLake from "../../../themes/cherry-blossom-lake/theme";
@@ -101,13 +102,7 @@ export const catalog: Collection[] = [
   },
   {
     name: "Chagim", description: "The Jewish year", themes: [
-      { name: "Apple & Honey", description: "Apple red and honey", art: true,
-        light: ["#FFF3DB", "#FFFAEF", "#B5444D", "#E8BA62", "#743039", "#F5C451"],
-        dark: ["#25171C", "#3E222B", "#C44E59", "#EBC477", "#FFF0D8", "#FFCA60"],
-        change: {
-          light: { "text-quiet": "#725132", link: "#86551E", "progress-track": "#F5E2B8", "card-soft": "#F7E7C8" },
-          dark: { link: "#EBC477", "progress-track": "#78583F", "highlight-1-soft": "#50323A" },
-        } },
+      appleHoney,
       sukkos,
       matza,
       chanukah,

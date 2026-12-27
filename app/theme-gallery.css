@@ -72,7 +72,6 @@
 .beseder-gallery-art[data-preview-theme="atzei shittim"] { background: var(--acacia-art) center / cover no-repeat, var(--acacia-band); }
 .beseder-gallery-art[data-preview-theme="choshen"] { background: var(--choshen-art) center / auto 100% no-repeat, var(--choshen-band); }
 .beseder-gallery-art[data-preview-theme="bigdei kehunah"] { background: var(--kehunah-art) center / auto 100% no-repeat, var(--kehunah-band); }
-.beseder-gallery-art[data-preview-theme="apple & honey"] { background: var(--apple-final-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
 
 /* Static endpoints from the current scene files, never the older illustrative icon. */
 .beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="light"] { background: url("/themes/kiddush-day.svg") center / cover no-repeat, var(--gallery-fallback); }
@@ -102,7 +101,7 @@
 
 /* The compact picture of a theme with a horizon contains its scene, sky and celestial body.
    Keep its proportions instead of stretching it into a narrow rectangle. */
-.beseder-gallery-art:is([data-preview-theme="jerusalem"],[data-preview-theme="tzfat"],[data-preview-theme="chevron"],[data-preview-theme="tiberias"],[data-preview-theme="matza"],[data-preview-theme="sukkos"]) {
+.beseder-gallery-art:is([data-preview-theme="jerusalem"],[data-preview-theme="tzfat"],[data-preview-theme="chevron"],[data-preview-theme="tiberias"],[data-preview-theme="matza"],[data-preview-theme="sukkos"],[data-preview-theme="chanukah"],[data-preview-theme="apple & honey"]) {
   background: var(--beseder-custom-art) center / cover no-repeat, var(--beseder-custom-header);
 }
 
