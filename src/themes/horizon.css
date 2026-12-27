@@ -1,0 +1,86 @@
+/* Headers with a horizon: a sky, a sun and a moon that trade places, and a scene in front of them.
+   Used by the Four Holy Cities (pictures by scripts/themes/city-skies.py), Matza, Sukkos, Chanukah and Apple & Honey (scripts/themes/chagim.py).
+   Each theme gives its own pictures. Day and night are both always there, so switching is a slow fade, never a jump. */
+.beseder-night-sky { display: none; }
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"])[data-theme-art="custom"] { --horizon-body-x: 69.4%; }
+@media (min-width: 768px), (orientation: landscape) and (max-height: 540px) {
+  html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"])[data-theme-art="custom"] { --horizon-body-x: 57.3%; }
+}
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"] {
+  isolation: isolate;
+  overflow: visible;
+  background: rgb(var(--color-canvas)) var(--horizon-sky) center / var(--horizon-fit, 100% 100%) no-repeat !important;
+}
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"]::before,
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--horizon-day) center / var(--horizon-fit, 100% 100%) no-repeat;
+  transition: opacity 1.8s ease;
+}
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"]::after { background-image: var(--horizon-night); opacity: 0; }
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]::after { opacity: 1; }
+/* The day scene stays until the night one covers it, then goes, so nothing from the day shows through at night. */
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"]::before { transition: opacity .3s ease; }
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]::before { opacity: 0; transition-delay: 1.5s; }
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-row { position: static; }
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  z-index: -2;
+  pointer-events: none;
+}
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] .beseder-night-sky {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--horizon-sky-night) center / var(--horizon-fit, 100% 100%) no-repeat;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"][data-appearance="dark"] .beseder-night-sky { opacity: 1; }
+/* The sun and the moon, behind the scene. One sets as the other rises. */
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after {
+  content: "";
+  position: absolute;
+  inset: auto;
+  left: var(--horizon-body-x);
+  top: calc(var(--beseder-nav-height) * var(--horizon-sun-y));
+  width: calc(var(--beseder-nav-height) * var(--horizon-body-size));
+  height: calc(var(--beseder-nav-height) * var(--horizon-body-size));
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  background: var(--horizon-sun) center / contain no-repeat;
+  transform: translate3d(-50%, -50%, 0);
+  opacity: 1;
+  transition: var(--beseder-celestial-transition, none);
+  animation: none;
+  mask-image: none;
+  pointer-events: none;
+}
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after { background-image: var(--horizon-moon); top: calc(var(--beseder-nav-height) * var(--horizon-moon-y)); transform: translate3d(-50%, calc(-50% + var(--beseder-nav-height) * .72), 0); opacity: 0; }
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"] .beseder-header-art::before { transform: translate3d(-50%, calc(-50% + var(--beseder-nav-height) * .72), 0); opacity: 0; }
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"] .beseder-header-art::after { transform: translate3d(-50%, -50%, 0); opacity: 1; }
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] .beseder-nav-brand { margin-right: auto; border-radius: 12px; padding: 4px 8px 4px 5px; background: rgb(var(--color-surface) / .9); }
+html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] :is(.beseder-nav-brand, .beseder-nav-links, .beseder-nav-actions) { position: relative; z-index: 1; }
+/* When the mode changes, the sun goes all the way down behind the scene and then the moon comes up, or the other way around. */
+html[data-celestial-motion="on"]:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before { transition: transform 1.5s cubic-bezier(.25,.1,.3,1) .5s, opacity .1s .5s; }
+html[data-celestial-motion="on"]:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after { transition: transform 1.1s cubic-bezier(.5,0,.8,.6), opacity .1s 1.1s; }
+html[data-celestial-motion="on"]:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"] .beseder-header-art::before { transition: transform 1.1s cubic-bezier(.5,0,.8,.6), opacity .1s 1.1s; }
+html[data-celestial-motion="on"]:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"] .beseder-header-art::after { transition: transform 1.5s cubic-bezier(.25,.1,.3,1) .5s, opacity .1s .5s; }
+@media (min-width: 768px) {
+  html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] .beseder-nav-links { background: rgb(var(--color-surface) / .93); border-radius: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"]::before, html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] nav[aria-label="Main navigation"]::after,
+  html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] .beseder-header-art::before, html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] .beseder-header-art::after, html:is([data-theme="jerusalem"],[data-theme="tzfat"],[data-theme="chevron"],[data-theme="tiberias"],[data-theme="matza"],[data-theme="sukkos"],[data-theme="chanukah"],[data-theme="apple & honey"])[data-theme-art="custom"] .beseder-night-sky { transition: none !important; }
+}

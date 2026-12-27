@@ -155,31 +155,30 @@ def tiberias(s, night):  # water: morning comes up out of the lake
         s.birds([(190, 17, 3.2), (200, 20.5, 2.5), (181, 21, 2.2)], "#5C8E9E")
 
 
-def sun(core, edge, glow, radius, rays=0):
-    r = ""
-    for i in range(rays):
-        a, reach = math.radians(360 * i / rays), 43 if i % 2 else 34
-        w = math.radians(4)
-        x = [(50 + (radius + 3) * math.cos(a + k), 50 + (radius + 3) * math.sin(a + k)) for k in (-w * 1.7, w * 1.7)]
-        r += f'<path d="M{f(x[0][0])} {f(x[0][1])}L{f(50 + reach * math.cos(a))} {f(50 + reach * math.sin(a))}L{f(x[1][0])} {f(x[1][1])}Z" fill="{edge}" opacity=".22"/>'
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g">{stops([(0, glow, .95), (.32, glow, .55), (.62, glow, .16), (1, glow, 0)])}</radialGradient>'
-            f'<radialGradient id="c" cx=".42" cy=".38">{stops([(0, "#FFFFFF"), (.45, core), (1, edge)])}</radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g)"/>{r}<circle cx="50" cy="50" r="{radius}" fill="url(#c)"/></svg>\n')
+def sun(color, halo, radius):
+    """Flat, like the drawings it hangs over: one color and one pale ring."""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="{f(radius * 1.55)}" fill="{halo}" opacity=".45"/><circle cx="50" cy="50" r="{radius}" fill="{color}"/></svg>\n')
 
 
-def moon(color, shade, glow, radius, full=False):
+def moon(color, halo, radius, phase="crescent", mark=None):
+    """Flat too. phase: crescent, new (the thin sliver at the start of a month) or full (the 15th)."""
     r = radius
-    body = (f'<circle cx="50" cy="50" r="{r}" fill="url(#c)"/><g fill="{shade}" opacity=".45"><circle cx="{f(50 - r * .3)}" cy="{f(50 - r * .25)}" r="{f(r * .22)}"/><circle cx="{f(50 + r * .32)}" cy="{f(50 + r * .1)}" r="{f(r * .28)}"/><circle cx="{f(50 - r * .15)}" cy="{f(50 + r * .45)}" r="{f(r * .16)}"/></g>'
-            if full else f'<path d="M{f(50 + r * .25)} {f(50 - r)}A{r} {r} 0 1 0 {f(50 + r * .95)} {f(50 + r * .42)}A{f(r * .84)} {f(r * .84)} 0 0 1 {f(50 + r * .25)} {f(50 - r)}Z" fill="url(#c)"/>')
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g">{stops([(0, glow, .6), (.35, glow, .28), (.7, glow, .07), (1, glow, 0)])}</radialGradient>'
-            f'<radialGradient id="c" cx=".38" cy=".35">{stops([(0, "#FFFFFF"), (1, color)])}</radialGradient></defs><circle cx="50" cy="50" r="50" fill="url(#g)"/>{body}</svg>\n')
+    if phase == "full":
+        body = f'<circle cx="50" cy="50" r="{r}" fill="{color}"/><g fill="{mark}"><circle cx="{f(50 - r * .32)}" cy="{f(50 - r * .22)}" r="{f(r * .2)}"/><circle cx="{f(50 + r * .34)}" cy="{f(50 + r * .22)}" r="{f(r * .26)}"/></g>'
+    else:
+        x, y, k = (.42, -.2, .86) if phase == "crescent" else (.3, -.16, .93)  # the bite: how far over, and how big
+        d = math.hypot(x, y); along = (1 - k * k + d * d) / (2 * d); off = math.sqrt(1 - along * along)
+        p = [(50 + r * (along * x - side * off * y) / d, 50 + r * (along * y + side * off * x) / d) for side in (-1, 1)]
+        body = f'<path d="M{f(p[0][0])} {f(p[0][1])}A{r} {r} 0 1 0 {f(p[1][0])} {f(p[1][1])}A{f(r * k)} {f(r * k)} 0 {1 if along < d else 0} 1 {f(p[0][0])} {f(p[0][1])}Z" fill="{color}"/>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="{f(r * 1.6)}" fill="{halo}" opacity=".13"/>{body}</svg>\n'
 
 
 # name: (scene height, sky, sun, moon, how far down the sun and the moon sit, how wide their pictures are)
 CITIES = {
-    "jerusalem": (62, jerusalem, sun("#FFEBA0", "#FFCB4D", "#FFF0BE", 13, 12), moon("#FBEBC2", "#E5CE97", "#FFE9B8", 14), 13, 12, 58),
-    "tzfat": (82, tzfat, sun("#FFF3BE", "#FFDF86", "#FFFFFF", 13), moon("#E9ECFF", "#C5CBEE", "#CFD6FF", 14), 15, 14, 72),
-    "chevron": (82, chevron, sun("#FFD78C", "#FF9F55", "#FFE2A8", 19), moon("#FFE3B4", "#EFC58C", "#FFDDA6", 17, True), 20, 16, 84),
-    "tiberias": (82, tiberias, sun("#FFE9A6", "#FFC25F", "#FFF0C4", 16), moon("#E9FBF7", "#BFE3DF", "#D8F4EE", 14), 30, 14, 80),
+    "jerusalem": (62, jerusalem, sun("#FFD873", "#FFF0BE", 9), moon("#F8E5B4", "#FFE9B8", 9.5), 13, 12, 58),
+    "tzfat": (82, tzfat, sun("#FFE9A6", "#FFFFFF", 9), moon("#E3E8FF", "#CFD6FF", 9.5), 15, 14, 72),
+    "chevron": (82, chevron, sun("#FFC98A", "#FFE9BC", 10.5), moon("#FBDDB0", "#FFDDA6", 8.5), 20, 16, 84),
+    "tiberias": (82, tiberias, sun("#FFD98C", "#FFF0C4", 10.5), moon("#DDF5F0", "#D8F4EE", 9), 30, 14, 80),
 }
 
 

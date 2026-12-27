@@ -1338,33 +1338,6 @@ html[data-theme="avatiach"][data-appearance] :is(nav[aria-label="Main navigation
 html[data-theme="avatiach"][data-appearance] nav[aria-label="Main navigation"] > div > div:first-child > span,
 html[data-theme="avatiach"][data-appearance] .beseder-mobile-nav a:not([aria-current="page"]) { color:var(--avatiach-frame-ink); }
 
-/* Royal Sukkah framing; preserve independent popover surfaces. */
-html[data-theme="sukkos"][data-appearance="light"] { --sukkos-frame:#226044; }
-html[data-theme="sukkos"][data-appearance="dark"] { --sukkos-frame:#153D2B; }
-html[data-theme="sukkos"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) { background:var(--sukkos-frame); }
-html[data-theme="sukkos"][data-appearance] nav[aria-label="Main navigation"] > div > div:first-child > span,
-html[data-theme="sukkos"][data-appearance] nav[aria-label="Main navigation"] a:not([aria-current="page"]),
-html[data-theme="sukkos"][data-appearance] .beseder-mobile-nav a:not([aria-current="page"]) { color:#F3E9CF; }
-/* The pale daytime willow banner sits behind the title in light mode. */
-html[data-theme="sukkos"][data-appearance="light"] nav[aria-label="Main navigation"] > div > div:first-child > span { color:#1D4A33; text-shadow:0 0 4px #F4F7E6; }
-html[data-theme="sukkos"][data-appearance] nav[aria-label="Main navigation"] a[aria-current="page"] { background:rgb(var(--color-nav-solid)); color:rgb(var(--color-nav-foreground)); }
-html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] a[aria-current="page"] { background:rgb(var(--color-nav-solid)); color:rgb(var(--color-nav-foreground)); }
-
-/* Apple & Honey: wine framing with honey accents. */
-html[data-theme="apple & honey"][data-appearance="dark"] { --orchard-frame:#3E222B; --orchard-ink:#EBC477; }
-html[data-theme="apple & honey"][data-appearance="light"] { --orchard-frame:#FFFAEF; --orchard-ink:#743039; }
-html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] { background:var(--orchard-frame); border-bottom-color:#B58B49; }
-html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] > div > div:first-child > span,
-html[data-theme="apple & honey"][data-appearance] nav[aria-label="Main navigation"] a:not([aria-current="page"]) { color:var(--orchard-ink); }
-html[data-theme="apple & honey"][data-appearance="dark"] .beseder-mobile-nav a:not([aria-current="page"]) { color:#D1A760; }
-html[data-theme="apple & honey"][data-appearance="dark"] button[aria-label="User menu"] > * { color:#EBC477; border-color:#D1A760; }
-html[data-theme="apple & honey"][data-appearance="dark"] :is(.theme-primary,.theme-primary-icon) { color:#EBC477; }
-html[data-theme="apple & honey"][data-appearance] .theme-secondary { background:rgb(var(--color-secondary-solid)); color:rgb(var(--color-secondary-foreground)); border-color:rgb(var(--color-secondary-solid)); }
-
-html[data-theme="apple & honey"][data-appearance="light"] .beseder-mobile-nav a:not([aria-current="page"]) { color:#86551E; }
-html[data-theme="apple & honey"][data-appearance="light"] button[aria-label="User menu"] > * { color:#743039; border-color:#B58B49; }
-html[data-theme="apple & honey"][data-appearance="light"] :is(.theme-primary,.theme-primary-icon) { color:#86551E; }
-
 /* Sababa coastal framing. */
 html[data-theme="sababa"][data-appearance="light"] { --sababa-frame:#B8D8EB; --sababa-ink:#294D69; }
 html[data-theme="sababa"][data-appearance="dark"] { --sababa-frame:#294F70; --sababa-ink:#FFF0D1; }
@@ -1675,32 +1648,10 @@ html[data-theme="kiddush"] .beseder-kiddush-cup-foot { display:block; bottom:5px
 @keyframes shabbos-arrive { from { opacity:.45; } to { opacity:1; } }
 @media(prefers-reduced-motion:reduce) { html[data-appearance]:is([data-theme="shabbos candles"]) .beseder-header-art::before { animation:none; } .beseder-shabbos-flame-light,.beseder-challah-segment { transition:none; } }
 
-/* Approved Chagim art; Sukkos deliberately unchanged. */
-:is(html[data-theme="apple & honey"][data-appearance="light"],[data-preview-theme="apple & honey"][data-preview-mode="light"]) { --beseder-custom-art:url("/themes/chagim/apple-honey/art-light.svg"); --beseder-custom-header:linear-gradient(145deg,#FFF2D5,#FBE4B5); --chagim-canvas:radial-gradient(ellipse at top,#E3AE4225,transparent 60%),linear-gradient(145deg,#FFF2D5,#FBE4B5); --beseder-custom-feature:linear-gradient(140deg,#FFFBEE,#FFF1D5); --chagim-primary:linear-gradient(115deg,#B83B42,#A6323B); --chagim-ink:#FFFFFF; --chagim-progress:linear-gradient(90deg,#B57A24,#E3AE42); --chagim-nav:linear-gradient(120deg,#E3AE42,#F5D590); }
-:is(html[data-theme="apple & honey"][data-appearance="dark"],[data-preview-theme="apple & honey"][data-preview-mode="dark"]) { --beseder-custom-art:url("/themes/chagim/apple-honey/art-dark.svg"); --beseder-custom-header:linear-gradient(145deg,#32151D,#49222C); --chagim-canvas:radial-gradient(ellipse at top,#EAC16B25,transparent 60%),linear-gradient(145deg,#32151D,#49222C); --beseder-custom-feature:linear-gradient(140deg,#49222C,#50252D); --chagim-primary:linear-gradient(115deg,#D56D72,#F09C99); --chagim-ink:#32151D; --chagim-progress:linear-gradient(90deg,#C89036,#EAC16B); --chagim-nav:linear-gradient(120deg,#EAC16B,#F6DCA6); }
-:is(html[data-theme="matza"][data-appearance="light"],[data-preview-theme="matza"][data-preview-mode="light"]) { --beseder-custom-art:url("/themes/chagim/matza/art-light.svg"); --beseder-custom-header:linear-gradient(145deg,#F1E4D4,#E9D7C1); --chagim-canvas:radial-gradient(ellipse at top,#C3A17B25,transparent 60%),linear-gradient(145deg,#F1E4D4,#E9D7C1); --beseder-custom-feature:linear-gradient(140deg,#FFF9EF,#F4E6D3); --chagim-primary:linear-gradient(115deg,#93633F,#805331); --chagim-ink:#FFFFFF; --chagim-progress:linear-gradient(90deg,#A7794D,#C3A17B); --chagim-nav:linear-gradient(120deg,#C3A17B,#E6CBA8); }
-:is(html[data-theme="matza"][data-appearance="dark"],[data-preview-theme="matza"][data-preview-mode="dark"]) { --beseder-custom-art:url("/themes/chagim/matza/art-dark.svg"); --beseder-custom-header:linear-gradient(145deg,#241A15,#3D2B21); --chagim-canvas:radial-gradient(ellipse at top,#D8B69625,transparent 60%),linear-gradient(145deg,#241A15,#3D2B21); --beseder-custom-feature:linear-gradient(140deg,#3D2B21,#4A3528); --chagim-primary:linear-gradient(115deg,#BD8B60,#D8B696); --chagim-ink:#241A15; --chagim-progress:linear-gradient(90deg,#BD8B60,#D8B696); --chagim-nav:linear-gradient(120deg,#D8B696,#EBD0AB); }
-html[data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"]) body { background:var(--chagim-canvas); background-attachment:fixed; }
-html[data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"]) .min-h-screen.bg-canvas { background:transparent; }
-html[data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"]) .beseder-header-art::before { inset:0 2px; background:var(--beseder-custom-art) center / contain no-repeat; max-width:none; max-height:none; margin:0; opacity:1; }
-html[data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"]) :is(.theme-progress-hero,.rounded-xl.border.bg-white,.rounded-2xl.border.bg-white,.rounded-xl.border.bg-surface,.rounded-2xl.border.bg-surface) { background:var(--beseder-custom-feature); }
-html[data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"]) :is(button,a).bg-brand:is(.text-white,.text-onBrand) { background:var(--chagim-primary); color:var(--chagim-ink); }
-html[data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"]) :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] { background:var(--chagim-nav); color:#392B26; }
-html[data-appearance]:is([data-theme="apple & honey"],[data-theme="matza"]) :is(.theme-progress-fill,.beseder-goal-progress-fill,.beseder-goal-progress-completed) { background:var(--chagim-progress); box-shadow:inset 0 1px 1px #FFFFFF50; }
 .beseder-chanukah-progress { display:none; }
 .beseder-chanukah-progress-flame { transition:opacity .45s ease; }
 @media(prefers-reduced-motion:reduce) { .beseder-chanukah-progress-flame { transition:none; } }
 
-/* Approved Sukkos illustration — preserve established palette and roles. */
-:is(html[data-theme="sukkos"][data-appearance="light"],[data-preview-theme="sukkos"][data-preview-mode="light"]) { --beseder-custom-art:url("/themes/chagim/sukkos/art-light.svg"); --beseder-custom-header:linear-gradient(145deg,#F3F1DF,#FFFDF5); --sukkos-canvas:#F3F1DF; --sukkos-card:#FFFDF5; --sukkos-primary:#245740; --sukkos-primary-ink:#FFFFFF; --sukkos-gold:#C5A151; --sukkos-progress:linear-gradient(90deg,#A5843F,#C5A151); }
-:is(html[data-theme="sukkos"][data-appearance="dark"],[data-preview-theme="sukkos"][data-preview-mode="dark"]) { --beseder-custom-art:url("/themes/chagim/sukkos/art-dark.svg"); --beseder-custom-header:linear-gradient(145deg,#10291E,#203D2D); --sukkos-canvas:#10291E; --sukkos-card:#203D2D; --sukkos-primary:#79AA83; --sukkos-primary-ink:#10291E; --sukkos-gold:#D5B367; --sukkos-progress:linear-gradient(90deg,#B8944E,#D5B367); }
-html[data-theme="sukkos"][data-appearance] .beseder-header-art::before { inset:0 2px; background:var(--beseder-custom-art) center / contain no-repeat; max-width:none; max-height:none; margin:0; opacity:1; }
-html[data-theme="sukkos"][data-appearance] body { background:var(--sukkos-canvas); }
-html[data-theme="sukkos"][data-appearance] .min-h-screen.bg-canvas { background:transparent; }
-html[data-theme="sukkos"][data-appearance] :is(.theme-progress-hero,.rounded-xl.border.bg-white,.rounded-2xl.border.bg-white,.rounded-xl.border.bg-surface,.rounded-2xl.border.bg-surface) { background:var(--sukkos-card); }
-html[data-theme="sukkos"][data-appearance] :is(button,a).bg-brand:is(.text-white,.text-onBrand) { background:var(--sukkos-primary); color:var(--sukkos-primary-ink); }
-html[data-theme="sukkos"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] { background:var(--sukkos-gold); color:#263D30; }
-html[data-theme="sukkos"][data-appearance] :is(.theme-progress-fill,.beseder-goal-progress-fill,.beseder-goal-progress-completed) { background:var(--sukkos-progress); }
 
 /* Approved Israeli Summer: original color palettes; paired vector illustrations. */
 :is(html[data-theme="avatiach"][data-appearance="light"],[data-preview-theme="avatiach"][data-preview-mode="light"]) { --beseder-custom-art:url("/themes/summer/avatiach/art-light.svg"); --beseder-custom-header:linear-gradient(145deg,#FCE5E9,#FFF5F6); --beseder-custom-feature:#FFF5F6; --beseder-custom-ink:#285344; --summer-canvas:#FCE5E9; --summer-card:#FFF5F6; --summer-primary:#348365; --summer-accent:#F3839C; --summer-nav:#F3839C; --summer-ink:#285344; --summer-button-ink:#FFFFFF; }

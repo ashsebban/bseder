@@ -77,8 +77,13 @@ minyan time you tap to choose, it is something you do.
 `src/features/settings/lib/theme-tokens.ts` is the template. It works out every color the app uses from the form and keeps words
 readable. Themes without a folder yet are written out in `content/themes.ts`, and their main color does both jobs.
 
-Themes that work the same way share one style file: `src/themes/bloom.css` for the flowers and `src/themes/cities.css` for the Four Holy
-Cities. Each city's sky is its element (fire, air, earth, water) and comes from `scripts/themes/city-skies.py`.
+Themes that work the same way share one style file: `src/themes/bloom.css` for the flowers and `src/themes/horizon.css` for
+pictures with a sky, where the sun sets and the moon rises: the Four Holy Cities (each sky is its element, from
+`scripts/themes/city-skies.py`), and the Chagim (`scripts/themes/chagim.py`). The sun and moon are
+flat, one color and small, like the drawings they hang over.
+
+**Switching between day and night.** The header fades from one to the other by itself (`src/themes/day-night.css`), so a new theme
+needs nothing. A theme whose header moves on its own, such as a setting sun, goes on the list in that file so it isn't faded twice.
 
 **Choosing a theme's colors.** Take all six from what its picture is about, not from a detail. Jerusalem is stone and gold, so
 its tiles are too, even though the picture has a few green trees. It has a little fire, because it is the city of
