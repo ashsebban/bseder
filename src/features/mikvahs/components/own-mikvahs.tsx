@@ -1,45 +1,30 @@
 "use client";
 
-import { useState } from "react";
-import { CalendarCheck, LocateFixed, Mail, MapPin, MessageSquare, Phone } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { CalendarCheck, Mail, MapPin, MessageSquare, Phone } from "lucide-react";
 import { distanceMiles } from "@/features/shuls/lib/prayer-detector";
 import type { Mikvah } from "../content/mikvahs";
+import type { Place } from "./mikvah-workspace";
 
 export const action = "inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-semibold text-brand hover:border-brand/40";
 const day = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
-/** The mikvahs we checked ourselves. How: docs/MIKVAHS.md. */
-export function OwnMikvahs({ mikvahs }: { mikvahs: Mikvah[] }) {
-  // Kept in this page only: never sent to our server or saved.
-  const [here, setHere] = useState<{ lat: number; lng: number } | null>(null);
-  const [status, setStatus] = useState("");
+export const milesText = (miles: number) => miles < 0.1 ? "< 0.1 mi" : `${miles.toFixed(miles < 10 ? 1 : 0)} mi`;
 
-  function locate() {
-    setStatus("Finding your location…");
-    if (!navigator.geolocation) return setStatus("Your location isn’t available.");
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => { setHere({ lat: coords.latitude, lng: coords.longitude }); setStatus(""); },
-      () => setStatus("Your location isn’t available."), { timeout: 8000 });
-  }
-  const miles = (m: Mikvah) => here ? distanceMiles(here.lat, here.lng, m.lat, m.lng) : 0;
-  const shown = [...mikvahs];
-  if (here) shown.sort((a, b) => miles(a) - miles(b));
+/** The mikvahs we checked ourselves. How: docs/MIKVAHS.md. */
+export function OwnMikvahs({ mikvahs, place }: { mikvahs: Mikvah[]; place: Place }) {
+  // Worked out here: this place isn't sent anywhere.
+  const miles = (m: Mikvah) => distanceMiles(place.lat, place.lng, m.lat, m.lng);
+  const shown = [...mikvahs].sort((a, b) => miles(a) - miles(b));
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-text-muted">Manhattan for now</p>
-        {!here && <Button variant="secondary" size="sm" className="gap-1.5" onClick={locate}><LocateFixed className="h-4 w-4" aria-hidden="true" />Nearest first</Button>}
-      </div>
-      <p role="status" className="text-sm text-text-muted empty:hidden">{status}</p>
-
+      <p className="text-sm text-text-muted">Only Manhattan for now. We check each one ourselves.</p>
       <ul className="space-y-3">
         {shown.map(m => (
           <li key={m.id} className="rounded-2xl border border-line bg-surface p-4">
             <div className="flex items-start justify-between gap-3">
               <h2 className="text-base font-bold leading-snug text-text">{m.name}</h2>
-              {here && <span className="shrink-0 text-sm tabular-nums text-text-muted">{miles(m).toFixed(1)} mi</span>}
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-info">{milesText(miles(m))}</span>
             </div>
             <p className="mt-0.5 text-sm text-text-muted">{m.neighborhood} · {m.address}</p>
             {m.finding && <p className="mt-1 text-sm text-text">{m.finding}</p>}

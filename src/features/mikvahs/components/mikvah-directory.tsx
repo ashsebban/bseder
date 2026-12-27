@@ -6,21 +6,16 @@ import { CalendarCheck, ChevronDown, Mail, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { fetchApi } from "@/lib/api-client";
-import { LocationSearch } from "@/features/shuls/components/location-search";
 import { distanceMiles } from "@/features/shuls/lib/prayer-detector";
 import type { Mikvah } from "../content/mikvahs";
 import { dial, type DirectoryDetails, type DirectoryMikvah } from "../lib/directory";
-import { action, OwnMikvahs } from "./own-mikvahs";
+import type { Place } from "./mikvah-workspace";
+import { action, milesText, OwnMikvahs } from "./own-mikvahs";
 
-export interface Place { lat: number; lng: number; label: string }
 const FIRST = 8;
 
 /** Women's mikvahs near a place, from mikvah.org. Our own list is what's left if they can't be reached. */
-export function MikvahDirectory({ near, own }: { near: Place; own: Mikvah[] }) {
-  // Kept in this page only, and forgotten when it closes.
-  const [place, setPlace] = useState<Place & { gps?: boolean }>(near);
-  const [choosing, setChoosing] = useState(false);
-  const [locating, setLocating] = useState("");
+export function MikvahDirectory({ place, own }: { place: Place; own: Mikvah[] }) {
   const [found, setFound] = useState<DirectoryMikvah[] | "loading" | "failed">("loading");
   const [all, setAll] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -34,34 +29,19 @@ export function MikvahDirectory({ near, own }: { near: Place; own: Mikvah[] }) {
     return () => controller.abort();
   }, [place, attempt]);
 
-  function useGps() {
-    setLocating("Finding your location…");
-    if (!navigator.geolocation) return setLocating("Your location isn’t available.");
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => { setPlace({ lat: coords.latitude, lng: coords.longitude, label: "Current location", gps: true }); setLocating(""); },
-      () => setLocating("Your location isn’t available."), { timeout: 8000 });
-  }
-
   const miles = (m: DirectoryMikvah) => distanceMiles(place.lat, place.lng, m.lat, m.lng);
   const sorted = Array.isArray(found) ? [...found].sort((a, b) => miles(a) - miles(b)) : [];
   return (
     <div className="space-y-3">
-      <button type="button" onClick={() => setChoosing(true)} className="flex min-h-12 w-full items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-2 text-left">
-        <MapPin className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-text">Near {place.label}</span>
-        <span className="text-sm font-semibold text-brand">Change</span>
-      </button>
-      <LocationSearch open={choosing} onClose={() => setChoosing(false)} remember={false} currentLocationLabel={place.label} isUsingGps={!!place.gps}
-        onSelectLocation={setPlace} onUseGps={useGps} savedLocation={near} />
-      <p role="status" className="text-sm text-text-muted empty:hidden">{locating || (found === "loading" ? "Finding mikvahs…" : Array.isArray(found) && !found.length ? "No mikvahs found near here. Try another place." : "")}</p>
+      <p role="status" className="text-sm text-text-muted empty:hidden">{found === "loading" ? "Finding mikvahs…" : Array.isArray(found) && !found.length ? "No mikvahs found near here. Try another place." : ""}</p>
 
       {found === "failed" ? (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-surface p-4">
-            <p className="min-w-0 flex-1 text-sm text-text">We couldn’t reach mikvah.org, so these are the Manhattan ones we keep ourselves.</p>
+            <p className="min-w-0 flex-1 text-sm text-text">We couldn’t reach mikvah.org, so this is our own short list.</p>
             <Button variant="secondary" size="sm" onClick={() => setAttempt(n => n + 1)}>Try again</Button>
           </div>
-          <OwnMikvahs mikvahs={own} />
+          <OwnMikvahs mikvahs={own} place={place} />
         </>
       ) : (
         <>
@@ -105,7 +85,7 @@ function Listing({ mikvah: m, miles, own }: { mikvah: DirectoryMikvah; miles: nu
           <h2 className="text-base font-bold leading-snug text-text"><button type="button" aria-expanded={open} onClick={toggle} className="text-left after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-brand">{m.name}</button></h2>
           <p className="mt-0.5 text-sm text-text-muted">{address}</p>
         </div>
-        <span className="shrink-0 text-sm font-semibold tabular-nums text-info">{miles < 0.1 ? "< 0.1" : miles.toFixed(miles < 10 ? 1 : 0)} mi</span>
+        <span className="shrink-0 text-sm font-semibold tabular-nums text-info">{milesText(miles)}</span>
         <ChevronDown className={cn("mt-0.5 h-4 w-4 shrink-0 text-text-muted transition-transform", open && "rotate-180")} aria-hidden="true" />
       </div>
       {open && (

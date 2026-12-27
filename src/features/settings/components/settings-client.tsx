@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { Eye, EyeOff, ChevronRight, ChevronLeft, BookOpen, CalendarDays, Target, MapPin, ShieldCheck, UserRound, LogOut, Search, ListChecks, Globe, Sunset } from "lucide-react";
 import { AppearanceEditor } from "./appearance-editor";
+import { MenuTabsEditor } from "./menu-tabs-editor";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,10 +22,11 @@ import type { CalendarPreferences } from "@/features/settings/types/calendar-pre
 import { clearScopedPlannerStorage } from "@/lib/user-scoped-browser-storage";
 
 const TABS = ["Account","Appearance","Location","My Judaism","Zmanim","Calendar","Planning","Goals","Shuls","Security"] as const;
-const MENU={Appearance:{title:"Appearance",icon:Sunset,description:"Color themes & display mode",tone:"bg-brand-soft text-brand"},Account:{title:"Your account",icon:UserRound,description:"Profile and account",tone:"bg-brand-soft text-brand"},Location:{title:"Location & time",icon:Globe,description:"Calendar city, GPS, ZIP & clock format",tone:"theme-secondary"},"My Judaism":{title:"Minhag & tradition",icon:BookOpen,description:"Your prayer tradition",tone:"theme-tertiary"},Zmanim:{title:"Zmanim & Shabbos",icon:Sunset,description:"Havdalah and halachic time display",tone:"theme-tertiary"},Calendar:{title:"Calendar",icon:CalendarDays,description:"Dates, holidays & week layout",tone:"bg-brand-soft text-brand"},Planning:{title:"Daily planning",icon:ListChecks,description:"Schedule, tasks, notebook & inspiration",tone:"theme-secondary"},Goals:{title:"Progress & motivation",icon:Target,description:"Streaks, progress, goals layout & dates",tone:"theme-secondary"},Shuls:{title:"Finding a minyan",icon:MapPin,description:"Search, map, prayer & travel preferences",tone:"theme-secondary"},Security:{title:"Security & sign-in",icon:ShieldCheck,description:"Password and sign-in methods",tone:"bg-slate-100 text-slate-600"}};
+const MENU={Appearance:{title:"Appearance",icon:Sunset,description:"Color themes, display mode & main menu",tone:"bg-brand-soft text-brand"},Account:{title:"Your account",icon:UserRound,description:"Profile and account",tone:"bg-brand-soft text-brand"},Location:{title:"Location & time",icon:Globe,description:"Calendar city, GPS, ZIP & clock format",tone:"theme-secondary"},"My Judaism":{title:"Minhag & tradition",icon:BookOpen,description:"Your prayer tradition",tone:"theme-tertiary"},Zmanim:{title:"Zmanim & Shabbos",icon:Sunset,description:"Havdalah and halachic time display",tone:"theme-tertiary"},Calendar:{title:"Calendar",icon:CalendarDays,description:"Dates, holidays & week layout",tone:"bg-brand-soft text-brand"},Planning:{title:"Daily planning",icon:ListChecks,description:"Schedule, tasks, notebook & inspiration",tone:"theme-secondary"},Goals:{title:"Progress & motivation",icon:Target,description:"Streaks, progress, goals layout & dates",tone:"theme-secondary"},Shuls:{title:"Finding a minyan",icon:MapPin,description:"Search, map, prayer & travel preferences",tone:"theme-secondary"},Security:{title:"Security & sign-in",icon:ShieldCheck,description:"Password and sign-in methods",tone:"bg-slate-100 text-slate-600"}};
 type Tab = (typeof TABS)[number];
 
 const SETTING_INDEX: {tab: Tab; label: string; keywords?: string; fallback?: string}[] = [
+  {tab:"Appearance",label:"Main menu",keywords:"bottom bar tabs pages navigation customize order Mikvahs Shuls"},
   {tab:"Appearance",label:"Display mode",keywords:"dark light system"},
   {tab:"Appearance",label:"Color theme",keywords:"palette colors premium"},
   {tab:"Account",label:"Profile",keywords:"display name email account"},
@@ -174,7 +176,7 @@ export function SettingsClient({
       <main ref={detailRef} className={cn("min-w-0 space-y-4",!detail&&"hidden lg:block")}>
         <button type="button" onClick={backToSettings} className="flex min-h-11 items-center gap-1 text-sm font-semibold text-brand lg:hidden"><ChevronLeft className="h-5 w-5"/> Settings</button>
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-semibold tracking-tight">{MENU[tab].title}</h2><SaveStateLabel saveState={saveState}/></div>
-      {tab === "Appearance" && <AppearanceEditor />}
+      {tab === "Appearance" && <><MenuTabsEditor userId={user.id} /><AppearanceEditor /></>}
       {tab === "Account" && <AccountTab user={user} storageScope={storageScope} />}
       {tab==="Location"&&<><SettingsGroup title="Calendar location" description="Used for calendar dates and zmanim. Shuls uses current GPS when available, or its own search location."><div data-setting-label="Planning location" tabIndex={-1} className="min-w-0 scroll-mt-24 py-3"><CalendarLocationField label="Planning location" value={{locationKey:preferences.locationKey,customLocation:preferences.customLocation}} onChange={next=>{updatePreference("customLocation",next.customLocation);updatePreference("locationKey",next.locationKey);}} variant="comfortable" searchableCities/><p className="mt-2 text-xs text-text-muted">Your location syncs to your account, including GPS and ZIP code locations.</p></div></SettingsGroup><SettingsGroup title="Time display">{choose("timeFormat","Clock format",opts(["12h","12-hour"],["24h","24-hour"]))}</SettingsGroup></>}
       {tab==="My Judaism"&&<MyJudaismEditor preferences={preferences} onPreferenceChange={updatePreference}/>}

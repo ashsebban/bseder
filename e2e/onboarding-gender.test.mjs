@@ -73,17 +73,22 @@ test("a woman signing up is not offered Tefillin, there or on another device", {
   await page.waitForURL(/\/planner/, { timeout: 15000 });
   assert.equal((await db.userPreferences.findUnique({ where: { userId: user.id } })).gender, "female");
 
-  // Shuls is in the top-right menu, not the bottom bar, and stays that way on every page.
+  // Four tabs like everyone, with Mikvahs in place of Shuls, which is under the profile picture.
   const bar = page.getByRole("navigation", { name: "Mobile navigation" });
-  await bar.getByRole("link", { name: "Shabbos" }).waitFor();
-  await bar.getByRole("link", { name: "Shuls" }).waitFor({ state: "detached" });
-  assert.equal(await bar.getByRole("link").count(), 3);
+  await bar.getByRole("link", { name: "Mikvahs" }).waitFor();
+  assert.deepEqual(await bar.getByRole("link").allInnerTexts(), ["Calendar", "Goals", "Mikvahs", "Shabbos"]);
   await page.getByRole("button", { name: "User menu" }).click();
   await page.getByRole("link", { name: "Shuls" }).waitFor();
-  await page.getByRole("link", { name: "Mikvahs" }).click();
-  await page.getByRole("switch", { name: "Keep Mikvah in my main menu" }).click();
-  await bar.getByRole("link", { name: "Mikvah" }).waitFor();
-  assert.equal(await bar.getByRole("link").count(), 4);
+
+  // She can swap them, and the menu keeps it after a reload.
+  await page.goto(BASE + "/settings?tab=appearance");
+  await page.getByLabel("Third page in the menu").selectOption("shuls");
+  await bar.getByRole("link", { name: "Shuls" }).waitFor();
+  await page.reload();
+  await bar.getByRole("link", { name: "Shuls" }).waitFor();
+  assert.deepEqual(await bar.getByRole("link").allInnerTexts(), ["Calendar", "Goals", "Shuls", "Shabbos"]);
+  await page.getByRole("button", { name: "Reset menu" }).click();
+  await bar.getByRole("link", { name: "Mikvahs" }).waitFor();
 
   const other = await signIn();
   await other.goto(BASE + "/goals");

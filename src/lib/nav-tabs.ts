@@ -1,0 +1,46 @@
+import { buildScopedStorageKey } from "./user-scoped-browser-storage";
+import { NAV_CHANGED_EVENT } from "./nav-changed";
+
+/** Every page that can go in the bottom bar. The rest are under the profile picture, so nothing gets lost. */
+export const NAV_PAGES = {
+  calendar: { path: "/planner", label: "Calendar" },
+  goals: { path: "/goals", label: "Goals" },
+  shuls: { path: "/shuls", label: "Shuls" },
+  mikvahs: { path: "/mikvahs", label: "Mikvahs" },
+  shabbos: { path: "/shabbos", label: "Shabbos" },
+} as const;
+export type NavPage = keyof typeof NAV_PAGES;
+const ALL = Object.keys(NAV_PAGES) as NavPage[];
+export const BAR_SIZE = 4;
+
+export function defaultTabs(gender: string | undefined): NavPage[] {
+  return ["calendar", "goals", gender === "female" ? "mikvahs" : "shuls", "shabbos"];
+}
+/** Puts a page in a spot. If it already had one, the two trade places. */
+export function placeTab(tabs: readonly NavPage[], spot: number, page: NavPage): NavPage[] {
+  const old = tabs[spot];
+  return tabs.map((tab, i) => i === spot ? page : tab === page && old ? old : tab);
+}
+export function readTabs(saved: string | null): NavPage[] | null {
+  try {
+    const tabs: unknown = JSON.parse(saved ?? "null");
+    return Array.isArray(tabs) && tabs.length === BAR_SIZE && new Set(tabs).size === BAR_SIZE && tabs.every(t => ALL.includes(t)) ? tabs : null;
+  } catch { return null; }
+}
+export const pagesNotIn = (tabs: readonly NavPage[]) => ALL.filter(page => !tabs.includes(page));
+
+// Kept on this device and never sent to the server: whether someone keeps Mikvahs close is theirs to know.
+const KEY = "beseder.nav-tabs.v1";
+export function loadTabs(userId: string): NavPage[] | null {
+  try { return readTabs(window.localStorage.getItem(buildScopedStorageKey(KEY, userId))); } catch { return null; }
+}
+/** null goes back to the usual four. */
+export function saveTabs(userId: string, tabs: NavPage[] | null): boolean {
+  let saved = true;
+  try {
+    const key = buildScopedStorageKey(KEY, userId);
+    if (tabs) window.localStorage.setItem(key, JSON.stringify(tabs)); else window.localStorage.removeItem(key);
+  } catch { saved = false; }
+  window.dispatchEvent(new Event(NAV_CHANGED_EVENT));
+  return saved;
+}
