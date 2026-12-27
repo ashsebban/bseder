@@ -8,8 +8,10 @@ import defaultBlue from "../../../themes/default-blue/theme";
 import fig from "../../../themes/fig/theme";
 import jerusalem from "../../../themes/jerusalem/theme";
 import lavenderHills from "../../../themes/lavender-hills/theme";
+import matza from "../../../themes/matza/theme";
 import orchard from "../../../themes/orchard/theme";
 import roseGarden from "../../../themes/rose-garden/theme";
+import sukkos from "../../../themes/sukkos/theme";
 import techelet from "../../../themes/techelet/theme";
 import tiberias from "../../../themes/tiberias/theme";
 import tulipFields from "../../../themes/tulip-fields/theme";
@@ -106,16 +108,8 @@ export const catalog: Collection[] = [
           light: { "text-quiet": "#725132", link: "#86551E", "progress-track": "#F5E2B8", "card-soft": "#F7E7C8" },
           dark: { link: "#EBC477", "progress-track": "#78583F", "highlight-1-soft": "#50323A" },
         } },
-      { name: "Sukkos", description: "Forest green and gold", art: true,
-        light: ["#F0F4E8", "#FFFCF3", "#226044", "#E7CB89", "#153D2B", "#A47C4B"],
-        dark: ["#0D241B", "#153D2B", "#BD994D", "#226044", "#F3E9CF", "#A47C4B"],
-        change: {
-          light: { "card-soft": "#E1EAD7" },
-          dark: { link: "#DECDA6", "on-primary": "#0D241B", "progress-track": "#226044", "card-soft": "#226044", "on-selected": "#0D241B" },
-        } },
-      { name: "Matza", description: "Rustic toasted wheat", art: true,
-        light: ["#F1E4D4", "#FFF9EF", "#93633F", "#C3A17B", "#60432E", "#C3A17B"],
-        dark: ["#241A15", "#3D2B21", "#BD8B60", "#D8B696", "#F3E0CA", "#D8B696"] },
+      sukkos,
+      matza,
       chanukah,
     ],
   },

@@ -1,17 +1,16 @@
 html[data-theme="jerusalem"] {
-  --city-day: url("/themes/jerusalem/day.svg");
-  --city-night: url("/themes/jerusalem/night.svg");
-  --city-sky: url("/themes/jerusalem/sky-day.svg");
-  --city-sun: url("/themes/jerusalem/sun.svg");
-  --city-moon: url("/themes/jerusalem/moon.svg");
-  --city-sun-y: 0.210;
-  --city-moon-y: 0.194;
-  --city-body-size: 0.853;
+  --horizon-day: url("/themes/jerusalem/day.svg");
+  --horizon-night: url("/themes/jerusalem/night.svg");
+  --horizon-sky: url("/themes/jerusalem/sky-day.svg");
+  --horizon-sky-night: url("/themes/jerusalem/sky-night.svg");
+  --horizon-sun: url("/themes/jerusalem/sun.svg");
+  --horizon-moon: url("/themes/jerusalem/moon.svg");
+  --horizon-sun-y: 0.210;
+  --horizon-moon-y: 0.194;
+  --horizon-body-size: 0.853;
 }
-html[data-theme="jerusalem"][data-appearance="dark"] { --city-sky: url("/themes/jerusalem/sky-night.svg"); }
 @media (min-width: 768px), (orientation: landscape) and (max-height: 540px) {
-  html[data-theme="jerusalem"] { --city-day: url("/themes/jerusalem/day-wide.svg"); --city-night: url("/themes/jerusalem/night-wide.svg"); --city-sky: url("/themes/jerusalem/sky-day-wide.svg"); }
-  html[data-theme="jerusalem"][data-appearance="dark"] { --city-sky: url("/themes/jerusalem/sky-night-wide.svg"); }
+  html[data-theme="jerusalem"] { --horizon-day: url("/themes/jerusalem/day-wide.svg"); --horizon-night: url("/themes/jerusalem/night-wide.svg"); --horizon-sky: url("/themes/jerusalem/sky-day-wide.svg"); --horizon-sky-night: url("/themes/jerusalem/sky-night-wide.svg"); }
 }
 :is(html[data-theme="jerusalem"][data-appearance="light"], [data-preview-theme="jerusalem"][data-preview-mode="light"]) {
   --beseder-custom-header: linear-gradient(110deg, #FBF5E9, #FFFEFB);
@@ -33,7 +32,7 @@ html[data-theme="jerusalem"][data-appearance] :is(.theme-active,.theme-date-sele
 
 @media (orientation: landscape) and (max-height: 540px) and (max-width: 1100px) {
   html[data-theme-art="custom"][data-theme="jerusalem"][data-appearance] {
-    --city-scene-ratio: 15.483871;
-    --city-body-x: calc(50% + var(--beseder-nav-height) * 70 / 62);
+    --horizon-scene-ratio: 15.483871;
+    --horizon-body-x: calc(50% + var(--beseder-nav-height) * 70 / 62);
   }
 }

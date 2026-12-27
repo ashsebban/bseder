@@ -1,17 +1,16 @@
 html[data-theme="tzfat"] {
-  --city-day: url("/themes/tzfat/day.svg");
-  --city-night: url("/themes/tzfat/night.svg");
-  --city-sky: url("/themes/tzfat/sky-day.svg");
-  --city-sun: url("/themes/tzfat/sun.svg");
-  --city-moon: url("/themes/tzfat/moon.svg");
-  --city-sun-y: 0.183;
-  --city-moon-y: 0.171;
-  --city-body-size: 0.847;
+  --horizon-day: url("/themes/tzfat/day.svg");
+  --horizon-night: url("/themes/tzfat/night.svg");
+  --horizon-sky: url("/themes/tzfat/sky-day.svg");
+  --horizon-sky-night: url("/themes/tzfat/sky-night.svg");
+  --horizon-sun: url("/themes/tzfat/sun.svg");
+  --horizon-moon: url("/themes/tzfat/moon.svg");
+  --horizon-sun-y: 0.183;
+  --horizon-moon-y: 0.171;
+  --horizon-body-size: 0.847;
 }
-html[data-theme="tzfat"][data-appearance="dark"] { --city-sky: url("/themes/tzfat/sky-night.svg"); }
 @media (min-width: 768px), (orientation: landscape) and (max-height: 540px) {
-  html[data-theme="tzfat"] { --city-day: url("/themes/tzfat/day-wide.svg"); --city-night: url("/themes/tzfat/night-wide.svg"); --city-sky: url("/themes/tzfat/sky-day-wide.svg"); }
-  html[data-theme="tzfat"][data-appearance="dark"] { --city-sky: url("/themes/tzfat/sky-night-wide.svg"); }
+  html[data-theme="tzfat"] { --horizon-day: url("/themes/tzfat/day-wide.svg"); --horizon-night: url("/themes/tzfat/night-wide.svg"); --horizon-sky: url("/themes/tzfat/sky-day-wide.svg"); --horizon-sky-night: url("/themes/tzfat/sky-night-wide.svg"); }
 }
 :is(html[data-theme="tzfat"][data-appearance="light"], [data-preview-theme="tzfat"][data-preview-mode="light"]) {
   --beseder-custom-header: linear-gradient(110deg, #E9F0FC, #FFFFFF);

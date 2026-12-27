@@ -109,9 +109,9 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
           })}
         </div>
 
-        <div className="beseder-header-art min-w-0 flex-1 self-stretch touch-pan-y" aria-hidden="true"
-
-        />
+        <div className="beseder-header-art min-w-0 flex-1 self-stretch touch-pan-y" aria-hidden="true">
+          <span className="beseder-night-sky" />
+        </div>
 
         {/* User avatar + dropdown */}
         <div className="beseder-nav-actions flex shrink-0 items-center gap-2">

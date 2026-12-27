@@ -73,8 +73,6 @@
 .beseder-gallery-art[data-preview-theme="choshen"] { background: var(--choshen-art) center / auto 100% no-repeat, var(--choshen-band); }
 .beseder-gallery-art[data-preview-theme="bigdei kehunah"] { background: var(--kehunah-art) center / auto 100% no-repeat, var(--kehunah-band); }
 .beseder-gallery-art[data-preview-theme="apple & honey"] { background: var(--apple-final-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
-.beseder-gallery-art[data-preview-theme="sukkos"] { background: var(--beseder-custom-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
-.beseder-gallery-art[data-preview-theme="matza"] { background: var(--beseder-custom-art) center / auto 100% no-repeat, var(--beseder-custom-header); }
 
 /* Static endpoints from the current scene files, never the older illustrative icon. */
 .beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="light"] { background: url("/themes/kiddush-day.svg") center / cover no-repeat, var(--gallery-fallback); }
@@ -102,9 +100,9 @@
 .beseder-gallery-art[data-preview-theme="choco b'sakit"][data-preview-mode="light"] { background: url("/themes/shoko-day.svg?v=2") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="choco b'sakit"][data-preview-mode="dark"] { background: url("/themes/shoko-night.svg?v=2") center / cover no-repeat, var(--gallery-fallback); }
 
-/* The city's compact composite contains the approved skyline, sky and celestial body.
+/* The compact picture of a theme with a horizon contains its scene, sky and celestial body.
    Keep its proportions instead of stretching it into a narrow rectangle. */
-.beseder-gallery-art:is([data-preview-theme="jerusalem"],[data-preview-theme="tzfat"],[data-preview-theme="chevron"],[data-preview-theme="tiberias"]) {
+.beseder-gallery-art:is([data-preview-theme="jerusalem"],[data-preview-theme="tzfat"],[data-preview-theme="chevron"],[data-preview-theme="tiberias"],[data-preview-theme="matza"],[data-preview-theme="sukkos"]) {
   background: var(--beseder-custom-art) center / cover no-repeat, var(--beseder-custom-header);
 }
 

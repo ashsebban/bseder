@@ -20,8 +20,20 @@ function read(): Preference {
 export const themes=catalogThemes.map(t=>[t.name,t.light[2],t.dark[2],t.light[0],t.dark[0]] as const);
 const eventName="beseder:appearance";
 const resolvedDark=(p:Preference)=>p.mode==="dark"||(p.mode==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
-// Works out the theme's colors, then saves the result so the next visit can paint it before any JavaScript loads.
+// Switching the same theme between day and night fades slowly (src/themes/day-night.css). Everything else changes at once, and so does
+// a browser that can't fade, someone who asked for less motion, or a switch made with a sheet open on top of the header.
+let fading:Preference|undefined;
 function apply(p:Preference){
+ if(fading){fading=p;return;}
+ const root=document.documentElement;
+ if(!document.startViewTransition||document.hidden||!root.dataset.appearance||root.dataset.theme!==p.theme.toLowerCase()||root.dataset.appearance===(resolvedDark(p)?"dark":"light")
+  ||window.matchMedia("(prefers-reduced-motion: reduce)").matches||document.querySelector(':is([role="dialog"],[role="menu"]):not([inert],[aria-hidden="true"])')){paint(p);return;}
+ fading=p;
+ const fade=document.startViewTransition(()=>{const latest=fading??p;fading=undefined;paint(latest);});
+ fade.ready.catch(()=>{}); // Tapped again before it started: the look is still applied.
+}
+// Works out the theme's colors, then saves the result so the next visit can paint it before any JavaScript loads.
+function paint(p:Preference){
  const theme=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0]!,dark=resolvedDark(p),mode=dark?"dark":"light";
  const root=document.documentElement,name=theme.name.toLowerCase();
  // The sun and moon only slide when the same theme changes between light and dark.
