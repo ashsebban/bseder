@@ -31,6 +31,8 @@ Set as Railway variables on the service: `DATABASE_URL`, `AUTH_SECRET`,
 with Google (removing it later doesn't undo that). Optional: `MAPBOX_ACCESS_TOKEN` (live drive
 times on the Shuls page), `RESEND_API_KEY` (email),
 `SHULGO_API_KEY` (minyan times from ShulGo; without it the app uses GoDaven),
+`MIKVAH_SEARCH_URL` and `MIKVAH_DETAILS_URL` (mikvah.org’s directory; private, see `docs/MIKVAHS.md`; without them the app
+shows only our own list) and `MIKVAH_DIRECTORY_OPEN` (`yes` shows it to everyone, not just admins),
 `GOOGLE_CALENDAR_CLIENT_ID` and `GOOGLE_CALENDAR_CLIENT_SECRET` (showing people their Google
 events; without them the app doesn't offer it).
 

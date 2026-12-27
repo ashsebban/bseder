@@ -3,13 +3,29 @@
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import bcrypt from "bcryptjs";
+import { createServer } from "node:http";
 import { chromium } from "playwright";
 import { BASE, startApp } from "./harness.mjs";
 
 const PASSWORD = "first-password-123";
-let app, db, browser;
-before(async () => { app = await startApp(); db = app.db; browser = await chromium.launch(); });
-after(async () => { await browser?.close(); await app?.stop(); });
+let app, db, browser, directory, working = true;
+const asked = [];
+before(async () => {
+  // Stands in for mikvah.org, whose real addresses are private.
+  directory = createServer((req, res) => {
+    asked.push(req.url);
+    if (!working) { res.writeHead(500); return res.end(); }
+    res.setHeader("Content-Type", "application/json");
+    const row = { id: "7", name: "Test Mikvah of Teaneck", shul: "", type: null, address: "1 Main Street", city: "Teaneck", state: "NJ", country: "United States", latitude: "40.90", longitude: "-74.00" };
+    res.end(JSON.stringify(req.url.startsWith("/near") ? { success: true, result: [row] } : { ...row, success: true, phone1: "201-555-0100", schedule: "Nightly by appointment" }));
+  });
+  await new Promise(resolve => directory.listen(3199, "127.0.0.1", resolve));
+  process.env.MIKVAH_SEARCH_URL = "http://127.0.0.1:3199/near?a={lat}&b={lng}";
+  process.env.MIKVAH_DIRECTORY_OPEN = "yes";
+  process.env.MIKVAH_DETAILS_URL = "http://127.0.0.1:3199/one?id={id}";
+  app = await startApp(); db = app.db; browser = await chromium.launch();
+});
+after(async () => { await browser?.close(); await app?.stop(); directory?.close(); });
 beforeEach(async () => {
   await db.authRateBucket.deleteMany({});
   await db.assignment.deleteMany({});
@@ -36,12 +52,25 @@ async function openFromMenu(page) {
   await page.waitForURL(/\/mikvahs/);
 }
 
-test("a woman sees women's and keilim mikvahs, and none we couldn't check", { timeout: 60000 }, async () => {
+test("a woman finds mikvahs near a place, with details and credit to mikvah.org", { timeout: 60000 }, async () => {
   const page = await signedIn({ gender: "female" });
   await openFromMenu(page);
-  await page.getByRole("heading", { name: "The West Side Mikvah", exact: true }).waitFor();
+  await page.getByRole("button", { name: "Test Mikvah of Teaneck" }).click();
+  await page.getByRole("link", { name: "201-555-0100" }).waitFor();
+  assert.ok(await page.getByText("Powered by mikvah.org").isVisible());
   assert.equal(await page.getByRole("button", { name: "Men", exact: true }).count(), 0);
-  assert.equal(await page.getByText("The Rennert Mikvah").count(), 0);
+  assert.match(asked[0], /^\/near\?a=-?\d+(\.\d{1,2})?&b=-?\d+(\.\d{1,2})?$/, "only a rounded place is sent");
+});
+test("when mikvah.org is down, she sees our own list", { timeout: 60000 }, async () => {
+  working = false;
+  try {
+    const page = await signedIn({ gender: "female" });
+    // A place no other test asked about, since answers are saved for a day.
+    await page.route("**/api/mikvahs", route => route.continue({ postData: JSON.stringify({ lat: 10, lng: 10 }) }));
+    await openFromMenu(page);
+    await page.getByRole("heading", { name: "The West Side Mikvah", exact: true }).waitFor();
+    assert.equal(await page.getByText("The Rennert Mikvah").count(), 0);
+  } finally { working = true; }
 });
 test("a man sees men's and keilim mikvahs", { timeout: 60000 }, async () => {
   const page = await signedIn({ gender: "male" });
