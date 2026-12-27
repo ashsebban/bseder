@@ -1,0 +1,3 @@
+@import "./scene.css";
+html[data-theme="havdalah"][data-appearance="light"] { --room-light: #FAE3BE; }
+html[data-theme="havdalah"][data-appearance="dark"] { --room-light: #4A2F66; }

@@ -1,5 +1,9 @@
 // Every theme, in the order people see them. One with a folder in src/themes is imported here. The rest are still written out below
 // as six colors, in the order [page, card, primary, highlight 1, text, highlight 2], until they get a folder and a second color.
+import kiddush from "../../../themes/kiddush/theme";
+import havdalah from "../../../themes/havdalah/theme";
+import shabbosCandles from "../../../themes/shabbos-candles/theme";
+import challah from "../../../themes/challah/theme";
 import appleHoney from "../../../themes/apple-honey/theme";
 import type { Theme } from "../../../themes/define";
 import chanukah from "../../../themes/chanukah/theme";
@@ -70,34 +74,10 @@ export const catalog: Collection[] = [
   },
   {
     name: "Shabbos", description: "Warmth and holiness", themes: [
-      { name: "Kiddush", description: "Merlot velvet, polished silver and champagne gold", art: true,
-        light: ["#F6EEF3", "#FFF8FB", "#7C2F57", "#C9CFDA", "#45243F", "#DDBD81"],
-        dark: ["#1E1223", "#322036", "#D08AAF", "#D4D9E6", "#F8EBF1", "#E4C483"],
-        change: {
-          light: { "success-solid": "#565E72", "warning-solid": "#B0602A", "missed-solid": "#A8324A" },
-          dark: { "success-solid": "#D4D9E6", "warning-solid": "#F0A060", "missed-solid": "#F08AA0" },
-        } },
-      { name: "Havdalah", description: "Lavender besamim and sacred flame", art: true,
-        light: ["#EFE6F6", "#F5EDF9", "#79549D", "#D3AD91", "#50365F", "#D3AD91"],
-        dark: ["#190D32", "#302047", "#B49AEF", "#F58B63", "#F5E9FF", "#F6D28C"],
-        change: {
-          light: { link: "#664784", "success-solid": "#7A5418", "warning-solid": "#B0582F", "missed-solid": "#A03A5C" },
-          dark: { "success-solid": "#F6D28C", "warning-solid": "#F58B63", "missed-solid": "#E58AA6" },
-        } },
-      { name: "Shabbos Candles", description: "Sun-warmed silver and ivory by day, a home filled with candlelight by night", art: true,
-        light: ["#F9EEDB", "#FFFCF5", "#E1E1D9", "#F2E3C4", "#514A42", "#DCB969"],
-        dark: ["#3F3440", "#352D39", "#FFE0A8", "#51434F", "#FFF5E6", "#FFD28B"],
-        change: {
-          light: { link: "#62533C", "success-solid": "#F5DDA7" },
-          dark: { "on-primary": "#362C36", "progress-track": "#544650", "success-solid": "#FFE0A3" },
-        } },
-      { name: "Challah", description: "Friday kitchen · golden braids, honey wood and blue tiles", art: true,
-        light: ["#F8EEDC", "#FFFAF1", "#8F5A26", "#E3A64F", "#4A3523", "#8EAFCD"],
-        dark: ["#15223A", "#1E2F49", "#DDA35E", "#E3A64F", "#FFF1DC", "#9DBBDA"],
-        change: {
-          light: { "text-quiet": "#615142", link: "#784C20", "success-solid": "#7A4A1C", "warning-solid": "#A86A1E", "missed-solid": "#B0582F" },
-          dark: { "on-primary": "#15223A", "on-selected": "#15223A", "success-solid": "#DDA35E", "warning-solid": "#E2964A", "missed-solid": "#E58C68" },
-        } },
+      kiddush,
+      havdalah,
+      shabbosCandles,
+      challah,
     ],
   },
   {

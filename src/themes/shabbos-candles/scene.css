@@ -12,9 +12,9 @@ html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance] bod
 }
 .beseder-lichter-scene > div { position: absolute; inset: 0; }
 .beseder-lichter-scene > div > svg { display: block; width: 100%; height: 100%; }
-/* The same matte bands lichter.css paints behind the art, one per layer. */
-.beseder-lichter-scene .lichter-day { background: linear-gradient(180deg,#F4E9D7 0 72%,#E7D7BE 73%,#FAF0E0 74% 100%); }
-.beseder-lichter-scene .lichter-night { background: linear-gradient(180deg,#272330 0 72%,#514650 73%,#49424F 74% 100%); opacity: 0; }
+/* The wall behind the art, one color per layer. */
+.beseder-lichter-scene .lichter-day { background: #F4E9D7; }
+.beseder-lichter-scene .lichter-night { background: #2E1D3C; opacity: 0; }
 html[data-appearance="dark"] .beseder-lichter-scene .lichter-night { opacity: 1; }
 
 /* Sun and moon: one sets behind the hills while the other rises. */

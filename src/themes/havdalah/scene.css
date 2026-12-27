@@ -14,10 +14,10 @@ html[data-theme="havdalah"][data-theme-art="custom"] nav[aria-label="Main naviga
    720-wide drawing (the #svgView fragment) so the edges are filled in too. The switch
    to the animation is then invisible. Browsers without #svgView show the centre only. */
 html[data-theme="havdalah"][data-theme-art="custom"][data-appearance="light"] body nav[aria-label="Main navigation"] {
-  background: url("/themes/havdalah-day.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #EDE2F5;
+  background: url("/themes/havdalah/day.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #EDE2F5;
 }
 html[data-theme="havdalah"][data-theme-art="custom"][data-appearance="dark"] body nav[aria-label="Main navigation"] {
-  background: url("/themes/havdalah-night.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #221240;
+  background: url("/themes/havdalah/night.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #221240;
 }
 /* Once the animation is in place it draws its own background. */
 html[data-theme="havdalah"][data-theme-art="custom"][data-appearance] body nav[aria-label="Main navigation"]:has(.beseder-havdalah-scene[data-inline-ready="true"]) {
@@ -147,35 +147,10 @@ html[data-appearance="light"] .beseder-havdalah-scene .hv-tea { opacity: 0; anim
 
 html[data-celestial-motion="off"] .beseder-havdalah-scene :is(.havdalah-night, .hv-celestial, .hv-star, .hv-door, .hv-shelf, .hv-place, .hv-hour, .hv-min, .hv-city, .hv-cast, .hv-wine, .hv-flame, .hv-glow, .hv-lit-on, .hv-glint) { transition: none !important; }
 html[data-celestial-motion="off"] .beseder-havdalah-scene * { animation: none !important; }
-html[data-theme="havdalah"][data-celestial-motion="off"] nav[aria-label="Main navigation"] .beseder-nav-brand>span { transition: none !important; }
 html[data-celestial-motion="off"][data-appearance="dark"] .beseder-havdalah-scene .hv-aroma { opacity: .5; }
 @media (prefers-reduced-motion: reduce) {
   .beseder-havdalah-scene :is(.havdalah-night, .hv-celestial, .hv-star, .hv-door, .hv-shelf, .hv-place, .hv-hour, .hv-min, .hv-city, .hv-cast, .hv-wine, .hv-flame, .hv-glow, .hv-lit-on, .hv-glint) { transition: none !important; }
   .beseder-havdalah-scene * { animation: none !important; }
-  html[data-theme="havdalah"] nav[aria-label="Main navigation"] .beseder-nav-brand>span { transition: none !important; }
   html[data-appearance="dark"] .beseder-havdalah-scene .hv-aroma { opacity: .5; }
 }
-
-/* Keep the app name legible over the wall. Going back to day, it changes only
-   once the sun is up, so it never sits dark-on-dark over the night scene. */
-html[data-theme="havdalah"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-havdalah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #50365F; text-shadow: 0 0 4px #F1E8F8, 0 0 10px #F1E8F8; transition: color .5s 1.4s, text-shadow .5s 1.4s; }
-html[data-theme="havdalah"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-havdalah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #F5E9FF; text-shadow: 0 0 5px #1B0E35, 0 0 10px #1B0E35; transition: color .6s, text-shadow .6s; }
-
-/* Havdalah colours follow the scene: lavender and plum by day; deep violet with
-   candle gold at night. Status colours come from the ritual set itself, so the
-   illustration's palette is the app's palette: done = candle gold, missed = the
-   wine in the cup, due soon = the flame, secondary chips = silver-lavender.
-   All text pairs meet WCAG AA 4.5:1.
-   (!important because the theme engine writes these as inline styles.) */
-html[data-theme="havdalah"][data-appearance="light"],[data-preview-theme="havdalah"][data-preview-mode="light"] {
-  --shabbos-nav: linear-gradient(120deg,#E7C98E,#F4E2BC);
-  --shabbos-secondary: linear-gradient(120deg,#E3DEF0,#F4F1FA);
-}
-html[data-theme="havdalah"][data-appearance="dark"],[data-preview-theme="havdalah"][data-preview-mode="dark"] {
-  --shabbos-secondary: linear-gradient(120deg,#2F2450,#3B2E62);
-}
-
-
-html[data-theme="havdalah"][data-appearance] .theme-secondary { color: rgb(var(--color-secondary)); }
-html[data-theme="havdalah"][data-appearance] :is(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) { color: rgb(var(--color-warning-strong)); }
 html[data-appearance] .beseder-havdalah-scene :is(.hv-star, .hv-flame) { transition-timing-function: cubic-bezier(.22,.78,.26,1); }

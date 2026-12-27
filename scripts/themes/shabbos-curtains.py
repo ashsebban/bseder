@@ -1,4 +1,4 @@
-"""Hangs the curtains in the four Shabbos rooms, and paints the Kiddush room.
+"""Hangs the curtains in the four Shabbos rooms, and paints the walls of two of them.
 
 The rooms (Kiddush, Havdalah, Shabbos Candles, Challah) share one window, so they share one pair of curtains: full length, on a rod,
 swept to the side and tied. Each room has them in its own color. This edits the finished drawings in place, and running it again
@@ -12,14 +12,14 @@ BOTTOM = 107  # the window sill
 
 # drawing: (how high the rod hangs, cloth, its folds, its light edge, the tie and the rod, a stripe near the hem or nothing)
 ROOMS = {
-    "kiddush-day": (-58, "#DDA9C0", "#C98BA8", "#EFC9D9", "#8E3A63", ""),
-    "kiddush-night": (-58, "#8A3A62", "#6B2A4D", "#A9527C", "#E4C483", ""),
-    "havdalah-day": (-8, "#C3ACE3", "#A98FD0", "#DDCDF2", "#79549D", ""),
-    "havdalah-night": (-8, "#5A3F94", "#432C76", "#7558B4", "#F6D28C", ""),
-    "shabbos/lichter/day": (-58, "#FFFFFF", "#F1E7D4", "#FFFFFF", "#D9B25F", ""),
-    "shabbos/lichter/night": (-58, "#7A4C74", "#623A5F", "#97678F", "#FFD28B", ""),
-    "challah-day": (-12, "#FFFFFF", "#DCE6F0", "#FFFFFF", "#5F8DB8", "#5F8DB8"),
-    "challah-night": (-12, "#4A6A95", "#38557D", "#6685AF", "#E3B26E", "#9DBBDA"),
+    "kiddush/day": (-58, "#DDA9C0", "#C98BA8", "#EFC9D9", "#8E3A63", ""),
+    "kiddush/night": (-58, "#8A3A62", "#6B2A4D", "#A9527C", "#E4C483", ""),
+    "havdalah/day": (-8, "#C3ACE3", "#A98FD0", "#DDCDF2", "#79549D", ""),
+    "havdalah/night": (-8, "#5A3F94", "#432C76", "#7558B4", "#F6D28C", ""),
+    "shabbos-candles/day": (-58, "#FFFFFF", "#F1E7D4", "#FFFFFF", "#D9B25F", ""),
+    "shabbos-candles/night": (-58, "#7A4C74", "#623A5F", "#97678F", "#FFD28B", ""),
+    "challah/day": (-12, "#FFFFFF", "#DCE6F0", "#FFFFFF", "#5F8DB8", "#5F8DB8"),
+    "challah/night": (-12, "#4A6A95", "#38557D", "#6685AF", "#E3B26E", "#9DBBDA"),
 }
 
 
@@ -63,9 +63,16 @@ ROSE = {
     "#FFF8DF": "#FFFFFF", "#FFE5B3": "#FFE3EC", "#FFFDF0": "#FFFFFF", "#FFE4AD": "#FFE3EC", "#FFF3CA": "#FFFFFF", "#FFF5D6": "#FFFFFF",  # the light from the window
 }
 
+# The candlelit room at night: plum walls and a lilac cloth, like the page under them, instead of gray. The candles use none of these colors.
+PLUM = {
+    "#342D3C": "#462B5C", "#2A2434": "#38224B", "#211F2C": "#2A1938",  # the wall
+    "#A59B92": "#B79CC0", "#786E72": "#87689A", "#524A57": "#573C6E", "#49424F": "#46305A",  # the tablecloth
+    "#534953": "#5A3D70", "#81737A": "#8E6EA3",  # moldings and trim
+}
+
 # Small repairs, in whichever drawing has them.
 FIXES = {
-    "translate(192 71) scale(.54)": "translate(206 71) scale(.54)",  # Kiddush: the sign on the wall touched the app's name
+    "translate(206 71) scale(.54)": "translate(228 70) scale(.54)",  # Kiddush: the sign on the wall was behind the app's name
     '<circle cx="338" cy="34" r="8.5" fill="#FFF3CF" /><circle cx="342.5" cy="31" r="7.6" fill="#081226" />':  # Challah: a real crescent, not a dark disc
         '<path d="M337.6 25.5A8.5 8.5 0 1 0 346.4 35.2A7.4 7.4 0 0 1 337.6 25.5Z" fill="#FFF3CF" />',
 }
@@ -75,8 +82,7 @@ def main():
     for name in ROOMS:
         path = THEMES / f"{name}.svg"
         svg = hang(name, path.read_text())
-        if name == "kiddush-day":
-            for old, new in ROSE.items(): svg = svg.replace(old, new)
+        for old, new in {"kiddush/day": ROSE, "shabbos-candles/night": PLUM}.get(name, {}).items(): svg = svg.replace(old, new)
         for old, new in FIXES.items(): svg = svg.replace(old, new)
         path.write_text(svg)
 

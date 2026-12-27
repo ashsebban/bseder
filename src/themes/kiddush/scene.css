@@ -14,10 +14,10 @@ html[data-theme="kiddush"][data-theme-art="custom"] nav[aria-label="Main navigat
    720-wide drawing (the #svgView fragment) so the edges are filled in too. The switch
    to the animation is then invisible. Browsers without #svgView show the centre only. */
 html[data-theme="kiddush"][data-theme-art="custom"][data-appearance="light"] body nav[aria-label="Main navigation"] {
-  background: url("/themes/kiddush-day.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #F6EEF3;
+  background: url("/themes/kiddush/day.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #F6EEF3;
 }
 html[data-theme="kiddush"][data-theme-art="custom"][data-appearance="dark"] body nav[aria-label="Main navigation"] {
-  background: url("/themes/kiddush-night.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #1E1223;
+  background: url("/themes/kiddush/night.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #1E1223;
 }
 /* Once the animation is in place it draws its own background. */
 html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] body nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) {
@@ -32,7 +32,7 @@ html[data-theme="kiddush"][data-theme-art="custom"][data-appearance] nav[aria-la
 }
 .beseder-kiddush-scene > div { position: absolute; inset: 0; }
 .beseder-kiddush-scene > div > svg { display: block; width: 100%; height: 100%; }
-.beseder-kiddush-scene .kiddush-day { background: #F6EEF3; }
+.beseder-kiddush-scene .kiddush-day { background: #F4E4EC; }
 .beseder-kiddush-scene .kiddush-night { background: #1E1223; opacity: 0; }
 html[data-appearance="dark"] .beseder-kiddush-scene .kiddush-night { opacity: 1; }
 
@@ -96,29 +96,7 @@ html[data-appearance="dark"] .beseder-kiddush-scene .kd-twinkle { animation: kd-
 
 html[data-celestial-motion="off"] .beseder-kiddush-scene :is(.kiddush-night, .kd-celestial, .kd-face, .kd-cup, .kd-shadow, .kd-lit, .kd-bulb, .kd-glow, .kd-neigh, .kd-glint) { transition: none !important; }
 html[data-celestial-motion="off"] .beseder-kiddush-scene * { animation: none !important; }
-html[data-theme="kiddush"][data-celestial-motion="off"] nav[aria-label="Main navigation"] .beseder-nav-brand>span { transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .beseder-kiddush-scene :is(.kiddush-night, .kd-celestial, .kd-face, .kd-cup, .kd-shadow, .kd-lit, .kd-bulb, .kd-glow, .kd-neigh, .kd-glint) { transition: none !important; }
   .beseder-kiddush-scene * { animation: none !important; }
-  html[data-theme="kiddush"] nav[aria-label="Main navigation"] .beseder-nav-brand>span { transition: none !important; }
 }
-
-/* Keep the app name legible over the wall. Going back to day it changes only
-   once the room is light again, so it never sits dark-on-dark. */
-html[data-theme="kiddush"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #45243F; text-shadow: 0 0 4px #F6EEF3, 0 0 10px #F6EEF3; transition: color .5s 2.4s, text-shadow .5s 2.4s; }
-html[data-theme="kiddush"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-kiddush-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #F8EBF1; text-shadow: 0 0 5px #1E1223, 0 0 10px #1E1223; transition: color .6s, text-shadow .6s; }
-
-/* Kiddush colours: merlot and silver, with gold only in the header art. Status colours: done = silver, missed = a redder wine
-   (so it stands apart from the merlot buttons), due soon = amber,
-   secondary chips = silver. All text pairs meet WCAG AA 4.5:1.
-   (!important because the theme engine writes these as inline styles.) */
-html[data-theme="kiddush"][data-appearance="dark"],[data-preview-theme="kiddush"][data-preview-mode="dark"] {
-  --shabbos-secondary: linear-gradient(120deg,#2E2A3A,#3A3548);
-}
-
-
-html[data-theme="kiddush"][data-appearance] .theme-secondary { color: rgb(var(--color-secondary)); }
-/* A done checkmark is a polished silver medallion with a plum tick, like the cup. */
-html[data-theme="kiddush"][data-appearance] button[aria-pressed="true"].bg-success { background: linear-gradient(120deg,#AEB6C6,#F4F6FB 48%,#C9CFDA); border-color: #8E95A6; }
-html[data-theme="kiddush"][data-appearance] button[aria-pressed="true"].bg-success > svg { color: #45243F; }
-html[data-theme="kiddush"][data-appearance] :is(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) { color: rgb(var(--color-warning-strong)); }

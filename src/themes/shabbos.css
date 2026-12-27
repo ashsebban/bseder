@@ -1,0 +1,32 @@
+/* What the four Shabbos rooms share. Each room's moving header is the scene.css beside its form, and its curtains come from
+   scripts/themes/shabbos-curtains.py. */
+/* The app's name sits on a small card, so it never has to be read over a curtain. */
+html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-theme-art="custom"] nav[aria-label="Main navigation"] :is(.beseder-nav-brand,.beseder-nav-links,.beseder-nav-actions) { position: relative; z-index: 2; }
+html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-brand { border-radius: 10px; padding: 5px 8px 4px 5px; background: rgb(var(--color-surface) / .9); }
+@media (min-width: 768px) {
+  html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-links { border-radius: 10px; background: rgb(var(--color-surface) / .9); }
+}
+/* The room's light falls on the page: each room gives --room-light. */
+html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-appearance] body { background: radial-gradient(ellipse 100% 420px at 50% 0, var(--room-light), transparent) fixed, rgb(var(--color-canvas)); }
+html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-appearance] .min-h-screen.bg-canvas { background: transparent; }
+
+/* Today's progress as the thing on the table: a cup that fills, a candle that lights, a challah that bakes. */
+html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-appearance] .beseder-choshen-daily { display: flex; background: rgb(var(--color-surface)); }
+html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-appearance] .beseder-choshen-gems { display: none; }
+.beseder-kiddush-cup { display:none; }
+.beseder-kiddush-cup-bowl { position:absolute; inset:6px 3px 5px; background:linear-gradient(90deg,#959BAC,#F7F8FA 27%,#C1C6D1 60%,#8F96A7); border:1px solid #9DA3AE; border-radius:3px 3px 18% 18% / 3px 3px 8% 8%; overflow:hidden; clip-path:polygon(0 0,100% 0,88% 100%,12% 100%); }
+.beseder-kiddush-cup-liquid { position:absolute; bottom:0; inset-inline:0; background:var(--kiddush-liquid); border-top:2px solid #F1B9CF; transition:height .65s cubic-bezier(.2,.65,.25,1); }
+.beseder-kiddush-cup-liquid[data-empty="true"] { border-top:0; }
+.beseder-kiddush-cup-reflection { position:absolute; inset:5px 12% 10%; background:linear-gradient(90deg,#FFFFFF6A,transparent 20%,transparent 73%,#FFFFFF35); border-radius:inherit; pointer-events:none; }
+.beseder-kiddush-cup-rim { position:absolute; top:2px; left:3px; right:3px; height:8px; border-radius:50%; border:2px solid #BFC7D4; background:linear-gradient(90deg,#8C94A5,#F7F8FB,#A0A7B7); }
+.beseder-kiddush-cup-engraving { position:absolute; inset:16px 8px 22px; pointer-events:none; border-top:3px double #8D97A7; border-bottom:3px double #8D97A7; border-radius:0 0 12% 12%; opacity:.8; }
+.beseder-kiddush-cup-foot { display:none; }
+@media(prefers-reduced-motion:reduce){.beseder-kiddush-cup-liquid { transition:none; }}
+.beseder-shabbos-flame,.beseder-challah-progress { display:none; }
+.beseder-shabbos-flame-light { transform-origin:50% 44%; transition:opacity .45s,transform .45s; }
+.beseder-challah-segment { transition:fill .4s; }
+html[data-theme="kiddush"] .beseder-kiddush-cup-bowl { inset:7px 3px 13px; clip-path:polygon(0 0,100% 0,84% 72%,75% 100%,25% 100%,16% 72%); }
+html[data-theme="kiddush"] .beseder-kiddush-cup-foot { display:block; bottom:5px; left:19%; right:19%; height:9px; border-radius:3px 3px 50% 50%; }
+html[data-theme="kiddush"] .beseder-kiddush-cup { display: block; position: relative; width: clamp(48px,18vw,70px); height: 88px; flex-shrink: 0; }
+html:is([data-theme="havdalah"],[data-theme="shabbos candles"]) .beseder-shabbos-flame { display: block; width: 64px; height: 84px; flex-shrink: 0; }
+html[data-theme="challah"] .beseder-challah-progress { display: block; width: 80px; height: 64px; flex-shrink: 0; }

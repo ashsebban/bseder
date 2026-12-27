@@ -15,10 +15,10 @@ html[data-theme="challah"][data-theme-art="custom"] nav[aria-label="Main navigat
    720-wide drawing (the #svgView fragment) so the edges are filled in too. The switch
    to the animation is then invisible. Browsers without #svgView show the centre only. */
 html[data-theme="challah"][data-theme-art="custom"][data-appearance="light"] body nav[aria-label="Main navigation"] {
-  background: url("/themes/challah-day.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #F6EAD3;
+  background: url("/themes/challah/day.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #F6EAD3;
 }
 html[data-theme="challah"][data-theme-art="custom"][data-appearance="dark"] body nav[aria-label="Main navigation"] {
-  background: url("/themes/challah-night.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #1F3047;
+  background: url("/themes/challah/night.svg#svgView(viewBox(-2880,0,6480,150))") center / auto 100% no-repeat, #1F3047;
 }
 /* Once the animation is in place it draws its own background. */
 html[data-theme="challah"][data-theme-art="custom"][data-appearance] body nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) {
@@ -119,35 +119,3 @@ html[data-celestial-motion="off"] .beseder-challah-scene .cs-steam { opacity: .4
   .beseder-challah-scene * { animation: none !important; }
   .beseder-challah-scene .cs-steam { opacity: .4; }
 }
-
-/* Keep the app name legible over the wall. It changes only once the kitchen
-   has changed (after sunset going to dark, once it is light going to day),
-   so it never sits light-on-light or dark-on-dark. */
-html[data-theme="challah"][data-theme-art="custom"][data-appearance="light"] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #4A3523; text-shadow: 0 0 4px #F8EEDC, 0 0 10px #F8EEDC; transition: color .4s 1.1s, text-shadow .4s 1.1s; }
-html[data-theme="challah"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]:has(.beseder-challah-scene[data-inline-ready="true"]) .beseder-nav-brand>span { color: #FFF1DC; text-shadow: 0 0 5px #1A2940, 0 0 10px #1A2940; transition: color .4s 2.7s, text-shadow .4s 2.7s; }
-
-/* Challah colours follow the kitchen: cream and honey wood by day; moonlit navy
-   with baked-crust amber at night, deeper than butter yellow (replaces the older
-   brown night palette). */
-html[data-theme="challah"][data-appearance="dark"],[data-preview-theme="challah"][data-preview-mode="dark"] {
-  --shabbos-canvas: radial-gradient(ellipse at 50% 0%,#F1C7891A,transparent 60%),linear-gradient(160deg,#15223A,#1B2B46);
-  --beseder-custom-feature: #1E2F49;
-  --shabbos-primary: linear-gradient(115deg,#C8873F,#DDA35E);
-  --shabbos-primary-ink: #15223A;
-  --shabbos-progress: linear-gradient(90deg,#D99A4E,#F1C789);
-  --shabbos-nav: linear-gradient(120deg,#C8873F,#DDA35E);
-  --shabbos-secondary: linear-gradient(120deg,#2C4566,#3A5677);
-}
-html[data-theme="challah"][data-appearance="light"],[data-preview-theme="challah"][data-preview-mode="light"] {
-  --shabbos-canvas: radial-gradient(ellipse at 50% 0%,#FCE3B640,transparent 60%),linear-gradient(160deg,#F8EEDC,#F4E7D0);
-  --beseder-custom-feature: #FFFAF1;
-  --shabbos-progress: linear-gradient(90deg,#9A632C,#D08A42);
-  --shabbos-secondary: linear-gradient(120deg,#D6E2EE,#EEF3F8);
-}
-
-
-html[data-theme="challah"][data-appearance] .theme-secondary { color: rgb(var(--color-secondary)); }
-/* At night a done checkmark is baked crust with a navy tick, so the tick stays legible. */
-html[data-theme="challah"][data-appearance="dark"] button[aria-pressed="true"].bg-success { background: linear-gradient(120deg,#C8873F,#DDA35E); border-color: #C8873F; }
-html[data-theme="challah"][data-appearance="dark"] button[aria-pressed="true"].bg-success > svg { color: #15223A; }
-html[data-theme="challah"][data-appearance] :is(.text-orange-500,.text-orange-600,.text-amber-500,.text-amber-600) { color: rgb(var(--color-warning-strong)); }

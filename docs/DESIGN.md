@@ -82,6 +82,9 @@ pictures with a sky, where the sun sets and the moon rises: the Four Holy Cities
 `scripts/themes/city-skies.py`), and the Chagim (`scripts/themes/chagim.py`). The sun and moon are
 flat, one color and small, like the drawings they hang over.
 
+`src/themes/shabbos.css` is for the four Shabbos rooms. Their curtains and walls come from `scripts/themes/shabbos-curtains.py`, and
+their ten little pictures are copied out of their own drawings by `scripts/themes/shabbos-counters.py`. The shape of the candles stays as it is.
+
 **Switching between day and night.** The header fades from one to the other by itself (`src/themes/day-night.css`), so a new theme
 needs nothing. A theme whose header moves on its own, such as a setting sun, goes on the list in that file so it isn't faded twice.
 
