@@ -1,4 +1,5 @@
 import type { Goal } from "../../goals/types/goal";
+import { isGoalApplicableOnDate } from "../../goals/lib/goal-applicability";
 import {
   createDayAssignmentId,
   type DayAssignment,
@@ -15,6 +16,19 @@ export function resolveAssignmentsForAction(
   const sessionGroupId = parseSessionGroupActionId(actionId);
   if (sessionGroupId) return getSessionGroupAssignments(assignments, sessionGroupId);
   return assignments.filter((assignment) => assignment.id === actionId);
+}
+
+/**
+ * The days to mark as skipped when these rows are taken off the planner. Without the mark, a repeating goal
+ * fills its day in again, even one that had been given a time.
+ */
+export function daysToSkip(goal: Goal | undefined, rows: DayAssignment[]): string[] {
+  const days = new Set<string>();
+  for (const a of rows) {
+    if (a.replacedAutoDate) days.add(a.replacedAutoDate);
+    if (a.generated || (goal && isGoalApplicableOnDate(goal, a.date, { mode: "auto" }))) days.add(a.date);
+  }
+  return [...days];
 }
 
 export function sumAssignmentAmounts(assignments: DayAssignment[], fallbackAmount: number): number {

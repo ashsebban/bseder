@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import {
   applyQuantifiedAssignmentCompletion,
+  daysToSkip,
   reopenCollapsedSessionGroupAsSingleAssignment,
   resolveAssignmentsForAction,
   suggestedAssignmentAmount,
@@ -208,4 +209,14 @@ test("reopening a collapsed completed session group recombines it into one incom
       },
     ],
   );
+});
+
+test("taking a repeating goal off a day marks the day skipped, even once it has a time", () => {
+  const daily = makeGoal({ cadence: "daily", type: "binary" });
+  const thursday = makeGoal({ cadence: "weekly", type: "binary", activeDays: ["Thu"] });
+  const timed = makeAssignment({ scheduledTime: "08:00" }); // Thursday
+  assert.deepEqual(daysToSkip(daily, [timed]), ["2026-03-05"]);
+  assert.deepEqual(daysToSkip(thursday, [timed]), ["2026-03-05"]);
+  assert.deepEqual(daysToSkip(thursday, [makeAssignment({ date: "2026-03-06", replacedAutoDate: "2026-03-05" })]), ["2026-03-05"]);
+  assert.deepEqual(daysToSkip(makeGoal({ cadence: "one-time", type: "binary" }), [timed]), []);
 });

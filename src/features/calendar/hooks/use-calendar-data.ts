@@ -20,6 +20,7 @@ import { computeRemainingCapacity } from "@/features/planner/lib/assignment-rule
 import { computePeriodKey } from "@/features/planner/lib/period-key";
 import {
   applyQuantifiedAssignmentCompletion,
+  daysToSkip,
   reopenCollapsedSessionGroupAsSingleAssignment,
   resolveAssignmentsForAction,
   suggestedAssignmentAmount,
@@ -384,13 +385,8 @@ export function useCalendarData({
     );
     setDayAssignments((prev) => {
       const filtered = prev.filter((a) => !assignmentIdsToRemove.has(a.id));
-      const skipDates = new Set<string>();
-      for (const a of assignmentsToRemove) {
-        if (a.replacedAutoDate) skipDates.add(a.replacedAutoDate);
-        if (a.generated) skipDates.add(a.date);
-      }
-      const skipRecords = [...skipDates]
-        .filter((date) => !filtered.some((a) => a.goalId === goalId && a.date === date && a.skipped))
+      const skipRecords = daysToSkip(goal, assignmentsToRemove)
+        .filter((date) => !filtered.some((a) => a.goalId === goalId && a.date === date))
         .map((date): DayAssignment => ({
           id: createDayAssignmentId(),
           goalId,

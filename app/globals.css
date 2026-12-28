@@ -194,7 +194,7 @@ html[data-appearance="dark"] .text-purple-700,
 html[data-appearance="dark"] .text-purple-800 { color: rgb(var(--color-brand)); }
 html[data-appearance="dark"] :is(input,select,textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]) { color: rgb(var(--color-text)); }
 html[data-appearance="dark"] :is(input,textarea)::placeholder { color: rgb(var(--color-text-subtle)); opacity: 1; }
-html[data-appearance="dark"] :focus-visible { outline: 2px solid rgb(var(--color-brand)); outline-offset: 2px; }
+html[data-appearance="dark"] :focus-visible:not([tabindex="-1"]) { outline: 2px solid rgb(var(--color-brand)); outline-offset: 2px; }
 html[data-appearance="dark"] .bg-brand:is(.text-white,.text-onBrand) { color: rgb(var(--color-brand-foreground)); }
 
 /* Coordinated decorative accents, separate from semantic status colors. */

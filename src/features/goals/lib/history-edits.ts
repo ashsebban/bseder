@@ -39,6 +39,16 @@ export function weeklyDates(goal: Goal, today: Date, page: number) {
     toIsoDate(addDays(today, -offset - 7 * (page * 4 + 3 - i))),
   );
 }
+/** A goal for one day of the week, such as Havdalah. */
+export const isOnceAWeek = (g: Goal) => g.cadence === "weekly" && g.type === "binary" && g.activeDays?.length === 1;
+/**
+ * The day that counts now for a once-a-week goal: its last one, until the next one comes. On Monday that is
+ * last Saturday's Havdalah, not next Saturday's. Undefined when it wasn't due (not started yet, or excused).
+ */
+export function currentWeekly(goal: Goal, today: Date): string | undefined {
+  const date = weeklyDates(goal, today, 0)[3];
+  return (goal.startDate && date < goal.startDate) || (goal.endDate && date > goal.endDate) || exempt(goal, date) ? undefined : date;
+}
 export function records(g: Goal, rows: Row[]) {
   return [
     ...new Set([
