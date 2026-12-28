@@ -1,5 +1,5 @@
 import { HebrewCalendar, HDate, months, flags } from "@hebcal/core";
-import { parseIsoDate, toIsoDate, todayIso, startOfDay, startOfWeek, endOfWeek, startOfMonth, addDays } from "@/lib/date";
+import { parseIsoDate, toIsoDate, todayIso, startOfDay, startOfWeek, startOfMonth, addDays } from "@/lib/date";
 import type { Goal, GoalCadence } from "@/features/goals/types/goal";
 import { computePeriodKey } from "@/features/planner/lib/period-key";
 import type { DayAssignment } from "@/features/planner/lib/day-assignment-store";
@@ -61,17 +61,6 @@ export function effectiveOnMiss(goal: Goal): "ignore" | "track" {
   if (goal.onMiss) return goal.onMiss;
   if (goal.ifUnfinished === "track-failure" || goal.ifUnfinished === "backlog" || goal.ifUnfinished === "kill-streak") return "track";
   return "ignore";
-}
-
-export function effectiveKillOnMiss(goal: Goal): boolean {
-  if (goal.killOnMiss !== undefined) return goal.killOnMiss;
-  return goal.ifUnfinished === "kill-streak";
-}
-
-export function effectiveCarryover(goal: Goal): "drop" | "rollover" | "backlog" {
-  if (goal.carryover) return goal.carryover;
-  if (goal.ifUnfinished === "backlog") return "backlog";
-  return "drop";
 }
 
 /**
@@ -489,7 +478,7 @@ export function getPeriodBoundsForCadenceAndDate(
  * For non-daily goals: sums completions across ALL goal-periods within the view period.
  *
  * Pass referenceDate to resolve period bounds relative to a specific date (e.g. selectedDate
- * in the GoalTray). Defaults to today when omitted — Goals page behavior is unchanged.
+ * in the goals drawer). Defaults to today when omitted — Goals page behavior is unchanged.
  *
  * This is the single canonical implementation — do not re-implement this scaling elsewhere.
  */
@@ -662,53 +651,6 @@ export function computeActiveGoalStreaks(goals: Goal[], today: Date): GoalStreak
       }
       return a.title.localeCompare(b.title);
     });
-}
-
-export function computeBestStreak(goals: Goal[], today: Date): GoalStreakSummary | null {
-  return computeActiveGoalStreaks(goals, today)[0] ?? null;
-}
-
-/**
- * Returns true if a kill-streak daily binary goal's streak was already broken
- * before the given date — i.e., the most recent applicable day before `date`
- * was not completed. Used to suppress new planner slots when the streak is gone.
- *
- * Returns false for goals that are not daily binary kill-streak goals, or when
- * no previous applicable day exists (first day of the goal).
- */
-export function wasStreakBrokenBefore(goal: Goal, date: Date): boolean {
-  if (!effectiveKillOnMiss(goal) || goal.type !== "binary" || goal.cadence !== "daily") {
-    return false;
-  }
-  const completed = new Set(goal.completedDates ?? []);
-  const activeDayKeys: string[] = goal.activeDays ?? [...DAY_KEYS];
-  const rangeStart = new Date(date.getFullYear() - 1, 0, 1);
-  const excluded = buildExcludedDates(
-    rangeStart,
-    date,
-    goal.excludes?.categories ?? [],
-    goal.excludes?.individual ?? [],
-  );
-
-  const cursor = new Date(date);
-  cursor.setDate(cursor.getDate() - 1);
-  for (let i = 0; i < 60; i++) {
-    const dayKey = DAY_KEYS[cursor.getDay()];
-    const dateStr = toIsoDate(cursor);
-    if (goal.startDate && dateStr < goal.startDate) return false;
-    if (!activeDayKeys.includes(dayKey) || excluded.has(dateStr)) {
-      cursor.setDate(cursor.getDate() - 1);
-      continue;
-    }
-    return !completed.has(dateStr);
-  }
-  return false;
-}
-
-/** Percentage progress for quantified goals with a target. Returns 0 if no target. */
-export function computeSimpleProgressPercent(goal: Goal): number {
-  if (goal.current === undefined || goal.target === undefined || goal.target === 0) return 0;
-  return Math.round((goal.current / goal.target) * 100);
 }
 
 /** Build the subtitle/detail string displayed next to a goal's title in GoalRow. */

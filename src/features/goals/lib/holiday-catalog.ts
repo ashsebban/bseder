@@ -10,8 +10,6 @@ export const HOLIDAY_CATEGORIES = [
   { key: "Chanukah", label: "Chanukah" },
 ] as const;
 
-export type HolidayCategory = (typeof HOLIDAY_CATEGORIES)[number]["key"];
-
 /** Individual holidays grouped for Layer 2 */
 export interface HolidayItem {
   key: string;         // stable identifier used in goal.excludes.individual
@@ -114,26 +112,4 @@ export function getIndividualKeysForCategories(categories: string[]): string[] {
     }
   }
   return keys;
-}
-
-/** Given a set of selected individual keys, return which categories are fully/partially selected */
-export function getCategorySelectionState(
-  individualKeys: string[],
-  categories: string[],
-): Record<string, "full" | "partial" | "none"> {
-  const result: Record<string, "full" | "partial" | "none"> = {};
-  for (const cat of categories) {
-    const members = HOLIDAY_GROUPS.flatMap((g) =>
-      g.items.filter((i) => i.categories.includes(cat)).map((i) => i.key),
-    );
-    if (members.length === 0) {
-      result[cat] = "none";
-      continue;
-    }
-    const selectedCount = members.filter((k) => individualKeys.includes(k)).length;
-    if (selectedCount === 0) result[cat] = "none";
-    else if (selectedCount === members.length) result[cat] = "full";
-    else result[cat] = "partial";
-  }
-  return result;
 }

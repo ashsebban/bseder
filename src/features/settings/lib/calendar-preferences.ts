@@ -91,12 +91,3 @@ export function saveCalendarPreferencesToStorage(
     // Ignore localStorage failures.
   }
 }
-
-export function clearCalendarPreferencesStorage(storageScope: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.removeItem(getScopedCalendarPreferencesStorageKey(storageScope));
-  } catch {
-    // Ignore localStorage failures.
-  }
-}

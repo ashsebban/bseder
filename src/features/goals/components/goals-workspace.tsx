@@ -21,33 +21,12 @@ import { getGoalOccurrenceDateForPlannerDate } from "@/features/calendar/lib/goa
 import { fastYearProgress } from "@/features/goals/lib/fast-days";
 import { FAST_GOAL_ID, isGoalApplicableOnDate } from "@/features/goals/lib/goal-applicability";
 import { NewGoalForm } from "@/features/goals/components/new-goal-form";
-import { ProjectGoalCard } from "@/features/goals/components/project-goal-card";
 import type { Milestone } from "@/features/goals/types/goal";
-import {
-  computeRollupProgress,
-  computeCrossperiodProgress,
-  buildExcludedDates,
-  getPeriodBoundsForCadence,
-  getPeriodBoundsForCadenceAndDate,
-} from "@/features/goals/lib/goal-progress";
+import { computeRollupProgress, computeCrossperiodProgress, buildExcludedDates, getPeriodBoundsForCadence } from "@/features/goals/lib/goal-progress";
 import { endOfWeek, parseIsoDate, startOfDay, startOfWeek, toIsoDate } from "@/lib/date";
-import {
-  GOALS_STORAGE_UPDATED_EVENT,
-  loadGoals,
-  saveGoals,
-  type GoalsStorageUpdatedDetail,
-} from "@/features/goals/lib/goal-store";
-import {
-  DAY_ASSIGNMENTS_STORAGE_UPDATED_EVENT,
-  loadDayAssignments,
-  saveDayAssignments,
-  getPersistableDayAssignments,
-  type DayAssignmentsStorageUpdatedDetail,
-  type DayAssignment,
-} from "@/features/planner/lib/day-assignment-store";
+import { saveDayAssignments } from "@/features/planner/lib/day-assignment-store";
 import { materializePlannerWeekAssignments } from "@/features/planner/lib/materialize-goal-assignments";
 import { setBinaryCompletion,isBinaryOccurrenceComplete } from "@/features/goals/lib/goal-completion";
-import { getAssignmentOccurrenceDate } from "@/features/calendar/lib/goal-day";
 import { getDailyBacklogEntries } from "@/features/goals/lib/daily-backlog";
 import type { Goal, GoalCadence } from "@/features/goals/types/goal";
 import type { RollupProgress } from "@/features/goals/lib/goal-progress";

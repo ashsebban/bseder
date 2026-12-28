@@ -72,19 +72,3 @@ export function dispatchScopedStorageEvent<T>(eventName: string, detail: T): voi
 
   window.setTimeout(dispatch, 0);
 }
-
-export function clearScopedJson({
-  baseKey,
-  storageScope,
-}: {
-  baseKey: string;
-  storageScope: string;
-}): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    localStorage.removeItem(buildScopedStorageKey(baseKey, storageScope));
-    return true;
-  } catch {
-    return false;
-  }
-}

@@ -56,6 +56,15 @@ test("Goals, Calendar, Settings and the shared buttons only use named colors", (
   for (const file of files) readFileSync(file, "utf8").split("\n").forEach((line, i) =>
     assert.doesNotMatch(line, fixed, `${file}:${i + 1} has a fixed color. Use a name from docs/DESIGN.md, such as bg-surface or text-warning`));
 });
+test("dark mode only recolors classes the app still uses", () => {
+  const css = readFileSync("app/globals.css", "utf8");
+  const patches = css.slice(css.indexOf("/* Dark appearance compatibility"), css.indexOf("/* Coordinated decorative accents"));
+  const used = new Set(["src", "app"].flatMap(dir => (readdirSync(dir, { recursive: true }) as string[]).filter(f => /\.tsx?$/.test(f)).map(f => `${dir}/${f}`))
+    .flatMap(file => readFileSync(file, "utf8").split(/[\s"'`{}<>;]+/)));
+  const classes = [...patches.replace(/\{[^}]*\}/g, "").matchAll(/\.((?:[\w-]|\\.)+)/g)].map(m => m[1]!.replace(/\\(.)/g, "$1"));
+  assert.ok(classes.length > 0 || !patches.includes("{"));
+  assert.deepEqual(classes.filter(name => !used.has(name)), [], "Delete these from app/globals.css. New code uses the names in docs/DESIGN.md, which need no patch");
+});
 test("a theme's second color is for things you know, and its main color for things you do", () => {
   const fig = catalogThemes.find(t => t.name === "Fig")!;
   for (const mode of ["light", "dark"] as const) {

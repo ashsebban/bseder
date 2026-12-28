@@ -1,10 +1,5 @@
 import { z } from "zod";
-import {
-  clearScopedJson,
-  dispatchScopedStorageEvent,
-  loadScopedJsonArray,
-  saveScopedJson,
-} from "../../../lib/scoped-storage-store";
+import { dispatchScopedStorageEvent, loadScopedJsonArray, saveScopedJson } from "../../../lib/scoped-storage-store";
 
 const KEY = "steinberg_goal_order.v1";
 const GoalOrderSchema = z.array(z.string());
@@ -35,12 +30,6 @@ export function loadGoalOrder(storageScope: string): string[] {
 export function saveGoalOrder(storageScope: string, order: string[]): void {
   if (saveScopedJson({ baseKey: KEY, storageScope, value: order })) {
     dispatchGoalOrderStorageUpdated(storageScope, order);
-  }
-}
-
-export function clearGoalOrderStorage(storageScope: string): void {
-  if (clearScopedJson({ baseKey: KEY, storageScope })) {
-    dispatchGoalOrderStorageUpdated(storageScope, []);
   }
 }
 

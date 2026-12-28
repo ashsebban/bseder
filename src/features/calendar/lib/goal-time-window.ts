@@ -174,16 +174,6 @@ export function getGoalTimePlacementForTime(
   return getGoalTimePlacementForFraction(goal, zmanim, hh + mm / 60);
 }
 
-export function getGoalTimePlacementForNow(
-  goal: Pick<Goal, "id" | "startsAt" | "expiresAt">,
-  zmanim: DayZmanim | undefined,
-  isToday: boolean,
-  now: Date = new Date(),
-): GoalTimePlacement {
-  if (!isToday) return { kind: "allowed" };
-  return getGoalTimePlacementForFraction(goal, zmanim, nowFraction(now));
-}
-
 export function getGoalTimeStateForNow(
   goal: Pick<Goal, "startsAt" | "expiresAt">,
   zmanim: DayZmanim | undefined,
@@ -216,22 +206,6 @@ function formatDiffMs(ms: number): string {
   const hours = Math.floor(mins / 60);
   const rem = mins % 60;
   return rem > 0 ? `${hours}h ${rem}m` : `${hours}h`;
-}
-
-/**
- * True when the goal has a time window and the current moment is outside it
- * (either "not-yet" = too early, or "expired" = too late).
- * Used as the single source-of-truth guard before marking a goal complete.
- */
-export function isGoalOutsideTimeWindow(
-  goal: Pick<Goal, "startsAt" | "expiresAt">,
-  zmanim: DayZmanim | undefined,
-  isToday: boolean,
-  now: Date = new Date(),
-): boolean {
-  if (!goal.startsAt && !goal.expiresAt) return false;
-  const state = getGoalTimeStateForNow(goal, zmanim, isToday, now);
-  return state === "not-yet" || state === "expired";
 }
 
 export function computeGoalCountdown(

@@ -1,12 +1,7 @@
 import { z } from "zod";
 import type { Goal } from "@/features/goals/types/goal";
 import { PREBUILT_GOALS } from "@/features/goals/lib/prebuilt-goals";
-import {
-  clearScopedJson,
-  dispatchScopedStorageEvent,
-  loadScopedJsonArray,
-  saveScopedJson,
-} from "../../../lib/scoped-storage-store";
+import { dispatchScopedStorageEvent, loadScopedJsonArray, saveScopedJson } from "../../../lib/scoped-storage-store";
 
 export const GOALS_STORAGE_UPDATED_EVENT = "goals-storage-updated";
 
@@ -133,10 +128,4 @@ export function loadGoals(storageScope: string): Goal[] {
     itemSchema: GoalSchema,
     normalize: (goals) => normalizeGoals(goals as Goal[]),
   }) as Goal[];
-}
-
-export function clearGoalsStorage(storageScope: string): void {
-  if (clearScopedJson({ baseKey: KEY_V1, storageScope })) {
-    dispatchGoalsStorageUpdated(storageScope, []);
-  }
 }

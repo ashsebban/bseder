@@ -1,13 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import {
-  type ModelDef,
-  type ModelGroup,
-  MODELS,
-  GROUP_LABELS,
-  GROUP_COLORS,
-} from "@/features/dbvis/schema-data";
+import { type ModelGroup, MODELS, GROUP_LABELS, GROUP_COLORS } from "@/features/dbvis/schema-data";
 import { ModelCard } from "@/features/dbvis/components/model-card";
 
 type Tab = "models" | "relations" | "computed";

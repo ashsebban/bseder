@@ -523,10 +523,6 @@ export const MODELS: ModelDef[] = [
   AdminEventModel,
 ];
 
-export const MODEL_BY_NAME = new Map<string, ModelDef>(
-  MODELS.map((m) => [m.name, m]),
-);
-
 export const GROUP_LABELS: Record<ModelGroup, string> = {
   auth: "Auth & Identity",
   calendar: "Calendar Cache",
