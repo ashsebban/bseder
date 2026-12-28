@@ -17,7 +17,7 @@ ROOMS = {
     "havdalah-day": (-8, "#C3ACE3", "#A98FD0", "#DDCDF2", "#79549D", ""),
     "havdalah-night": (-8, "#5A3F94", "#432C76", "#7558B4", "#F6D28C", ""),
     "shabbos/lichter/day": (-58, "#FFFFFF", "#F1E7D4", "#FFFFFF", "#D9B25F", ""),
-    "shabbos/lichter/night": (-58, "#7A4C74", "#623A5F", "#97678F", "#FFD28B", ""),
+    "shabbos/lichter/night": (-58, "#D3C2A1", "#B4A07E", "#EFE2C6", "#FFD28B", ""),
     "challah-day": (-12, "#FFFFFF", "#DCE6F0", "#FFFFFF", "#5F8DB8", "#5F8DB8"),
     "challah-night": (-12, "#4A6A95", "#38557D", "#6685AF", "#E3B26E", "#9DBBDA"),
 }

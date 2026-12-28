@@ -248,9 +248,11 @@ export function planTrackerSync(
     ),
   );
   const localIds = new Set(snapshot.assignments.local.map((a) => a.id));
+  const claimed = new Set<string>();
   const local = snapshot.assignments.local.map((a) => {
     const other = serverSlots.get(slot(a));
-    if (!other || existingIds.has(a.id) || localIds.has(other.id)) return a;
+    if (!other || existingIds.has(a.id) || localIds.has(other.id) || claimed.has(other.id)) return a;
+    claimed.add(other.id);
     return { ...a, id: other.id };
   });
   const assignments = merge({ ...snapshot.assignments, local }, "entry");
@@ -266,11 +268,13 @@ export function planTrackerSync(
     ].sort(),
   }));
   const ids = new Set(goals.map((g) => g.id));
+  // "Twice a day" can be half done, which is two rows on one day. A yes-or-no goal has one.
+  const single = new Set(goals.filter((g) => g.type === "binary").map((g) => g.id));
   const seen = new Set<string>();
   const invalid =
     assignments.some((a) => {
       const k = JSON.stringify([a.goalId, a.date]);
-      if (!ids.has(a.goalId) || seen.has(k)) return true;
+      if (!ids.has(a.goalId) || (single.has(a.goalId) && seen.has(k))) return true;
       seen.add(k);
       return false;
     }) || goals.some((g) => g.parentGoalId && !ids.has(g.parentGoalId));

@@ -20,7 +20,7 @@ test("twice a day counts 0, 1, 2 and back, without touching other goals or addin
   assert.equal(dayAmount(goal, rows, day), 2);
   rows = set(rows, 1).rows;
   assert.equal(dayAmount(goal, rows, day), 1);
-  rows = set(rows, 0).rows;
+  rows = set(rows.map(a => ({ ...a, sessionGroupId: undefined })), 0).rows; // as after a reload
   assert.deepEqual(shape(rows), [[2, false, undefined]]);
   assert.deepEqual(rows[0], other);
 });

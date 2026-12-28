@@ -41,6 +41,8 @@ const PERSISTED_ASSIGNMENT_WHERE: Prisma.AssignmentWhereInput = {
     { periodKey: { not: null } },
     { occurrenceDate: { not: null } },
     { originalDate: { not: null } },
+    // A one-off task with no time has nothing but its day. Leaving it out lost the task on the next visit.
+    { goal: { cadence: "one-time" } },
   ],
 };
 

@@ -49,15 +49,13 @@ export function setDayAmount(goal: Goal, rows: DayAssignment[], date: string, pl
 
 /** Ticking part of a row splits it in two. Once both parts are open again, make them one row again. */
 function joinOpenParts(rows: DayAssignment[], isMine: (a: DayAssignment) => boolean): DayAssignment[] {
-  const first = new Map<string, DayAssignment>();
+  const open: DayAssignment[] = [];
   const joined = rows.flatMap(a => {
-    if (!isMine(a) || a.completed || !a.sessionGroupId) return [a];
-    const kept = first.get(a.sessionGroupId);
-    if (!kept || (kept.scheduledTime && a.scheduledTime)) {
-      const copy = { ...a };
-      if (!kept) first.set(a.sessionGroupId, copy);
-      return [copy];
-    }
+    if (!isMine(a) || a.completed) return [a];
+    // The server doesn't keep sessionGroupId, so parts without a time are joined by having no time.
+    const kept = open.find(b => !(a.scheduledTime && b.scheduledTime) &&
+      ((!a.scheduledTime && !b.scheduledTime) || (!!a.sessionGroupId && a.sessionGroupId === b.sessionGroupId)));
+    if (!kept) { const copy = { ...a }; open.push(copy); return [copy]; }
     kept.targetAmount = (kept.targetAmount ?? 1) + (a.targetAmount ?? 1);
     kept.scheduledTime ??= a.scheduledTime;
     kept.durationMins ??= a.durationMins;
