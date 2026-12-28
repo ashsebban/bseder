@@ -69,7 +69,7 @@ html[data-theme="day & night"][data-appearance] :is(.bg-slate-50,.bg-slate-100,.
 html[data-theme="day & night"][data-appearance="light"] :is(.border-slate-100,.border-slate-200,.border-slate-200\/80,.border-slate-300):not(.leaflet-container *) {
   border-color:rgb(var(--color-line));
 }
-html[data-theme="day & night"][data-appearance] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"]) {
+html[data-theme="day & night"][data-appearance] :is(.theme-active,.theme-date-selected) {
   background:rgb(var(--color-selection-solid));color:rgb(var(--color-selection-foreground));
 }
 html[data-theme="day & night"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {

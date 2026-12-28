@@ -3,22 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { LocateFixed, Maximize2 } from "lucide-react";
 import { clusterMapPoints,localMapZoom } from "@/features/shuls/lib/map-layout";
-import type { Prayer } from "@/features/shuls/types/minyan";
+import { formatClockTime } from "@/features/calendar/lib/time-format";
+import { hasPassed } from "@/features/shuls/lib/format";
+import "./shuls-map.css";
 
 export interface MapShul {
   shulId: string;
   shulName: string;
-  address: string;
   lat: number;
   lng: number;
   distanceMiles: number;
-  nusach: string;
-  phone?: string;
-  rabbi?: string;
-  position?: number;
   nextTime?: string;
-  schedulePending?: boolean;
-  prayer?: Prayer;
   minutesUntil?: number;
 }
 
@@ -37,16 +32,9 @@ interface ShulsMapProps {
 }
 
 function pinWidth(label:string,size:number){return label.length>2?Math.max(52,label.length*6+14):size;}
-function makePinHtml(color:string,size:number,label:string,isFav:boolean,isSelected:boolean):string {
-  const filled=isSelected;
-  return `<div class="beseder-shul-pin${isSelected?" beseder-shul-pin--selected":""}" style="position:relative;box-sizing:border-box;width:${pinWidth(label,size)}px;height:${size}px;border-radius:999px;background:${filled?color:"#fff"};border:1.5px solid ${color};box-shadow:0 2px 5px #172b4d24;display:flex;align-items:center;justify-content:center;font:700 11px system-ui,sans-serif;color:${filled?"#fff":color};white-space:nowrap;cursor:pointer">${label}${isFav?'<span style="position:absolute;top:-6px;right:-4px;background:white;color:#b7791f;border:1px solid #e8d5a2;border-radius:50%;width:14px;height:14px;text-align:center;font-size:10px">★</span>':""}</div>`;
-}
-
-function fmt24to12(hhmm: string): string {
-  const [h, m] = hhmm.split(":").map(Number);
-  const period = (h ?? 0) >= 12 ? "PM" : "AM";
-  const h12 = (h ?? 0) % 12 || 12;
-  return `${h12}:${(m ?? 0).toString().padStart(2, "0")} ${period}`;
+/** The look is in shuls-map.css, so pins follow the theme. */
+function makePinHtml(kind:""|"time"|"selected",size:number,label:string,isFav:boolean):string {
+  return `<div class="beseder-shul-pin${kind&&` beseder-shul-pin--${kind}`}" style="width:${pinWidth(label,size)}px;height:${size}px">${label}${isFav?'<span class="beseder-shul-pin-star">★</span>':""}</div>`;
 }
 
 function escapeHtml(value: string): string {
@@ -117,9 +105,9 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
         let failures=0;let fellBack=false;
         layer.on("tileerror",()=>{if(!fellBack&&++failures>=3){fellBack=true;map.removeLayer(layer);addFallback();}});
       }else addFallback();
-      locationHaloRef.current=L.circleMarker([userLat,userLng],{radius:22,stroke:false,fillColor:"#3569dc",fillOpacity:0.13,interactive:false}).addTo(map);
+      locationHaloRef.current=L.circleMarker([userLat,userLng],{radius:22,stroke:false,fillOpacity:0.18,interactive:false,className:"beseder-map-here"}).addTo(map);
       userMarkerRef.current = L.circleMarker([userLat, userLng], {
-        radius: 8, fillColor: "#3a6fed", color: "#fff", weight: 3, fillOpacity: 1,
+        radius: 8, weight: 3, fillOpacity: 1, className: "beseder-map-here",
       }).addTo(map).bindTooltip(locationSource==="gps"?"Your location":"Search location");
       setMapZoom(map.getZoom());
       map.on("zoomend",()=>setMapZoom(map.getZoom()));
@@ -175,7 +163,7 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
         const anchor=byId.get(c.points[0].id)!;
         const members=c.points.map(p=>byId.get(p.id)!);
         const coord=map.unproject([c.x,c.y],map.getZoom());
-        const clusterIcon=L.divIcon({className:"",html:makePinHtml("#64748b",32,String(members.length),false,false),iconSize:[32,32],iconAnchor:[16,16]});
+        const clusterIcon=L.divIcon({className:"",html:makePinHtml("",32,String(members.length),false),iconSize:[32,32],iconAnchor:[16,16]});
         const marker=L.marker(coord,{icon:clusterIcon,zIndexOffset:100,title:members.length+" nearby shuls",alt:members.length+" nearby shuls"}).addTo(map);
         marker.on("click",()=>{if(map.getZoom()<15 && members.some(member=>Math.abs(member.lat-anchor.lat)>0.0003||Math.abs(member.lng-anchor.lng)>0.0003))map.setView([anchor.lat,anchor.lng],Math.min(15,map.getZoom()+1));else onClusterRef.current(members.map(member=>member.shulId));});
         clusterMarkersRef.current.push(marker);
@@ -184,14 +172,14 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
         const isFav = favoriteIds.has(s.shulId);
         const isSelected = s.shulId === selectedShulId;
         const hasTime = s.nextTime !== undefined;
-        const color = isSelected ? "#3569dc" : hasTime && (s.minutesUntil??0)>=-5 ? "#526686" : "#64748b";
+        const kind = isSelected ? "selected" : hasTime && !hasPassed({minutesUntil:s.minutesUntil??0},0) ? "time" : "";
         const size = isSelected ? 36 : 30;
-        const label = s.nextTime ? escapeHtml(timeFormat==="12h"?fmt24to12(s.nextTime):s.nextTime) : "•";
+        const label = s.nextTime ? escapeHtml(formatClockTime(s.nextTime,timeFormat)??"") : "•";
         const width=pinWidth(label,size);
 
         const icon = L.divIcon({
           className: "",
-          html: makePinHtml(color,size,label,isFav,isSelected),
+          html: makePinHtml(kind,size,label,isFav),
           iconSize: [width,size],
           iconAnchor: [width/2,size/2],
         });
@@ -218,15 +206,8 @@ export function ShulsMap({ shuls, selectedShulId, onSelect, onCluster, userLat, 
   return (
     <div className="relative h-full w-full" style={{isolation:"isolate"}}>
       <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossOrigin="" />
-      <style>{`
-        .beseder-map-tiles { filter: saturate(0.56) brightness(1.055) contrast(0.92); }
-        .beseder-selected-tooltip { max-width: 170px; white-space: normal; font: 600 12px/1.3 system-ui,sans-serif; color:#1e293b; border-radius:7px; padding:5px 8px; box-shadow:0 2px 8px #172b4d18; }
-        .leaflet-container .leaflet-control-zoom { border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; box-shadow:0 2px 8px #172b4d15; }
-        .leaflet-container .leaflet-control-zoom a { width:44px;height:44px;line-height:44px;color:#475569;font-size:20px; }
-        .leaflet-container .leaflet-control-attribution { font-size:9px; }
-      `}</style>
-      <div ref={containerRef} className="h-full w-full bg-slate-100" />
-      <div className="absolute bottom-8 right-2 z-[1100] flex flex-col gap-1.5"><button type="button" title="Center on search location" aria-label="Center on search location" onClick={recenter} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-brand shadow-md"><LocateFixed className="h-5 w-5"/></button><button type="button" title="Show whole search area" aria-label="Show whole search area" onClick={showArea} className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-md"><Maximize2 className="h-5 w-5"/></button></div>
+      <div ref={containerRef} className="h-full w-full bg-surfaceMuted" />
+      <div className="absolute bottom-8 right-2 z-[1100] flex flex-col gap-1.5"><button type="button" title="Center on search location" aria-label="Center on search location" onClick={recenter} className="flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-surface text-brand shadow-soft"><LocateFixed className="h-5 w-5"/></button><button type="button" title="Show whole search area" aria-label="Show whole search area" onClick={showArea} className="flex h-11 w-11 items-center justify-center rounded-lg border border-line bg-surface text-brand shadow-soft"><Maximize2 className="h-5 w-5"/></button></div>
     </div>
   );
 }

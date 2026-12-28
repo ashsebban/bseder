@@ -1,0 +1,11 @@
+/* The map draws outside React, so its pieces are styled here with the theme's colors. */
+.leaflet-container.leaflet-container { background: rgb(var(--color-surface-muted)); }
+.beseder-map-tiles { filter: saturate(0.56) brightness(1.055) contrast(0.92); }
+.beseder-shul-pin { position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1.5px solid currentColor; border-radius: 999px; background: rgb(var(--color-surface)); color: rgb(var(--color-text-muted)); box-shadow: 0 2px 5px rgb(var(--color-shade) / .2); font: 700 11px system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+.beseder-shul-pin--time { color: rgb(var(--color-brand-text, var(--color-brand))); }
+.beseder-shul-pin--selected { border-color: rgb(var(--color-brand)); background: rgb(var(--color-brand)); color: rgb(var(--color-brand-foreground)); }
+.beseder-shul-pin-star { position: absolute; top: -6px; right: -4px; width: 14px; height: 14px; border: 1px solid currentColor; border-radius: 50%; background: rgb(var(--color-surface)); color: rgb(var(--color-brand-text, var(--color-brand))); font-size: 10px; line-height: 12px; text-align: center; }
+.beseder-map-here { fill: rgb(var(--color-info)); stroke: rgb(var(--color-surface)); }
+.leaflet-container .leaflet-control-zoom { overflow: hidden; border: 1px solid rgb(var(--color-line)); border-radius: 8px; }
+.leaflet-container .leaflet-control-zoom a { width: 44px; height: 44px; background: rgb(var(--color-surface)); color: rgb(var(--color-text-muted)); font-size: 20px; line-height: 44px; }
+.leaflet-container .leaflet-control-attribution { font-size: 9px; }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, MapPin } from "lucide-react";
+import { PlaceButton } from "@/features/shuls/components/place-button";
 import { PageBar } from "@/components/ui/page-bar";
 import { SegmentedTabs } from "@/components/ui/tabs";
 import { LocationSearch } from "@/features/shuls/components/location-search";
@@ -50,9 +50,7 @@ export function MikvahWorkspace({ mikvahs, kinds, near, directory, userId, timeF
       <PageBar className="-mx-4 px-4 py-1.5 md:mx-0 md:p-0">
         <div className="flex items-center justify-between gap-3">
           <h1 className="text-xl font-bold tracking-tight text-text md:text-2xl">Mikvahs</h1>
-          <button type="button" aria-label={`Near ${place.label}. Change place`} onClick={() => setChoosing(true)} className="flex min-h-11 min-w-0 items-center gap-1.5 text-sm font-semibold text-brand">
-            <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate">{place.label}</span><ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-          </button>
+          <PlaceButton label={place.label} onClick={() => setChoosing(true)} />
         </div>
       </PageBar>
       <p className="text-sm text-text-muted">Times can change, so check with the mikvah before you go. We only save what you add to your calendar.</p>
