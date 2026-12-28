@@ -73,7 +73,7 @@ test("she adds an appointment, with the drive, and it doesn't say what it is", {
   assert.match(await page.getByRole("link", { name: "Check in Google Maps" }).getAttribute("href"), /destination=1\+Main\+Street/);
   for (let i = 0; i < 60 && !(await page.getByText("240 min", { exact: true }).count()); i++) await page.getByRole("button", { name: "Longer drive" }).click();
   for (let i = 0; i < 42; i++) await page.getByRole("button", { name: "Shorter drive" }).click();
-  await page.getByText("Leave by 8:00pm").waitFor();
+  await page.getByText("Leave by 8pm", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Add to calendar" }).click();
   await page.getByText("Added to your calendar").waitFor();
   let saved = [];
