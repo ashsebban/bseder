@@ -1,6 +1,7 @@
 "use client";
 import { Smartphone, Cloud, CircleCheck, Circle } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 import {
   planTrackerSync,
@@ -28,12 +29,12 @@ export function SyncReview({
     );
   return (
     <>
-      <button
-        className="min-h-11 rounded-lg bg-brand px-3 text-sm font-semibold text-onBrand"
+      <Button
+        size="sm"
         onClick={() => setOpen(true)}
       >
         Review changes ({differences.length})
-      </button>
+      </Button>
       {open && (
         <Drawer
           open
@@ -41,8 +42,8 @@ export function SyncReview({
           subtitle="Goals and calendar"
           onClose={() => setOpen(false)}
           footer={
-            <button
-              className="min-h-12 w-full rounded-lg bg-brand text-sm font-semibold text-onBrand disabled:opacity-50"
+            <Button
+              className="w-full"
               disabled={remaining > 0 || invalid}
               onClick={() => {
                 if (
@@ -56,7 +57,7 @@ export function SyncReview({
               {remaining
                 ? remaining + " left to review"
                 : "Save choices and sync"}
-            </button>
+            </Button>
           }
         >
           <div className="mb-4 space-y-2">

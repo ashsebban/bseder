@@ -1,5 +1,9 @@
 "use client";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
+import { SegmentedTabs } from "@/components/ui/tabs";
+import { dayText } from "@/lib/date";
 import { Drawer } from "@/components/ui/drawer";
 import {
   backup,
@@ -43,15 +47,9 @@ import {
   ChevronRight,
   History,
   Trash2,
-  ChevronDown,
 } from "lucide-react";
-import { secondary as action, primary, field, schedule } from "./tracker-ui";
-const pretty = (d: string) =>
-  new Date(d + "T12:00:00").toLocaleDateString("en-US", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+import { field, schedule } from "./tracker-ui";
+const pretty = (d: string) => dayText(d, "dated");
 const modes = {
   completions: "Completions",
   sessions: "Scheduled sessions",
@@ -205,21 +203,21 @@ export function ManageGoals({
         tab === "Edit history" && task === "clear" ? (
           review ? (
             <div className="flex gap-3">
-              <button className={action} onClick={() => setReview("")}>
+              <Button variant="secondary" onClick={() => setReview("")}>
                 Back
-              </button>
-              <button
-                className="min-h-12 flex-1 rounded-lg border border-destructive px-2 text-sm font-semibold text-destructive disabled:opacity-40"
+              </Button>
+              <Button
+                variant="destructive" className="flex-1"
                 disabled={!copy.parts.length || review !== signature}
                 onClick={save}
               >
                 Confirm changes
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="flex">
-              <button
-                className={primary}
+              <Button
+                className="flex-1 gap-2"
                 disabled={!ready}
                 onClick={() => {
                   notify("");
@@ -227,7 +225,7 @@ export function ManageGoals({
                 }}
               >
                 Review changes <ChevronRight size={16} aria-hidden />
-              </button>
+              </Button>
             </div>
           )
         ) : undefined
@@ -236,26 +234,9 @@ export function ManageGoals({
       onClose={close}
     >
       <div className="space-y-4">
-        <div className="grid grid-cols-[1fr_1.25fr_1.1fr] rounded-2xl bg-surfaceMuted p-1">
-          {(["Goals", "Edit history", "Recovery"] as const).map((t) => (
-            <button
-              aria-pressed={t === tab}
-              key={t}
-              className={
-                "min-h-11 flex-1 rounded-lg text-sm font-semibold " +
-                (t === tab ? "bg-brand text-onBrand" : "")
-              }
-              onClick={() => {
-                setTab(t);
-                expand("");
-                setReview("");
-                notify("");
-              }}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
+        <SegmentedTabs value={tab} size="sm" className="grid grid-cols-[1fr_1.25fr_1.1fr]"
+          options={[{ value: "Goals", label: "Goals" }, { value: "Edit history", label: "Edit history" }, { value: "Recovery", label: "Recovery" }]}
+          onValueChange={(t) => { setTab(t); expand(""); setReview(""); notify(""); }} />
         {message && (
           <p role="status" className="rounded-2xl bg-surfaceMuted p-3 text-sm">
             {message}
@@ -339,30 +320,30 @@ export function ManageGoals({
                       {expanded === g.id && (
                         <div className="flex flex-wrap gap-2 pb-3">
                           {status === "ongoing" ? (
-                            <button
-                              className={action + " flex-1"}
+                            <Button
+                              variant="secondary" size="sm" className="flex-1 gap-2"
                               onClick={() => change(g, "paused")}
                             >
                               <Pause size={15} />
                               Pause
-                            </button>
+                            </Button>
                           ) : (
-                            <button
-                              className={action + " flex-1"}
+                            <Button
+                              variant="secondary" size="sm" className="flex-1 gap-2"
                               onClick={() => change(g, "ongoing")}
                             >
                               <RotateCcw size={15} />
                               Restore
-                            </button>
+                            </Button>
                           )}
                           {status !== "archived" ? (
-                            <button
-                              className={action + " flex-1"}
+                            <Button
+                              variant="secondary" size="sm" className="flex-1 gap-2"
                               onClick={() => change(g, "archived")}
                             >
                               <Archive size={15} />
                               Archive
-                            </button>
+                            </Button>
                           ) : (
                             <details className="w-full">
                               <summary className="py-3 text-sm">
@@ -424,26 +405,9 @@ export function ManageGoals({
                   </label>
                 ))}
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                {(["clear", "start"] as const).map((value) => (
-                  <button
-                    key={value}
-                    aria-pressed={value === task}
-                    className={
-                      "min-h-11 rounded-lg border px-2 text-sm font-semibold " +
-                      (task === value
-                        ? "border-brand bg-brand/10 text-brand"
-                        : "border-line text-text-muted")
-                    }
-                    onClick={() => {
-                      setTask(value);
-                      notify("");
-                    }}
-                  >
-                    {value === "clear" ? "Clear records" : "Tracking start"}
-                  </button>
-                ))}
-              </div>
+              <SegmentedTabs value={task} size="sm" className="grid grid-cols-2"
+                options={[{ value: "clear", label: "Clear records" }, { value: "start", label: "Tracking start" }]}
+                onValueChange={(value) => { setTask(value); notify(""); }} />
               {task === "start" ? (
                 <div>
                   <p className="mb-3 text-sm text-text-muted">
@@ -463,8 +427,8 @@ export function ManageGoals({
                     max={today}
                     onChange={(e) => setSince(e.target.value)}
                   />
-                  <button
-                    className={primary + " mt-3 w-full"}
+                  <Button
+                    className="mt-3 w-full"
                     disabled={
                       !since ||
                       since > today ||
@@ -500,7 +464,7 @@ export function ManageGoals({
                     }}
                   >
                     Start tracking from this date
-                  </button>
+                  </Button>
                 </div>
               ) : (
                 <>
@@ -530,25 +494,11 @@ export function ManageGoals({
                       Choose an end date on or after the start date.
                     </p>
                   )}
-                  <label className="relative block text-sm font-semibold">
+                  <label className="block text-sm font-semibold">
                     Records to clear
-                    <select
-                      aria-label="Records to clear"
-                      className={field + " pr-9 text-left"}
-                      value={mode}
-                      onChange={(e) => setMode(e.target.value as Cleanup)}
-                    >
-                      {Object.entries(modes).map(([k, v]) => (
-                        <option key={k} value={k}>
-                          {v}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown
-                      size={16}
-                      className="pointer-events-none absolute bottom-4 right-3"
-                      aria-hidden
-                    />
+                    <Select aria-label="Records to clear" wrapperClassName="mt-1.5" value={mode} onChange={(e) => setMode(e.target.value as Cleanup)}>
+                      {Object.entries(modes).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    </Select>
                   </label>
                 </>
               )}
@@ -629,18 +579,13 @@ export function ManageGoals({
                       {item.label}
                     </p>
                     <p className="mt-1 text-xs text-text-muted">
-                      {new Date(item.time).toLocaleString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        hour: "numeric",
-                        minute: "2-digit",
-                      })}
+                      {dayText(new Date(item.time))+", "+new Date(item.time).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}
                     </p>
                   </div>
-                  <button className={action} onClick={() => undo(item)}>
+                  <Button variant="secondary" size="sm" className="shrink-0 gap-2" onClick={() => undo(item)}>
                     <RotateCcw size={14} aria-hidden />
                     Undo edit
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
