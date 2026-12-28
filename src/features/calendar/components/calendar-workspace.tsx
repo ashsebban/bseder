@@ -1002,7 +1002,7 @@ export function CalendarWorkspace({
             const prayer = goal && (["shacharit", "mincha", "maariv"] as const).find(p => findPrayerGoal([goal], p));
             const duration = a.durationMins ?? (a.scheduledTime ? preferences.timelineDefaultDurationMins
               : prayer ? prayerMinutes(prayer, selectedIso) : goalMinutes(a.goalId, selectedIso, preferences.timelineDefaultDurationMins));
-            return goal ? [{ prayer, id: a.id, title: goal.title, time: a.scheduledTime, duration, location: a.location, canRename: !isPrebuiltGoal(goal.id) && goal.source !== "preset", recurring: !goal.adhoc }] : [];
+            return goal ? [{ prayer, id: a.id, title: goal.title, time: a.scheduledTime, duration, location: a.location, canRename: !isPrebuiltGoal(goal.id) && goal.source !== "preset", recurring: !goal.adhoc, canRemove: !goal.lockInDays }] : [];
           })}
           onClose={() => setMobileAction(null)}
           onAdd={(title, time, duration) => {
@@ -1032,6 +1032,8 @@ export function CalendarWorkspace({
             if (calendar.view !== "day") calendar.setDateAndView(calendar.selectedDate, "day");
             return null;
           }}
+          timeFormat={preferences.timeFormat}
+          onRemove={(id) => { if (plannerDayAssignments.some(a => a.id === id && a.date === selectedIso && !a.completed)) unassign(id); setMobileAction(null); }}
           onUnschedule={(id) => { if (plannerDayAssignments.some(a => a.id === id && a.date === selectedIso && !a.disabled && !a.skipped && !a.completed)) unscheduleAssignment(id); setMobileAction(null); }}
           onBackToAdd={() => { setMobileAction(null); setScheduleAssignmentId(undefined); setMobileAddOpen(true); }}
         />

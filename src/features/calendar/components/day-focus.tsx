@@ -288,7 +288,13 @@ function EventBlock({
       {/* Remove — hover only */}
       <button
         type="button"
-        onClick={(e) => { e.stopPropagation(); onUnschedule(assignment.id); }}
+        onClick={(e) => {
+          e.stopPropagation();
+          // Beside the goals list, taking the time away leaves it in plain sight. Without the list there, ask.
+          const listBeside = window.matchMedia("(min-width: 1280px)").matches;
+          if (listBeside || !onOpenSchedule || assignment.completed || assignment.disabled) onUnschedule(assignment.id);
+          else onOpenSchedule(assignment.id);
+        }}
         onPointerDown={(e) => e.stopPropagation()}
         aria-label="Remove scheduled time"
         className="hidden shrink-0 opacity-100 transition-opacity md:block md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"

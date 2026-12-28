@@ -30,6 +30,96 @@ beforeEach(async () => {
   await db.userPreferences.create({ data: { userId: user.id } });
 });
 
+async function signIn(viewport = { width: 390, height: 844 }) {
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport, timezoneId: "UTC" });
+  const page = await context.newPage();
+  await page.goto(BASE + "/auth/sign-in");
+  await page.fill('input[type="email"]', EMAIL);
+  await page.fill('input[type="password"]', PASSWORD);
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/\/planner/, { timeout: 15000 });
+  await settle(page);
+  return page;
+}
+const settle = async (page) => { await page.waitForLoadState("networkidle"); await page.waitForTimeout(3000); };
+async function put(page, kind, rows) {
+  const { revision } = await (await page.request.get(`${BASE}/api/${kind}`)).json();
+  const res = await page.request.put(`${BASE}/api/${kind}`, { headers: { "X-Sync-Revision": revision }, data: { [kind]: rows } });
+  assert.equal(res.status(), 200, `${kind} saved`);
+}
+const isoDay = (offset = 0) => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
+const liveRows = () => db.assignment.findMany({ where: { userId: user.id, deletedAt: null } });
+
+test("on a phone a task can lose its time or be deleted, and a skipped daily goal stays away", { timeout: 180000 }, async () => {
+  const phone = await signIn();
+  const [task, daily] = [randomUUID(), randomUUID()];
+  await put(phone, "goals", [
+    { id: task, title: "Buy candles", cadence: "one-time", type: "binary", status: "ongoing", adhoc: true },
+    { id: daily, title: "Read Mishnah", cadence: "daily", type: "binary", status: "ongoing" }]);
+  await put(phone, "assignments", [
+    { id: randomUUID(), goalId: task, date: isoDay(), completed: false, scheduledTime: "08:00", durationMins: 30 },
+    { id: randomUUID(), goalId: daily, date: isoDay(), completed: false, scheduledTime: "10:00", durationMins: 30 }]);
+  await phone.goto(BASE + "/planner?view=day&date=" + isoDay());
+  await settle(phone);
+  const edit = (title) => phone.getByRole("button", { name: "Edit schedule for " + title, exact: true });
+  const sheet = phone.getByRole("dialog");
+
+  await edit("Buy candles").click();
+  await sheet.getByRole("button", { name: "Remove time" }).click();
+  await phone.waitForTimeout(3000);
+  assert.equal((await liveRows()).find((a) => a.goalId === task)?.scheduledTime ?? null, null, "the time is gone and the task is kept");
+  assert.equal(await edit("Buy candles").count(), 0);
+
+  await edit("Read Mishnah").click();
+  await sheet.getByRole("button", { name: "Skip this day" }).click();
+  await phone.waitForTimeout(3000);
+  await phone.reload();
+  await settle(phone);
+  await phone.getByRole("button", { name: /^Goals,/ }).click();
+  assert.equal(await sheet.getByText("Read Mishnah").count(), 0, "today's Mishnah doesn't come back");
+  await sheet.getByRole("button", { name: "Plan Buy candles" }).click();
+  await phone.getByRole("button", { name: "Delete task" }).click();
+  await phone.getByRole("button", { name: "Yes, delete it" }).click();
+  await phone.waitForTimeout(3000);
+  const goals = await db.goal.findMany({ where: { userId: user.id, deletedAt: null } });
+  assert.deepEqual(goals.map((g) => g.title), ["Read Mishnah"], "the task is deleted and the daily goal is not");
+});
+
+test("a once-a-week goal shows done on Goals until its next day", { timeout: 120000 }, async () => {
+  const phone = await signIn();
+  const id = randomUUID();
+  const last = isoDay(-1); // yesterday, so its next day is six days off
+  const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][new Date(last + "T12:00:00Z").getUTCDay()];
+  await put(phone, "goals", [{ id, title: "Weekly call", cadence: "weekly", type: "binary", status: "ongoing", activeDays: [day] }]);
+  await phone.goto(BASE + "/goals");
+  await settle(phone);
+  await phone.getByRole("button", { name: "Mark done: Weekly call" }).filter({ visible: true }).click();
+  await phone.getByRole("button", { name: "Mark incomplete: Weekly call" }).filter({ visible: true }).waitFor();
+  await phone.getByText("1/1 met").filter({ visible: true }).first().waitFor();
+  await phone.waitForTimeout(3000);
+  assert.deepEqual((await liveRows()).map((a) => [a.date.toISOString?.().slice(0, 10) ?? a.date, a.completed]), [[last, true]], "saved on its own day");
+});
+
+test("a twice-a-day goal is counted on its own row on Goals", { timeout: 120000 }, async () => {
+  const phone = await signIn();
+  const id = randomUUID();
+  await put(phone, "goals", [{ id, title: "Learn Torah", cadence: "daily", type: "quantified", status: "ongoing", target: 2, targetUnit: "Times" }]);
+  await phone.goto(BASE + "/goals");
+  await settle(phone);
+  const button = (name) => phone.getByRole("button", { name }).filter({ visible: true });
+  await button("Add one: Learn Torah, 0 of 2").click();
+  await phone.getByText("1 of 2 times today").filter({ visible: true }).waitFor();
+  await button("Add one: Learn Torah, 1 of 2").click();
+  await phone.getByText("1/1 met").filter({ visible: true }).first().waitFor();
+  await phone.waitForTimeout(3000);
+  await phone.reload();
+  await settle(phone);
+  await button("Take one back: Learn Torah, 2 of 2").click();
+  await phone.getByText("1 of 2 times today").filter({ visible: true }).waitFor();
+  await phone.waitForTimeout(3000);
+  assert.equal((await liveRows()).filter((a) => a.completed).length, 1, "one time is saved as done");
+});
+
 test("giving a daily goal a time on the planner is saved to the server", { timeout: 120000 }, async () => {
   const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 }, timezoneId: "UTC" });
   const phone = await context.newPage();

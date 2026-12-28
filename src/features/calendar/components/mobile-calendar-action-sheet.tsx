@@ -1,14 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { CalendarDays, Clock, X, MapPin } from "lucide-react";
+import { useId, useState } from "react";
+import { Clock, MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { formatMinutesAsTime } from "@/features/calendar/lib/time-format";
+import { dayText } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { isScheduleTime, validateSchedule } from "@/features/calendar/lib/schedule-rules";
 
 import { NearbyMinyanim, overlaps, type Busy, type SearchOrigin } from "./nearby-minyanim";
 import type { Prayer } from "@/features/shuls/types/minyan";
 
-type Option = { prayer?: Prayer; id: string; title: string; time?: string; duration?: number; location?: string; canRename: boolean; recurring: boolean };
+type Option = { prayer?: Prayer; id: string; title: string; time?: string; duration?: number; location?: string; canRename: boolean; recurring: boolean; canRemove: boolean };
 type Props = {
   mode: "task" | "schedule";
   date: Date;
@@ -24,14 +28,19 @@ type Props = {
   onClose: () => void;
   onAdd: (title: string, time: string, duration: number) => void;
   onSchedule: (id: string, time: string, duration: number, title: string, venue?: string) => string | null;
+  /** Takes away the time and keeps it on the day's list. */
   onUnschedule: (id: string) => void;
+  /** Takes it off the day. A one-off task is gone for good. */
+  onRemove: (id: string) => void;
+  timeFormat: "12h" | "24h";
   onBackToAdd: () => void;
 };
 
 const fieldClass = "mt-1 block min-h-11 w-full min-w-0 max-w-full rounded-lg border border-line bg-surface px-3 text-base font-normal text-text";
 
-export function MobileCalendarActionSheet({ busy = [], storageScope, offerMinyanim = true, origin, mode, date, defaultDuration, options, initialAssignmentId, initialTaskTime, onClose, onAdd, onSchedule, onUnschedule, onBackToAdd }: Props) {
-  const ref = useRef<HTMLDialogElement>(null);
+export function MobileCalendarActionSheet({ busy = [], storageScope, offerMinyanim = true, origin, mode, date, defaultDuration, options, initialAssignmentId, initialTaskTime, onClose, onAdd, onSchedule, onUnschedule, onRemove, timeFormat, onBackToAdd }: Props) {
+  const formId = useId();
+  const [confirming, setConfirming] = useState(false);
   const initial = options.find(a => a.id === initialAssignmentId);
   const assignmentId = initial?.id ?? "";
   const [title, setTitle] = useState(mode === "task" ? "" : initial?.title ?? "");
@@ -50,27 +59,29 @@ export function MobileCalendarActionSheet({ busy = [], storageScope, offerMinyan
   const canRename = mode === "task" || !!selected?.canRename;
   const hasTime = isScheduleTime(time);
   const [h,m] = hasTime ? time.split(":").map(Number) : [0,0];
-  const startLabel = hasTime ? new Date(2000,0,1,h,m).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) : "Choose time";
+  const startLabel = hasTime ? formatMinutesAsTime(h*60+m,timeFormat) : "Choose time";
   const end = h*60+m+duration;
   const validEnd = validateSchedule(time, duration) === null;
-  const endLabel = hasTime && validEnd ? (end === 1440 ? "12:00 AM (next day)" : new Date(2000,0,1,Math.floor(end/60),end%60).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})) : null;
+  const endLabel = hasTime && validEnd ? formatMinutesAsTime(end,timeFormat) + (end === 1440 ? " (next day)" : "") : null;
   const enabled = !!title.trim() && title.trim().length <= 200 && (mode === "task" ? !time || (hasTime && validEnd) : !!selected && hasTime && validEnd);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    const overflow = document.body.style.overflow;
-    if (!dialog.open) dialog.showModal();
-    document.body.style.overflow = "hidden";
-    return () => { if (dialog.open) dialog.close(); document.body.style.overflow = overflow; };
-  }, []);
+  const heading = mode === "task" ? "New task" : prayer ? `Plan ${selected?.title ?? ""}` : selected?.time ? "Change time" : "Set a time";
+  const footer = finding ? <Button variant="secondary" size="sm" className="w-full gap-2" onClick={() => { setBrowsing(false); setVenue(undefined); setError(""); }}><Clock className="h-4 w-4" aria-hidden="true" />Set my own time</Button> : (
+    <div className="space-y-2">
+      <Button type="submit" form={formId} className="w-full" disabled={!enabled}>{mode === "task" ? "Add task" : selected?.time ? "Save changes" : "Set time"}</Button>
+      {mode === "task" ? <Button variant="ghost" size="sm" className="w-full" onClick={onBackToAdd}>Back</Button> : selected && (selected.time || selected.canRemove) && <>
+        <div className="flex gap-2">
+          {selected.time && <Button variant="secondary" size="sm" className="flex-1" onClick={() => onUnschedule(assignmentId)}>Remove time</Button>}
+          {selected.canRemove && (selected.recurring
+            ? <Button variant="secondary" size="sm" className="flex-1" onClick={() => onRemove(assignmentId)}>Skip this day</Button>
+            : <Button variant="destructive" size="sm" className="flex-1" onClick={() => confirming ? onRemove(assignmentId) : setConfirming(true)}>{confirming ? "Yes, delete it" : "Delete task"}</Button>)}
+        </div>
+        {selected.time && <p className="text-center text-xs text-text-muted">Without a time, it stays in the day’s goals.</p>}
+      </>}
+    </div>
+  );
   return (
-    <dialog ref={ref} aria-labelledby="mobile-calendar-action-title" onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===e.currentTarget)onClose();}} className="fixed inset-x-0 bottom-0 top-auto my-0 w-full max-w-lg mx-auto overflow-hidden rounded-t-2xl border-0 sm:rounded-2xl sm:my-auto bg-surface p-0 text-text shadow-xl backdrop:bg-shade/35">
-      <form onSubmit={e=>{e.preventDefault();if(finding || !enabled)return;if(mode==="task")onAdd(title.trim(),time,duration);else setError(onSchedule(assignmentId,time,duration,title,venue)??"");}} className="flex max-h-[90dvh] flex-col">
-        <header className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">
-          <div><h2 id="mobile-calendar-action-title" className="text-lg font-bold">{mode==="task"?"New task":prayer?"Plan "+(selected?.title ?? ""):selected?.time?"Change time":"Set a time"}</h2><p className="mt-0.5 flex items-center gap-1.5 text-xs text-text-muted"><CalendarDays className="h-3.5 w-3.5 text-info" aria-hidden="true"/>{date.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}{finding && <span>· {duration} min</span>}</p></div>
-          <button type="button" autoFocus onClick={onClose} aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-lg text-text-muted"><X className="h-5 w-5"/></button>
-        </header>
-        <div className="min-h-0 space-y-3 overflow-y-auto overscroll-contain px-4 py-3">
+    <ResponsiveDialog open onClose={onClose} title={heading} description={dayText(date) + (finding ? ` · ${duration} min` : "")} footer={footer} bodyClassName="overflow-y-auto overscroll-contain px-4 py-3">
+      <form id={formId} className="space-y-3" onSubmit={e=>{e.preventDefault();if(finding || !enabled)return;if(mode==="task")onAdd(title.trim(),time,duration);else setError(onSchedule(assignmentId,time,duration,title,venue)??"");}}>
           {mode==="task"||selected ? <>
             {finding && prayer ? (
               <NearbyMinyanim storageScope={storageScope} key={assignmentId} prayer={prayer} date={date} origin={origin}
@@ -91,15 +102,7 @@ export function MobileCalendarActionSheet({ busy = [], storageScope, offerMinyan
             </>}
           </>:<p className="py-4 text-sm text-text-muted">This item isn’t on this day anymore.</p>}
           {error&&<p role="alert" className="rounded-lg bg-destructive-soft p-2 text-sm text-destructive">{error}</p>}
-        </div>
-        <footer className="shrink-0 space-y-1 border-t border-line px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          {finding ? <button type="button" className="min-h-11 w-full rounded-lg bg-brand/10 text-sm font-semibold text-brand"
-            onClick={()=>{setBrowsing(false);setVenue(undefined);setError("");}}><Clock className="mr-2 inline h-4 w-4"/>Set my own time</button> : <>
-          <button type="submit" disabled={!enabled} className="min-h-11 w-full rounded-lg bg-brand px-4 text-sm font-semibold text-onBrand disabled:opacity-40">{mode==="task"?"Add task":selected?.time?"Save changes":"Set time"}</button>
-          {mode==="schedule"&&selected?.time?<button type="button" onClick={()=>onUnschedule(assignmentId)} className="min-h-11 w-full text-sm font-semibold text-text-muted">Remove the time</button>:mode==="schedule"?<button type="button" onClick={onClose} className="min-h-11 w-full text-xs font-semibold text-brand">Cancel</button>:<button type="button" onClick={onBackToAdd} className="min-h-11 w-full text-xs font-semibold text-brand">Back</button>}
-          </>}
-        </footer>
       </form>
-    </dialog>
+    </ResponsiveDialog>
   );
 }

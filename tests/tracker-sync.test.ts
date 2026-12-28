@@ -114,3 +114,14 @@ test("two copies of one slot use the existing server ID after review", () => {
   assert.equal(result.invalid, false);
   assert.deepEqual(result.assignments, [{ ...a, id: "y" }]);
 });
+test("a half-done twice-a-day goal has two rows on one day, and still syncs", () => {
+  const rows = [
+    { id: "x", goalId: "a", date: "2026-12-28", completed: true, targetAmount: 1 },
+    { id: "y", goalId: "a", date: "2026-12-28", completed: false, targetAmount: 1 },
+  ];
+  const plan = (goal: Goal) => planTrackerSync({ goals: { base: [goal], local: [goal], server: [goal] }, assignments: { base: rows, local: rows, server: rows } });
+  const twice = plan({ ...g, type: "quantified", target: 2 });
+  assert.equal(twice.invalid, false);
+  assert.deepEqual(twice.assignments, rows);
+  assert.equal(plan(g).invalid, true, "a yes-or-no goal still has one row a day");
+});
