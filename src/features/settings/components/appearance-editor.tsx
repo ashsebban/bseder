@@ -6,6 +6,7 @@ import { catalog, catalogThemes, type Collection, type Theme } from "../content/
 import { rememberAppearancePaint } from "../lib/appearance-paint";
 import { cssColors, themeTokens } from "../lib/theme-tokens";
 import { TOUCHES } from "../../../themes/define";
+import { SettingsChoice, SettingsGroup, SettingsLink } from "./settings-fields";
 
 const legacy: Record<string,string> = {"Ohr & Choshech":"Day & Night",Daisy:"Cherry Blossom Lake",Rose:"Rose Garden",Lavender:"Lavender Hills","Grape & Olive":"Vineyard","Pomegranate & Date":"Orchard",Shoham:"Atzei Shittim","Heaven & Earth":"Earth & Heaven",Blue:"Default Blue",Green:"Default Green",Purple:"Default Purple",Onyx:"Default Black","Beseder Default":"Default Blue",Blossom:"Rose Garden",Evergreen:"Default Green",Eden:"Default Green",Bareket:"Default Green",Shesh:"Malchus",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush",Champagne:"Matza","Shabbos Queen":"Shabbos Candles",Midnight:"Day & Night",Moonlight:"Day & Night","Sunrise, Sunset":"Sunrise & Sunset",Bougainvillea:"Choco B\'Sakit",Shuk:"Choco B\'Sakit","Cherry Blossom":"Cherry Blossom Lake",Opal:"Tulip Fields",Peony:"Tulip Fields",Wheat:"Wheat & Barley",Barley:"Wheat & Barley",Grape:"Vineyard",Olive:"Vineyard",Date:"Orchard","Grape & Pomegranate":"Vineyard","Olive & Date":"Orchard"};
 type Mode = "light" | "dark" | "system";
@@ -142,26 +143,43 @@ function ThemeRow({collection,free,dark,current,onSelect}:{collection:Collection
   </div>
  </section>;
 }
-export function AppearanceEditor(){
+function useAppearance(){
  const [p,setP]=useState<Preference>(defaults);
  const [previewDark,setPreviewDark]=useState(false);
- const [status,setStatus]=useState("");
- useEffect(()=>{const initial=read();setP(initial);return subscribe(()=>setP(read()));},[]);
+ useEffect(()=>{setP(read());return subscribe(()=>setP(read()));},[]);
  // Previews always match the app's own light or dark look, however it was changed
  // (these settings, the moon button in the header, or the device in System mode).
  useEffect(()=>{const root=document.documentElement,sync=()=>setPreviewDark(root.dataset.appearance==="dark");sync();const observer=new MutationObserver(sync);observer.observe(root,{attributes:true,attributeFilter:["data-appearance"]});return()=>observer.disconnect();},[]);
- function update(next:Preference){setP(next);setStatus(save(next)?"Saved on this device":"Applied for this session only");}
+ return {p,previewDark};
+}
+export function useThemeName(){return displayName(useAppearance().p.theme);}
+/** The Settings page: two lines, with the themes in a sheet of their own. */
+export function AppearanceSettings(){
+ const {p,previewDark}=useAppearance();
+ const [choosing,setChoosing]=useState(false);
+ const active=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0]!;
+ return <SettingsGroup title="Look">
+  <SettingsChoice label="Display mode" value={p.mode} options={[{value:"light",label:"Light"},{value:"dark",label:"Dark"},{value:"system",label:"Auto"}]} onChange={mode=>save({...read(),mode:mode as Mode})}/>
+  <div data-setting-label="Color theme" tabIndex={-1} className="scroll-mt-24"><SettingsLink label="Color theme" value={displayName(active.name)} onClick={()=>setChoosing(true)}/>
+   <button type="button" tabIndex={-1} aria-hidden="true" onClick={()=>setChoosing(true)} className="mb-3 mt-1 block w-full overflow-hidden rounded-lg"><ThemeArt theme={active} dark={previewDark} height={96}/></button></div>
+  <ResponsiveDialog open={choosing} onClose={()=>setChoosing(false)} title="Color theme" panelClassName="sm:max-w-[640px]"><AppearanceEditor themesOnly/></ResponsiveDialog>
+ </SettingsGroup>;
+}
+export function AppearanceEditor({themesOnly=false}:{themesOnly?:boolean}){
+ const {p,previewDark}=useAppearance();
+ const [status,setStatus]=useState("");
+ function update(next:Preference){setStatus(save(next)?"Saved on this device":"Applied for this session only");}
  const active=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0];
  return <div className="space-y-4">
- <section className="rounded-2xl border border-line bg-surface p-4" data-setting-label="Display mode">
+ {!themesOnly&&<><section className="rounded-2xl border border-line bg-surface p-4" data-setting-label="Display mode">
  <h3 className="font-semibold">Display mode</h3><p className="mt-1 text-xs text-text-muted">Choose a look, or follow your device.</p>
  <div className="mt-3 grid grid-cols-3 gap-2">{([{mode:"light",Icon:Sun},{mode:"dark",Icon:Moon},{mode:"system",Icon:Monitor}] as const).map(({mode,Icon})=><button key={mode} type="button" aria-pressed={p.mode===mode} onClick={()=>update({...read(),mode})} className="beseder-gallery-mode flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold capitalize"><Icon className="h-5 w-5" aria-hidden="true"/>{mode}</button>)}</div>
  </section>
  <section className="overflow-hidden rounded-2xl border border-line bg-surface" data-setting-label="Color theme">
  <ThemeArt theme={active} dark={previewDark} height={96}/>
  <div className="p-4"><p className="text-xs font-medium text-text-muted">Current theme</p><h3 className="mt-1 font-semibold">{displayName(active.name)}</h3><p className="mt-1 text-xs text-text-muted">{active.description}</p></div>
- </section>
- <div className="px-1"><h3 className="font-semibold">Themes</h3><p className="mt-1 text-xs text-text-muted">{catalogThemes.length} themes · shown in {previewDark?"dark":"light"} mode · all free during beta</p></div>
+ </section></>}
+ <div className="px-1"><h3 className="font-semibold">{themesOnly?displayName(active.name):"Themes"}</h3><p className="mt-1 text-xs text-text-muted">{catalogThemes.length} themes · shown in {previewDark?"dark":"light"} mode · all free during beta</p></div>
  <div className="space-y-6">
  {catalog.map((collection,index)=><ThemeRow key={collection.name} collection={collection} free={index===0} dark={previewDark} current={p.theme} onSelect={name=>update({...read(),theme:name})}/>)}
  </div>
