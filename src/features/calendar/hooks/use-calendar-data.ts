@@ -6,16 +6,8 @@ import type { Goal } from "@/features/goals/types/goal";
 import type { DayAssignment } from "@/features/planner/lib/day-assignment-store";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import type { CalendarDayMetadata, CalendarView } from "@/features/calendar/types/calendar";
-import { loadGoals, saveGoals } from "@/features/goals/lib/goal-store";
-import {
-  loadDayAssignments,
-  saveDayAssignments,
-  createAssignment,
-  createDayAssignmentId,
-  getPersistableDayAssignments,
-  areDayAssignmentsEqual,
-  toDurableAssignment,
-} from "@/features/planner/lib/day-assignment-store";
+import { saveGoals } from "@/features/goals/lib/goal-store";
+import { saveDayAssignments, createAssignment, createDayAssignmentId, areDayAssignmentsEqual, toDurableAssignment } from "@/features/planner/lib/day-assignment-store";
 import { loadGoalOrder, saveGoalOrder, reorderGlobal } from "@/features/planner/lib/goal-order-store";
 import { buildExcludedDates, computeDayProgress } from "@/features/goals/lib/goal-progress";
 import { fastName } from "@/features/goals/lib/fast-days";

@@ -68,10 +68,6 @@ export function getGoalOccurrenceKey(goalId: string, occurrenceDate: string): st
   return `${goalId}:${occurrenceDate}`;
 }
 
-export function getAssignmentOccurrenceKey(assignment: Pick<DayAssignment, "goalId" | "date" | "occurrenceDate">): string {
-  return getGoalOccurrenceKey(assignment.goalId, getAssignmentOccurrenceDate(assignment));
-}
-
 export function getGoalOccurrenceDateForPlannerDate(
   goal: Pick<Goal, "id" | "programKey" | "dayModel" | "startsAt">,
   plannerDate: Date | string,

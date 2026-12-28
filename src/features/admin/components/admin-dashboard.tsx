@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Users, Activity, UserPlus, Star, Mail, Database, FileText } from "lucide-react";
+import { Users, Activity, UserPlus, Star, Mail, Database } from "lucide-react";
 import { SegmentedTabs } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";

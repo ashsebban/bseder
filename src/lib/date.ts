@@ -75,15 +75,6 @@ export function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
-export function formatLongDate(date: Date, locale = DEFAULT_LOCALE): string {
-  return new Intl.DateTimeFormat(locale, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-}
-
 export function formatMonthLabel(date: Date, locale = DEFAULT_LOCALE): string {
   return new Intl.DateTimeFormat(locale, {
     month: "long",

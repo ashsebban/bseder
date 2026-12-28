@@ -1,18 +1,13 @@
 "use client";
-
-import { useState } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { Select } from "@/components/ui/select";
 import { DayPicker } from "@/features/goals/components/day-picker";
-import { HolidayChipSelect } from "@/features/goals/components/holiday-chip-select";
 import { HolidayCustomDrawer } from "@/features/goals/components/holiday-custom-drawer";
 import { ZMANIM_NOTCHES, ZmanimArcPicker } from "@/features/onboarding/components/zmanim-arc-picker";
-import type { HolidayExcludes } from "@/features/goals/components/holiday-chip-select";
 import type { Goal, GoalCadence, GoalType, IfUnfinished } from "@/features/goals/types/goal";
-import { todayIso } from "@/lib/date";
 import { DailyScheduleFields } from "@/features/goals/components/daily-schedule-fields";
 import { useGoalForm } from "@/features/goals/hooks/use-goal-form";
 
@@ -33,15 +28,7 @@ const ZMANIM_PERIODS = [
   "Tzais HaKochavim",
   "Night",
 ] as const;
-const DEFAULT_EXCLUDES: HolidayExcludes = { categories: [], individual: [] };
 const ZMANIM_LABELS = new Map(ZMANIM_NOTCHES.map((notch) => [notch.key, notch.label]));
-const TIME_WINDOW_PRESETS = [
-  { key: "any", label: "Any time", startsAt: "", expiresAt: "" },
-  { key: "daylight", label: "Daylight", startsAt: "Netz HaChama", expiresAt: "Shkiyah" },
-  { key: "morning", label: "Morning", startsAt: "Alot HaShachar", expiresAt: "Chatzot" },
-  { key: "afternoon", label: "Afternoon", startsAt: "Chatzot", expiresAt: "Shkiyah" },
-  { key: "after-sunset", label: "After sunset", startsAt: "Tzais HaKochavim", expiresAt: "Alot HaShachar" },
-] as const;
 
 function prettyZmanLabel(value: string) {
   return ZMANIM_LABELS.get(value) ?? value;
@@ -70,63 +57,6 @@ function describeTimeWindow(startsAt: string, expiresAt: string) {
     title: `Until ${prettyZmanLabel(expiresAt)}`,
     detail: "This goal stays active until that zman each day.",
   };
-}
-
-function getMatchingTimePresetKey(startsAt: string, expiresAt: string) {
-  return TIME_WINDOW_PRESETS.find((preset) => preset.startsAt === startsAt && preset.expiresAt === expiresAt)?.key ?? "custom";
-}
-
-function buildSummary(fields: {
-  title: string;
-  cadence: GoalCadence;
-  type: GoalType;
-  target: string;
-  targetUnit: string;
-  activeDays: string[];
-  holidayExcludes: HolidayExcludes;
-  endType: string;
-  endDate: string;
-  endCount: string;
-  startDate: string;
-  monthDayType: string;
-  specificMonthDay: string;
-}): string {
-  const name = fields.title.trim() || "Untitled goal";
-
-  let measurement = "";
-  if (fields.type === "binary") {
-    measurement = "binary";
-  } else {
-    const amt = fields.target || "?";
-    const unit = fields.targetUnit.trim() || "units";
-    const per = fields.cadence === "daily" ? "day" : fields.cadence === "weekly" ? "week" : fields.cadence === "monthly" ? "month" : "year";
-    measurement = `${amt} ${unit}/${per}`;
-  }
-
-  let schedule = "";
-  if (fields.cadence === "daily") {
-    const dayAbbrevs: Record<string, string> = { Sun: "Sun", Mon: "Mon", Tue: "Tue", Wed: "Wed", Thu: "Thu", Fri: "Fri", Sat: "Shabbos" };
-    schedule = fields.activeDays.map((d) => dayAbbrevs[d] ?? d).join(", ");
-    const allExcludes = [...(fields.holidayExcludes.categories ?? []), ...(fields.holidayExcludes.individual ?? [])];
-    if (allExcludes.length > 0) {
-      schedule += ` (excl. ${allExcludes[0]}${allExcludes.length > 1 ? "…" : ""})`;
-    }
-  } else if (fields.cadence === "weekly" && fields.activeDays.length > 0) {
-    schedule = "on " + fields.activeDays.join(", ");
-  } else if (fields.cadence === "monthly" && fields.monthDayType !== "flexible") {
-    schedule = fields.monthDayType === "first" ? "1st of month"
-      : fields.monthDayType === "last" ? "last of month"
-      : fields.specificMonthDay ? `day ${fields.specificMonthDay}` : "";
-  }
-
-  let end = "ongoing";
-  if (fields.endType === "date" && fields.endDate) {
-    end = `until ${fields.endDate}`;
-  } else if (fields.endType === "count" && fields.endCount) {
-    end = `after ${fields.endCount} times`;
-  }
-
-  return [name, measurement, schedule, end].filter(Boolean).join(" – ") + ".";
 }
 
 // Shared input class

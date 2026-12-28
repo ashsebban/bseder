@@ -10,7 +10,7 @@ import { getRelativeDayLabel, startOfDay } from "@/lib/date";
 import { getHebrewYearLabel } from "@/features/calendar/lib/jewish-times";
 import { resolveAssignmentsForAction, suggestedAssignmentAmount } from "@/features/calendar/lib/assignment-actions";
 import { computeDayZmanim } from "@/features/calendar/lib/zmanim";
-import { startOfMonth, endOfMonth, startOfWeek, toIsoDate } from "@/lib/date";
+import { startOfMonth, endOfMonth, toIsoDate } from "@/lib/date";
 import { resolveLocation, getCalendarLocationByKey } from "@/features/calendar/lib/locations";
 import { buildMonthView, buildWeekView, getViewTitle } from "@/features/calendar/lib/view-models";
 import { CalendarHeader } from "@/features/calendar/components/calendar-header";
@@ -43,7 +43,6 @@ import {
 import { DrawerGoalTray } from "@/features/planner/components/goal-tray";
 import { MobileGoalSheet } from "@/features/calendar/components/mobile-goal-sheet";
 import { SyncPausedBanner } from "@/features/goals/components/sync-paused-banner";
-import { Plus } from "lucide-react";
 import { AddButton } from "@/components/ui/add-button";
 import { MobileAddMenu } from "@/features/calendar/components/mobile-add-menu";
 import { isPrebuiltGoal } from "@/features/goals/lib/prebuilt-goals";

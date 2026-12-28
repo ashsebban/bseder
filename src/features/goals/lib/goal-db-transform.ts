@@ -1,4 +1,3 @@
-import { completionReason } from "../../calendar/lib/completion-log";
 /**
  * Boundary between the v2 Prisma schema and the still-v1-shaped UI.
  *
@@ -26,7 +25,7 @@ import type {
 } from "@/features/goals/types/goal";
 import type { DayAssignment } from "@/features/planner/lib/day-assignment-store";
 import { DAY_KEYS, type DayKey } from "@/features/goals/lib/goal-applicability";
-import { isoAndHHMMToUtcDateTime, isoToUtcDate } from "@/lib/date";
+import { isoToUtcDate } from "@/lib/date";
 
 function dayKeyToIndex(key: string): number {
   const i = DAY_KEYS.indexOf(key as DayKey);
@@ -222,62 +221,7 @@ export function dbRecordToGoal(record: GoalWithRelations): Goal {
   };
 }
 
-type AssignmentDbCreate = Prisma.AssignmentUncheckedCreateInput;
-
-export function dayAssignmentToDbCreate(
-  da: DayAssignment,
-  userId: string,
-  goalId: string,
-): AssignmentDbCreate {
-  return {
-    id: da.id,
-    goalId,
-    userId,
-    date: isoToDate(da.date)!,
-    occurrenceDate: da.occurrenceDate ? isoToDate(da.occurrenceDate) ?? null : null,
-    periodKey: da.periodKey ?? null,
-    targetAmount: da.targetAmount ?? null,
-    scheduledTime: da.scheduledTime ?? null,
-    durationMins: da.durationMins ?? null,
-    completed: da.completed,
-    completedAt: da.completedAt ? isoAndHHMMToUtcDateTime(da.loggedDate ?? da.date, da.completedAt) : null,
-    status: da.skipped ? "skipped" : da.completed ? "completed" : "planned",
-    materializedReason: da.loggedDate ? completionReason(da.loggedDate, da.completedAt, da.completedAfterWindow) : da.generated ? null : da.completed ? "user_completed" : "user_scheduled",
-    originalDate: da.replacedAutoDate ? isoToDate(da.replacedAutoDate) ?? null : null,
-  };
-}
-
 type AssignmentRow = Prisma.AssignmentGetPayload<Record<string, never>>;
-
-export function dbRecordToAssignment(record: AssignmentRow): Assignment {
-  return {
-    id: record.id,
-    goalId: record.goalId,
-    userId: record.userId,
-    date: dateToIso(record.date)!,
-    occurrenceDate: dateToIso(record.occurrenceDate),
-    hebrewYear: record.hebrewYear ?? undefined,
-    hebrewMonth: record.hebrewMonth ?? undefined,
-    hebrewDay: record.hebrewDay ?? undefined,
-    seasonalIndex: record.seasonalIndex ?? undefined,
-    periodKey: record.periodKey ?? undefined,
-    windowStart: record.windowStart?.toISOString(),
-    windowEnd: record.windowEnd?.toISOString(),
-    targetAmount: record.targetAmount ?? undefined,
-    scheduledTime: record.scheduledTime ?? undefined,
-    durationMins: record.durationMins ?? undefined,
-    completed: record.completed,
-    completedAt: record.completedAt?.toISOString(),
-    actualAmount: record.actualAmount ?? undefined,
-    status: record.status as Assignment["status"],
-    materializedReason: (record.materializedReason as Assignment["materializedReason"]) ?? undefined,
-    originalDate: dateToIso(record.originalDate),
-    note: record.note ?? undefined,
-    createdAt: record.createdAt.toISOString(),
-    updatedAt: record.updatedAt.toISOString(),
-    deletedAt: record.deletedAt?.toISOString(),
-  };
-}
 
 export function dbRecordToDayAssignment(record: AssignmentRow): DayAssignment {
   return {

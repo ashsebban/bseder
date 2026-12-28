@@ -26,11 +26,6 @@ export function formatTime(hhmm: string, timeFormat: "12h" | "24h"): string {
   return hhmm;
 }
 
-function parseTimeMins(hhmm: string): number {
-  const [hour, minute] = hhmm.split(":").map(Number);
-  return (hour ?? 0) * 60 + (minute ?? 0);
-}
-
 function formatUntil(minutes: number): string {
   if (minutes <= 0) return "now";
   if (minutes < 60) return `in ${minutes} min`;
