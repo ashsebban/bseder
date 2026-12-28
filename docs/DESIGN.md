@@ -29,6 +29,7 @@ now, and so do Mikvahs and Settings. Shuls, Shabbos and Admin are next.
 - **Tap an item** to give it a time or change it. That is never under the +.
 - **Add to calendar** is only for something found elsewhere in the app, such as a minyan.
 - Lists with their own box to type in, such as Shabbos shopping, say **Add**.
+- After **Add to calendar**, say so with `useCalendarToast` (`src/components/ui/toast.tsx`), so it looks the same everywhere: what, when, and See it.
 - "New" is for making something. Don't also use "Create".
 
 ## Look

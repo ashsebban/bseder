@@ -25,7 +25,8 @@ import { SectionHeader } from "@/features/shuls/components/section-header";
 import { ShulCard } from "@/features/shuls/components/shul-card";
 import { SelectedMapShul } from "@/features/shuls/components/selected-map-shul";
 import { SmartBar } from "@/features/shuls/components/smart-bar";
-import { useToast } from "@/features/shuls/components/toast-stack";
+import { useCalendarToast } from "@/components/ui/toast";
+import { formatDayAndTime } from "@/features/calendar/lib/time-format";
 import type { GeocodedLocation } from "@/features/shuls/lib/geocode";
 import type { RouteInsight, ShulConditionsResponse, ShulConditionTarget } from "@/features/shuls/types/conditions";
 import type { MinyanOccurrence, Prayer, ShulGroup } from "@/features/shuls/types/minyan";
@@ -137,7 +138,7 @@ function formatLeaveHint(minutesUntil: number, route: RouteInsight,bufferMins=2)
 export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
   // Adding a minyan saves through the same sync as the planner, so it reaches the server now.
   const { goals: calendarGoals, setGoals: setCalendarGoals, dayAssignments: calendarAssignments, setDayAssignments: setCalendarAssignments, storageLoaded: calendarLoaded } = useGoalsSync(storageScope);
-  const toast = useToast();
+  const showAdded = useCalendarToast();
   const listRef = useRef<HTMLDivElement>(null);
   const [clusterIds,setClusterIds]=useState<string[]>([]);
 
@@ -474,12 +475,13 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
 
     setAddedKeys(new Set([occurrence.key]));
 
-    const verb = result.kind === "replaced" ? "Switched" : "Added";
-    toast.push({
-      message: `${verb} ${result.goalTitle} at ${occurrence.shulName}`,
-      subtext: `${formatTime(occurrence.time, prefs.timeFormat)} · ${new Date(targetIsoDate + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}`,
-      href: `/planner?view=day&date=${encodeURIComponent(targetIsoDate)}&focus=${encodeURIComponent(result.assignmentId)}`,
-      variant: "success",
+    showAdded({
+      // Without a goal for this prayer, the plan is already named after the shul.
+      what: result.goalTitle.includes(occurrence.shulName) ? result.goalTitle : `${result.goalTitle} · ${occurrence.shulName}`,
+      when: formatDayAndTime(targetIsoDate, occurrence.time, prefs.timeFormat),
+      switched: result.kind === "replaced",
+      date: targetIsoDate,
+      assignmentId: result.assignmentId,
     });
   }
 
