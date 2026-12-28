@@ -118,6 +118,16 @@ test("a twice-a-day goal is counted on its own row on Goals", { timeout: 120000 
   await phone.getByText("1 of 2 times today").filter({ visible: true }).waitFor();
   await phone.waitForTimeout(3000);
   assert.equal((await liveRows()).filter((a) => a.completed).length, 1, "one time is saved as done");
+
+  // The same row on a computer, where it is laid out in columns.
+  await phone.setViewportSize({ width: 1300, height: 900 });
+  await button("Add one: Learn Torah, 1 of 2").click();
+  await button("Take one back: Learn Torah, 2 of 2").click();
+  await phone.getByRole("button", { name: "Take one back: Learn Torah", exact: true }).click();
+  await phone.getByText("0 of 2 times today").filter({ visible: true }).waitFor();
+  await phone.getByText("Learn Torah", { exact: true }).filter({ visible: true }).hover();
+  await phone.getByRole("button", { name: "Edit goal", exact: true }).click();
+  await phone.getByRole("dialog").first().waitFor();
 });
 
 test("giving a daily goal a time on the planner is saved to the server", { timeout: 120000 }, async () => {

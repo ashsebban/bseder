@@ -22,7 +22,7 @@ import { fastYearProgress } from "@/features/goals/lib/fast-days";
 import { FAST_GOAL_ID, isGoalApplicableOnDate } from "@/features/goals/lib/goal-applicability";
 import { NewGoalForm } from "@/features/goals/components/new-goal-form";
 import type { Milestone } from "@/features/goals/types/goal";
-import { computeRollupProgress, computeCrossperiodProgress, buildExcludedDates, getPeriodBoundsForCadence } from "@/features/goals/lib/goal-progress";
+import { computeRollupProgress, computeCrossperiodProgress, buildExcludedDates } from "@/features/goals/lib/goal-progress";
 import { endOfWeek, parseIsoDate, startOfDay, startOfWeek, toIsoDate, dayText } from "@/lib/date";
 import { saveDayAssignments } from "@/features/planner/lib/day-assignment-store";
 import { materializePlannerWeekAssignments } from "@/features/planner/lib/materialize-goal-assignments";
@@ -250,38 +250,6 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
     applyBinary(goal,[isoDate],completed,isoDate===currentDate?todayIso:isoDate);
   }
 
-  function handleKillStreakAction(
-    goal: Goal,
-    action: "forgive" | "backlog" | "track-failure" | "kill-streak" | "start-again" | "false-accusation",
-    viewCadence: GoalCadence = activeFilter === "seasonal" ? goal.cadence : activeFilter,
-  ) {
-    const { start, end } = getPeriodBoundsForCadence(viewCadence);
-    setGoals((prev) =>
-      prev.map((g) => {
-        if (g.id !== goal.id) return g;
-        switch (action) {
-          case "forgive":
-            return { ...g, onMiss: "ignore" as const, carryover: "drop" as const };
-          case "backlog": {
-            const rollup = computeRollupProgress(g, start, end, today, dayAssignments);
-            const missed = Math.max(0, rollup.elapsed - (g.current ?? 0));
-            return { ...g, onMiss: "track" as const, carryover: "backlog" as const, backlog: (g.backlog ?? 0) + missed };
-          }
-          case "track-failure":
-            return { ...g, onMiss: "track" as const, carryover: "drop" as const };
-          case "kill-streak":
-            return { ...g, status: "killed" as const };
-          case "start-again":
-            return { ...g, status: "ongoing" as const, startDate: todayIso };
-          case "false-accusation":
-            return { ...g, current: (g.current ?? 0) + 1 };
-          default:
-            return g;
-        }
-      }),
-    );
-  }
-
   function handleReviveGoal(id: string) {
     setGoals((prev) => prev.map((g) => g.id === id ? { ...g, status: "ongoing" as const } : g));
   }
@@ -415,7 +383,6 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
       amount={countToday ? {done:doneToday,target,onChange:n=>handleDayAmount(goal,occurrence,n)} : undefined}
       onLog={actionable&&goal.type==="quantified"&&!countToday?()=>window.location.assign("/planner?view=day&date="+todayIso):undefined}
       onToggleDate={actionable&&goal.type==="binary"&&goal.cadence==="daily"&&status!=="Not scheduled today"?date=>handleToggleDate(goal.id,date):undefined}
-      onKillStreakAction={action=>handleKillStreakAction(goal,action,goal.cadence)}
     />;
   }
   return (
