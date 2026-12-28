@@ -143,29 +143,18 @@ html[data-appearance="dark"] .bg-white { background-color: rgb(var(--color-surfa
 html[data-theme="havdalah"] { --signature-accent: #E6BD72; }
 
 /* Dark appearance compatibility: exact utility tokens, not substring matches. */
-html[data-appearance="dark"] .text-slate-700,
-html[data-appearance="dark"] .text-slate-800,
 html[data-appearance="dark"] .text-slate-900,
 html[data-appearance="dark"] .text-gray-700,
 html[data-appearance="dark"] .text-gray-800,
 html[data-appearance="dark"] .text-gray-900 { color: rgb(var(--color-text)); }
 html[data-appearance="dark"] .text-slate-500,
-html[data-appearance="dark"] .text-slate-600,
 html[data-appearance="dark"] .text-gray-500,
 html[data-appearance="dark"] .text-gray-600 { color: rgb(var(--color-text-muted)); }
-html[data-appearance="dark"] .text-slate-300,
-html[data-appearance="dark"] .text-slate-400,
 html[data-appearance="dark"] .text-gray-400 { color: rgb(var(--color-text-subtle)); }
-html[data-appearance="dark"] .bg-slate-50,
-html[data-appearance="dark"] .bg-slate-50\/70,
-html[data-appearance="dark"] .bg-slate-100,
 html[data-appearance="dark"] .bg-gray-50,
 html[data-appearance="dark"] .bg-gray-100 { background-color: rgb(var(--color-surface-muted)); }
 html[data-appearance="dark"] .hover\:bg-gray-50:hover { background-color: rgb(var(--color-surface-muted)); }
-html[data-appearance="dark"] .bg-slate-300 { background-color: rgb(var(--color-line)); }
-html[data-appearance="dark"] .border-slate-100,
 html[data-appearance="dark"] .border-slate-200,
-html[data-appearance="dark"] .border-slate-200\/80,
 html[data-appearance="dark"] .border-slate-300,
 html[data-appearance="dark"] .border-gray-100,
 html[data-appearance="dark"] .border-gray-200,
@@ -176,8 +165,7 @@ html[data-appearance="dark"] .bg-white\/30,
 html[data-appearance="dark"] .bg-white\/40,
 html[data-appearance="dark"] .bg-white\/60,
 html[data-appearance="dark"] .bg-white\/70,
-html[data-appearance="dark"] .bg-white\/80,
-html[data-appearance="dark"] .bg-white\/95 { background-color: rgb(var(--color-surface)); }
+html[data-appearance="dark"] .bg-white\/80 { background-color: rgb(var(--color-surface)); }
 html[data-appearance="dark"] .bg-amber-50,
 html[data-appearance="dark"] .bg-amber-100,
 html[data-appearance="dark"] .bg-orange-50,
@@ -221,7 +209,7 @@ html[data-appearance="dark"] .bg-brand:is(.text-white,.text-onBrand) { color: rg
 ::selection { background: rgb(var(--color-brand-soft)); color: rgb(var(--color-text)); }
 
 /* One selection system for every theme and appearance. */
-html[data-appearance][data-theme] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"]) {
+html[data-appearance][data-theme] :is(.theme-active,.theme-date-selected) {
  background:rgb(var(--color-selection-solid)); color:rgb(var(--color-selection-foreground)); box-shadow:none;
 }
 html[data-appearance][data-theme] a.theme-active[aria-current="page"] { background:rgb(var(--color-nav-solid)); color:rgb(var(--color-nav-foreground)); }

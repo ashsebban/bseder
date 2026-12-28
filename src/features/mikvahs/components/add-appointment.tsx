@@ -12,7 +12,7 @@ import { formatClockTime, formatDayAndTime } from "@/features/calendar/lib/time-
 import { validateSchedule } from "@/features/calendar/lib/schedule-rules";
 import { estimateDriveMinutes } from "@/features/shuls/lib/drive-estimate";
 import { toIsoDate } from "@/lib/date";
-import { milesText } from "./mikvah-actions";
+import { milesText } from "@/lib/distance";
 import { directionsUrl, leaveAt, stepDrive, type Appointment } from "../lib/appointment";
 
 interface Calendar { ready: boolean; timeFormat: "12h" | "24h"; from: string; /** Left out when it is where she is now. */ start?: { lat: number; lng: number }; add: (appointment: Appointment) => string }

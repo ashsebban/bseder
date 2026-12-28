@@ -235,7 +235,7 @@ html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[d
 html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] :is(.theme-week-card.border,.theme-progress-hero) { background: var(--atmo-hero); }
 html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] .theme-progress-hero svg { color: var(--atmo-ring); }
 html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] .theme-progress-hero svg text { fill: rgb(var(--color-text)); }
-html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand):not([aria-current="page"]) {
+html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] :is(.theme-active,.theme-date-selected,button.bg-brand,a.bg-brand):not([aria-current="page"]) {
   background: var(--atmo-primary); color: var(--atmo-primary-ink);
 }
 html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-appearance] .beseder-mobile-nav { background: var(--summer-nav) !important; border-top-color: var(--atmo-card-line); }
