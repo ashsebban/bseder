@@ -379,7 +379,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         </div>
 
         <div className={cn("min-w-0 flex-col lg:flex lg:flex-1", mobileView === "map" ? "flex" : "hidden")}>
-          <PanelHead title={listTitle}>
+          <PanelHead title="On the map">
             <Select aria-label="Show on the map" className={headSelect} value={mapMode} onChange={e => { setMapMode(e.target.value as MapMode); clearSelection(); }}><option value="next">Upcoming</option><option value="all">All shuls</option><option value="saved">My shuls</option></Select>
           </PanelHead>
           <div className="relative isolate h-[clamp(240px,37dvh,360px)] min-h-0 shrink-0 overflow-hidden bg-surfaceMuted lg:h-auto lg:flex-1">
