@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { PlaceButton } from "@/features/shuls/components/place-button";
-import { PageBar } from "@/components/ui/page-bar";
+import { PageHeader } from "@/components/ui/page-bar";
 import { SegmentedTabs } from "@/components/ui/tabs";
 import { LocationSearch } from "@/features/shuls/components/location-search";
 import type { Mikvah, MikvahFor } from "../content/mikvahs";
@@ -47,12 +47,7 @@ export function MikvahWorkspace({ mikvahs, kinds, near, directory, userId, timeF
       calendar.setGoals(next.goals); calendar.setDayAssignments(next.assignments);
       return next.id;
     } }}>
-      <PageBar className="-mx-4 px-4 py-1.5 md:mx-0 md:p-0">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="text-xl font-bold tracking-tight text-text md:text-2xl">Mikvahs</h1>
-          <PlaceButton label={place.label} onClick={() => setChoosing(true)} />
-        </div>
-      </PageBar>
+      <PageHeader title="Mikvahs"><PlaceButton label={place.label} onClick={() => setChoosing(true)} /></PageHeader>
       <p className="text-sm text-text-muted">Times can change, so check with the mikvah before you go. We only save what you add to your calendar.</p>
       <LocationSearch open={choosing} onClose={() => setChoosing(false)} remember={false} currentLocationLabel={place.label} isUsingGps={!!place.gps}
         onSelectLocation={next => { setPlace(next); setLocating(""); }} onUseGps={locate} savedLocation={near} />

@@ -1,13 +1,16 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Check, CopyPlus, Plus, ShoppingBasket, UserPlus, Utensils, X } from "lucide-react";
+import { CopyPlus, Plus, ShoppingBasket, UserPlus, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { AddBox, RemoveButton, TickList } from "@/components/ui/tick-list";
 import { cn } from "@/lib/cn";
 import { copyFrom, hasFood, mealIn, withMeal, type Meal, type PlanItem, type ShabbosPlan } from "../lib/plan";
 import { useShabbosPlan } from "../lib/use-shabbos-plan";
 
 const newItem = (text: string): PlanItem => ({ id: crypto.randomUUID(), text, done: false });
+const flip = (items: PlanItem[], id: string) => items.map(i => i.id === id ? { ...i, done: !i.done } : i);
 const count = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
 export function ShabbosPlanner({ date, title, meals }: { date: string; title: string; meals: Meal[] }) {
@@ -19,15 +22,15 @@ export function ShabbosPlanner({ date, title, meals }: { date: string; title: st
         {plan && <p role="status" className="text-sm text-text-muted">{state === "saving" ? "Saving…" : ""}</p>}
       </div>
       {loadFailed ? (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4 text-sm text-text">
+        <Card className="flex items-center justify-between gap-3 p-4 text-sm text-text">
           <p>Your plan didn’t load.</p><Button size="sm" variant="secondary" onClick={retryLoad}>Try again</Button>
-        </div>
+        </Card>
       ) : !plan ? <p role="status" className="py-6 text-sm text-text-muted">Loading your plan…</p>
         : <Plan plan={plan} previous={previous} meals={meals} update={update} />}
       {state === "failed" && (
-        <div role="alert" className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-3 text-sm text-text">
+        <Card role="alert" className="flex items-center justify-between gap-3 p-4 text-sm text-text">
           <p>Your last change isn’t saved yet.</p><Button size="sm" variant="secondary" onClick={retrySave}>Try again</Button>
-        </div>
+        </Card>
       )}
       {state === "replaced" && <p role="alert" className="text-sm text-text">This plan was changed on another device, so we’re showing that version. Your last change here wasn’t saved.</p>}
     </section>
@@ -51,13 +54,13 @@ function Plan({ plan, previous, meals, update }: { plan: ShabbosPlan; previous: 
           <span className="min-w-0"><span className="block text-base font-bold text-text">Copy last time</span><span className="block text-sm text-text">Same menu and shopping list, ready to change</span></span>
         </button>
       )}
-      <div className="overflow-hidden rounded-3xl border border-line bg-white">
+      <Card className="overflow-hidden">
         <div role="group" aria-label="Meal" className="no-scrollbar flex gap-2 overflow-x-auto bg-accent-soft p-3">
           {meals.map(m => {
             const { guests, dishes } = mealIn(plan, m.id);
             return (
               <button key={m.id} type="button" aria-pressed={m.id === meal.id} onClick={() => setChosen(m.id)}
-                className={cn("min-h-14 shrink-0 rounded-2xl px-4 py-2 text-left", m.id === meal.id ? "bg-white shadow-soft" : "")}>
+                className={cn("min-h-14 shrink-0 rounded-lg px-4 py-2 text-left", m.id === meal.id ? "bg-surface shadow-soft" : "")}>
                 <span className="block whitespace-nowrap text-base font-bold text-text">{m.label}</span>
                 <span className="block whitespace-nowrap text-sm text-accent">{guests.length || dishes.length
                   ? [guests.length && count(guests.length, "guest"), dishes.length && count(dishes.length, "dish", "dishes")].filter(Boolean).join(" · ") : "Nothing yet"}</span>
@@ -73,7 +76,7 @@ function Plan({ plan, previous, meals, update }: { plan: ShabbosPlan; previous: 
                 {now.guests.map(g => (
                   <li key={g.id} className="flex max-w-full items-center rounded-full bg-brand-soft ps-4 text-base text-text">
                     <span className="min-w-0 break-words py-1.5">{g.name}</span>
-                    <Remove what={g.name} onClick={() => update(withMeal(plan, { ...now, guests: now.guests.filter(x => x.id !== g.id) }))} />
+                    <RemoveButton what={g.name} onClick={() => update(withMeal(plan, { ...now, guests: now.guests.filter(x => x.id !== g.id) }))} />
                   </li>
                 ))}
               </ul>
@@ -83,7 +86,7 @@ function Plan({ plan, previous, meals, update }: { plan: ShabbosPlan; previous: 
           </div>
           <div>
             <Heading icon={<Utensils className="h-5 w-5" />}>Menu</Heading>
-            <Ticks items={now.dishes} onChange={setDishes} />
+            <TickList items={now.dishes} onToggle={id => setDishes(flip(now.dishes, id))} onRemove={id => setDishes(now.dishes.filter(d => d.id !== id))} />
             {ideas.length > 0 && now.dishes.length < 34 && (
               <ul aria-label="Quick add" className="mt-2 flex flex-wrap gap-2">
                 {ideas.map(idea => (
@@ -96,49 +99,16 @@ function Plan({ plan, previous, meals, update }: { plan: ShabbosPlan; previous: 
             <AddBox key={"dish" + meal.id} label="Add a dish" placeholder="Add a dish" full={now.dishes.length >= 40} onAdd={t => setDishes([...now.dishes, newItem(t)])} />
           </div>
         </div>
-      </div>
-      <div className="rounded-3xl border border-line bg-white p-4">
+      </Card>
+      <Card className="p-4">
         <Heading icon={<ShoppingBasket className="h-5 w-5" />}>Shopping list</Heading>
-        <Ticks items={plan.shopping} onChange={shopping => update({ ...plan, shopping })} />
+        <TickList items={plan.shopping} onToggle={id => update({ ...plan, shopping: flip(plan.shopping, id) })} onRemove={id => update({ ...plan, shopping: plan.shopping.filter(i => i.id !== id) })} />
         <AddBox label="Add to the shopping list" placeholder="Add an item" full={plan.shopping.length >= 150} onAdd={t => update({ ...plan, shopping: [...plan.shopping, newItem(t)] })} />
-      </div>
+      </Card>
     </div>
   );
 }
 
 function Heading({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return <h3 className="flex items-center gap-2 text-base font-bold text-text"><span aria-hidden="true" className="text-info">{icon}</span>{children}</h3>;
-}
-function Remove({ what, onClick }: { what: string; onClick: () => void }) {
-  return <button type="button" aria-label={`Remove ${what}`} onClick={onClick} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-text-muted hover:text-text"><X className="h-4 w-4" aria-hidden="true" /></button>;
-}
-function Ticks({ items, onChange }: { items: PlanItem[]; onChange: (items: PlanItem[]) => void }) {
-  if (!items.length) return null;
-  return (
-    <ul className="mt-1 divide-y divide-line/60">
-      {items.map(item => (
-        <li key={item.id} className="flex items-center">
-          <label className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 py-2 text-base">
-            <input type="checkbox" checked={item.done} className="peer sr-only" onChange={() => onChange(items.map(i => i.id === item.id ? { ...i, done: !i.done } : i))} />
-            <span aria-hidden="true" className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40", item.done ? "border-progress bg-progress text-onProgress" : "border-line")}>
-              {item.done && <Check className="h-4 w-4" />}
-            </span>
-            <span className={cn("min-w-0 break-words", item.done ? "text-text-muted line-through" : "text-text")}>{item.text}</span>
-          </label>
-          <Remove what={item.text} onClick={() => onChange(items.filter(i => i.id !== item.id))} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-function AddBox({ label, placeholder, full, onAdd }: { label: string; placeholder: string; full: boolean; onAdd: (text: string) => void }) {
-  const [text, setText] = useState("");
-  if (full) return <p className="mt-3 text-sm text-text-muted">This list is full.</p>;
-  return (
-    <form className="mt-3 flex gap-2" onSubmit={e => { e.preventDefault(); const value = text.trim(); if (value) { onAdd(value); setText(""); } }}>
-      <input aria-label={label} placeholder={placeholder} maxLength={120} enterKeyHint="done" value={text} onChange={e => setText(e.target.value)}
-        className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-base text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand/20" />
-      <Button type="submit" variant="secondary" size="sm" disabled={!text.trim()}>Add</Button>
-    </form>
-  );
 }

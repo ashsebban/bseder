@@ -52,8 +52,8 @@ test("shows this Shabbos, moves on after Havdalah, and clears the ticks but keep
   await page.reload();
   await page.getByText("Shabbos Vayechi").waitFor();
   const shown = await times(page);
-  assert.match(shown, /4:16\sPM/);
-  assert.match(shown, /5:17\sPM/);
+  assert.match(shown, /4:16pm/);
+  assert.match(shown, /5:17pm/);
   await page.getByRole("link", { name: /^Parsha Summary/ }).click();
   await page.waitForURL(/\/shabbos\/parsha\/vayechi/);
   await page.getByRole("heading", { name: "Parsha Summary" }).waitFor();
@@ -91,7 +91,7 @@ test("Yom Tov is one day in Israel, with Jerusalem's earlier candle lighting", {
   await page.goto(BASE + "/shabbos");
   await page.getByRole("heading", { name: "Pesach", exact: true }).waitFor();
   const shown = await times(page);
-  assert.match(shown, /6:31\sPM/);
+  assert.match(shown, /6:31pm/);
   assert.match(shown, /Havdalah\s+Thursday/);
   assert.doesNotMatch(shown, /Light candles after/);
 });

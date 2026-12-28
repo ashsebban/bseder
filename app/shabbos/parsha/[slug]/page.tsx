@@ -13,7 +13,7 @@ export default async function ParshaPage({ params, searchParams }: { params: Pro
   if (!parsha) notFound();
   return (
     <PageShell>
-      <div className="print:hidden"><AppNav /></div>
+      <div className="print:hidden"><AppNav pageBar /></div>
       <PageContainer className="pb-24 md:pb-16 print:p-0"><ParshaView parsha={parsha} part={part === "dvar-torah" ? "dvar-torah" : "story"} /></PageContainer>
     </PageShell>
   );

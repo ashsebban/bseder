@@ -2,10 +2,12 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { PARSHIYOS, type Parsha, type Source } from "../content/parshiyos";
 import { cn } from "@/lib/cn";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-bar";
 import { ParshaArt, type ParshaPart } from "./parsha-art";
 import { PrintButton } from "./print-button";
 
-const card = "rounded-2xl border border-line bg-white p-4 md:p-6 print:border-0 print:p-0";
+const card = "p-4 md:p-6 print:border-0 print:p-0";
 
 function Quote({ source }: { source: Source }) {
   return (
@@ -33,31 +35,23 @@ export function ParshaView({ parsha, part = "story" }: { parsha: Parsha; part?: 
   const after = PARSHIYOS[at + 1];
   return (
     <article className="mx-auto w-full max-w-2xl space-y-3 print:space-y-6">
-      <Link href="/shabbos" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand print:hidden">
-        <ChevronLeft className="h-4 w-4" aria-hidden="true" />Shabbos
-      </Link>
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-text">{parsha.name}</h1>
-          <p className="text-sm text-text-muted">{parsha.where} · about 5 minutes</p>
-        </div>
-        <PrintButton />
-      </header>
+      <PageHeader title={parsha.name} back={{ label: "Back to Shabbos", href: "/shabbos" }}><PrintButton /></PageHeader>
+      <p className="text-sm text-text-muted">{parsha.where} · about 5 minutes</p>
       {!parsha.checkedBy && (
-        <p role="note" className="rounded-xl border border-line bg-canvas px-4 py-3 text-sm text-text">Draft. No one has checked this one yet, so look up the sources before you share it.</p>
+        <p role="note" className="rounded-2xl border border-line bg-canvas px-4 py-3 text-sm text-text">Draft. No one has checked this one yet, so look up the sources before you share it.</p>
       )}
 
       <nav aria-label="Parts" className="grid grid-cols-2 gap-2 print:hidden">
         {PARTS.map(p => (
           <Link key={p.part} href={href(parsha.slug, p.part)} replace scroll={false} aria-current={p.part === part ? "page" : undefined}
-            className={cn("flex min-h-16 items-center gap-3 rounded-2xl px-3 py-2", p.part === part ? p.on : "border border-line bg-white text-text-muted")}>
+            className={cn("flex min-h-16 items-center gap-3 rounded-2xl px-3 py-2", p.part === part ? p.on : "border border-line bg-surface text-text-muted")}>
             <ParshaArt part={p.part} className="h-8 w-14 shrink-0" />
             <span className={cn("text-base font-bold leading-tight", p.part === part && "text-text")}>{p.label}</span>
           </Link>
         ))}
       </nav>
 
-      <section aria-labelledby="what-happened" className={cn(card, part !== "story" && "hidden print:block")}>
+      <Card aria-labelledby="what-happened" className={cn(card, part !== "story" && "hidden print:block")}>
         <h2 id="what-happened" className="text-2xl font-bold leading-tight tracking-tight text-text">Parsha Summary</h2>
         <ol className="mt-4">
           {parsha.steps.map((step, i) => (
@@ -72,19 +66,19 @@ export function ParshaView({ parsha, part = "story" }: { parsha: Parsha; part?: 
           <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">Next: your back pocket dvar Torah</span><span className="block text-base font-bold text-text">{d.title}</span></span>
           <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
         </Link>
-      </section>
+      </Card>
 
-      <section aria-labelledby="dvar-torah" className={cn(card, part !== "dvar-torah" && "hidden print:block")}>
+      <Card aria-labelledby="dvar-torah" className={cn(card, part !== "dvar-torah" && "hidden print:block")}>
         <p className="text-sm font-semibold text-accent">Back Pocket Dvar Torah</p>
         <h2 id="dvar-torah" className="text-2xl font-bold leading-tight tracking-tight text-text">{d.title}</h2>
         {d.told.map((part, i) => typeof part === "string"
           ? <p key={i} className="mt-3 text-base leading-relaxed text-text">{part}</p>
           : <Quote key={i} source={part} />)}
-        <div className="mt-6 rounded-3xl bg-accent-soft p-5 print:break-inside-avoid print:p-0">
+        <div className="mt-6 rounded-2xl bg-accent-soft p-5 print:break-inside-avoid print:p-0">
           <h3 className="text-base font-bold text-accent">The lesson</h3>
           <p className="mt-1 text-lg leading-relaxed text-text">{d.lesson}</p>
         </div>
-        <div className="mt-3 rounded-3xl rounded-es-md bg-brand-soft p-5 print:break-inside-avoid print:p-0">
+        <div className="mt-3 rounded-2xl rounded-es-sm bg-brand-soft p-5 print:break-inside-avoid print:p-0">
           <h3 className="text-base font-bold text-brand">Ask the table</h3>
           <p className="mt-1 text-lg leading-relaxed text-text">{d.askTheTable}</p>
         </div>
@@ -92,7 +86,7 @@ export function ParshaView({ parsha, part = "story" }: { parsha: Parsha; part?: 
           The Hebrew is quoted from Sefaria. The translations, explanations and lesson are Beseder’s own words, not the commentators’.
           {parsha.checkedBy && ` Checked by ${parsha.checkedBy}.`}
         </p>
-      </section>
+      </Card>
 
       <nav aria-label="Other weeks" className="grid grid-cols-3 items-center gap-2 text-sm font-semibold text-brand print:hidden">
         {before ? <Link href={href(before.slug, part)} className="inline-flex min-h-11 items-center gap-1"><ChevronLeft className="h-4 w-4 shrink-0" aria-hidden="true" />{before.name}</Link> : <span />}

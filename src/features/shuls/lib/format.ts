@@ -1,3 +1,4 @@
+import { dayText } from "../../../lib/date";
 import type { MinyanOccurrence } from "../types/minyan";
 import type { RouteInsight } from "../types/conditions";
 
@@ -29,5 +30,5 @@ export function leaveText(minutesUntil: number, driveMinutes: number, buffer = 2
 export function dayLabel(dateOffset: number, today = new Date()): string {
   const near: Record<number, string> = { [-1]: "Yesterday", 0: "Today", 1: "Tomorrow" };
   if (near[dateOffset]) return near[dateOffset];
-  return new Date(today.getFullYear(), today.getMonth(), today.getDate() + dateOffset).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  return dayText(new Date(today.getFullYear(), today.getMonth(), today.getDate() + dateOffset));
 }

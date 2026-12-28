@@ -1,12 +1,12 @@
 "use client";
 
+import { dayText } from "@/lib/date";
 import { distanceMiles } from "@/features/shuls/lib/prayer-detector";
 import type { Mikvah } from "../content/mikvahs";
 import { AddAppointment } from "./add-appointment";
 import { awayText, MikvahActions, MikvahFacts } from "./mikvah-actions";
 import type { Place } from "./mikvah-workspace";
 
-const day = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
 /** The mikvahs we checked ourselves. How: docs/MIKVAHS.md. */
 export function OwnMikvahs({ mikvahs, place }: { mikvahs: Mikvah[]; place: Place }) {
@@ -31,7 +31,7 @@ export function OwnMikvahs({ mikvahs, place }: { mikvahs: Mikvah[]; place: Place
               <MikvahActions phones={m.phone ? [{ number: m.phone, href: `tel:+1${number}` }] : []} text={m.canText && number ? `sms:+1${number}` : undefined} address={m.address} email={m.email} website={m.website} bookingUrl={m.bookingUrl} />
               <AddAppointment name={m.name} address={m.address} miles={miles(m)} startsPrivate={m.for === "women"} />
               <p className="text-xs leading-relaxed text-text-muted">
-                {m.checkedOn ? `Taken from their website on ${day(m.checkedOn)}. ` : `Only admins see this one. ${m.missing} `}
+                {m.checkedOn ? `Taken from their website on ${dayText(m.checkedOn, "full")}. ` : `Only admins see this one. ${m.missing} `}
                 <a className="font-semibold text-brand underline-offset-2 hover:underline" href={m.source} target="_blank" rel="noreferrer">See the source</a>
               </p>
             </li>

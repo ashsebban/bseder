@@ -96,3 +96,14 @@ export function getRelativeDayLabel(date: Date, now = startOfDay(new Date())): s
   if (isSameDay(date, addDays(now, -1))) return "Yesterday";
   return new Intl.DateTimeFormat(DEFAULT_LOCALE, { weekday: "long" }).format(date);
 }
+
+const DAY_TEXT = {
+  /** "Wed, Dec 30" */ short: { weekday: "short", month: "short", day: "numeric" },
+  /** "Wednesday, December 30" */ long: { weekday: "long", month: "long", day: "numeric" },
+  /** "Wednesday" */ weekday: { weekday: "long" },
+  /** "December 30, 2026" */ full: { month: "long", day: "numeric", year: "numeric" },
+} as const satisfies Record<string, Intl.DateTimeFormatOptions>;
+/** How every day is written. Takes a date, or text such as "2026-12-30". */
+export function dayText(day: Date | string, how: keyof typeof DAY_TEXT = "short"): string {
+  return (typeof day === "string" ? new Date(day + "T12:00:00") : day).toLocaleDateString("en-US", DAY_TEXT[how]);
+}

@@ -14,7 +14,7 @@ export default async function ShabbosPage() {
   );
   return (
     <PageShell>
-      <AppNav />
+      <AppNav pageBar />
       <PageContainer className="pb-24 md:pb-16">
         <ShabbosWorkspace storageScope={currentUser.user.id} initialPreferences={calendarPreferencesFromUserPreferences(preferences)} />
       </PageContainer>

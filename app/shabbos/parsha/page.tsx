@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { AppNav } from "@/components/layout/app-nav";
+import { PageHeader } from "@/components/ui/page-bar";
 import { PageShell, PageContainer } from "@/components/ui/page-shell";
 import { PARSHIYOS } from "@/features/shabbos/content/parshiyos";
 import { getCurrentActiveUser } from "@/lib/current-active-user";
@@ -13,14 +14,11 @@ export default async function ParshiyosPage() {
   if (!(await getCurrentActiveUser())) redirect("/auth/sign-in");
   return (
     <PageShell>
-      <AppNav />
+      <AppNav pageBar />
       <PageContainer className="pb-24 md:pb-16">
         <div className="mx-auto w-full max-w-2xl space-y-3">
-          <Link href="/shabbos" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand">
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />Shabbos
-          </Link>
-          <h1 className="text-2xl font-bold tracking-tight text-text">Back Pocket Dvrei Torah</h1>
-          <ul className="divide-y divide-line/60 rounded-2xl border border-line bg-white px-4">
+          <PageHeader title="Back Pocket Dvrei Torah" back={{ label: "Back to Shabbos", href: "/shabbos" }} />
+          <ul className="divide-y divide-line/60 rounded-2xl border border-line bg-surface px-4">
             {PARSHIYOS.map(p => (
               <li key={p.slug}>
                 <Link href={`/shabbos/parsha/${p.slug}`} className="flex min-h-16 items-center gap-3 py-3 text-sm hover:text-brand">

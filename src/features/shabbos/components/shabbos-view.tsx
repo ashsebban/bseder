@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Check, ChevronRight, Flame, MapPin, Moon, Plus, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronRight, Flame, Moon } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { PageHeader } from "@/components/ui/page-bar";
+import { AddBox, TickList } from "@/components/ui/tick-list";
+import { PlaceButton } from "@/features/shuls/components/place-button";
 import { cn } from "@/lib/cn";
-import { addDays, getRelativeDayLabel, startOfDay, toIsoDate } from "@/lib/date";
+import { addDays, dayText, getRelativeDayLabel, startOfDay, toIsoDate } from "@/lib/date";
 import { resolveLocation } from "@/features/calendar/lib/locations";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { parshaForCalendar } from "../content/parshiyos";
@@ -15,10 +18,7 @@ import { mealsFor } from "../lib/plan";
 import { getNextShabbos, getUpcomingDays } from "../lib/shabbos-times";
 import { ShabbosPlanner } from "./shabbos-planner";
 
-const card = "rounded-2xl border border-line bg-white p-4";
-const tile = "flex min-h-44 flex-col rounded-3xl p-4 transition-transform hover:-translate-y-0.5 active:scale-[.98] motion-reduce:transform-none motion-reduce:transition-none";
-const weekday = (date: Date) => date.toLocaleDateString("en-US", { weekday: "long" });
-const shortDate = (date: Date) => date.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+const tile = "flex min-h-40 flex-col rounded-2xl p-4 transition-transform hover:-translate-y-0.5 active:scale-[.98] motion-reduce:transform-none motion-reduce:transition-none";
 function countdown(date: Date, today: Date): string {
   const days = Math.round((startOfDay(date).getTime() - today.getTime()) / 86400000);
   return days < 2 ? getRelativeDayLabel(date, today) : `In ${days} days`;
@@ -36,54 +36,57 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
   const upcoming = useMemo(() => now ? getUpcomingDays(now, preferences) : [], [now, preferences]);
   const location = resolveLocation(preferences);
   const parsha = parshaForCalendar(block?.parsha);
+  // The calendar library writes "Shemot". Use our own spelling, so the page says it one way.
+  const title = block && parsha ? block.title.replace(block.parsha, parsha.name) : block?.title;
   if (!now) return <p role="status" className="py-8 text-sm text-text-muted">Loading times…</p>;
   const today = startOfDay(now);
 
+  const place = <PlaceButton href="/settings?tab=location" label={location?.getName() || "Choose a location"} />;
+  const lines = block ? [
+    ...block.candles.map(c => ({ ...c, icon: Flame, what: c.afterNightfall ? "Light candles after" : "Candle lighting" })),
+    { ...block.ends, icon: Moon, what: "Havdalah" },
+  ] : [];
+  // What the bar at the top says: the next of these that hasn't had its day yet.
+  const next = lines.find(line => startOfDay(line.date) >= today);
+
   return (
     <div className="mx-auto w-full max-w-2xl space-y-3">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <h1 className="text-xl font-bold tracking-tight text-text md:text-2xl">Shabbos</h1>
-        <Link href="/settings?tab=location" className="flex min-h-11 items-center gap-1.5 text-sm text-text-muted hover:text-brand">
-          <MapPin className="h-4 w-4" aria-hidden="true" />{location?.getName() || "Choose a location"}
-        </Link>
-      </header>
+      <PageHeader title="Shabbos">
+        {next && <p className="flex shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums text-info"><next.icon className="h-4 w-4" aria-hidden="true" /><span className="sr-only">{next.what} </span>{dayText(next.date, "weekday")} {next.time}</p>}
+      </PageHeader>
 
       {block ? (
-        <section aria-label="Times" className={card}>
-          <h2 className="text-lg font-bold leading-snug text-text">{block.title}</h2>
-          <p className="mt-0.5 text-sm text-text-muted"><span lang="he" dir="rtl">{block.hebrewDate}</span></p>
-          <dl className="mt-3 divide-y divide-line/60">
-            {block.candles.map(c => (
-              <div key={c.date.toISOString()} className="flex items-center gap-3 py-3">
-                <Flame className="h-5 w-5 shrink-0 text-info" aria-hidden="true" />
+        <Card aria-label="Times" className="p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0"><h2 className="text-lg font-bold leading-snug text-text">{title}</h2>
+              <p className="text-sm text-text-muted"><span lang="he" dir="rtl">{block.hebrewDate}</span></p></div>
+            <div className="-mt-2 min-w-0 shrink-0">{place}</div>
+          </div>
+          <dl className="mt-2 divide-y divide-line/60">
+            {lines.map(line => (
+              <div key={line.what + line.date.toISOString()} className="flex items-center gap-3 py-2.5">
+                <line.icon className="h-5 w-5 shrink-0 text-info" aria-hidden="true" />
                 <dt className="min-w-0 flex-1 text-sm text-text">
-                  <span className="block font-semibold">{c.afterNightfall ? "Light candles after" : "Candle lighting"}</span>
-                  <span className="text-text-muted">{weekday(c.date)} · {countdown(c.date, today)}</span>
+                  <span className="block font-semibold">{line.what}</span>
+                  <span className="text-text-muted">{dayText(line.date, "weekday")} · {countdown(line.date, today)}</span>
                 </dt>
-                <dd className="text-xl font-bold tabular-nums text-info">{c.time}</dd>
+                <dd className="text-xl font-bold tabular-nums text-info">{line.time}</dd>
               </div>
             ))}
-            <div className="flex items-center gap-3 py-3">
-              <Moon className="h-5 w-5 shrink-0 text-info" aria-hidden="true" />
-              <dt className="min-w-0 flex-1 text-sm text-text">
-                <span className="block font-semibold">Havdalah</span>
-                <span className="text-text-muted">{weekday(block.ends.date)} · {countdown(block.ends.date, today)}</span>
-              </dt>
-              <dd className="text-xl font-bold tabular-nums text-info">{block.ends.time}</dd>
-            </div>
           </dl>
           <p className="border-t border-line/60 pt-3 text-xs leading-relaxed text-text-muted">
             Times are calculated. Follow your rav or local luach. <Link href="/settings?tab=zmanim" className="font-semibold text-brand">Change when Shabbos ends</Link>
           </p>
-        </section>
+        </Card>
       ) : (
-        <section className={card}>
+        <Card className="space-y-1 p-4">
           <p className="text-sm text-text">{location ? "Times can’t be calculated for this place right now. Check your local luach." : "Choose a location to see candle lighting and Havdalah."}</p>
-        </section>
+          {place}
+        </Card>
       )}
 
       {preferences.gender === "female" && block && (
-        <ShabbosPlanner key={block.key} date={toIsoDate(block.ends.date)} title={`Plan ${block.title}`}
+        <ShabbosPlanner key={block.key} date={toIsoDate(block.ends.date)} title={`Plan ${title}`}
           meals={mealsFor(addDays(block.candles[0]!.date, 1), block.ends.date, block.title.includes("Yom Kippur"))} />
       )}
 
@@ -113,19 +116,19 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
       <PrepList key={storageScope} blockKey={block?.key ?? ""} storageScope={storageScope} />
 
       {upcoming.length > 0 && (
-        <section aria-label="Coming up" className={card}>
+        <Card aria-label="Coming up" className="p-4">
           <h2 className="text-base font-bold text-text">Coming up</h2>
           <ul className="mt-1 divide-y divide-line/60">
             {upcoming.map(d => (
               <li key={d.name} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                 <span className="min-w-0"><span className="block font-semibold text-text">{d.name}</span>
-                  <span className="text-text-muted">{shortDate(d.date)}{d.kind !== "Rosh Chodesh" && d.kind !== "Holiday" ? ` · ${d.kind}` : ""}</span></span>
+                  <span className="text-text-muted">{dayText(d.date)}{d.kind !== "Rosh Chodesh" && d.kind !== "Holiday" ? ` · ${d.kind}` : ""}</span></span>
                 <span className="shrink-0 text-text-muted">{countdown(d.date, today)}</span>
               </li>
             ))}
           </ul>
           {upcoming.some(d => d.kind === "Yom Tov") && <p className="border-t border-line/60 pt-3 text-xs text-text-muted">Yom Tov begins the evening before.</p>}
-        </section>
+        </Card>
       )}
     </div>
   );
@@ -133,55 +136,27 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
 
 function PrepList({ blockKey, storageScope }: { blockKey: string; storageScope: string }) {
   const [saved, setSaved] = useState<Checklist>(() => loadChecklist(storageScope));
-  const [text, setText] = useState("");
   const [error, setError] = useState(false);
   const list = checklistFor(saved, blockKey);
   function update(next: Checklist) {
     setSaved(next);
     setError(!saveChecklist(storageScope, next));
   }
-  function add() {
-    const value = text.trim();
-    if (!value) return;
-    update({ ...list, items: [...list.items, { id: crypto.randomUUID(), text: value }] });
-    setText("");
-  }
-  const doneCount = list.items.filter(i => list.done.includes(i.id)).length;
+  const isDone = (id: string) => list.done.includes(id);
+  const without = (id: string) => list.done.filter(other => other !== id);
 
   return (
-    <section aria-label="Getting ready" className={card}>
+    <Card aria-label="Getting ready" className="p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-base font-bold text-text">Getting ready</h2>
-        {list.items.length > 0 && <p className="text-sm tabular-nums text-text-muted">{doneCount} of {list.items.length}</p>}
+        {list.items.length > 0 && <p className="text-sm tabular-nums text-text-muted">{list.items.filter(i => isDone(i.id)).length} of {list.items.length}</p>}
       </div>
-      <ul className="mt-1 divide-y divide-line/60">
-        {list.items.map(item => {
-          const done = list.done.includes(item.id);
-          return (
-            <li key={item.id} className="flex items-center">
-              <label className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3 py-2 text-sm">
-                <input type="checkbox" checked={done} className="peer sr-only"
-                  onChange={() => update({ ...list, done: done ? list.done.filter(id => id !== item.id) : [...list.done, item.id] })} />
-                <span aria-hidden="true" className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-md border peer-focus-visible:ring-2 peer-focus-visible:ring-brand/40", done ? "border-progress bg-progress text-onProgress" : "border-line")}>
-                  {done && <Check className="h-4 w-4" />}
-                </span>
-                <span className={cn("min-w-0 break-words", done ? "text-text-muted line-through" : "text-text")}>{item.text}</span>
-              </label>
-              <button type="button" aria-label={`Remove ${item.text}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-muted hover:text-text"
-                onClick={() => update({ ...list, items: list.items.filter(i => i.id !== item.id), done: list.done.filter(id => id !== item.id) })}>
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      <form className="mt-2 flex gap-2" onSubmit={e => { e.preventDefault(); add(); }}>
-        <input aria-label="Add something to do" placeholder="Add something" maxLength={120} value={text} onChange={e => setText(e.target.value)}
-          className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-white px-3 text-base text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand/20" />
-        <Button type="submit" variant="secondary" className="min-h-11 gap-1.5" disabled={!text.trim()}><Plus className="h-4 w-4" aria-hidden="true" />Add</Button>
-      </form>
-      {error && <p role="alert" className="mt-2 text-xs text-text">Couldn’t save on this device.</p>}
+      <TickList items={list.items.map(item => ({ ...item, done: isDone(item.id) }))}
+        onToggle={id => update({ ...list, done: isDone(id) ? without(id) : [...list.done, id] })}
+        onRemove={id => update({ ...list, items: list.items.filter(i => i.id !== id), done: without(id) })} />
+      <AddBox label="Add something to do" placeholder="Add something" onAdd={text => update({ ...list, items: [...list.items, { id: crypto.randomUUID(), text }] })} />
+      {error && <p role="alert" className="mt-2 text-sm text-destructive">Couldn’t save on this device.</p>}
       <p className="mt-3 text-xs leading-relaxed text-text-muted">The ticks clear after each Shabbos or Yom Tov. This list is saved on this device only.</p>
-    </section>
+    </Card>
   );
 }
