@@ -60,7 +60,7 @@ test("a minyan added on the Shuls page is saved to the account with its shul", {
   await page.getByRole("button", { name: "Test Shul" }).filter({ visible: true }).click();
   const shul = page.getByRole("region", { name: "Selected shul" }).filter({ visible: true });
   await shul.getByRole("link", { name: "Directions" }).waitFor();
-  assert.equal(await shul.getByRole("button", { name: "Added" }).isDisabled(), true, "the opened shul knows it was added");
+  assert.equal(await shul.getByRole("button", { name: "Added", exact: true }).isDisabled(), true, "the opened shul knows it was added");
   await page.waitForTimeout(4000); // no visit to the planner in between
 
   const rows = await db.assignment.findMany({ where: { userId: user.id, deletedAt: null } });
