@@ -66,7 +66,7 @@ test("a second session of a goal on the same day is saved, and saving keeps work
 
 test("on a phone the date stays at the top while scrolling, and + can start a new goal", { timeout: 60000 }, async () => {
   const page = await phone();
-  await page.goto(BASE + "/planner?view=day");
+  await page.goto(BASE + "/planner?view=week");
   await page.getByRole("button", { name: "Add something" }).waitFor();
   await page.evaluate(() => window.scrollTo(0, 700));
   const tops = await page.evaluate(() => ["[data-page-bar]", 'nav[aria-label="Main navigation"]'].map(q => Math.round(document.querySelector(q).getBoundingClientRect().bottom)));
@@ -76,4 +76,23 @@ test("on a phone the date stays at the top while scrolling, and + can start a ne
   await page.getByRole("button", { name: /^New goal/ }).click();
   await page.waitForURL(/\/goals/);
   await page.getByRole("heading", { name: "New goal" }).waitFor();
+});
+
+test("a day on a phone fills the screen, and goals and notes open over it", { timeout: 60000 }, async () => {
+  const page = await phone();
+  await page.goto(BASE + "/planner?view=day");
+  await page.waitForLoadState("networkidle");
+  const box = await page.locator("[data-day-timeline]").boundingBox();
+  assert.ok(box.y < 320 && box.height > 400, `the timeline is the page (${box.y}, ${box.height})`);
+  await page.getByRole("button", { name: /^Goals, / }).click();
+  const goals = page.getByRole("dialog", { name: "Today’s goals" });
+  await goals.getByRole("button", { name: "+ Add one-off task" }).click();
+  await goals.getByPlaceholder("Quick task for today…").fill("Buy candles");
+  await page.keyboard.press("Enter");
+  await goals.getByText("Buy candles").first().waitFor();
+  await goals.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Notes", exact: true }).click();
+  await page.getByLabel("Daily notes").fill("Call the caterer");
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Notes, something written" }).waitFor();
 });

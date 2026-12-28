@@ -9,7 +9,9 @@ now. Shuls, Mikvahs, Shabbos, Settings and Admin are next.
   `PageBar` (`src/components/ui/page-bar.tsx`), and `pageBar` on `AppNav` so the logo scrolls away.
 - The four tabs at the bottom always stay. People choose their own in Settings; pages left out go in the menu under the
   profile picture. A new page goes in `src/lib/nav-tabs.ts`, and both menus and the setting follow.
-- Everything else scrolls.
+- Everything else scrolls. The exception is a calendar **day** on phones: its timeline fills the screen and scrolls by itself,
+  opening at the current time. Goals, zmanim, the quote and notes are one row of small buttons above it, each opening a
+  sheet. A new daily extra goes in that row (`day-tools.tsx`), never in a box above the timeline.
 
 | Page | In the bar |
 |---|---|
