@@ -1,7 +1,7 @@
 # How Beseder's pages work
 
 Every page follows these, so that learning one teaches you the rest. Calendar and Goals follow them
-now. Shuls, Mikvahs, Shabbos, Settings and Admin are next.
+now, and so do Mikvahs and Settings. Shuls, Shabbos and Admin are next.
 
 ## What stays while you scroll (phones)
 
@@ -20,6 +20,7 @@ now. Shuls, Mikvahs, Shabbos, Settings and Admin are next.
 | Shuls | The day and the tefillah |
 | Shabbos | Candle lighting |
 | Mikvahs | The page's name and the place |
+| Settings | The page's name, and back |
 | Others | The page's name |
 
 ## Adding things
@@ -122,3 +123,10 @@ the art in each theme's CSS.
 Goals, Calendar and the shared parts in `src/components/ui` follow this, and `tests/theme-tokens.test.ts` checks them. Other
 pages still have some fixed colors, which `app/globals.css` adjusts for dark mode. Add each folder to the test as it is done,
 then delete the rules in `globals.css` that nothing needs.
+
+## Settings
+
+- One setting is one line: its name on the left, its control on the right (`settings-fields.tsx`). Two or three short answers
+  show side by side; more open as a list.
+- Add a description only when the name isn't enough, and keep it to a few words.
+- Anything big, such as the themes, opens in a sheet.

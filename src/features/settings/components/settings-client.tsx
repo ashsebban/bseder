@@ -2,19 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { Eye, EyeOff, ChevronRight, ChevronLeft, BookOpen, CalendarDays, Target, MapPin, ShieldCheck, UserRound, LogOut, Search, ListChecks, Globe, Sunset } from "lucide-react";
-import { AppearanceEditor } from "./appearance-editor";
+import { Eye, EyeOff, ChevronRight, ChevronLeft, BookOpen, CalendarDays, Target, MapPin, ShieldCheck, UserRound, LogOut, Search, ListChecks, Globe, Sunset, Palette } from "lucide-react";
+import { AppearanceSettings, useThemeName } from "./appearance-editor";
 import { MenuTabsEditor } from "./menu-tabs-editor";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DevicePreferencesEditor } from "@/features/settings/components/device-preferences-editor";
-import { Card } from "@/components/ui/card";
+import { PageBar } from "@/components/ui/page-bar";
+import { resolveLocation } from "@/features/calendar/lib/locations";
 import { GoogleCalendarSettings } from "@/features/google-calendar/components/google-calendar-settings";
 import { updateProfile, changePassword, deleteAccount } from "@/features/settings/actions/settings-actions";
-import {SettingsChoice,SettingsToggle,SettingsGroup} from "@/features/settings/components/settings-fields";
+import {SettingsChoice,SettingsToggle,SettingsGroup,SettingsLink} from "@/features/settings/components/settings-fields";
 import { CalendarLocationField } from "@/features/settings/components/calendar-location-field";
-import { MyJudaismEditor } from "@/features/settings/components/my-judaism-editor";
+import { MyJudaismEditor, nusachOptions } from "@/features/settings/components/my-judaism-editor";
 
 import { useSyncedCalendarPreferences } from "@/features/settings/hooks/use-synced-calendar-preferences";
 import { cn } from "@/lib/cn";
@@ -22,7 +23,8 @@ import type { CalendarPreferences } from "@/features/settings/types/calendar-pre
 import { clearScopedPlannerStorage } from "@/lib/user-scoped-browser-storage";
 
 const TABS = ["Account","Appearance","Location","My Judaism","Zmanim","Calendar","Planning","Goals","Shuls","Security"] as const;
-const MENU={Appearance:{title:"Appearance",icon:Sunset,description:"Color themes, display mode & main menu",tone:"bg-brand-soft text-brand"},Account:{title:"Your account",icon:UserRound,description:"Profile and account",tone:"bg-brand-soft text-brand"},Location:{title:"Location & time",icon:Globe,description:"Calendar city, GPS, ZIP & clock format",tone:"theme-secondary"},"My Judaism":{title:"Minhag & tradition",icon:BookOpen,description:"Your prayer tradition",tone:"theme-tertiary"},Zmanim:{title:"Zmanim & Shabbos",icon:Sunset,description:"Havdalah and halachic time display",tone:"theme-tertiary"},Calendar:{title:"Calendar",icon:CalendarDays,description:"Dates, holidays & week layout",tone:"bg-brand-soft text-brand"},Planning:{title:"Daily planning",icon:ListChecks,description:"Schedule, tasks, notebook & inspiration",tone:"theme-secondary"},Goals:{title:"Progress & motivation",icon:Target,description:"Streaks, progress, goals layout & dates",tone:"theme-secondary"},Shuls:{title:"Finding a minyan",icon:MapPin,description:"Search, map, prayer & travel preferences",tone:"theme-secondary"},Security:{title:"Security & sign-in",icon:ShieldCheck,description:"Password and sign-in methods",tone:"bg-slate-100 text-slate-600"}};
+const MENU={Appearance:{title:"Appearance",icon:Palette},Account:{title:"Your account",icon:UserRound},Location:{title:"Location & time",icon:Globe},"My Judaism":{title:"Minhag & tradition",icon:BookOpen},Zmanim:{title:"Zmanim & Shabbos",icon:Sunset},Calendar:{title:"Calendar",icon:CalendarDays},Planning:{title:"Daily planning",icon:ListChecks},Goals:{title:"Progress & motivation",icon:Target},Shuls:{title:"Finding a minyan",icon:MapPin},Security:{title:"Security & sign-in",icon:ShieldCheck}};
+const GROUPS: { name: string; tabs: Tab[] }[] = [{name:"General",tabs:["Location","Appearance"]},{name:"Jewish life",tabs:["My Judaism","Zmanim"]},{name:"Your routine",tabs:["Calendar","Planning","Goals","Shuls"]}];
 type Tab = (typeof TABS)[number];
 
 const SETTING_INDEX: {tab: Tab; label: string; keywords?: string; fallback?: string}[] = [
@@ -57,7 +59,6 @@ const SETTING_INDEX: {tab: Tab; label: string; keywords?: string; fallback?: str
   {tab:"Planning",label:"New task duration",keywords:"schedule minutes"},
   {tab:"Planning",label:"Missed tasks",keywords:"forgive hide"},
   {tab:"Planning",label:"Open schedule at",keywords:"now morning first task jump"},
-  {tab:"Planning",label:"Expand daily checklist"},
   {tab:"Planning",label:"Expand completed tasks"},
   {tab:"Planning",label:"Daily notebook",keywords:"notes"},
   {tab:"Planning",label:"Daily inspiration"},
@@ -153,36 +154,46 @@ export function SettingsClient({
   const opts=(...pairs:[string,string][])=>pairs.map(([value,label])=>({value,label}));
   const choose=<K extends keyof CalendarPreferences>(key:K,label:string,options:{value:string;label:string}[],description?:string)=><SettingsChoice label={label} description={description} value={String(preferences[key])} options={options} onChange={v=>updatePreference(key,(typeof preferences[key]==="number"?Number(v):v) as CalendarPreferences[K])}/>;
   const toggle=<K extends keyof CalendarPreferences>(key:K,label:string,description?:string)=><SettingsToggle label={label} description={description} value={Boolean(preferences[key])} onChange={v=>updatePreference(key,v as CalendarPreferences[K])}/>;
+  const themeName=useThemeName();
+  // What is chosen now, so the list answers a question before anything is opened.
+  const now:Partial<Record<Tab,string>>={Location:resolveLocation(preferences)?.getName()??undefined,Appearance:themeName,"My Judaism":nusachOptions.find(o=>o.value===preferences.nusach)?.label};
   return (
-    <div className="grid min-w-0 gap-4 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
+    <>
+    <PageBar className="-mx-4 mb-1 px-4 md:mx-0 md:mb-3 md:px-0">
+      <div className="flex min-h-14 items-center gap-1">
+        {detail&&<button type="button" onClick={backToSettings} aria-label="Back to Settings" className="-ml-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:hidden"><ChevronLeft className="h-6 w-6"/></button>}
+        <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight text-text md:text-2xl"><span className={cn(detail&&"hidden lg:inline")}>Settings</span>{detail&&<span className="lg:hidden">{MENU[tab].title}</span>}</h1>
+        <SaveStateLabel saveState={saveState}/>
+      </div>
+    </PageBar>
+    <div className="grid min-w-0 gap-4 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
       <aside className={cn("space-y-3",detail&&"hidden lg:block")}>
-        {!terms.length && <button type="button" onClick={()=>open("Account")} className={cn("flex min-h-[76px] w-full items-center gap-3 rounded-xl border border-line bg-white p-3 text-left",tab==="Account"&&"lg:border-brand/40")}><Avatar name={user.displayName||user.email} imageUrl={user.avatarUrl} size="lg"/><span className="min-w-0 flex-1"><span className="block truncate font-semibold">{user.displayName||"My account"}</span><span className="block truncate text-xs text-text-muted">{user.email}</span></span><ChevronRight className="h-4 w-4 shrink-0 text-text-muted"/></button>}
-        <label className="flex min-h-12 items-center gap-2 rounded-lg border border-line bg-white px-3"><Search className="h-4 w-4 shrink-0 text-text-muted"/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a setting" aria-label="Search settings" className="min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm"/></label>
+        <label className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3 focus-within:ring-2 focus-within:ring-brand"><Search className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true"/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a setting" aria-label="Search settings" className="min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-text-muted md:text-sm"/></label>
         {terms.length ? <section aria-label="Matching settings" className="space-y-2">
           <p role="status" className="px-1 text-xs text-text-muted">{results.length ? results.length + " matching settings" : "No matching settings. Try a different word."}</p>
-          {results.length > 0 && <div className="divide-y divide-line/60 rounded-xl border border-line bg-white px-2">
-            {results.map(item => <button key={item.tab+":"+item.label} type="button" onClick={()=>open(item.tab,item.label,item.fallback)} className="flex min-h-14 w-full items-center gap-3 px-2 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-              <span className="min-w-0 flex-1"><span className="block break-words text-sm font-semibold">{item.label}</span><span className="block text-xs text-text-muted">{MENU[item.tab].title}{item.fallback ? " · More options may be conditional" : ""}</span></span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-text-muted"/>
-            </button>)}
+          {results.length > 0 && <div className="divide-y divide-line/60 rounded-2xl border border-line bg-surface px-4 py-1">
+            {results.map(item => <SettingsLink key={item.tab+":"+item.label} label={item.label} value={MENU[item.tab].title} onClick={()=>open(item.tab,item.label,item.fallback)}/>)}
           </div>}
         </section> : <>
-        {([{name:"General",tabs:["Location","Appearance"]},{name:"Jewish life",tabs:["My Judaism","Zmanim"]},{name:"Your routine",tabs:["Calendar","Planning","Goals","Shuls"]}] as {name:string;tabs:Tab[]}[]).map(group=>{const visible=group.tabs;return visible.length>0&&<div key={group.name} className="space-y-1.5"><p className="px-1 text-xs font-semibold text-text-muted">{group.name}</p><div className="divide-y divide-line/60 rounded-xl border border-line bg-white px-2">{visible.map(t=>{const item=MENU[t];const Icon=item.icon;return <button type="button" key={t} onClick={()=>open(t)} aria-current={tab===t?"page":undefined} className={cn("flex min-h-[62px] w-full items-center gap-3 rounded-lg px-2 py-2 text-left",tab===t&&"lg:bg-brand-soft")}><span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",item.tone)}><Icon className="h-5 w-5"/></span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{item.title}</span><span className="mt-0.5 block text-xs leading-snug text-text-muted">{item.description}</span></span><ChevronRight className="h-4 w-4 shrink-0 text-text-muted"/></button>})}</div></div>})}
-        <p className="px-1 text-xs font-semibold text-text-muted">Account</p>
-        <div className="divide-y divide-line/60 rounded-xl border border-line bg-white px-2"><button type="button" onClick={()=>open("Security")} className={cn("flex min-h-14 w-full items-center gap-3 rounded-lg px-2 text-left",tab==="Security"&&"lg:bg-brand-soft")}><ShieldCheck className="h-5 w-5 text-text-muted"/><span className="flex-1 text-sm font-semibold">Security &amp; sign-in</span><ChevronRight className="h-4 w-4 text-text-muted"/></button>{isAdmin&&<a href="/admin" className="flex min-h-14 w-full items-center gap-3 rounded-lg px-2 text-left"><ListChecks className="h-5 w-5 text-text-muted"/><span className="flex-1 text-sm font-semibold">Admin checklist</span><ChevronRight className="h-4 w-4 text-text-muted"/></a>}<button type="button" onClick={()=>signOut({callbackUrl:"/auth/sign-in"})} className="flex min-h-14 w-full items-center gap-3 px-2 text-left text-sm font-medium"><LogOut className="h-5 w-5 text-text-muted"/>Sign out</button></div>
+        <button type="button" onClick={()=>open("Account")} aria-current={tab==="Account"?"page":undefined} className={cn("flex min-h-16 w-full items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",tab==="Account"&&"lg:border-brand/40")}><Avatar name={user.displayName||user.email} imageUrl={user.avatarUrl}/><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold text-text">{user.displayName||"My account"}</span><span className="block truncate text-xs text-text-muted">{user.email}</span></span><ChevronRight className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true"/></button>
+        {GROUPS.map(group=><section key={group.name} aria-label={group.name} className="divide-y divide-line/60 rounded-2xl border border-line bg-surface px-4">{group.tabs.map(t=><SettingsLink key={t} label={MENU[t].title} value={now[t]} icon={MENU[t].icon} active={tab===t} onClick={()=>open(t)}/>)}</section>)}
+        <section aria-label="Account" className="divide-y divide-line/60 rounded-2xl border border-line bg-surface px-4">
+          <SettingsLink label={MENU.Security.title} icon={ShieldCheck} active={tab==="Security"} onClick={()=>open("Security")}/>
+          {isAdmin&&<SettingsLink label="Admin" icon={ListChecks} href="/admin"/>}
+          <button type="button" onClick={()=>signOut({callbackUrl:"/auth/sign-in"})} className="flex min-h-12 w-full items-center gap-3 text-left text-sm font-medium text-text"><LogOut className="h-5 w-5 text-text-muted" aria-hidden="true"/>Sign out</button>
+        </section>
         </>}
         <p className="flex min-h-11 items-center justify-center gap-1 text-xs text-text-muted">Beseder · Beta · <a href="/privacy" className="inline-flex min-h-11 items-center font-semibold text-brand">Privacy</a></p>
       </aside>
-      <main ref={detailRef} className={cn("min-w-0 space-y-4",!detail&&"hidden lg:block")}>
-        <button type="button" onClick={backToSettings} className="flex min-h-11 items-center gap-1 text-sm font-semibold text-brand lg:hidden"><ChevronLeft className="h-5 w-5"/> Settings</button>
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-xl font-semibold tracking-tight">{MENU[tab].title}</h2><SaveStateLabel saveState={saveState}/></div>
-      {tab === "Appearance" && <><MenuTabsEditor userId={user.id} /><AppearanceEditor /></>}
+      <main ref={detailRef} className={cn("min-w-0 max-w-2xl space-y-4",!detail&&"hidden lg:block")}>
+        <h2 className="hidden text-xl font-semibold tracking-tight text-text lg:block">{MENU[tab].title}</h2>
+      {tab === "Appearance" && <><AppearanceSettings/><MenuTabsEditor userId={user.id} /></>}
       {tab === "Account" && <AccountTab user={user} storageScope={storageScope} />}
-      {tab==="Location"&&<><SettingsGroup title="Calendar location" description="Used for calendar dates and zmanim. Shuls uses current GPS when available, or its own search location."><div data-setting-label="Planning location" tabIndex={-1} className="min-w-0 scroll-mt-24 py-3"><CalendarLocationField label="Planning location" value={{locationKey:preferences.locationKey,customLocation:preferences.customLocation}} onChange={next=>{updatePreference("customLocation",next.customLocation);updatePreference("locationKey",next.locationKey);}} variant="comfortable" searchableCities/><p className="mt-2 text-xs text-text-muted">Your location syncs to your account, including GPS and ZIP code locations.</p></div></SettingsGroup><SettingsGroup title="Time display">{choose("timeFormat","Clock format",opts(["12h","12-hour"],["24h","24-hour"]))}</SettingsGroup></>}
+      {tab==="Location"&&<><SettingsGroup title="Calendar location" description="For dates and zmanim, on every device you sign in to. Shuls has its own search location."><div data-setting-label="Planning location" tabIndex={-1} className="min-w-0 scroll-mt-24 py-3"><CalendarLocationField label="Planning location" value={{locationKey:preferences.locationKey,customLocation:preferences.customLocation}} onChange={next=>{updatePreference("customLocation",next.customLocation);updatePreference("locationKey",next.locationKey);}} variant="comfortable" searchableCities/></div></SettingsGroup><SettingsGroup title="Time display">{choose("timeFormat","Clock format",opts(["12h","12-hour"],["24h","24-hour"]))}</SettingsGroup></>}
       {tab==="My Judaism"&&<MyJudaismEditor preferences={preferences} onPreferenceChange={updatePreference}/>}
       {tab==="Zmanim"&&<MyJudaismEditor section="zmanim" preferences={preferences} onPreferenceChange={updatePreference}/>}
-      {tab==="Calendar"&&<><SettingsGroup title="Calendar layout">{choose("defaultView","Open calendar on",opts(["day","Day"],["week","Week"],["month","Month"]))}{choose("weekStartsOn","First day of the week",opts(["0","Sunday"],["1","Monday"]))}{toggle("showOutsideMonthDays","Show adjacent month dates","Display days from the previous and next months in Month view.")}</SettingsGroup><SettingsGroup title="Jewish calendar overlays">{toggle("showHebrewDates","Hebrew dates")}{toggle("showParsha","Weekly parsha")}{toggle("showRoshChodesh","Rosh Chodesh")}{toggle("showModernHolidays","Modern Jewish holidays","Yom HaAtzma’ut, Yom HaShoah and Yom Yerushalayim.")}</SettingsGroup><GoogleCalendarSettings/></>}
-      {tab==="Planning"&&<SettingsGroup title="Scheduling defaults">{choose("timelineSnapMins","Time grid interval",opts(...[5,15,30,60].map(n=>[String(n),n+" min"] as [string,string])),"How precisely tasks snap to the schedule.")}{choose("timelineDefaultDurationMins","New task duration",opts(...[15,30,45,60,90,120].map(n=>[String(n),n+" min"] as [string,string])))}{choose("missedBehavior","Missed tasks",opts(["punish","Show missed"],["forgive","Hide missed"]),"Display only · saved on this device.")}</SettingsGroup>}
+      {tab==="Calendar"&&<><SettingsGroup title="Calendar layout">{choose("defaultView","Open calendar on",opts(["day","Day"],["week","Week"],["month","Month"]))}{choose("weekStartsOn","First day of the week",opts(["0","Sunday"],["1","Monday"]))}{toggle("showOutsideMonthDays","Show adjacent month dates")}</SettingsGroup><SettingsGroup title="Jewish calendar overlays">{toggle("showHebrewDates","Hebrew dates")}{toggle("showParsha","Weekly parsha")}{toggle("showRoshChodesh","Rosh Chodesh")}{toggle("showModernHolidays","Modern Jewish holidays","Such as Yom HaAtzma’ut.")}</SettingsGroup><GoogleCalendarSettings/></>}
+      {tab==="Planning"&&<SettingsGroup title="Scheduling defaults">{choose("timelineSnapMins","Time grid interval",opts(...[5,15,30,60].map(n=>[String(n),n+" min"] as [string,string])),"What tasks snap to.")}{choose("timelineDefaultDurationMins","New task duration",opts(...[15,30,45,60,90,120].map(n=>[String(n),n+" min"] as [string,string])))}{choose("missedBehavior","Missed tasks",opts(["punish","Show missed"],["forgive","Hide missed"]))}</SettingsGroup>}
       {tab==="Goals"&&<SettingsGroup title="Seasonal goal dates">{toggle("showHebrewDatesOnGoals","Show Hebrew date ranges")}{preferences.showHebrewDatesOnGoals&&<>{choose("hebrewDateFormat","Date display",opts(["english","English"],["hebrew","Hebrew"],["both","Both"]))}{toggle("hebrewDateIncludeYear","Include Hebrew year")}</>}</SettingsGroup>}
       {tab === "Security" && (
         <SecurityTab userEmail={user.email} hasGoogleAccount={hasGoogleAccount} hasPassword={hasPassword} />
@@ -190,6 +201,7 @@ export function SettingsClient({
       {(tab==="Calendar"||tab==="Zmanim"||tab==="Planning"||tab==="Goals"||tab==="Shuls")&&<DevicePreferencesEditor key={tab} scope={storageScope} section={tab}/>}
       </main>
     </div>
+    </>
   );
 }
 
@@ -232,93 +244,40 @@ function AccountTab({ user, storageScope }: { user: Props["user"]; storageScope:
   }
 
   return (
-    <div className="max-w-2xl space-y-3">
-      {/* Profile */}
-      <Card className="rounded-xl border-line bg-white p-4 shadow-none">
-        <h3 data-setting-label="Profile" tabIndex={-1} className="scroll-mt-24 mb-4 text-sm font-semibold text-text">Profile</h3>
-        <div className="space-y-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <Avatar name={name || user.email} imageUrl={user.avatarUrl} size="lg" />
-            <div>
-              <p className="break-all text-sm font-medium text-text">{name || user.email}</p>
-              <p className="text-xs text-text-subtle">
-                {user.avatarUrl ? "Profile photo from Google" : "Avatar uses your initials"}
-              </p>
-            </div>
-          </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-text">Display name</label>
-            <input
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={inputClass}
-              placeholder="Your name"
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-text">Email</label>
-            <input value={user.email} readOnly className={cn(inputClass, "cursor-default opacity-60")} />
-            <p className="mt-1 text-xs text-text-subtle">Email cannot be changed here.</p>
-          </div>
-          {profileError && <p className="text-sm text-red-600">{profileError}</p>}
-          {success && <p className="text-sm text-success">Profile updated.</p>}
-          <Button onClick={saveProfile} disabled={saving}>
-            {saving ? "Saving…" : "Save changes"}
-          </Button>
+    <>
+      <SettingsGroup title="Profile">
+        <div className="space-y-3 py-3">
+          <label className="block text-sm font-medium text-text">Display name
+            <input value={name} onChange={(e) => setName(e.target.value)} className={cn(inputClass, "mt-1.5")} placeholder="Your name" />
+          </label>
+          {profileError && <p role="alert" className="text-sm text-destructive">{profileError}</p>}
+          {success && <p role="status" className="text-sm text-success">Profile updated.</p>}
+          {name !== (user.displayName ?? "") && !success && <Button onClick={saveProfile} disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>}
         </div>
-      </Card>
-
-      {/* Subscription */}
-      <Card className="rounded-xl border-line bg-white p-4 shadow-none">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-sm font-semibold text-text">Current plan</p>
-            <p className="text-xs text-text-subtle">Your subscription status</p>
-          </div>
-          <Badge tone={user.subscriptionStatus === "pro" ? "brand" : "neutral"}>
-            {user.subscriptionStatus === "pro" ? "Pro" : "Free"}
-          </Badge>
-        </div>
-        {user.subscriptionStatus === "free" && (
-          <p className="mt-3 text-xs text-text-muted">Pro is not available during this beta.</p>
-        )}
-      </Card>
-
-      {/* Danger zone */}
-      <div className="rounded-xl border border-red-200 bg-white p-4">
-        <h3 data-setting-label="Danger zone" tabIndex={-1} className="scroll-mt-24 mb-1 text-sm font-semibold text-red-700">Danger zone</h3>
-        <p className="mb-4 text-xs text-text-subtle">
-          This deletes your account, goals, history and plans for good. It can&apos;t be undone. Our backups keep a copy for up to a year, and then it&apos;s gone from there too.
-        </p>
-        {!confirming ? (
-          <Button
-            variant="secondary"
-            size="sm"
-            className="border-red-200 text-red-600 hover:bg-red-50"
-            onClick={() => setConfirming(true)}
-          >
-            Delete my account
-          </Button>
-        ) : (
-          <div className="space-y-2">
-            <p className="text-sm font-medium text-red-700">Are you absolutely sure?</p>
-            {deleteError && <p role="alert" className="text-sm text-red-700">{deleteError}</p>}
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>Cancel</Button>
-              <Button
-                size="sm"
-                className="bg-red-600 hover:bg-red-700"
-                onClick={handleDelete}
-                disabled={deleting}
-              >
-                {deleting ? "Deleting…" : "Yes, delete everything"}
-              </Button>
+        <Fact label="Email">{user.email}</Fact>
+        <Fact label="Plan">{user.subscriptionStatus === "pro" ? "Pro" : "Free during beta"}</Fact>
+      </SettingsGroup>
+      <SettingsGroup title="Danger zone" description="This deletes your account, goals, history and plans for good. It can’t be undone. Our backups keep a copy for up to a year, and then it’s gone from there too.">
+        <div className="py-2">
+          {!confirming ? (
+            <button type="button" className="min-h-11 text-sm font-semibold text-destructive" onClick={() => setConfirming(true)}>Delete my account</button>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-sm font-medium text-destructive">Are you absolutely sure?</p>
+              {deleteError && <p role="alert" className="text-sm text-destructive">{deleteError}</p>}
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>Cancel</Button>
+                <Button size="sm" className="bg-destructive text-onDestructive hover:bg-destructive/90" onClick={handleDelete} disabled={deleting}>{deleting ? "Deleting…" : "Yes, delete everything"}</Button>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
-    </div>
+          )}
+        </div>
+      </SettingsGroup>
+    </>
   );
+}
+function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div className="flex min-h-12 items-center justify-between gap-3 text-sm"><span className="font-medium text-text">{label}</span><span className="min-w-0 break-all text-right text-text-muted">{children}</span></div>;
 }
 
 // ─── Security Tab ─────────────────────────────────────────────────────────────
@@ -359,52 +318,14 @@ function SecurityTab({
     setSaving(false);
   }
 
-  const passwordStatusLabel = passwordEnabled ? "Added" : "Not added";
-  const passwordIntro = hasGoogleAccount
-    ? passwordEnabled
-      ? "You can sign in with either Google or email/password."
-      : "You currently sign in with Google. Add a password if you want email/password as a backup."
-    : passwordEnabled
-      ? "You currently sign in with email/password."
-      : "Set a password to enable email/password sign-in.";
-
   return (
-    <div className="max-w-2xl space-y-3">
-      <div>
-        <h3 data-setting-label="Sign-in methods" tabIndex={-1} className="scroll-mt-24 mb-1 text-sm font-semibold text-text">Sign-in methods</h3>
-        <p className="mb-3 text-xs text-text-subtle">These are the ways you can access this account.</p>
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line/60 px-3 py-3">
-            <div className="flex items-center gap-3">
-              <GoogleIcon />
-              <div>
-                <p className="text-sm font-medium text-text">Google</p>
-                <p className="text-xs text-text-subtle">One-click sign-in with your Google account</p>
-              </div>
-            </div>
-            {hasGoogleAccount
-              ? <Badge tone="success">Connected</Badge>
-              : <Badge tone="neutral">Not connected</Badge>}
-          </div>
-          <div className="flex items-center justify-between rounded-xl border border-line/60 px-3 py-3">
-            <div>
-              <p className="text-sm font-medium text-text">Email + password</p>
-              <p className="break-all text-xs text-text-subtle">{userEmail}</p>
-            </div>
-            <Badge tone={passwordEnabled ? "success" : "neutral"}>{passwordStatusLabel}</Badge>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <h3 data-setting-label="Password" tabIndex={-1} className="scroll-mt-24 mb-3 text-sm font-semibold text-text">Password</h3>
-        <p className="mb-3 rounded-xl bg-brand-soft px-4 py-2.5 text-sm text-brand">
-          {passwordIntro}
-        </p>
-        <p className="mb-3 text-xs text-text-subtle">
-          This password is for <span className="font-medium text-text">{userEmail}</span>.
-          {hasGoogleAccount ? " It adds email/password as another sign-in option." : ""}
-        </p>
+    <>
+      <SettingsGroup title="Sign-in methods">
+        <div className="flex min-h-12 items-center gap-3 text-sm font-medium text-text"><GoogleIcon /><span className="flex-1">Google</span><Badge tone={hasGoogleAccount ? "success" : "neutral"}>{hasGoogleAccount ? "Connected" : "Not connected"}</Badge></div>
+        <div className="flex min-h-12 items-center justify-between gap-3 text-sm font-medium text-text">Email and password<Badge tone={passwordEnabled ? "success" : "neutral"}>{passwordEnabled ? "Added" : "Not added"}</Badge></div>
+      </SettingsGroup>
+      <SettingsGroup title="Password" description={`For ${userEmail}.${!passwordEnabled && hasGoogleAccount ? " It’s a second way in, besides Google." : ""}`}>
+      <div className="py-3">
         <div className="space-y-3">
           {passwordEnabled && (
             <input
@@ -439,13 +360,14 @@ function SecurityTab({
             className={inputClass}
           />
         </div>
-        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+        {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
         {success && <p className="mt-2 text-sm text-success">{success}</p>}
         <Button className="mt-3" onClick={save} disabled={saving || !newPw}>
           {saving ? "Saving…" : passwordEnabled ? "Change password" : "Create password"}
         </Button>
       </div>
-    </div>
+      </SettingsGroup>
+    </>
   );
 }
 
@@ -453,7 +375,7 @@ function SecurityTab({
 function SaveStateLabel({ saveState }: { saveState?: "idle" | "saving" | "saved" | "error" }) {
   if (saveState === "saving") return <span className="text-[11px] text-text-subtle">Saving…</span>;
   if (saveState === "saved") return <span className="text-[11px] text-success">Saved to account</span>;
-  if (saveState === "error") return <span className="text-[11px] text-red-500">Couldn&apos;t save</span>;
+  if (saveState === "error") return <span className="text-[11px] text-destructive">Couldn&apos;t save</span>;
   return null;
 }
 

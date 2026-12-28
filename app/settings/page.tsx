@@ -45,12 +45,8 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
 
   return (
     <PageShell>
-      <AppNav />
+      <AppNav pageBar />
       <PageContainer>
-        <div className="mb-3 lg:block">
-          <h1 className="text-2xl font-bold text-text">Settings</h1>
-          <p className="mt-1 text-text-muted">Personalize your Jewish routine.</p>
-        </div>
         <SettingsClient
           user={{
             id: user.id,

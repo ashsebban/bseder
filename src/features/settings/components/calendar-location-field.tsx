@@ -283,13 +283,13 @@ export function CalendarLocationField({
       {/* Currently-active location label — persists across tab switches */}
       {resolvedLabel ? (
         <div className={cn("mb-2 flex items-center gap-1.5 text-text-subtle", sizing.usingClassName)}>
-          <span className="text-green-500">✓</span>
+          <span className="text-success">✓</span>
           <span>{resolvedLabel}</span>
         </div>
       ) : null}
 
       {/* Mode-specific input */}
-      {locationMode==="preset"&&searchableCities&&<div className="min-w-0 space-y-2"><button type="button" aria-expanded={cityOpen} onClick={()=>{setCityOpen(v=>!v);setCityQuery("");}} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-line bg-white px-3 py-2 text-left text-sm"><span className="min-w-0 break-words">{hasCustomSelection?"Choose a city":resolvedLabel||"Choose a city"}</span><span aria-hidden="true" className="shrink-0 text-text-muted">⌄</span></button>{cityOpen&&<div className="rounded-lg border border-line bg-white p-2"><input type="search" aria-label="Search cities" placeholder="Search cities" value={cityQuery} onChange={e=>setCityQuery(e.target.value)} className="mb-2 min-h-11 w-full min-w-0 rounded-lg border border-line px-3 text-base"/><div className="max-h-64 overflow-y-auto overscroll-contain divide-y divide-line/60">{calendarLocationOptions.filter(o=>(o.label+" "+o.group).toLowerCase().includes(cityQuery.trim().toLowerCase())).map(o=><button type="button" key={o.key} aria-pressed={o.key===value.locationKey} onClick={()=>{onChange({locationKey:o.key});setCityOpen(false);}} className="flex min-h-11 w-full items-center justify-between gap-2 px-2 py-2 text-left text-sm"><span className="min-w-0 break-words">{o.label}</span>{o.key===value.locationKey&&<span className="shrink-0 text-brand">✓</span>}</button>)}{!calendarLocationOptions.some(o=>(o.label+" "+o.group).toLowerCase().includes(cityQuery.trim().toLowerCase()))&&<p className="p-2 text-sm text-text-muted">No matching cities. Try a ZIP code or GPS.</p>}</div></div>}</div>}
+      {locationMode==="preset"&&searchableCities&&<div className="min-w-0 space-y-2"><button type="button" aria-expanded={cityOpen} onClick={()=>{setCityOpen(v=>!v);setCityQuery("");}} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2 text-left text-sm"><span className="min-w-0 break-words">{hasCustomSelection?"Choose a city":resolvedLabel||"Choose a city"}</span><span aria-hidden="true" className="shrink-0 text-text-muted">⌄</span></button>{cityOpen&&<div className="rounded-lg border border-line bg-surface p-2"><input type="search" aria-label="Search cities" placeholder="Search cities" value={cityQuery} onChange={e=>setCityQuery(e.target.value)} className="mb-2 min-h-11 w-full min-w-0 rounded-lg border border-line px-3 text-base"/><div className="max-h-64 overflow-y-auto overscroll-contain divide-y divide-line/60">{calendarLocationOptions.filter(o=>(o.label+" "+o.group).toLowerCase().includes(cityQuery.trim().toLowerCase())).map(o=><button type="button" key={o.key} aria-pressed={o.key===value.locationKey} onClick={()=>{onChange({locationKey:o.key});setCityOpen(false);}} className="flex min-h-11 w-full items-center justify-between gap-2 px-2 py-2 text-left text-sm"><span className="min-w-0 break-words">{o.label}</span>{o.key===value.locationKey&&<span className="shrink-0 text-brand">✓</span>}</button>)}{!calendarLocationOptions.some(o=>(o.label+" "+o.group).toLowerCase().includes(cityQuery.trim().toLowerCase()))&&<p className="p-2 text-sm text-text-muted">No matching cities. Try a ZIP code or GPS.</p>}</div></div>}</div>}
       {locationMode === "preset" && !searchableCities && (
         <Select
           className={sizing.selectClassName}
@@ -324,7 +324,7 @@ export function CalendarLocationField({
             {locationStatus === "loading" ? "Detecting…" : locationStatus === "success" ? "Update Location" : "Detect My Location"}
           </button>
           {locationStatus === "error" ? (
-            <p className={cn("text-red-500", sizing.helpClassName)}>{locationError}</p>
+            <p className={cn("text-destructive", sizing.helpClassName)}>{locationError}</p>
           ) : null}
         </div>
       )}
@@ -361,7 +361,7 @@ export function CalendarLocationField({
             </button>
           </div>
           {locationStatus === "error" ? (
-            <p className={cn("text-red-500", sizing.helpClassName)}>{locationError}</p>
+            <p className={cn("text-destructive", sizing.helpClassName)}>{locationError}</p>
           ) : null}
         </div>
       )}
