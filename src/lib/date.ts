@@ -101,6 +101,8 @@ const DAY_TEXT = {
   /** "Wed, Dec 30" */ short: { weekday: "short", month: "short", day: "numeric" },
   /** "Wednesday, December 30" */ long: { weekday: "long", month: "long", day: "numeric" },
   /** "Wednesday" */ weekday: { weekday: "long" },
+  /** "Dec 30" */ brief: { month: "short", day: "numeric" },
+  /** "Dec 30, 2026" */ dated: { month: "short", day: "numeric", year: "numeric" },
   /** "December 30, 2026" */ full: { month: "long", day: "numeric", year: "numeric" },
 } as const satisfies Record<string, Intl.DateTimeFormatOptions>;
 /** How every day is written. Takes a date, or text such as "2026-12-30". */
