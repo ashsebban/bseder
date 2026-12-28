@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import type { CalendarView } from "@/features/calendar/types/calendar";
 import { zmanDisplayLabel, type DayZmanim } from "@/features/calendar/lib/zmanim";
 import type { CalendarTimeFormat } from "@/features/settings/types/calendar-preferences";
+import { formatRelativeZmanTime, nextZman } from "@/features/calendar/lib/next-zman";
 import { formatTimeInZone } from "@/features/calendar/lib/time-format";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { parseIsoDate, toIsoDate } from "@/lib/date";
@@ -90,25 +91,12 @@ function getAmbientContext(hour: number) {
   };
 }
 
-function formatRelativeZmanTime(date: Date, now: Date) {
-  const minutes = Math.max(0, Math.ceil((date.getTime() - now.getTime()) / 60_000));
-  if (minutes <= 1) return "now";
-  if (minutes < 60) return `in ${minutes} min`;
-
-  const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-  if (remainingMinutes === 0) return `in ${hours} hr`;
-  return `in ${hours} hr ${remainingMinutes} min`;
-}
-
 function getZmanContext(now: Date | null, zmanim: DayZmanim | null | undefined) {
   if (!now || !zmanim) return null;
   const hour = getHourInTimeZone(now, zmanim.tzid);
   const currentName =
     zmanim.periods.find((period) => period.startHour <= hour && period.endHour > hour)?.name ?? null;
-  const upcoming = zmanim.periods
-    .filter((period) => period.name !== "Bein HaShmashot" && period.boundaryTime && period.boundaryTime.getTime() > now.getTime())
-    .sort((a, b) => (a.boundaryTime?.getTime() ?? 0) - (b.boundaryTime?.getTime() ?? 0))[0];
+  const upcoming = nextZman(zmanim, now);
 
   if (upcoming?.boundaryTime) {
     return {
@@ -154,6 +142,8 @@ export function CalendarHeader({
   const localTime = now ? formatTimeInZone(now, locationTimeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone, timeFormat) : null;
   const zmanContext = useMemo(() => getZmanContext(now, zmanim), [now, zmanim]);
   const AmbientIcon = ambient.Icon;
+  // On phones the day keeps these in its Zmanim sheet and on the timeline.
+  const onlyWide = view === "day" ? "hidden" : "flex";
 
   useEffect(() => {
     setNow(new Date());
@@ -199,7 +189,7 @@ export function CalendarHeader({
         <Button variant="ghost" size="sm" className="px-1" onClick={onToday}>Today</Button>
         <Button variant="ghost" size="sm" className="w-11 px-0" onClick={onNext} aria-label="Next"><ChevronRight className="h-5 w-5" /></Button>
     </PageBar>
-    <header className="relative min-w-0 border-b border-line pb-2 pt-0 md:rounded-2xl md:border md:bg-surface md:px-4 md:py-3">
+    <header className={cn("relative min-w-0 border-line pt-0 md:rounded-2xl md:border md:bg-surface md:px-4 md:py-3", view !== "day" && "border-b pb-2")}>
       <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-2 gap-y-1 md:grid-cols-1 lg:gap-x-4 lg:grid-cols-[minmax(0,1fr)_auto]">
         <div className="hidden min-w-0 items-center gap-x-1 md:flex md:flex-wrap md:gap-x-3 md:gap-y-2 lg:row-start-1">
           <h1 className="min-w-0 break-words text-2xl font-bold leading-tight text-text">{title}</h1>
@@ -227,7 +217,7 @@ export function CalendarHeader({
           </div>
         </div>
 
-        <div className="order-3 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0 md:order-none lg:row-start-1 lg:justify-end lg:self-center">
+        <div className={cn("order-3 min-w-0 flex-wrap items-center gap-x-2 gap-y-0 md:order-none md:flex lg:row-start-1 lg:justify-end lg:self-center", onlyWide)}>
           <Link
             href={locationHref}
             className={cn(
@@ -255,7 +245,7 @@ export function CalendarHeader({
           ) : null}
         </div>
 
-        <div className="order-4 flex min-w-0 flex-wrap items-center gap-1 md:order-none lg:row-start-2 lg:justify-end lg:self-center">
+        <div className={cn("order-4 min-w-0 flex-wrap items-center gap-1 md:order-none md:flex lg:row-start-2 lg:justify-end lg:self-center", onlyWide)}>
           <div className={cn("calendar-zman-countdown inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-lg px-2 text-xs font-medium", view==="month"?"text-text-muted":ambient.chipClass, !zmanContext?.nextLabel && "hidden md:inline-flex")}>
             <AmbientIcon className={cn("h-4 w-4", ambient.iconClass)} />
             {zmanContext?.nextLabel ? (

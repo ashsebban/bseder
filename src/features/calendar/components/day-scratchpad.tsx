@@ -27,6 +27,10 @@ function storageKey(isoDate: string) {
   return `bseder_scratch_${isoDate}`;
 }
 
+export function hasNotes(isoDate: string) {
+  try { return !!localStorage.getItem(storageKey(isoDate)); } catch { return false; }
+}
+
 export function DayScratchpad({ isoDate, className }: { isoDate: string; className?: string }) {
   const key = storageKey(isoDate);
   const [text, setText] = useState("");

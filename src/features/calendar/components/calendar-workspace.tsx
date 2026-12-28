@@ -424,6 +424,7 @@ export function CalendarWorkspace({
   const [scheduleAssignmentId, setScheduleAssignmentId] = useState<string>();
   const [focusAssignmentId, setFocusAssignmentId] = useState(calendar.focusAssignmentId);
   const [isPhone, setIsPhone] = useState(false);
+  const [nowRequest, setNowRequest] = useState(0);
   useEffect(() => {
     const query = window.matchMedia("(max-width: 767px)");
     const update = () => { setIsPhone(query.matches); if (!query.matches) { setMobileSheetOpen(false); setMobileAddOpen(false); setMobileAction(null); } };
@@ -701,7 +702,7 @@ export function CalendarWorkspace({
 
   return (
     <PlanOccurrenceContext.Provider value={planOccurrence}>
-    <div className={cn("flex min-w-0 flex-col gap-2 pb-20 md:pb-0", isMonthView ? "md:gap-5" : "md:gap-8")}>
+    <div className={cn("flex min-w-0 flex-col gap-2 md:pb-0", calendar.view !== "day" && "pb-20", isMonthView ? "md:gap-5" : "md:gap-8")}>
       <SyncPausedBanner syncError={syncError} review={review} resolve={resolve} retrySync={retrySync} />
       <CalendarHeader
         view={calendar.view}
@@ -710,7 +711,7 @@ export function CalendarWorkspace({
         }}
         onPrev={calendar.goToPrevious}
         onNext={calendar.goToNext}
-        onToday={calendar.jumpToToday}
+        onToday={() => { calendar.jumpToToday(); setNowRequest(n => n + 1); }}
         onJumpToDate={(date) => {
           calendar.setSelectedDate(date);
         }}
@@ -839,6 +840,10 @@ export function CalendarWorkspace({
                   onOpenSchedule={(id) => { setScheduleAssignmentId(id); setMobileAction("schedule"); }}
                   onAddAtTime={(time) => { setInitialTaskTime(time); setScheduleAssignmentId(undefined); setMobileAction("task"); }}
                   focusAssignmentId={focusAssignmentId}
+                  isPhone={isPhone}
+                  closeGoals={!!amountPrompt || !!capBlockedGoal || !!mobileAction}
+                  nowRequest={nowRequest}
+                  locationLabel={locationLabel}
                 />
               ) : null}
             </div>
