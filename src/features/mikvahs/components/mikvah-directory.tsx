@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CalendarCheck, ChevronDown, Mail, MapPin, Phone } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { fetchApi } from "@/lib/api-client";
@@ -10,7 +10,9 @@ import { distanceMiles } from "@/features/shuls/lib/prayer-detector";
 import type { Mikvah } from "../content/mikvahs";
 import { dial, type DirectoryDetails, type DirectoryMikvah } from "../lib/directory";
 import type { Place } from "./mikvah-workspace";
-import { action, milesText, OwnMikvahs } from "./own-mikvahs";
+import { AddAppointment } from "./add-appointment";
+import { awayText, MikvahActions, MikvahFacts } from "./mikvah-actions";
+import { OwnMikvahs } from "./own-mikvahs";
 
 const FIRST = 8;
 
@@ -83,29 +85,19 @@ function Listing({ mikvah: m, miles, own }: { mikvah: DirectoryMikvah; miles: nu
         <div className="min-w-0 flex-1">
           {/* The button covers the whole row, so a tap anywhere on it opens the details. */}
           <h2 className="text-base font-bold leading-snug text-text"><button type="button" aria-expanded={open} onClick={toggle} className="text-left after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-brand">{m.name}</button></h2>
+          <p className="mt-0.5 text-sm font-semibold tabular-nums text-info">{awayText(miles)}</p>
           <p className="mt-0.5 text-sm text-text-muted">{address}</p>
         </div>
-        <span className="shrink-0 text-sm font-semibold tabular-nums text-info">{milesText(miles)}</span>
         <ChevronDown className={cn("mt-0.5 h-4 w-4 shrink-0 text-text-muted transition-transform", open && "rotate-180")} aria-hidden="true" />
       </div>
       {open && (
-        <div className="space-y-3 border-t border-line px-4 pb-4 pt-3">
+        <div className="space-y-4 border-t border-line p-4">
           {details === "loading" && <p role="status" className="text-sm text-text-muted">Getting the details…</p>}
           {details === "failed" && <p role="alert" className="text-sm text-text">The details didn’t load. <button type="button" className="min-h-11 font-semibold text-brand" onClick={load}>Try again</button></p>}
-          {known && (
-            <dl className="space-y-1 text-sm text-text">
-              {facts.map(([label, words]) => words && <div key={label}><dt className="inline font-semibold">{label}: </dt><dd className="inline whitespace-pre-line break-words">{words}</dd></div>)}
-              {!facts.some(([label, words]) => label === "Hours" && words) && <p className="text-text-muted">No hours listed. Contact the mikvah to ask, and to book.</p>}
-            </dl>
-          )}
-          <div className="flex flex-wrap gap-2">
-            {own?.bookingUrl && <a className={action} href={own.bookingUrl} target="_blank" rel="noreferrer"><CalendarCheck className="h-4 w-4" aria-hidden="true" />Reserve</a>}
-            {known?.phones.map(p => <a key={p} className={action} href={dial(p, m.country)}><Phone className="h-4 w-4" aria-hidden="true" />{p}</a>)}
-            {known?.email && <a className={action} href={`mailto:${known.email}`}><Mail className="h-4 w-4" aria-hidden="true" />Email</a>}
-            <a className={action} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`} target="_blank" rel="noreferrer"><MapPin className="h-4 w-4" aria-hidden="true" />Map</a>
-            {known?.website && <a className={action} href={known.website} target="_blank" rel="noreferrer">Website</a>}
-            {known?.page && <a className={action} href={known.page} target="_blank" rel="noreferrer">Photos and more</a>}
-          </div>
+          {known && <MikvahFacts facts={facts} />}
+          {known && !facts.some(([label, words]) => label === "Hours" && words) && <p className="text-sm text-text-muted">No hours listed. Call to ask, and to book.</p>}
+          <MikvahActions phones={(known?.phones ?? []).map(number => ({ number, href: dial(number, m.country) }))} address={address} email={known?.email} website={known?.website} photos={known?.page} bookingUrl={own?.bookingUrl} />
+          <AddAppointment name={m.name} address={address} miles={miles} startsPrivate />
           {own?.checkedOn && known && <p className="text-xs text-text-muted">Hours and booking are from their own website.</p>}
         </div>
       )}

@@ -31,7 +31,7 @@ export default async function MikvahsPage() {
       <AppNav pageBar />
       <PageContainer className="pb-24 md:pb-16">
         <div className="mx-auto w-full max-w-2xl space-y-3">
-          <MikvahWorkspace mikvahs={mikvahs} kinds={kindsFor(gender, mikvahs)} near={near} directory={seesDirectory} />
+          <MikvahWorkspace mikvahs={mikvahs} kinds={kindsFor(gender, mikvahs)} near={near} directory={seesDirectory} userId={currentUser.user.id} timeFormat={preferences.timeFormat ?? "12h"} />
           {gender === "unspecified" && (
             <p className="rounded-2xl border border-line bg-surface p-4 text-sm text-text">
               <Link href="/settings?tab=my-judaism" className="font-semibold text-brand">Choose Man or Woman in Settings</Link> to see the mikvahs for you.
