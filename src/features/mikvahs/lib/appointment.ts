@@ -23,6 +23,14 @@ export function leaveAt(time: string, driveMinutes: number): string | undefined 
   const start = toMinutes(time) - driveMinutes;
   return start >= 0 ? toTime(start) : undefined;
 }
+/** The next five minutes up or down, so a few taps reach any drive. */
+export function stepDrive(minutes: number, up: boolean): number {
+  return Math.min(240, Math.max(5, up ? Math.floor(minutes / 5) * 5 + 5 : Math.ceil(minutes / 5) * 5 - 5));
+}
+/** Opens Google Maps with the trip filled in. Nothing reaches Google unless it's tapped. Without a start, Google uses where she is. */
+export function directionsUrl(address: string, start?: { lat: number; lng: number }): string {
+  return "https://www.google.com/maps/dir/?" + new URLSearchParams({ api: "1", destination: address, travelmode: "driving", ...(start ? { origin: `${start.lat},${start.lng}` } : {}) });
+}
 /** Returns the new lists. The page saves them, the same way Shuls does. */
 export function addAppointment(goals: Goal[], assignments: DayAssignment[], a: Appointment, newId: () => string = () => crypto.randomUUID()) {
   const added: { goals: Goal[]; assignments: DayAssignment[] } = { goals: [], assignments: [] };

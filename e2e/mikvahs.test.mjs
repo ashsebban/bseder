@@ -70,13 +70,17 @@ test("she adds an appointment, with the drive, and it doesn't say what it is", {
   await page.getByRole("button", { name: "Add my appointment" }).click();
   await page.getByLabel("Day", { exact: true }).fill("2030-01-02");
   await page.getByLabel("Time", { exact: true }).fill("20:30");
+  assert.match(await page.getByRole("link", { name: "Check in Google Maps" }).getAttribute("href"), /destination=1\+Main\+Street/);
+  for (let i = 0; i < 60 && !(await page.getByText("240 min", { exact: true }).count()); i++) await page.getByRole("button", { name: "Longer drive" }).click();
+  for (let i = 0; i < 42; i++) await page.getByRole("button", { name: "Shorter drive" }).click();
+  await page.getByText("Leave by 8pm", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Add to calendar" }).click();
   await page.getByText("Added to your calendar").waitFor();
   let saved = [];
   for (let i = 0; i < 40 && saved.length < 2; i++) { await page.waitForTimeout(250); saved = await db.assignment.findMany({ include: { goal: true } }); }
   const at = title => saved.find(row => row.goal.title.startsWith(title));
   assert.equal(at("Appointment")?.scheduledTime, "20:30");
-  assert.ok(at("Drive")?.durationMins > 0);
+  assert.deepEqual([at("Drive")?.scheduledTime, at("Drive")?.durationMins], ["20:00", 30]);
   assert.doesNotMatch(JSON.stringify(saved), /mikvah|main street/i);
   await page.getByRole("link", { name: "See it" }).click();
   await page.waitForURL(/view=day&date=2030-01-02/);

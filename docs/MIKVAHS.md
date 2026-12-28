@@ -53,4 +53,5 @@ If a mikvah would rather not be listed, delete it.
 
 `lib/appointment.ts` saves it as a plain calendar item, plus one called "Drive · 0.9 mi" if she wants the drive blocked off. A woman's
 says only "Appointment", with no name or address, unless she picks "Mikvah": calendars get shared, and plans can be copied to
-Google. The drive is a guess from distance and doesn't leave the browser.
+Google. The drive is a guess from distance and doesn't leave the browser. She can open the same trip in Google Maps and put in the time she
+sees there. We can't read it from Google ourselves: that needs their paid service, which would send Google every trip.
