@@ -63,6 +63,25 @@ test("a woman finds mikvahs near a place, with details and credit to mikvah.org"
   assert.equal(await page.getByRole("button", { name: "Men", exact: true }).count(), 0);
   assert.match(asked[0], /^\/near\?a=-?\d+(\.\d{1,2})?&b=-?\d+(\.\d{1,2})?$/, "only a rounded place is sent");
 });
+test("she adds an appointment, with the drive, and it doesn't say what it is", { timeout: 60000 }, async () => {
+  const page = await signedIn({ gender: "female" });
+  await openFromMenu(page);
+  await page.getByRole("button", { name: "Test Mikvah of Teaneck" }).click();
+  await page.getByRole("button", { name: "Add my appointment" }).click();
+  await page.getByLabel("Day", { exact: true }).fill("2030-01-02");
+  await page.getByLabel("Time", { exact: true }).fill("20:30");
+  await page.getByRole("button", { name: "Add to calendar" }).click();
+  await page.getByText("Added to your calendar").waitFor();
+  let saved = [];
+  for (let i = 0; i < 40 && saved.length < 2; i++) { await page.waitForTimeout(250); saved = await db.assignment.findMany({ include: { goal: true } }); }
+  const at = title => saved.find(row => row.goal.title.startsWith(title));
+  assert.equal(at("Appointment")?.scheduledTime, "20:30");
+  assert.ok(at("Drive")?.durationMins > 0);
+  assert.doesNotMatch(JSON.stringify(saved), /mikvah|main street/i);
+  await page.getByRole("link", { name: "See it" }).click();
+  await page.waitForURL(/view=day&date=2030-01-02/);
+  await page.getByText("Appointment", { exact: true }).first().waitFor();
+});
 test("when mikvah.org is down, she sees our own list", { timeout: 60000 }, async () => {
   working = false;
   try {

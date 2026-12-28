@@ -48,3 +48,9 @@ If a mikvah would rather not be listed, delete it.
 - Women: women's and keilim. Men: men's and keilim. Admins: everything, their own first.
 - The usual bottom bar has Mikvahs for women and Shuls for men. Anyone can change theirs in Settings, Appearance, Main menu.
   That choice stays on the device and is never sent to us. `src/lib/nav-tabs.ts` has the pages and the usual four.
+
+## Adding an appointment
+
+`lib/appointment.ts` saves it as a plain calendar item, plus one called "Drive · 0.9 mi" if she wants the drive blocked off. A woman's
+says only "Appointment", with no name or address, unless she picks "Mikvah": calendars get shared, and plans can be copied to
+Google. The drive is a guess from distance and doesn't leave the browser.
