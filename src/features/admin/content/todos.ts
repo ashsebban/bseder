@@ -5,6 +5,8 @@ export interface Todo { id: string; group: TodoGroup; title: string; why: string
 
 export const TODO_GROUPS: TodoGroup[] = ["Do next", "Check", "Before a big launch"];
 export const TODOS: Todo[] = [
+  { id: "mikvah-org-men-keilim", group: "Do next", title: "Ask mikvah.org about men’s and keilim mikvahs", why: "Can their listings say which ones have them? If not, may we show the ones whose notes mention keilim? Tell Claude the answer." },
+  { id: "mikvah-org-look", group: "Do next", title: "Send mikvah.org the finder to look at, and ask for their logo", why: "Only admins see their listings until they’ve looked. Then tell Claude to open it.", url: "/mikvahs", urlLabel: "Mikvahs" },
   { id: "google-permissions", group: "Do next", title: "Google Calendar: add the two view-only permissions", why: "On Google’s Data Access page. Tap Save at the bottom when you’re done.",
     url: "https://console.cloud.google.com/auth/scopes", urlLabel: "Data Access" },
   { id: "google-publish", group: "Do next", title: "Google Calendar: add the About and Privacy links, then publish", why: "While the app is in Testing, connections stop after 7 days. The two pages have to be live first.",
@@ -17,6 +19,7 @@ export const TODOS: Todo[] = [
     url: "https://github.com/ashsebban/bseder/settings/rules", urlLabel: "Repository rules" },
 
   { id: "try-google-calendar", group: "Check", title: "Connect your own Google Calendar and look at a busy day", why: "It has only been tested against a pretend Google.", url: "/settings?tab=calendar", urlLabel: "Calendar settings" },
+  { id: "try-mikvah-directions", group: "Check", title: "Tap Check in Google Maps on a mikvah and see if the trip looks right", why: "Open a mikvah, then Add my appointment. It hasn’t been tried on a real phone.", url: "/mikvahs", urlLabel: "Mikvahs" },
   { id: "check-vayechi", group: "Check", title: "Have someone who learns check the Vayechi dvar Torah", why: "It says Draft until someone has. Tell Claude who checked it.", url: "/shabbos/parsha/vayechi?part=dvar-torah", urlLabel: "Vayechi" },
   { id: "review-quotes", group: "Check", title: "Read the daily quotes and tag them", why: "Nobody sees one until you or a rabbi approves it. They’re under Quotes, on this page." },
   { id: "rav-goal-lists", group: "Check", title: "Ask a rav about the men’s and women’s goal lists", why: "Which mitzvos we suggest to whom is partly a halachic question." },
