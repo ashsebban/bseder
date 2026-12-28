@@ -179,7 +179,7 @@ export function SettingsClient({
         {GROUPS.map(group=><section key={group.name} aria-label={group.name} className="divide-y divide-line/60 rounded-2xl border border-line bg-surface px-4">{group.tabs.map(t=><SettingsLink key={t} label={MENU[t].title} value={now[t]} icon={MENU[t].icon} active={tab===t} onClick={()=>open(t)}/>)}</section>)}
         <section aria-label="Account" className="divide-y divide-line/60 rounded-2xl border border-line bg-surface px-4">
           <SettingsLink label={MENU.Security.title} icon={ShieldCheck} active={tab==="Security"} onClick={()=>open("Security")}/>
-          {isAdmin&&<SettingsLink label="Admin" icon={ListChecks} href="/admin"/>}
+          {isAdmin&&<SettingsLink label="Admin checklist" icon={ListChecks} href="/admin"/>}
           <button type="button" onClick={()=>signOut({callbackUrl:"/auth/sign-in"})} className="flex min-h-12 w-full items-center gap-3 text-left text-sm font-medium text-text"><LogOut className="h-5 w-5 text-text-muted" aria-hidden="true"/>Sign out</button>
         </section>
         </>}
