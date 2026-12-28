@@ -30,5 +30,5 @@ test("formatClockTime converts HH:MM values without mangling invalid strings", (
 test("formatTimeInZone keeps 24h output deterministic", () => {
   const date = new Date("2026-03-01T14:05:00Z");
   assert.equal(formatTimeInZone(date, "UTC", "24h"), "14:05");
-  assert.equal(formatTimeInZone(date, "UTC", "12h"), "2:05 PM");
+  assert.equal(formatTimeInZone(date, "UTC", "12h"), "2:05pm");
 });

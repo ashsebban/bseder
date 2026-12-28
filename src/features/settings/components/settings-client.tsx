@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
-import { Eye, EyeOff, ChevronRight, ChevronLeft, BookOpen, CalendarDays, Target, MapPin, ShieldCheck, UserRound, LogOut, Search, ListChecks, Globe, Sunset, Palette } from "lucide-react";
+import { Eye, EyeOff, ChevronRight, BookOpen, CalendarDays, Target, MapPin, ShieldCheck, UserRound, LogOut, Search, ListChecks, Globe, Sunset, Palette } from "lucide-react";
 import { AppearanceSettings, useThemeName } from "./appearance-editor";
 import { MenuTabsEditor } from "./menu-tabs-editor";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { DevicePreferencesEditor } from "@/features/settings/components/device-preferences-editor";
-import { PageBar } from "@/components/ui/page-bar";
+import { PageHeader } from "@/components/ui/page-bar";
 import { resolveLocation } from "@/features/calendar/lib/locations";
 import { GoogleCalendarSettings } from "@/features/google-calendar/components/google-calendar-settings";
 import { updateProfile, changePassword, deleteAccount } from "@/features/settings/actions/settings-actions";
@@ -159,13 +159,10 @@ export function SettingsClient({
   const now:Partial<Record<Tab,string>>={Location:resolveLocation(preferences)?.getName()??undefined,Appearance:themeName,"My Judaism":nusachOptions.find(o=>o.value===preferences.nusach)?.label};
   return (
     <>
-    <PageBar className="-mx-4 mb-1 px-4 md:mx-0 md:mb-3 md:px-0">
-      <div className="flex min-h-14 items-center gap-1">
-        {detail&&<button type="button" onClick={backToSettings} aria-label="Back to Settings" className="-ml-3 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:hidden"><ChevronLeft className="h-6 w-6"/></button>}
-        <h1 className="min-w-0 flex-1 truncate text-xl font-bold tracking-tight text-text md:text-2xl"><span className={cn(detail&&"hidden lg:inline")}>Settings</span>{detail&&<span className="lg:hidden">{MENU[tab].title}</span>}</h1>
-        <SaveStateLabel saveState={saveState}/>
-      </div>
-    </PageBar>
+    <PageHeader className="mb-1 md:mb-3" back={detail?{label:"Back to Settings",onClick:backToSettings,className:"lg:hidden"}:undefined}
+      title={<><span className={cn(detail&&"hidden lg:inline")}>Settings</span>{detail&&<span className="lg:hidden">{MENU[tab].title}</span>}</>}>
+      <SaveStateLabel saveState={saveState}/>
+    </PageHeader>
     <div className="grid min-w-0 gap-4 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
       <aside className={cn("space-y-3",detail&&"hidden lg:block")}>
         <label className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3 focus-within:ring-2 focus-within:ring-brand"><Search className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true"/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a setting" aria-label="Search settings" className="min-w-0 flex-1 bg-transparent text-base text-text outline-none placeholder:text-text-muted md:text-sm"/></label>

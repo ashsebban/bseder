@@ -1,7 +1,7 @@
 # How Beseder's pages work
 
 Every page follows these, so that learning one teaches you the rest. Calendar and Goals follow them
-now, and so do Mikvahs, Settings and Shuls. Shabbos and Admin are next.
+now, and so do Mikvahs, Settings, Shuls and Shabbos. Admin is next.
 
 ## What stays while you scroll (phones)
 
@@ -44,6 +44,9 @@ now, and so do Mikvahs, Settings and Shuls. Shabbos and Admin are next.
 - Colors: see below. Never a fixed one such as `bg-amber-100`, `text-slate-500` or `bg-white`.
 - A place, such as a shul or a mikvah: `IconLinks` for directions, call and website, `PlaceButton` for where we're looking, and
   `milesText` for how far.
+- The bar at the top: `PageHeader`, with the name, back, and one thing on the right.
+- Things to tick off: `TickList` and `AddBox`. A card: `Card`.
+- Days: `dayText`. Times: `formatClockTime`, or `formatTimeInZone` for a zman. Always "4:19pm".
 - One filled `bg-brand` button for each thing being asked. Others are `secondary` or plain.
 - Sheets: `ResponsiveDialog`. The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
 - Anything you tap is at least 44px tall on a phone (`min-h-11`).
