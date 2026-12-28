@@ -42,7 +42,7 @@ export function MikvahWorkspace({ mikvahs, kinds, near, directory, userId, timeF
   }
   const own = mikvahs.filter(m => m.for === kind);
   return (
-    <CalendarContext.Provider value={{ ready: calendar.storageLoaded, timeFormat, from: place.gps ? "where you are" : place.label, add: appointment => {
+    <CalendarContext.Provider value={{ ready: calendar.storageLoaded, timeFormat, from: place.gps ? "where you are" : place.label, start: place.gps ? undefined : { lat: place.lat, lng: place.lng }, add: appointment => {
       const next = addAppointment(calendar.goals, calendar.dayAssignments, appointment);
       calendar.setGoals(next.goals); calendar.setDayAssignments(next.assignments);
       return next.id;

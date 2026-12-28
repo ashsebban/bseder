@@ -29,7 +29,7 @@ export default function PrivacyPage() {
           <li><strong>Basic records:</strong> when you signed up, signed in and last used Beseder, how you heard about us if you told us, and scrambled codes that limit repeated sign-in attempts.</li>
           <li><strong>Messages you send us:</strong> what you write and the email you give, until we’ve dealt with it and delete it.</li>
         </ul>
-        <p>Some things stay only on your device, such as your daily notes and which pages you put in your main menu. We don’t record what you look at or search for on the Mikvahs page. If you add an appointment to your calendar, it’s saved like any other plan. It says only “Appointment” unless you choose otherwise.</p>
+        <p>Some things stay only on your device, such as your daily notes and which pages you put in your main menu. We don’t record what you look at or search for on the Mikvahs page. If you add an appointment to your calendar, it’s saved like any other plan. It says only “Appointment” unless you choose otherwise. If you tap “Check in Google Maps”, Google gets that trip.</p>
       </Part>
 
       <Part title="Google Calendar">
