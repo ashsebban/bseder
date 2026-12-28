@@ -75,7 +75,8 @@ test("she adds an appointment, with the drive, and it doesn't say what it is", {
   for (let i = 0; i < 42; i++) await page.getByRole("button", { name: "Shorter drive" }).click();
   await page.getByText("Leave by 8pm", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Add to calendar" }).click();
-  await page.getByText("Added to your calendar").waitFor();
+  await page.getByRole("status").filter({ hasText: "Added to your calendar" }).waitFor();
+  assert.equal(await page.getByRole("dialog").count(), 0, "the sheet closes");
   let saved = [];
   for (let i = 0; i < 40 && saved.length < 2; i++) { await page.waitForTimeout(250); saved = await db.assignment.findMany({ include: { goal: true } }); }
   const at = title => saved.find(row => row.goal.title.startsWith(title));

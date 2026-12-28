@@ -55,6 +55,7 @@ test("a minyan added on the Shuls page is saved to the account with its shul", {
   await page.waitForTimeout(3000);
 
   await page.getByRole("button", { name: /^Add .* minyan$/ }).first().click();
+  await page.getByRole("status").filter({ hasText: "Added to your calendar" }).getByRole("link", { name: "See it" }).waitFor();
   await page.waitForTimeout(4000); // no visit to the planner in between
 
   const rows = await db.assignment.findMany({ where: { userId: user.id, deletedAt: null } });

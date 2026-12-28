@@ -2,7 +2,6 @@ import { redirect } from "next/navigation";
 import { PageShell, PageContainer } from "@/components/ui/page-shell";
 import { AppNav } from "@/components/layout/app-nav";
 import { ShulsWorkspace } from "@/features/shuls/components/shuls-workspace";
-import { ToastProvider } from "@/features/shuls/components/toast-stack";
 import { getCurrentActiveUser } from "@/lib/current-active-user";
 
 export default async function ShulsPage() {
@@ -19,9 +18,7 @@ export default async function ShulsPage() {
             Find your next minyan, nearby or wherever the day takes you.
           </p>
         </div>
-        <ToastProvider>
-          <ShulsWorkspace storageScope={currentUser.user.id} />
-        </ToastProvider>
+        <ShulsWorkspace storageScope={currentUser.user.id} />
       </PageContainer>
     </PageShell>
   );

@@ -49,3 +49,8 @@ export function formatTimeInZone(
     timeZone,
   }).format(date);
 }
+
+/** "Wed, Dec 30 at 1:15pm" */
+export function formatDayAndTime(isoDate: string, time: string, format: CalendarTimeFormat): string {
+  return `${new Date(isoDate + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })} at ${formatClockTime(time, format)}`;
+}
