@@ -90,6 +90,28 @@ test("a woman signing up is not offered Tefillin, there or on another device", {
   await page.getByRole("button", { name: "Reset menu" }).click();
   await bar.getByRole("link", { name: "Mikvahs" }).waitFor();
 
+  // The same from the menu itself: hold it, drag to rearrange, and tap one outside then one inside to trade.
+  const middle = async (locator) => { const b = await locator.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  await page.mouse.move(...await middle(bar.getByRole("link", { name: "Goals" })));
+  await page.mouse.down();
+  await page.waitForTimeout(700);
+  await page.mouse.up();
+  const editor = page.getByRole("dialog", { name: "Edit menu" });
+  await editor.waitFor();
+  assert.match(page.url(), /settings/, "holding a page doesn't open it");
+  await page.mouse.move(...await middle(editor.getByRole("button", { name: "Calendar", exact: true })));
+  await page.mouse.down();
+  await page.mouse.move(...await middle(editor.getByRole("button", { name: "Goals", exact: true })), { steps: 12 });
+  await page.mouse.up();
+  await editor.getByRole("button", { name: "Shuls", exact: true }).click();
+  await editor.getByRole("button", { name: "Mikvahs", exact: true }).click();
+  await editor.getByRole("button", { name: "Done" }).click();
+  await page.reload();
+  await bar.getByRole("link", { name: "Shuls" }).waitFor();
+  assert.deepEqual(await bar.getByRole("link").allInnerTexts(), ["Goals", "Calendar", "Shuls", "Shabbos", "Shopping"]);
+  await page.getByRole("button", { name: "Reset menu" }).click();
+  await bar.getByRole("link", { name: "Mikvahs" }).waitFor();
+
   const other = await signIn();
   await other.goto(BASE + "/goals");
   await other.waitForLoadState("networkidle");

@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
+import { MobileNav } from "@/components/layout/mobile-nav";
 import { BesederLogo } from "@/components/ui/beseder-logo";
 import { UserMenu } from "@/components/layout/user-menu";
-import { NAV_ICONS, useNavTabs } from "@/components/layout/use-nav-tabs";
+import { useNavTabs } from "@/components/layout/use-nav-tabs";
 import { NAV_PAGES } from "@/lib/nav-tabs";
 import { HeavyThemeScene } from "@/components/layout/heavy-theme-scene";
 import { LimonanaScene } from "@/components/layout/limonana-scene";
@@ -50,7 +51,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
     setCalendarHref("/planner");
   }, [session?.user?.id]);
 
-  const links = tabs.map(page => ({ base: NAV_PAGES[page].path, href: page === "calendar" ? calendarHref : NAV_PAGES[page].path, label: NAV_PAGES[page].label, Icon: NAV_ICONS[page] }));
+  const links = tabs.map(page => ({ page, base: NAV_PAGES[page].path, href: page === "calendar" ? calendarHref : NAV_PAGES[page].path, label: NAV_PAGES[page].label }));
 
   return (
     <>
@@ -111,15 +112,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
       <span className="beseder-bloom-continuation-day" />
       <span className="beseder-bloom-continuation-night" />
     </div>
-    <nav aria-label="Mobile navigation" className="beseder-mobile-nav fixed inset-x-0 bottom-0 z-[39] grid auto-cols-fr grid-flow-col border-t border-line bg-surface px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-2px_12px_rgba(20,31,58,0.035)] md:hidden">
-      {links.map(({ href, base, label, Icon }) => {
-        const active = pathname === base || pathname.startsWith(base + "/");
-        return <Link key={base} href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold transition-colors", active ? "bg-brand-soft text-brand theme-active" : "text-text-muted")}>
-          <Icon className="h-5 w-5" aria-hidden="true" />
-          <span>{label}</span>
-        </Link>;
-      })}
-    </nav>
+    <MobileNav links={links} userId={session?.user?.id} />
     </>
   );
 }
