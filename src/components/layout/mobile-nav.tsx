@@ -87,7 +87,7 @@ function MenuEditor({ userId, onDone }: { userId: string; onDone: () => void }) 
       <p role="status" className="px-4 pt-1 text-sm text-text-muted">{failed ? "This browser won’t let us save that." : picked ? `Now tap where ${NAV_PAGES[picked].label} should go.` : "Drag a page to move it, or tap two to switch them."}</p>
       <DndContext sensors={sensors} collisionDetection={pointerWithin} onDragStart={() => setPicked(null)} onDragEnd={({ active, over }) => { if (over) drop(active.id as NavPage, over.id as NavPage); }}>
         <div className="flex items-center gap-3 px-4 py-4">
-          <p className="text-sm font-semibold text-text-muted">Not in the menu</p>
+          <p className="text-sm font-semibold text-text-muted max-[379px]:basis-full">Not in the menu</p>
           {rest.map(page => <OutsidePage key={page} page={page} picked={picked === page} onTap={() => tap(page)} />)}
         </div>
         <SortableContext items={tabs} strategy={horizontalListSortingStrategy}>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, CopyPlus, Moon, Plus, ShoppingBasket, Sun, Sunset, UserPlus, Utensils, type LucideIcon } from "lucide-react";
+import { ChefHat, ChevronDown, ChevronRight, CopyPlus, Moon, Plus, ShoppingBasket, Sun, Sunset, UserPlus, Utensils, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AddBox, AddLine, RemoveButton, TickList } from "@/components/ui/tick-list";
@@ -56,7 +56,7 @@ const ICONS: Record<string, LucideIcon> = { night: Moon, day: Sun, third: Sunset
 
 /** Every meal in one list, so the whole Shabbos can be seen at once. One is open to change at a time. */
 function Meals({ plan, meals, update, people, fresh, setHere }: PartProps & Pick<Saved, "people" | "fresh" | "setHere">) {
-  const [open, setOpen] = useState<string | null>(meals[0]?.id ?? null);
+  const [open, setOpen] = useState<string | null>(() => { const asked = new URLSearchParams(window.location.search).get("meal"); return meals.find(m => m.id === asked)?.id ?? meals[0]?.id ?? null; });
   useEffect(() => setHere(open ?? "meals", false), [open, setHere]);
   return (
     <Card aria-label="Meals" className="divide-y divide-line/60">
@@ -117,7 +117,9 @@ function OpenMeal({ meal, now, fresh, onChange }: { meal: Meal; now: PlanMeal; f
                   ? <button type="button" aria-label={`Another for ${name}`} onClick={() => setAdding(name)} className="flex min-h-12 items-center gap-1 self-start rounded-lg text-left text-base font-semibold leading-6 text-text">{name}<Plus className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" /></button>
                   : <div className="py-3 text-base font-semibold leading-6 text-text">{name}</div>}
                 <div>
-                  <TickList items={dishes.map(d => ({ ...d, fresh: fresh.has(d.id) }))} onToggle={id => setDishes(flip(now.dishes, id))} onRename={(id, text) => setDishes(now.dishes.map(d => d.id === id ? { ...d, text, ...(course ? { course } : {}) } : d))} onRemove={id => setDishes(now.dishes.filter(d => d.id !== id))} />
+                  <TickList items={dishes.map(d => ({ ...d, fresh: fresh.has(d.id), action: d.recipe && (
+                    <Link href={`/cookbook?recipe=${d.recipe}`} aria-label={`Recipe for ${d.text}`} className="flex h-12 w-11 shrink-0 items-center justify-center rounded-lg text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><ChefHat className="h-5 w-5" aria-hidden="true" /></Link>
+                  ) }))} onToggle={id => setDishes(flip(now.dishes, id))} onRename={(id, text) => setDishes(now.dishes.map(d => d.id === id ? { ...d, text, ...(course ? { course } : {}) } : d))} onRemove={id => setDishes(now.dishes.filter(d => d.id !== id))} />
                   {!isFull && isAdding && <AddLine key={name} label={course ? `Add to ${course}` : "Add another dish"} placeholder={course ? "Add" : "Anything else"} autoFocus={dishes.length > 0} onLeave={() => setAdding(null)}
                         onAdd={text => setDishes([...now.dishes, { ...newItem(text), ...(course ? { course } : {}) }])} />}
                 </div>
@@ -125,7 +127,8 @@ function OpenMeal({ meal, now, fresh, onChange }: { meal: Meal; now: PlanMeal; f
             );
           })}
         </ul>
-        {isFull && <p className="text-sm text-text-muted">This menu is full.</p>}
+        {isFull ? <p className="text-sm text-text-muted">This menu is full.</p>
+          : <Link href={`/cookbook?for=${meal.id}`} className="mt-1 flex min-h-11 items-center gap-2 text-sm font-semibold text-brand"><ChefHat className="h-5 w-5" aria-hidden="true" />Add from the cookbook</Link>}
       </div>
     </div>
   );
