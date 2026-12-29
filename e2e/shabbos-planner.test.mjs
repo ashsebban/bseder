@@ -67,6 +67,17 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   await until(async () => JSON.stringify(await shopping(user.id) ?? "").includes("Grape juice"));
   await page.reload();
   await page.getByRole("region", { name: "Costco" }).getByText("Grape juice", { exact: true }).waitFor();
+  // Tapping the words edits them and doesn't tick the box. Escape puts them back.
+  await page.getByRole("button", { name: "Grape juice", exact: true }).click();
+  await page.getByLabel("Edit Grape juice").fill("Two grape juice");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Two grape juice", exact: true }).click();
+  await page.getByLabel("Edit Two grape juice").fill("Nothing");
+  await page.keyboard.press("Escape");
+  await until(async () => { const [item] = (await shopping(user.id)).shopping; return item.text === "Two grape juice" && !item.done; });
+  await page.getByRole("button", { name: "Two grape juice", exact: true }).click();
+  await page.getByLabel("Edit Two grape juice").fill("Grape juice");
+  await page.getByLabel("Add to the shopping list").focus(); // tapping away keeps it
   await page.getByLabel("Store for Grape juice").selectOption("");
   await page.getByRole("region", { name: "Any store" }).getByText("Grape juice", { exact: true }).waitFor();
   await page.getByRole("checkbox", { name: "Grape juice" }).check({ force: true });

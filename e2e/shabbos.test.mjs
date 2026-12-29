@@ -76,7 +76,7 @@ test("shows this Shabbos, moves on after Havdalah, and clears the ticks but keep
   await page.goto(BASE + "/shabbos?show=parsha");
   await page.getByRole("link", { name: "Other weeks" }).waitFor();
   await open(page, /^To do/);
-  await page.getByText("Cook and bake").click();
+  await page.getByRole("checkbox", { name: "Cook and bake" }).check({ force: true });
   await page.getByLabel("Add something to do").fill("Buy flowers");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   const isSaved = async () => (await db.shabbosPlan.findFirst({ where: { userId: user.id } }))?.data.todo?.some(i => i.text === "Buy flowers");
