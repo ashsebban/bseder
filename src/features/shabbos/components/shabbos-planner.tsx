@@ -8,6 +8,7 @@ import { AddBox, RemoveButton, TickList } from "@/components/ui/tick-list";
 import { cn } from "@/lib/cn";
 import { copyFrom, hasFood, mealIn, withMeal, type Meal, type PlanItem, type ShabbosPlan } from "../lib/plan";
 import type { useShabbosPlan } from "../lib/use-shabbos-plan";
+import { SharePlan } from "./share-plan";
 import { ShoppingList } from "./shopping-list";
 
 const newItem = (text: string): PlanItem => ({ id: crypto.randomUUID(), text, done: false });
@@ -28,6 +29,7 @@ export function ShabbosPlanner({ saved, part, meals }: { saved: Saved; part: "me
           <p>Your plan didn’t load.</p><Button size="sm" variant="secondary" onClick={retryLoad}>Try again</Button>
         </Card>
       ) : !plan ? <p role="status" className="py-6 text-sm text-text-muted">Loading your plan…</p> : <>
+        <SharePlan sharedWith={saved.sharedWith} onChange={saved.reload} />
         {!hasFood(plan) && previous && (
           <button type="button" onClick={() => update(copyFrom(previous, plan, meals, () => crypto.randomUUID()))}
             className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-brand-soft px-4 py-3 text-left text-brand">
@@ -42,7 +44,6 @@ export function ShabbosPlanner({ saved, part, meals }: { saved: Saved; part: "me
           <p>Your last change isn’t saved yet.</p><Button size="sm" variant="secondary" onClick={retrySave}>Try again</Button>
         </Card>
       )}
-      {state === "replaced" && <p role="alert" className="text-sm text-text">This plan was changed on another device, so we’re showing that version. Your last change here wasn’t saved.</p>}
     </div>
   );
 }
