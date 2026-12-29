@@ -22,7 +22,6 @@ import {
   equivalent,
   planTrackerSync,
   type TrackerSnapshot,
-  type Choices,
 } from "@/lib/tracker-sync";
 
 function readBaseline<T>(scope: string, kind: string): T[] | null {
@@ -46,6 +45,8 @@ function isStaleCopyError(err: unknown) {
   return err instanceof Error && err.message.includes("Sync conflict: server data changed");
 }
 
+const NOT_SYNCED = "Your changes are saved on this device. They’ll sync by themselves when you’re connected.";
+
 export function useGoalsSync(storageScope: string) {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [dayAssignments, setDayAssignments] = useState<DayAssignment[]>([]);
@@ -60,12 +61,6 @@ export function useGoalsSync(storageScope: string) {
   const goalRevision = useRef<string | null>(null);
   const assignmentRevision = useRef<string | null>(null);
   const saveQueue = useRef<Promise<void>>(Promise.resolve());
-  const [review, setReview] = useState<{
-    scope: string;
-    snapshot: TrackerSnapshot;
-    goalRev: string;
-    assignmentRev: string;
-  } | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
   const goalsSnapshotRef = useRef("[]");
@@ -84,7 +79,6 @@ export function useGoalsSync(storageScope: string) {
   // Load from localStorage after mount
   useEffect(() => {
     setSyncError(null);
-    setReview(null);
     goalRevision.current = null;
     assignmentRevision.current = null;
     acknowledgedGoals.current = null;
@@ -172,20 +166,13 @@ export function useGoalsSync(storageScope: string) {
     };
   }, [storageScope]);
 
-  function accept(
-    snapshot: TrackerSnapshot,
-    goalRev: string,
-    assignmentRev: string,
-    choices: Choices,
-  ) {
-    const result = planTrackerSync(snapshot, choices);
-    if (result.invalid || result.differences.some((d) => !choices[d.key])) {
-      setReview({ scope: storageScope, snapshot, goalRev, assignmentRev });
-      setSyncError(
-        "Review changes before syncing. Both copies have been kept.",
-      );
-      setHydratedScope(null);
-      return;
+  function accept(snapshot: TrackerSnapshot, goalRev: string, assignmentRev: string) {
+    const result = planTrackerSync(snapshot);
+    if (result.conflicts) {
+      // Both devices changed the same thing. Keep the copies from before they were combined.
+      try {
+        localStorage.setItem("beseder.sync.review.v1:" + storageScope, JSON.stringify({ time: Date.now(), snapshot }));
+      } catch {}
     }
     goalRevision.current = goalRev;
     assignmentRevision.current = assignmentRev;
@@ -205,50 +192,13 @@ export function useGoalsSync(storageScope: string) {
     setGoals(result.goals);
     setDayAssignments(result.assignments);
     setSyncError(null);
-    setReview(null);
     setHydratedScope(storageScope);
   }
-
-  function resolve(choices: Choices) {
-    if (!review || review.scope !== storageScope) return;
-    const { snapshot, goalRev, assignmentRev } = review;
-    if (
-      !equivalent(snapshot.goals.local, loadGoals(storageScope)) ||
-      !equivalent(
-        snapshot.assignments.local,
-        getPersistableDayAssignments(loadDayAssignments(storageScope)),
-      )
-    ) {
-      setReview(null);
-      setSyncError("Your records changed. Retry to review the latest copies.");
-      return;
-    }
-    // Refetch before applying any decisions. Never apply a choice to a changed record.
-    setReview(null);
-    resolution.current = {
-      snapshot,
-      goalRev,
-      assignmentRev,
-      choices,
-      scope: storageScope,
-    };
-    setRetryCount((n) => n + 1);
-  }
-  const resolution = useRef<{
-    scope: string;
-    snapshot: TrackerSnapshot;
-    goalRev: string;
-    assignmentRev: string;
-    choices: Choices;
-  } | null>(null);
 
   // Reconcile after both server snapshots and the local cache are ready
   useEffect(() => {
     if (!storageLoaded || !storageScope || serverHydrated) return;
     let cancelled = false;
-    setReview(null);
-    const decision = resolution.current;
-    resolution.current = null;
 
     (async () => {
       const [goalsResult, assignmentsResult] = await Promise.allSettled([
@@ -268,7 +218,7 @@ export function useGoalsSync(storageScope: string) {
         !assignmentsResult.value.revision
       ) {
         setHydratedScope(null);
-        setSyncError("Could not load server data. Local changes are retained.");
+        setSyncError(NOT_SYNCED);
         return;
       }
       const serverGoals = goalsResult.value.goals;
@@ -296,29 +246,7 @@ export function useGoalsSync(storageScope: string) {
       };
       const goalRev = goalsResult.value.revision,
         assignmentRev = assignmentsResult.value.revision;
-      const unchanged =
-        decision?.scope === storageScope &&
-        decision.goalRev === goalRev &&
-        decision.assignmentRev === assignmentRev &&
-        equivalent(decision.snapshot.goals.local, localGoals) &&
-        equivalent(decision.snapshot.assignments.local, localAssignments);
-      if (unchanged) {
-        try {
-          localStorage.setItem(
-            "beseder.sync.review.v1:" + storageScope,
-            JSON.stringify({ time: Date.now(), snapshot }),
-          );
-        } catch {
-          setSyncError("Could not save a safety copy. No records changed.");
-          return;
-        }
-      }
-      accept(
-        snapshot,
-        goalRev,
-        assignmentRev,
-        unchanged ? decision.choices : {},
-      );
+      accept(snapshot, goalRev, assignmentRev);
     })();
 
     return () => {
@@ -391,7 +319,7 @@ export function useGoalsSync(storageScope: string) {
             setRetryCount((n) => n + 1);
             return;
           }
-          setSyncError("Changes could not be synced. Retry when connected.");
+          setSyncError(NOT_SYNCED);
         }
       });
   };
@@ -426,6 +354,19 @@ export function useGoalsSync(storageScope: string) {
     return () => window.removeEventListener("online", retry);
   }, []);
 
+  // Not synced: keep trying quietly, and at once when you come back to the app.
+  useEffect(() => {
+    if (!syncError) return;
+    const retry = () => setRetryCount((n) => n + 1);
+    const onReturn = () => { if (document.visibilityState === "visible") retry(); };
+    const timer = setTimeout(retry, 20_000);
+    document.addEventListener("visibilitychange", onReturn);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onReturn);
+    };
+  }, [syncError, retryCount]);
+
   return {
     goals,
     setGoals,
@@ -434,8 +375,6 @@ export function useGoalsSync(storageScope: string) {
     storageLoaded,
     serverHydrated,
     syncError,
-    review: review?.scope === storageScope ? review.snapshot : null,
-    resolve,
     retrySync: () => setRetryCount((n) => n + 1),
   };
 }

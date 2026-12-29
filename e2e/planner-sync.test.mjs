@@ -123,5 +123,5 @@ test("when both devices change the same list, the planner keeps both changes ins
 
   const sessions = await db.assignment.findMany({ where: { userId: user.id, deletedAt: null }, include: { goal: true }, orderBy: { date: "asc" } });
   assert.deepEqual(sessions.map((a) => [a.goal.title, a.date.toISOString().slice(0, 10)]), [["Learn Halacha", TODAY], ["Read Mishnah", tomorrow]], "the phone's session and the laptop's session are both saved");
-  assert.equal(await phone.getByText("Sync paused").count(), 0, "it sorts itself out without asking you to retry");
+  assert.equal(await phone.getByText("Not synced yet").count(), 0, "it sorts itself out without asking you to retry");
 });

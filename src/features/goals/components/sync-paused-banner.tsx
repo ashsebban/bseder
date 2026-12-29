@@ -1,22 +1,17 @@
 "use client";
 
 import { CloudOff } from "lucide-react";
-import { SyncReview } from "./sync-review";
-import type { useGoalsSync } from "@/features/goals/hooks/use-goals-sync";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
-type Sync = ReturnType<typeof useGoalsSync>;
-
-/** Shown on the Goals page and the planner when saving to the server is paused. */
-export function SyncPausedBanner({ syncError, review, resolve, retrySync }: Pick<Sync, "syncError" | "review" | "resolve" | "retrySync">) {
+/** Shown only while the account can't be reached. It goes away by itself. */
+export function SyncPausedBanner({ syncError, retrySync }: { syncError: string | null; retrySync: () => void }) {
   if (!syncError) return null;
   return (
-    <section role="status" className="mb-3 rounded-2xl border border-line bg-surface p-3 text-sm">
-      <h2 className="flex items-center gap-2 font-semibold"><CloudOff size={17} aria-hidden />Sync paused</h2>
-      <p className="mb-2 mt-1 text-text-muted">{syncError}</p>
-      <div className="flex flex-wrap items-center gap-2">
-        {review && <SyncReview snapshot={review} resolve={resolve} />}
-        <button className="min-h-11 rounded-lg border border-line px-3 font-semibold" onClick={retrySync}>Retry sync</button>
-      </div>
-    </section>
+    <Card role="status" className="flex items-center gap-3 p-3 text-sm">
+      <CloudOff className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
+      <p className="min-w-0 flex-1 text-text"><span className="block font-semibold">Not synced yet</span><span className="text-text-muted">{syncError}</span></p>
+      <Button size="sm" variant="secondary" onClick={retrySync}>Try now</Button>
+    </Card>
   );
 }
