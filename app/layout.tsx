@@ -11,7 +11,6 @@ import "./avatiach-scene.css";
 import "./sababa-scene.css";
 import "./limonana-scene.css";
 import "./shoko-scene.css";
-import "./theme-atmosphere.css";
 import "./israeli-summer.css";
 import "./calendar-colors.css";
 import "./theme-gallery.css";

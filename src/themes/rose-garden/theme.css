@@ -231,16 +231,10 @@ html[data-theme="rose garden"][data-appearance] .beseder-shul-pin--selected {
 html[data-theme="rose garden"][data-appearance] .theme-progress-hero svg text {
   fill: rgb(var(--color-text));
 }
-html[data-theme="rose garden"][data-appearance] .calendar-zman-countdown:is(.theme-primary,.theme-secondary,.theme-tertiary) {
-  color: var(--bloom-chip-ink);
-  background: var(--bloom-chip-surface);
-}
 html[data-theme="rose garden"][data-appearance] :is(.theme-primary,.theme-primary-icon) {
   color: rgb(var(--color-brand-text, var(--color-text)));
 }
 html[data-theme="rose garden"][data-appearance] .theme-primary .theme-primary-icon { color: inherit; }
-html[data-theme="rose garden"][data-appearance] .calendar-zman-countdown:is(.theme-primary,.theme-secondary,.theme-tertiary),
-html[data-theme="rose garden"][data-appearance] .calendar-zman-countdown:is(.theme-primary,.theme-secondary,.theme-tertiary) > svg { color: var(--bloom-chip-ink); }
 
 .beseder-gallery-art[data-preview-theme="rose garden"][data-preview-mode="light"] {
   background: url("/themes/rose-garden/day.webp") center / auto 100% repeat-x,

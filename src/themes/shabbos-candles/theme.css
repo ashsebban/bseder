@@ -1,6 +1,6 @@
 @import "./scene.css";
-html[data-theme="shabbos candles"][data-appearance="light"] { --room-light: #FFE9B8; --candle-silver: linear-gradient(120deg,#CDD2DB,#F6F7F9 48%,#BCC3CF); }
-html[data-theme="shabbos candles"][data-appearance="dark"] { --room-light: #7A5470; --candle-silver: linear-gradient(120deg,#C3C9D6,#F6F7FB 48%,#CDD2DE); }
+html[data-theme="shabbos candles"][data-appearance="light"] { --candle-silver: linear-gradient(120deg,#CDD2DB,#F6F7F9 48%,#BCC3CF); }
+html[data-theme="shabbos candles"][data-appearance="dark"] { --candle-silver: linear-gradient(120deg,#C3C9D6,#F6F7FB 48%,#CDD2DE); }
 /* Until the animation is ready, the header shows the same picture, holding still. */
 html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance="light"] body nav[aria-label="Main navigation"] { isolation: isolate; background: url("/themes/shabbos-candles/day.svg") center / cover no-repeat, #F4E9D7; }
 html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance="dark"] body nav[aria-label="Main navigation"] { isolation: isolate; background: url("/themes/shabbos-candles/night.svg") center / cover no-repeat, #2E1D3C; }

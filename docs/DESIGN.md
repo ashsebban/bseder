@@ -87,7 +87,13 @@ minyan time you tap to choose, it is something you do.
 4. Only if it has art of its own: `theme.css` in its folder, added to `src/themes/themes.css`.
 
 `src/features/settings/lib/theme-tokens.ts` is the template. It works out every color the app uses from the form and keeps words
-readable. Themes without a folder yet are written out in `content/themes.ts`, and their main color does both jobs.
+readable. Every theme has a folder.
+
+The four plain themes (Default Blue, Green, Purple and Black) are one color on purpose: leave out `know`, and give them no
+art and no glow. In a theme with art, `glow` is the light from the header picture on the top of the page. Pages get no
+other texture: no wood grain, dots or petals behind the cards, and no shaped button edges.
+
+If "done" would look like "missed", as red does in Tola'at Shani, change one of them in the form.
 
 Themes that work the same way share one style file: `src/themes/bloom.css` for the flowers and `src/themes/horizon.css` for
 pictures with a sky, where the sun sets and the moon rises: the Four Holy Cities (each sky is its element, from

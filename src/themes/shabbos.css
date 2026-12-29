@@ -1,15 +1,9 @@
 /* What the four Shabbos rooms share. Each room's moving header is the scene.css beside its form, and its curtains come from
    scripts/themes/shabbos-curtains.py. */
-/* The app's name sits on a small card, so it never has to be read over a curtain. */
 html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-theme-art="custom"] nav[aria-label="Main navigation"] :is(.beseder-nav-brand,.beseder-nav-links,.beseder-nav-actions) { position: relative; z-index: 2; }
-html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-brand { border-radius: 10px; padding: 5px 8px 4px 5px; background: rgb(var(--color-surface) / .9); }
 @media (min-width: 768px) {
   html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-links { border-radius: 10px; background: rgb(var(--color-surface) / .9); }
 }
-/* The room's light falls on the page: each room gives --room-light. */
-html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-appearance] body { background: radial-gradient(ellipse 100% 420px at 50% 0, var(--room-light), transparent) fixed, rgb(var(--color-canvas)); }
-html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-appearance] .min-h-screen.bg-canvas { background: transparent; }
-
 /* Today's progress as the thing on the table: a cup that fills, a candle that lights, a challah that bakes. */
 html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-appearance] .beseder-choshen-daily { display: flex; background: rgb(var(--color-surface)); }
 html:is([data-theme="kiddush"],[data-theme="havdalah"],[data-theme="shabbos candles"],[data-theme="challah"])[data-appearance] .beseder-choshen-gems { display: none; }

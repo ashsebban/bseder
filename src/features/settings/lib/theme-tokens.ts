@@ -97,7 +97,7 @@ export const onto = (fill: string, ink: string) => contrast(ink, fill) >= READAB
 
 /**
  * `know` is the theme's second color: things you know, such as the page you are on, times, progress and done. The main color is
- * for things you do. Each theme picks it by hand. One that hasn't yet uses its main color for both, as every theme used to.
+ * for things you do. Each theme picks it by hand. The four plain themes leave it out: they are one color, and done is that color too.
  */
 export function themeTokens([page, card, primary, first, ink, second]: BaseColors, dark: boolean, changes: Overrides = {}, know?: string): ThemeTokens {
   // These three soft backgrounds go together, so changing the first changes the others.
@@ -115,8 +115,8 @@ export function themeTokens([page, card, primary, first, ink, second]: BaseColor
   const two = chosen?.startsWith("#") ? chosen : tint(card, other, dark, apart(other, primary) < 25 ? 0.05 : 0, lively);
   const track = mix(card, ink, dark ? 0.22 : 0.13);
   // A pale second color is lovely behind the menu, but a thin bar or a tick in it would vanish, so those are a little stronger.
-  const bar = know ? readable(know, [card, track], 2.4, 1.4) : primary;
-  const solids = { "success-solid": know ? bar : dark ? "#7ED3A1" : "#27805F", "warning-solid": dark ? "#F5C36E" : "#E08A0B", "missed-solid": dark ? "#F88787" : "#DC2626" };
+  const bar = know ? readable(know, [card, track], 2.4, 1.4) : readable(primary, [card, track], 2.4);
+  const solids = { "success-solid": bar, "warning-solid": dark ? "#F5C36E" : "#E08A0B", "missed-solid": dark ? "#F88787" : "#DC2626" };
   const [success, successSoft] = meaning(solids["success-solid"]);
   const [warning, warningSoft] = meaning(solids["warning-solid"]);
   const [missed, missedSoft] = meaning(solids["missed-solid"]);
@@ -149,6 +149,9 @@ export function themeTokens([page, card, primary, first, ink, second]: BaseColor
     if (overrides[`${name}-soft`] && !overrides[name]) result[name] = readable(color, [...back, result[`${name}-soft`]]);
   if (overrides["card-soft"] || overrides["highlight-1-soft"] || overrides["highlight-2-soft"]) for (const name of ["text", "text-quiet"] as const)
     if (!overrides[name]) result[name] = readable(result[name], [page, card, result["card-soft"], result["highlight-1-soft"], result["highlight-2-soft"]]);
+  // A theme can point words at another color, such as `info: "primary"`. They still have to read on their own soft background.
+  for (const name of ["info", "success", "warning", "missed", "highlight-1", "highlight-2"] as const) if (overrides[name] && !overrides[name].startsWith("#"))
+    result[name] = readable(result[name], [page, card, result[`${name}-soft`]]);
   // A new background may need new text on it, unless the theme chose that too.
   for (const [fill, text] of ON) if (overrides[fill] && !overrides[text]) result[text] = onto(result[fill], ink);
   return result;
@@ -172,8 +175,7 @@ export function cssColors(t: ThemeTokens, dark: boolean) {
     "button-2": t["secondary-button"], "button-2-foreground": t["on-secondary-button"],
     "selection-solid": t.selected, "selection-foreground": t["on-selected"], "nav-solid": t.nav, "nav-foreground": t["on-nav"],
     "progress-solid": t.progress, "progress-foreground": onto(t.progress, t.text), "progress-track": t["progress-track"],
-    // Until every theme has its second color, the ones without keep their old ring and small bars.
-    "progress-ring": twoColors ? t.progress : t.text, "progress-small": twoColors ? t.progress : mix(t.progress, t.text, 0.36),
+    "progress-ring": t.progress, "progress-small": t.progress,
     info: t.info, "info-solid": t["info-solid"], "info-soft": t["info-soft"],
     "secondary-solid": t["label-1"], "secondary-foreground": t["on-label-1"], secondary: one.text, "secondary-ink": one.text, "secondary-soft": one.soft, "secondary-line": one.line,
     "tertiary-solid": t["label-2"], "tertiary-foreground": t["on-label-2"], tertiary: t["highlight-2"], "tertiary-ink": t["highlight-2"], "tertiary-soft": t["highlight-2-soft"], "tertiary-line": two.line,

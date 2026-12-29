@@ -20,20 +20,23 @@ export interface ZmanPeriod {
 }
 
 // ── Period color map ──────────────────────────────────────────────────────────
+// The day in the theme's "know" color: it grows from dawn to chatzos and fades again until night.
+const daylight = (strength: number) => `rgb(var(--color-progress-solid) / ${strength})`;
+const NIGHT = "rgb(var(--color-line-strong) / .45)";
 const PERIOD_COLORS: Record<string, string> = {
-  "Night":                "#1e2d5e",
-  "Alot HaShachar":       "#5b21b6",
-  "Misheyakir":           "#7c3aed",
-  "Netz HaChama":         "#f59e0b",
-  "Sof Zman Shema":       "#ef4444",
-  "Sof Zman Tefilla":     "#f97316",
-  "Chatzot":              "#eab308",
-  "Mincha Gedola":        "#22c55e",
-  "Mincha Ketana":        "#16a34a",
-  "Plag HaMincha":        "#fb923c",
-  "Shkiyah":              "#dc2626",
-  "Bein HaShmashot":      "#b91c1c",
-  "Tzais HaKochavim":     "#1e2d5e",
+  "Night":                NIGHT,
+  "Alot HaShachar":       daylight(0.2),
+  "Misheyakir":           daylight(0.35),
+  "Netz HaChama":         daylight(0.55),
+  "Sof Zman Shema":       daylight(0.7),
+  "Sof Zman Tefilla":     daylight(0.85),
+  "Chatzot":              daylight(1),
+  "Mincha Gedola":        daylight(0.85),
+  "Mincha Ketana":        daylight(0.65),
+  "Plag HaMincha":        daylight(0.45),
+  "Shkiyah":              daylight(0.3),
+  "Bein HaShmashot":      daylight(0.2),
+  "Tzais HaKochavim":     NIGHT,
 };
 
 function safeCall(fn: () => Date): Date | null {
@@ -116,7 +119,7 @@ export function computeDayZmanim(
       if (curr.name === "END") break;
       periods.push({
         name: curr.name,
-        color: PERIOD_COLORS[curr.name] ?? "#1e2d5e",
+        color: PERIOD_COLORS[curr.name] ?? NIGHT,
         startHour: curr.frac,
         endHour: next.frac,
         boundaryTime: curr.date,

@@ -1,6 +1,5 @@
 /* Calendar observances are semantic, but their paint comes from the chosen theme.
-   Preserve the selected state, distinguish minor/fast markers by shape, and
-   distinguish missed progress by pattern rather than relying on a red hue. */
+   Preserve the selected state, and distinguish minor/fast markers by shape. */
 .calendar-shabbos:not([aria-pressed="true"]) {
   background-color: rgb(var(--color-brand-wash));
 }
@@ -24,7 +23,7 @@
 .calendar-progress-track, html[data-appearance] .calendar-progress-track { background: rgb(var(--color-progress-track)); }
 .calendar-progress-done { background: rgb(var(--color-progress-small)); }
 .calendar-progress-missed {
-  background: repeating-linear-gradient(135deg, rgb(var(--color-text-muted)) 0 1.5px, rgb(var(--color-progress-track)) 1.5px 3px);
+  background: rgb(var(--color-destructive-solid) / .6);
 }
 .calendar-progress-active-track {
   background: rgb(var(--color-brand-foreground) / .28);

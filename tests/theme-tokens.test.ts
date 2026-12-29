@@ -91,7 +91,10 @@ test("every theme folder is complete and in the list", () => {
   for (const folder of FOLDERS) {
     const theme = catalogThemes.find(t => slug(t.name) === folder);
     assert.ok(theme, `Add src/themes/${folder} to content/themes.ts, and name the folder after the theme`);
-    assert.ok(theme.know, `${folder} needs a second color`);
+    // The four plain themes are one color on purpose: nothing extra, and no art.
+    const plain = theme.name.startsWith("Default ");
+    assert.equal(Boolean(theme.know), !plain, plain ? `${folder} should stay one color` : `${folder} needs a second color`);
+    if (plain) assert.ok(!theme.art && !theme.touches?.light["--page-glow"], `${folder} should stay plain`);
     const css = `src/themes/${folder}/theme.css`;
     assert.equal(styles.includes(`./${folder}/theme.css`), existsSync(css), `src/themes/themes.css should list ${folder}/theme.css only if that file exists`);
     for (const [, picture] of `${theme.touches?.light["--counter"] ?? ""}${existsSync(css) ? readFileSync(css, "utf8") : ""}`.matchAll(/url\("(\/themes\/[^"?]+)/g))
