@@ -102,5 +102,8 @@ test("a day on a phone fills the screen, and goals and notes open over it", { ti
   await page.getByRole("button", { name: "Notes", exact: true }).click();
   await page.getByLabel("Daily notes").fill("Call the caterer");
   await page.getByRole("button", { name: "Close" }).click();
-  await page.getByRole("button", { name: "Notes, something written" }).waitFor();
+  await page.getByRole("button", { name: "Notes, something written" }).click();
+  await page.getByRole("button", { name: "All notes" }).click();
+  await page.getByRole("dialog", { name: "All notes" }).getByRole("button", { name: /Call the caterer/ }).click();
+  assert.equal(await page.getByLabel("Daily notes").inputValue(), "Call the caterer");
 });

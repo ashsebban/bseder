@@ -129,11 +129,28 @@ select {
   html { scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 }
 
-.beseder-note-paper { --note-margin: 48px; }
-@media (max-width: 767px) {
-  .beseder-note-paper { --note-margin: 24px; }
-  .beseder-note-input { font-size: 16px !important; line-height: 28px; }
+/* Ruled paper that is itself the text box. It keeps its paper colors in every theme, and the lines scroll with the words. */
+.beseder-note-paper {
+  --line: 28px;
+  padding: 2px 16px 16px;
+  padding-inline-start: 34px;
+  font-size: 14px;
+  line-height: var(--line);
+  color: #374151 !important;
+  caret-color: #374151;
+  background:
+    linear-gradient(to right, transparent 23px, rgb(230 95 105 / .4) 23px 25px, transparent 25px),
+    repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), rgb(155 195 255 / .55) calc(var(--line) - 1px) var(--line)) local,
+    #fefcf7;
 }
+.beseder-note-paper::placeholder { color: #6b7280; }
+.beseder-note-paper[data-rtl] {
+  background:
+    linear-gradient(to left, transparent 23px, rgb(230 95 105 / .4) 23px 25px, transparent 25px),
+    repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), rgb(155 195 255 / .55) calc(var(--line) - 1px) var(--line)) local,
+    #fefcf7;
+}
+@media (max-width: 767px) { .beseder-note-paper { --line: 32px; font-size: 17px; } }
 
 .beseder-hebrew-date { font-family: 'Arial Hebrew', 'Noto Sans Hebrew', Arial, sans-serif; font-weight: 500; }
 
@@ -164,8 +181,7 @@ html[data-appearance="dark"] .bg-white\/20,
 html[data-appearance="dark"] .bg-white\/30,
 html[data-appearance="dark"] .bg-white\/40,
 html[data-appearance="dark"] .bg-white\/60,
-html[data-appearance="dark"] .bg-white\/70,
-html[data-appearance="dark"] .bg-white\/80 { background-color: rgb(var(--color-surface)); }
+html[data-appearance="dark"] .bg-white\/70 { background-color: rgb(var(--color-surface)); }
 html[data-appearance="dark"] .bg-amber-50,
 html[data-appearance="dark"] .bg-amber-100,
 html[data-appearance="dark"] .bg-orange-50,
@@ -180,8 +196,7 @@ html[data-appearance="dark"] .text-red-600 { color: rgb(var(--color-destructive-
 html[data-appearance="dark"] .bg-green-50,
 html[data-appearance="dark"] .bg-green-100 { background-color: rgb(var(--color-success-soft)); }
 html[data-appearance="dark"] .text-green-700,
-html[data-appearance="dark"] .text-green-800,
-html[data-appearance="dark"] .text-emerald-600 { color: rgb(var(--color-success)); }
+html[data-appearance="dark"] .text-green-800 { color: rgb(var(--color-success)); }
 html[data-appearance="dark"] .bg-blue-50,
 html[data-appearance="dark"] .bg-blue-100,
 html[data-appearance="dark"] .bg-violet-50,

@@ -1,299 +1,116 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Copy, ChevronDown, ChevronUp } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, ChevronLeft, ChevronRight, Copy, Delete } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { cn } from "@/lib/cn";
+import { dayText } from "@/lib/date";
+import { readNote, savedNotes, writeNote, type SavedNote } from "@/features/calendar/lib/day-notes";
 
-const LINE_HEIGHT = 28;
+const HEBREW_ROWS = ["אבגדהוזחטי", "כלמנסעפצקר", "שתךםןףץ׳״–"];
 
-type FontChoice = "sans" | "serif" | "mono";
-
-const FONT_STYLES: Record<FontChoice, React.CSSProperties> = {
-  sans: { fontFamily: "inherit" },
-  serif: { fontFamily: "Georgia, 'Times New Roman', serif" },
-  mono: { fontFamily: "ui-monospace, 'Cascadia Code', Menlo, monospace" },
-};
-
-const FONT_CYCLE: FontChoice[] = ["sans", "serif", "mono"];
-
-// Standard Hebrew alphabet + common punctuation
-const HEBREW_ROWS = [
-  ["א", "ב", "ג", "ד", "ה", "ו", "ז", "ח", "ט", "י"],
-  ["כ", "ל", "מ", "נ", "ס", "ע", "פ", "צ", "ק", "ר"],
-  ["ש", "ת", "ך", "ם", "ן", "ף", "ץ", "׳", "״", "–"],
-];
-
-function storageKey(isoDate: string) {
-  return `bseder_scratch_${isoDate}`;
-}
-
-export function hasNotes(isoDate: string) {
-  try { return !!localStorage.getItem(storageKey(isoDate)); } catch { return false; }
-}
-
-export function DayScratchpad({ isoDate, className }: { isoDate: string; className?: string }) {
-  const key = storageKey(isoDate);
+function useDayNote(isoDate: string) {
   const [text, setText] = useState("");
-  const [rtl, setRtl] = useState(false);
-  const [showKeyboard, setShowKeyboard] = useState(false);
-  const [font, setFont] = useState<FontChoice>("sans");
+  const [failed, setFailed] = useState(false);
+  useEffect(() => { setText(readNote(isoDate)); setFailed(false); }, [isoDate]);
+  return { text, failed, change: (next: string) => { setText(next); setFailed(!writeNote(isoDate, next)); } };
+}
+
+function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
-  const [saveFailed,setSaveFailed] = useState(false);
-  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-
   useEffect(() => {
-    try { setText(localStorage.getItem(key) ?? ""); setSaveFailed(false); } catch { setText(""); setSaveFailed(true); }
-  }, [key]);
-
-  function handleChange(value: string) {
-    setText(value);
-    try { if (value) localStorage.setItem(key, value); else localStorage.removeItem(key); setSaveFailed(false); } catch { setSaveFailed(true); }
-  }
-
-  function handleCopy() {
-    if (!text) return;
-    navigator.clipboard.writeText(text).then(() => {
-      setCopied(true);
-      if (copyTimer.current) clearTimeout(copyTimer.current);
-      copyTimer.current = setTimeout(() => setCopied(false), 1800);
-    });
-  }
-
-  function cycleFont() {
-    setFont((f) => FONT_CYCLE[(FONT_CYCLE.indexOf(f) + 1) % FONT_CYCLE.length]);
-  }
-
-  function toggleRtl() {
-    const next = !rtl;
-    setRtl(next);
-    if (!next) setShowKeyboard(false);
-  }
-
-  const insertChar = useCallback((char: string) => {
-    const el = textareaRef.current;
-    if (!el) return;
-    const start = el.selectionStart ?? text.length;
-    const end = el.selectionEnd ?? text.length;
-    const newText = text.slice(0, start) + char + text.slice(end);
-    handleChange(newText);
-    // Restore cursor after React re-render
-    requestAnimationFrame(() => {
-      el.focus();
-      el.setSelectionRange(start + char.length, start + char.length);
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text]);
-
-  useEffect(() => () => {
-    if (copyTimer.current) clearTimeout(copyTimer.current);
-  }, []);
-
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1800);
+    return () => clearTimeout(timer);
+  }, [copied]);
   return (
-    <div
-      className={cn("flex flex-col overflow-hidden rounded-2xl", className)}
-      style={{ border: "1px solid rgba(210, 220, 240, 0.8)" }}
-    >
-      {/* Header */}
-      <div
-        className="shrink-0 flex items-center justify-between gap-2 border-b px-3 py-0.5"
-        style={{ backgroundColor: "#fdf8ee", borderColor: "rgba(225, 205, 160, 0.45)" }}
-      >
-        <p
-          className="hidden text-xs font-semibold md:block"
-          style={{ color: "rgba(175, 135, 90, 0.75)" }}
-        >
-          Notes
-        </p>
+    <Button variant="ghost" size="sm" disabled={!text.trim()} className="gap-1.5" onClick={() => navigator.clipboard.writeText(text).then(() => setCopied(true), () => {})}>
+      {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}{copied ? "Copied" : "Copy"}
+    </Button>
+  );
+}
 
-        <div className="ml-auto flex items-center gap-1">
-          {/* Font toggle */}
-          <button
-            type="button"
-            onClick={cycleFont}
-            title={`Font: ${font}`}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-sm md:h-8 md:w-8 md:text-xs font-semibold transition hover:bg-amber-100/60"
-            style={{ color: "rgba(175, 135, 90, 0.75)" }}
-          >
-            Aa
-          </button>
+/** Whether the first letter is Hebrew, which is how the browser picks the side too. */
+const startsRtl = (text: string) => /[\u0590-\u05FF]/.test(/\p{L}/u.exec(text)?.[0] ?? "");
 
-          {/* RTL / Hebrew toggle */}
-          <button
-            type="button"
-            onClick={toggleRtl}
-            aria-label={rtl ? "Switch to left-to-right writing" : "Switch to right-to-left writing"}
-            title={rtl ? "Switch to LTR" : "Switch to RTL (Hebrew)"}
-            className={cn(
-              "flex h-11 w-11 items-center justify-center rounded-md text-sm font-semibold transition md:h-8 md:w-8 md:text-[13px]",
-              rtl ? "bg-amber-100/80" : "hover:bg-amber-100/60",
-            )}
-            style={{ color: "rgba(175, 135, 90, 0.75)", fontFamily: "serif" }}
-          >
-            א
-          </button>
+/** The ruled page. All of it is the text box, so a tap anywhere starts writing. Hebrew runs right to left by itself. */
+function Paper({ text, change, className, inputRef }: { text: string; change: (text: string) => void; className?: string; inputRef?: React.Ref<HTMLTextAreaElement> }) {
+  return (
+    <textarea ref={inputRef} value={text} onChange={e => change(e.target.value)} dir="auto" data-rtl={startsRtl(text) || undefined} spellCheck aria-label="Daily notes" placeholder="Start writing…"
+      className={cn("beseder-note-paper block w-full resize-none rounded-lg focus:outline-none", className)} />
+  );
+}
 
-          {/* Hebrew keyboard toggle (only when RTL active) */}
-          {rtl && (
-            <button
-              type="button"
-              onClick={() => setShowKeyboard((v) => !v)}
-              title={showKeyboard ? "Hide keyboard" : "Show Hebrew keyboard"}
-              className="hidden h-6 w-6 items-center justify-center rounded-md transition hover:bg-amber-100/60 md:flex"
-              style={{ color: "rgba(175, 135, 90, 0.75)" }}
-            >
-              {showKeyboard ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-            </button>
-          )}
-
-          {/* Copy to clipboard */}
-          <button
-            type="button"
-            onClick={handleCopy}
-            title="Copy notes"
-            aria-label="Copy notes"
-            className={cn(
-              "flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-2 text-xs font-semibold transition md:min-h-0 md:h-6 md:px-1.5 md:text-[11px]",
-              copied ? "bg-emerald-100/80 text-emerald-600" : "hover:bg-amber-100/60",
-            )}
-            style={copied ? undefined : { color: "rgba(175, 135, 90, 0.75)" }}
-          >
-            {copied ? (
-              <>
-                <Check className="h-3 w-3" strokeWidth={2.5} />
-                <span>Copied</span>
-              </>
-            ) : (
-              <Copy className="h-3 w-3" />
-            )}
-          </button>
-        </div>
+/** Beside the day on a computer. */
+export function DayScratchpad({ isoDate, className }: { isoDate: string; className?: string }) {
+  const { text, failed, change } = useDayNote(isoDate);
+  const [letters, setLetters] = useState(false);
+  const input = useRef<HTMLTextAreaElement>(null);
+  function type(replacement: string, back = 0) {
+    const el = input.current;
+    if (!el) return;
+    const end = el.selectionEnd, start = el.selectionStart === end ? Math.max(0, end - back) : el.selectionStart;
+    change(text.slice(0, start) + replacement + text.slice(end));
+    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(start + replacement.length, start + replacement.length); });
+  }
+  const key = "flex h-9 min-w-0 items-center justify-center rounded-lg border border-line bg-surface text-sm text-text hover:bg-brand-soft";
+  return (
+    <section aria-label="Notes" className={cn("flex flex-col gap-2 rounded-2xl border border-line bg-surface p-2", className)}>
+      <div className="flex items-center gap-1 ps-2">
+        <h2 className="flex-1 text-sm font-semibold text-text">Notes</h2>
+        <Button variant="ghost" size="sm" aria-expanded={letters} aria-label="Hebrew letters" title="Hebrew letters" onClick={() => setLetters(v => !v)}>א</Button>
+        <CopyButton text={text} />
       </div>
-
-      {/* Hebrew soft keyboard */}
-      {rtl && showKeyboard && (
-        <div
-          className="hidden shrink-0 border-b px-3 py-2 md:block"
-          style={{ backgroundColor: "#fdf6e8", borderColor: "rgba(225, 205, 160, 0.45)" }}
-        >
-          <div className="flex flex-col gap-1">
-            {HEBREW_ROWS.map((row, ri) => (
-              <div key={ri} className="flex justify-end gap-0.5">
-                {row.map((char) => (
-                  <button
-                    key={char}
-                    type="button"
-                    onMouseDown={(e) => {
-                      e.preventDefault(); // keep textarea focus
-                      insertChar(char);
-                    }}
-                    className="flex h-9 w-9 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-sm transition hover:bg-amber-50 hover:border-amber-300 active:bg-amber-100"
-                    style={{
-                      color: "#5a3e1b",
-                      fontFamily: "serif",
-                      lineHeight: 1,
-                    }}
-                  >
-                    {char}
-                  </button>
-                ))}
-              </div>
-            ))}
-          </div>
-          {/* Space + Backspace row */}
-          <div className="mt-1 flex justify-end gap-0.5">
-            <button
-              type="button"
-              onMouseDown={(e) => { e.preventDefault(); insertChar(" "); }}
-              className="flex h-9 flex-1 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-[11px] text-amber-700/60 transition hover:bg-amber-50"
-            >
-              space
-            </button>
-            <button
-              type="button"
-              onMouseDown={(e) => {
-                e.preventDefault();
-                const el = textareaRef.current;
-                if (!el) return;
-                const start = el.selectionStart ?? text.length;
-                const end = el.selectionEnd ?? text.length;
-                if (start === end && start > 0) {
-                  const newText = text.slice(0, start - 1) + text.slice(end);
-                  handleChange(newText);
-                  requestAnimationFrame(() => {
-                    el.focus();
-                    el.setSelectionRange(start - 1, start - 1);
-                  });
-                } else if (start !== end) {
-                  const newText = text.slice(0, start) + text.slice(end);
-                  handleChange(newText);
-                  requestAnimationFrame(() => {
-                    el.focus();
-                    el.setSelectionRange(start, start);
-                  });
-                }
-              }}
-              className="flex h-9 w-14 items-center justify-center rounded-lg border border-amber-200/60 bg-white/80 text-[11px] text-amber-700/60 transition hover:bg-amber-50"
-            >
-              ⌫
-            </button>
-          </div>
+      {letters && (
+        <div dir="rtl" className="space-y-1" onMouseDown={e => e.preventDefault()}>
+          {HEBREW_ROWS.map(row => <div key={row} className="grid grid-cols-10 gap-0.5">{[...row].map(char => <button key={char} type="button" lang="he" onClick={() => type(char)} className={key}>{char}</button>)}</div>)}
+          <div className="flex gap-0.5"><button type="button" onClick={() => type(" ")} className={cn(key, "flex-1")}>Space</button><button type="button" aria-label="Delete a letter" onClick={() => type("", 1)} className={cn(key, "w-14")}><Delete className="h-4 w-4" aria-hidden="true" /></button></div>
         </div>
       )}
+      <Paper inputRef={input} text={text} change={change} className="min-h-[220px] flex-1" />
+      {failed && <p role="alert" className="px-2 pb-1 text-xs text-destructive">This note couldn’t be saved on this device.</p>}
+    </section>
+  );
+}
 
-      <p className="px-3 py-1 text-xs text-slate-500 md:hidden" role="status">{saveFailed ? "Notes could not be saved on this device." : "Saved on this device"}</p>
-      {/* Ruled paper */}
-      <div
-        className="beseder-note-paper relative min-h-[160px] flex-1 md:min-h-[180px]"
-        style={{
-          backgroundColor: "#fefcf7",
-          backgroundImage: [
-            `repeating-linear-gradient(
-              transparent,
-              transparent ${LINE_HEIGHT - 1}px,
-              rgba(155, 195, 255, 0.55) ${LINE_HEIGHT - 1}px,
-              rgba(155, 195, 255, 0.55) ${LINE_HEIGHT}px
-            )`,
-            rtl
-              ? `linear-gradient(
-                  to left,
-                  transparent calc(var(--note-margin) - 1px),
-                  rgba(230, 95, 105, 0.4) calc(var(--note-margin) - 1px),
-                  rgba(230, 95, 105, 0.4) calc(var(--note-margin) + 1px),
-                  transparent calc(var(--note-margin) + 1px)
-                )`
-              : `linear-gradient(
-                  to right,
-                  transparent calc(var(--note-margin) - 1px),
-                  rgba(230, 95, 105, 0.4) calc(var(--note-margin) - 1px),
-                  rgba(230, 95, 105, 0.4) calc(var(--note-margin) + 1px),
-                  transparent calc(var(--note-margin) + 1px)
-                )`,
-          ].join(", "),
-        }}
-      >
-        <textarea
-          ref={textareaRef}
-          value={text}
-          onChange={(e) => handleChange(e.target.value)}
-          placeholder={rtl ? "התחל לכתוב…" : "Start writing…"}
-          dir={rtl ? "rtl" : "ltr"}
-          spellCheck
-          aria-label="Daily notes"
-          className="beseder-note-input relative block min-h-[160px] w-full resize-y bg-transparent text-base focus:outline-none placeholder:text-slate-400 md:absolute md:inset-0 md:h-full md:resize-none"
-          style={{
-            lineHeight: `${LINE_HEIGHT}px`,
-            paddingTop: "2px",
-            paddingInlineStart: "calc(var(--note-margin) + 10px)",
-            paddingInlineEnd: "16px",
-            paddingBottom: "16px",
-            fontSize: "13px",
-            color: "#374151",
-            caretColor: "#6366f1",
-            ...FONT_STYLES[font],
-          }}
-        />
-      </div>
+/** On a phone: nearly the whole screen, and a list of the other days you wrote on. */
+export function NotesSheet({ isoDate, open, onClose }: { isoDate: string; open: boolean; onClose: () => void }) {
+  const [day, setDay] = useState(isoDate);
+  const [list, setList] = useState<SavedNote[] | null>(null);
+  const { text, failed, change } = useDayNote(day);
+  const input = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    setDay(isoDate);
+    setList(null);
+    // An empty page is for writing, so the keyboard comes up. A full one is for reading first.
+    if (!readNote(isoDate)) input.current?.focus();
+  }, [open, isoDate]);
+  const footer = list ? undefined : (
+    <div className="flex items-center gap-1">
+      <p role="status" className={cn("min-w-0 flex-1 text-xs", failed ? "text-destructive" : "text-text-muted")}>{failed ? "Couldn’t save on this device." : "Saved on this phone"}</p>
+      <CopyButton text={text} />
+      <Button variant="secondary" size="sm" onClick={() => setList(savedNotes())}>All notes</Button>
     </div>
+  );
+  return (
+    <ResponsiveDialog open={open} onClose={onClose} title={list ? "All notes" : "Notes"} description={list ? undefined : dayText(day)} footer={footer} bodyClassName="flex basis-[80dvh] flex-col p-3">
+      {list ? (
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <Button variant="ghost" size="sm" className="gap-1" onClick={() => setList(null)}><ChevronLeft className="h-4 w-4" aria-hidden="true" />Back to {dayText(day)}</Button>
+          {list.length ? (
+            <ul className="divide-y divide-line/60">
+              {list.map(note => (
+                <li key={note.date}><button type="button" onClick={() => { setDay(note.date); setList(null); }} className="flex min-h-14 w-full items-center gap-3 px-2 py-2 text-left">
+                  <span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-text">{dayText(note.date)}</span><span dir="auto" className="block truncate text-sm text-text-muted">{note.firstLine}</span></span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
+                </button></li>
+              ))}
+            </ul>
+          ) : <p className="px-2 py-4 text-sm text-text-muted">Nothing written yet. Each day has its own page.</p>}
+        </div>
+      ) : <Paper inputRef={input} text={text} change={change} className="min-h-0 flex-1" />}
+    </ResponsiveDialog>
   );
 }

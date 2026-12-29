@@ -5,14 +5,14 @@ import { Check, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "./button";
 
-export interface TickItem { id: string; text: string; done: boolean; /** Can't be removed. */ fixed?: boolean; /** Shown under it. */ more?: ReactNode }
+export interface TickItem { id: string; text: string; done: boolean; /** Can't be removed. */ fixed?: boolean; /** Shown under it. */ more?: ReactNode; /** A small control beside the X. */ action?: ReactNode }
 
 /** Things to tick off: getting ready for Shabbos, a menu, shopping, the admin's to-dos. */
 export function TickList({ items, onToggle, onRemove }: { items: TickItem[]; onToggle: (id: string) => void; onRemove?: (id: string) => void }) {
   if (!items.length) return null;
   return (
     <ul className="divide-y divide-line/60">
-      {items.map(({ id, text, done, fixed, more }) => (
+      {items.map(({ id, text, done, fixed, more, action }) => (
         <li key={id}>
           <div className="flex items-start">
             <label className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-start gap-3 py-3 text-base leading-6">
@@ -20,6 +20,7 @@ export function TickList({ items, onToggle, onRemove }: { items: TickItem[]; onT
               <span aria-hidden="true" className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-md border peer-focus-visible:ring-2 peer-focus-visible:ring-brand", done ? "border-success bg-success text-onSuccess" : "border-line-strong")}>{done && <Check className="h-4 w-4" />}</span>
               <span className={cn("min-w-0 break-words", done ? "text-text-muted line-through" : "text-text")}>{text}</span>
             </label>
+            {action}
             {onRemove && !fixed && <RemoveButton what={text} onClick={() => onRemove(id)} />}
           </div>
           {more && <div className="pb-2 ps-9">{more}</div>}

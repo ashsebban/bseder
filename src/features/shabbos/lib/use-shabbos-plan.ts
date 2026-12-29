@@ -4,13 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchApi } from "@/lib/api-client";
 import type { ShabbosPlan } from "./plan";
 
-interface Loaded { plan: ShabbosPlan; revision: number; previous: ShabbosPlan | null }
+interface Loaded { plan: ShabbosPlan; revision: number; previous: ShabbosPlan | null; stores?: string[] }
 export type SaveState = "saved" | "saving" | "failed" | "replaced";
 
 /** Loads the plan for one Shabbos or Yom Tov and saves each change a moment after it is made. */
-export function useShabbosPlan(date: string) {
+export function useShabbosPlan(date: string | null) {
   const [plan, setPlan] = useState<ShabbosPlan | null>(null);
   const [previous, setPrevious] = useState<ShabbosPlan | null>(null);
+  const [lastStores, setLastStores] = useState<string[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [state, setState] = useState<SaveState>("saved");
   const revision = useRef(0);
@@ -19,10 +20,12 @@ export function useShabbosPlan(date: string) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
+    if (!date) return; // No place chosen, so no Shabbos to plan yet.
     const loaded = await fetchApi<Loaded>(`/api/shabbos-plan?date=${date}`);
     revision.current = loaded.revision;
     setPlan(loaded.plan);
     setPrevious(loaded.previous);
+    setLastStores(loaded.stores ?? []);
   }, [date]);
   const retryLoad = useCallback(() => { setLoadFailed(false); load().catch(() => setLoadFailed(true)); }, [load]);
   useEffect(retryLoad, [retryLoad]);
@@ -73,5 +76,5 @@ export function useShabbosPlan(date: string) {
     };
   }, [flush]);
 
-  return { plan, previous, loadFailed, retryLoad, state, update, retrySave: () => void flush() };
+  return { plan, previous, lastStores, loadFailed, retryLoad, state, update, retrySave: () => void flush() };
 }

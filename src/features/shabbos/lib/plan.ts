@@ -3,6 +3,8 @@ import { z } from "zod";
 const id = z.string().min(1).max(64);
 const text = z.string().trim().min(1).max(120);
 const item = z.object({ id, text, done: z.boolean() });
+const store = z.string().trim().min(1).max(40);
+const shoppingItem = item.extend({ /** The store to get it at. Left out: anywhere. */ store: store.optional() });
 export const planSchema = z.object({
   meals: z.array(z.object({
     /** From mealsFor below, e.g. "night-0". */
@@ -10,10 +12,13 @@ export const planSchema = z.object({
     guests: z.array(z.object({ id, name: text })).max(60),
     dishes: z.array(item).max(40),
   })).max(20),
-  shopping: z.array(item).max(150),
+  shopping: z.array(shoppingItem).max(150),
+  /** The stores this family uses. Left out until one is added or removed here; the last list is used until then. */
+  stores: z.array(store).max(20).optional(),
 });
 export type ShabbosPlan = z.infer<typeof planSchema>;
 export type PlanItem = z.infer<typeof item>;
+export type ShoppingItem = z.infer<typeof shoppingItem>;
 export type PlanMeal = ShabbosPlan["meals"][number];
 
 export const EMPTY_PLAN: ShabbosPlan = { meals: [], shopping: [] };
@@ -54,7 +59,10 @@ export function copyFrom(previous: ShabbosPlan, current: ShabbosPlan, meals: rea
     const have = new Set(to.map(i => i.text.toLowerCase()));
     return [...to, ...from.filter(i => !have.has(i.text.toLowerCase())).map(i => ({ id: newId(), text: i.text, done: false }))];
   };
-  let next: ShabbosPlan = { ...current, shopping: fresh(previous.shopping, current.shopping).slice(0, 150) };
+  const storeOf = new Map(previous.shopping.map(i => [i.text.toLowerCase(), i.store]));
+  const shopping = fresh(previous.shopping, current.shopping).slice(0, 150)
+    .map((i: ShoppingItem) => ({ ...i, store: i.store ?? storeOf.get(i.text.toLowerCase()) }));
+  let next: ShabbosPlan = { ...current, shopping };
   for (const { id } of meals) {
     const now = mealIn(current, id);
     const dishes = fresh(mealIn(previous, id).dishes, now.dishes).slice(0, 40);
@@ -63,3 +71,25 @@ export function copyFrom(previous: ShabbosPlan, current: ShabbosPlan, meals: rea
   return next;
 }
 export const hasFood = (plan: ShabbosPlan) => plan.shopping.length > 0 || plan.meals.some(m => m.dishes.length > 0);
+
+/** The stores to offer: this plan's own list, or the last one used. */
+export const storesFor = (plan: ShabbosPlan, last: readonly string[]) => plan.stores ?? [...last];
+export function addStore(plan: ShabbosPlan, last: readonly string[], name: string): ShabbosPlan {
+  const stores = storesFor(plan, last);
+  return stores.some(s => s.toLowerCase() === name.toLowerCase()) ? plan : { ...plan, stores: [...stores, name].slice(0, 20) };
+}
+/** Its items stay on the list, for anywhere. */
+export function removeStore(plan: ShabbosPlan, last: readonly string[], name: string): ShabbosPlan {
+  return { ...plan, stores: storesFor(plan, last).filter(s => s !== name), shopping: plan.shopping.map(i => i.store === name ? { ...i, store: undefined } : i) };
+}
+/** Still to buy, store by store, with things for anywhere first. */
+export function byStore(items: readonly ShoppingItem[], stores: readonly string[]): { store?: string; items: ShoppingItem[] }[] {
+  const left = items.filter(i => !i.done);
+  return [undefined, ...stores]
+    .map(store => ({ store, items: left.filter(i => (i.store && stores.includes(i.store) ? i.store : undefined) === store) }))
+    .filter(group => group.items.length > 0);
+}
+/** The list as a message to send. */
+export function shoppingText(items: readonly ShoppingItem[], stores: readonly string[]): string {
+  return byStore(items, stores).map(g => [...(g.store ? [g.store + ":"] : []), ...g.items.map(i => "• " + i.text)].join("\n")).join("\n\n");
+}

@@ -3,7 +3,7 @@
 import { loggedBlock } from "../lib/completion-log";
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, type ReactNode } from "react";
 import { useDroppable, useDraggable } from "@dnd-kit/core";
-import { Settings, X, ChevronDown, MapPin, Sun, Pencil } from "lucide-react";
+import { X, ChevronDown, MapPin, Sun, Pencil } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { toIsoDate, todayIso, addDays } from "@/lib/date";
 import type { CalendarDayMetadata } from "@/features/calendar/types/calendar";
@@ -28,7 +28,8 @@ import { InlineAddTask, TaskListEmptyState } from "@/features/planner/components
 import { getDailyBacklogEntries, type DailyBacklogEntry } from "@/features/goals/lib/daily-backlog";
 import { OccurrenceItem } from "@/features/planner/components/occurrence-item";
 import { DayScratchpad } from "@/features/calendar/components/day-scratchpad";
-import { DayTool, DayTools } from "@/features/calendar/components/day-tools";
+import { ToolRow } from "@/components/ui/tool-row";
+import { DayTools } from "@/features/calendar/components/day-tools";
 import { ZmanimSheet } from "@/features/calendar/components/zmanim-sheet";
 import { nextZman } from "@/features/calendar/lib/next-zman";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
@@ -59,7 +60,6 @@ interface DayFocusProps {
   timeFormat?: CalendarTimeFormat;
   timelineSnapMins: number;
   timelineDefaultDurationMins: number;
-  onTimelinePreferenceChange: (key: "timelineSnapMins" | "timelineDefaultDurationMins", value: number) => void;
   onSetDuration: (assignmentId: string, durationMins: number) => void;
   onOpenSchedule?: (assignmentId?: string) => void;
   onAddAtTime?: (time: string) => void;
@@ -329,7 +329,6 @@ function DayTimeline({
   timeFormat,
   snapMins,
   defaultDurationMins,
-  onPreferenceChange,
   activeDragWindowBands,
   timelinePreview,
   dragNotice,
@@ -358,7 +357,6 @@ function DayTimeline({
   timeFormat: "12h" | "24h";
   snapMins: number;
   defaultDurationMins: number;
-  onPreferenceChange: (key: "timelineSnapMins" | "timelineDefaultDurationMins", value: number) => void;
   activeDragWindowBands?: GoalTimeWindowBand[];
   timelinePreview?: TimelineDragPreview | null;
   dragNotice?: string;
@@ -390,7 +388,6 @@ function DayTimeline({
   }, []);
   useEffect(() => { if (nowRequest) jumpToMinute(parseHHMM(nowTime())); }, [nowRequest]);
   const isToday = isoDate === todayIso();
-  const [settingsOpen, setSettingsOpen] = useState(false);
 
   // Current time indicator — null until mounted to avoid SSR/client mismatch
   const [currentTime, setCurrentTime] = useState<string | null>(null);
@@ -449,92 +446,19 @@ function DayTimeline({
     [scheduledAssignments, google],
   );
 
-  const snapOptions: { label: string; value: number }[] = [
-    { label: "5m", value: 5 },
-    { label: "15m", value: 15 },
-    { label: "30m", value: 30 },
-    { label: "60m", value: 60 },
-  ];
-  const durationOptions: { label: string; value: number }[] = [
-    { label: "15m", value: 15 },
-    { label: "30m", value: 30 },
-    { label: "45m", value: 45 },
-    { label: "1h", value: 60 },
-    { label: "1.5h", value: 90 },
-    { label: "2h", value: 120 },
-  ];
-
   return (
     <div data-day-timeline className="relative flex scroll-mt-16 flex-col rounded-2xl border border-line bg-surface shadow-sm md:rounded-2xl">
       {/* Header */}
-      <div className="flex border-b border-line px-1 md:hidden">{tools}<DayTool label="Grid" name="Timeline settings" icon={Settings} aria-expanded={settingsOpen} onClick={() => setSettingsOpen(v => !v)} /></div>
+      <ToolRow className="border-b border-line md:hidden">{tools}</ToolRow>
       <div className="hidden flex-wrap items-center justify-between gap-x-2 border-b border-line px-4 py-3 md:flex">
         <p className="text-sm font-semibold text-text">Schedule</p>
         <div className="flex items-center gap-1.5">
         {isToday&&<button type="button" onClick={()=>jumpToMinute(parseHHMM(nowTime()))} className="min-h-11 min-w-11 px-2 text-sm font-semibold text-brand">Now</button>}
         {zmanim && <button type="button" onClick={() => onOpenZmanim?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Sun className="h-4 w-4"/> Zmanim</button>}
-        <button
-          type="button"
-          aria-label="Timeline settings"
-          aria-expanded={settingsOpen}
-          onClick={() => setSettingsOpen((s) => !s)}
-          className={cn(
-            "flex h-11 w-11 items-center justify-center rounded-md transition-colors md:h-auto md:w-auto md:p-1",
-            settingsOpen ? "bg-surfaceMuted text-text-muted" : "text-text-muted hover:text-text",
-          )}
-        >
-          <Settings className="h-3.5 w-3.5" />
-        </button>
         </div>
       </div>
 
       {dragNotice && <p role="status" className="border-b border-warning-line bg-warning-soft px-3 py-2 text-xs text-warning">{dragNotice}</p>}
-      {/* Inline settings panel */}
-      {settingsOpen && (
-        <div className="min-w-0 space-y-2 border-b border-line bg-surfaceMuted px-3 py-2 md:px-4 md:py-3"><div className="flex items-center justify-between md:hidden"><span className="text-xs font-bold">Timeline settings</span><button type="button" aria-label="Close timeline settings" onClick={()=>setSettingsOpen(false)} className="flex h-11 w-11 items-center justify-center"><X className="h-4 w-4"/></button></div>
-          <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2.5">
-            <span className="md:w-28 shrink-0 text-[11px] font-semibold text-text-muted">Snap to grid</span>
-            <div className="flex flex-wrap gap-1">
-              {snapOptions.map(({ label, value }) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => onPreferenceChange("timelineSnapMins", value)}
-                  className={cn(
-                    "min-h-11 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors md:min-h-0 md:text-[11px]",
-                    snapMins === value
-                      ? "bg-brand text-onBrand"
-                      : "bg-surfaceMuted text-text-muted hover:bg-line",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2.5">
-            <span className="md:w-28 shrink-0 text-[11px] font-semibold text-text-muted">Default duration</span>
-            <div className="flex flex-wrap gap-1">
-              {durationOptions.map(({ label, value }) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => onPreferenceChange("timelineDefaultDurationMins", value)}
-                  className={cn(
-                    "min-h-11 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors md:min-h-0 md:text-[11px]",
-                    defaultDurationMins === value
-                      ? "bg-brand text-onBrand"
-                      : "bg-surfaceMuted text-text-muted hover:bg-line",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
       {focusedAssignment?.location && <div className="flex items-start gap-2 border-b border-line bg-info-soft px-3 py-2 text-xs text-text md:hidden"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-info"/><div className="min-w-0"><strong>{goals.find(g=>g.id===focusedAssignment.goalId)?.title} · {formatClockTime(focusedTime,timeFormat)}</strong><p className="mt-0.5 break-words">{focusedAssignment.location}</p></div></div>}
       {google.allDay.length > 0 && (
         <ul aria-label="All day" className="flex flex-col gap-1 border-b border-line px-3 py-2">
@@ -1070,7 +994,6 @@ export function DayFocus({
   timeFormat = "24h",
   timelineSnapMins,
   timelineDefaultDurationMins,
-  onTimelinePreferenceChange,
   onSetDuration,
   goalOrder = [],
   onReorderGoals,
@@ -1163,7 +1086,6 @@ export function DayFocus({
           timeFormat={timeFormat}
           snapMins={timelineSnapMins}
           defaultDurationMins={timelineDefaultDurationMins}
-          onPreferenceChange={onTimelinePreferenceChange}
           activeDragWindowBands={activeDragWindowBands}
           timelinePreview={timelinePreview}
           dragNotice={dragNotice}
