@@ -73,17 +73,45 @@ test("a woman signing up is not offered Tefillin, there or on another device", {
   await page.waitForURL(/\/planner/, { timeout: 15000 });
   assert.equal((await db.userPreferences.findUnique({ where: { userId: user.id } })).gender, "female");
 
-  // Shuls is in the top-right menu, not the bottom bar, and stays that way on every page.
+  // Five tabs like everyone, with Mikvahs in place of Shuls, which is under the profile picture.
   const bar = page.getByRole("navigation", { name: "Mobile navigation" });
-  await bar.getByRole("link", { name: "Shabbos" }).waitFor();
-  await bar.getByRole("link", { name: "Shuls" }).waitFor({ state: "detached" });
-  assert.equal(await bar.getByRole("link").count(), 3);
+  await bar.getByRole("link", { name: "Mikvahs" }).waitFor();
+  assert.deepEqual(await bar.getByRole("link").allInnerTexts(), ["Calendar", "Goals", "Mikvahs", "Shabbos", "Shopping"]);
   await page.getByRole("button", { name: "User menu" }).click();
   await page.getByRole("link", { name: "Shuls" }).waitFor();
-  await page.getByRole("link", { name: "Mikvahs" }).click();
-  await page.getByRole("switch", { name: "Keep Mikvah in my main menu" }).click();
-  await bar.getByRole("link", { name: "Mikvah" }).waitFor();
-  assert.equal(await bar.getByRole("link").count(), 4);
+
+  // She can swap them, and the menu keeps it after a reload.
+  await page.goto(BASE + "/settings?tab=appearance");
+  await page.getByLabel("Third page in the menu").selectOption("shuls");
+  await bar.getByRole("link", { name: "Shuls" }).waitFor();
+  await page.reload();
+  await bar.getByRole("link", { name: "Shuls" }).waitFor();
+  assert.deepEqual(await bar.getByRole("link").allInnerTexts(), ["Calendar", "Goals", "Shuls", "Shabbos", "Shopping"]);
+  await page.getByRole("button", { name: "Reset menu" }).click();
+  await bar.getByRole("link", { name: "Mikvahs" }).waitFor();
+
+  // The same from the menu itself: hold it, drag to rearrange, and tap one outside then one inside to trade.
+  const middle = async (locator) => { const b = await locator.boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+  await page.mouse.move(...await middle(bar.getByRole("link", { name: "Goals" })));
+  await page.mouse.down();
+  await page.waitForTimeout(700);
+  await page.mouse.up();
+  const editor = page.getByRole("dialog", { name: "Edit menu" });
+  await editor.waitFor();
+  assert.match(page.url(), /settings/, "holding a page doesn't open it");
+  await page.mouse.move(...await middle(editor.getByRole("button", { name: "Calendar", exact: true })));
+  await page.mouse.down();
+  await page.mouse.move(...await middle(editor.getByRole("button", { name: "Goals", exact: true })), { steps: 12 });
+  await page.mouse.up();
+  await page.waitForTimeout(400); // a tap right on the heels of a drag is ignored
+  await editor.getByRole("button", { name: "Shuls", exact: true }).click();
+  await editor.getByRole("button", { name: "Mikvahs", exact: true }).click();
+  await editor.getByRole("button", { name: "Done" }).click();
+  await page.reload();
+  await bar.getByRole("link", { name: "Shuls" }).waitFor();
+  assert.deepEqual(await bar.getByRole("link").allInnerTexts(), ["Goals", "Calendar", "Shuls", "Shabbos", "Shopping"]);
+  await page.getByRole("button", { name: "Reset menu" }).click();
+  await bar.getByRole("link", { name: "Mikvahs" }).waitFor();
 
   const other = await signIn();
   await other.goto(BASE + "/goals");

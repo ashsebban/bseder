@@ -1,3 +1,4 @@
+import { dayText } from "../../../lib/date";
 import type { CalendarTimeFormat } from "../../settings/types/calendar-preferences";
 
 export function parseHHMM(timeStr: string): number {
@@ -41,11 +42,11 @@ export function formatTimeInZone(
   timeZone: string,
   timeFormat: CalendarTimeFormat,
 ): string {
-  return new Intl.DateTimeFormat("en-US", {
-    hour: timeFormat === "24h" ? "2-digit" : "numeric",
-    minute: "2-digit",
-    hour12: timeFormat === "12h",
-    hourCycle: timeFormat === "24h" ? "h23" : "h12",
-    timeZone,
-  }).format(date);
+  const clock = new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone }).format(date);
+  return formatMinutesAsTime(parseHHMM(clock), timeFormat);
+}
+
+/** "Wed, Dec 30 at 1:15pm" */
+export function formatDayAndTime(isoDate: string, time: string, format: CalendarTimeFormat): string {
+  return `${dayText(isoDate)} at ${formatClockTime(time, format)}`;
 }

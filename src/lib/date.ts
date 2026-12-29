@@ -75,15 +75,6 @@ export function isSameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
-export function formatLongDate(date: Date, locale = DEFAULT_LOCALE): string {
-  return new Intl.DateTimeFormat(locale, {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-}
-
 export function formatMonthLabel(date: Date, locale = DEFAULT_LOCALE): string {
   return new Intl.DateTimeFormat(locale, {
     month: "long",
@@ -104,4 +95,17 @@ export function getRelativeDayLabel(date: Date, now = startOfDay(new Date())): s
   if (isSameDay(date, addDays(now, 1))) return "Tomorrow";
   if (isSameDay(date, addDays(now, -1))) return "Yesterday";
   return new Intl.DateTimeFormat(DEFAULT_LOCALE, { weekday: "long" }).format(date);
+}
+
+const DAY_TEXT = {
+  /** "Wed, Dec 30" */ short: { weekday: "short", month: "short", day: "numeric" },
+  /** "Wednesday, December 30" */ long: { weekday: "long", month: "long", day: "numeric" },
+  /** "Wednesday" */ weekday: { weekday: "long" },
+  /** "Dec 30" */ brief: { month: "short", day: "numeric" },
+  /** "Dec 30, 2026" */ dated: { month: "short", day: "numeric", year: "numeric" },
+  /** "December 30, 2026" */ full: { month: "long", day: "numeric", year: "numeric" },
+} as const satisfies Record<string, Intl.DateTimeFormatOptions>;
+/** How every day is written. Takes a date, or text such as "2026-12-30". */
+export function dayText(day: Date | string, how: keyof typeof DAY_TEXT = "short"): string {
+  return (typeof day === "string" ? new Date(day + "T12:00:00") : day).toLocaleDateString("en-US", DAY_TEXT[how]);
 }

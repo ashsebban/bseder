@@ -15,10 +15,6 @@ export interface ShulsCacheReadResult {
   directoryLimited?: boolean;
 }
 
-export function getShulsCacheFreshMs(): number {
-  return FULL_CACHE_FRESH_MS;
-}
-
 function storageKey(cacheKey: string): string {
   return `${STORAGE_PREFIX}::${cacheKey}`;
 }

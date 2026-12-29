@@ -1,4 +1,5 @@
 import { getCurrentActiveUser } from "@/lib/current-active-user";
+import { estimateDriveMinutes } from "@/features/shuls/lib/drive-estimate";
 import type {
   CurrentWeather,
   RouteInsight,
@@ -79,11 +80,6 @@ function clampTargets(targets: unknown): ShulConditionTarget[] {
       );
     })
     .slice(0, MAX_ROUTE_TARGETS);
-}
-
-function estimateDriveMinutes(distanceMiles: number): number {
-  const minutes = Math.ceil((distanceMiles / 22) * 60 + 3);
-  return Math.max(3, minutes);
 }
 
 function metersToMiles(meters: number): number {

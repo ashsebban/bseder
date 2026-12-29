@@ -10,7 +10,7 @@ import { getRelativeDayLabel, startOfDay } from "@/lib/date";
 import { getHebrewYearLabel } from "@/features/calendar/lib/jewish-times";
 import { resolveAssignmentsForAction, suggestedAssignmentAmount } from "@/features/calendar/lib/assignment-actions";
 import { computeDayZmanim } from "@/features/calendar/lib/zmanim";
-import { startOfMonth, endOfMonth, startOfWeek, toIsoDate } from "@/lib/date";
+import { startOfMonth, endOfMonth, toIsoDate } from "@/lib/date";
 import { resolveLocation, getCalendarLocationByKey } from "@/features/calendar/lib/locations";
 import { buildMonthView, buildWeekView, getViewTitle } from "@/features/calendar/lib/view-models";
 import { CalendarHeader } from "@/features/calendar/components/calendar-header";
@@ -43,7 +43,6 @@ import {
 import { DrawerGoalTray } from "@/features/planner/components/goal-tray";
 import { MobileGoalSheet } from "@/features/calendar/components/mobile-goal-sheet";
 import { SyncPausedBanner } from "@/features/goals/components/sync-paused-banner";
-import { Plus } from "lucide-react";
 import { AddButton } from "@/components/ui/add-button";
 import { MobileAddMenu } from "@/features/calendar/components/mobile-add-menu";
 import { isPrebuiltGoal } from "@/features/goals/lib/prebuilt-goals";
@@ -410,7 +409,7 @@ export function CalendarWorkspace({
     openCapBlockedModal,
     openAssignmentModal,
     syncTimeCaveatFollowup,
-    syncError, review, resolve, retrySync,
+    syncError, retrySync,
   } = useCalendarData({ storageScope, calendar, preferences });
 
   const [sidePanelDate, setSidePanelDate] = useState<Date | null>(null);
@@ -424,6 +423,7 @@ export function CalendarWorkspace({
   const [scheduleAssignmentId, setScheduleAssignmentId] = useState<string>();
   const [focusAssignmentId, setFocusAssignmentId] = useState(calendar.focusAssignmentId);
   const [isPhone, setIsPhone] = useState(false);
+  const [nowRequest, setNowRequest] = useState(0);
   useEffect(() => {
     const query = window.matchMedia("(max-width: 767px)");
     const update = () => { setIsPhone(query.matches); if (!query.matches) { setMobileSheetOpen(false); setMobileAddOpen(false); setMobileAction(null); } };
@@ -701,8 +701,8 @@ export function CalendarWorkspace({
 
   return (
     <PlanOccurrenceContext.Provider value={planOccurrence}>
-    <div className={cn("flex min-w-0 flex-col gap-2 pb-20 md:pb-0", isMonthView ? "md:gap-5" : "md:gap-8")}>
-      <SyncPausedBanner syncError={syncError} review={review} resolve={resolve} retrySync={retrySync} />
+    <div className={cn("flex min-w-0 flex-col gap-2 md:pb-0", calendar.view !== "day" && "pb-20", isMonthView ? "md:gap-5" : "md:gap-8")}>
+      <SyncPausedBanner syncError={syncError} retrySync={retrySync} />
       <CalendarHeader
         view={calendar.view}
         onViewChange={(v) => {
@@ -710,7 +710,7 @@ export function CalendarWorkspace({
         }}
         onPrev={calendar.goToPrevious}
         onNext={calendar.goToNext}
-        onToday={calendar.jumpToToday}
+        onToday={() => { calendar.jumpToToday(); setNowRequest(n => n + 1); }}
         onJumpToDate={(date) => {
           calendar.setSelectedDate(date);
         }}
@@ -827,7 +827,6 @@ export function CalendarWorkspace({
                   timeFormat={preferences.timeFormat}
                   timelineSnapMins={preferences.timelineSnapMins}
                   timelineDefaultDurationMins={preferences.timelineDefaultDurationMins}
-                  onTimelinePreferenceChange={(key, value) => updatePreference(key, value as never)}
                   onSetDuration={setDuration}
                   goalOrder={goalOrder}
                   onReorderGoals={reorderGoals}
@@ -839,6 +838,10 @@ export function CalendarWorkspace({
                   onOpenSchedule={(id) => { setScheduleAssignmentId(id); setMobileAction("schedule"); }}
                   onAddAtTime={(time) => { setInitialTaskTime(time); setScheduleAssignmentId(undefined); setMobileAction("task"); }}
                   focusAssignmentId={focusAssignmentId}
+                  isPhone={isPhone}
+                  closeGoals={!!amountPrompt || !!capBlockedGoal || !!mobileAction}
+                  nowRequest={nowRequest}
+                  locationLabel={locationLabel}
                 />
               ) : null}
             </div>
@@ -998,7 +1001,7 @@ export function CalendarWorkspace({
             const prayer = goal && (["shacharit", "mincha", "maariv"] as const).find(p => findPrayerGoal([goal], p));
             const duration = a.durationMins ?? (a.scheduledTime ? preferences.timelineDefaultDurationMins
               : prayer ? prayerMinutes(prayer, selectedIso) : goalMinutes(a.goalId, selectedIso, preferences.timelineDefaultDurationMins));
-            return goal ? [{ prayer, id: a.id, title: goal.title, time: a.scheduledTime, duration, location: a.location, canRename: !isPrebuiltGoal(goal.id) && goal.source !== "preset", recurring: !goal.adhoc }] : [];
+            return goal ? [{ prayer, id: a.id, title: goal.title, time: a.scheduledTime, duration, location: a.location, canRename: !isPrebuiltGoal(goal.id) && goal.source !== "preset", recurring: !goal.adhoc, canRemove: !goal.lockInDays }] : [];
           })}
           onClose={() => setMobileAction(null)}
           onAdd={(title, time, duration) => {
@@ -1028,6 +1031,8 @@ export function CalendarWorkspace({
             if (calendar.view !== "day") calendar.setDateAndView(calendar.selectedDate, "day");
             return null;
           }}
+          timeFormat={preferences.timeFormat}
+          onRemove={(id) => { if (plannerDayAssignments.some(a => a.id === id && a.date === selectedIso && !a.completed)) unassign(id); setMobileAction(null); }}
           onUnschedule={(id) => { if (plannerDayAssignments.some(a => a.id === id && a.date === selectedIso && !a.disabled && !a.skipped && !a.completed)) unscheduleAssignment(id); setMobileAction(null); }}
           onBackToAdd={() => { setMobileAction(null); setScheduleAssignmentId(undefined); setMobileAddOpen(true); }}
         />

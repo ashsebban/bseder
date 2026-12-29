@@ -1,9 +1,9 @@
 "use client";
 
 import { loggedBlock } from "../lib/completion-log";
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, type ReactNode } from "react";
 import { useDroppable, useDraggable } from "@dnd-kit/core";
-import { Settings, X, ChevronDown, MapPin, Sun, Pencil, NotebookPen, ListChecks } from "lucide-react";
+import { X, ChevronDown, MapPin, Sun, Pencil } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { toIsoDate, todayIso, addDays } from "@/lib/date";
 import type { CalendarDayMetadata } from "@/features/calendar/types/calendar";
@@ -18,7 +18,7 @@ import { EditableGoalTitle } from "@/features/calendar/components/goal-list-row"
 import { Checkbox } from "@/components/ui/checkbox";
 import { isPrebuiltGoal } from "@/features/goals/lib/prebuilt-goals";
 import type { DayZmanim } from "@/features/calendar/lib/zmanim";
-import { getZmanDisplayTimes, getZmanDisplayPeriods, zmanDisplayLabel, formatZmanTime } from "@/features/calendar/lib/zmanim";
+import { getZmanDisplayPeriods, zmanDisplayLabel, formatZmanTime } from "@/features/calendar/lib/zmanim";
 import { getGoalTimeStateForNow, type GoalTimeWindowBand } from "@/features/calendar/lib/goal-time-window";
 import { formatHourLabel, formatMinutesAsTime, formatClockTime, parseHHMM } from "@/features/calendar/lib/time-format";
 import type { CalendarTimeFormat } from "@/features/settings/types/calendar-preferences";
@@ -28,6 +28,11 @@ import { InlineAddTask, TaskListEmptyState } from "@/features/planner/components
 import { getDailyBacklogEntries, type DailyBacklogEntry } from "@/features/goals/lib/daily-backlog";
 import { OccurrenceItem } from "@/features/planner/components/occurrence-item";
 import { DayScratchpad } from "@/features/calendar/components/day-scratchpad";
+import { ToolRow } from "@/components/ui/tool-row";
+import { DayTools } from "@/features/calendar/components/day-tools";
+import { ZmanimSheet } from "@/features/calendar/components/zmanim-sheet";
+import { nextZman } from "@/features/calendar/lib/next-zman";
+import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { DailyQuoteCard, useDailyQuote } from "@/features/quotes/components/daily-quote";
 import type { TimelineDragPreview } from "@/features/calendar/lib/timeline-drag";
 import { layoutEvents } from "@/features/calendar/lib/timeline-layout";
@@ -55,11 +60,16 @@ interface DayFocusProps {
   timeFormat?: CalendarTimeFormat;
   timelineSnapMins: number;
   timelineDefaultDurationMins: number;
-  onTimelinePreferenceChange: (key: "timelineSnapMins" | "timelineDefaultDurationMins", value: number) => void;
   onSetDuration: (assignmentId: string, durationMins: number) => void;
   onOpenSchedule?: (assignmentId?: string) => void;
   onAddAtTime?: (time: string) => void;
   focusAssignmentId?: string | null;
+  isPhone?: boolean;
+  /** Another window needs the screen, so the goals sheet steps aside. */
+  closeGoals?: boolean;
+  /** Goes up each time Today is tapped, to come back to the current time. */
+  nowRequest?: number;
+  locationLabel?: string | null;
   goalOrder?: string[];
   onReorderGoals?: (prevIds: string[], newIds: string[]) => void;
   missedBehavior?: "punish" | "forgive";
@@ -278,7 +288,13 @@ function EventBlock({
       {/* Remove — hover only */}
       <button
         type="button"
-        onClick={(e) => { e.stopPropagation(); onUnschedule(assignment.id); }}
+        onClick={(e) => {
+          e.stopPropagation();
+          // Beside the goals list, taking the time away leaves it in plain sight. Without the list there, ask.
+          const listBeside = window.matchMedia("(min-width: 1280px)").matches;
+          if (listBeside || !onOpenSchedule || assignment.completed || assignment.disabled) onUnschedule(assignment.id);
+          else onOpenSchedule(assignment.id);
+        }}
         onPointerDown={(e) => e.stopPropagation()}
         aria-label="Remove scheduled time"
         className="hidden shrink-0 opacity-100 transition-opacity md:block md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
@@ -313,7 +329,6 @@ function DayTimeline({
   timeFormat,
   snapMins,
   defaultDurationMins,
-  onPreferenceChange,
   activeDragWindowBands,
   timelinePreview,
   dragNotice,
@@ -321,7 +336,13 @@ function DayTimeline({
   onAddAtTime,
   focusAssignmentId,
   onOpenZmanim,
+  tools,
+  showNextZman,
+  nowRequest = 0,
 }: {
+  tools: ReactNode;
+  showNextZman?: boolean;
+  nowRequest?: number;
   timelineStart?:DevicePreferences["timelineStart"];
   showZmanimStripe?:boolean;
   googleEvents: GoogleEvent[];
@@ -336,7 +357,6 @@ function DayTimeline({
   timeFormat: "12h" | "24h";
   snapMins: number;
   defaultDurationMins: number;
-  onPreferenceChange: (key: "timelineSnapMins" | "timelineDefaultDurationMins", value: number) => void;
   activeDragWindowBands?: GoalTimeWindowBand[];
   timelinePreview?: TimelineDragPreview | null;
   dragNotice?: string;
@@ -349,16 +369,25 @@ function DayTimeline({
   function jumpToMinute(minutes: number) {
     const el = scrollRef.current;
     if (!el || !Number.isFinite(minutes)) return;
-    const top = Math.max(0, minutes - 30);
-    if (window.matchMedia("(max-width: 767px)").matches) {
-      const header = document.querySelector("[data-page-bar]")?.getBoundingClientRect().height ?? 56;
-      window.scrollBy({ top: el.getBoundingClientRect().top + top - header - 12 });
-    } else {
-      el.scrollTop = top;
-    }
+    el.scrollTop = Math.max(0, minutes - 45);
   }
+  // On phones the timeline fills what is left of the screen and scrolls by itself, so the row above it never scrolls away.
+  const [height, setHeight] = useState<number>();
+  useLayoutEffect(() => {
+    function fit() {
+      const el = scrollRef.current;
+      if (!el) return;
+      const { paddingBottom } = getComputedStyle(document.body); // room for the menu
+      setHeight(Math.max(300, Math.round(window.innerHeight - el.getBoundingClientRect().top - window.scrollY - parseFloat(paddingBottom) - 12)));
+    }
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(document.body);
+    window.addEventListener("resize", fit);
+    return () => { watch.disconnect(); window.removeEventListener("resize", fit); };
+  }, []);
+  useEffect(() => { if (nowRequest) jumpToMinute(parseHHMM(nowTime())); }, [nowRequest]);
   const isToday = isoDate === todayIso();
-  const [settingsOpen, setSettingsOpen] = useState(false);
 
   // Current time indicator — null until mounted to avoid SSR/client mismatch
   const [currentTime, setCurrentTime] = useState<string | null>(null);
@@ -384,7 +413,7 @@ function DayTimeline({
     if (autoScrollKey.current === key) return;
     const minutes = focusedTime ? parseHHMM(focusedTime) : timelineStart==="morning"?480:timelineStart==="first-task"?(firstScheduledTime?parseHHMM(firstScheduledTime):480):isToday?parseHHMM(nowTime()):firstScheduledTime?parseHHMM(firstScheduledTime):480;
     let frame=0;
-    const apply=()=>{if(!el.clientHeight)return;if(!mobile || focusedTime) jumpToMinute(minutes);autoScrollKey.current=key;};
+    const apply=()=>{if(!el.clientHeight)return;jumpToMinute(minutes);autoScrollKey.current=key;};
     if(Number.isFinite(minutes)){frame=requestAnimationFrame(()=>{apply();frame=requestAnimationFrame(apply);});}
     return()=>cancelAnimationFrame(frame);
   }, [isoDate, isToday, firstScheduledTime, focusAssignmentId, focusedTime,timelineStart]);
@@ -392,6 +421,8 @@ function DayTimeline({
   // Current time position (null until mounted)
   const ctMinsFromStart = currentTime ? parseHHMM(currentTime) - TIMELINE_START_HOUR * 60 : -1;
   const currentTimeLabel = formatClockTime(currentTime ?? undefined, timeFormat);
+
+  const upNext = isToday && showNextZman && currentTime && zmanim ? nextZman(zmanim, new Date()) : undefined;
 
   // Scheduled assignments with valid times
   const scheduledAssignments = useMemo(() =>
@@ -415,102 +446,30 @@ function DayTimeline({
     [scheduledAssignments, google],
   );
 
-  const snapOptions: { label: string; value: number }[] = [
-    { label: "5m", value: 5 },
-    { label: "15m", value: 15 },
-    { label: "30m", value: 30 },
-    { label: "60m", value: 60 },
-  ];
-  const durationOptions: { label: string; value: number }[] = [
-    { label: "15m", value: 15 },
-    { label: "30m", value: 30 },
-    { label: "45m", value: 45 },
-    { label: "1h", value: 60 },
-    { label: "1.5h", value: 90 },
-    { label: "2h", value: 120 },
-  ];
-
   return (
     <div data-day-timeline className="relative flex scroll-mt-16 flex-col rounded-2xl border border-line bg-surface shadow-sm md:rounded-2xl">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-x-2 border-b border-line px-3 py-1 md:px-4 md:py-3">
+      <ToolRow className="border-b border-line md:hidden">{tools}</ToolRow>
+      <div className="hidden flex-wrap items-center justify-between gap-x-2 border-b border-line px-4 py-3 md:flex">
         <p className="text-sm font-semibold text-text">Schedule</p>
         <div className="flex items-center gap-1.5">
         {isToday&&<button type="button" onClick={()=>jumpToMinute(parseHHMM(nowTime()))} className="min-h-11 min-w-11 px-2 text-sm font-semibold text-brand">Now</button>}
-        {(!isToday || timelineStart!=="now")&&<button type="button" onClick={()=>jumpToMinute(timelineStart==="morning"?480: firstScheduledTime?parseHHMM(firstScheduledTime):480)} className="min-h-11 min-w-11 px-2 text-xs font-semibold text-brand md:hidden">{timelineStart==="morning"?"8 AM":firstScheduledTime?"First task":"8 AM"}</button>}
         {zmanim && <button type="button" onClick={() => onOpenZmanim?.()} className="flex min-h-11 items-center gap-1 text-xs font-semibold text-brand"><Sun className="h-4 w-4"/> Zmanim</button>}
-        <button
-          type="button"
-          aria-label="Timeline settings"
-          aria-expanded={settingsOpen}
-          onClick={() => setSettingsOpen((s) => !s)}
-          className={cn(
-            "flex h-11 w-11 items-center justify-center rounded-md transition-colors md:h-auto md:w-auto md:p-1",
-            settingsOpen ? "bg-surfaceMuted text-text-muted" : "text-text-muted hover:text-text",
-          )}
-        >
-          <Settings className="h-3.5 w-3.5" />
-        </button>
         </div>
       </div>
 
       {dragNotice && <p role="status" className="border-b border-warning-line bg-warning-soft px-3 py-2 text-xs text-warning">{dragNotice}</p>}
-      {/* Inline settings panel */}
-      {settingsOpen && (
-        <div className="min-w-0 space-y-2 border-b border-line bg-surfaceMuted px-3 py-2 md:px-4 md:py-3"><div className="flex items-center justify-between md:hidden"><span className="text-xs font-bold">Timeline settings</span><button type="button" aria-label="Close timeline settings" onClick={()=>setSettingsOpen(false)} className="flex h-11 w-11 items-center justify-center"><X className="h-4 w-4"/></button></div>
-          <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2.5">
-            <span className="md:w-28 shrink-0 text-[11px] font-semibold text-text-muted">Snap to grid</span>
-            <div className="flex flex-wrap gap-1">
-              {snapOptions.map(({ label, value }) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => onPreferenceChange("timelineSnapMins", value)}
-                  className={cn(
-                    "min-h-11 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors md:min-h-0 md:text-[11px]",
-                    snapMins === value
-                      ? "bg-brand text-onBrand"
-                      : "bg-surfaceMuted text-text-muted hover:bg-line",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-col gap-1 md:flex-row md:items-center md:gap-2.5">
-            <span className="md:w-28 shrink-0 text-[11px] font-semibold text-text-muted">Default duration</span>
-            <div className="flex flex-wrap gap-1">
-              {durationOptions.map(({ label, value }) => (
-                <button
-                  key={value}
-                  type="button"
-                  onClick={() => onPreferenceChange("timelineDefaultDurationMins", value)}
-                  className={cn(
-                    "min-h-11 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors md:min-h-0 md:text-[11px]",
-                    defaultDurationMins === value
-                      ? "bg-brand text-onBrand"
-                      : "bg-surfaceMuted text-text-muted hover:bg-line",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
       {focusedAssignment?.location && <div className="flex items-start gap-2 border-b border-line bg-info-soft px-3 py-2 text-xs text-text md:hidden"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-info"/><div className="min-w-0"><strong>{goals.find(g=>g.id===focusedAssignment.goalId)?.title} · {formatClockTime(focusedTime,timeFormat)}</strong><p className="mt-0.5 break-words">{focusedAssignment.location}</p></div></div>}
       {google.allDay.length > 0 && (
         <ul aria-label="All day" className="flex flex-col gap-1 border-b border-line px-3 py-2">
           {google.allDay.map(e => <li key={e.id}><GoogleEventBox event={e} className="min-h-8 items-center px-2 py-1" /></li>)}
         </ul>
       )}
-      {/* Phone: page scroll. Desktop: dedicated timeline scroll. */}
+      {/* It scrolls by itself. The bottom padding keeps the last hour clear of the + button. */}
       <div
         ref={scrollRef}
-        className="relative min-w-0 md:h-[600px] md:overflow-y-auto md:overflow-x-hidden"
+        style={{ "--day-height": height && `${height}px` } as React.CSSProperties}
+        className="relative h-[var(--day-height,60dvh)] min-w-0 overflow-y-auto overflow-x-hidden overscroll-contain rounded-b-2xl pb-16 md:h-[600px] md:overscroll-auto md:pb-0"
       >
         <div className="relative" style={{ height: TOTAL_HEIGHT_PX }}>
           {scheduledAssignments.length + google.timed.length === 0 && (
@@ -642,6 +601,12 @@ function DayTimeline({
             </div>
           )}
 
+          {/* The next zman, where it falls in the day. Wider screens say it at the top. */}
+          {upNext && <button type="button" onClick={() => onOpenZmanim?.(upNext.name)} className="absolute z-[2] flex h-6 -translate-y-1/2 items-center gap-1 md:hidden" style={{ top: upNext.startHour * PX_PER_HOUR, left: LEFT_GUTTER, right: 4 }}>
+            <span className="h-0 flex-1 border-t-2 border-dashed border-info/50" aria-hidden="true" />
+            <span className="rounded-full bg-info-soft px-2 text-[11px] font-semibold leading-5 text-info">{zmanDisplayLabel(upNext.name)} {formatZmanTime(upNext.boundaryTime!, zmanim!.tzid, timeFormat)}</span>
+          </button>}
+
           {/* Current time indicator */}
           {isToday && ctMinsFromStart >= 0 && ctMinsFromStart <= TOTAL_HEIGHT_PX && (
             <div
@@ -723,6 +688,7 @@ function ChecklistSectionHeader({
 
 // ─── Right panel: DayChecklist ────────────────────────────────────────────────
 function DayChecklist({
+  inSheet = false,
   completedInitiallyOpen=true,
   date,
   relativeLabel,
@@ -742,6 +708,8 @@ function DayChecklist({
   backlogEntriesByGoal,
   missedBehavior,
 }: {
+  /** In the phone sheet: no box of its own, and no dragging onto the timeline hidden behind it. */
+  inSheet?: boolean;
   completedInitiallyOpen?:boolean;
   date: Date;
   relativeLabel: string;
@@ -810,7 +778,7 @@ function DayChecklist({
       onRenameGoal={onRenameGoal}
       backlogEntries={backlogEntriesByGoal.get(item.goal.id) ?? []}
       onResolveBacklogDate={(goalId, date) => onToggleDate(goalId, date)}
-      enableDrag
+      enableDrag={!inSheet}
       allIds={itemIds}
       onReorderGoals={onReorderGoals ?? (() => {})}
       missedBehavior={missedBehavior}
@@ -818,18 +786,18 @@ function DayChecklist({
   );
 
   return (
-    <div className="day-checklist flex flex-col rounded-2xl border border-line bg-surface shadow-sm">
+    <div className={cn("day-checklist flex flex-col bg-surface", !inSheet && "rounded-2xl border border-line shadow-sm")}>
       {/* Day header */}
-      <div className="border-b border-line px-3 py-2 md:px-5 md:py-4">
+      <div className={cn("border-b border-line px-4 py-2 md:px-5 md:py-4", inSheet && !metadata?.holidays?.length && !metadata?.parsha && !timePills.length && "hidden")}>
         <div className="flex flex-wrap items-start justify-between gap-3 md:flex-nowrap">
           <div>
             <p className="hidden text-[11px] font-bold uppercase tracking-[0.18em] text-info md:block">
               {relativeLabel}
             </p>
-            <h2 className="mt-0.5 text-base font-bold leading-tight tracking-tight text-text md:text-[1.75rem] md:font-black md:leading-none">
-              <span className="md:hidden">Checklist <span className="ml-1 text-xs font-medium text-text-muted">· {relativeLabel}</span></span><span className="hidden md:inline">{date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</span>
+            <h2 className="mt-0.5 hidden text-[1.75rem] font-black leading-none tracking-tight text-text md:block">
+              {date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}
             </h2>
-            {metadata?.hebrewDateLabel && (
+            {!inSheet && metadata?.hebrewDateLabel && (
               <p className="mt-1 text-[12px] font-medium text-text-muted">{metadata.hebrewDateLabel}</p>
             )}
             {(metadata?.holidays?.[0] || metadata?.parsha) && (
@@ -1026,7 +994,6 @@ export function DayFocus({
   timeFormat = "24h",
   timelineSnapMins,
   timelineDefaultDurationMins,
-  onTimelinePreferenceChange,
   onSetDuration,
   goalOrder = [],
   onReorderGoals,
@@ -1037,17 +1004,17 @@ export function DayFocus({
   onOpenSchedule,
   onAddAtTime,
   focusAssignmentId,
+  isPhone = false,
+  closeGoals = false,
+  nowRequest,
+  locationLabel,
 }: DayFocusProps) {
   const isoDate = toIsoDate(date);
-  const [checklistExpanded, setChecklistExpanded] = useState(false);
-  useEffect(()=>setChecklistExpanded(devicePrefs?.checklistInitiallyOpen??false),[devicePrefs?.checklistInitiallyOpen]);
-  function toggleChecklist(){setChecklistExpanded(v=>!v);}
-  const [notesExpanded, setNotesExpanded] = useState(false);
+  const [goalsOpen, setGoalsOpen] = useState(false);
+  useEffect(() => { if (closeGoals) setGoalsOpen(false); }, [closeGoals]);
   const quote = useDailyQuote(isoDate, devicePrefs?.showInspiration !== false);
   const [zmanimOpen, setZmanimOpen] = useState(false);
   const [selectedZman, setSelectedZman] = useState<string>();
-  const zmanDialogRef = useRef<HTMLDialogElement>(null);
-  useEffect(() => { const dialog = zmanDialogRef.current; if (!zmanimOpen || !dialog) return; if (!dialog.open) dialog.showModal(); return () => {if (dialog.open) dialog.close();}; }, [zmanimOpen]);
   const openZmanim = (name?: string) => {setSelectedZman(name);setZmanimOpen(true);};
   const isToday = isoDate === todayIso();
   const backlogToday = todayIso();
@@ -1073,19 +1040,39 @@ export function DayFocus({
     goalOrder,
   );
 
+  const checklist = (
+    <DayChecklist
+      inSheet={isPhone}
+      completedInitiallyOpen={devicePrefs?.completedInitiallyOpen}
+      date={date}
+      relativeLabel={relativeLabel}
+      metadata={metadata}
+      occurrences={occurrences}
+      isoDate={isoDate}
+      isToday={isToday}
+      timeFormat={timeFormat}
+      onToggleDate={onToggleDate}
+      onToggleAssignment={onToggleAssignment}
+      onRemoveAssignment={onRemoveAssignment}
+      onAddTask={onAddTask}
+      onNavigateToDate={onNavigateToDate}
+      onRenameGoal={onRenameGoal}
+      onReorderGoals={onReorderGoals}
+      zmanim={zmanim}
+      backlogEntriesByGoal={backlogEntriesByGoal}
+      missedBehavior={missedBehavior}
+    />
+  );
+
   return (
     <div className="grid grid-cols-1 gap-2 md:gap-4 xl:grid-cols-[minmax(0,27fr)_minmax(0,51fr)_minmax(0,22fr)]">
-      {zmanimOpen && zmanim && <dialog ref={zmanDialogRef} aria-labelledby="zmanim-title" onCancel={e=>{e.preventDefault();setZmanimOpen(false);}} onClick={e=>{if(e.target===e.currentTarget)setZmanimOpen(false);}} className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none rounded-t-2xl border-0 bg-surface p-0 text-text shadow-xl backdrop:bg-shade/35 md:inset-0 md:m-auto md:max-w-md md:rounded-2xl"><div className="flex max-h-[82dvh] flex-col"><div className="border-b border-line px-4 py-3"><div className="flex items-center justify-between"><h2 id="zmanim-title" className="text-lg font-bold">Zmanim</h2><button type="button" onClick={()=>setZmanimOpen(false)} aria-label="Close zmanim" className="flex h-11 w-11 items-center justify-center"><X className="h-5 w-5"/></button></div><p className="text-xs text-text-muted">{date.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})} · {zmanim.tzid.replaceAll("_"," ")}</p>{selectedZman && <p className="mt-1 text-sm font-semibold text-info">{zmanDisplayLabel(selectedZman)}</p>}</div><div className="min-h-0 overflow-y-auto overscroll-contain px-4"><p className="py-2 text-xs text-text-muted">The timeline stripe and current morning deadline rules use GRA. MGA below uses fixed 72-minute dawn/nightfall; other calculations exist.</p>{getZmanDisplayTimes(zmanim).map((item,i)=><div key={i} className={cn("flex min-h-11 items-center gap-2 border-t border-line/50 py-2",selectedZman && item.label===zmanDisplayLabel(selectedZman) && "bg-info-soft")}><span className="calendar-zman-color h-2.5 w-2.5 shrink-0 rounded-full" data-zman-color={item.color} style={{backgroundColor:item.color}}/><span className="min-w-0 flex-1 text-sm font-medium">{item.label}</span><span className="shrink-0 text-sm font-semibold tabular-nums">{formatZmanTime(item.time,zmanim.tzid,timeFormat)}</span></div>)}</div><p className="border-t border-line px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-xs text-text-muted">Calculated times; follow your local luach and minhag. The stripe marks the interval after each displayed boundary, not a ruling on twilight.</p></div></dialog>}
-      <div className="order-first min-w-0 md:hidden">
-        <button type="button" onClick={toggleChecklist} aria-expanded={checklistExpanded} aria-controls="mobile-daily-checklist" className="checklist-summary w-full rounded-2xl border border-line bg-surface px-3 py-2 text-left">
-          <span className="flex min-h-7 items-center gap-2 text-sm font-semibold text-text"><ListChecks className="h-4 w-4 text-info" aria-hidden="true"/> Daily goals <span className="ml-auto text-xs tabular-nums text-text-muted">{occurrences.filter(o=>o.completed).length}/{occurrences.length} done</span><ChevronDown className={cn("h-4 w-4 text-text-muted",checklistExpanded&&"rotate-180")}/></span>
-          <span className="mt-1 block h-1 overflow-hidden rounded-full bg-track"><span className="block h-full rounded-full bg-progress" style={{width: (occurrences.length ? 100 * occurrences.filter(o=>o.completed).length / occurrences.length : 0) + "%"}}/></span>
-          <span className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-xs text-text-muted"><span>{occurrences.filter(o=>!o.completed && !o.assignment?.scheduledTime).length} left to schedule</span></span>
-        </button>
-      </div>
-      {quote&&<div className="order-first md:hidden"><DailyQuoteCard quote={quote}/></div>}
+      {zmanimOpen && zmanim && <ZmanimSheet zmanim={zmanim} date={date} isToday={isToday} timeFormat={timeFormat} locationLabel={locationLabel} selected={selectedZman} onClose={() => setZmanimOpen(false)} />}
       <div className="order-2 min-w-0 xl:order-none">
         <DayTimeline
+          tools={<DayTools isoDate={isoDate} done={occurrences.filter(o => o.completed).length} total={occurrences.length} quote={quote} showNotes={devicePrefs?.showNotes !== false}
+            onGoals={() => setGoalsOpen(true)} onZmanim={zmanim && (() => openZmanim())} />}
+          showNextZman={devicePrefs?.showNextZman}
+          nowRequest={nowRequest}
           googleEvents={googleEvents}
           timelineStart={devicePrefs?.timelineStart} showZmanimStripe={devicePrefs?.showZmanimStripe}
           assignments={assignedItems.map((i) => i.assignment)}
@@ -1099,7 +1086,6 @@ export function DayFocus({
           timeFormat={timeFormat}
           snapMins={timelineSnapMins}
           defaultDurationMins={timelineDefaultDurationMins}
-          onPreferenceChange={onTimelinePreferenceChange}
           activeDragWindowBands={activeDragWindowBands}
           timelinePreview={timelinePreview}
           dragNotice={dragNotice}
@@ -1109,33 +1095,12 @@ export function DayFocus({
           onOpenZmanim={openZmanim}
         />
       </div>
-      <div id="mobile-daily-checklist" className={cn("order-1 min-w-0 md:block xl:order-none", !checklistExpanded && "hidden")}>
-        <DayChecklist
-          completedInitiallyOpen={devicePrefs?.completedInitiallyOpen}
-          date={date}
-          relativeLabel={relativeLabel}
-          metadata={metadata}
-          occurrences={occurrences}
-          isoDate={isoDate}
-          isToday={isToday}
-          timeFormat={timeFormat}
-          onToggleDate={onToggleDate}
-          onToggleAssignment={onToggleAssignment}
-          onRemoveAssignment={onRemoveAssignment}
-          onAddTask={onAddTask}
-          onNavigateToDate={onNavigateToDate}
-          onRenameGoal={onRenameGoal}
-          onReorderGoals={onReorderGoals}
-          zmanim={zmanim}
-          backlogEntriesByGoal={backlogEntriesByGoal}
-          missedBehavior={missedBehavior}
-        />
-      </div>
-      {(devicePrefs?.showNotes!==false||quote)&&<div className="order-3 flex min-w-0 flex-col gap-2 md:gap-4 xl:order-none">
-        {devicePrefs?.showNotes!==false&&<>
-        <button type="button" onClick={()=>setNotesExpanded(v=>!v)} aria-expanded={notesExpanded} className="flex min-h-11 w-full items-center justify-between rounded-lg border border-line bg-surface px-3 text-sm font-semibold text-text md:hidden"><span className="flex items-center gap-2"><NotebookPen className="h-4 w-4 text-brand"/>Notes</span><ChevronDown className={cn("h-4 w-4",notesExpanded&&"rotate-180")}/></button>
-        <div className={cn("min-w-0 md:order-2 md:block",!notesExpanded&&"hidden")}><DayScratchpad isoDate={isoDate} className="flex-1"/></div>
-        </>}{quote&&<div className="hidden md:order-1 md:block"><DailyQuoteCard quote={quote}/></div>}
+      {isPhone
+        ? <ResponsiveDialog open={goalsOpen} onClose={() => setGoalsOpen(false)} title={isToday ? "Today’s goals" : `Goals for ${relativeLabel}`} bodyClassName="overflow-y-auto overscroll-contain">{checklist}</ResponsiveDialog>
+        : <div className="order-1 hidden min-w-0 md:block xl:order-none">{checklist}</div>}
+      {!isPhone&&(devicePrefs?.showNotes!==false||quote)&&<div className="order-3 hidden min-w-0 flex-col gap-4 md:flex xl:order-none">
+        {quote&&<DailyQuoteCard quote={quote}/>}
+        {devicePrefs?.showNotes!==false&&<DayScratchpad isoDate={isoDate} className="flex-1"/>}
       </div>}
     </div>
   );

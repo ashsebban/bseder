@@ -14,9 +14,10 @@ import {
   Pause,
   Play,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 import { trackerStreaks } from "../lib/tracker-streaks";
-import { addDays, startOfWeek, toIsoDate } from "@/lib/date";
+import { addDays, dayText, startOfWeek, toIsoDate } from "@/lib/date";
 import { buildExcludedDates, DAY_KEYS } from "../lib/goal-progress";
 import {
   asDay,
@@ -32,23 +33,11 @@ import type { Goal } from "../types/goal";
 
 import {
   field as input,
-  secondary as button,
-  primary,
   statusIcons,
   Routine,
 } from "./tracker-ui";
-const short = (d: string) =>
-  asDay(d).toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
-const monthDay = (d: string, year = false) =>
-  asDay(d).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: year ? "numeric" : undefined,
-  });
+const short = (d: string) => dayText(d);
+const monthDay = (d: string, year = false) => dayText(d, year ? "dated" : "brief");
 const labels: Record<Mark, string> = {
   done: "Done",
   missed: "Missed",
@@ -283,19 +272,15 @@ export function GoalDetails({
         subtitle={short(selected) + " · " + asDay(selected).getFullYear()}
         footer={
           <div className="flex gap-3">
-            <button className={button} onClick={() => select("")}>
+            <Button variant="secondary" className="gap-2" onClick={() => select("")}>
               Cancel
-            </button>
-            <button
-              className={
-                mark === "clear"
-                  ? "min-h-12 flex-1 rounded-lg border border-destructive text-sm font-semibold text-destructive"
-                  : primary
-              }
+            </Button>
+            <Button
+              variant={mark === "clear" ? "destructive" : "primary"} className="flex-1"
               onClick={save}
             >
               {mark === "clear" ? "Clear record" : "Save changes"}
-            </button>
+            </Button>
           </div>
         }
       >
@@ -472,12 +457,12 @@ export function GoalDetails({
       subtitle="Goal details"
       footer={
         <div className="flex gap-3">
-          <button className={button} disabled={!canManage} onClick={onManage}>
+          <Button variant="secondary" className="gap-2" disabled={!canManage} onClick={onManage}>
             <SlidersHorizontal size={16} aria-hidden /> Manage
-          </button>
-          <button className={primary} onClick={onEdit}>
+          </Button>
+          <Button className="flex-1 gap-2" onClick={onEdit}>
             <Pencil size={16} aria-hidden /> Edit goal
-          </button>
+          </Button>
         </div>
       }
     >
@@ -671,22 +656,18 @@ export function GoalDetails({
                   !days.includes(d),
               )
               .map((d) => (
-                <button
+                <Button
                   key={d}
-                  className={button + " mt-2 w-full"}
+                  variant="secondary" size="sm" className="mt-2 w-full"
                   onClick={() => open(d)}
                 >
                   Review extra entry · {short(d)}
-                </button>
+                </Button>
               ))}
           {g.startDate && (
             <p className="mt-2 text-xs text-text-muted">
               Tracking from{" "}
-              {asDay(g.startDate).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-                year: "numeric",
-              })}
+              {monthDay(g.startDate, true)}
               . Earlier records remain available.
             </p>
           )}
@@ -723,9 +704,9 @@ export function GoalDetails({
                     ? "Paused"
                     : "Archived"}
               </span>
-              <button
+              <Button
                 disabled={!canManage}
-                className={button}
+                variant="secondary" size="sm" className="gap-2"
                 onClick={() =>
                   onStatus(g.status === "ongoing" ? "paused" : "ongoing")
                 }
@@ -740,7 +721,7 @@ export function GoalDetails({
                   : g.status === "paused"
                     ? "Resume goal"
                     : "Restore goal"}
-              </button>
+              </Button>
               <p className="w-full text-xs text-text-muted" role="status">
                 {!canManage
                   ? "Wait for sync to manage tracking."

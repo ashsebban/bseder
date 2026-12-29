@@ -1,10 +1,5 @@
 import { z } from "zod";
-import {
-  clearScopedJson,
-  dispatchScopedStorageEvent,
-  loadScopedJsonArray,
-  saveScopedJson,
-} from "../../../lib/scoped-storage-store";
+import { dispatchScopedStorageEvent, loadScopedJsonArray, saveScopedJson } from "../../../lib/scoped-storage-store";
 
 export const DAY_ASSIGNMENTS_STORAGE_UPDATED_EVENT = "day-assignments-storage-updated";
 
@@ -157,12 +152,6 @@ export function saveDayAssignments(storageScope: string, assignments: DayAssignm
   const persistableAssignments = getPersistableDayAssignments(assignments);
   if (saveScopedJson({ baseKey: KEY_V1, storageScope, value: persistableAssignments })) {
     dispatchDayAssignmentsStorageUpdated(storageScope, assignments);
-  }
-}
-
-export function clearDayAssignmentsStorage(storageScope: string): void {
-  if (clearScopedJson({ baseKey: KEY_V1, storageScope })) {
-    dispatchDayAssignmentsStorageUpdated(storageScope, []);
   }
 }
 

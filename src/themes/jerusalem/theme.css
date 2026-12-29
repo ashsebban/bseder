@@ -26,7 +26,7 @@ html[data-theme="jerusalem"] {
 }
 
 /* Gold is a metal: flat, it is mustard. So everything you press has a shine across it. */
-html[data-theme="jerusalem"][data-appearance] :is(.theme-active,.theme-date-selected,.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"],button.bg-brand,a.bg-brand):not([aria-current="page"]) {
+html[data-theme="jerusalem"][data-appearance] :is(.theme-active,.theme-date-selected,button.bg-brand,a.bg-brand):not([aria-current="page"]) {
   background-image: linear-gradient(115deg, #F2D489, #FCEBC0 48%, #EDCB7C);
 }
 

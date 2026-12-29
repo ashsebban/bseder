@@ -4,6 +4,7 @@ import {
   asDay,
   backup,
   clean,
+  currentWeekly,
   editDay,
   restore,
   weeklyDates,
@@ -68,4 +69,11 @@ test("cleaning preserves plans and recovery refuses expired or conflicting edits
   assert.throws(() =>
     restore(next, { ...undo, time: Date.now() - 31 * 86400000 }),
   );
+});
+
+test("a once-a-week goal counts its last day until the next one comes", () => {
+  const at = (iso: string, g = goal) => currentWeekly(g, asDay(iso));
+  assert.deepEqual(["2026-12-26", "2026-12-27", "2026-12-28", "2027-01-01", "2027-01-02"].map(d => at(d)), ["2026-12-26", "2026-12-26", "2026-12-26", "2026-12-26", "2027-01-02"]);
+  assert.equal(at("2026-12-28", { ...goal, startDate: "2026-12-27" }), undefined);
+  assert.equal(at("2026-12-28", { ...goal, excludes: { categories: [], individual: ["date:2026-12-26"] } }), undefined);
 });

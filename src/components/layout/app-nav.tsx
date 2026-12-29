@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, Target, MapPin, Flame, Waves } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
+import { MobileNav } from "@/components/layout/mobile-nav";
 import { BesederLogo } from "@/components/ui/beseder-logo";
 import { UserMenu } from "@/components/layout/user-menu";
-import { useNavAudience } from "@/components/layout/use-nav-audience";
+import { useNavTabs } from "@/components/layout/use-nav-tabs";
+import { NAV_PAGES } from "@/lib/nav-tabs";
 import { HeavyThemeScene } from "@/components/layout/heavy-theme-scene";
 import { LimonanaScene } from "@/components/layout/limonana-scene";
 import { ShokoScene } from "@/components/layout/shoko-scene";
@@ -15,6 +16,7 @@ import { LichterScene } from "@/components/layout/lichter-scene";
 import { ChallahScene } from "@/components/layout/challah-scene";
 import { HavdalahScene } from "@/components/layout/havdalah-scene";
 import { KiddushScene } from "@/components/layout/kiddush-scene";
+import { PendingInvite } from "@/features/shabbos/components/pending-invite";
 import { SeasonLandscape } from "@/components/layout/season-landscape";
 import { AppearanceModeToggle, cycleAppearanceTheme } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
@@ -28,10 +30,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
   const swipe=useRef<{x:number;y:number;id:number}|null>(null);
   const pathname = usePathname();
   const { data: session } = useSession();
-  const { isWoman, mikvahTab } = useNavAudience(session?.user?.id);
-  // Women have no Shuls tab (it is in the top-right menu), and a Mikvah tab only if they ask for one.
-  const placeLinks = !isWoman ? [{ href: "/shuls", base: "/shuls", label: "Shuls", Icon: MapPin }]
-    : mikvahTab ? [{ href: "/mikvahs", base: "/mikvahs", label: "Mikvah", Icon: Waves }] : [];
+  const { tabs } = useNavTabs(session?.user?.id);
 
   // Start with SSR-safe href, hydrate from localStorage after mount
   const [calendarHref, setCalendarHref] = useState("/planner");
@@ -52,22 +51,11 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
     setCalendarHref("/planner");
   }, [session?.user?.id]);
 
-  const navLinks = [
-    { href: calendarHref, base: "/planner", label: "Calendar" },
-    { href: "/goals", base: "/goals", label: "Goals" },
-    ...placeLinks,
-    { href: "/shabbos", base: "/shabbos", label: "Shabbos" },
-  ];
-
-  const mobileLinks = [
-    { href: calendarHref, base: "/planner", label: "Calendar", Icon: CalendarDays },
-    { href: "/goals", base: "/goals", label: "Goals", Icon: Target },
-    ...placeLinks,
-    { href: "/shabbos", base: "/shabbos", label: "Shabbos", Icon: Flame },
-  ];
+  const links = tabs.map(page => ({ page, base: NAV_PAGES[page].path, href: page === "calendar" ? calendarHref : NAV_PAGES[page].path, label: NAV_PAGES[page].label }));
 
   return (
     <>
+    <PendingInvite />
     <nav aria-label="Main navigation" className={cn("top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm touch-pan-y", pageBar ? "relative md:sticky" : "sticky")}
       onTouchStart={e=>{if(e.touches.length!==1||(e.target instanceof Element&&e.target.closest("button,a,input,select,textarea,[role=button],[role=menuitem]"))){swipe.current=null;return;}const p=e.touches[0];swipe.current={x:p.clientX,y:p.clientY,id:p.identifier};}}
       onTouchCancel={()=>{swipe.current=null;}}
@@ -89,7 +77,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
 
         {/* Nav links */}
         <div className="beseder-nav-links hidden min-w-0 items-center gap-1 md:flex">
-          {navLinks.map(({ href, base, label }) => {
+          {links.map(({ href, base, label }) => {
             const active = pathname === base || pathname.startsWith(base + "/");
             return (
               <Link
@@ -124,15 +112,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
       <span className="beseder-bloom-continuation-day" />
       <span className="beseder-bloom-continuation-night" />
     </div>
-    <nav aria-label="Mobile navigation" className="beseder-mobile-nav fixed inset-x-0 bottom-0 z-[39] grid auto-cols-fr grid-flow-col border-t border-line bg-surface px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] shadow-[0_-2px_12px_rgba(20,31,58,0.035)] md:hidden">
-      {mobileLinks.map(({ href, base, label, Icon }) => {
-        const active = pathname === base || pathname.startsWith(base + "/");
-        return <Link key={base} href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg text-[11px] font-semibold transition-colors", active ? "bg-brand-soft text-brand theme-active" : "text-text-muted")}>
-          <Icon className="h-5 w-5" aria-hidden="true" />
-          <span>{label}</span>
-        </Link>;
-      })}
-    </nav>
+    <MobileNav links={links} userId={session?.user?.id} />
     </>
   );
 }

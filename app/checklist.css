@@ -1,5 +1,5 @@
 /* Keep artwork in the progress panel. Give all checklist text a predictable surface. */
-html[data-appearance="dark"][data-theme] :is(.day-checklist, .checklist-summary).border.bg-white {
+html[data-appearance="dark"][data-theme] .day-checklist.border.bg-white {
   background: rgb(var(--color-surface));
   border-color: rgb(var(--color-text) / .15);
   box-shadow: 0 3px 12px rgb(0 0 0 / .09);
@@ -10,9 +10,6 @@ html[data-appearance="dark"] .day-checklist :is(.border-b, .border-t) {
 html[data-appearance="dark"][data-theme] .day-checklist .beseder-choshen-daily {
   background: rgb(var(--color-brand) / .055);
   border-color: rgb(var(--color-text) / .1);
-}
-html[data-appearance="dark"] .checklist-summary .h-1 {
-  background: rgb(var(--color-text) / .13);
 }
 html[data-appearance="dark"] .checklist-section {
   min-height: 44px;

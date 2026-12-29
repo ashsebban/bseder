@@ -48,13 +48,22 @@ test("a theme's colors live in its form, not in its style file", () => {
 
 // Pictures of real things keep their own colors: notes paper, a flame, the sky.
 const PICTURES = /day-scratchpad|zmanim|beseder-logo/;
-test("Goals, Calendar and the shared buttons only use named colors", () => {
-  const files = ["src/features/goals", "src/features/calendar", "src/features/planner", "src/components/ui"]
+test("Goals, Calendar, Settings, Shuls, Mikvahs, Shabbos and the shared buttons only use named colors", () => {
+  const files = ["src/features/goals", "src/features/calendar", "src/features/planner", "src/features/settings", "src/features/shuls", "src/features/mikvahs", "src/features/shabbos", "src/features/shopping", "src/components/ui"]
     .flatMap(dir => (readdirSync(dir, { recursive: true }) as string[]).map(f => `${dir}/${f}`)).filter(f => f.endsWith(".tsx") && !PICTURES.test(f));
   assert.ok(files.length > 40);
   const fixed = /\b(?:bg|text|border|ring|divide|from|via|to|fill|stroke|decoration|placeholder)-(?:(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+|white|black)\b/;
   for (const file of files) readFileSync(file, "utf8").split("\n").forEach((line, i) =>
     assert.doesNotMatch(line, fixed, `${file}:${i + 1} has a fixed color. Use a name from docs/DESIGN.md, such as bg-surface or text-warning`));
+});
+test("dark mode only recolors classes the app still uses", () => {
+  const css = readFileSync("app/globals.css", "utf8");
+  const patches = css.slice(css.indexOf("/* Dark appearance compatibility"), css.indexOf("/* Coordinated decorative accents"));
+  const used = new Set(["src", "app"].flatMap(dir => (readdirSync(dir, { recursive: true }) as string[]).filter(f => /\.tsx?$/.test(f)).map(f => `${dir}/${f}`))
+    .flatMap(file => readFileSync(file, "utf8").split(/[\s"'`{}<>;]+/)));
+  const classes = [...patches.replace(/\{[^}]*\}/g, "").matchAll(/\.((?:[\w-]|\\.)+)/g)].map(m => m[1]!.replace(/\\(.)/g, "$1"));
+  assert.ok(classes.length > 0 || !patches.includes("{"));
+  assert.deepEqual(classes.filter(name => !used.has(name)), [], "Delete these from app/globals.css. New code uses the names in docs/DESIGN.md, which need no patch");
 });
 test("a theme's second color is for things you know, and its main color for things you do", () => {
   const fig = catalogThemes.find(t => t.name === "Fig")!;

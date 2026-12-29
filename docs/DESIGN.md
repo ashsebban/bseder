@@ -1,13 +1,17 @@
 # How Beseder's pages work
 
 Every page follows these, so that learning one teaches you the rest. Calendar and Goals follow them
-now. Shuls, Mikvahs, Shabbos, Settings and Admin are next.
+now, and so do Mikvahs, Settings, Shuls and Shabbos. Admin is next.
 
 ## What stays while you scroll (phones)
 
 - One slim bar at the top says **where you are**, with the control you'd need while scrolling. Use
   `PageBar` (`src/components/ui/page-bar.tsx`), and `pageBar` on `AppNav` so the logo scrolls away.
-- The tabs at the bottom always stay. Everything else scrolls.
+- The four tabs at the bottom always stay. People choose their own in Settings; pages left out go in the menu under the
+  profile picture. A new page goes in `src/lib/nav-tabs.ts`, and both menus and the setting follow.
+- Everything else scrolls. The exception is a calendar **day** on phones: its timeline fills the screen and scrolls by itself,
+  opening at the current time. Goals, zmanim, the quote and notes are one row of small buttons above it, each opening a
+  sheet. A new daily extra goes in that row (`day-tools.tsx`), never in a box above the timeline.
 
 | Page | In the bar |
 |---|---|
@@ -15,6 +19,8 @@ now. Shuls, Mikvahs, Shabbos, Settings and Admin are next.
 | Goals | My goals / Progress |
 | Shuls | The day and the tefillah |
 | Shabbos | Candle lighting |
+| Mikvahs | The page's name and the place |
+| Settings | The page's name, and back |
 | Others | The page's name |
 
 ## Adding things
@@ -23,6 +29,7 @@ now. Shuls, Mikvahs, Shabbos, Settings and Admin are next.
 - **Tap an item** to give it a time or change it. That is never under the +.
 - **Add to calendar** is only for something found elsewhere in the app, such as a minyan.
 - Lists with their own box to type in, such as Shabbos shopping, say **Add**.
+- After **Add to calendar**, say so with `useCalendarToast` (`src/components/ui/toast.tsx`), so it looks the same everywhere: what, when, and See it.
 - "New" is for making something. Don't also use "Create".
 
 ## Look
@@ -35,6 +42,11 @@ now. Shuls, Mikvahs, Shabbos, Settings and Admin are next.
   `rounded-full` for pills and round things.
 - Choosing between views of a page: `SegmentedTabs`. The theme draws the chosen one.
 - Colors: see below. Never a fixed one such as `bg-amber-100`, `text-slate-500` or `bg-white`.
+- A place, such as a shul or a mikvah: `IconLinks` for directions, call and website, `PlaceButton` for where we're looking, and
+  `milesText` for how far.
+- The bar at the top: `PageHeader`, with the name, back, and one thing on the right.
+- Things to tick off: `TickList` and `AddBox`. A card: `Card`.
+- Days: `dayText`. Times: `formatClockTime`, or `formatTimeInZone` for a zman. Always "4:19pm".
 - One filled `bg-brand` button for each thing being asked. Others are `secondary` or plain.
 - Sheets: `ResponsiveDialog`. The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
 - Anything you tap is at least 44px tall on a phone (`min-h-11`).
@@ -120,3 +132,10 @@ the art in each theme's CSS.
 Goals, Calendar and the shared parts in `src/components/ui` follow this, and `tests/theme-tokens.test.ts` checks them. Other
 pages still have some fixed colors, which `app/globals.css` adjusts for dark mode. Add each folder to the test as it is done,
 then delete the rules in `globals.css` that nothing needs.
+
+## Settings
+
+- One setting is one line: its name on the left, its control on the right (`settings-fields.tsx`). Two or three short answers
+  show side by side; more open as a list.
+- Add a description only when the name isn't enough, and keep it to a few words.
+- Anything big, such as the themes, opens in a sheet.

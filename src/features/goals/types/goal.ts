@@ -69,17 +69,6 @@ export interface GoalMilestone {
 
 export type Milestone = GoalMilestone;
 
-// Per-period aggregate. Queried separately; not embedded on Goal.
-export interface GoalPeriodSummary {
-  periodKey: string;
-  targetAmount: number;
-  plannedAmount: number;
-  completedAmount: number;
-  backlogIn: number;
-  backlogOut: number;
-  periodEndedAt?: string;
-}
-
 // ─── Core Goal Type ───────────────────────────────────────────────────────────
 // Represents a row from the `goals` table.
 // This is a RULE — it has no completion state.
@@ -219,52 +208,4 @@ export interface Assignment {
   createdAt: string;
   updatedAt: string;
   deletedAt?: string;
-}
-
-// ─── Virtual Day Instance ─────────────────────────────────────────────────────
-// What getDayInstances() returns for the calendar to render.
-// "persisted" = real DB row. "virtual" = computed from rule, no row yet.
-// The UI renders both identically; only the source differs.
-
-export interface VirtualDayInstance {
-  // Stable key used by React for list rendering and optimistic updates.
-  // Format: "goalId:isoDate" for virtual; assignment.id for persisted.
-  instanceKey: string;
-
-  goal: Goal;
-  date: string;           // planner date (Gregorian)
-  occurrenceDate: string; // obligation date (may differ for jewish dayModel)
-
-  hebrewYear?: number;
-  hebrewMonth?: number;
-  hebrewDay?: number;
-  seasonalIndex?: number;
-
-  windowStart?: string;
-  windowEnd?: string;
-
-  status: AssignmentStatus;
-  completed: boolean;
-  completedAt?: string;
-  targetAmount?: number;
-  actualAmount?: number;
-  scheduledTime?: string;
-  durationMins?: number;
-
-  // Set when a real DB row backs this instance
-  assignment?: Assignment;
-
-  // Label from programKey (e.g. "Menachot 108" for daf-yomi)
-  programLabel?: string;
-}
-
-// ─── Progress Bar Segment ─────────────────────────────────────────────────────
-// What the segmented progress bar on the month/week views renders per day.
-
-export type BarSegmentColor = "green" | "red" | "grey" | "white";
-
-export interface ProgressBarSegment {
-  color: BarSegmentColor;
-  // Fraction of the bar (0..1). All segments sum to 1.
-  weight: number;
 }

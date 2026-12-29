@@ -19,12 +19,6 @@ export interface ZmanPeriod {
   boundaryTime: Date | null;  // the Date that starts this period
 }
 
-export interface HourZmanInfo {
-  color: string;
-  periodName: string;
-  boundaries: { label: string; time: Date }[];
-}
-
 // ── Period color map ──────────────────────────────────────────────────────────
 const PERIOD_COLORS: Record<string, string> = {
   "Night":                "#1e2d5e",
@@ -140,31 +134,6 @@ export function computeDayZmanim(
   } catch {
     return null;
   }
-}
-
-export function getHourZmanInfo(hour: number, dayZmanim: DayZmanim): HourZmanInfo {
-  const period =
-    dayZmanim.periods.find((p) => p.startHour <= hour && p.endHour > hour) ??
-    dayZmanim.periods[dayZmanim.periods.length - 1];
-
-  // Boundaries that fall within [hour, hour + 1) — for tooltip
-  const boundaries: { label: string; time: Date }[] = [];
-  for (const p of dayZmanim.periods) {
-    if (
-      p.boundaryTime !== null &&
-      p.startHour >= hour &&
-      p.startHour < hour + 1 &&
-      p.name !== "Night"
-    ) {
-      boundaries.push({ label: p.name, time: p.boundaryTime });
-    }
-  }
-
-  return {
-    color: period?.color ?? "#1e2d5e",
-    periodName: period?.name ?? "Night",
-    boundaries,
-  };
 }
 
 /** UI labels only; preserve stable internal goal-window names. */

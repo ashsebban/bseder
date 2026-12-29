@@ -91,3 +91,9 @@ export function mikvahsFor(gender: Gender, isAdmin: boolean, list: readonly Mikv
     return m.for === "keilim" || (m.for === "women" && gender === "female") || (m.for === "men" && gender === "male");
   });
 }
+
+/** The kinds on this person's list, their own first. */
+export function kindsFor(gender: Gender, list: readonly Mikvah[]): MikvahFor[] {
+  const order: MikvahFor[] = gender === "male" ? ["men", "keilim", "women"] : ["women", "keilim", "men"];
+  return order.filter(kind => list.some(m => m.for === kind));
+}

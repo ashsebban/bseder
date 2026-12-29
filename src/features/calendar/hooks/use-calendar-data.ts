@@ -6,16 +6,8 @@ import type { Goal } from "@/features/goals/types/goal";
 import type { DayAssignment } from "@/features/planner/lib/day-assignment-store";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import type { CalendarDayMetadata, CalendarView } from "@/features/calendar/types/calendar";
-import { loadGoals, saveGoals } from "@/features/goals/lib/goal-store";
-import {
-  loadDayAssignments,
-  saveDayAssignments,
-  createAssignment,
-  createDayAssignmentId,
-  getPersistableDayAssignments,
-  areDayAssignmentsEqual,
-  toDurableAssignment,
-} from "@/features/planner/lib/day-assignment-store";
+import { saveGoals } from "@/features/goals/lib/goal-store";
+import { saveDayAssignments, createAssignment, createDayAssignmentId, areDayAssignmentsEqual, toDurableAssignment } from "@/features/planner/lib/day-assignment-store";
 import { loadGoalOrder, saveGoalOrder, reorderGlobal } from "@/features/planner/lib/goal-order-store";
 import { buildExcludedDates, computeDayProgress } from "@/features/goals/lib/goal-progress";
 import { fastName } from "@/features/goals/lib/fast-days";
@@ -28,6 +20,7 @@ import { computeRemainingCapacity } from "@/features/planner/lib/assignment-rule
 import { computePeriodKey } from "@/features/planner/lib/period-key";
 import {
   applyQuantifiedAssignmentCompletion,
+  daysToSkip,
   reopenCollapsedSessionGroupAsSingleAssignment,
   resolveAssignmentsForAction,
   suggestedAssignmentAmount,
@@ -121,10 +114,8 @@ export interface UseCalendarDataReturn {
   /** Create a completed assignment (alreadyDone timeline drop path in handleDragEnd) */
   assignAlreadyCompleted: (goalId: string, isoDate: string, periodKey: string | undefined, scheduledTime: string, durationMins: number) => void;
   syncTimeCaveatFollowup: (isoDate: string, caveat: GoalTimeCaveat | null) => void;
-  /** Set when saving is paused, e.g. another device changed the same records. */
+  /** Set while changes can’t reach the account. */
   syncError: string | null;
-  review: ReturnType<typeof useGoalsSync>["review"];
-  resolve: ReturnType<typeof useGoalsSync>["resolve"];
   retrySync: () => void;
 }
 
@@ -159,7 +150,7 @@ export function useCalendarData({
   // carries a revision and the server refuses writes made from an out-of-date copy.
   const {
     goals, setGoals, dayAssignments, setDayAssignments,
-    storageLoaded: isLoaded, syncError, review, resolve, retrySync,
+    storageLoaded: isLoaded, syncError, retrySync,
   } = useGoalsSync(storageScope);
   const [goalOrder, setGoalOrder] = useState<string[]>([]);
   const goalsRef = useRef<Goal[]>([]);
@@ -392,13 +383,8 @@ export function useCalendarData({
     );
     setDayAssignments((prev) => {
       const filtered = prev.filter((a) => !assignmentIdsToRemove.has(a.id));
-      const skipDates = new Set<string>();
-      for (const a of assignmentsToRemove) {
-        if (a.replacedAutoDate) skipDates.add(a.replacedAutoDate);
-        if (a.generated) skipDates.add(a.date);
-      }
-      const skipRecords = [...skipDates]
-        .filter((date) => !filtered.some((a) => a.goalId === goalId && a.date === date && a.skipped))
+      const skipRecords = daysToSkip(goal, assignmentsToRemove)
+        .filter((date) => !filtered.some((a) => a.goalId === goalId && a.date === date))
         .map((date): DayAssignment => ({
           id: createDayAssignmentId(),
           goalId,
@@ -980,8 +966,6 @@ export function useCalendarData({
     goalOrder,
     isLoading: !isLoaded,
     syncError,
-    review,
-    resolve,
     retrySync,
     excludedByGoal,
     metadataByDate,

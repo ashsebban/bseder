@@ -39,6 +39,7 @@ async function signedIn(locationKey, timezoneId) {
   await page.waitForURL(/\/planner/, { timeout: 15000 });
   return page;
 }
+const open = (page, part) => page.getByRole("group", { name: "Parts of the Shabbos page" }).getByRole("button", { name: part }).click();
 const times = (page) => page.getByRole("region", { name: "Times" }).innerText();
 
 test("shows this Shabbos, moves on after Havdalah, and clears the ticks but keeps the list", { timeout: 120000 }, async () => {
@@ -52,8 +53,15 @@ test("shows this Shabbos, moves on after Havdalah, and clears the ticks but keep
   await page.reload();
   await page.getByText("Shabbos Vayechi").waitFor();
   const shown = await times(page);
-  assert.match(shown, /4:16\sPM/);
-  assert.match(shown, /5:17\sPM/);
+  assert.match(shown, /4:16pm/);
+  assert.match(shown, /5:17pm/);
+  await page.getByText("Other Havdalah times").click();
+  assert.match(await times(page), /42 min after sunset · yours\s+5:17pm[\s\S]*72 min after sunset\s+5:47pm/);
+  await page.getByRole("link", { name: "Star your shul to see its Mincha here" }).waitFor();
+  await open(page, "Parsha");
+  await page.getByRole("link", { name: /^The whole parsha/ }).waitFor();
+  await page.getByText(/^Melachim I 2:1–12, on Sefaria/).waitFor();
+  assert.match(await page.getByRole("region", { name: "An aliyah a day" }).getByRole("link").getAttribute("href"), /sefaria\.org\/Genesis\./);
   await page.getByRole("link", { name: /^Parsha Summary/ }).click();
   await page.waitForURL(/\/shabbos\/parsha\/vayechi/);
   await page.getByRole("heading", { name: "Parsha Summary" }).waitFor();
@@ -65,11 +73,15 @@ test("shows this Shabbos, moves on after Havdalah, and clears the ticks but keep
   await page.waitForURL(/\/shabbos\/parsha$/);
   await page.getByRole("link", { name: /^Bo / }).click();
   await page.waitForURL(/\/shabbos\/parsha\/bo$/);
-  await page.goto(BASE + "/shabbos");
+  await page.goto(BASE + "/shabbos?show=parsha");
   await page.getByRole("link", { name: "Other weeks" }).waitFor();
-  await page.getByText("Cook and bake").click();
+  await open(page, /^To do/);
+  await page.getByRole("checkbox", { name: "Cook and bake" }).check({ force: true });
   await page.getByLabel("Add something to do").fill("Buy flowers");
   await page.getByRole("button", { name: "Add", exact: true }).click();
+  const isSaved = async () => (await db.shabbosPlan.findFirst({ where: { userId: user.id } }))?.data.todo?.some(i => i.text === "Buy flowers");
+  for (let i = 0; i < 40 && !(await isSaved()); i++) await page.waitForTimeout(250);
+  assert.ok(await isSaved(), "the list is saved to the account");
   await page.reload();
   await page.getByText("Buy flowers").waitFor();
   assert.equal(await page.getByRole("checkbox", { name: "Cook and bake" }).isChecked(), true);
@@ -91,7 +103,7 @@ test("Yom Tov is one day in Israel, with Jerusalem's earlier candle lighting", {
   await page.goto(BASE + "/shabbos");
   await page.getByRole("heading", { name: "Pesach", exact: true }).waitFor();
   const shown = await times(page);
-  assert.match(shown, /6:31\sPM/);
+  assert.match(shown, /6:31pm/);
   assert.match(shown, /Havdalah\s+Thursday/);
   assert.doesNotMatch(shown, /Light candles after/);
 });

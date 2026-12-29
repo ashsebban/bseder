@@ -56,7 +56,7 @@ test("starter goals chosen during onboarding reach the account, with no review p
   await page.waitForTimeout(3000);
 
   assert.deepEqual((await db.goal.findMany({ where: { userId: user.id, deletedAt: null } })).map((g) => g.title), ["Read Mishnah"], "the starter goal was saved");
-  assert.equal(await page.getByText("Sync paused").count(), 0, "no review prompt");
+  assert.equal(await page.getByText("Not synced yet").count(), 0, "no review prompt");
 });
 
 test("a malformed goal is refused with 400 and changes nothing", { timeout: 60000 }, async () => {

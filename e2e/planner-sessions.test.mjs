@@ -56,17 +56,25 @@ test("a second session of a goal on the same day is saved, and saving keeps work
   await planFromPhoneSheet(page);
   for (let i = 0; i < 20 && (await liveSessions()) < 2; i++) await page.waitForTimeout(500);
 
-  assert.equal(await page.getByText("Changes could not be synced").count(), 0, "no sync error is shown");
+  assert.equal(await page.getByText("Not synced yet").count(), 0, "no sync error is shown");
   assert.equal(await liveSessions(), 2, "both sessions reached the server");
 
   const other = await phone();
   const seen = (await (await other.request.get(BASE + "/api/assignments")).json()).assignments.filter((a) => a.goalId === goal.id);
   assert.equal(seen.length, 2, "another device sees both sessions");
+
+  // Two on one day used to pause syncing after a reload.
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  assert.equal(await page.getByText("Not synced yet").count(), 0, "still syncing after a reload");
+  await planFromPhoneSheet(page);
+  for (let i = 0; i < 20 && (await liveSessions()) < 3; i++) await page.waitForTimeout(500);
+  assert.equal(await liveSessions(), 3, "the next change is saved too");
 });
 
 test("on a phone the date stays at the top while scrolling, and + can start a new goal", { timeout: 60000 }, async () => {
   const page = await phone();
-  await page.goto(BASE + "/planner?view=day");
+  await page.goto(BASE + "/planner?view=week");
   await page.getByRole("button", { name: "Add something" }).waitFor();
   await page.evaluate(() => window.scrollTo(0, 700));
   const tops = await page.evaluate(() => ["[data-page-bar]", 'nav[aria-label="Main navigation"]'].map(q => Math.round(document.querySelector(q).getBoundingClientRect().bottom)));
@@ -76,4 +84,26 @@ test("on a phone the date stays at the top while scrolling, and + can start a ne
   await page.getByRole("button", { name: /^New goal/ }).click();
   await page.waitForURL(/\/goals/);
   await page.getByRole("heading", { name: "New goal" }).waitFor();
+});
+
+test("a day on a phone fills the screen, and goals and notes open over it", { timeout: 60000 }, async () => {
+  const page = await phone();
+  await page.goto(BASE + "/planner?view=day");
+  await page.waitForLoadState("networkidle");
+  const box = await page.locator("[data-day-timeline]").boundingBox();
+  assert.ok(box.y < 320 && box.height > 400, `the timeline is the page (${box.y}, ${box.height})`);
+  await page.getByRole("button", { name: /^Goals, / }).click();
+  const goals = page.getByRole("dialog", { name: "Today’s goals" });
+  await goals.getByRole("button", { name: "+ Add one-off task" }).click();
+  await goals.getByPlaceholder("Quick task for today…").fill("Buy candles");
+  await page.keyboard.press("Enter");
+  await goals.getByText("Buy candles").first().waitFor();
+  await goals.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Notes", exact: true }).click();
+  await page.getByLabel("Daily notes").fill("Call the caterer");
+  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Notes, something written" }).click();
+  await page.getByRole("button", { name: "All notes" }).click();
+  await page.getByRole("dialog", { name: "All notes" }).getByRole("button", { name: /Call the caterer/ }).click();
+  assert.equal(await page.getByLabel("Daily notes").inputValue(), "Call the caterer");
 });

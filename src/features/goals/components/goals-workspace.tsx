@@ -12,7 +12,7 @@ import { Drawer } from "@/components/ui/drawer";
 import { GoalRow } from "@/features/goals/components/goal-row";
 import { SyncPausedBanner } from "./sync-paused-banner";
 import { ManageGoals, remember } from "./manage-goals";
-import { backup, weeklyDates, exempt, type HistoryState } from "../lib/history-edits";
+import { backup, currentWeekly, isOnceAWeek, type HistoryState } from "../lib/history-edits";
 import { GoalDetails } from "@/features/goals/components/goal-details";
 import { resolveLocation } from "@/features/calendar/lib/locations";
 import { computeDayZmanim } from "@/features/calendar/lib/zmanim";
@@ -21,33 +21,14 @@ import { getGoalOccurrenceDateForPlannerDate } from "@/features/calendar/lib/goa
 import { fastYearProgress } from "@/features/goals/lib/fast-days";
 import { FAST_GOAL_ID, isGoalApplicableOnDate } from "@/features/goals/lib/goal-applicability";
 import { NewGoalForm } from "@/features/goals/components/new-goal-form";
-import { ProjectGoalCard } from "@/features/goals/components/project-goal-card";
 import type { Milestone } from "@/features/goals/types/goal";
-import {
-  computeRollupProgress,
-  computeCrossperiodProgress,
-  buildExcludedDates,
-  getPeriodBoundsForCadence,
-  getPeriodBoundsForCadenceAndDate,
-} from "@/features/goals/lib/goal-progress";
-import { endOfWeek, parseIsoDate, startOfDay, startOfWeek, toIsoDate } from "@/lib/date";
-import {
-  GOALS_STORAGE_UPDATED_EVENT,
-  loadGoals,
-  saveGoals,
-  type GoalsStorageUpdatedDetail,
-} from "@/features/goals/lib/goal-store";
-import {
-  DAY_ASSIGNMENTS_STORAGE_UPDATED_EVENT,
-  loadDayAssignments,
-  saveDayAssignments,
-  getPersistableDayAssignments,
-  type DayAssignmentsStorageUpdatedDetail,
-  type DayAssignment,
-} from "@/features/planner/lib/day-assignment-store";
+import { computeRollupProgress, computeCrossperiodProgress, buildExcludedDates } from "@/features/goals/lib/goal-progress";
+import { endOfWeek, parseIsoDate, startOfDay, startOfWeek, toIsoDate, dayText } from "@/lib/date";
+import { saveDayAssignments } from "@/features/planner/lib/day-assignment-store";
 import { materializePlannerWeekAssignments } from "@/features/planner/lib/materialize-goal-assignments";
+import { dayAmount, setDayAmount } from "@/features/goals/lib/day-amount";
+import { updateParentProgress } from "@/features/goals/lib/goal-mutations";
 import { setBinaryCompletion,isBinaryOccurrenceComplete } from "@/features/goals/lib/goal-completion";
-import { getAssignmentOccurrenceDate } from "@/features/calendar/lib/goal-day";
 import { getDailyBacklogEntries } from "@/features/goals/lib/daily-backlog";
 import type { Goal, GoalCadence } from "@/features/goals/types/goal";
 import type { RollupProgress } from "@/features/goals/lib/goal-progress";
@@ -100,7 +81,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
   const {prefs:devicePrefs,ready:deviceReady}=useDevicePreferences(storageScope);
   useEffect(()=>{if(!deviceReady||initialOpenCadence)return;setSection(devicePrefs.goalsStartView);setCollapsedGroups(devicePrefs.collapseLongTermGoals?{weekly:true,monthly:true,yearly:true,seasonal:true,"one-time":true,project:true}:{});},[deviceReady,storageScope,initialOpenCadence]);
   const { preferences, updatePreference } = useCalendarPreferences(initialPreferences, storageScope);
-  const { goals, setGoals, dayAssignments, setDayAssignments, storageLoaded,serverHydrated,syncError,retrySync,review,resolve } = useGoalsSync(storageScope);
+  const { goals, setGoals, dayAssignments, setDayAssignments, storageLoaded,serverHydrated,syncError,retrySync } = useGoalsSync(storageScope);
 
   useEffect(() => {
     if (!initialOpenCadence) return;
@@ -236,11 +217,23 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
 
   function applyBinary(goal:Goal,dates:string[],completed:boolean,plannerDate:string) {
     const time=clock.getHours().toString().padStart(2,"0")+":"+clock.getMinutes().toString().padStart(2,"0");
-    const result=setBinaryCompletion(goal,dayAssignments,dates,completed,plannerDate,goal.id===FAST_GOAL_ID ? undefined : time,()=>crypto.randomUUID());
+    const result=setBinaryCompletion(goal,dayAssignments,dates,completed,plannerDate,goal.id===FAST_GOAL_ID||(isOnceAWeek(goal)&&plannerDate!==todayIso) ? undefined : time,()=>crypto.randomUUID());
     if(!result){window.alert("This date already has another occurrence. Open the calendar to edit it.");return;}
     setGoals(prev=>prev.map(g=>g.id===goal.id?result.goal:g));
     setDayAssignments(result.assignments);
     saveDayAssignments(storageScope,result.assignments);
+  }
+
+  function handleDayAmount(goal: Goal, date: string, amount: number) {
+    const time = `${String(clock.getHours()).padStart(2, "0")}:${String(clock.getMinutes()).padStart(2, "0")}`;
+    const change = amount - dayAmount(goal, dayAssignments, date);
+    const result = setDayAmount(goal, dayAssignments, date, todayIso, amount, time);
+    setGoals(prev => {
+      const next = prev.map(g => g.id === goal.id ? result.goal : g);
+      return goal.parentGoalId ? updateParentProgress(next, goal.parentGoalId, change) : next;
+    });
+    setDayAssignments(result.rows);
+    saveDayAssignments(storageScope, result.rows);
   }
 
   function handleToggleDate(id:string,isoDate:string) {
@@ -255,38 +248,6 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
       if(state!=="active"&&!window.confirm("This is outside the goal's time window. Record completion anyway?"))return;
     }
     applyBinary(goal,[isoDate],completed,isoDate===currentDate?todayIso:isoDate);
-  }
-
-  function handleKillStreakAction(
-    goal: Goal,
-    action: "forgive" | "backlog" | "track-failure" | "kill-streak" | "start-again" | "false-accusation",
-    viewCadence: GoalCadence = activeFilter === "seasonal" ? goal.cadence : activeFilter,
-  ) {
-    const { start, end } = getPeriodBoundsForCadence(viewCadence);
-    setGoals((prev) =>
-      prev.map((g) => {
-        if (g.id !== goal.id) return g;
-        switch (action) {
-          case "forgive":
-            return { ...g, onMiss: "ignore" as const, carryover: "drop" as const };
-          case "backlog": {
-            const rollup = computeRollupProgress(g, start, end, today, dayAssignments);
-            const missed = Math.max(0, rollup.elapsed - (g.current ?? 0));
-            return { ...g, onMiss: "track" as const, carryover: "backlog" as const, backlog: (g.backlog ?? 0) + missed };
-          }
-          case "track-failure":
-            return { ...g, onMiss: "track" as const, carryover: "drop" as const };
-          case "kill-streak":
-            return { ...g, status: "killed" as const };
-          case "start-again":
-            return { ...g, status: "ongoing" as const, startDate: todayIso };
-          case "false-accusation":
-            return { ...g, current: (g.current ?? 0) + 1 };
-          default:
-            return g;
-        }
-      }),
-    );
   }
 
   function handleReviveGoal(id: string) {
@@ -360,19 +321,28 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
   const fastYear = detailGoal?.id === FAST_GOAL_ID ? fastYearProgress(detailGoal, dayAssignments, today) : null;
   const location=resolveLocation(preferences);
   const todayZmanim=location?computeDayZmanim(today,location,preferences.timeFormat):null;
+  function isDueOn(goal: Goal, date: string) {
+    const excludedByGoal=new Map([[goal.id,buildExcludedDates(today,endOfWeek(today),goal.excludes?.categories??[],goal.excludes?.individual??[])]]);
+    return isGoalApplicableOnDate(goal,date,{mode:"auto",excludedByGoal});
+  }
   function dailyStatus(goal:Goal):string|undefined {
     if(goal.cadence!=="daily"||goal.status!=="ongoing"||goal.type!=="binary") return undefined;
     const date=getGoalOccurrenceDateForPlannerDate(goal,today,{now:clock,zmanim:todayZmanim});
     if(isBinaryOccurrenceComplete(goal,dayAssignments,date)) return "Done today";
-    const excludedByGoal=new Map([[goal.id,buildExcludedDates(today,endOfWeek(today),goal.excludes?.categories??[],goal.excludes?.individual??[])]]);
-    if(!isGoalApplicableOnDate(goal,date,{mode:"auto",excludedByGoal}))return "Not scheduled today";
+    if(!isDueOn(goal,date))return "Not scheduled today";
     if((goal.startsAt||goal.expiresAt)&&!todayZmanim)return "Time window · set location";
     const state=getGoalTimeStateForNow(goal,todayZmanim??undefined,true,clock);
     return state==="not-yet"?"Upcoming today":state==="expired"?"Time window ended":"Available now";
   }
   function groupProgress(group: {goals:Goal[]}) {
     const eligible=group.goals.filter(g=>g.status==="ongoing"&&(!g.startDate||g.startDate<=todayIso)&&(!g.endDate||g.endDate>=todayIso)&&!["project","one-time"].includes(g.cadence));
-    const progress=eligible.map(g=>g.endDate?getSeasonalProgress(g):getRollupProgress(g,g.cadence)).filter(p=>p&&p.total>0);
+    const progress=eligible.map(g=>{
+      if(g.endDate)return getSeasonalProgress(g);
+      if(!isOnceAWeek(g))return getRollupProgress(g,g.cadence);
+      // Counts the same day as its row, so the two can't disagree.
+      const date=currentWeekly(g,today);
+      return {total:date?1:0,done:date&&isBinaryOccurrenceComplete(g,dayAssignments,date)?1:0};
+    }).filter(p=>p.total>0);
     const done=progress.filter(p=>p.done>=p.total).length;
     return {done,total:progress.length};
   }
@@ -385,30 +355,34 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
         detailOverride={progress.year + " · " + progress.done + " of " + progress.total + " fasts recorded"}
         onOpen={() => setDetailGoalId(goal.id)} onDelete={() => handleDelete(goal.id)} />;
     }
-    if(goal.cadence==="weekly" && goal.activeDays?.length===1 && goal.type==="binary"){
-      const dates=weeklyDates(goal,today,0).filter(d=>(!goal.startDate||d>=goal.startDate)&&(!goal.endDate||d<=goal.endDate)&&!exempt(goal,d));
-      const count=dates.filter(d=>isBinaryOccurrenceComplete(goal,dayAssignments,d)).length;
-      return <GoalRow key={goal.id} goal={goal} showMenu showStreaks={false}
-        detailOverride={goal.activeDays[0]+" · "+count+" of "+dates.length+" recorded"}
-        doneOverride={dates.length>0&&count===dates.length}
-        rollupProgress={{total:dates.length,done:count,elapsed:dates.length,missed:0}}
-        onOpen={()=>setDetailGoalId(goal.id)} onEdit={()=>handleEdit(goal)} onDelete={()=>handleDelete(goal.id)}/>;
+    if (isOnceAWeek(goal) && goal.status === "ongoing") {
+      const date = currentWeekly(goal, today);
+      const done = !!date && isBinaryOccurrenceComplete(goal, dayAssignments, date);
+      return <GoalRow key={goal.id} goal={goal} showMenu showStreaks={false} doneOverride={done} occurrenceDate={date}
+        detailOverride={!date ? `Every ${goal.activeDays![0]}` : done ? `Done ${dayText(date)}` : date === todayIso ? "Today" : `Not recorded · ${dayText(date)}`}
+        onToggleDate={date ? day => handleToggleDate(goal.id, day) : undefined}
+        onOpen={() => setDetailGoalId(goal.id)} onEdit={() => handleEdit(goal)} onDelete={() => handleDelete(goal.id)} />;
     }
     const status=dailyStatus(goal);
     const upcoming = !!goal.startDate && goal.startDate>occurrence;
     const actionable = goal.status==="ongoing" && !upcoming && (!goal.endDate || goal.endDate>=occurrence);
+    // "Twice a day" is counted right here. Goals with a time window, or for a week or month, still go to the calendar.
+    const target = goal.target ?? 1;
+    const countToday = actionable && goal.type === "quantified" && goal.cadence === "daily" && !goal.startsAt && !goal.expiresAt && isDueOn(goal, occurrence);
+    const doneToday = countToday ? dayAmount(goal, dayAssignments, occurrence) : 0;
+    const unit = goal.targetUnit ? " " + goal.targetUnit.toLowerCase() : "";
     return <GoalRow showStreaks={devicePrefs.showStreaks} key={goal.id} goal={goal} showMenu
       rollupProgress={goal.endDate ? getSeasonalProgress(goal) : getRollupProgress(goal,goal.cadence)}
-      detailOverride={goal.status!=="ongoing" ? goal.status==="done"?"Completed":"Paused" : upcoming?"Starts "+fmtEndDate(goal.startDate!) : goal.endDate ? fmtDateRange(goal.startDate,goal.endDate) : status}
+      detailOverride={goal.status!=="ongoing" ? goal.status==="done"?"Completed":"Paused" : upcoming?"Starts "+fmtEndDate(goal.startDate!) : goal.endDate ? fmtDateRange(goal.startDate,goal.endDate) : countToday ? (doneToday>=target ? "Done today" : `${doneToday} of ${target}${unit} today`) : status}
       detailReferenceDate={today}
       dailyBacklogEntries={getDailyBacklogEntries(goal,today)}
       onResolveBacklogDate={actionable ? date=>handleToggleDate(goal.id,date) : undefined}
       onOpen={()=>setDetailGoalId(goal.id)} onEdit={()=>handleEdit(goal)} onDelete={()=>handleDelete(goal.id)}
       occurrenceDate={occurrence}
       doneOverride={goal.type==="binary"&&goal.cadence==="daily"?isBinaryOccurrenceComplete(goal,dayAssignments,occurrence):undefined}
-      onLog={actionable&&goal.type==="quantified"?()=>window.location.assign("/planner?view=day&date="+todayIso):undefined}
+      amount={countToday ? {done:doneToday,target,onChange:n=>handleDayAmount(goal,occurrence,n)} : undefined}
+      onLog={actionable&&goal.type==="quantified"&&!countToday?()=>window.location.assign("/planner?view=day&date="+todayIso):undefined}
       onToggleDate={actionable&&goal.type==="binary"&&goal.cadence==="daily"&&status!=="Not scheduled today"?date=>handleToggleDate(goal.id,date):undefined}
-      onKillStreakAction={action=>handleKillStreakAction(goal,action,goal.cadence)}
     />;
   }
   return (
@@ -422,7 +396,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
       <PageBar className="-mx-4 px-4 py-1.5 md:mx-0 md:p-0">
         <SegmentedTabs value={section} onValueChange={next=>{if(next!==section)window.scrollTo({top:0});setSection(next);}} options={[{value:"goals",label:"My goals"},{value:"progress",label:"Progress"}]} size="sm" className="grid w-full grid-cols-2 md:max-w-md"/>
       </PageBar>
-      <SyncPausedBanner syncError={syncError} review={review} resolve={resolve} retrySync={retrySync}/>
+      <SyncPausedBanner syncError={syncError} retrySync={retrySync}/>
       {manage!==null&&serverHydrated&&!syncError&&<ManageGoals scope={storageScope} state={state} today={todayIso} focus={manage} apply={apply} close={()=>setManage(null)} open={g=>{setManage(null);setDetailGoalId(g.id);}}/>}
       {section==="progress" && <div><MobileGoalsProgress showStreaks={devicePrefs.showStreaks} goals={goals} assignments={dayAssignments} loaded={storageLoaded} preferences={preferences} storageScope={storageScope} onOpenGoal={setDetailGoalId} /></div>}
       {section==="goals" && <div className="space-y-2">
