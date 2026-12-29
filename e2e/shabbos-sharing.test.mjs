@@ -72,7 +72,8 @@ test("a wife invites her husband, both change the list, and he leaves with a cop
   await stranger.page.getByRole("link", { name: "I have one, sign in" }).click();
   await signIn(stranger.page, "Someone");
   await stranger.page.getByText(/already used/).waitFor();
-  assert.equal((await api(stranger.page, { action: "end", memberId: husband.user.id })).status, 403, "a stranger can't end it");
+  assert.equal((await api(stranger.page, { action: "end", memberId: husband.user.id })).status, 404, "a stranger can't end it");
+  assert.equal(await db.shabbosShare.count(), 1);
   assert.equal((await api(husband.page, { action: "invite" })).status, 403, "only the person who started it invites");
 
   await husband.page.getByRole("button", { name: "Shared with Rivky" }).click();

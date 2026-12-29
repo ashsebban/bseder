@@ -94,7 +94,10 @@ export async function endShare(userId: string, memberId: string) {
   if (userId !== memberId && userId !== ownerId) throw new ApiRouteError("Only the person who started sharing can do that", 403);
   await db.$transaction(async tx => {
     await lock(tx, [memberId, ownerId]);
-    if (!(await tx.shabbosShare.deleteMany({ where: { memberId, ownerId } })).count) return;
+    if (!(await tx.shabbosShare.deleteMany({ where: { memberId, ownerId } })).count) {
+      if (memberId === userId) return; // Already left.
+      throw new ApiRouteError("Not on this list", 404);
+    }
     for (const plan of await tx.shabbosPlan.findMany({ where: { userId: ownerId }, orderBy: { endsOn: "desc" }, take: 3 })) await write(tx, memberId, plan.endsOn, readPlan(plan.data));
   });
 }
