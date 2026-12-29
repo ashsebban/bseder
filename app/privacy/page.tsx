@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Your account:</strong> name, email, and profile picture if you sign in with Google. Passwords are scrambled so that we can’t read them.</li>
           <li><strong>Your planner:</strong> goals, history, schedule and settings, including whether you chose man or woman, your minhagim, and your calendar location if you save one.</li>
-          <li><strong>Shabbos plans and shopping:</strong> menus, your shopping list and what you bought before, and any guests’ names and notes you type. If you share your plan, the people you invite see and change it, and see your name. Your goals, calendar and notes aren’t shared.</li>
+          <li><strong>Shabbos plans and shopping:</strong> menus, things to do, your shopping list and what you bought before, and any guests’ names and notes you type. If you share your plan, the people you invite see and change it, and see your name. Your goals, calendar and notes aren’t shared.</li>
           <li><strong>Basic records:</strong> when you signed up, signed in and last used Beseder, how you heard about us if you told us, and scrambled codes that limit repeated sign-in attempts.</li>
           <li><strong>Messages you send us:</strong> what you write and the email you give, until we’ve dealt with it and delete it.</li>
         </ul>

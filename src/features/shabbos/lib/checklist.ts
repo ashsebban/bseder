@@ -1,37 +1,24 @@
 import { buildScopedStorageKey } from "../../../lib/user-scoped-browser-storage";
+import type { PlanItem } from "./plan";
 
 const KEY = "beseder.shabbos-checklist.v1";
 const DEFAULT_ITEMS = ["Confirm guests or where you’re eating", "Plan the menu and shop", "Cook and bake", "Set up candles", "Set timers and lights"];
 
-export interface ChecklistItem { id: string; text: string }
-export interface Checklist { items: ChecklistItem[]; doneFor: string; done: string[] }
-
-export function defaultChecklist(): Checklist {
-  return { items: DEFAULT_ITEMS.map((text, i) => ({ id: `default-${i}`, text })), doneFor: "", done: [] };
-}
-
-/** The list stays from week to week; the ticks belong to one Shabbos and clear for the next. */
-export function checklistFor(list: Checklist, blockKey: string): Checklist {
-  return list.doneFor === blockKey ? list : { ...list, doneFor: blockKey, done: [] };
-}
-
-export function loadChecklist(storageScope: string): Checklist {
+/**
+ * The list to begin with. It used to be kept on the device, so one already made here is used; `blockKey` is the
+ * Shabbos its ticks have to be for. After the first change it is saved with the plan.
+ */
+export function firstChecklist(saved: string | null, blockKey: string): PlanItem[] {
   try {
-    const raw: unknown = JSON.parse(window.localStorage.getItem(buildScopedStorageKey(KEY, storageScope)) ?? "null");
-    if (!raw || typeof raw !== "object") return defaultChecklist();
-    const { items, doneFor, done } = raw as Partial<Checklist>;
-    if (!Array.isArray(items)) return defaultChecklist();
-    return {
-      items: items.filter(i => i && typeof i.id === "string" && typeof i.text === "string"),
-      doneFor: typeof doneFor === "string" ? doneFor : "",
-      done: Array.isArray(done) ? done.filter(d => typeof d === "string") : [],
-    };
-  } catch { return defaultChecklist(); }
+    const { items, doneFor, done } = JSON.parse(saved ?? "null") as { items: unknown; doneFor?: unknown; done?: unknown };
+    if (Array.isArray(items)) return items
+      .filter((i): i is { id: string; text: string } => typeof i?.id === "string" && !!i.id && typeof i.text === "string" && !!i.text.trim()).slice(0, 60)
+      .map(i => ({ id: i.id.slice(0, 64), text: i.text.trim().slice(0, 120), done: doneFor === blockKey && Array.isArray(done) && done.includes(i.id) }));
+  } catch { /* Start with the usual ones. */ }
+  return DEFAULT_ITEMS.map((text, i) => ({ id: `default-${i}`, text, done: false }));
 }
-
-export function saveChecklist(storageScope: string, list: Checklist): boolean {
-  try {
-    window.localStorage.setItem(buildScopedStorageKey(KEY, storageScope), JSON.stringify(list));
-    return true;
-  } catch { return false; }
+export function deviceChecklist(storageScope: string, blockKey: string): PlanItem[] {
+  let saved: string | null = null;
+  try { saved = window.localStorage.getItem(buildScopedStorageKey(KEY, storageScope)); } catch { /* Same as none. */ }
+  return firstChecklist(saved, blockKey);
 }

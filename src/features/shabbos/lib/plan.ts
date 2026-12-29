@@ -13,6 +13,8 @@ export const planSchema = z.object({
     dishes: z.array(item).max(40),
   })).max(20),
   shopping: z.array(shoppingItem).max(150),
+  /** Getting ready. The list carries over from the last plan, and its ticks belong to this one. */
+  todo: z.array(item).max(60).optional(),
   /** The stores this family uses. Left out until one is added or removed here; the last list is used until then. */
   stores: z.array(store).max(20).optional(),
   /** Bought before, latest first, to add again with a tap. */
@@ -110,3 +112,5 @@ export function firstList(plans: readonly ShabbosPlan[]): ShabbosPlan {
   const stores = plans.find(p => p.stores)?.stores;
   return { meals: [], shopping: shopping.slice(0, 150), ...(stores ? { stores } : {}) };
 }
+/** Last time's list with the ticks cleared. */
+export const nextTodo = (todo: readonly PlanItem[] | undefined) => todo?.map(i => ({ ...i, done: false }));

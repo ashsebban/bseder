@@ -27,7 +27,8 @@ export function mergePlans(base: ShabbosPlan, mine: ShabbosPlan, theirs: Shabbos
   const byText = (b: { text: string }) => b.text.toLowerCase();
   const mineTexts = new Set(mine.bought?.map(byText));
   const bought = mine.bought && theirs.bought ? [...mine.bought, ...theirs.bought.filter(b => !mineTexts.has(byText(b)))].slice(0, 60) : mine.bought ?? theirs.bought;
-  return { meals, shopping: mergeItems(base.shopping, mine.shopping, theirs.shopping, 150), ...(stores ? { stores } : {}), ...(bought ? { bought } : {}) };
+  const todo = mine.todo && theirs.todo ? mergeItems(base.todo ?? [], mine.todo, theirs.todo, 60) : mine.todo ?? theirs.todo;
+  return { meals, shopping: mergeItems(base.shopping, mine.shopping, theirs.shopping, 150), ...(todo ? { todo } : {}), ...(stores ? { stores } : {}), ...(bought ? { bought } : {}) };
 }
 
 /** Someone joins: what they had is added to the family's plan, without doubles. */
@@ -35,6 +36,7 @@ export function addPlan(family: ShabbosPlan, joining: ShabbosPlan): ShabbosPlan 
   const isNew = (text: string, list: readonly string[]) => !list.some(t => t.toLowerCase() === text.toLowerCase());
   return mergePlans({ meals: [], shopping: [] }, {
     ...joining,
+    todo: family.todo ? undefined : joining.todo, // their way of getting ready stays as it is
     meals: joining.meals.map(m => {
       const now = mealIn(family, m.id);
       return { ...m, guests: m.guests.filter(g => isNew(g.name, now.guests.map(x => x.name))), dishes: m.dishes.filter(d => isNew(d.text, now.dishes.map(x => x.text))) };

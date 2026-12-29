@@ -4,7 +4,7 @@ import { ApiRouteError, readJsonBody, withApiHandler } from "@/lib/api-route";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/require-auth";
 import { mergePlans } from "@/features/shabbos/lib/merge-plan";
-import { firstList, hasFood, isPlanKey, planSchema, SHOPPING } from "@/features/shabbos/lib/plan";
+import { firstList, hasFood, isPlanKey, nextTodo, planSchema, SHOPPING } from "@/features/shabbos/lib/plan";
 import { listKey, planOwner, readPlan, shareState } from "@/features/shabbos/server/sharing";
 
 const MAX_BODY = 400_000;
@@ -25,8 +25,9 @@ export const GET = withApiHandler(async (request) => {
   const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
   // Dates sort before the word, so for the shopping list `earlier` is the newest Shabbos plans.
   const start = endsOn === SHOPPING && !current ? firstList(before.filter((_, i) => earlier[i]!.endsOn >= yesterday)) : readPlan(current?.data);
+  const todo = start.todo ?? (endsOn === SHOPPING ? undefined : nextTodo(before.find(p => p.todo)?.todo));
   return NextResponse.json({
-    plan: start, revision: current?.revision ?? 0, list: listKey(userId),
+    plan: { ...start, todo }, revision: current?.revision ?? 0, list: listKey(userId),
     previous: before.find(hasFood) ?? null,
     stores: before.find(p => p.stores)?.stores ?? [],
     sharedWith: others,
