@@ -7,8 +7,8 @@ import { EMPTY_PLAN, type ShabbosPlan } from "./plan";
 
 interface Loaded { plan: ShabbosPlan; revision: number; list: string; previous: ShabbosPlan | null; stores: string[]; sharedWith: string[] }
 export type SaveState = "saved" | "saving" | "failed";
-/** How often a shared plan looks for the other person's changes while it is open. */
-const LOOK_EVERY = 8_000;
+/** How often an open plan looks for changes made elsewhere: often if it is shared, and now and then in case someone just joined. */
+const LOOK_EVERY = { shared: 8_000, alone: 30_000 };
 
 /** Loads the plan for one Shabbos or Yom Tov and saves each change a moment after it is made. */
 export function useShabbosPlan(date: string | null) {
@@ -47,11 +47,12 @@ export function useShabbosPlan(date: string | null) {
     pending.current = null;
     const { plan: base, revision, list } = agreed.current;
     try {
-      const saved = await fetchApi<{ revision: number; plan: ShabbosPlan }>("/api/shabbos-plan", {
+      const saved = await fetchApi<{ revision: number; plan: ShabbosPlan; sharedWith: string[] }>("/api/shabbos-plan", {
         method: "PUT", keepalive, body: JSON.stringify({ date, plan: sending, base, revision, list }),
       });
       agreed.current = { plan: saved.plan, revision: saved.revision, list };
       busy.current = false;
+      setSharedWith(saved.sharedWith);
       const newer = pending.current as ShabbosPlan | null;
       if (newer) {
         const both = mergePlans(sending, newer, saved.plan);
@@ -100,8 +101,7 @@ export function useShabbosPlan(date: string | null) {
 
   const isShared = sharedWith.length > 0;
   useEffect(() => {
-    if (!isShared) return;
-    const look = setInterval(() => { if (document.visibilityState === "visible" && !pending.current && !busy.current) load().catch(() => {}); }, LOOK_EVERY);
+    const look = setInterval(() => { if (document.visibilityState === "visible" && !pending.current && !busy.current) load().catch(() => {}); }, isShared ? LOOK_EVERY.shared : LOOK_EVERY.alone);
     return () => clearInterval(look);
   }, [isShared, load]);
 

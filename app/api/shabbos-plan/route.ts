@@ -8,6 +8,7 @@ import { hasFood, isPlanDate, planSchema } from "@/features/shabbos/lib/plan";
 import { listKey, planOwner, readPlan, shareState } from "@/features/shabbos/server/sharing";
 
 const MAX_BODY = 400_000;
+const sharedWith = async (userId: string) => (await shareState(userId)).people.filter(p => !p.you).map(p => p.name);
 
 /** The plan for the Shabbos or Yom Tov ending on `date`, and the last one before it with food in it. */
 export const GET = withApiHandler(async (request) => {
@@ -15,17 +16,17 @@ export const GET = withApiHandler(async (request) => {
   const endsOn = new URL(request.url).searchParams.get("date");
   if (!isPlanDate(endsOn)) throw new ApiRouteError("Invalid date", 400);
   const userId = await planOwner(user.id);
-  const [current, earlier, share] = await Promise.all([
+  const [current, earlier, others] = await Promise.all([
     db.shabbosPlan.findUnique({ where: { userId_endsOn: { userId, endsOn } } }),
     db.shabbosPlan.findMany({ where: { userId, endsOn: { lt: endsOn } }, orderBy: { endsOn: "desc" }, take: 6 }),
-    shareState(user.id),
+    sharedWith(user.id),
   ]);
   const before = earlier.map(e => readPlan(e.data));
   return NextResponse.json({
     plan: readPlan(current?.data), revision: current?.revision ?? 0, list: listKey(userId),
     previous: before.find(hasFood) ?? null,
     stores: before.find(p => p.stores)?.stores ?? [],
-    sharedWith: share.people.filter(p => !p.you).map(p => p.name),
+    sharedWith: others,
   });
 }, { label: "api/shabbos-plan GET" });
 
@@ -58,7 +59,7 @@ export const PUT = withApiHandler(async (request) => {
         throw error;
       }
     }
-    return NextResponse.json({ revision: now + 1, plan });
+    return NextResponse.json({ revision: now + 1, plan, sharedWith: await sharedWith(user.id) });
   }
   throw new ApiRouteError("Plan changed elsewhere", 409);
 }, { label: "api/shabbos-plan PUT", maxBodyBytes: MAX_BODY });
