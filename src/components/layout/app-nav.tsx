@@ -16,7 +16,7 @@ import { LichterScene } from "@/components/layout/lichter-scene";
 import { ChallahScene } from "@/components/layout/challah-scene";
 import { HavdalahScene } from "@/components/layout/havdalah-scene";
 import { KiddushScene } from "@/components/layout/kiddush-scene";
-import { PendingInvite } from "@/features/shabbos/components/pending-invite";
+import { PendingInvite } from "@/components/layout/pending-invite";
 import { SeasonLandscape } from "@/components/layout/season-landscape";
 import { AppearanceModeToggle, cycleAppearanceTheme } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";

@@ -44,6 +44,8 @@ model User {
   shabbosShare   ShabbosShare?  @relation("ShareMember")
   shabbosMembers ShabbosShare[] @relation("ShareOwner")
   shabbosInvite  ShabbosInvite?
+  chavrusas      Chavrusa[] @relation("ChavrusaOwner")
+  chavrusasWith  Chavrusa[] @relation("ChavrusaPartner")
   googleCalendar GoogleCalendarLink?
 
   @@index([deletedAt])
@@ -109,6 +111,76 @@ model ShabbosInvite {
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   @@map("shabbos_invites")
+}
+
+// Two people learning together. Each of them also gets an ordinary goal and calendar entries, written from this by
+// chavrusas/server. Days and times here are in `timeZone`; each person sees them in their own.
+model Chavrusa {
+  id          String  @id @default(uuid()) @db.Char(36)
+  ownerId     String  @db.Char(36)
+  ownerZone   String  @db.VarChar(64)
+  // Empty until the other person joins with the invite.
+  partnerId   String? @db.Char(36)
+  partnerZone String? @db.VarChar(64)
+  // What the owner calls them. Used until they join.
+  partnerName String  @db.VarChar(60)
+
+  subject    String @db.VarChar(80)
+  unit       String @db.VarChar(20)
+  perSession Int
+  // How much there is in all, if it has an end, and how much was learned before it was added here.
+  total      Int?
+  already    Int    @default(0)
+
+  // [{ day: 0-6, time: "20:00" }]
+  slots        Json
+  minutes      Int
+  timeZone     String  @db.VarChar(64)
+  startsOn     String  @db.Char(10)
+  // Sessions are written out up to this day.
+  plannedUntil String? @db.Char(10)
+
+  // "active" | "finished"
+  status     String  @default("active") @db.VarChar(10)
+  finishedOn String? @db.Char(10)
+  siyumOn    String? @db.Char(10)
+  siyumTime  String? @db.Char(5)
+
+  // Only a scrambled copy of the invite is kept.
+  inviteHash  String?   @unique @db.Char(64)
+  inviteUntil DateTime?
+  createdAt   DateTime  @default(now())
+
+  owner    User              @relation("ChavrusaOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  partner  User?             @relation("ChavrusaPartner", fields: [partnerId], references: [id], onDelete: SetNull)
+  sessions ChavrusaSession[]
+
+  @@index([ownerId])
+  @@index([partnerId])
+  @@map("chavrusas")
+}
+
+model ChavrusaSession {
+  id         String @id @default(uuid()) @db.Char(36)
+  chavrusaId String @db.Char(36)
+  // The day it was planned for, which it keeps when it moves, so it isn't planned twice. "x-…" for one added by hand.
+  slot       String @db.VarChar(16)
+  date       String @db.Char(10)
+  time       String @db.Char(5)
+  minutes    Int
+  // "planned" | "done" | "skipped"
+  status     String @default("planned") @db.VarChar(10)
+  amount     Int?
+  // Someone asked to move it here.
+  askDate    String? @db.Char(10)
+  askTime    String? @db.Char(5)
+  askBy      String? @db.Char(36)
+
+  chavrusa Chavrusa @relation(fields: [chavrusaId], references: [id], onDelete: Cascade)
+
+  @@unique([chavrusaId, slot])
+  @@index([chavrusaId, date])
+  @@map("chavrusa_sessions")
 }
 
 // ─── NextAuth: OAuth Accounts ─────────────────────────────────────────────────

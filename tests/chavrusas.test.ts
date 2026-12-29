@@ -1,0 +1,42 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { convert, isZone, plannedDays, slotsIn } from "../src/features/chavrusas/lib/when";
+import { detailsSchema, lengthText, MASECHTOS, masechtaTotal, progress, upTo, type Session } from "../src/features/chavrusas/lib/learning";
+
+const NY = "America/New_York", JLM = "Asia/Jerusalem";
+test("each person sees the time on their own clock, also when the clocks change", () => {
+  assert.deepEqual(convert({ date: "2026-12-30", time: "20:00" }, NY, JLM), { date: "2026-12-31", time: "03:00" });
+  assert.deepEqual(convert({ date: "2026-12-31", time: "03:00" }, JLM, NY), { date: "2026-12-30", time: "20:00" });
+  assert.deepEqual(convert({ date: "2027-03-16", time: "13:00" }, NY, JLM), { date: "2027-03-16", time: "19:00" }, "America changes first, so for two weeks it's six hours");
+  assert.deepEqual(convert({ date: "2027-03-14", time: "02:30" }, NY, NY), { date: "2027-03-14", time: "02:30" });
+  assert.deepEqual(slotsIn([{ day: 6, time: "20:30" }, { day: 1, time: "09:00" }], NY, JLM, "2026-12-29"), [{ day: 0, time: "03:30" }, { day: 1, time: "16:00" }]);
+  assert.deepEqual([isZone(NY), isZone("Mars/Base"), isZone(""), isZone(null)], [true, false, false, false]);
+});
+test("weekly times become days", () => {
+  assert.deepEqual(plannedDays([{ day: 2, time: "20:00" }, { day: 0, time: "09:00" }], "2026-12-29", "2027-01-05"), [{ date: "2026-12-29", time: "20:00" }, { date: "2027-01-03", time: "09:00" }, { date: "2027-01-05", time: "20:00" }]);
+});
+test("how much there is in a masechta, and where you're up to", () => {
+  assert.equal(masechtaTotal("Makkos", "daf"), 23);
+  assert.equal(masechtaTotal("Makkos", "amud"), 46); // 2a to 24b
+  assert.equal(masechtaTotal("Berachos", "amud"), 125); // 2a to 64a
+  assert.equal(masechtaTotal("Tanya", "amud"), null);
+  assert.deepEqual([0, 1, 2, 45, 46].map(n => upTo("Makkos", "amud", n)), ["2a", "2b", "3a", "24b", null]);
+  assert.equal(upTo("Makkos", "daf", 7), "daf 9");
+  for (const name of Object.keys(MASECHTOS)) assert.ok(masechtaTotal(name, "amud")! > 20, name);
+});
+const session = (date: string, amount: number | null, minutes = 45): Session => ({ id: date, date, time: "20:00", minutes, status: amount ? "done" : "planned", amount, theirs: null, ask: null });
+test("the finish date goes by the plan at first, then by what really happens", () => {
+  const c = { already: 10, total: 46, perSession: 2, slots: [{ day: 0, time: "20:00" }, { day: 2, time: "20:00" }], startsOn: "2026-12-29", sessions: [session("2026-12-29", 4), session("2027-01-03", null)] };
+  const start = progress(c, "2026-12-29");
+  assert.deepEqual([start.learned, start.left, start.times, start.minutes, start.finishesOn], [14, 32, 1, 45, "2027-02-23"]);
+  const slow = progress({ ...c, sessions: [session("2027-02-01", 2), session("2027-02-08", 2)] }, "2027-02-10");
+  assert.equal(slow.finishesOn, "2027-09-22", "one a week, not four");
+  assert.equal(progress({ ...c, total: null }, "2026-12-29").finishesOn, null);
+  assert.equal(progress({ ...c, sessions: [session("2026-12-29", 36)] }, "2026-12-29").left, 0);
+  assert.deepEqual([lengthText(45), lengthText(60), lengthText(135)], ["45 min", "1 hour", "2 hours 15 min"]);
+});
+test("a setup that makes no sense is refused", () => {
+  const good = { partnerName: "David", subject: "Makkos", unit: "amud", perSession: 1, total: 46, already: 0, slots: [{ day: 0, time: "20:00" }], minutes: 45 };
+  assert.equal(detailsSchema.safeParse(good).success, true);
+  for (const bad of [{ partnerName: " " }, { unit: "constructor" }, { perSession: 0 }, { already: 46 }, { slots: [] }, { slots: [{ day: 0, time: "24:00" }] }, { slots: [{ day: 0, time: "20:00" }, { day: 0, time: "21:00" }] }, { minutes: 0 }]) assert.equal(detailsSchema.safeParse({ ...good, ...bad }).success, false, JSON.stringify(bad));
+});
