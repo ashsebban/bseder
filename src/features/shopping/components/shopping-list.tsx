@@ -24,7 +24,7 @@ export function ShoppingList({ plan, saved, update }: Props) {
   const left = (name?: string) => plan.shopping.filter(i => !i.done && (!name || i.store === name)).length;
 
   const list = (items: ShoppingItem[]) => (
-    <TickList onToggle={id => set(plan.shopping.map(i => i.id === id ? { ...i, done: !i.done } : i))} onRemove={id => set(plan.shopping.filter(i => i.id !== id))}
+    <TickList onToggle={id => set(plan.shopping.map(i => i.id === id ? { ...i, done: !i.done } : i))} onRename={(id, text) => set(plan.shopping.map(i => i.id === id ? { ...i, text } : i))} onRemove={id => set(plan.shopping.filter(i => i.id !== id))}
       items={items.map(i => ({ ...i, fresh: saved.fresh.has(i.id), action: !i.done && stores.length > 0 && (
         <StorePicker item={i} stores={stores} onPick={name => set(plan.shopping.map(x => x.id === i.id ? { ...x, store: name } : x))} />
       ) }))} />

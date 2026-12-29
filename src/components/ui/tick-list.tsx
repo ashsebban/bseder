@@ -1,25 +1,32 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Check, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "./button";
 
 export interface TickItem { id: string; text: string; done: boolean; /** Can't be removed. */ fixed?: boolean; /** Shown under it. */ more?: ReactNode; /** A small control beside the X. */ action?: ReactNode; /** Someone else just added or changed it. */ fresh?: boolean }
 
-/** Things to tick off: getting ready for Shabbos, a menu, shopping, the admin's to-dos. */
-export function TickList({ items, onToggle, onRemove }: { items: TickItem[]; onToggle: (id: string) => void; onRemove?: (id: string) => void }) {
+/**
+ * Things to tick off: getting ready for Shabbos, a menu, shopping, the admin's to-dos.
+ * With onRename, the box ticks and the words open for editing. Without it, the whole line ticks.
+ */
+export function TickList({ items, onToggle, onRename, onRemove }: { items: TickItem[]; onToggle: (id: string) => void; onRename?: (id: string, text: string) => void; onRemove?: (id: string) => void }) {
+  const [editing, setEditing] = useState<string | null>(null);
   if (!items.length) return null;
   return (
     <ul className="divide-y divide-line/60">
       {items.map(({ id, text, done, fixed, more, action, fresh }) => (
         <li key={id} className={cn("transition-colors duration-700 motion-reduce:transition-none", fresh && "rounded-lg bg-info/15")}>
           <div className="flex items-start">
-            <label className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-start gap-3 py-3 text-base leading-6">
-              <input type="checkbox" checked={done} onChange={() => onToggle(id)} className="peer sr-only" />
+            <label className={cn("flex min-h-12 cursor-pointer items-start gap-3 py-3 text-base leading-6", onRename ? "-ms-2 shrink-0 pe-3 ps-2" : "min-w-0 flex-1")}>
+              <input type="checkbox" aria-label={text} checked={done} onChange={() => onToggle(id)} className="peer sr-only" />
               <span aria-hidden="true" className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-md border peer-focus-visible:ring-2 peer-focus-visible:ring-brand", done ? "border-success bg-success text-onSuccess" : "border-line-strong")}>{done && <Check className="h-4 w-4" />}</span>
-              <span className={cn("min-w-0 break-words", done ? "text-text-muted line-through" : "text-text")}>{text}</span>
+              {!onRename && <span className={cn("min-w-0 break-words", done ? "text-text-muted line-through" : "text-text")}>{text}</span>}
             </label>
+            {onRename && (editing === id
+              ? <Rename text={text} onDone={next => { setEditing(null); if (next && next !== text) onRename(id, next); }} />
+              : <button type="button" title="Edit" onClick={() => setEditing(id)} className={cn("min-h-12 min-w-0 flex-1 break-words rounded-lg py-3 text-left text-base leading-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", done ? "text-text-muted line-through" : "text-text")}>{text}</button>)}
             {action}
             {onRemove && !fixed && <RemoveButton what={text} onClick={() => onRemove(id)} />}
           </div>
@@ -27,6 +34,19 @@ export function TickList({ items, onToggle, onRemove }: { items: TickItem[]; onT
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Enter or tapping away keeps the change. Escape, or leaving it empty, puts the old words back. */
+function Rename({ text, onDone }: { text: string; onDone: (next: string | null) => void }) {
+  const [next, setNext] = useState(text);
+  const ended = useRef(false);
+  const end = (value: string | null) => { if (!ended.current) { ended.current = true; onDone(value); } };
+  return (
+    <form className="min-w-0 flex-1 py-0.5" onSubmit={e => { e.preventDefault(); end(next.trim()); }}>
+      <input autoFocus aria-label={`Edit ${text}`} maxLength={120} enterKeyHint="done" value={next} onChange={e => setNext(e.target.value)} onBlur={() => end(next.trim())} onKeyDown={e => { if (e.key === "Escape") end(null); }}
+        className="-ms-2 min-h-11 w-full rounded-lg border border-brand bg-surface px-2 text-base text-text focus:outline-none focus:ring-2 focus:ring-brand" />
+    </form>
   );
 }
 

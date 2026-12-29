@@ -117,7 +117,7 @@ function OpenMeal({ meal, now, fresh, onChange }: { meal: Meal; now: PlanMeal; f
                   ? <button type="button" aria-label={`Another for ${name}`} onClick={() => setAdding(name)} className="flex min-h-12 items-center gap-1 self-start rounded-lg text-left text-base font-semibold leading-6 text-text">{name}<Plus className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" /></button>
                   : <div className="py-3 text-base font-semibold leading-6 text-text">{name}</div>}
                 <div>
-                  <TickList items={dishes.map(d => ({ ...d, fresh: fresh.has(d.id) }))} onToggle={id => setDishes(flip(now.dishes, id))} onRemove={id => setDishes(now.dishes.filter(d => d.id !== id))} />
+                  <TickList items={dishes.map(d => ({ ...d, fresh: fresh.has(d.id) }))} onToggle={id => setDishes(flip(now.dishes, id))} onRename={(id, text) => setDishes(now.dishes.map(d => d.id === id ? { ...d, text, ...(course ? { course } : {}) } : d))} onRemove={id => setDishes(now.dishes.filter(d => d.id !== id))} />
                   {!isFull && isAdding && <AddLine key={name} label={course ? `Add to ${course}` : "Add another dish"} placeholder={course ? "Add" : "Anything else"} autoFocus={dishes.length > 0} onLeave={() => setAdding(null)}
                         onAdd={text => setDishes([...now.dishes, { ...newItem(text), ...(course ? { course } : {}) }])} />}
                 </div>
@@ -141,7 +141,7 @@ function PrepList({ plan, update, fresh, setHere }: Omit<PartProps, "meals"> & P
         <h2 className="text-base font-bold text-text">Getting ready</h2>
         {items.length > 0 && <p className="text-sm tabular-nums text-text-muted">{items.filter(i => i.done).length} of {items.length}</p>}
       </div>
-      <TickList items={items.map(i => ({ ...i, fresh: fresh.has(i.id) }))} onToggle={id => set(flip(items, id))} onRemove={id => set(items.filter(i => i.id !== id))} />
+      <TickList items={items.map(i => ({ ...i, fresh: fresh.has(i.id) }))} onToggle={id => set(flip(items, id))} onRename={(id, text) => set(items.map(i => i.id === id ? { ...i, text } : i))} onRemove={id => set(items.filter(i => i.id !== id))} />
       <AddBox label="Add something to do" placeholder="Add something" full={items.length >= 60} onAdd={text => set([...items, newItem(text)])} />
       <p className="mt-3 text-xs leading-relaxed text-text-muted">The list stays from week to week. The ticks clear after each Shabbos or Yom Tov.</p>
     </Card>
