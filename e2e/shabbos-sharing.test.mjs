@@ -54,7 +54,7 @@ test("a wife invites her husband, both change the list, and he leaves with a cop
 
   // He isn't signed in when he opens it, and is brought back to it afterwards.
   await husband.page.goto(link);
-  assert.equal(new URL(husband.page.url()).hash, "", "the invite leaves the address bar");
+  await husband.page.waitForFunction(() => !location.hash, null, { timeout: 15000 }); // the invite leaves the address bar
   await husband.page.getByRole("link", { name: "I have one, sign in" }).click();
   await signIn(husband.page, "Dovid");
   await husband.page.getByRole("heading", { name: "Plan Shabbos with Rivky" }).waitFor();
