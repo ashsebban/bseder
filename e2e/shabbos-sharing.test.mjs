@@ -37,14 +37,14 @@ async function until(check, what) {
   for (let i = 0; i < 60; i += 1) { if (await check()) return; await new Promise(r => setTimeout(r, 250)); }
   assert.fail(what);
 }
-const list = async (userId) => ((await db.shabbosPlan.findFirst({ where: { userId }, orderBy: { endsOn: "desc" } }))?.data.shopping ?? []).map(i => i.text).sort();
+const list = async (userId) => ((await db.shabbosPlan.findFirst({ where: { userId, endsOn: "shopping" } }))?.data.shopping ?? []).map(i => i.text).sort();
 
 test("a wife invites her husband, both change the list, and he leaves with a copy", { timeout: 180000 }, async () => {
   const wife = await person("Rivky"), husband = await person("Dovid", "male"), stranger = await person("Someone");
   await wife.page.goto(BASE + "/auth/sign-in");
   await signIn(wife.page, "Rivky");
   await wife.page.waitForURL(/\/planner/);
-  await wife.page.goto(BASE + "/shabbos?show=shopping");
+  await wife.page.goto(BASE + "/shopping");
   await add(wife.page, "Wine");
   await wife.page.getByRole("button", { name: "Share with your family" }).click();
   await wife.page.getByRole("button", { name: "Make an invite link" }).click();
@@ -59,7 +59,7 @@ test("a wife invites her husband, both change the list, and he leaves with a cop
   await signIn(husband.page, "Dovid");
   await husband.page.getByRole("heading", { name: "Plan Shabbos with Rivky" }).waitFor();
   await husband.page.getByRole("button", { name: "Join" }).click();
-  await husband.page.waitForURL(/\/shabbos\?show=shopping/);
+  await husband.page.waitForURL(/\/shopping$/);
   await husband.page.getByRole("button", { name: "Shared with Rivky" }).waitFor();
   await husband.page.getByText("Wine", { exact: true }).waitFor();
 

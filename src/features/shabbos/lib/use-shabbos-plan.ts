@@ -3,21 +3,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchApi } from "@/lib/api-client";
 import { mergePlans } from "./merge-plan";
-import { EMPTY_PLAN, type ShabbosPlan } from "./plan";
+import { EMPTY_PLAN, type PlanItem, type ShabbosPlan } from "./plan";
 
 interface Loaded { plan: ShabbosPlan; revision: number; list: string; previous: ShabbosPlan | null; stores: string[]; sharedWith: string[] }
 export type SaveState = "saved" | "saving" | "failed";
 /** How often an open plan looks for changes made elsewhere: often if it is shared, and now and then in case someone just joined. */
 const LOOK_EVERY = { shared: 8_000, alone: 30_000 };
 
-/** Loads the plan for one Shabbos or Yom Tov and saves each change a moment after it is made. */
-export function useShabbosPlan(date: string | null) {
+/**
+ * Loads the plan for one Shabbos or Yom Tov, or the shopping list, and saves each change a moment after it is made.
+ * `firstTodo` is the getting-ready list to begin with when the account has never saved one.
+ */
+export function useShabbosPlan(date: string, firstTodo?: () => PlanItem[]) {
   const [plan, setPlan] = useState<ShabbosPlan | null>(null);
   const [previous, setPrevious] = useState<ShabbosPlan | null>(null);
   const [lastStores, setLastStores] = useState<string[]>([]);
   const [sharedWith, setSharedWith] = useState<string[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [state, setState] = useState<SaveState>("saved");
+  const startTodo = useRef(firstTodo);
   /** The last copy the server and this page agreed on. */
   const agreed = useRef({ plan: EMPTY_PLAN, revision: 0, list: "" });
   const pending = useRef<ShabbosPlan | null>(null);
@@ -25,7 +29,6 @@ export function useShabbosPlan(date: string | null) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
-    if (!date) return; // No place chosen, so no Shabbos to plan yet.
     const loaded = await fetchApi<Loaded>(`/api/shabbos-plan?date=${date}`);
     setPrevious(loaded.previous);
     setLastStores(loaded.stores);
@@ -33,8 +36,10 @@ export function useShabbosPlan(date: string | null) {
     // Something changed here meanwhile. Saving it brings the two together.
     if (loaded.list === agreed.current.list && (pending.current || busy.current || loaded.revision <= agreed.current.revision)) return;
     pending.current = null;
-    agreed.current = { plan: loaded.plan, revision: loaded.revision, list: loaded.list };
-    setPlan(loaded.plan);
+    const todo = loaded.plan.todo ?? startTodo.current?.();
+    const plan = todo ? { ...loaded.plan, todo } : loaded.plan;
+    agreed.current = { plan, revision: loaded.revision, list: loaded.list };
+    setPlan(plan);
   }, [date]);
   const retryLoad = useCallback(() => { setLoadFailed(false); load().catch(() => setLoadFailed(true)); }, [load]);
   useEffect(retryLoad, [retryLoad]);

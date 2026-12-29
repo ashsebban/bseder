@@ -73,6 +73,9 @@ test("shows this Shabbos, moves on after Havdalah, and clears the ticks but keep
   await page.getByText("Cook and bake").click();
   await page.getByLabel("Add something to do").fill("Buy flowers");
   await page.getByRole("button", { name: "Add", exact: true }).click();
+  const isSaved = async () => (await db.shabbosPlan.findFirst({ where: { userId: user.id } }))?.data.todo?.some(i => i.text === "Buy flowers");
+  for (let i = 0; i < 40 && !(await isSaved()); i++) await page.waitForTimeout(250);
+  assert.ok(await isSaved(), "the list is saved to the account");
   await page.reload();
   await page.getByText("Buy flowers").waitFor();
   assert.equal(await page.getByRole("checkbox", { name: "Cook and bake" }).isChecked(), true);

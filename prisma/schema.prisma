@@ -74,7 +74,7 @@ model GoogleCalendarLink {
 // Guests, menu and shopping for one Shabbos or Yom Tov. The shape is in shabbos/lib/plan.ts.
 model ShabbosPlan {
   userId    String   @db.Char(36)
-  // YYYY-MM-DD of the day it ends.
+  // YYYY-MM-DD of the day it ends, or "shopping" for the running shopping list.
   endsOn    String   @db.Char(10)
   data      Json
   // Goes up with every save, so a device with an old copy can't write over a newer one.

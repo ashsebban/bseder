@@ -40,7 +40,7 @@ export function JoinList({ signedIn }: { signedIn: boolean }) {
   }
   function accept() {
     setJoining(true);
-    changeShare({ action: "join", token }).then(() => { dropInvite(); window.location.replace("/shabbos?show=shopping"); }, fail);
+    changeShare({ action: "join", token }).then(() => { dropInvite(); window.location.replace("/shopping"); }, fail);
   }
   return (
     <Card className="mx-auto max-w-md space-y-4 p-6">
@@ -48,14 +48,14 @@ export function JoinList({ signedIn }: { signedIn: boolean }) {
       <h1 className="text-2xl font-bold text-text">{view.step === "ask" ? `Plan Shabbos with ${view.from}` : "Plan Shabbos together"}</h1>
       {view.step === "loading" && <p role="status" className="text-base text-text-muted">Opening the invite…</p>}
       {view.step === "sign-in" && <>
-        <p className="text-base text-text">Someone wants to share their Shabbos plan with you: guests, menu and shopping list. You need a Beseder account to join. It’s free.</p>
+        <p className="text-base text-text">Someone wants to share their Shabbos plan with you: guests, menu, to-do and shopping lists. You need a Beseder account to join. It’s free.</p>
         <div className="flex flex-col gap-2">
           <Link href="/auth/sign-up" className="flex min-h-12 items-center justify-center rounded-lg bg-brand px-4 text-base font-semibold text-onBrand">Make an account</Link>
           <Link href="/auth/sign-in?callbackUrl=/join" className="flex min-h-12 items-center justify-center rounded-lg border border-line px-4 text-base font-semibold text-text">I have one, sign in</Link>
         </div>
       </>}
       {view.step === "ask" && <>
-        <p className="text-base text-text">You’ll both see and change the same guests, menus and shopping list. Anything you already have for the coming Shabbos is added to it.</p>
+        <p className="text-base text-text">You’ll both see and change the same guests, menus, to-do and shopping lists. Anything you already have for the coming Shabbos is added to it.</p>
         <p className="text-sm text-text-muted">Your goals, calendar and notes stay private. You can stop at any time and keep a copy.</p>
         <div className="flex flex-col gap-2">
           <Button disabled={joining} onClick={accept}>{joining ? "Joining…" : "Join"}</Button>

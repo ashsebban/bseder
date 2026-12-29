@@ -49,8 +49,8 @@ function Sharing({ onChange }: { onChange: () => void }) {
   return (
     <div className="space-y-4">
       <p className="text-sm leading-relaxed text-text">{others.length
-        ? "Everyone here sees and changes the same guests, menus and shopping list."
-        : "Share the guests, menus and shopping list with your husband, wife or roommate. You both change the same list, and it updates by itself."} Goals, calendar and notes stay private.</p>
+        ? "Everyone here sees and changes the same guests, menus, to-do and shopping lists."
+        : "Share the guests, menus, to-do and shopping lists with your husband, wife or roommate. You both change the same ones, and they update by themselves."} Goals, calendar and notes stay private.</p>
       {others.length > 0 && (
         <ul className="divide-y divide-line/60">
           {state.people.map(p => (

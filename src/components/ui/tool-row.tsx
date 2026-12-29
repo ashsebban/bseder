@@ -13,7 +13,7 @@ interface ToolButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> { labe
 /** aria-pressed for the part that is showing now, aria-haspopup for one that opens over the page. */
 export function ToolButton({ label, icon: Icon, dot, name, children, ...button }: ToolButtonProps) {
   return (
-    <button type="button" aria-label={name ?? label} {...button} className="flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-semibold text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand aria-pressed:bg-brand-soft aria-pressed:text-brand md:text-xs">
+    <button type="button" aria-label={name ?? label} {...button} className="flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-semibold text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand aria-pressed:bg-brand-soft aria-pressed:text-text md:text-xs">
       <span className="relative text-brand">
         {Icon ? <Icon className="h-5 w-5" aria-hidden="true" /> : children}
         {dot && <span className="absolute -right-1.5 -top-0.5 h-2 w-2 rounded-full bg-info" aria-hidden="true" />}

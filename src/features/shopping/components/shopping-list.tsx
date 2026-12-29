@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AddBox, TickList } from "@/components/ui/tick-list";
 import { cn } from "@/lib/cn";
-import { addStore, byStore, removeStore, shoppingText, storesFor, type ShabbosPlan, type ShoppingItem } from "../lib/plan";
+import { addStore, buyAgain, byStore, clearCart, removeStore, shoppingText, storesFor, type ShabbosPlan, type ShoppingItem } from "@/features/shabbos/lib/plan";
 
 interface Props { plan: ShabbosPlan; saved: { lastStores: string[] }; update: (next: ShabbosPlan) => void }
 
@@ -20,6 +20,7 @@ export function ShoppingList({ plan, saved, update }: Props) {
   const shown = store ? plan.shopping.filter(i => i.store === store) : plan.shopping;
   const groups = byStore(shown, stores);
   const done = shown.filter(i => i.done);
+  const again = buyAgain(plan, store);
   const left = (name?: string) => plan.shopping.filter(i => !i.done && (!name || i.store === name)).length;
 
   const list = (items: ShoppingItem[]) => (
@@ -65,11 +66,23 @@ export function ShoppingList({ plan, saved, update }: Props) {
             {list(g.items)}
           </section>
         ))}
+        {again.length > 0 && (
+          <section aria-label="Buy again" className="mt-4">
+            <h3 className="text-sm font-semibold text-text-muted">Buy again</h3>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {again.map(b => (
+                <li key={b.text} className="max-w-full"><button type="button" aria-label={`Add ${b.text}`} onClick={() => set([...plan.shopping, { id: crypto.randomUUID(), done: false, ...b }])}
+                  className="inline-flex min-h-11 max-w-full items-center gap-1 rounded-full border border-dashed border-line px-3 text-sm font-semibold text-text-muted hover:border-brand/40 hover:text-brand">
+                  <Plus className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate">{b.text}</span></button></li>
+              ))}
+            </ul>
+          </section>
+        )}
         {!shown.length && <p className="pt-4 text-sm text-text-muted">{store ? `Nothing to get at ${store} yet.` : "Nothing on the list yet."}</p>}
         {done.length > 0 && (
           <section aria-label="In the cart" className="mt-3 border-t border-line pt-2">
             <div className="flex items-center justify-between"><h3 className="text-sm font-semibold text-text-muted">In the cart ({done.length})</h3>
-              <Button variant="ghost" size="sm" onClick={() => set(plan.shopping.filter(i => !done.includes(i)))}>Clear</Button></div>
+              <Button variant="ghost" size="sm" onClick={() => update(clearCart(plan, done))}>Clear</Button></div>
             {list(done)}
           </section>
         )}

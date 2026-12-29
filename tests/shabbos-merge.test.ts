@@ -29,3 +29,10 @@ test("meals and stores are combined too", () => {
 test("joining adds what you had, once", () => {
   assert.deepEqual(names(addPlan(plan([item("a", "Challah")]), plan([item("b", "challah"), item("c", "Wine")]))), ["Challah", "Wine"]);
 });
+test("two people ticking the getting-ready list keep both ticks", () => {
+  const todo = [item("a"), item("b")];
+  const done = (id: string) => plan([], { todo: todo.map(i => i.id === id ? { ...i, done: true } : i) });
+  assert.deepEqual(mergePlans(plan([], { todo }), done("a"), done("b")).todo?.map(i => i.done), [true, true]);
+  assert.deepEqual(addPlan(plan([], { todo: [item("ours")] }), plan([], { todo })).todo?.map(i => i.id), ["ours"]);
+  assert.deepEqual(addPlan(plan([]), plan([], { todo })).todo?.length, 2);
+});

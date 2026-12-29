@@ -30,7 +30,8 @@ async function signedIn({ isAdmin = false, gender }) {
   return { page, user };
 }
 
-const saved = async (userId) => (await db.shabbosPlan.findFirst({ where: { userId }, orderBy: { endsOn: "desc" } }))?.data;
+const shopping = async (userId) => (await db.shabbosPlan.findFirst({ where: { userId, endsOn: "shopping" } }))?.data;
+const saved = async (userId) => (await db.shabbosPlan.findFirst({ where: { userId, endsOn: { not: "shopping" } }, orderBy: { endsOn: "desc" } }))?.data;
 const open = (page, part) => page.getByRole("group", { name: "Parts of the Shabbos page" }).getByRole("button", { name: part }).click();
 async function until(check) {
   for (let i = 0; i < 40; i += 1) { if (await check()) return; await new Promise(r => setTimeout(r, 250)); }
@@ -48,30 +49,35 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   await page.getByLabel("Add a guest").fill("Rivky");
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Add Soup" }).click();
-  await open(page, /^Shopping/);
+  await until(async () => JSON.stringify(await saved(user.id)).includes("Soup"));
+  await page.getByRole("link", { name: "Shopping list" }).click();
+  await page.waitForURL(/\/shopping$/);
   await page.getByRole("button", { name: "Store", exact: true }).click();
   await page.getByLabel("Store name").fill("Costco");
   await page.keyboard.press("Enter");
   await page.getByLabel("Add to the shopping list").fill("Grape juice");
   await page.keyboard.press("Enter");
-  await until(async () => JSON.stringify(await saved(user.id)).includes("Grape juice"));
+  await until(async () => JSON.stringify(await shopping(user.id) ?? "").includes("Grape juice"));
   await page.reload();
   await page.getByRole("region", { name: "Costco" }).getByText("Grape juice", { exact: true }).waitFor();
   await page.getByLabel("Store for Grape juice").selectOption("");
   await page.getByRole("region", { name: "Any store" }).getByText("Grape juice", { exact: true }).waitFor();
   await page.getByRole("checkbox", { name: "Grape juice" }).check({ force: true });
   await page.getByRole("region", { name: "In the cart" }).getByText("Grape juice", { exact: true }).waitFor();
-  await open(page, "Meals");
+  await page.getByRole("button", { name: "Clear" }).click();
+  await page.getByRole("button", { name: "Add Grape juice" }).click();
+  await page.getByRole("checkbox", { name: "Grape juice" }).waitFor({ state: "attached" });
+  await page.goto(BASE + "/shabbos?show=meals");
   for (const text of ["Rivky", "Soup", "Potato kugel"]) await page.getByText(text, { exact: true }).waitFor();
 });
 
 test("leaving the page right after typing still saves", { timeout: 60000 }, async () => {
   const { page, user } = await signedIn({ gender: "female" });
-  await page.goto(BASE + "/shabbos?show=shopping");
+  await page.goto(BASE + "/shopping");
   await page.getByLabel("Add to the shopping list").fill("Candles");
   await page.keyboard.press("Enter");
   await page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "Goals" }).click();
-  await until(async () => JSON.stringify(await saved(user.id) ?? "").includes("Candles"));
+  await until(async () => JSON.stringify(await shopping(user.id) ?? "").includes("Candles"));
 });
 
 test("an old copy can't write over a newer one, and a stranger can't read it", { timeout: 60000 }, async () => {

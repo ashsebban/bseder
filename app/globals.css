@@ -152,6 +152,9 @@ select {
 }
 @media (max-width: 767px) { .beseder-note-paper { --line: 32px; font-size: 17px; } }
 
+/* Holding the bottom menu opens its editor, so the browser's own menu for links stays out of the way. */
+.beseder-mobile-nav, .beseder-mobile-nav a { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
 .beseder-hebrew-date { font-family: 'Arial Hebrew', 'Noto Sans Hebrew', Arial, sans-serif; font-weight: 500; }
 
 html[data-appearance="dark"] { color-scheme: dark; }

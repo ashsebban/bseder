@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CopyPlus, Plus, UserPlus, Utensils } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, CopyPlus, Plus, ShoppingBasket, UserPlus, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AddBox, RemoveButton, TickList } from "@/components/ui/tick-list";
@@ -9,19 +10,17 @@ import { cn } from "@/lib/cn";
 import { copyFrom, hasFood, mealIn, withMeal, type Meal, type PlanItem, type ShabbosPlan } from "../lib/plan";
 import type { useShabbosPlan } from "../lib/use-shabbos-plan";
 import { SharePlan } from "./share-plan";
-import { ShoppingList } from "./shopping-list";
 
 const newItem = (text: string): PlanItem => ({ id: crypto.randomUUID(), text, done: false });
 const flip = (items: PlanItem[], id: string) => items.map(i => i.id === id ? { ...i, done: !i.done } : i);
 const count = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
 type Saved = ReturnType<typeof useShabbosPlan>;
-interface PartProps { plan: ShabbosPlan; saved: Saved; meals: Meal[]; update: (next: ShabbosPlan) => void }
+interface PartProps { plan: ShabbosPlan; meals: Meal[]; update: (next: ShabbosPlan) => void }
 
-/** Meals or shopping for one Shabbos. The plan is loaded once, above, so changing parts never loses a change. */
-export function ShabbosPlanner({ saved, part, meals }: { saved: Saved; part: "meals" | "shopping"; meals: Meal[] }) {
+/** Meals or getting ready for one Shabbos. The plan is loaded once, above, so changing parts never loses a change. */
+export function ShabbosPlanner({ saved, part, meals }: { saved: Saved; part: "meals" | "todo"; meals: Meal[] }) {
   const { plan, previous, loadFailed, retryLoad, state, update, retrySave } = saved;
-  const Part = part === "meals" ? Meals : ShoppingList;
   return (
     <div className="space-y-3">
       {loadFailed ? (
@@ -30,14 +29,19 @@ export function ShabbosPlanner({ saved, part, meals }: { saved: Saved; part: "me
         </Card>
       ) : !plan ? <p role="status" className="py-6 text-sm text-text-muted">Loading your plan…</p> : <>
         <SharePlan sharedWith={saved.sharedWith} onChange={saved.reload} />
-        {!hasFood(plan) && previous && (
-          <button type="button" onClick={() => update(copyFrom(previous, plan, meals, () => crypto.randomUUID()))}
-            className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-brand-soft px-4 py-3 text-left text-brand">
-            <CopyPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="min-w-0"><span className="block text-base font-bold text-text">Copy last time</span><span className="block text-sm text-text">Same menu and shopping list, ready to change</span></span>
-          </button>
-        )}
-        <Part plan={plan} saved={saved} meals={meals} update={update} />
+        {part === "todo" ? <PrepList plan={plan} update={update} /> : <>
+          {!hasFood(plan) && previous && (
+            <button type="button" onClick={() => update(copyFrom(previous, plan, meals, () => crypto.randomUUID()))}
+              className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-brand-soft px-4 py-3 text-left text-brand">
+              <CopyPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0"><span className="block text-base font-bold text-text">Copy last time</span><span className="block text-sm text-text">Same menu, ready to change</span></span>
+            </button>
+          )}
+          <Meals plan={plan} meals={meals} update={update} />
+          <Link href="/shopping" className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface px-4 text-base font-semibold text-text">
+            <ShoppingBasket className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" /><span className="flex-1">Shopping list</span><ChevronRight className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
+          </Link>
+        </>}
       </>}
       {state === "failed" && (
         <Card role="alert" className="flex items-center justify-between gap-3 p-4 text-sm text-text">
@@ -58,15 +62,16 @@ function Meals({ plan, meals, update }: PartProps) {
 
   return (
     <Card className="overflow-hidden">
-      <div role="group" aria-label="Meal" className="no-scrollbar flex gap-2 overflow-x-auto bg-accent-soft p-3">
+      {/* All of them in view: three in a row, and a second row when Yom Tov makes more. */}
+      <div role="group" aria-label="Meal" className={cn("grid gap-1 bg-accent-soft p-2", meals.length === 2 || meals.length === 4 ? "grid-cols-2" : "grid-cols-3")}>
         {meals.map(m => {
           const { guests, dishes } = mealIn(plan, m.id);
           return (
             <button key={m.id} type="button" aria-pressed={m.id === meal.id} onClick={() => setChosen(m.id)}
-              className={cn("min-h-14 shrink-0 rounded-lg px-4 py-2 text-left", m.id === meal.id ? "bg-surface shadow-soft" : "")}>
-              <span className="block whitespace-nowrap text-base font-bold text-text">{m.label}</span>
-              <span className="block whitespace-nowrap text-sm text-accent">{guests.length || dishes.length
-                ? [guests.length && count(guests.length, "guest"), dishes.length && count(dishes.length, "dish", "dishes")].filter(Boolean).join(" · ") : "Nothing yet"}</span>
+              className={cn("flex min-h-16 min-w-0 flex-col items-center justify-center rounded-lg px-1 py-2 text-center", m.id === meal.id ? "bg-surface shadow-soft" : "")}>
+              <span className="max-w-full text-sm font-bold leading-tight text-text sm:text-base">{m.label}</span>
+              <span className="mt-0.5 max-w-full text-xs leading-snug text-accent">{guests.length || dishes.length
+                ? [guests.length && count(guests.length, "guest"), dishes.length && count(dishes.length, "dish", "dishes")].filter(Boolean).map(words => <span key={String(words)} className="block sm:inline sm:[&:not(:first-child)]:before:content-['_·_']">{words}</span>) : "Nothing yet"}</span>
             </button>
           );
         })}
@@ -102,6 +107,22 @@ function Meals({ plan, meals, update }: PartProps) {
           <AddBox key={"dish" + meal.id} label="Add a dish" placeholder="Add a dish" full={now.dishes.length >= 40} onAdd={t => setDishes([...now.dishes, newItem(t)])} />
         </div>
       </div>
+    </Card>
+  );
+}
+
+function PrepList({ plan, update }: Omit<PartProps, "meals">) {
+  const items = plan.todo ?? [];
+  const set = (todo: PlanItem[]) => update({ ...plan, todo });
+  return (
+    <Card aria-label="Getting ready" className="p-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-base font-bold text-text">Getting ready</h2>
+        {items.length > 0 && <p className="text-sm tabular-nums text-text-muted">{items.filter(i => i.done).length} of {items.length}</p>}
+      </div>
+      <TickList items={items} onToggle={id => set(flip(items, id))} onRemove={id => set(items.filter(i => i.id !== id))} />
+      <AddBox label="Add something to do" placeholder="Add something" full={items.length >= 60} onAdd={text => set([...items, newItem(text)])} />
+      <p className="mt-3 text-xs leading-relaxed text-text-muted">The list stays from week to week. The ticks clear after each Shabbos or Yom Tov.</p>
     </Card>
   );
 }

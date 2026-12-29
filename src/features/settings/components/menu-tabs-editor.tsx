@@ -6,7 +6,7 @@ import { NAV_ICONS, useNavTabs } from "@/components/layout/use-nav-tabs";
 import { NAV_PAGES, placeTab, saveTabs, type NavPage } from "@/lib/nav-tabs";
 import { SettingsGroup } from "./settings-fields";
 
-const SPOTS = ["First", "Second", "Third", "Fourth"];
+const SPOTS = ["First", "Second", "Third", "Fourth", "Fifth"];
 
 /** Looks like the menu it changes. Each spot is a list laid over its icon and name. */
 export function MenuTabsEditor({ userId }: { userId: string }) {
@@ -14,7 +14,7 @@ export function MenuTabsEditor({ userId }: { userId: string }) {
   const [status, setStatus] = useState("");
   const save = (next: NavPage[] | null) => setStatus(saveTabs(userId, next) ? "Saved on this device" : "This browser won’t let us save that.");
   return (
-    <SettingsGroup title="Main menu" description="Tap one to change it.">
+    <SettingsGroup title="Main menu" description="Tap one to change it. On a phone, you can also press and hold the menu at the bottom.">
       <ol className="flex py-1">
         {tabs.map((tab, i) => {
           const Icon = NAV_ICONS[tab];

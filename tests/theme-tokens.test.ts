@@ -49,7 +49,7 @@ test("a theme's colors live in its form, not in its style file", () => {
 // Pictures of real things keep their own colors: notes paper, a flame, the sky.
 const PICTURES = /day-scratchpad|zmanim|beseder-logo/;
 test("Goals, Calendar, Settings, Shuls, Mikvahs, Shabbos and the shared buttons only use named colors", () => {
-  const files = ["src/features/goals", "src/features/calendar", "src/features/planner", "src/features/settings", "src/features/shuls", "src/features/mikvahs", "src/features/shabbos", "src/components/ui"]
+  const files = ["src/features/goals", "src/features/calendar", "src/features/planner", "src/features/settings", "src/features/shuls", "src/features/mikvahs", "src/features/shabbos", "src/features/shopping", "src/components/ui"]
     .flatMap(dir => (readdirSync(dir, { recursive: true }) as string[]).map(f => `${dir}/${f}`)).filter(f => f.endsWith(".tsx") && !PICTURES.test(f));
   assert.ok(files.length > 40);
   const fixed = /\b(?:bg|text|border|ring|divide|from|via|to|fill|stroke|decoration|placeholder)-(?:(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d+|white|black)\b/;
