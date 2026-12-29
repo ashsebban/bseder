@@ -1,3 +1,4 @@
+import { readFromCalendar, topUp } from "@/features/chavrusas/server/chavrusas";
 import { completionReason } from "@/features/calendar/lib/completion-log";
 import { after, NextResponse } from "next/server";
 import { copyPlans } from "@/features/google-calendar/lib/google";
@@ -139,6 +140,7 @@ function revisionOf(rows: { id: string; updatedAt: Date }[]): string {
 export const GET = withApiHandler(async () => {
   const { user: currentUser } = await requireAuth();
   const userId = currentUser.id;
+  await topUp(userId);
 
   const { records, revision } = await db.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
@@ -248,7 +250,9 @@ export const PUT = withApiHandler(async (request: Request) => {
     }
   }
 
-  after(() => copyPlans(userId));
+  // A chavrusa session ticked here is ticked for the other person too.
+  const others = await readFromCalendar(userId).catch(error => { console.error("[chavrusas] reading the calendar failed", error); return []; });
+  after(async () => { for (const id of [userId, ...others]) await copyPlans(id); });
   return NextResponse.json({ ok: true, revision });
 }, { label: "api/assignments PUT" });
 

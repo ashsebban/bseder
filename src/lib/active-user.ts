@@ -1,3 +1,4 @@
+import { leaveAll } from "@/features/chavrusas/server/chavrusas";
 import { db, withPrismaReconnectRetry } from "@/lib/db";
 
 function nowStamp() {
@@ -39,6 +40,7 @@ export async function eraseUser(userId: string) {
   await db.$transaction(async (tx) => {
     const user = await tx.user.findUnique({ where: { id: userId }, select: { email: true } });
     if (!user) return;
+    await leaveAll(tx, userId); // whoever learns with them keeps their own record of it
     await tx.verificationToken.deleteMany({ where: { identifier: user.email } });
     // The admin log keeps what happened and when, but not who.
     await tx.adminEvent.updateMany({ where: { OR: [{ userId }, { userEmail: user.email }] }, data: { userId: null, userEmail: null } });
@@ -69,6 +71,7 @@ async function tombstoneDeletedUser(userId: string) {
     await tx.session.deleteMany({ where: { userId: user.id } });
     await tx.userPreferences.deleteMany({ where: { userId: user.id } });
     await tx.shabbosPlan.deleteMany({ where: { userId: user.id } }); // has guests' names
+    await leaveAll(tx, user.id);
     await tx.shabbosShare.deleteMany({ where: { OR: [{ memberId: user.id }, { ownerId: user.id }] } });
     await tx.shabbosInvite.deleteMany({ where: { ownerId: user.id } });
     await tx.adminEvent.updateMany({

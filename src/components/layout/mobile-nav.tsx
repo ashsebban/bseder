@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { DndContext, PointerSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
 import { horizontalListSortingStrategy, SortableContext, useSortable } from "@dnd-kit/sortable";
 import { Button } from "@/components/ui/button";
-import { NAV_ICONS, useNavTabs } from "@/components/layout/use-nav-tabs";
+import { NAV_ICONS, useNavTabs, useWaitingPages } from "@/components/layout/use-nav-tabs";
 import { cn } from "@/lib/cn";
 import { dropTab, NAV_PAGES, placeTab, saveTabs, type NavPage } from "@/lib/nav-tabs";
 
@@ -20,6 +20,7 @@ interface Props { links: { page: NavPage; base: string; href: string; label: str
 export function MobileNav({ links, userId }: Props) {
   const pathname = usePathname();
   const [editing, setEditing] = useState(false);
+  const waiting = useWaitingPages(userId);
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
   const held = useRef(false);
   const letGo = () => { if (hold.current) clearTimeout(hold.current.timer); hold.current = null; };
@@ -40,7 +41,7 @@ export function MobileNav({ links, userId }: Props) {
         {links.map(({ page, href, base, label }) => {
           const active = pathname === base || pathname.startsWith(base + "/"), Icon = NAV_ICONS[page];
           return <Link key={base} href={href} aria-current={active ? "page" : undefined} className={cn(spot, "transition-colors", active ? "bg-brand-soft text-brand theme-active" : "text-text-muted")}>
-            <Icon className="h-5 w-5" aria-hidden="true" />
+            <span className="relative"><Icon className="h-5 w-5" aria-hidden="true" />{waiting.has(page) && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border-2 border-surface bg-destructive"><span className="sr-only">Someone is waiting for your answer</span></span>}</span>
             <span>{label}</span>
           </Link>;
         })}
