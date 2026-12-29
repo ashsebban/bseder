@@ -74,7 +74,7 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
           <Search className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
           <input type="search" aria-label="Search recipes" placeholder="Search a dish or an ingredient" value={words} onChange={e => setWords(e.target.value)} className="min-w-0 flex-1 bg-transparent text-base text-text placeholder:text-text-muted focus:outline-none" />
         </label>
-        {courses.length > 1 && <div role="group" aria-label="Course" className="flex flex-wrap gap-2">
+        {courses.length > 1 && <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
           {[null, ...courses].map(c => <button key={c ?? "all"} type="button" aria-pressed={c === course} onClick={() => setCourse(c)} className={cn("min-h-11 rounded-full border px-4 text-sm font-semibold", c === course ? "border-transparent bg-brand text-onBrand" : "border-line bg-surface text-text")}>{c ?? "All"}</button>)}
         </div>}
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
