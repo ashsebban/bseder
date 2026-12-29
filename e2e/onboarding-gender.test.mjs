@@ -102,6 +102,7 @@ test("a woman signing up is not offered Tefillin, there or on another device", {
   await page.mouse.move(...await middle(editor.getByRole("button", { name: "Calendar", exact: true })));
   await page.mouse.down();
   await page.mouse.move(...await middle(editor.getByRole("button", { name: "Goals", exact: true })), { steps: 12 });
+  await page.waitForTimeout(300); // it notices where the page is a moment after the mouse gets there
   await page.mouse.up();
   await page.waitForTimeout(400); // a tap right on the heels of a drag is ignored
   await editor.getByRole("button", { name: "Shuls", exact: true }).click();
