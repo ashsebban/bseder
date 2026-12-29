@@ -13,6 +13,11 @@ export const NUSACH_HAVDALAH: Record<Nusach, HavdalahOpinion> = {
   custom: "tzeit-8_5",
 };
 
+export const HAVDALAH_OPINIONS: { value: HavdalahOpinion; label: string }[] = [
+  { value: "tzeit-8_5", label: "Nightfall (8.5°)" }, { value: "42", label: "42 min after sunset" },
+  { value: "50", label: "50 min after sunset" }, { value: "72", label: "72 min after sunset" },
+];
+
 export function getEffectiveHavdalahOpinion(
   preferences: Pick<CalendarPreferences, "nusach" | "havdalahMode" | "havdalahOpinion">,
 ): HavdalahOpinion {

@@ -21,12 +21,12 @@ export async function planOwner(userId: string, tx: Tx = db): Promise<string> {
   return share?.ownerId ?? userId;
 }
 
-export interface SharePerson { id: string; name: string; you: boolean; owner: boolean }
+export interface SharePerson { id: string; name: string; avatar: string | null; you: boolean; owner: boolean }
 export interface ShareState { people: SharePerson[]; isOwner: boolean; inviteUntil: string | null }
 
 export async function shareState(userId: string): Promise<ShareState> {
   const ownerId = await planOwner(userId);
-  const user = { select: { id: true, displayName: true } };
+  const user = { select: { id: true, displayName: true, avatarUrl: true } };
   const [owner, shares, invite] = await Promise.all([
     db.user.findUniqueOrThrow({ where: { id: ownerId }, ...user }),
     db.shabbosShare.findMany({ where: { ownerId, member: { deletedAt: null } }, orderBy: { joinedAt: "asc" }, select: { member: user } }),
@@ -35,7 +35,7 @@ export async function shareState(userId: string): Promise<ShareState> {
   const isOwner = ownerId === userId;
   return {
     isOwner,
-    people: [owner, ...shares.map(s => s.member)].map(p => ({ id: p.id, name: nameOf(p), you: p.id === userId, owner: p.id === ownerId })),
+    people: [owner, ...shares.map(s => s.member)].map(p => ({ id: p.id, name: nameOf(p), avatar: p.avatarUrl, you: p.id === userId, owner: p.id === ownerId })),
     inviteUntil: isOwner && invite && invite.expiresAt > new Date() ? invite.expiresAt.toISOString() : null,
   };
 }

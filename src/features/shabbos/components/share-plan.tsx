@@ -1,28 +1,50 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ChevronRight, Copy, Send, Users } from "lucide-react";
+import { Copy, Pencil, Send, UserPlus } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { fetchApi } from "@/lib/api-client";
+import { cn } from "@/lib/cn";
 import { dayText } from "@/lib/date";
 import type { ShareState } from "../server/sharing";
 import { changeShare, inviteLink } from "../lib/invite";
+import { doing, type PlanPerson } from "../lib/people";
 
-/** One line above the plan: who it is shared with, or how to share it. */
-export function SharePlan({ sharedWith, onChange }: { sharedWith: string[]; onChange: () => void }) {
+/** At the top of a page: the others on this plan, who is here now, and how to share it. */
+export function SharePlan({ people, mealName, onChange }: { people: PlanPerson[]; mealName?: (id: string) => string | undefined; onChange: () => void }) {
   const [open, setOpen] = useState(false);
+  const editing = people.find(p => p.here?.editing);
   return (
-    <>
-      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-2 text-left text-sm font-semibold text-brand">
-        <Users className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="min-w-0 flex-1 truncate">{sharedWith.length ? `Shared with ${sharedWith.join(", ")}` : "Share with your family"}</span><ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+    <div className="relative shrink-0">
+      <button type="button" aria-haspopup="dialog" aria-label={people.length ? `Shared with ${people.map(p => p.name).join(", ")}` : "Share with your family"} onClick={() => setOpen(true)}
+        className={cn("flex min-h-11 items-center justify-end text-sm font-semibold text-brand", !people.length && "gap-1.5 rounded-lg ps-2")}>
+        {people.length ? <>
+          {people.slice(0, 3).map((p, i) => <PersonDot key={p.id} person={p} className={["z-[3]", "z-[2] -ms-2", "z-[1] -ms-2"][i]} />)}
+          {people.length > 3 && <span className="ps-1 text-text-muted">+{people.length - 3}</span>}
+        </> : <><UserPlus className="h-5 w-5" aria-hidden="true" />Share</>}
       </button>
-      <ResponsiveDialog open={open} onClose={() => setOpen(false)} title="Plan together">{open && <Sharing onChange={onChange} />}</ResponsiveDialog>
-    </>
+      {/* Over the page, so nothing moves under a finger when someone starts typing. */}
+      <p role="status" className="pointer-events-none absolute end-0 top-full z-10 -mt-1 whitespace-nowrap">
+        {editing && <span className="flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-text shadow-soft"><Pencil className="h-3.5 w-3.5 text-info" aria-hidden="true" />{`${editing.name} is ${doing(editing.here, mealName).replace("Editing", "editing")}`}</span>}
+      </p>
+      <ResponsiveDialog open={open} onClose={() => setOpen(false)} title="Plan together">{open && <Sharing people={people} mealName={mealName} onChange={onChange} />}</ResponsiveDialog>
+    </div>
   );
 }
 
-function Sharing({ onChange }: { onChange: () => void }) {
+/** A person's picture or initial, with a dot while they have the plan open. */
+export function PersonDot({ person, className }: { person: PlanPerson; className?: string }) {
+  return (
+    <span className={cn("relative rounded-full bg-canvas", className)}>
+      <Avatar name={person.name} imageUrl={person.avatar} size="sm" className={person.here?.editing ? "ring-info" : ""} />
+      {person.here && <span className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-canvas bg-success"><span className="sr-only">Here now</span></span>}
+    </span>
+  );
+}
+
+function Sharing({ people, mealName, onChange }: { people: PlanPerson[]; mealName?: (id: string) => string | undefined; onChange: () => void }) {
   const [state, setState] = useState<ShareState | null>(null);
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,17 +67,20 @@ function Sharing({ onChange }: { onChange: () => void }) {
   if (!state) return <p role="status" className="py-4 text-sm text-text-muted">{note || "Loading…"}</p>;
   const others = state.people.filter(p => !p.you);
   const me = state.people.find(p => p.you)!;
+  const doingNow = (id: string) => doing(people.find(p => p.id === id)?.here ?? null, mealName);
 
   return (
     <div className="space-y-4">
       <p className="text-sm leading-relaxed text-text">{others.length
         ? "Everyone here sees and changes the same guests, menus, to-do and shopping lists."
-        : "Share the guests, menus, to-do and shopping lists with your husband, wife or roommate. You both change the same ones, and they update by themselves."} Goals, calendar and notes stay private.</p>
+        : "Share the guests, menus, to-do and shopping lists with your husband, wife or roommate. You both change the same ones, and you’ll see each other’s changes as they happen."} Goals, calendar and notes stay private.</p>
       {others.length > 0 && (
         <ul className="divide-y divide-line/60">
           {state.people.map(p => (
             <li key={p.id} className="flex min-h-12 flex-wrap items-center gap-2 py-1 text-base text-text">
-              <span className="min-w-0 flex-1 break-words">{p.you ? "You" : p.name}{p.owner && <span className="text-sm text-text-muted"> · started it</span>}</span>
+              <PersonDot person={{ ...p, here: people.find(x => x.id === p.id)?.here ?? null }} />
+              <span className="min-w-0 flex-1 break-words ps-1">{p.you ? "You" : p.name}{p.owner && <span className="text-sm text-text-muted"> · started it</span>}
+                {doingNow(p.id) && <span className="block text-sm text-text-muted">{doingNow(p.id)}</span>}</span>
               {state.isOwner && !p.owner && (asking === p.id
                 ? <Button size="sm" variant="destructive" disabled={busy} onClick={() => run(() => changeShare({ action: "end", memberId: p.id }))}>Yes, remove</Button>
                 : <Button size="sm" variant="ghost" onClick={() => setAsking(p.id)}>Remove</Button>)}

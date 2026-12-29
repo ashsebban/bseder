@@ -5,15 +5,15 @@ import { Check, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Button } from "./button";
 
-export interface TickItem { id: string; text: string; done: boolean; /** Can't be removed. */ fixed?: boolean; /** Shown under it. */ more?: ReactNode; /** A small control beside the X. */ action?: ReactNode }
+export interface TickItem { id: string; text: string; done: boolean; /** Can't be removed. */ fixed?: boolean; /** Shown under it. */ more?: ReactNode; /** A small control beside the X. */ action?: ReactNode; /** Someone else just added or changed it. */ fresh?: boolean }
 
 /** Things to tick off: getting ready for Shabbos, a menu, shopping, the admin's to-dos. */
 export function TickList({ items, onToggle, onRemove }: { items: TickItem[]; onToggle: (id: string) => void; onRemove?: (id: string) => void }) {
   if (!items.length) return null;
   return (
     <ul className="divide-y divide-line/60">
-      {items.map(({ id, text, done, fixed, more, action }) => (
-        <li key={id}>
+      {items.map(({ id, text, done, fixed, more, action, fresh }) => (
+        <li key={id} className={cn("transition-colors duration-700 motion-reduce:transition-none", fresh && "rounded-lg bg-info/15")}>
           <div className="flex items-start">
             <label className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-start gap-3 py-3 text-base leading-6">
               <input type="checkbox" checked={done} onChange={() => onToggle(id)} className="peer sr-only" />
@@ -54,6 +54,20 @@ export function AddBox({ label, placeholder, maxLength = 120, full, onAdd }: Add
       <input aria-label={label} placeholder={placeholder} maxLength={maxLength} enterKeyHint="done" value={text} onChange={e => setText(e.target.value)}
         className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-base text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand" />
       <Button type="submit" variant="secondary" size="sm" disabled={!text.trim() || busy}>Add</Button>
+    </form>
+  );
+}
+
+/** A quieter AddBox, for a line inside a list. The Add button comes once there is something to add, and leaving the line adds it too. */
+export function AddLine({ label, placeholder, maxLength = 120, autoFocus, icon, onAdd, onLeave }: { label: string; placeholder: string; maxLength?: number; autoFocus?: boolean; icon?: ReactNode; onAdd: (text: string) => void; /** They left it empty. */ onLeave?: () => void }) {
+  const [text, setText] = useState("");
+  function add() { const value = text.trim(); if (value) { onAdd(value); setText(""); } }
+  return (
+    <form className="flex min-h-12 items-center gap-2" onSubmit={e => { e.preventDefault(); add(); }} onBlur={e => { if (e.currentTarget.contains(e.relatedTarget)) return; add(); onLeave?.(); }}>
+      {icon}
+      <input aria-label={label} placeholder={placeholder} maxLength={maxLength} autoFocus={autoFocus} enterKeyHint="done" value={text} onChange={e => setText(e.target.value)}
+        className="min-h-11 min-w-0 flex-1 rounded-lg bg-transparent text-base text-text placeholder:text-text-muted focus:outline-none" />
+      {text.trim() && <Button type="submit" size="sm">Add</Button>}
     </form>
   );
 }

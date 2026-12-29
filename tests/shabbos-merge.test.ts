@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addPlan, mergePlans } from "../src/features/shabbos/lib/merge-plan";
+import { addPlan, changedIds, mergePlans } from "../src/features/shabbos/lib/merge-plan";
 import { planSchema, type ShabbosPlan } from "../src/features/shabbos/lib/plan";
 
 const item = (id: string, text = id, more: object = {}) => ({ id, text, done: false, ...more });
@@ -35,4 +35,9 @@ test("two people ticking the getting-ready list keep both ticks", () => {
   assert.deepEqual(mergePlans(plan([], { todo }), done("a"), done("b")).todo?.map(i => i.done), [true, true]);
   assert.deepEqual(addPlan(plan([], { todo: [item("ours")] }), plan([], { todo })).todo?.map(i => i.id), ["ours"]);
   assert.deepEqual(addPlan(plan([]), plan([], { todo })).todo?.length, 2);
+});
+
+test("what someone else added or changed can be pointed out", () => {
+  const before = plan([item("milk"), item("wine", "wine", { store: undefined })]);
+  assert.deepEqual(changedIds(before, plan([item("milk", "milk", { done: true }), item("wine"), item("eggs")])), ["milk", "eggs"]);
 });

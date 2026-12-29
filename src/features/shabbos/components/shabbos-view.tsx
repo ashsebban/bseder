@@ -1,25 +1,28 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { BookOpen, ChevronRight, Flame, ListChecks, Moon, Utensils, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronDown, Flame, ListChecks, Moon, Utensils, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
 import { ToolButton, ToolRow } from "@/components/ui/tool-row";
 import { PlaceButton } from "@/features/shuls/components/place-button";
-import { cn } from "@/lib/cn";
 import { addDays, dayText, getRelativeDayLabel, startOfDay, toIsoDate } from "@/lib/date";
 import { resolveLocation } from "@/features/calendar/lib/locations";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { parshaForCalendar } from "../content/parshiyos";
-import { ParshaArt } from "./parsha-art";
 import { deviceChecklist } from "../lib/checklist";
 import { mealsFor, type Meal } from "../lib/plan";
 import { useShabbosPlan } from "../lib/use-shabbos-plan";
-import { getNextShabbos, getUpcomingDays } from "../lib/shabbos-times";
+import { getNextShabbos, getUpcomingDays, havdalahTimes } from "../lib/shabbos-times";
 import { ShabbosPlanner } from "./shabbos-planner";
+import { SharePlan } from "./share-plan";
+import { ShulMincha } from "./shul-mincha";
 
-const tile = "flex min-h-40 flex-col rounded-2xl p-4 transition-transform hover:-translate-y-0.5 active:scale-[.98] motion-reduce:transform-none motion-reduce:transition-none";
+// The table of Torah readings is only loaded when someone opens this part.
+const ParshaWeek = dynamic(() => import("./parsha-week"), { loading: () => <p role="status" className="py-6 text-sm text-text-muted">Loading the parsha…</p> });
+
 function countdown(date: Date, today: Date): string {
   const days = Math.round((startOfDay(date).getTime() - today.getTime()) / 86400000);
   return days < 2 ? getRelativeDayLabel(date, today) : `In ${days} days`;
@@ -36,6 +39,7 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
   const block = useMemo(() => now && getNextShabbos(now, preferences), [now, preferences]);
   const upcoming = useMemo(() => now ? getUpcomingDays(now, preferences) : [], [now, preferences]);
   const location = resolveLocation(preferences);
+  const endings = useMemo(() => block ? havdalahTimes(block.ends.date, preferences) : [], [block, preferences]);
   const parsha = parshaForCalendar(block?.parsha);
   // The calendar library writes "Shemot". Use our own spelling, so the page says it one way.
   const title = block && parsha ? block.title.replace(block.parsha, parsha.name) : block?.title;
@@ -72,9 +76,21 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
               </div>
             ))}
           </dl>
-          <p className="border-t border-line/60 pt-3 text-xs leading-relaxed text-text-muted">
-            Times are calculated. Follow your rav or local luach. <Link href="/settings?tab=zmanim" className="font-semibold text-brand">Change when Shabbos ends</Link>
-          </p>
+          {endings.length > 1 && (
+            <details className="group border-t border-line/60 text-sm">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-lg font-semibold text-brand [&::-webkit-details-marker]:hidden">Other Havdalah times<ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" /></summary>
+              <ul className="pb-2">
+                {endings.map(e => (
+                  <li key={e.label} className="flex min-h-9 items-center justify-between gap-3">
+                    <span className={e.yours ? "font-semibold text-text" : "text-text-muted"}>{e.label}{e.yours && " · yours"}</span><span className="font-semibold tabular-nums text-text">{e.time}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/settings?tab=zmanim" className="inline-flex min-h-11 items-center font-semibold text-brand">Change yours</Link>
+            </details>
+          )}
+          {location && <ShulMincha key={toIsoDate(block.ends.date)} lat={location.getLatitude()} lng={location.getLongitude()} eve={block.candles[0]!.date} last={block.ends.date} today={today} timeFormat={preferences.timeFormat} />}
+          <p className="mt-3 border-t border-line/60 pt-3 text-xs leading-relaxed text-text-muted">Times are calculated. Follow your rav or local luach.</p>
         </Card>
       ) : (
         <Card className="space-y-1 p-4">
@@ -98,36 +114,11 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
         </Card>
       )}
   </>;
-  const week = (
-      <section aria-labelledby="parsha-heading" className="space-y-2 py-2">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="parsha-heading" className="text-lg font-bold text-text">{parsha ? `Parshas ${parsha.name}` : "Parsha"}</h2>
-          <Link href="/shabbos/parsha" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand">
-            Other weeks<ChevronRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-        {parsha && (
-          <div className="grid grid-cols-2 gap-3">
-            <Link href={`/shabbos/parsha/${parsha.slug}`} className={cn(tile, "bg-brand-soft text-brand")}>
-              <ParshaArt part="story" className="h-14 w-24" />
-              <span className="pt-3"><span className="block text-lg font-bold leading-tight text-text">Parsha Summary</span>
-                <span className="mt-1 block text-sm leading-snug text-text">What happened, in {parsha.steps.length} short steps</span></span>
-            </Link>
-            <Link href={`/shabbos/parsha/${parsha.slug}?part=dvar-torah`} className={cn(tile, "theme-know-tile bg-accent-soft")}>
-              <ParshaArt part="dvar-torah" className="h-14 w-24" />
-              <span className="pt-3"><span className="block text-lg font-bold leading-tight text-text">Back Pocket Dvar Torah</span>
-                <span className="mt-1 block text-sm leading-snug text-text">{parsha.dvarTorah.title}</span></span>
-            </Link>
-          </div>
-        )}
-      </section>
-  );
+  const week = <ParshaWeek key={toIsoDate(lastDay)} calendarName={block?.parsha ?? ""} day={lastDay} today={today} isIsrael={location?.getIsrael() ?? false} isSephardi={preferences.nusach === "sephardi"} />;
   return (
     <div className="mx-auto w-full max-w-2xl space-y-3">
-      <PageHeader title="Shabbos">
-        {next && <p className="flex shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums text-info"><next.icon className="h-4 w-4" aria-hidden="true" /><span className="sr-only">{next.what} </span>{dayText(next.date, "weekday")} {next.time}</p>}
-      </PageHeader>
       <ShabbosParts key={storageScope + (block?.key ?? toIsoDate(lastDay))} blockKey={block?.key ?? ""} storageScope={storageScope} times={times} parsha={week}
+        next={next && <p className="flex shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums text-info"><next.icon className="h-4 w-4" aria-hidden="true" /><span className="sr-only">{next.what} </span><span className="max-[379px]:sr-only">{dayText(next.date, "weekday")} </span>{next.time}</p>}
         date={toIsoDate(lastDay)} meals={mealsFor(block ? addDays(block.candles[0]!.date, 1) : lastDay, lastDay, !!block?.title.includes("Yom Kippur"))} />
     </div>
   );
@@ -141,11 +132,13 @@ function partFromAddress(): Part {
   return PARTS.includes(asked) ? asked : "times";
 }
 
-interface PartsProps { blockKey: string; storageScope: string; date: string; meals: Meal[]; times: ReactNode; parsha: ReactNode }
-function ShabbosParts({ blockKey, storageScope, date, meals, times, parsha }: PartsProps) {
+interface PartsProps { blockKey: string; storageScope: string; date: string; meals: Meal[]; times: ReactNode; parsha: ReactNode; next: ReactNode }
+function ShabbosParts({ blockKey, storageScope, date, meals, times, parsha, next }: PartsProps) {
   const [part, setPart] = useState(partFromAddress);
   const saved = useShabbosPlan(date, () => deviceChecklist(storageScope, blockKey));
   const left = saved.plan?.todo?.filter(i => !i.done).length ?? 0;
+  const { setHere } = saved;
+  useEffect(() => { if (part === "times" || part === "parsha") setHere(part, false); }, [part, setHere]);
   const count = (n: number) => n > 0 ? ` ${n}` : "";
   const button = (value: Part, label: string, icon: LucideIcon, name?: string) => (
     <ToolButton label={label} name={name} icon={icon} aria-pressed={part === value} onClick={() => {
@@ -155,8 +148,11 @@ function ShabbosParts({ blockKey, storageScope, date, meals, times, parsha }: Pa
   );
   return (
     <>
+      <PageHeader title="Shabbos">
+        <div className="flex shrink-0 items-center gap-3">{next}{saved.plan && <SharePlan people={saved.people} mealName={id => meals.find(m => m.id === id)?.label} onChange={saved.reload} />}</div>
+      </PageHeader>
       <Card className="p-1">
-        <ToolRow label="Parts of the Shabbos page" className="px-0">
+        <ToolRow label="Parts of the Shabbos page" className="px-0 [&>button:first-child]:rounded-s-2xl [&>button:last-child]:rounded-e-2xl">
           {button("times", "Times", Flame)}
           {button("meals", "Meals", Utensils)}
           {button("todo", "To do" + count(left), ListChecks, left ? `To do, ${left} left` : "To do")}

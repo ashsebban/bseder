@@ -44,3 +44,10 @@ export function addPlan(family: ShabbosPlan, joining: ShabbosPlan): ShabbosPlan 
     shopping: joining.shopping.filter(i => isNew(i.text, family.shopping.map(x => x.text))),
   }, family);
 }
+
+/** What someone else added or changed between two copies, so it can be pointed out. */
+export function changedIds(before: ShabbosPlan, after: ShabbosPlan): string[] {
+  const all = (plan: ShabbosPlan) => new Map([...plan.meals.flatMap(m => [...m.guests, ...m.dishes]), ...plan.shopping, ...(plan.todo ?? [])].map(i => [i.id, JSON.stringify(Object.entries(i).filter(([, v]) => v !== undefined).sort())]));
+  const old = all(before);
+  return [...all(after)].filter(([id, was]) => old.get(id) !== was).map(([id]) => id);
+}
