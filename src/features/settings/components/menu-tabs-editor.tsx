@@ -6,7 +6,7 @@ import { NAV_ICONS, useNavTabs } from "@/components/layout/use-nav-tabs";
 import { NAV_PAGES, placeTab, saveTabs, type NavPage } from "@/lib/nav-tabs";
 import { SettingsGroup } from "./settings-fields";
 
-const SPOTS = ["First", "Second", "Third", "Fourth"];
+const SPOTS = ["First", "Second", "Third", "Fourth", "Fifth"];
 
 /** Looks like the menu it changes. Each spot is a list laid over its icon and name. */
 export function MenuTabsEditor({ userId }: { userId: string }) {

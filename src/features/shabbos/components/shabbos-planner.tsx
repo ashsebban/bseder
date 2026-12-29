@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CopyPlus, Plus, UserPlus, Utensils } from "lucide-react";
+import Link from "next/link";
+import { ChevronRight, CopyPlus, Plus, ShoppingBasket, UserPlus, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AddBox, RemoveButton, TickList } from "@/components/ui/tick-list";
@@ -9,19 +10,17 @@ import { cn } from "@/lib/cn";
 import { copyFrom, hasFood, mealIn, withMeal, type Meal, type PlanItem, type ShabbosPlan } from "../lib/plan";
 import type { useShabbosPlan } from "../lib/use-shabbos-plan";
 import { SharePlan } from "./share-plan";
-import { ShoppingList } from "./shopping-list";
 
 const newItem = (text: string): PlanItem => ({ id: crypto.randomUUID(), text, done: false });
 const flip = (items: PlanItem[], id: string) => items.map(i => i.id === id ? { ...i, done: !i.done } : i);
 const count = (n: number, one: string, many = one + "s") => `${n} ${n === 1 ? one : many}`;
 
 type Saved = ReturnType<typeof useShabbosPlan>;
-interface PartProps { plan: ShabbosPlan; saved: Saved; meals: Meal[]; update: (next: ShabbosPlan) => void }
+interface PartProps { plan: ShabbosPlan; meals: Meal[]; update: (next: ShabbosPlan) => void }
 
-/** Meals or shopping for one Shabbos. The plan is loaded once, above, so changing parts never loses a change. */
-export function ShabbosPlanner({ saved, part, meals }: { saved: Saved; part: "meals" | "shopping"; meals: Meal[] }) {
+/** The meals for one Shabbos. The plan is loaded once, above, so changing parts never loses a change. */
+export function ShabbosPlanner({ saved, meals }: { saved: Saved; meals: Meal[] }) {
   const { plan, previous, loadFailed, retryLoad, state, update, retrySave } = saved;
-  const Part = part === "meals" ? Meals : ShoppingList;
   return (
     <div className="space-y-3">
       {loadFailed ? (
@@ -34,10 +33,13 @@ export function ShabbosPlanner({ saved, part, meals }: { saved: Saved; part: "me
           <button type="button" onClick={() => update(copyFrom(previous, plan, meals, () => crypto.randomUUID()))}
             className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-brand-soft px-4 py-3 text-left text-brand">
             <CopyPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span className="min-w-0"><span className="block text-base font-bold text-text">Copy last time</span><span className="block text-sm text-text">Same menu and shopping list, ready to change</span></span>
+            <span className="min-w-0"><span className="block text-base font-bold text-text">Copy last time</span><span className="block text-sm text-text">Same menu, ready to change</span></span>
           </button>
         )}
-        <Part plan={plan} saved={saved} meals={meals} update={update} />
+        <Meals plan={plan} meals={meals} update={update} />
+        <Link href="/shopping" className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-surface px-4 text-base font-semibold text-text">
+          <ShoppingBasket className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" /><span className="flex-1">Shopping list</span><ChevronRight className="h-4 w-4 shrink-0 text-text-muted" aria-hidden="true" />
+        </Link>
       </>}
       {state === "failed" && (
         <Card role="alert" className="flex items-center justify-between gap-3 p-4 text-sm text-text">

@@ -73,10 +73,10 @@ test("a woman signing up is not offered Tefillin, there or on another device", {
   await page.waitForURL(/\/planner/, { timeout: 15000 });
   assert.equal((await db.userPreferences.findUnique({ where: { userId: user.id } })).gender, "female");
 
-  // Four tabs like everyone, with Mikvahs in place of Shuls, which is under the profile picture.
+  // Five tabs like everyone, with Mikvahs in place of Shuls, which is under the profile picture.
   const bar = page.getByRole("navigation", { name: "Mobile navigation" });
   await bar.getByRole("link", { name: "Mikvahs" }).waitFor();
-  assert.deepEqual(await bar.getByRole("link").allInnerTexts(), ["Calendar", "Goals", "Mikvahs", "Shabbos"]);
+  assert.deepEqual(await bar.getByRole("link").allInnerTexts(), ["Calendar", "Goals", "Mikvahs", "Shabbos", "Shopping"]);
   await page.getByRole("button", { name: "User menu" }).click();
   await page.getByRole("link", { name: "Shuls" }).waitFor();
 
@@ -86,7 +86,7 @@ test("a woman signing up is not offered Tefillin, there or on another device", {
   await bar.getByRole("link", { name: "Shuls" }).waitFor();
   await page.reload();
   await bar.getByRole("link", { name: "Shuls" }).waitFor();
-  assert.deepEqual(await bar.getByRole("link").allInnerTexts(), ["Calendar", "Goals", "Shuls", "Shabbos"]);
+  assert.deepEqual(await bar.getByRole("link").allInnerTexts(), ["Calendar", "Goals", "Shuls", "Shabbos", "Shopping"]);
   await page.getByRole("button", { name: "Reset menu" }).click();
   await bar.getByRole("link", { name: "Mikvahs" }).waitFor();
 

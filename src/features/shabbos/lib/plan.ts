@@ -15,14 +15,18 @@ export const planSchema = z.object({
   shopping: z.array(shoppingItem).max(150),
   /** The stores this family uses. Left out until one is added or removed here; the last list is used until then. */
   stores: z.array(store).max(20).optional(),
+  /** Bought before, latest first, to add again with a tap. */
+  bought: z.array(z.object({ text, store: store.optional() })).max(60).optional(),
 });
+/** The shopping list is one running list, saved like a plan but under this name instead of a day. Its meals are empty. */
+export const SHOPPING = "shopping";
 export type ShabbosPlan = z.infer<typeof planSchema>;
 export type PlanItem = z.infer<typeof item>;
 export type ShoppingItem = z.infer<typeof shoppingItem>;
 export type PlanMeal = ShabbosPlan["meals"][number];
 
 export const EMPTY_PLAN: ShabbosPlan = { meals: [], shopping: [] };
-export const isPlanDate = (value: unknown): value is string => typeof value === "string" && /^20\d\d-[01]\d-[0-3]\d$/.test(value);
+export const isPlanKey = (value: unknown): value is string => value === SHOPPING || typeof value === "string" && /^20\d\d-[01]\d-[0-3]\d$/.test(value);
 
 export interface Meal { id: string; label: string; ideas: string[] }
 const NIGHT = ["Challah", "Fish", "Soup", "Main", "Sides", "Dessert"];
@@ -53,16 +57,13 @@ export function mealIn(plan: ShabbosPlan, id: string): PlanMeal {
 export function withMeal(plan: ShabbosPlan, meal: PlanMeal): ShabbosPlan {
   return { ...plan, meals: plan.meals.some(m => m.id === meal.id) ? plan.meals.map(m => m.id === meal.id ? meal : m) : [...plan.meals, meal] };
 }
-/** Last time's dishes and shopping, unticked, added to what is there. Guests change, so they aren't copied. */
+/** Last time's dishes, unticked, added to what is there. Guests change, so they aren't copied. */
 export function copyFrom(previous: ShabbosPlan, current: ShabbosPlan, meals: readonly Meal[], newId: () => string): ShabbosPlan {
   const fresh = (from: PlanItem[], to: PlanItem[]) => {
     const have = new Set(to.map(i => i.text.toLowerCase()));
     return [...to, ...from.filter(i => !have.has(i.text.toLowerCase())).map(i => ({ id: newId(), text: i.text, done: false }))];
   };
-  const storeOf = new Map(previous.shopping.map(i => [i.text.toLowerCase(), i.store]));
-  const shopping = fresh(previous.shopping, current.shopping).slice(0, 150)
-    .map((i: ShoppingItem) => ({ ...i, store: i.store ?? storeOf.get(i.text.toLowerCase()) }));
-  let next: ShabbosPlan = { ...current, shopping };
+  let next = current;
   for (const { id } of meals) {
     const now = mealIn(current, id);
     const dishes = fresh(mealIn(previous, id).dishes, now.dishes).slice(0, 40);
@@ -70,7 +71,7 @@ export function copyFrom(previous: ShabbosPlan, current: ShabbosPlan, meals: rea
   }
   return next;
 }
-export const hasFood = (plan: ShabbosPlan) => plan.shopping.length > 0 || plan.meals.some(m => m.dishes.length > 0);
+export const hasFood = (plan: ShabbosPlan) => plan.meals.some(m => m.dishes.length > 0);
 
 /** The stores to offer: this plan's own list, or the last one used. */
 export const storesFor = (plan: ShabbosPlan, last: readonly string[]) => plan.stores ?? [...last];
@@ -92,4 +93,20 @@ export function byStore(items: readonly ShoppingItem[], stores: readonly string[
 /** The list as a message to send. */
 export function shoppingText(items: readonly ShoppingItem[], stores: readonly string[]): string {
   return byStore(items, stores).map(g => [...(g.store ? [g.store + ":"] : []), ...g.items.map(i => "• " + i.text)].join("\n")).join("\n\n");
+}
+/** Ticked things leave the list and are remembered, so they can be added again. */
+export function clearCart(plan: ShabbosPlan, done: readonly ShoppingItem[]): ShabbosPlan {
+  const names = new Set(done.map(i => i.text.toLowerCase()));
+  const bought = [...done.map(({ text, store }) => ({ text, ...(store ? { store } : {}) })), ...(plan.bought ?? []).filter(b => !names.has(b.text.toLowerCase()))];
+  return { ...plan, shopping: plan.shopping.filter(i => !done.some(d => d.id === i.id)), bought: bought.filter((b, i) => bought.findIndex(x => x.text.toLowerCase() === b.text.toLowerCase()) === i).slice(0, 60) };
+}
+/** Bought before and not on the list now. */
+export const buyAgain = (plan: ShabbosPlan, store?: string | null) => (plan.bought ?? [])
+  .filter(b => (!store || b.store === store) && !plan.shopping.some(i => i.text.toLowerCase() === b.text.toLowerCase())).slice(0, 12);
+/** The first running list: what was still to buy when shopping was part of each Shabbos plan. Newest plan first. */
+export function firstList(plans: readonly ShabbosPlan[]): ShabbosPlan {
+  const shopping: ShoppingItem[] = [];
+  for (const item of plans.flatMap(p => p.shopping)) if (!item.done && !shopping.some(i => i.text.toLowerCase() === item.text.toLowerCase())) shopping.push(item);
+  const stores = plans.find(p => p.stores)?.stores;
+  return { meals: [], shopping: shopping.slice(0, 150), ...(stores ? { stores } : {}) };
 }

@@ -24,7 +24,10 @@ export function mergePlans(base: ShabbosPlan, mine: ShabbosPlan, theirs: Shabbos
   });
   const named = (list?: string[]) => (list ?? []).map(id => ({ id }));
   const stores = mine.stores && theirs.stores ? mergeItems(named(base.stores), named(mine.stores), named(theirs.stores), 20).map(s => s.id) : mine.stores ?? theirs.stores;
-  return { meals, shopping: mergeItems(base.shopping, mine.shopping, theirs.shopping, 150), ...(stores ? { stores } : {}) };
+  const byText = (b: { text: string }) => b.text.toLowerCase();
+  const mineTexts = new Set(mine.bought?.map(byText));
+  const bought = mine.bought && theirs.bought ? [...mine.bought, ...theirs.bought.filter(b => !mineTexts.has(byText(b)))].slice(0, 60) : mine.bought ?? theirs.bought;
+  return { meals, shopping: mergeItems(base.shopping, mine.shopping, theirs.shopping, 150), ...(stores ? { stores } : {}), ...(bought ? { bought } : {}) };
 }
 
 /** Someone joins: what they had is added to the family's plan, without doubles. */

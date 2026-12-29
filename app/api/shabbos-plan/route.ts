@@ -4,17 +4,17 @@ import { ApiRouteError, readJsonBody, withApiHandler } from "@/lib/api-route";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/require-auth";
 import { mergePlans } from "@/features/shabbos/lib/merge-plan";
-import { hasFood, isPlanDate, planSchema } from "@/features/shabbos/lib/plan";
+import { firstList, hasFood, isPlanKey, planSchema, SHOPPING } from "@/features/shabbos/lib/plan";
 import { listKey, planOwner, readPlan, shareState } from "@/features/shabbos/server/sharing";
 
 const MAX_BODY = 400_000;
 const sharedWith = async (userId: string) => (await shareState(userId)).people.filter(p => !p.you).map(p => p.name);
 
-/** The plan for the Shabbos or Yom Tov ending on `date`, and the last one before it with food in it. */
+/** The plan for the Shabbos or Yom Tov ending on `date` (or the running shopping list), and the last one before it with food in it. */
 export const GET = withApiHandler(async (request) => {
   const { user } = await requireAuth();
   const endsOn = new URL(request.url).searchParams.get("date");
-  if (!isPlanDate(endsOn)) throw new ApiRouteError("Invalid date", 400);
+  if (!isPlanKey(endsOn)) throw new ApiRouteError("Invalid date", 400);
   const userId = await planOwner(user.id);
   const [current, earlier, others] = await Promise.all([
     db.shabbosPlan.findUnique({ where: { userId_endsOn: { userId, endsOn } } }),
@@ -22,8 +22,11 @@ export const GET = withApiHandler(async (request) => {
     sharedWith(user.id),
   ]);
   const before = earlier.map(e => readPlan(e.data));
+  const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  // Dates sort before the word, so for the shopping list `earlier` is the newest Shabbos plans.
+  const start = endsOn === SHOPPING && !current ? firstList(before.filter((_, i) => earlier[i]!.endsOn >= yesterday)) : readPlan(current?.data);
   return NextResponse.json({
-    plan: readPlan(current?.data), revision: current?.revision ?? 0, list: listKey(userId),
+    plan: start, revision: current?.revision ?? 0, list: listKey(userId),
     previous: before.find(hasFood) ?? null,
     stores: before.find(p => p.stores)?.stores ?? [],
     sharedWith: others,
@@ -39,7 +42,7 @@ export const PUT = withApiHandler(async (request) => {
   const body = await readJsonBody<{ date?: unknown; plan?: unknown; base?: unknown; revision?: unknown; list?: unknown } | null>(request, { maxBodyBytes: MAX_BODY });
   const mine = planSchema.safeParse(body?.plan), base = planSchema.safeParse(body?.base);
   const endsOn = body?.date, revision = body?.revision;
-  if (!isPlanDate(endsOn) || !mine.success || !Number.isInteger(revision)) throw new ApiRouteError("Invalid plan", 400);
+  if (!isPlanKey(endsOn) || !mine.success || !Number.isInteger(revision)) throw new ApiRouteError("Invalid plan", 400);
   const userId = await planOwner(user.id);
   // They joined or left a list since this page loaded, so it is about another plan.
   if ((body?.list ?? listKey(user.id)) !== listKey(userId)) throw new ApiRouteError("List changed", 409);

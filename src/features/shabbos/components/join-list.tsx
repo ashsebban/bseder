@@ -40,7 +40,7 @@ export function JoinList({ signedIn }: { signedIn: boolean }) {
   }
   function accept() {
     setJoining(true);
-    changeShare({ action: "join", token }).then(() => { dropInvite(); window.location.replace("/shabbos?show=shopping"); }, fail);
+    changeShare({ action: "join", token }).then(() => { dropInvite(); window.location.replace("/shopping"); }, fail);
   }
   return (
     <Card className="mx-auto max-w-md space-y-4 p-6">

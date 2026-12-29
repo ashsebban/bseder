@@ -63,7 +63,7 @@ export async function peekInvite(userId: string, token: string) {
 
 /** One at a time for these people, so two invites crossing can't leave each using the other's plan. */
 const lock = (tx: Tx, ids: string[]) => tx.$queryRaw`SELECT id FROM users WHERE id IN (${Prisma.join([...ids].sort())}) ORDER BY id FOR UPDATE`;
-/** Shabbosim that aren't over yet, anywhere in the world. */
+/** Shabbosim that aren't over yet, anywhere in the world. "shopping" sorts after every date, so that list is always included. */
 const current = () => new Date(Date.now() - DAY).toISOString().slice(0, 10);
 const write = (tx: Tx, userId: string, endsOn: string, plan: ShabbosPlan) => tx.shabbosPlan.upsert({
   where: { userId_endsOn: { userId, endsOn } }, create: { userId, endsOn, data: plan }, update: { data: plan, revision: { increment: 1 } },
@@ -98,6 +98,6 @@ export async function endShare(userId: string, memberId: string) {
       if (memberId === userId) return; // Already left.
       throw new ApiRouteError("Not on this list", 404);
     }
-    for (const plan of await tx.shabbosPlan.findMany({ where: { userId: ownerId }, orderBy: { endsOn: "desc" }, take: 3 })) await write(tx, memberId, plan.endsOn, readPlan(plan.data));
+    for (const plan of await tx.shabbosPlan.findMany({ where: { userId: ownerId }, orderBy: { endsOn: "desc" }, take: 4 })) await write(tx, memberId, plan.endsOn, readPlan(plan.data));
   });
 }

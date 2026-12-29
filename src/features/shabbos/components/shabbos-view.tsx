@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { BookOpen, ChevronRight, Flame, ListChecks, Moon, ShoppingBasket, Utensils, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronRight, Flame, ListChecks, Moon, Utensils, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
 import { ToolButton, ToolRow } from "@/components/ui/tool-row";
@@ -133,8 +133,8 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
   );
 }
 
-type Part = "times" | "meals" | "shopping" | "todo" | "parsha";
-const PARTS: readonly Part[] = ["times", "meals", "shopping", "todo", "parsha"];
+type Part = "times" | "meals" | "todo" | "parsha";
+const PARTS: readonly Part[] = ["times", "meals", "todo", "parsha"];
 /** In the address, so a reload or the back button returns to the same part. */
 function partFromAddress(): Part {
   const asked = new URLSearchParams(window.location.search).get("show") as Part;
@@ -147,8 +147,7 @@ function ShabbosParts({ blockKey, storageScope, date, meals, times, parsha }: Pa
   const saved = useShabbosPlan(date);
   const prep = usePrepList(storageScope, blockKey);
   const count = (n: number) => n > 0 ? ` ${n}` : "";
-  const toBuy = saved.plan?.shopping.filter(i => !i.done).length ?? 0;
-  const show = !date && (part === "meals" || part === "shopping") ? "times" : part;
+  const show = !date && part === "meals" ? "times" : part;
   const button = (value: Part, label: string, icon: LucideIcon, name?: string) => (
     <ToolButton label={label} name={name} icon={icon} aria-pressed={show === value} onClick={() => {
       setPart(value);
@@ -161,13 +160,12 @@ function ShabbosParts({ blockKey, storageScope, date, meals, times, parsha }: Pa
         <ToolRow label="Parts of the Shabbos page" className="px-0">
           {button("times", "Times", Flame)}
           {date && button("meals", "Meals", Utensils)}
-          {date && button("shopping", "Shopping" + count(toBuy), ShoppingBasket, toBuy ? `Shopping, ${toBuy} to buy` : "Shopping")}
           {button("todo", "To do" + count(prep.left), ListChecks, prep.left ? `To do, ${prep.left} left` : "To do")}
           {button("parsha", "Parsha", BookOpen)}
         </ToolRow>
       </Card>
       {show === "times" && times}
-      {(show === "meals" || show === "shopping") && <ShabbosPlanner saved={saved} part={show} meals={meals} />}
+      {show === "meals" && <ShabbosPlanner saved={saved} meals={meals} />}
       {show === "todo" && <PrepList {...prep} />}
       {show === "parsha" && parsha}
     </>
