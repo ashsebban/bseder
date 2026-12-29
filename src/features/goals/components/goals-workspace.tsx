@@ -81,7 +81,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
   const {prefs:devicePrefs,ready:deviceReady}=useDevicePreferences(storageScope);
   useEffect(()=>{if(!deviceReady||initialOpenCadence)return;setSection(devicePrefs.goalsStartView);setCollapsedGroups(devicePrefs.collapseLongTermGoals?{weekly:true,monthly:true,yearly:true,seasonal:true,"one-time":true,project:true}:{});},[deviceReady,storageScope,initialOpenCadence]);
   const { preferences, updatePreference } = useCalendarPreferences(initialPreferences, storageScope);
-  const { goals, setGoals, dayAssignments, setDayAssignments, storageLoaded,serverHydrated,syncError,retrySync,review,resolve } = useGoalsSync(storageScope);
+  const { goals, setGoals, dayAssignments, setDayAssignments, storageLoaded,serverHydrated,syncError,retrySync } = useGoalsSync(storageScope);
 
   useEffect(() => {
     if (!initialOpenCadence) return;
@@ -429,7 +429,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
       <PageBar className="-mx-4 px-4 py-1.5 md:mx-0 md:p-0">
         <SegmentedTabs value={section} onValueChange={next=>{if(next!==section)window.scrollTo({top:0});setSection(next);}} options={[{value:"goals",label:"My goals"},{value:"progress",label:"Progress"}]} size="sm" className="grid w-full grid-cols-2 md:max-w-md"/>
       </PageBar>
-      <SyncPausedBanner syncError={syncError} review={review} resolve={resolve} retrySync={retrySync}/>
+      <SyncPausedBanner syncError={syncError} retrySync={retrySync}/>
       {manage!==null&&serverHydrated&&!syncError&&<ManageGoals scope={storageScope} state={state} today={todayIso} focus={manage} apply={apply} close={()=>setManage(null)} open={g=>{setManage(null);setDetailGoalId(g.id);}}/>}
       {section==="progress" && <div><MobileGoalsProgress showStreaks={devicePrefs.showStreaks} goals={goals} assignments={dayAssignments} loaded={storageLoaded} preferences={preferences} storageScope={storageScope} onOpenGoal={setDetailGoalId} /></div>}
       {section==="goals" && <div className="space-y-2">

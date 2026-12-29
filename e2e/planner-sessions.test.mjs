@@ -56,12 +56,20 @@ test("a second session of a goal on the same day is saved, and saving keeps work
   await planFromPhoneSheet(page);
   for (let i = 0; i < 20 && (await liveSessions()) < 2; i++) await page.waitForTimeout(500);
 
-  assert.equal(await page.getByText("Changes could not be synced").count(), 0, "no sync error is shown");
+  assert.equal(await page.getByText("Not synced yet").count(), 0, "no sync error is shown");
   assert.equal(await liveSessions(), 2, "both sessions reached the server");
 
   const other = await phone();
   const seen = (await (await other.request.get(BASE + "/api/assignments")).json()).assignments.filter((a) => a.goalId === goal.id);
   assert.equal(seen.length, 2, "another device sees both sessions");
+
+  // Two on one day used to pause syncing after a reload.
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  assert.equal(await page.getByText("Not synced yet").count(), 0, "still syncing after a reload");
+  await planFromPhoneSheet(page);
+  for (let i = 0; i < 20 && (await liveSessions()) < 3; i++) await page.waitForTimeout(500);
+  assert.equal(await liveSessions(), 3, "the next change is saved too");
 });
 
 test("on a phone the date stays at the top while scrolling, and + can start a new goal", { timeout: 60000 }, async () => {

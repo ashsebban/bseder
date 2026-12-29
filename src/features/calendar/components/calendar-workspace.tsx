@@ -409,7 +409,7 @@ export function CalendarWorkspace({
     openCapBlockedModal,
     openAssignmentModal,
     syncTimeCaveatFollowup,
-    syncError, review, resolve, retrySync,
+    syncError, retrySync,
   } = useCalendarData({ storageScope, calendar, preferences });
 
   const [sidePanelDate, setSidePanelDate] = useState<Date | null>(null);
@@ -702,7 +702,7 @@ export function CalendarWorkspace({
   return (
     <PlanOccurrenceContext.Provider value={planOccurrence}>
     <div className={cn("flex min-w-0 flex-col gap-2 md:pb-0", calendar.view !== "day" && "pb-20", isMonthView ? "md:gap-5" : "md:gap-8")}>
-      <SyncPausedBanner syncError={syncError} review={review} resolve={resolve} retrySync={retrySync} />
+      <SyncPausedBanner syncError={syncError} retrySync={retrySync} />
       <CalendarHeader
         view={calendar.view}
         onViewChange={(v) => {

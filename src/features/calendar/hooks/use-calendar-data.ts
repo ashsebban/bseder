@@ -114,10 +114,8 @@ export interface UseCalendarDataReturn {
   /** Create a completed assignment (alreadyDone timeline drop path in handleDragEnd) */
   assignAlreadyCompleted: (goalId: string, isoDate: string, periodKey: string | undefined, scheduledTime: string, durationMins: number) => void;
   syncTimeCaveatFollowup: (isoDate: string, caveat: GoalTimeCaveat | null) => void;
-  /** Set when saving is paused, e.g. another device changed the same records. */
+  /** Set while changes can’t reach the account. */
   syncError: string | null;
-  review: ReturnType<typeof useGoalsSync>["review"];
-  resolve: ReturnType<typeof useGoalsSync>["resolve"];
   retrySync: () => void;
 }
 
@@ -152,7 +150,7 @@ export function useCalendarData({
   // carries a revision and the server refuses writes made from an out-of-date copy.
   const {
     goals, setGoals, dayAssignments, setDayAssignments,
-    storageLoaded: isLoaded, syncError, review, resolve, retrySync,
+    storageLoaded: isLoaded, syncError, retrySync,
   } = useGoalsSync(storageScope);
   const [goalOrder, setGoalOrder] = useState<string[]>([]);
   const goalsRef = useRef<Goal[]>([]);
@@ -968,8 +966,6 @@ export function useCalendarData({
     goalOrder,
     isLoading: !isLoaded,
     syncError,
-    review,
-    resolve,
     retrySync,
     excludedByGoal,
     metadataByDate,
