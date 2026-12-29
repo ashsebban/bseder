@@ -39,6 +39,7 @@ async function signedIn(locationKey, timezoneId) {
   await page.waitForURL(/\/planner/, { timeout: 15000 });
   return page;
 }
+const open = (page, part) => page.getByRole("group", { name: "Parts of the Shabbos page" }).getByRole("button", { name: part }).click();
 const times = (page) => page.getByRole("region", { name: "Times" }).innerText();
 
 test("shows this Shabbos, moves on after Havdalah, and clears the ticks but keeps the list", { timeout: 120000 }, async () => {
@@ -54,6 +55,7 @@ test("shows this Shabbos, moves on after Havdalah, and clears the ticks but keep
   const shown = await times(page);
   assert.match(shown, /4:16pm/);
   assert.match(shown, /5:17pm/);
+  await open(page, "Parsha");
   await page.getByRole("link", { name: /^Parsha Summary/ }).click();
   await page.waitForURL(/\/shabbos\/parsha\/vayechi/);
   await page.getByRole("heading", { name: "Parsha Summary" }).waitFor();
@@ -65,8 +67,9 @@ test("shows this Shabbos, moves on after Havdalah, and clears the ticks but keep
   await page.waitForURL(/\/shabbos\/parsha$/);
   await page.getByRole("link", { name: /^Bo / }).click();
   await page.waitForURL(/\/shabbos\/parsha\/bo$/);
-  await page.goto(BASE + "/shabbos");
+  await page.goto(BASE + "/shabbos?show=parsha");
   await page.getByRole("link", { name: "Other weeks" }).waitFor();
+  await open(page, /^To do/);
   await page.getByText("Cook and bake").click();
   await page.getByLabel("Add something to do").fill("Buy flowers");
   await page.getByRole("button", { name: "Add", exact: true }).click();

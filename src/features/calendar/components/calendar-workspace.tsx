@@ -827,7 +827,6 @@ export function CalendarWorkspace({
                   timeFormat={preferences.timeFormat}
                   timelineSnapMins={preferences.timelineSnapMins}
                   timelineDefaultDurationMins={preferences.timelineDefaultDurationMins}
-                  onTimelinePreferenceChange={(key, value) => updatePreference(key, value as never)}
                   onSetDuration={setDuration}
                   goalOrder={goalOrder}
                   onReorderGoals={reorderGoals}

@@ -17,9 +17,11 @@ export const GET = withApiHandler(async (request) => {
     db.shabbosPlan.findUnique({ where: { userId_endsOn: { userId: user.id, endsOn } } }),
     db.shabbosPlan.findMany({ where: { userId: user.id, endsOn: { lt: endsOn } }, orderBy: { endsOn: "desc" }, take: 6 }),
   ]);
+  const before = earlier.map(e => read(e.data));
   return NextResponse.json({
     plan: read(current?.data), revision: current?.revision ?? 0,
-    previous: earlier.map(e => read(e.data)).find(hasFood) ?? null,
+    previous: before.find(hasFood) ?? null,
+    stores: before.find(p => p.stores)?.stores ?? [],
   });
 }, { label: "api/shabbos-plan GET" });
 

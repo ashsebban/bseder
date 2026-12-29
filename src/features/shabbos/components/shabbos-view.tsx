@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import { ChevronRight, Flame, Moon } from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { BookOpen, ChevronRight, Flame, ListChecks, Moon, ShoppingBasket, Utensils, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
+import { ToolButton, ToolRow } from "@/components/ui/tool-row";
 import { AddBox, TickList } from "@/components/ui/tick-list";
 import { PlaceButton } from "@/features/shuls/components/place-button";
 import { cn } from "@/lib/cn";
@@ -14,7 +15,8 @@ import type { CalendarPreferences } from "@/features/settings/types/calendar-pre
 import { parshaForCalendar } from "../content/parshiyos";
 import { ParshaArt } from "./parsha-art";
 import { checklistFor, loadChecklist, saveChecklist, type Checklist } from "../lib/checklist";
-import { mealsFor } from "../lib/plan";
+import { mealsFor, type Meal } from "../lib/plan";
+import { useShabbosPlan } from "../lib/use-shabbos-plan";
 import { getNextShabbos, getUpcomingDays } from "../lib/shabbos-times";
 import { ShabbosPlanner } from "./shabbos-planner";
 
@@ -49,12 +51,7 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
   // What the bar at the top says: the next of these that hasn't had its day yet.
   const next = lines.find(line => startOfDay(line.date) >= today);
 
-  return (
-    <div className="mx-auto w-full max-w-2xl space-y-3">
-      <PageHeader title="Shabbos">
-        {next && <p className="flex shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums text-info"><next.icon className="h-4 w-4" aria-hidden="true" /><span className="sr-only">{next.what} </span>{dayText(next.date, "weekday")} {next.time}</p>}
-      </PageHeader>
-
+  const times = <>
       {block ? (
         <Card aria-label="Times" className="p-4">
           <div className="flex items-start justify-between gap-3">
@@ -84,12 +81,23 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
           {place}
         </Card>
       )}
-
-      {preferences.gender === "female" && block && (
-        <ShabbosPlanner key={block.key} date={toIsoDate(block.ends.date)} title={`Plan ${title}`}
-          meals={mealsFor(addDays(block.candles[0]!.date, 1), block.ends.date, block.title.includes("Yom Kippur"))} />
+      {upcoming.length > 0 && (
+        <Card aria-label="Coming up" className="p-4">
+          <h2 className="text-base font-bold text-text">Coming up</h2>
+          <ul className="mt-1 divide-y divide-line/60">
+            {upcoming.map(d => (
+              <li key={d.name} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                <span className="min-w-0"><span className="block font-semibold text-text">{d.name}</span>
+                  <span className="text-text-muted">{dayText(d.date)}{d.kind !== "Rosh Chodesh" && d.kind !== "Holiday" ? ` · ${d.kind}` : ""}</span></span>
+                <span className="shrink-0 text-text-muted">{countdown(d.date, today)}</span>
+              </li>
+            ))}
+          </ul>
+          {upcoming.some(d => d.kind === "Yom Tov") && <p className="border-t border-line/60 pt-3 text-xs text-text-muted">Yom Tov begins the evening before.</p>}
+        </Card>
       )}
-
+  </>;
+  const week = (
       <section aria-labelledby="parsha-heading" className="space-y-2 py-2">
         <div className="flex items-center justify-between gap-3">
           <h2 id="parsha-heading" className="text-lg font-bold text-text">{parsha ? `Parshas ${parsha.name}` : "Parsha"}</h2>
@@ -112,29 +120,61 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
           </div>
         )}
       </section>
-
-      <PrepList key={storageScope} blockKey={block?.key ?? ""} storageScope={storageScope} />
-
-      {upcoming.length > 0 && (
-        <Card aria-label="Coming up" className="p-4">
-          <h2 className="text-base font-bold text-text">Coming up</h2>
-          <ul className="mt-1 divide-y divide-line/60">
-            {upcoming.map(d => (
-              <li key={d.name} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                <span className="min-w-0"><span className="block font-semibold text-text">{d.name}</span>
-                  <span className="text-text-muted">{dayText(d.date)}{d.kind !== "Rosh Chodesh" && d.kind !== "Holiday" ? ` · ${d.kind}` : ""}</span></span>
-                <span className="shrink-0 text-text-muted">{countdown(d.date, today)}</span>
-              </li>
-            ))}
-          </ul>
-          {upcoming.some(d => d.kind === "Yom Tov") && <p className="border-t border-line/60 pt-3 text-xs text-text-muted">Yom Tov begins the evening before.</p>}
-        </Card>
-      )}
+  );
+  return (
+    <div className="mx-auto w-full max-w-2xl space-y-3">
+      <PageHeader title="Shabbos">
+        {next && <p className="flex shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums text-info"><next.icon className="h-4 w-4" aria-hidden="true" /><span className="sr-only">{next.what} </span>{dayText(next.date, "weekday")} {next.time}</p>}
+      </PageHeader>
+      <ShabbosParts key={storageScope + (block?.key ?? "")} blockKey={block?.key ?? ""} storageScope={storageScope} times={times} parsha={week}
+        date={block ? toIsoDate(block.ends.date) : null}
+        meals={block ? mealsFor(addDays(block.candles[0]!.date, 1), block.ends.date, block.title.includes("Yom Kippur")) : []} />
     </div>
   );
 }
 
-function PrepList({ blockKey, storageScope }: { blockKey: string; storageScope: string }) {
+type Part = "times" | "meals" | "shopping" | "todo" | "parsha";
+const PARTS: readonly Part[] = ["times", "meals", "shopping", "todo", "parsha"];
+/** In the address, so a reload or the back button returns to the same part. */
+function partFromAddress(): Part {
+  const asked = new URLSearchParams(window.location.search).get("show") as Part;
+  return PARTS.includes(asked) ? asked : "times";
+}
+
+interface PartsProps { blockKey: string; storageScope: string; date: string | null; meals: Meal[]; times: ReactNode; parsha: ReactNode }
+function ShabbosParts({ blockKey, storageScope, date, meals, times, parsha }: PartsProps) {
+  const [part, setPart] = useState(partFromAddress);
+  const saved = useShabbosPlan(date);
+  const prep = usePrepList(storageScope, blockKey);
+  const count = (n: number) => n > 0 ? ` ${n}` : "";
+  const toBuy = saved.plan?.shopping.filter(i => !i.done).length ?? 0;
+  const show = !date && (part === "meals" || part === "shopping") ? "times" : part;
+  const button = (value: Part, label: string, icon: LucideIcon, name?: string) => (
+    <ToolButton label={label} name={name} icon={icon} aria-pressed={show === value} onClick={() => {
+      setPart(value);
+      window.history.replaceState(null, "", value === "times" ? window.location.pathname : `?show=${value}`);
+    }} />
+  );
+  return (
+    <>
+      <Card className="p-1">
+        <ToolRow label="Parts of the Shabbos page" className="px-0">
+          {button("times", "Times", Flame)}
+          {date && button("meals", "Meals", Utensils)}
+          {date && button("shopping", "Shopping" + count(toBuy), ShoppingBasket, toBuy ? `Shopping, ${toBuy} to buy` : "Shopping")}
+          {button("todo", "To do" + count(prep.left), ListChecks, prep.left ? `To do, ${prep.left} left` : "To do")}
+          {button("parsha", "Parsha", BookOpen)}
+        </ToolRow>
+      </Card>
+      {show === "times" && times}
+      {(show === "meals" || show === "shopping") && <ShabbosPlanner saved={saved} part={show} meals={meals} />}
+      {show === "todo" && <PrepList {...prep} />}
+      {show === "parsha" && parsha}
+    </>
+  );
+}
+
+function usePrepList(storageScope: string, blockKey: string) {
   const [saved, setSaved] = useState<Checklist>(() => loadChecklist(storageScope));
   const [error, setError] = useState(false);
   const list = checklistFor(saved, blockKey);
@@ -142,6 +182,10 @@ function PrepList({ blockKey, storageScope }: { blockKey: string; storageScope: 
     setSaved(next);
     setError(!saveChecklist(storageScope, next));
   }
+  return { list, error, update, left: list.items.filter(i => !list.done.includes(i.id)).length };
+}
+
+function PrepList({ list, error, update }: ReturnType<typeof usePrepList>) {
   const isDone = (id: string) => list.done.includes(id);
   const without = (id: string) => list.done.filter(other => other !== id);
 
