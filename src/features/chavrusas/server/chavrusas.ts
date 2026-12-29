@@ -218,7 +218,7 @@ export async function readFromCalendar(userId: string): Promise<string[]> {
   const rows = await db.assignment.findMany({ where: { userId, deletedAt: null, clientId: { startsWith: SESSION } }, select: { clientId: true, completed: true, status: true, targetAmount: true } });
   const byId = new Map(rows.map(r => [r.clientId!.slice(SESSION.length), r]));
   const sessions = await db.chavrusaSession.findMany({ where: { id: { in: [...byId.keys()] }, chavrusa: mine(userId) } });
-  const changed = sessions.flatMap(s => {
+  const changed = sessions.flatMap((s): { s: ChavrusaSession; result: Outcome }[] => {
     const row = byId.get(s.id)!;
     if (row.completed && (s.status !== "done" || (row.targetAmount && row.targetAmount !== s.amount))) return [{ s, result: { status: "done", amount: row.targetAmount || 1 } }];
     return !row.completed && row.status !== "skipped" && s.status === "done" ? [{ s, result: { status: "planned", amount: null } }] : [];
