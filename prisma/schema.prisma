@@ -41,6 +41,9 @@ model User {
   goals       Goal[]
   assignments Assignment[]
   shabbosPlans ShabbosPlan[]
+  shabbosShare   ShabbosShare?  @relation("ShareMember")
+  shabbosMembers ShabbosShare[] @relation("ShareOwner")
+  shabbosInvite  ShabbosInvite?
   googleCalendar GoogleCalendarLink?
 
   @@index([deletedAt])
@@ -82,6 +85,30 @@ model ShabbosPlan {
 
   @@id([userId, endsOn])
   @@map("shabbos_plans")
+}
+
+// The member uses the owner's Shabbos plans instead of their own. See shabbos/server/sharing.ts.
+model ShabbosShare {
+  memberId String   @id @db.Char(36)
+  ownerId  String   @db.Char(36)
+  joinedAt DateTime @default(now())
+
+  member User @relation("ShareMember", fields: [memberId], references: [id], onDelete: Cascade)
+  owner  User @relation("ShareOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@map("shabbos_shares")
+}
+
+// One waiting invite per person. It works once, and only a scrambled copy of the link is kept.
+model ShabbosInvite {
+  ownerId   String   @id @db.Char(36)
+  tokenHash String   @unique @db.Char(64)
+  expiresAt DateTime
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("shabbos_invites")
 }
 
 // ─── NextAuth: OAuth Accounts ─────────────────────────────────────────────────

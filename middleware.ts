@@ -32,8 +32,9 @@ export default async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // Anyone can read these, signed in or not. Google links to them when someone connects a calendar.
-  if (path === "/about" || path === "/privacy" || path === "/contact") return NextResponse.next();
+  // Anyone can read these, signed in or not. Google links to them when someone connects a calendar,
+  // and an invite to share a Shabbos plan opens /join.
+  if (path === "/about" || path === "/privacy" || path === "/contact" || path === "/join") return NextResponse.next();
 
   // All other non-auth routes require a session
   if (!session) {

@@ -69,6 +69,8 @@ async function tombstoneDeletedUser(userId: string) {
     await tx.session.deleteMany({ where: { userId: user.id } });
     await tx.userPreferences.deleteMany({ where: { userId: user.id } });
     await tx.shabbosPlan.deleteMany({ where: { userId: user.id } }); // has guests' names
+    await tx.shabbosShare.deleteMany({ where: { OR: [{ memberId: user.id }, { ownerId: user.id }] } });
+    await tx.shabbosInvite.deleteMany({ where: { ownerId: user.id } });
     await tx.adminEvent.updateMany({
       where: { userId: user.id },
       data: { userId: null, userEmail: null },

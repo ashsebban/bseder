@@ -15,6 +15,7 @@ import { LichterScene } from "@/components/layout/lichter-scene";
 import { ChallahScene } from "@/components/layout/challah-scene";
 import { HavdalahScene } from "@/components/layout/havdalah-scene";
 import { KiddushScene } from "@/components/layout/kiddush-scene";
+import { PendingInvite } from "@/features/shabbos/components/pending-invite";
 import { SeasonLandscape } from "@/components/layout/season-landscape";
 import { AppearanceModeToggle, cycleAppearanceTheme } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
@@ -53,6 +54,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
 
   return (
     <>
+    <PendingInvite />
     <nav aria-label="Main navigation" className={cn("top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm touch-pan-y", pageBar ? "relative md:sticky" : "sticky")}
       onTouchStart={e=>{if(e.touches.length!==1||(e.target instanceof Element&&e.target.closest("button,a,input,select,textarea,[role=button],[role=menuitem]"))){swipe.current=null;return;}const p=e.touches[0];swipe.current={x:p.clientX,y:p.clientY,id:p.identifier};}}
       onTouchCancel={()=>{swipe.current=null;}}

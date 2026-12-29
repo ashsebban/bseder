@@ -2,19 +2,24 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchApi } from "@/lib/api-client";
-import type { ShabbosPlan } from "./plan";
+import { mergePlans } from "./merge-plan";
+import { EMPTY_PLAN, type ShabbosPlan } from "./plan";
 
-interface Loaded { plan: ShabbosPlan; revision: number; previous: ShabbosPlan | null; stores?: string[] }
-export type SaveState = "saved" | "saving" | "failed" | "replaced";
+interface Loaded { plan: ShabbosPlan; revision: number; list: string; previous: ShabbosPlan | null; stores: string[]; sharedWith: string[] }
+export type SaveState = "saved" | "saving" | "failed";
+/** How often a shared plan looks for the other person's changes while it is open. */
+const LOOK_EVERY = 8_000;
 
 /** Loads the plan for one Shabbos or Yom Tov and saves each change a moment after it is made. */
 export function useShabbosPlan(date: string | null) {
   const [plan, setPlan] = useState<ShabbosPlan | null>(null);
   const [previous, setPrevious] = useState<ShabbosPlan | null>(null);
   const [lastStores, setLastStores] = useState<string[]>([]);
+  const [sharedWith, setSharedWith] = useState<string[]>([]);
   const [loadFailed, setLoadFailed] = useState(false);
   const [state, setState] = useState<SaveState>("saved");
-  const revision = useRef(0);
+  /** The last copy the server and this page agreed on. */
+  const agreed = useRef({ plan: EMPTY_PLAN, revision: 0, list: "" });
   const pending = useRef<ShabbosPlan | null>(null);
   const busy = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -22,10 +27,14 @@ export function useShabbosPlan(date: string | null) {
   const load = useCallback(async () => {
     if (!date) return; // No place chosen, so no Shabbos to plan yet.
     const loaded = await fetchApi<Loaded>(`/api/shabbos-plan?date=${date}`);
-    revision.current = loaded.revision;
-    setPlan(loaded.plan);
     setPrevious(loaded.previous);
-    setLastStores(loaded.stores ?? []);
+    setLastStores(loaded.stores);
+    setSharedWith(loaded.sharedWith);
+    // Something changed here meanwhile. Saving it brings the two together.
+    if (loaded.list === agreed.current.list && (pending.current || busy.current || loaded.revision <= agreed.current.revision)) return;
+    pending.current = null;
+    agreed.current = { plan: loaded.plan, revision: loaded.revision, list: loaded.list };
+    setPlan(loaded.plan);
   }, [date]);
   const retryLoad = useCallback(() => { setLoadFailed(false); load().catch(() => setLoadFailed(true)); }, [load]);
   useEffect(retryLoad, [retryLoad]);
@@ -36,19 +45,28 @@ export function useShabbosPlan(date: string | null) {
     busy.current = true;
     const sending = pending.current;
     pending.current = null;
+    const { plan: base, revision, list } = agreed.current;
     try {
-      const saved = await fetchApi<{ revision: number }>("/api/shabbos-plan", {
-        method: "PUT", keepalive, body: JSON.stringify({ date, plan: sending, revision: revision.current }),
+      const saved = await fetchApi<{ revision: number; plan: ShabbosPlan }>("/api/shabbos-plan", {
+        method: "PUT", keepalive, body: JSON.stringify({ date, plan: sending, base, revision, list }),
       });
-      revision.current = saved.revision;
+      agreed.current = { plan: saved.plan, revision: saved.revision, list };
       busy.current = false;
-      if (pending.current) void flush(); else setState("saved");
+      const newer = pending.current as ShabbosPlan | null;
+      if (newer) {
+        const both = mergePlans(sending, newer, saved.plan);
+        pending.current = both;
+        setPlan(both);
+        void flush();
+      } else {
+        setPlan(saved.plan);
+        setState("saved");
+      }
     } catch (error) {
       busy.current = false;
-      if (error instanceof Error && error.message.includes("Plan changed elsewhere")) {
-        // Another device saved first. Show its copy rather than write over it.
-        pending.current = null;
-        await load().then(() => setState("replaced"), () => setLoadFailed(true));
+      if (error instanceof Error && error.message.includes("List changed")) {
+        // This person joined or left a shared list in another window. Show the one they use now.
+        await load().then(() => setState("saved"), () => setLoadFailed(true));
         return;
       }
       pending.current ??= sending;
@@ -65,16 +83,27 @@ export function useShabbosPlan(date: string | null) {
   }, [flush]);
 
   useEffect(() => {
-    const leaving = () => { if (document.visibilityState === "hidden") void flush(true); };
+    const seen = () => {
+      if (document.visibilityState === "hidden") void flush(true);
+      else if (pending.current) void flush();
+      else load().catch(() => {});
+    };
     const online = () => void flush();
-    document.addEventListener("visibilitychange", leaving);
+    document.addEventListener("visibilitychange", seen);
     window.addEventListener("online", online);
     return () => {
-      document.removeEventListener("visibilitychange", leaving);
+      document.removeEventListener("visibilitychange", seen);
       window.removeEventListener("online", online);
       void flush(true); // moving to another page in the app
     };
-  }, [flush]);
+  }, [flush, load]);
 
-  return { plan, previous, lastStores, loadFailed, retryLoad, state, update, retrySave: () => void flush() };
+  const isShared = sharedWith.length > 0;
+  useEffect(() => {
+    if (!isShared) return;
+    const look = setInterval(() => { if (document.visibilityState === "visible" && !pending.current && !busy.current) load().catch(() => {}); }, LOOK_EVERY);
+    return () => clearInterval(look);
+  }, [isShared, load]);
+
+  return { plan, previous, lastStores, sharedWith, loadFailed, retryLoad, state, update, retrySave: () => void flush(), reload: () => load().catch(() => {}) };
 }

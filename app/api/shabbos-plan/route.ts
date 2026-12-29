@@ -3,48 +3,62 @@ import { Prisma } from "@prisma/client";
 import { ApiRouteError, readJsonBody, withApiHandler } from "@/lib/api-route";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/require-auth";
-import { EMPTY_PLAN, hasFood, isPlanDate, planSchema } from "@/features/shabbos/lib/plan";
+import { mergePlans } from "@/features/shabbos/lib/merge-plan";
+import { hasFood, isPlanDate, planSchema } from "@/features/shabbos/lib/plan";
+import { listKey, planOwner, readPlan, shareState } from "@/features/shabbos/server/sharing";
 
-const MAX_BODY = 200_000;
-const read = (data: unknown) => { const parsed = planSchema.safeParse(data); return parsed.success ? parsed.data : EMPTY_PLAN; };
+const MAX_BODY = 400_000;
 
 /** The plan for the Shabbos or Yom Tov ending on `date`, and the last one before it with food in it. */
 export const GET = withApiHandler(async (request) => {
   const { user } = await requireAuth();
   const endsOn = new URL(request.url).searchParams.get("date");
   if (!isPlanDate(endsOn)) throw new ApiRouteError("Invalid date", 400);
-  const [current, earlier] = await Promise.all([
-    db.shabbosPlan.findUnique({ where: { userId_endsOn: { userId: user.id, endsOn } } }),
-    db.shabbosPlan.findMany({ where: { userId: user.id, endsOn: { lt: endsOn } }, orderBy: { endsOn: "desc" }, take: 6 }),
+  const userId = await planOwner(user.id);
+  const [current, earlier, share] = await Promise.all([
+    db.shabbosPlan.findUnique({ where: { userId_endsOn: { userId, endsOn } } }),
+    db.shabbosPlan.findMany({ where: { userId, endsOn: { lt: endsOn } }, orderBy: { endsOn: "desc" }, take: 6 }),
+    shareState(user.id),
   ]);
-  const before = earlier.map(e => read(e.data));
+  const before = earlier.map(e => readPlan(e.data));
   return NextResponse.json({
-    plan: read(current?.data), revision: current?.revision ?? 0,
+    plan: readPlan(current?.data), revision: current?.revision ?? 0, list: listKey(userId),
     previous: before.find(hasFood) ?? null,
     stores: before.find(p => p.stores)?.stores ?? [],
+    sharedWith: share.people.filter(p => !p.you).map(p => p.name),
   });
 }, { label: "api/shabbos-plan GET" });
 
+/**
+ * Saves a plan. `base` is the last copy this page had from us. With it, a plan someone else changed meanwhile is
+ * combined rather than refused, and the answer has the result.
+ */
 export const PUT = withApiHandler(async (request) => {
   const { user } = await requireAuth();
-  const body = await readJsonBody<{ date?: unknown; plan?: unknown; revision?: unknown } | null>(request, { maxBodyBytes: MAX_BODY });
-  const parsed = planSchema.safeParse(body?.plan);
+  const body = await readJsonBody<{ date?: unknown; plan?: unknown; base?: unknown; revision?: unknown; list?: unknown } | null>(request, { maxBodyBytes: MAX_BODY });
+  const mine = planSchema.safeParse(body?.plan), base = planSchema.safeParse(body?.base);
   const endsOn = body?.date, revision = body?.revision;
-  if (!isPlanDate(endsOn) || !parsed.success || !Number.isInteger(revision)) throw new ApiRouteError("Invalid plan", 400);
+  if (!isPlanDate(endsOn) || !mine.success || !Number.isInteger(revision)) throw new ApiRouteError("Invalid plan", 400);
+  const userId = await planOwner(user.id);
+  // They joined or left a list since this page loaded, so it is about another plan.
+  if ((body?.list ?? listKey(user.id)) !== listKey(userId)) throw new ApiRouteError("List changed", 409);
 
-  if (revision === 0) {
-    try {
-      await db.shabbosPlan.create({ data: { userId: user.id, endsOn, data: parsed.data } });
-      return NextResponse.json({ revision: 1 });
-    } catch (error) {
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") throw new ApiRouteError("Plan changed elsewhere", 409);
-      throw error;
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const saved = await db.shabbosPlan.findUnique({ where: { userId_endsOn: { userId, endsOn } } });
+    const now = saved?.revision ?? 0;
+    if (now !== revision && !base.success) throw new ApiRouteError("Plan changed elsewhere", 409);
+    const plan = now === revision ? mine.data : mergePlans(base.data!, mine.data, readPlan(saved?.data));
+    if (saved) {
+      const { count } = await db.shabbosPlan.updateMany({ where: { userId, endsOn, revision: now }, data: { data: plan, revision: { increment: 1 } } });
+      if (!count) continue;
+    } else {
+      try { await db.shabbosPlan.create({ data: { userId, endsOn, data: plan } }); }
+      catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") continue;
+        throw error;
+      }
     }
+    return NextResponse.json({ revision: now + 1, plan });
   }
-  const saved = await db.shabbosPlan.updateMany({
-    where: { userId: user.id, endsOn, revision: revision as number },
-    data: { data: parsed.data, revision: { increment: 1 } },
-  });
-  if (!saved.count) throw new ApiRouteError("Plan changed elsewhere", 409);
-  return NextResponse.json({ revision: (revision as number) + 1 });
+  throw new ApiRouteError("Plan changed elsewhere", 409);
 }, { label: "api/shabbos-plan PUT", maxBodyBytes: MAX_BODY });
