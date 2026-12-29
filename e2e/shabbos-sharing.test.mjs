@@ -68,6 +68,13 @@ test("a wife invites her husband, both change the list, and he leaves with a cop
   await until(async () => (await list(wife.user.id)).join() === "Flowers,Herring,Wine", "both changes are saved");
   for (const { page } of [wife, husband]) for (const text of ["Herring", "Flowers"]) await page.getByText(text, { exact: true }).waitFor({ timeout: 25000 });
 
+  // She sees that he is there and what he is typing in, and that he left.
+  await husband.page.getByLabel("Add to the shopping list").focus();
+  await wife.page.getByText("Dovid is editing the shopping list").waitFor({ timeout: 25000 });
+  await husband.page.getByLabel("Add to the shopping list").blur();
+  await wife.page.getByText("Dovid is editing the shopping list").waitFor({ state: "detached", timeout: 25000 });
+  await wife.page.getByRole("button", { name: "Shared with Dovid" }).getByText("Here now").waitFor({ state: "attached" });
+
   await stranger.page.goto(link);
   await stranger.page.getByRole("link", { name: "I have one, sign in" }).click();
   await signIn(stranger.page, "Someone");

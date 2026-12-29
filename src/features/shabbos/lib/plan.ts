@@ -3,6 +3,7 @@ import { z } from "zod";
 const id = z.string().min(1).max(64);
 const text = z.string().trim().min(1).max(120);
 const item = z.object({ id, text, done: z.boolean() });
+const dish = item.extend({ /** The course it is for, e.g. "Soup". Left out: anything else. */ course: z.string().trim().min(1).max(20).optional() });
 const store = z.string().trim().min(1).max(40);
 const shoppingItem = item.extend({ /** The store to get it at. Left out: anywhere. */ store: store.optional() });
 export const planSchema = z.object({
@@ -10,7 +11,7 @@ export const planSchema = z.object({
     /** From mealsFor below, e.g. "night-0". */
     id: z.string().regex(/^[a-z]+-\d{1,2}$/),
     guests: z.array(z.object({ id, name: text })).max(60),
-    dishes: z.array(item).max(40),
+    dishes: z.array(dish).max(40),
   })).max(20),
   shopping: z.array(shoppingItem).max(150),
   /** Getting ready. The list carries over from the last plan, and its ticks belong to this one. */
@@ -24,21 +25,22 @@ export const planSchema = z.object({
 export const SHOPPING = "shopping";
 export type ShabbosPlan = z.infer<typeof planSchema>;
 export type PlanItem = z.infer<typeof item>;
+export type Dish = z.infer<typeof dish>;
 export type ShoppingItem = z.infer<typeof shoppingItem>;
 export type PlanMeal = ShabbosPlan["meals"][number];
 
 export const EMPTY_PLAN: ShabbosPlan = { meals: [], shopping: [] };
 export const isPlanKey = (value: unknown): value is string => value === SHOPPING || typeof value === "string" && /^20\d\d-[01]\d-[0-3]\d$/.test(value);
 
-export interface Meal { id: string; label: string; ideas: string[] }
+export interface Meal { id: string; label: string; /** What is served, in order. */ courses: string[] }
 const NIGHT = ["Challah", "Fish", "Soup", "Main", "Sides", "Dessert"];
 const DAY = ["Challah", "Salads", "Cholent", "Main", "Sides", "Dessert"];
 
 /** The meals from the first day to the last, by day of the week. Yom Kippur has one before and one after. */
 export function mealsFor(firstDay: Date, lastDay: Date, isYomKippur: boolean): Meal[] {
   if (isYomKippur) return [
-    { id: "before-0", label: "Before the fast", ideas: ["Challah", "Soup", "Main", "Sides"] },
-    { id: "after-0", label: "Break fast", ideas: ["Juice", "Bagels", "Eggs", "Salads", "Cake"] },
+    { id: "before-0", label: "Before the fast", courses: ["Challah", "Soup", "Main", "Sides"] },
+    { id: "after-0", label: "Break fast", courses: ["Juice", "Bagels", "Eggs", "Salads", "Cake"] },
   ];
   const meals: Meal[] = [];
   const name = (day: Date) => day.getDay() === 6 ? "Shabbos" : day.toLocaleDateString("en-US", { weekday: "long" });
@@ -47,8 +49,8 @@ export function mealsFor(firstDay: Date, lastDay: Date, isYomKippur: boolean): M
   for (let i = 0; day <= last && i < 5; i += 1, day.setDate(day.getDate() + 1)) {
     const eve = new Date(day);
     eve.setDate(eve.getDate() - 1);
-    meals.push({ id: `night-${i}`, label: `${name(eve)} night`, ideas: NIGHT }, { id: `day-${i}`, label: `${name(day)} lunch`, ideas: DAY });
-    if (day.getDay() === 6) meals.push({ id: `third-${i}`, label: "Seudah shlishis", ideas: ["Challah", "Fish", "Salads", "Cake"] });
+    meals.push({ id: `night-${i}`, label: `${name(eve)} night`, courses: NIGHT }, { id: `day-${i}`, label: `${name(day)} lunch`, courses: DAY });
+    if (day.getDay() === 6) meals.push({ id: `third-${i}`, label: "Seudah shlishis", courses: ["Challah", "Fish", "Salads", "Cake"] });
   }
   return meals;
 }
@@ -61,9 +63,9 @@ export function withMeal(plan: ShabbosPlan, meal: PlanMeal): ShabbosPlan {
 }
 /** Last time's dishes, unticked, added to what is there. Guests change, so they aren't copied. */
 export function copyFrom(previous: ShabbosPlan, current: ShabbosPlan, meals: readonly Meal[], newId: () => string): ShabbosPlan {
-  const fresh = (from: PlanItem[], to: PlanItem[]) => {
+  const fresh = (from: Dish[], to: Dish[]) => {
     const have = new Set(to.map(i => i.text.toLowerCase()));
-    return [...to, ...from.filter(i => !have.has(i.text.toLowerCase())).map(i => ({ id: newId(), text: i.text, done: false }))];
+    return [...to, ...from.filter(i => !have.has(i.text.toLowerCase())).map(i => ({ id: newId(), text: i.text, done: false, ...(i.course ? { course: i.course } : {}) }))];
   };
   let next = current;
   for (const { id } of meals) {
@@ -72,6 +74,11 @@ export function copyFrom(previous: ShabbosPlan, current: ShabbosPlan, meals: rea
     if (dishes.length) next = withMeal(next, { ...now, dishes });
   }
   return next;
+}
+/** A meal's dishes under their courses, then the rest. Before dishes had courses, the course's own name was the dish. */
+export function byCourse(dishes: readonly Dish[], courses: readonly string[]): { course?: string; dishes: Dish[] }[] {
+  const of = (d: Dish) => courses.find(c => c.toLowerCase() === (d.course ?? d.text).toLowerCase());
+  return [...courses, undefined].map(course => ({ course, dishes: dishes.filter(d => of(d) === course) }));
 }
 export const hasFood = (plan: ShabbosPlan) => plan.meals.some(m => m.dishes.length > 0);
 

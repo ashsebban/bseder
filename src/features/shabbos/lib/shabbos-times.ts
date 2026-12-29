@@ -1,7 +1,7 @@
 import { CandleLightingEvent, HavdalahEvent, HDate, HebrewCalendar, TimedEvent, flags } from "@hebcal/core";
 import { resolveLocation } from "@/features/calendar/lib/locations";
 import { formatTimeInZone } from "@/features/calendar/lib/time-format";
-import { getEffectiveHavdalahOpinion, getHavdalahOptions } from "@/features/settings/lib/calendar-preferences";
+import { getEffectiveHavdalahOpinion, getHavdalahOptions, HAVDALAH_OPINIONS } from "@/features/settings/lib/calendar-preferences";
 import { addDays, startOfDay } from "@/lib/date";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 
@@ -94,4 +94,16 @@ export function getUpcomingDays(now: Date, preferences: CalendarPreferences, day
     if (result.length === limit) break;
   }
   return result;
+}
+
+/** When it ends by each opinion Beseder knows, earliest first, with theirs marked. */
+export function havdalahTimes(day: Date, preferences: CalendarPreferences): { label: string; time: string; yours: boolean }[] {
+  const location = resolveLocation(preferences);
+  if (!location) return [];
+  const chosen = getEffectiveHavdalahOpinion(preferences);
+  return HAVDALAH_OPINIONS.flatMap(({ value, label }) => {
+    const event = HebrewCalendar.calendar({ start: day, end: day, candlelighting: true, location, il: location.getIsrael(), ...getHavdalahOptions(value) })
+      .find((e): e is HavdalahEvent => e instanceof HavdalahEvent);
+    return event ? [{ label, yours: value === chosen, at: event.eventTime.getTime(), time: formatTimeInZone(event.eventTime, location.getTzid(), preferences.timeFormat) }] : [];
+  }).sort((a, b) => a.at - b.at).map(({ label, time, yours }) => ({ label, time, yours }));
 }

@@ -48,8 +48,15 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   assert.equal(await page.getByText("Old Guest").count(), 0);
   await page.getByLabel("Add a guest").fill("Rivky");
   await page.keyboard.press("Enter");
-  await page.getByRole("button", { name: "Add Soup" }).click();
-  await until(async () => JSON.stringify(await saved(user.id)).includes("Soup"));
+  await page.getByLabel("Add to Soup").fill("Chicken soup");
+  await page.keyboard.press("Enter");
+  await until(async () => (await saved(user.id)).meals[0].dishes.some(d => d.text === "Chicken soup" && d.course === "Soup"));
+  // The other meals stay in view, and leaving a line without pressing Enter still keeps what was typed.
+  await page.getByRole("button", { name: /^Shabbos lunch/ }).click();
+  await page.getByLabel("Add to Cholent").fill("Bubby’s cholent");
+  await page.getByLabel("Add to Main").focus();
+  await page.getByRole("button", { name: /^Friday night 1 guest · Potato kugel, Chicken soup/ }).waitFor();
+  await until(async () => JSON.stringify(await saved(user.id)).includes("Bubby"));
   await page.getByRole("link", { name: "Shopping list" }).click();
   await page.waitForURL(/\/shopping$/);
   await page.getByRole("button", { name: "Store", exact: true }).click();
@@ -68,7 +75,7 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   await page.getByRole("button", { name: "Add Grape juice" }).click();
   await page.getByRole("checkbox", { name: "Grape juice" }).waitFor({ state: "attached" });
   await page.goto(BASE + "/shabbos?show=meals");
-  for (const text of ["Rivky", "Soup", "Potato kugel"]) await page.getByText(text, { exact: true }).waitFor();
+  for (const text of ["Rivky", "Chicken soup", "Potato kugel"]) await page.getByText(text, { exact: true }).waitFor();
 });
 
 test("leaving the page right after typing still saves", { timeout: 60000 }, async () => {

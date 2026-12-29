@@ -5,21 +5,28 @@ import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/require-auth";
 import { mergePlans } from "@/features/shabbos/lib/merge-plan";
 import { firstList, hasFood, isPlanKey, nextTodo, planSchema, SHOPPING } from "@/features/shabbos/lib/plan";
+import { readHere, type Here, type PlanPerson } from "@/features/shabbos/lib/people";
+import { setHere, whereIs } from "@/features/shabbos/server/presence";
 import { listKey, planOwner, readPlan, shareState } from "@/features/shabbos/server/sharing";
 
 const MAX_BODY = 400_000;
-const sharedWith = async (userId: string) => (await shareState(userId)).people.filter(p => !p.you).map(p => p.name);
+/** The others on this plan. `here` is where the one asking is: undefined says nothing about it, null means they left. */
+async function others(userId: string, ownerId: string, here?: Here | null) {
+  const people: PlanPerson[] = (await shareState(userId)).people.filter(p => !p.you).map(({ id, name, avatar }) => ({ id, name, avatar, here: whereIs(ownerId, id) }));
+  if (here !== undefined) setHere(ownerId, userId, people.length ? here : null);
+  return { people, sharedWith: people.map(p => p.name) }; // sharedWith: for pages opened before this had pictures
+}
 
 /** The plan for the Shabbos or Yom Tov ending on `date` (or the running shopping list), and the last one before it with food in it. */
 export const GET = withApiHandler(async (request) => {
   const { user } = await requireAuth();
-  const endsOn = new URL(request.url).searchParams.get("date");
+  const asked = new URL(request.url).searchParams, endsOn = asked.get("date");
   if (!isPlanKey(endsOn)) throw new ApiRouteError("Invalid date", 400);
   const userId = await planOwner(user.id);
-  const [current, earlier, others] = await Promise.all([
+  const [current, earlier, who] = await Promise.all([
     db.shabbosPlan.findUnique({ where: { userId_endsOn: { userId, endsOn } } }),
     db.shabbosPlan.findMany({ where: { userId, endsOn: { lt: endsOn } }, orderBy: { endsOn: "desc" }, take: 6 }),
-    sharedWith(user.id),
+    others(user.id, userId, asked.has("at") ? readHere(asked.get("at")) : undefined),
   ]);
   const before = earlier.map(e => readPlan(e.data));
   const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
@@ -30,7 +37,7 @@ export const GET = withApiHandler(async (request) => {
     plan: { ...start, todo }, revision: current?.revision ?? 0, list: listKey(userId),
     previous: before.find(hasFood) ?? null,
     stores: before.find(p => p.stores)?.stores ?? [],
-    sharedWith: others,
+    ...who,
   });
 }, { label: "api/shabbos-plan GET" });
 
@@ -63,7 +70,7 @@ export const PUT = withApiHandler(async (request) => {
         throw error;
       }
     }
-    return NextResponse.json({ revision: now + 1, plan, sharedWith: await sharedWith(user.id) });
+    return NextResponse.json({ revision: now + 1, plan, ...await others(user.id, userId) });
   }
   throw new ApiRouteError("Plan changed elsewhere", 409);
 }, { label: "api/shabbos-plan PUT", maxBodyBytes: MAX_BODY });

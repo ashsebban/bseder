@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addStore, buyAgain, byStore, clearCart, copyFrom, firstList, mealIn, mealsFor, planSchema, removeStore, shoppingText, storesFor, type ShabbosPlan } from "../src/features/shabbos/lib/plan";
+import { byCourse, addStore, buyAgain, byStore, clearCart, copyFrom, firstList, mealIn, mealsFor, planSchema, removeStore, shoppingText, storesFor, type ShabbosPlan } from "../src/features/shabbos/lib/plan";
 
 const labels = (from: string, to: string, yk = false) => mealsFor(new Date(from + "T12:00:00"), new Date(to + "T12:00:00"), yk).map(m => m.label);
 test("the meals follow the days", () => {
@@ -49,4 +49,10 @@ test("bought things can be added again, and the first list starts with what was 
   assert.equal(planSchema.safeParse(after).success, true);
   const first = firstList([plan, { meals: [], shopping: [item("d", "milk"), item("e", "Fish")], stores: ["Costco"] }]);
   assert.deepEqual([first.shopping.map(i => i.text), first.stores], [["Milk", "Fish"], ["Costco"]]);
+});
+
+test("dishes sit under their course, also the ones from before there were courses", () => {
+  const d = (id: string, text: string, course?: string) => ({ id, text, done: false, ...(course ? { course } : {}) });
+  const menu = byCourse([d("a", "Brisket", "Main"), d("b", "Soup"), d("c", "Kugel"), d("d", "Chicken", "Main")], ["Soup", "Main"]);
+  assert.deepEqual(menu.map(m => [m.course, m.dishes.map(x => x.text)]), [["Soup", ["Soup"]], ["Main", ["Brisket", "Chicken"]], [undefined, ["Kugel"]]]);
 });

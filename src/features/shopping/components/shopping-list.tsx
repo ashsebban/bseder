@@ -8,7 +8,7 @@ import { AddBox, TickList } from "@/components/ui/tick-list";
 import { cn } from "@/lib/cn";
 import { addStore, buyAgain, byStore, clearCart, removeStore, shoppingText, storesFor, type ShabbosPlan, type ShoppingItem } from "@/features/shabbos/lib/plan";
 
-interface Props { plan: ShabbosPlan; saved: { lastStores: string[] }; update: (next: ShabbosPlan) => void }
+interface Props { plan: ShabbosPlan; saved: { lastStores: string[]; fresh: ReadonlySet<string> }; update: (next: ShabbosPlan) => void }
 
 export function ShoppingList({ plan, saved, update }: Props) {
   const stores = storesFor(plan, saved.lastStores);
@@ -25,7 +25,7 @@ export function ShoppingList({ plan, saved, update }: Props) {
 
   const list = (items: ShoppingItem[]) => (
     <TickList onToggle={id => set(plan.shopping.map(i => i.id === id ? { ...i, done: !i.done } : i))} onRemove={id => set(plan.shopping.filter(i => i.id !== id))}
-      items={items.map(i => ({ ...i, action: !i.done && stores.length > 0 && (
+      items={items.map(i => ({ ...i, fresh: saved.fresh.has(i.id), action: !i.done && stores.length > 0 && (
         <StorePicker item={i} stores={stores} onPick={name => set(plan.shopping.map(x => x.id === i.id ? { ...x, store: name } : x))} />
       ) }))} />
   );
@@ -46,7 +46,7 @@ export function ShoppingList({ plan, saved, update }: Props) {
 
   return (
     <Card aria-label="Shopping list" className="overflow-hidden">
-      <div role="group" aria-label="Store" className="no-scrollbar flex gap-2 overflow-x-auto border-b border-line p-3">
+      <div role="group" aria-label="Store" className="flex flex-wrap gap-2 border-b border-line p-3">
         <Chip on={!store} onClick={() => setChosen(null)}>All{left() > 0 && ` ${left()}`}</Chip>
         {stores.map(s => <Chip key={s} on={store === s} onClick={() => setChosen(s)}>{s}{left(s) > 0 && ` ${left(s)}`}</Chip>)}
         {stores.length < 20 && <Chip dashed onClick={() => setNaming(true)}><Plus className="h-4 w-4" aria-hidden="true" />Store</Chip>}
