@@ -115,7 +115,7 @@ export function RecipeForm({ title: heading, start, draftKey, isFull, isSharing,
       <PageHeader title={heading} back={{ label: "Back to the cookbook", onClick: onClose }}><Button size="sm" className="shrink-0" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save recipe"}</Button></PageHeader>
       {says("top")}
       {resumed && <div className="flex items-center justify-between gap-3 text-sm text-text-muted"><p>Here’s what you wrote before.</p><Button size="sm" variant="ghost" onClick={startOver}>Start over</Button></div>}
-      {!start && isEmpty && !pasted && <Button variant="secondary" className="w-full gap-2" onClick={() => setPasting("")}><ClipboardPaste className="h-5 w-5" aria-hidden="true" />Paste a recipe, or copy one from a photo</Button>}
+      {!start && isEmpty && !pasted && <Button variant="secondary" className="w-full gap-2" onClick={() => setPasting("")}><ClipboardPaste className="h-5 w-5" aria-hidden="true" />Paste from a photo or message</Button>}
       {pasted && <div role="status" className="space-y-2 rounded-2xl border border-line bg-surface p-4 text-base text-text">
         <p>Filled in {foundText(pasted.found)}. <strong>Check the amounts against the original</strong> before you save.</p>
         {pasted.found.check.length > 0 && <p className="font-semibold text-warning">This looks misread: {pasted.found.check.map(i => `“${i}”`).join(", ")}</p>}
