@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { catalogThemes } from "../src/features/settings/content/themes";
 import { contrast, cssColors, strength, themeTokens, unreadable, type BaseColors } from "../src/features/settings/lib/theme-tokens";
 import { build, slug } from "../src/themes/define";
-import { FINISHES, LAYOUTS, plain, type Finishes, type Layout } from "../src/themes/menu";
+import { FINISHES, LAYOUTS, onMenu, plain, type Finishes, type Layout } from "../src/themes/menu";
 
 const cherry: BaseColors = ["#E7EAF2", "#FFF8F9", "#EDC3D4", "#DEDCEA", "#3A3650", "#A2B0CB"];
 const cherryDark: BaseColors = ["#1A2448", "#2B385A", "#E4B5D0", "#BDA9D0", "#F5EBF1", "#ABC4E4"];
@@ -150,4 +150,8 @@ test("a theme that asks for a picture has it", () => {
 test("there is one progress bar, so a theme's bar style shows everywhere", () => {
   for (const file of (readdirSync("src", { recursive: true }) as string[]).filter(f => f.endsWith(".tsx") && !f.endsWith("ui/progress-bar.tsx")))
     assert.doesNotMatch(readFileSync(`src/${file}`, "utf8"), /h-full[^"`]*bg-(progress|success)\b[^"`]*"[^>]*width/, `src/${file}: use ProgressBar from components/ui/progress-bar`);
+});
+test("a design tried in the theme lab only keeps what is still on the menu", () => {
+  assert.deepEqual(onMenu({ layout: 4, button: "rind", card: "gone", other: "x" }), { layout: 4, button: "rind" });
+  for (const bad of [null, "x", {}, { layout: 9 }, { button: "toString" }, { layout: "constructor" }]) assert.equal(onMenu(bad), undefined);
 });

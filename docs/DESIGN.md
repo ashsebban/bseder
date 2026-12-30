@@ -94,6 +94,8 @@ dark: { … },
 ```
 
 - **Don't like how a theme looks?** Change its `layout` number, or one finish. Every palette can be read in every layout.
+- **Try it first:** Admin, then Theme lab, shows any theme in any layout and finish, on your own device only. "Copy this design"
+  gives the line for its form.
 - **Want something that isn't on the menu?** Add it to `menu.ts` and `finishes.css`, using the palette's colors, so every theme
   can have it. A theme's own `theme.css` only draws its header picture. It can't style a button, bar, card or checkmark.
 - **Pictures are choices too:** `counter: true` shows `counter.svg`, ten little pictures that fill in over the week. `tip: true`

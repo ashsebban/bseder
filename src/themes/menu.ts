@@ -35,7 +35,7 @@ export const FINISHES = {
   },
   /** Progress bars. */
   bar: {
-    same: "Like `fill`.",
+    same: "The second color, plain or gradient, as chosen for it.",
     blend: "From the second color into the main one.",
     stripes: "Slanted stripes in two shades.",
     rind: "The main color, with a stripe of the second under it.",
@@ -43,7 +43,7 @@ export const FINISHES = {
   },
   /** The checkmark on something done. */
   tick: {
-    same: "Like `fill`.",
+    same: "The second color, plain or gradient, as chosen for it.",
     shine: "Polished metal.",
   },
   card: {
@@ -66,3 +66,14 @@ export type Finishes = { [Part in keyof typeof FINISHES]?: keyof (typeof FINISHE
 export const PARTS = Object.keys(FINISHES) as (keyof typeof FINISHES)[];
 /** The plain choice, which needs no styles. */
 export const plain = (part: keyof typeof FINISHES) => Object.keys(FINISHES[part])[0]!;
+
+/** A design somebody is trying out: a layout and finishes that differ from the theme's own. */
+export type TryOut = Finishes & { layout?: Layout };
+/** Only what is still on the menu. What was saved on a phone can be older than the menu. */
+export function onMenu(saved: unknown): TryOut | undefined {
+  if (!saved || typeof saved !== "object") return undefined;
+  const from = saved as Record<string, unknown>, out: Record<string, unknown> = {};
+  if (Object.hasOwn(LAYOUTS, String(from.layout))) out.layout = Number(from.layout);
+  for (const part of PARTS) if (typeof from[part] === "string" && Object.hasOwn(FINISHES[part], from[part])) out[part] = from[part];
+  return Object.keys(out).length ? (out as TryOut) : undefined;
+}

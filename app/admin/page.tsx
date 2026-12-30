@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { PageShell } from "@/components/ui/page-shell";
@@ -53,6 +54,7 @@ export default async function AdminPage() {
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-text">Admin</h1>
           <p className="mt-1 text-text-muted">Only admin accounts can see this page.</p>
+          <Link href="/admin/themes" className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-line bg-button2 px-4 text-sm font-semibold text-onButton2">Theme lab</Link>
         </div>
         <AdminDashboard
           stats={{ totalUsers, activeThisWeek, newThisMonth, proUsers }}

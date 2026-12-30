@@ -9,7 +9,7 @@ html[data-button="shine"] { --button-image: linear-gradient(117deg, var(--main-s
 html[data-button="rind"] { --button-lines: inset 0 -4px 0 var(--rind), inset 0 -6px 0 var(--rind-pale); }
 html[data-button="frame"] { --button-lines: inset 0 0 0 2px var(--rind), inset 0 0 0 3.5px var(--rind-pale); }
 html[data-button="outline"] { --button-lines: inset 0 0 0 1.5px rgb(var(--color-brand-text)); }
-html[data-button][data-appearance][data-theme] :is(.theme-active,.theme-date-selected,button.bg-brand,a.bg-brand,.aria-pressed\:bg-brand[aria-pressed="true"],.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"]):not([aria-current="page"]) {
+html[data-button][data-appearance][data-theme] :is(.theme-active,.theme-date-selected,button.bg-brand,a.bg-brand,.aria-pressed\:bg-brand[aria-pressed="true"],.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"]):not([aria-current="page"],[data-add] .beseder-add) {
   background-image: var(--button-image, none);
   /* The lines are shadows, so they follow round corners. With the keyboard's focus on it, a button shows its focus ring instead. */
   &:not(:focus-visible) { box-shadow: var(--button-lines, var(--tw-shadow, none)); }

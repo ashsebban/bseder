@@ -2,7 +2,7 @@
 // `src/themes/<name>/theme.ts`, its pictures in `public/themes/<name>/`, and `theme.css` beside the form only to draw its header.
 // See "Adding a theme" in docs/DESIGN.md.
 import { contrast, onto, shift, strong, isWarm, themeTokens, tinted, type BaseColors, type Overrides } from "../features/settings/lib/theme-tokens";
-import { PARTS, plain, type Finishes, type Layout } from "./menu";
+import { PARTS, plain, type Finishes, type Layout, type TryOut } from "./menu";
 
 export type Color = `#${string}`;
 type Shades = [Color, Color, Color];
@@ -84,7 +84,7 @@ const band = ([deep, , light]: string[]) => [deep!, light!, deep!];
 const stops = (all: readonly string[]) => `${all[0]},${all[1]} 50%,${all[2]}`;
 
 /** Turns a form into what the app paints. The second part tries it another way, without touching the form. */
-export function build(form: Form, tryOut: Finishes & { layout?: Layout } = {}): Theme {
+export function build(form: Form, tryOut: TryOut = {}): Theme {
   const f = { ...form, ...tryOut }, home = f.layout === form.layout;
   const one = (p: Palette, dark: boolean) => {
     const l = lay(p, f.layout, dark, home), swapped = f.layout === 5;
