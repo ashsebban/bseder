@@ -3,7 +3,7 @@ import { z } from "zod";
 import { shareState } from "@/features/shabbos/server/sharing";
 import { ApiRouteError } from "@/lib/api-route";
 import { db } from "@/lib/db";
-import { isCover } from "../content/covers";
+import { isCover, isLettering } from "../content/covers";
 import { SAMPLES } from "../content/samples";
 import { fits, MAX_BOOKS, seenBySchema, withDishes, type BookAction, type Cookbook, type SeenBy } from "../lib/books";
 import { recipeSchema, type Recipe } from "../lib/recipe";
@@ -36,7 +36,7 @@ export async function kitchen(userId: string): Promise<Kitchen> {
   const recipes: Recipe[] = dishes.map(d => ({ ...d, stars: stars.get(d.id) ?? 0, starred: starred.has(d.id) }));
   const byId = new Map(recipes.map(r => [r.id, r]));
   const cookbooks: Cookbook[] = books.map(b => {
-    const book = { id: b.id, name: b.name, cover: isCover(b.cover) ? b.cover : "gingham" as const, seenBy: seen(b.seenBy), from: names.get(b.userId)! };
+    const book = { id: b.id, name: b.name, cover: isCover(b.cover) ? b.cover : "gingham" as const, lettering: isLettering(b.lettering) ? b.lettering : "classic" as const, seenBy: seen(b.seenBy), from: names.get(b.userId)! };
     // Someone else's dish can become private after it was put in, so the rule is checked on the way out too.
     return { ...book, recipeIds: idsIn(b.recipeIds).filter(i => { const dish = byId.get(i); return !!dish && fits(dish, book); }) };
   });
@@ -88,6 +88,7 @@ export async function changeBook(userId: string, body: BookAction): Promise<stri
     const next = {
       name: body.action === "dishes" ? now!.name : body.name,
       cover: body.action === "dishes" ? now!.cover : body.cover,
+      lettering: body.action === "dishes" ? now!.lettering : body.lettering,
       seenBy: body.action === "dishes" ? seen(now!.seenBy) : body.seenBy,
       recipeIds: body.action === "add" ? withDishes([], body.recipeIds.filter(i => canSee.has(i)), []) : body.action === "dishes" ? withDishes(idsIn(now!.recipeIds), body.add.filter(i => canSee.has(i)), body.remove) : idsIn(now!.recipeIds),
     };

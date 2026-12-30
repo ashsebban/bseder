@@ -223,14 +223,14 @@ test("mini cookbooks: a private dish is never in a shared one", { timeout: 12000
   assert.ok(!(await titles(husband.page)).some(t => t.startsWith("Secret kugel")), "private means private");
 
   // Not through the back door either: making it, adding to it, or sharing it later.
-  assert.equal((await book(wife.page, { action: "add", name: "Moms Dishes", cover: "cherries", seenBy: "shared", recipeIds: [secret] })).status, 409);
-  const { body: { id: shared } } = await book(wife.page, { action: "add", name: "Moms Dishes", cover: "cherries", seenBy: "shared", recipeIds: [] });
+  assert.equal((await book(wife.page, { action: "add", name: "Moms Dishes", cover: "cherries", lettering: "hand", seenBy: "shared", recipeIds: [secret] })).status, 409);
+  const { body: { id: shared } } = await book(wife.page, { action: "add", name: "Moms Dishes", cover: "cherries", lettering: "hand", seenBy: "shared", recipeIds: [] });
   assert.equal((await book(wife.page, { action: "dishes", id: shared, add: [secret], remove: [] })).status, 409);
-  const { body: { id: own } } = await book(wife.page, { action: "add", name: "Experiments", cover: "cherries", seenBy: "me", recipeIds: [secret] });
-  assert.equal((await book(wife.page, { action: "change", id: own, name: "Experiments", cover: "cherries", seenBy: "shared" })).status, 409);
+  const { body: { id: own } } = await book(wife.page, { action: "add", name: "Experiments", cover: "cherries", lettering: "hand", seenBy: "me", recipeIds: [secret] });
+  assert.equal((await book(wife.page, { action: "change", id: own, name: "Experiments", cover: "cherries", lettering: "hand", seenBy: "shared" })).status, 409);
   assert.deepEqual((await kitchen(husband.page)).cookbooks.map(b => [b.name, b.from]), [["Moms Dishes", "Rivky"]]);
   assert.deepEqual((await kitchen(stranger.page)).cookbooks, []);
-  assert.equal((await book(husband.page, { action: "change", id: shared, name: "Mine", cover: "cherries", seenBy: "shared" })).status, 404, "seeing isn't changing");
+  assert.equal((await book(husband.page, { action: "change", id: shared, name: "Mine", cover: "cherries", lettering: "hand", seenBy: "shared" })).status, 404, "seeing isn't changing");
   assert.equal((await kitchen(stranger.page)).recipes.some(r => r.id === secret), false);
 
   // On the page it asks first, and sharing the dish puts it in.
@@ -258,6 +258,7 @@ test("a new cookbook starts empty and is filled by choosing dishes", { timeout: 
   await page.getByRole("button", { name: "Things to try" }).click(); // its cover comes along
   assert.equal(await page.getByRole("button", { name: "Lemons" }).getAttribute("aria-pressed"), "true");
   await page.getByRole("button", { name: "Stripes" }).click();
+  await page.getByRole("button", { name: "Typewriter" }).click();
   await page.getByRole("button", { name: "Make it" }).click();
   await page.getByText("A brand new cookbook. What goes in first?").waitFor();
   await page.getByRole("button", { name: "Choose dishes" }).click();
@@ -268,7 +269,7 @@ test("a new cookbook starts empty and is filled by choosing dishes", { timeout: 
   await page.getByRole("heading", { name: "Steps" }).waitFor();
   await page.getByRole("button", { name: "Back to the cookbook" }).click();
   await page.getByRole("heading", { name: "Things to try" }).waitFor();
-  assert.equal((await db.cookbook.findFirstOrThrow({})).cover, "stripes");
+  assert.deepEqual((({ cover, lettering }) => [cover, lettering])(await db.cookbook.findFirstOrThrow({})), ["stripes", "type"]);
   // A recipe written from inside a cookbook goes in it, and the samples move to a book of their own.
   await page.getByRole("button", { name: "Write a new one" }).click();
   await page.getByLabel("Name").fill("Lemon rice");

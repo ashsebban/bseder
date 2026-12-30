@@ -14,6 +14,7 @@ CREATE TABLE `cookbooks` (
   `userId` CHAR(36) NOT NULL,
   `name` VARCHAR(40) NOT NULL,
   `cover` VARCHAR(20) NOT NULL,
+  `lettering` VARCHAR(20) NOT NULL,
   `seenBy` VARCHAR(10) NOT NULL DEFAULT 'me',
   `recipeIds` JSON NOT NULL,
   `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),

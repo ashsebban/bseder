@@ -40,7 +40,7 @@ export function DishCard({ recipe: r, isSharing, onOpen, onStar }: Props) {
       <StarButton recipe={r} onStar={onStar} className="absolute right-2 top-2 z-10" />
       <div className="flex flex-1 flex-col p-3">
         {/* The button covers the whole card, so a tap anywhere but the star opens the dish. */}
-        <h3 className="font-serif text-lg font-semibold leading-snug text-text"><button type="button" onClick={onOpen} className="w-full break-words text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand">{r.title}</button></h3>
+        <h3 className="font-serif text-lg font-semibold leading-snug text-text"><button type="button" onClick={onOpen} className="line-clamp-4 w-full break-words text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand">{r.title}</button></h3>
         <p className="mt-1 text-sm text-text-muted">{KINDS[r.kind]}{r.minutes ? `, ${timeText(r.minutes)}` : ""}</p>
         <div className="mt-auto flex items-center justify-between gap-2 pt-3"><Maker from={r.from} />{r.from === "you" && isSharing && <span className="text-text-muted"><SeenIcon seenBy={r.seenBy} /></span>}</div>
       </div>

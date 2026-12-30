@@ -15,6 +15,8 @@ import { finishEntry, startEntry, WriteIngredients, writtenIn, type Entry } from
 import { blankLine, Grow, PickWord } from "./write-on";
 import { WriteSteps } from "./write-steps";
 
+/** Shorter than recipeSchema allows, so a name fits on its card. Longer ones saved before still load. */
+const NAME_LENGTH = 60;
 const number = (text: string) => text.trim() ? Number(text) : null;
 
 interface Fields { title: string; course: Course; kind: Kind; serves: string; minutes: string; entry: Entry; steps: string[]; note: string; seenBy: SeenBy }
@@ -99,7 +101,7 @@ export function RecipeForm({ title: heading, start, draftKey, isSharing, sharedB
         <CourseArt course={course} className="h-32" iconClassName="h-16 w-16" />
         <div className="space-y-8 p-4 pb-6 sm:p-6">
           <div>
-            <div data-part="title"><Grow label="Name" className={titleText} maxLength={80} value={title} onChange={text => set({ title: text.replace(/[\r\n]+/g, " ") })} placeholder="What are you making?" />{says("title")}</div>
+            <div data-part="title"><Grow label="Name" className={titleText} maxLength={NAME_LENGTH} value={title} onChange={text => set({ title: text.replace(/[\r\n]+/g, " ") })} placeholder="What are you making?" />{title.length > NAME_LENGTH - 15 && <p role="status" className="mt-1 text-sm text-text-muted">{title.length < NAME_LENGTH ? `${NAME_LENGTH - title.length} letters left` : "That’s as long as a name can be."}</p>}{says("title")}</div>
             <div data-part="facts">
               <div className="mt-1 flex flex-wrap items-end gap-x-2 text-base leading-6 text-text">
                 <PickWord label="Kind" value={kind} shown={KINDS[kind]} onPick={v => set({ kind: v as Kind })}>{kindsFor(course).map(k => <option key={k} value={k}>{KINDS[k]}</option>)}</PickWord>

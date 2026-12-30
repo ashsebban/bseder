@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { COVER_IDS, IDEAS, nextCover } from "../src/features/cookbook/content/covers";
+import { COVER_IDS, IDEAS, labelSize, LETTERING_IDS, LETTERINGS, MAX_NAME, nextCover } from "../src/features/cookbook/content/covers";
 import { bookAction, fits, privateIn, withDishes } from "../src/features/cookbook/lib/books";
 
 test("a private dish fits only in a private cookbook", () => {
@@ -13,9 +13,9 @@ test("dishes keep their order and are in once", () => {
   assert.equal(withDishes([], Array.from({ length: 400 }, (_, i) => String(i)), []).length, 300);
 });
 test("a cookbook needs a name, and nothing unknown gets through", () => {
-  const add = { action: "add", name: " Moms Dishes ", cover: "daisies", seenBy: "me", recipeIds: [] };
+  const add = { action: "add", name: " Moms Dishes ", cover: "daisies", lettering: "hand", seenBy: "me", recipeIds: [] };
   assert.equal(bookAction.parse(add).action, "add");
-  for (const bad of [{ ...add, name: "  " }, { ...add, name: "x".repeat(41) }, { ...add, seenBy: "public" }, { ...add, cover: "../secret" }, { ...add, action: "steal" }]) assert.equal(bookAction.safeParse(bad).success, false);
+  for (const bad of [{ ...add, name: "  " }, { ...add, name: "x".repeat(33) }, { ...add, seenBy: "public" }, { ...add, cover: "../secret" }, { ...add, lettering: "Comic Sans" }, { ...add, action: "steal" }]) assert.equal(bookAction.safeParse(bad).success, false);
 });
 test("every cover has a picture, and a new book gets one that isn't on the shelf", () => {
   for (const c of COVER_IDS) assert.ok(existsSync(`public/cookbooks/${c}.svg`), c);
@@ -23,4 +23,12 @@ test("every cover has a picture, and a new book gets one that isn't on the shelf
   assert.equal(nextCover([]), "cherries");
   assert.equal(nextCover(["cherries", "daisies"]), "lemons");
   assert.ok(COVER_IDS.includes(nextCover(COVER_IDS)));
+});
+test("longer names are written smaller, and every idea fits", () => {
+  for (const l of LETTERING_IDS) assert.deepEqual(["Favorites", "Experiments", "Experimental cooking in progress"].map(n => labelSize(n, l)), [...LETTERINGS[l].sizes]);
+  assert.ok(IDEAS.every(i => i.name.length <= MAX_NAME));
+});
+test("the lettering files are there, with their licenses", () => {
+  for (const f of ["caveat", "playpen-hebrew", "fredoka", "fredoka-hebrew", "special-elite"]) assert.ok(existsSync(`public/cookbooks/fonts/${f}.woff2`), f);
+  for (const f of ["caveat", "playpen-sans-hebrew", "fredoka", "special-elite"]) assert.ok(existsSync(`public/cookbooks/fonts/LICENSE-${f}.txt`), f);
 });

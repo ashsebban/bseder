@@ -95,9 +95,9 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
       onSave={(recipe, seenBy) => save(write === "edit" && open ? { action: "change", id: open.id, recipe, seenBy } : { action: "add", recipe, seenBy })} />
   );
   if (open) return <><RecipeView key={open.id} recipe={open} isSharing={isSharing} inBooks={mine.filter(b => b.recipeIds.includes(open.id)).map(b => b.name)} onBack={() => go({ recipe: null })} onAdd={() => setSheet({ kind: "meal", recipe: open })} onStar={() => star(open)} onBooks={() => setSheet(mine.length ? { kind: "books", recipe: open } : { kind: "new", recipe: open })} onEdit={() => go({ write: "edit" })} onCopy={() => go({ write: "copy" })} onRemove={() => save({ action: "remove", id: open.id })} />{sheets}</>;
-  const opened = !all ? null : book ? { book, name: book.name, cover: book.cover, empty: book.from === "you" ? "A brand new cookbook. What goes in first?" : "Nothing in it yet.", recipes: book.recipeIds.flatMap(id => all.filter(r => r.id === id)) }
-    : place.book === STARRED ? { name: "Starred", cover: "stars" as const, empty: "Tap the star on any dish to keep it here.", recipes: all.filter(r => r.starred) }
-    : place.book === SAMPLE_BOOK ? { name: "Samples", cover: "stripes" as const, empty: "", recipes: all.filter(r => r.from === "sample") } : null;
+  const opened = !all ? null : book ? { book, name: book.name, cover: book.cover, lettering: book.lettering, empty: book.from === "you" ? "A brand new cookbook. What goes in first?" : "Nothing in it yet.", recipes: book.recipeIds.flatMap(id => all.filter(r => r.id === id)) }
+    : place.book === STARRED ? { name: "Starred", cover: "stars" as const, lettering: "classic" as const, empty: "Tap the star on any dish to keep it here.", recipes: all.filter(r => r.starred) }
+    : place.book === SAMPLE_BOOK ? { name: "Samples", cover: "stripes" as const, lettering: "classic" as const, empty: "", recipes: all.filter(r => r.from === "sample") } : null;
   if (opened) return (
     <><BookPage {...opened} onWrite={() => go({ write: "new" })} isSharing={isSharing} onBack={() => go({ book: null })} onEdit={() => setSheet({ kind: "edit" })} onChoose={() => setSheet({ kind: "choose" })} onOpen={id => go({ recipe: id })} onStar={star} />{sheets}</>
   );
