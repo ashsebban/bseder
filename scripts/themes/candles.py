@@ -39,7 +39,7 @@ def window(x, night):
         view += [f'<circle cx="{x + q.uniform(-88, 88):.0f}" cy="{q.uniform(-48, 40):.0f}" r="{q.uniform(.6, 1.4):.1f}" fill="#FFF9E8" opacity="{q.uniform(.45, .95):.2f}"/>' for _ in range(34)]
         view += [f'<circle class="lichter-star" style="animation-delay:-{k * 1.1:.1f}s;--lichter-base:.95" cx="{x + a}" cy="{b}" r="1.9" fill="#FFFBEA" opacity=".95"/>' for k, (a, b) in enumerate(((-24, 18), (22, -40), (68, 20)))]
         view.append(f'<g class="lichter-moon"><g transform="translate(21 0)"><circle cx="{x}" cy="-8" r="34" fill="url(#moonlight)"/><path d="M{x + 5} -21A13.4 13.4 0 1 0 {x + 13} -1A11 11 0 0 1 {x + 5} -21Z" fill="#F4F3FF"/></g></g>')
-        roof, wall, wall2, pane, tree, tree2 = "#0A0F2A", "#1D2756", "#172049", "#FFDC96", "#101844", "#16205A"
+        roof, wall, wall2, pane, tree, tree2 = "#070A1A", "#171D38", "#11162D", "#FFDC96", "#0C1024", "#121730"
     for dx, w, h, c in ((-94, 44, 30, wall2), (-50, 40, 40, wall), (12, 40, 36, wall), (54, 42, 30, wall2)):
         top = 96 - h
         view.append(f'<rect x="{x + dx}" y="{top}" width="{w}" height="{h}" fill="{c}"/><path d="M{x + dx - 4} {top}L{x + dx + w / 2} {top - 12}L{x + dx + w + 4} {top}Z" fill="{roof}"/>')
@@ -58,8 +58,8 @@ def curtains(x, look):
 def bookcase(x, night, seed):
     """Seforim, with a silver box between them."""
     q = random.Random(seed)
-    wood, line, back = ("#FFFCF4", "#D3CDC0", "#EDE6D7") if not night else ("#2A3260", "#151B3C", "#111633")
-    covers = ("#8E94A3", "#B9BDC8", "#D8C79F", "#6E7484", "#C9B184", "#A6A09A", "#7B5560") if not night else ("#3D4A80", "#56619A", "#8C7C66", "#2F3A6C", "#74685E", "#4B5482", "#5E4260")
+    wood, line, back = ("#FFFCF4", "#D3CDC0", "#EDE6D7") if not night else ("#1B2036", "#0C0F1D", "#0A0D19")
+    covers = ("#8E94A3", "#B9BDC8", "#D8C79F", "#6E7484", "#C9B184", "#A6A09A", "#7B5560") if not night else ("#2C3350", "#3F4662", "#746852", "#222841", "#5E554B", "#383F5A", "#4C3442")
     out = [f'<path d="M{x - 78} 104V-40H{x + 78}V104Z" fill="{back}" stroke="{line}" stroke-width="1.2"/>']
     for r, y in enumerate((-2, 34, 70)):
         a = x - 68
@@ -77,12 +77,12 @@ def bookcase(x, night, seed):
 
 def art(x, y, w, h, night):
     """A picture of the hills of Yerushalayim in a silver frame."""
-    frame, line, a, b, c, d = ("#DADCE2", "#A9ADB9", "#F7EFDD", "#E3D8C2", "#FFFFFF", "#CDBF9F") if not night else ("#434C7C", "#1D2450", "#222B5A", "#1A2149", "#5A628E", "#131938")
+    frame, line, a, b, c, d = ("#DADCE2", "#A9ADB9", "#F7EFDD", "#E3D8C2", "#FFFFFF", "#CDBF9F") if not night else ("#2C3148", "#141828", "#181C2F", "#121626", "#424861", "#0C0F1C")
     return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="1.5" fill="{frame}" stroke="{line}" stroke-width="1.4"/><rect x="{x + 5}" y="{y + 5}" width="{w - 10}" height="{h - 10}" fill="{a}"/><circle cx="{x + w * .7:.1f}" cy="{y + h * .38:.1f}" r="{h * .1:.1f}" fill="{c}"/>'
             f'<path d="M{x + 5} {y + h - 5}V{y + h * .66:.1f}Q{x + w * .3:.1f} {y + h * .42:.1f} {x + w * .55:.1f} {y + h * .64:.1f}T{x + w - 5} {y + h * .56:.1f}V{y + h - 5}Z" fill="{b}"/><path d="M{x + w * .2:.1f} {y + h * .8:.1f}h{w * .1:.1f}v{-h * .16:.1f}a{w * .05:.1f} {w * .05:.1f} 0 0 1 {w * .1:.1f} 0v{h * .06:.1f}h{w * .12:.1f}v{h * .1:.1f}h{w * .14:.1f}V{y + h - 5}H{x + w * .2:.1f}Z" fill="{d}"/>')
 
 def wall(night):
-    panel, light, rail = ("#E2D9C6", "#FFFFFF", "#FFFEFA") if not night else ("#263062", "#2E3970", "#303A6E")
+    panel, light, rail = ("#E2D9C6", "#FFFFFF", "#FFFEFA") if not night else ("#1A1F33", "#20253A", "#20253A")
     boxes = "".join(f"M{x} 14h132v76h-132z" for x in range(LEFT + 40, RIGHT, 150))
     return (band(TOP, 215, "url(#wall)") + f'<path d="{boxes}" fill="none" stroke="{panel}" stroke-width="1.6" opacity=".7"/><path d="{boxes}" transform="translate(1.6 1.6)" fill="none" stroke="{light}" stroke-width="1" opacity=".6"/>'
             + band(96, 5, rail) + band(101, 1.4, panel))
@@ -114,7 +114,7 @@ def candle(x, tall, order, night):
     return f'<g transform="translate({x} {BASE - 100 * SIZE:.1f}) scale({SIZE})"><ellipse cy="100" rx="24" ry="3.4" fill="url(#shadow)"/>{STAND}{body}{wick}{light}</g>'
 
 def cloth(night):
-    a, b, c, thread = ("#FFFFFF", "#FCF8EE", "#E8E0D0", "#BFC1C9") if not night else ("#59639A", "#333C70", "#161C40", "#9BA2C8")
+    a, b, c, thread = ("#FFFFFF", "#FCF8EE", "#E8E0D0", "#BFC1C9") if not night else ("#3B415C", "#1B2036", "#090B16", "#7D8196")
     scallop = "".join(f"M{x} 137q9 -9 18 0q9 9 18 0" for x in range(LEFT, RIGHT, 36))
     dots = "".join(f"M{x + 9} 141h.01M{x + 27} 133h.01" for x in range(LEFT, RIGHT, 36))
     return (lin("cloth", (0, a), (.3, b), (1, c)), band(SILL, BOTTOM - SILL, "url(#cloth)") + f'<path d="M{LEFT} {SILL}H{RIGHT}" stroke="#FFFFFF" stroke-width="2" opacity="{.95 if not night else .22}"/>'
@@ -134,10 +134,10 @@ def picture(night):
     defs = [silver(night), rad("shadow", (0, dim, .34 if not night else .5), (1, dim, 0)), lin("vase", (0, "#DEDCDA"), (.26, "#FFFFFF"), (.68, "#E8E5E0"), (1, "#C2C1C4"), flat=True) if not night else lin("vase", (0, "#C8AE82"), (.26, "#FFF1D0"), (.62, "#98897C"), (1, "#3F3D4A"), flat=True),
             lin("petal", (0, "#FFFFFF"), (.54, "#FFF6E2" if not night else "#FFEFD2"), (1, "#E2DCD2" if not night else "#A8947E"))]
     if not night: defs += [lin("wall", (0, "#F1E8D5"), (.5, "#FAF4E6"), (1, "#FFFCF3")), lin("sky", (0, "#A3C0DA"), (.5, "#C6D9E6"), (1, "#F6EBD2")), rad("sunlight", (0, "#FFF0C4", .95), (.45, "#FFF3D6", .4), (1, "#FFF6E2", 0))]
-    else: defs += [lin("wall", (0, "#0B1028"), (.55, "#131A3E"), (1, "#1A2350")), lin("sky", (0, "#070B22"), (.6, "#111A48"), (1, "#2C3A7C")), rad("moonlight", (0, "#E8E4FF", .5), (1, "#C9C2F5", 0)),
-                 rad("room", (0, "#FFF3D2", .98), (.12, "#FFE3B0", .74), (.3, "#F6C99E", .42), (.55, "#C9A0A8", .2), (.78, "#8C82A8", .08), (1, "#5A62A0", 0)), rad("halo", (0, "#FFFFF2", 1), (.2, "#FFF0BE", .8), (.5, "#FFD98C", .3), (1, "#FFCB78", 0)),
+    else: defs += [lin("wall", (0, "#06080F"), (.55, "#0B0E1A"), (1, "#111526")), lin("sky", (0, "#050816"), (.6, "#0C1230"), (1, "#1D2750")), rad("moonlight", (0, "#E8E4FF", .5), (1, "#C9C2F5", 0)),
+                 rad("room", (0, "#FFF3D2", .98), (.12, "#FFE3B0", .74), (.3, "#F6C99E", .42), (.55, "#C9A394", .18), (.78, "#8C7F84", .07), (1, "#5A5A68", 0)), rad("halo", (0, "#FFFFF2", 1), (.2, "#FFF0BE", .8), (.5, "#FFD98C", .3), (1, "#FFCB78", 0)),
                  rad("pool", (0, "#FFF8E4", 1), (.45, "#FFE9C2", .72), (1, "#FFDCB0", 0)), lin("flame", (0, "#FFF7D2"), (.45, "#FFFBE6"), (.74, "#FFDE84"), (1, "#F79A48"))]
-    defs.append(lin("runner", (0, "#FFFFFF"), (1, "#F6F0E2")) if not night else lin("runner", (0, "#8E8FB4"), (.4, "#6A71A2"), (1, "#3C457C")) + rad("runner-lit", (0, "#FFFBEE", 1), (.5, "#FFEBCB", 1), (1, "#D9B8AC", 1)))
+    defs.append(lin("runner", (0, "#FFFFFF"), (1, "#F6F0E2")) if not night else lin("runner", (0, "#5E617A"), (.4, "#42465F"), (1, "#23273C")) + rad("runner-lit", (0, "#FFFBEE", 1), (.5, "#FFEBCB", 1), (1, "#D9B8AC", 1)))
     lit = lambda body, order=.5: f'<g class="lichter-lit" style="--lichter-candle:{order}"><g class="lichter-glow" style="--lichter-base:1">{body}</g></g>'
     # Quiet on both sides: seforim and one picture, and then only the wall.
     # At night the light is on what is inside: the wall, the curtains and the linen. Outside it stays dark, so the window comes after the light.
@@ -145,7 +145,7 @@ def picture(night):
     sides = [bookcase(-96, night, 5), bookcase(766, night, 6), art(-370, 2, 116, 68, night), art(944, 2, 116, 68, night)]
     d, table = cloth(night); defs.append(d)
     if not night: room = [wall(night), *sides, window(MID, night), curtains(MID, ("#FFFDF7", "#E6DDCD", "#FFFFFF", "#A9AEBA")), table, runner(night)]
-    else: room = [wall(night), *sides, lit(f'<ellipse cx="{MID}" cy="-24" rx="560" ry="230" fill="url(#room)"/>'), window(MID, night), curtains(MID, ("#3D4878", "#2D3762", "#4D598C", "#7D86AE")),
+    else: room = [wall(night), *sides, lit(f'<ellipse cx="{MID}" cy="-24" rx="560" ry="230" fill="url(#room)"/>'), window(MID, night), curtains(MID, ("#2A3049", "#1F243A", "#3A405B", "#6A6F85")),
                   lit(curtains(MID, ("#D9C3B4", "#AE96A0", "#FFF3D6", "#F1DDB4"))), table, runner(night), lit(f'<ellipse cx="{MID}" cy="126" rx="430" ry="46" fill="url(#pool)"/>' + runner(night, True))]
     d, plate = tray(night); defs.append(d)
     room += [siddur(214, night), matches(560, night), flowers(622, night, .8), plate]
