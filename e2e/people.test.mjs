@@ -362,7 +362,7 @@ test("he joins from my invite, finds his family there, and neither of us sees an
   await page.getByRole("button", { name: "Show me" }).click();
   assert.equal(await page.getByText("Carl Gold").count(), 0, "the one Asher left out");
   await page.getByRole("button", { name: "Julia Stein: Mother" }).click();
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: "Stepmother" }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByRole("button", { name: "Yes, keep them all" }).click();
