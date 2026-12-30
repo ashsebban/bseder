@@ -117,7 +117,7 @@ export function GoalRow({
   const barOnPhone = !amount && showBar;
 
   return (
-    <div className="group py-1 md:py-2">
+    <div data-row className="group py-1 md:py-2">
       <div className="flex min-w-0 flex-wrap items-center gap-x-1 lg:grid lg:grid-cols-[minmax(0,1fr)_7rem_5.75rem_6.5rem_3.5rem] lg:gap-x-3 xl:grid-cols-[minmax(0,1fr)_10rem_7rem_7rem_3.5rem]">
         <div className="min-w-0 flex-1 lg:col-start-1 lg:row-start-1">
           <div className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-2 gap-y-1 lg:min-h-0 lg:flex-nowrap">

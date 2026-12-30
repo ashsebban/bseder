@@ -125,8 +125,9 @@ dark: { … },
   right on the page get darker or lighter until they read on every shade of it, which a test checks.
 - **Pictures are choices too:** `counter: true` shows `counter.svg`, ten little pictures that fill in over the week. `tip: true`
   puts `tip.svg` at the end of progress bars. `bar: "picture"` repeats `bar-light.svg` and `bar-dark.svg` along them.
-  `tick: "picture"` and `page: "picture"` use `tick.svg` and `page.svg`, which `scripts/themes/pictures.py` makes from
-  `counter.svg`. `plus: true` says there is an `add.svg`, for `add: "picture"`.
+  `tick: "picture"` and `page: "picture"` use `tick.svg` and `page.svg`, which `scripts/themes/pictures.mjs` makes from
+  `counter.svg`. `pair: true` says two drawings take turns in the counter, such as
+  grapes and olives, and adds `picture2` and `both` to checkmarks and the page. `plus: true` says there is an `add.svg`, for `add: "picture"`.
 - Progress bars are always `ProgressBar` from `src/components/ui`, so a theme's bar shows everywhere.
 
 **Adding a theme.** One folder, named after it, such as `day-night` for Day & Night:
