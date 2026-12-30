@@ -2,6 +2,7 @@
 
 import { Lock, Star, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Face } from "@/features/people/components/face";
 import { cn } from "@/lib/cn";
 import type { SeenBy } from "../lib/books";
 import { KINDS, makerOf, timeText, type Recipe } from "../lib/recipe";
@@ -25,7 +26,7 @@ export function Maker({ from, className }: { from: string; className?: string })
   const name = makerOf({ from });
   return (
     <span className={cn("flex min-w-0 items-center gap-1.5 text-sm text-text-muted", className)}>
-      <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary-soft text-xs font-bold text-text">{name[0]!.toUpperCase()}</span>
+      <Face person={{ name }} size="sm" className="!h-6 !w-6 !text-[11px]" />
       <span className="truncate">{name}</span>
     </span>
   );

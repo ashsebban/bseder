@@ -1,14 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, BookPlus, CalendarPlus, CookingPot, Copy, Pencil, Printer, Send } from "lucide-react";
+import { BookOpen, BookPlus, CalendarPlus, CookingPot, Copy, Pencil, Printer, Share, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { IconLinks } from "@/components/ui/icon-links";
 import { PageHeader } from "@/components/ui/page-bar";
 import { cn } from "@/lib/cn";
 import { aboutText, recipeText, scaled, type Recipe } from "../lib/recipe";
 import { CourseArt } from "./course-art";
-import { Maker, SEEN_WORDS, SeenIcon, StarButton } from "./dish-card";
+import { Maker, SEEN_WORDS, SeenIcon } from "./dish-card";
 import { IngredientText, ingredientRow, noteBox, PartTitle, StepRow, titleText } from "./recipe-page";
 import { Servings, writtenFor } from "./servings";
 
@@ -35,9 +36,15 @@ export function RecipeView({ recipe, isSharing, inBooks, times, onTimes, onCook,
             <h2 className={cn(titleText, "break-words")}>{r.title}</h2>
             <p className="mt-2 text-base text-text">{aboutText(r)}</p>
             <div className="mt-3 flex print:hidden items-center gap-4"><Maker from={r.from} />{r.from === "you" && isSharing && <span className="flex items-center gap-1 text-sm text-text-muted"><SeenIcon seenBy={r.seenBy} /><span aria-hidden="true">{SEEN_WORDS[r.seenBy]}</span></span>}</div>
-            <div className="mt-4 flex gap-2 print:hidden"><StarButton recipe={r} onStar={onStar} /><Button size="sm" variant="secondary" className="min-w-0 flex-1 gap-2" onClick={onBooks}>{inBooks.length ? <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" /> : <BookPlus className="h-4 w-4 shrink-0" aria-hidden="true" />}<span className="truncate">{!inBooks.length ? "Add to a cookbook" : inBooks.length === 1 ? `In ${inBooks[0]}` : `In ${inBooks.length} cookbooks`}</span></Button></div>
-            <Button className="mt-2 w-full gap-2 print:hidden" onClick={onCook}><CookingPot className="h-5 w-5" aria-hidden="true" />Start cooking</Button>
-            <Button variant="secondary" className="mt-2 w-full gap-2 print:hidden" onClick={onAdd}><CalendarPlus className="h-5 w-5" aria-hidden="true" />Add to a Shabbos meal</Button>
+            <div className="mt-4 space-y-2 print:hidden">
+              <Button className="w-full gap-2" onClick={onCook}><CookingPot className="h-5 w-5" aria-hidden="true" />Start cooking</Button>
+              <IconLinks tiles links={[
+                { label: r.stars ? `${r.stars}` : "Star", name: `Star ${r.title}${r.stars ? `, ${r.stars} so far` : ""}`, icon: Star, on: r.starred, onClick: onStar },
+                { label: inBooks.length ? "In a cookbook" : "Cookbook", name: !inBooks.length ? "Add to a cookbook" : inBooks.length === 1 ? `In ${inBooks[0]}` : `In ${inBooks.length} cookbooks`, icon: inBooks.length ? BookOpen : BookPlus, onClick: onBooks },
+                { label: "Meal", name: "Add to a Shabbos meal", icon: CalendarPlus, onClick: onAdd },
+                { label: "Send", icon: Share, onClick: send },
+              ]} />
+            </div>
           </div>
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2"><PartTitle>Ingredients</PartTitle><Servings recipe={recipe} times={times} onTimes={onTimes} /></div>
@@ -53,7 +60,6 @@ export function RecipeView({ recipe, isSharing, inBooks, times, onTimes, onCook,
       </Card>
       <div className="flex flex-wrap gap-2 print:hidden">
         <Button size="sm" variant="secondary" className="gap-2" onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden="true" />Print</Button>
-        <Button size="sm" variant="secondary" className="gap-2" onClick={send}><Send className="h-4 w-4" aria-hidden="true" />Send</Button>
         {r.from !== "you" && <Button size="sm" variant="secondary" className="gap-2" onClick={onCopy}><Copy className="h-4 w-4" aria-hidden="true" />Make my own version</Button>}
         {r.from === "you" && !removing && <Button size="sm" variant="ghost" onClick={() => setRemoving(true)}>Delete</Button>}
       </div>

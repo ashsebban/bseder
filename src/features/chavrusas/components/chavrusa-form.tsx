@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/cn";
+import type { Faced } from "@/features/people/components/face";
+import { PersonRow } from "@/features/people/components/person-row";
 import { AMOUNTS, MASECHTOS, masechtaTotal, NO_SUBJECT, TOGETHER, UNITS, bookmark, beforeBookmark, paceBy, amountText, type Chavrusa, type Details, type Unit } from "../lib/learning";
 import tanach from "@hebcal/learning/tanakhNumChap.json";
 import mishnah from "@hebcal/learning/mishnayot.json";
@@ -35,8 +37,8 @@ const groups = [...new Set(books.map(b => b.group))];
 
 const Question = ({ children }: { children: ReactNode }) => <h3 className="text-lg font-bold text-text">{children}</h3>;
 
-export function ChavrusaForm({ now, with: who = "", onSave, onClose }: { now?: Chavrusa; /** Whoever it was started from. */ with?: string; onSave: (details: Details) => Promise<boolean>; onClose: () => void }) {
-  const [name, setName] = useState(now?.name ?? who.slice(0, 60));
+export function ChavrusaForm({ now, who, onChange, onSave, onClose }: { now?: Chavrusa; /** For a new one: who was chosen. */ who?: Faced; /** Choose someone else. */ onChange?: () => void; onSave: (details: Details) => Promise<boolean>; onClose: () => void }) {
+  const [name, setName] = useState(now?.name ?? who?.name ?? "");;
   const initial = now?.unit === TOGETHER ? "" : now?.subject ?? "";
   const [book, setBook] = useState(books.some(b => b.name === initial) ? initial : initial ? "custom" : "");
   const [group, setGroup] = useState(books.find(b => b.name === initial)?.group ?? book);
@@ -90,7 +92,7 @@ export function ChavrusaForm({ now, with: who = "", onSave, onClose }: { now?: C
     setProblem(wrong);
     if (wrong) return;
     const details: Details = {
-      partnerName: name.trim(), subject: subject.trim() || NO_SUBJECT, slots, minutes,
+      partnerName: name.trim().slice(0, 60), subject: subject.trim() || NO_SUBJECT, slots, minutes,
       unit: book ? unit : TOGETHER, perSession: book ? each! : 1,
       total: book ? size : null, already: book ? already! : 0,
     };
@@ -106,8 +108,10 @@ export function ChavrusaForm({ now, with: who = "", onSave, onClose }: { now?: C
     </>}>
       <div className="divide-y divide-line">
         <section className="space-y-3 pb-4">
-          <Question>Who are you learning with?</Question>
-          {now?.joined ? <p>{name}</p> : <input aria-label="Learning with" className={box} maxLength={60} value={name} onChange={e => setName(e.target.value)} placeholder="Their name" />}
+          {!who && <Question>Who are you learning with?</Question>}
+          {who ? <ul><PersonRow person={who} control={<Button size="sm" variant="ghost" className="-mr-3" onClick={onChange}>Change</Button>} /></ul>
+            : now?.joined || now?.hasCard ? <ul><PersonRow person={now} /></ul>
+            : <input aria-label="Learning with" autoComplete="off" className={box} maxLength={60} value={name} onChange={e => setName(e.target.value)} placeholder="Their name" />}
         </section>
         <section className="space-y-3 py-4">
           <Question>What are you learning?</Question>

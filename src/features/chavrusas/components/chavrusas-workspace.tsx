@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Plus } from "lucide-react";
 import { WAITING_CHANGED } from "@/components/layout/use-nav-tabs";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
 import { formatClockTime } from "@/features/calendar/lib/time-format";
+import { Face } from "@/features/people/components/face";
+import { PeoplePicker } from "@/features/people/components/people-picker";
 import { useDirectory } from "@/features/people/lib/api";
 import { TriColorProgressBar } from "@/features/goals/components/tri-color-progress-bar";
 import type { CalendarTimeFormat } from "@/features/settings/types/calendar-preferences";
@@ -30,7 +31,9 @@ export function ChavrusasWorkspace({ timeFormat }: { timeFormat: CalendarTimeFor
   const [adding, setAdding] = useState(false);
   /** Set when they came from someone's card in People. */
   const [personId, setPersonId] = useState<string | null>(null);
-  const directory = useDirectory(personId !== null), person = directory.people?.find(p => p.id === personId);
+  const directory = useDirectory(adding), person = directory.people?.find(p => p.id === personId);
+  /** Who the new chavrusa is with: someone from People, or a name that was just typed. */
+  const [newName, setNewName] = useState(""), stop = () => { setAdding(false); setPersonId(null); setNewName(""); };
   const acting = useRef(0);
   const refresh = useCallback(() => {
     const started = acting.current;
@@ -92,7 +95,9 @@ export function ChavrusasWorkspace({ timeFormat }: { timeFormat: CalendarTimeFor
         {rest.length > 0 && <Card><ul className="divide-y divide-line/60">{rest.map(c => <li key={c.id}><Row c={c} today={now.date} timeFormat={timeFormat} onOpen={() => show(c.id)} /></li>)}</ul></Card>}
         {finished.length > 0 && <section aria-labelledby="finished" className="space-y-3 pt-2"><h2 id="finished" className="text-base font-bold text-text">Finished together</h2><Shelf finished={finished} onOpen={show} /></section>}
       </>}
-      {adding && (!personId || directory.people || directory.failed) && <ChavrusaForm with={person?.name} onClose={() => { setAdding(false); setPersonId(null); }} onSave={async details => !!await change({ action: "create", zone: myZone(), details, ...(person ? { person: person.id } : {}) })} />}
+      {adding && (person || newName
+        ? <ChavrusaForm key={person?.id ?? newName} who={person ?? { name: newName }} onChange={() => { setPersonId(null); setNewName(""); }} onClose={stop} onSave={async details => !!await change({ action: "create", zone: myZone(), details, ...(person ? { person: person.id } : {}) })} />
+        : (!personId || directory.people || directory.failed) && <PeoplePicker title="Who are you learning with?" people={directory.people} failed={directory.failed} onRetry={directory.load} onClose={stop} onPick={p => setPersonId(p.id)} onNew={setNewName} />)}
     </div>
   );
 }
@@ -127,7 +132,7 @@ function Row({ c, today, timeFormat, onOpen }: One) {
   const next = nextOf(c, today);
   return (
     <button type="button" onClick={onOpen} className="flex min-h-20 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-      <span aria-hidden="true"><Avatar name={c.name} imageUrl={c.avatar} /></span>
+      <Face person={c} />
       <span className="min-w-0 flex-1"><span className="block break-words text-base font-bold text-text">{c.name}</span><span className="block break-words text-sm text-text-muted">{what(c, today)}</span>
         {isAsked(c) && <span className="block text-sm font-semibold text-brand">Asked to move a session</span>}</span>
       {next && <span className="shrink-0 text-right text-sm"><span className="block text-text-muted">{dayOf(next, today)}</span><span className="block font-semibold text-info">{formatClockTime(next.time, timeFormat)}</span></span>}

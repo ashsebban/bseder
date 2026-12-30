@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Lock } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card as Box } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
@@ -10,6 +9,7 @@ import { Select } from "@/components/ui/select";
 import { todayIso } from "@/lib/date";
 import { thumbnail } from "../lib/api";
 import { cardOf, STATUSES, type Card, type Person } from "../lib/person";
+import { Face } from "./face";
 import { TagPicker } from "./tag-picker";
 
 const field = "mt-1 block min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-base font-normal text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand";
@@ -22,7 +22,7 @@ export function PersonForm({ person, usedTags, onSave, onRemove, onClose }: Prop
   const [error, setError] = useState("");
   const [isRemoving, setRemoving] = useState(false);
   const set = (part: Partial<Card>) => setCard(now => ({ ...now, ...part }));
-  const learnsWithYou = person.learning.length > 0;
+  const isConnected = person.learning.length > 0 || !!person.shares;
   async function run(work: () => Promise<boolean>) {
     setBusy(true);
     setError("");
@@ -39,7 +39,7 @@ export function PersonForm({ person, usedTags, onSave, onRemove, onClose }: Prop
       {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
       <Box className="space-y-4 p-4">
         <div className="flex items-center gap-4">
-          <span aria-hidden="true"><Avatar name={card.name} imageUrl={card.photo || person.avatar} size="lg" /></span>
+          <Face person={{ name: card.name || person.name, photo: card.photo, avatar: person.avatar }} size="lg" />
           <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg text-sm font-semibold text-brand focus-within:ring-2 focus-within:ring-brand">
             {card.photo ? "Change photo" : "Add a photo"}
             <input type="file" className="sr-only" accept="image/*" disabled={busy} onChange={async e => {
@@ -66,10 +66,10 @@ export function PersonForm({ person, usedTags, onSave, onRemove, onClose }: Prop
       <Button type="submit" className="w-full" disabled={busy}>Save</Button>
       {isRemoving ? (
         <Box className="space-y-3 p-4">
-          <p className="text-sm text-text">{learnsWithYou ? `Clear what you wrote about ${person.name}? They stay in People, because you learn together.` : `Remove ${person.name} and everything you wrote about them? Meals they were on keep their name.`}</p>
-          <div className="flex gap-2"><Button size="sm" variant="secondary" className="flex-1" onClick={() => setRemoving(false)}>Not now</Button><Button size="sm" variant="destructive" className="flex-1" disabled={busy} onClick={() => run(onRemove)}>{learnsWithYou ? "Yes, clear it" : "Yes, remove"}</Button></div>
+          <p className="text-sm text-text">{isConnected ? `Clear what you wrote about ${person.name}? They stay in People, because you ${person.learning.length ? "learn together" : "share a plan"}.` : `Remove ${person.name} and everything you wrote about them? Meals they were on keep their name.`}</p>
+          <div className="flex gap-2"><Button size="sm" variant="secondary" className="flex-1" onClick={() => setRemoving(false)}>Not now</Button><Button size="sm" variant="destructive" className="flex-1" disabled={busy} onClick={() => run(onRemove)}>{isConnected ? "Yes, clear it" : "Yes, remove"}</Button></div>
         </Box>
-      ) : <button type="button" className="min-h-11 text-sm font-semibold text-destructive" onClick={() => setRemoving(true)}>{learnsWithYou ? "Clear what I wrote" : "Remove from People"}</button>}
+      ) : <button type="button" className="min-h-11 text-sm font-semibold text-destructive" onClick={() => setRemoving(true)}>{isConnected ? "Clear what I wrote" : "Remove from People"}</button>}
     </form>
   );
 }

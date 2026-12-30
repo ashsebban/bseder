@@ -42,14 +42,15 @@ test("a chavrusa comes for Shabbos with his wife and three kids", { timeout: 120
   await page.getByLabel("Allergies", { exact: true }).fill("Sesame");
   await page.getByRole("button", { name: "Neighbor", exact: true }).click();
   await page.getByRole("button", { name: "Save", exact: true }).first().click();
-  await page.getByRole("button", { name: "Add their family" }).click();
+  await page.getByRole("button", { name: /^Family/ }).click();
   for (let i = 0; i < 3; i += 1) await page.getByRole("button", { name: "One more" }).click();
-  await page.getByLabel("Add someone to the family").fill("Jane Doe");
-  await page.getByRole("button", { name: "Add Jane Doe as someone new" }).click();
-  await page.getByText("2 by name, and 3 more such as children").waitFor();
+  await page.getByRole("button", { name: "Add someone" }).click();
+  await page.getByLabel("Search people").fill("Jane Doe");
+  await page.getByRole("button", { name: /^Add Jane Doe/ }).click();
+  await page.getByText("3 without a name here, such as children").waitFor();
   await page.getByRole("button", { name: "Save family" }).click();
-  await page.getByText("5 people").waitFor();
-  await page.getByRole("button", { name: "Add to meal" }).click();
+  await page.getByRole("button", { name: /^Family Doe family/ }).waitFor();
+  await page.getByRole("button", { name: "Add to a meal" }).click();
   await page.getByRole("button", { name: "Add 5 people" }).click();
   await page.getByText(/That makes 5 guests/).waitFor();
   await page.getByRole("link", { name: "See the meal" }).click();
@@ -68,15 +69,38 @@ test("a Shabbos guest becomes a chavrusa on the same card", { timeout: 120000 },
   await page.getByRole("button", { name: /^Sam Gold Last came Dec 5/ }).click();
   await page.getByRole("button", { name: "Learn", exact: true }).click();
   await page.waitForURL(/\/chavrusas/);
-  await page.getByLabel("Learning with").waitFor();
-  assert.equal(await page.getByLabel("Learning with").inputValue(), "Sam Gold");
+  await page.getByRole("dialog").getByText("Sam Gold", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Sun", exact: true }).click();
   await page.getByRole("button", { name: "Set it up" }).click();
   await page.getByRole("button", { name: /^Sam Gold/ }).click();
-  await page.getByRole("link", { name: "Sam Gold in People" }).click();
-  await page.getByText("Chavrusa", { exact: true }).waitFor();
-  await page.getByText("Shabbos guest", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "Open Sam Gold’s card" }).click();
+  await page.getByText("Chavrusa, Shabbos guest").waitFor();
   assert.equal((await people(page)).length, 1);
+  await call(page, "/api/people", { action: "save", card: card("old", "Sammy", { tags: ["Neighbor"] }) });
+  const [c] = (await call(page, "/api/chavrusas")).body.chavrusas;
+  assert.deepEqual([c.name, c.fullName, c.hasCard], ["Sammy", "Sam Gold", true], "a new name on the card shows with the chavrusa too");
+});
+
+test("someone in People is picked while typing, and isn't added twice", { timeout: 90000 }, async () => {
+  const { page } = await signedIn("Asher");
+  await call(page, "/api/people", { action: "save", card: card("j", "Jordan Levy", { tags: ["Neighbor"] }) });
+  await page.goto(BASE + "/chavrusas?new=1");
+  await page.getByLabel("Search people").fill("jor");
+  await page.getByRole("button", { name: /^Jordan Levy/ }).click();
+  await page.getByRole("button", { name: "Sun", exact: true }).click();
+  await page.getByRole("button", { name: "Set it up" }).click();
+  await page.getByRole("button", { name: /^Jordan Levy/ }).waitFor();
+  await page.goto(BASE + "/shabbos?show=meals");
+  await page.getByRole("button", { name: "Add guests" }).click();
+  await page.getByLabel("Search people").fill("jor");
+  await page.getByRole("button", { name: /^Jordan Levy/ }).click();
+  await page.getByRole("button", { name: /^Jordan Levy/, pressed: true }).click();
+  await page.getByRole("button", { name: /^Jordan Levy/, pressed: false }).click(); // off, and on again
+  await page.getByRole("button", { name: "Done, 1 guest" }).click();
+  await page.getByRole("button", { name: /^Friday night 1 guest/ }).waitFor();
+  for (let i = 0; i < 40 && !(await people(page))[0].coming; i += 1) await page.waitForTimeout(250);
+  const all = await people(page);
+  assert.deepEqual([all.length, all[0].learning.length, !!all[0].coming], [1, 1, true]);
 });
 
 test("removing someone clears what was written, old meals don't bring them back, and Undo does", { timeout: 90000 }, async () => {
@@ -91,7 +115,7 @@ test("removing someone clears what was written, old meals don't bring them back,
   assert.equal(JSON.stringify(await db.person.findMany({ where: { userId: user.id } })).includes("Private words"), false);
   assert.equal(await db.family.count({ where: { userId: user.id } }), 0);
   await page.getByRole("button", { name: "Undo" }).click();
-  await page.getByRole("button", { name: /^Sam Gold Gold family, 4/ }).waitFor();
+  await page.getByRole("button", { name: /^Sam Gold/ }).waitFor();
   assert.equal((await people(page))[0].notes, "Private words");
 });
 
@@ -101,16 +125,18 @@ test("what you write is yours alone, even from the person it's about and from wh
   await call(asher.page, "/api/chavrusas", { action: "create", zone: "America/New_York", details: { ...details, partnerName: "Dovid" } });
   const { id } = await db.chavrusa.findFirstOrThrow({});
   await db.chavrusa.update({ where: { id }, data: { partnerId: dovid.user.id, partnerZone: "America/New_York" } });
-  const [him] = await people(asher.page);
-  assert.deepEqual([him.name, him.joined], ["Dovid", true]);
+  const him = (await people(asher.page)).find(p => p.name === "Dovid");
+  assert.equal(him.joined, true);
   assert.equal((await call(asher.page, "/api/people", { action: "save", card: card(him.id, "Dovid", { notes: "Private words" }) })).status, 200);
+  assert.deepEqual((await people(rivky.page)).map(p => [p.name, p.joined, !!p.shares]), [["Asher", true, true]], "whoever shares your plan is in People by themselves");
   for (const other of [rivky, dovid]) assert.equal(JSON.stringify(await people(other.page)).includes("Private words"), false);
   assert.equal((await people(dovid.page))[0].name, "Asher");
+  const said = JSON.stringify(await people(asher.page));
   // The same id in someone else's hands is only ever their own card.
   await call(dovid.page, "/api/people", { action: "remove", id: him.id });
   await call(dovid.page, "/api/people", { action: "save", card: card(him.id, "Mine") });
-  assert.equal((await people(asher.page))[0].notes, "Private words");
-  assert.equal(JSON.stringify(await people(asher.page)).includes(dovid.user.id), false, "account ids stay on the server");
+  assert.equal((await people(asher.page)).find(p => p.id === him.id).notes, "Private words");
+  assert.equal([dovid, rivky].some(other => said.includes(other.user.id)), false, "account ids stay on the server");
   assert.equal((await call(asher.page, "/api/people", { action: "save", card: { ...card("x", "X"), photo: "https://example.com/a.jpg" } })).status, 400);
   const stranger = await (await browser.newContext({ ignoreHTTPSErrors: true })).newPage();
   await stranger.goto(BASE + "/auth/sign-in");

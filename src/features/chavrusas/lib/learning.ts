@@ -98,7 +98,7 @@ export type Details = z.infer<typeof detailsSchema>;
 
 export interface Session { id: string; extra?: boolean; date: string; time: string; minutes: number; status: "planned" | "done" | "skipped"; amount: number | null; /** The other person's clock, when it differs. */ theirs: string | null; ask: { date: string; time: string; mine: boolean } | null }
 export interface Chavrusa extends Omit<Details, "slots"> {
-  id: string; name: string; avatar: string | null; joined: boolean; slots: Slot[]; startsOn: string;
+  id: string; /** What you call them: the name on their card in People, if they have one. */ name: string; /** The name others know them by, for anything you send. */ fullName: string; hasCard: boolean; avatar: string | null; joined: boolean; slots: Slot[]; startsOn: string;
   status: "active" | "finished"; finishedOn: string | null; siyum: { date: string; time: string } | null; inviteUntil: string | null; sessions: Session[];
 }
 

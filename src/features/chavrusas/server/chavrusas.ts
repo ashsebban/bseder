@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { Prisma, type ChavrusaSession } from "@prisma/client";
 import { ApiRouteError } from "@/lib/api-route";
 import { db } from "@/lib/db";
-import { linkChavrusa } from "@/features/people/server/people";
+import { cardsFor, linkChavrusa } from "@/features/people/server/people";
 import { TOGETHER, type Chavrusa as Shown, type Details } from "../lib/learning";
 import { addDaysIso, clockIn, convert, plannedDays, slotsIn, type Slot, type When } from "../lib/when";
 import { addEntries, GOAL, membersOf, otherName, removeEntries, SESSION, slotsOf, writeEntry, writeGoal, writeSiyum, type Row, type Tx } from "./tracker";
@@ -65,12 +65,15 @@ export async function topUp(userId: string) {
 
 export async function list(userId: string): Promise<Shown[]> {
   const rows = await db.chavrusa.findMany({ where: mine(userId), include: { ...include, sessions: { orderBy: [{ date: "asc" }, { time: "asc" }] } }, orderBy: { createdAt: "asc" } });
+  // Someone with a card in People has the same name and picture here.
+  const cards = await cardsFor(userId, rows.map(r => r.id)), account = (c: Row) => c.ownerId === userId ? c.partnerId : c.ownerId;
+  const cardOf = (c: Row) => cards.get(c.id) ?? (account(c) ? cards.get(rows.find(r => account(r) === account(c) && cards.has(r.id))?.id ?? "") : undefined);
   return rows.map(c => {
-    const zone = zoneOf(c, userId), theirZone = membersOf(c).find(m => m.userId !== userId)?.zone ?? zone;
+    const zone = zoneOf(c, userId), card = cardOf(c), theirZone = membersOf(c).find(m => m.userId !== userId)?.zone ?? zone;
     const other = userId === c.ownerId ? c.partner : c.owner;
     const here = (w: When) => convert(w, c.timeZone, zone);
     return {
-      id: c.id, name: otherName(c, userId), avatar: (c.partnerId ? other?.avatarUrl : null) ?? null, joined: !!c.partnerId, partnerName: c.partnerName,
+      id: c.id, name: card?.name ?? otherName(c, userId), fullName: otherName(c, userId), hasCard: !!card, avatar: card?.photo || ((c.partnerId ? other?.avatarUrl : null) ?? null), joined: !!c.partnerId, partnerName: c.partnerName,
       subject: c.subject, unit: c.unit as Shown["unit"], perSession: c.perSession, total: c.total, already: c.already, minutes: c.minutes, startsOn: c.startsOn,
       slots: slotsIn(slotsOf(c), c.timeZone, zone, todayFor(c)), status: c.status as Shown["status"], finishedOn: c.finishedOn,
       siyum: c.siyumOn && c.siyumTime ? here({ date: c.siyumOn, time: c.siyumTime }) : null,
