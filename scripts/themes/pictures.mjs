@@ -4,7 +4,8 @@
 //   node scripts/themes/pictures.mjs
 //
 // tick.svg is the picture by itself, cut close so it is as big as it can be. page.svg is a tile that repeats behind the page: two of
-// them, faint and a little turned. Run it again after changing a counter.svg. A theme can also have its own: list it in DRAWN.
+// them, faint and a little turned. Run it again after changing a counter.svg. A theme can also have its own: list it in DRAWN, or make it
+// with drawings.py, which marks its files data-drawn.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
@@ -44,7 +45,7 @@ for (const theme of readdirSync("public/themes").filter(t => existsSync(`public/
   };
   const tile = (a, b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">${defs}<g opacity=".13"><g transform="rotate(-10 24 26)">${one(a, 13, 8, 22, 37)}</g><g transform="rotate(12 72 74)">${one(b, 61, 56, 22, 37)}</g></g></svg>\n`;
   const files = { tick: await tick(0), page: tile(0, 0), ...(pair && { "tick-2": await tick(1), "page-2": tile(1, 1), "page-both": tile(0, 1) }) };
-  for (const [name, text] of Object.entries(files)) if (!DRAWN.includes(`${theme}/${name}`)) writeFileSync(`public/themes/${theme}/${name}.svg`, text);
+  for (const [name, text] of Object.entries(files)) { const file = `public/themes/${theme}/${name}.svg`; if (!DRAWN.includes(`${theme}/${name}`) && !(existsSync(file) && readFileSync(file, "utf8").includes("data-drawn"))) writeFileSync(file, text); }
   console.log(theme, Object.keys(files).join(" "));
 }
 await browser.close();

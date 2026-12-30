@@ -3,7 +3,7 @@ import { defineTheme } from "../define";
 // Water: the deep teal of the Kinneret, and the pale aqua at its edge.
 export default defineTheme({
   name: "Tiberias", description: "Morning on the Kinneret", art: true, counter: true, // sailboats
-  layout: 2, fill: "gradient",
+  layout: 2, fill: "gradient", bar: "picture", size: "thick", tick: "picture",
   light: {
     page: "#E3F5F5", card: "#FFFFFF", text: "#12465A", main: "#0E7C92", second: "#9ADFDC",
     secondShades: ["#63C9C9", "#9ADFDC", "#DCF7F1"],

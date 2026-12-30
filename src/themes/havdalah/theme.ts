@@ -2,8 +2,8 @@ import { defineTheme } from "../define";
 
 // The end of Shabbos: the lavender is what you do, the flame is what you know. By day thin things are plum, because a thin flame turns brown.
 export default defineTheme({
-  name: "Havdalah", description: "Lavender besamim and sacred flame", art: true, counter: true,
-  layout: 2, fill: "gradient", page: "glow",
+  name: "Havdalah", description: "Lavender besamim and sacred flame", art: true, counter: true, tip: true, // candles
+  layout: 2, fill: "gradient", bar: "picture", size: "thick", page: "glow",
   light: {
     glow: "#FAE3BE", page: "#EDE3F6", card: "#FBF7FE", text: "#50365F", main: "#79549D", second: "#F7DA9C",
     secondShades: ["#F1C677", "#F7DA9C", "#FDEDCB"],
