@@ -1,4 +1,3 @@
-import { cn } from "@/lib/cn";
 import { REVIEWS } from "@/features/admin/content/reviews";
 
 const day = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
@@ -12,12 +11,12 @@ export function AdminReviews() {
             <div><h2 id={review.id} className="text-lg font-bold text-text">{review.by}</h2><p className="text-sm text-text-muted">{day(review.date)}</p></div>
             <p className="text-3xl font-bold tabular-nums text-text">{review.overall}<span className="text-base font-normal text-text-muted"> / 10</span></p>
           </div>
-          <p className="rounded-2xl bg-warning-soft p-4 text-sm leading-relaxed text-text">{review.caution}</p>
-          <ul className="divide-y divide-line/60 rounded-2xl border border-line bg-white px-4">
+          <p className="rounded-2xl bg-surfaceMuted p-4 text-sm leading-relaxed text-text">{review.caution}</p>
+          <ul className="divide-y divide-line/60 rounded-2xl border border-line bg-surface px-4">
             {review.scores.map(s => (
               <li key={s.area} className="py-3">
                 <div className="flex items-baseline justify-between gap-3 text-base"><span className="font-semibold text-text">{s.area}</span><span className="tabular-nums text-text">{s.score}</span></div>
-                <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-full bg-surfaceMuted"><div className={cn("h-full rounded-full bg-brand")} style={{ width: `${s.score * 10}%` }} /></div>
+                <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-full bg-track"><div className="h-full rounded-full bg-progress" style={{ width: `${s.score * 10}%` }} /></div>
                 {s.since && <p className="mt-2 text-sm leading-relaxed text-text-muted"><span className="font-semibold">Since then: </span>{s.since}</p>}
               </li>
             ))}

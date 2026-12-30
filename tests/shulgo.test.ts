@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { areaCenter, buildShulGoGroups, mapShulGoNusach, searchShulGo, type SaveAnswer } from "../src/features/shuls/lib/shulgo";
+import { describePage, areaCenter, buildShulGoGroups, mapShulGoNusach, searchShulGo, type SaveAnswer } from "../src/features/shuls/lib/shulgo";
 import { isSavedShul, linkFavorites } from "../src/features/shuls/lib/consolidate-shuls";
 
 const shul = { id: 7, name: "Example Shul", address: { street: "12 Main Street", city: "Lakewood", state: "NJ", zip: "08701" },
@@ -93,4 +93,11 @@ test("people in the same area share one answer for the day; bad answers are neve
 });
 test("nearby points fall in the same area", () => {
   assert.deepEqual(areaCenter(40.7912, -73.9748), areaCenter(40.7934, -73.9712));
+});
+
+test("the log says what a web page from ShulGo is, without where anyone searched", () => {
+  const page = "<html><head><title>One moment</title></head><body>captcha</body></html>";
+  const words = describePage({ status: 202, url: "https://shulgo.com/check?lat=40.90&lng=-74.00", redirected: true, headers: new Headers({ server: "nginx" }) }, page);
+  assert.equal(words, `a web page, HTTP 202, sent on to /check, titled "One moment", ${page.length} letters, server nginx, looks like a robot check`);
+  assert.doesNotMatch(words, /40\.9|74/);
 });
