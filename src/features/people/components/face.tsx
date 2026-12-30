@@ -1,0 +1,15 @@
+import { Avatar } from "@/components/ui/avatar";
+import { cn } from "@/lib/cn";
+import type { Person } from "../lib/person";
+
+/** Someone's picture, or their initials. A dashed edge means Beseder doesn't know them: they are only on your list. */
+export function Face({ person, size = "md", className }: { person: Pick<Person, "name" | "photo" | "avatar" | "joined">; size?: "sm" | "md" | "lg" | "xl"; className?: string }) {
+  return <span aria-hidden="true" className="block shrink-0 rounded-full bg-surface"><Avatar name={person.name} imageUrl={person.photo || person.avatar} size={size} className={cn(!person.joined && "outline-dashed outline-1 outline-offset-0 outline-line-strong ring-0", className)} /></span>;
+}
+/** The ones who come along and have no card, such as children. */
+export function More({ count, size = "md" }: { count: number; size?: "md" | "lg" }) {
+  return <span aria-hidden="true" className={cn("flex shrink-0 items-center justify-center rounded-full bg-brand-soft font-semibold tabular-nums text-brand", size === "lg" ? "h-14 w-14 text-base" : "h-10 w-10 text-sm")}>+{count}</span>;
+}
+export function Tag({ children }: { children: string }) {
+  return <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-sm font-semibold text-brand">{children}</span>;
+}

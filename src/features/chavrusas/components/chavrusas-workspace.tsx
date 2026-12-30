@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
 import { formatClockTime } from "@/features/calendar/lib/time-format";
+import { useDirectory } from "@/features/people/lib/api";
 import { TriColorProgressBar } from "@/features/goals/components/tri-color-progress-bar";
 import type { CalendarTimeFormat } from "@/features/settings/types/calendar-preferences";
 import type { ChavrusaAction } from "../../../../app/api/chavrusas/route";
@@ -27,6 +28,9 @@ export function ChavrusasWorkspace({ timeFormat }: { timeFormat: CalendarTimeFor
   const [failed, setFailed] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  /** Set when they came from someone's card in People. */
+  const [personId, setPersonId] = useState<string | null>(null);
+  const directory = useDirectory(personId !== null), person = directory.people?.find(p => p.id === personId);
   const acting = useRef(0);
   const refresh = useCallback(() => {
     const started = acting.current;
@@ -35,8 +39,10 @@ export function ChavrusasWorkspace({ timeFormat }: { timeFormat: CalendarTimeFor
   }, []);
   useEffect(() => {
     setOpenId(fromAddress());
-    if (new URLSearchParams(window.location.search).get("new") === "1") {
+    const asked = new URLSearchParams(window.location.search);
+    if (asked.get("new") === "1") {
       setAdding(true);
+      setPersonId(asked.get("person"));
       window.history.replaceState(null, "", window.location.pathname);
     }
     void refresh();
@@ -86,7 +92,7 @@ export function ChavrusasWorkspace({ timeFormat }: { timeFormat: CalendarTimeFor
         {rest.length > 0 && <Card><ul className="divide-y divide-line/60">{rest.map(c => <li key={c.id}><Row c={c} today={now.date} timeFormat={timeFormat} onOpen={() => show(c.id)} /></li>)}</ul></Card>}
         {finished.length > 0 && <section aria-labelledby="finished" className="space-y-3 pt-2"><h2 id="finished" className="text-base font-bold text-text">Finished together</h2><Shelf finished={finished} onOpen={show} /></section>}
       </>}
-      {adding && <ChavrusaForm onClose={() => setAdding(false)} onSave={async details => !!await change({ action: "create", zone: myZone(), details })} />}
+      {adding && (!personId || directory.people || directory.failed) && <ChavrusaForm with={person?.name} onClose={() => { setAdding(false); setPersonId(null); }} onSave={async details => !!await change({ action: "create", zone: myZone(), details, ...(person ? { person: person.id } : {}) })} />}
     </div>
   );
 }

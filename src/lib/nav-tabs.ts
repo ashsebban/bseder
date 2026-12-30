@@ -8,6 +8,7 @@ export const NAV_PAGES = {
   shuls: { path: "/shuls", label: "Shuls" },
   mikvahs: { path: "/mikvahs", label: "Mikvahs" },
   shabbos: { path: "/shabbos", label: "Shabbos" },
+  people: { path: "/people", label: "People" },
   shopping: { path: "/shopping", label: "Shopping" },
   chavrusas: { path: "/chavrusas", label: "Chavrusas" },
   cookbook: { path: "/cookbook", label: "Cookbook" },
@@ -18,7 +19,7 @@ export const BAR_SIZE = 4;
 
 export function defaultOrder(gender: string | undefined): NavPage[] {
   const [near, other]: NavPage[] = gender === "female" ? ["mikvahs", "shuls"] : ["shuls", "mikvahs"];
-  return ["calendar", "goals", near!, "shabbos", "shopping", "chavrusas", "cookbook", other!];
+  return ["calendar", "goals", near!, "shabbos", "people", "shopping", "chavrusas", "cookbook", other!];
 }
 /** Slides a page to where another one is. The ones between make room. */
 export function movePage(order: readonly NavPage[], page: NavPage, to: NavPage): NavPage[] {

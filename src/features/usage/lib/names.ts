@@ -15,6 +15,7 @@ const CALLS: Record<string, string> = {
   "api/shabbos-share GET": "Shabbos sharing", "api/shabbos-share POST": "Changing Shabbos sharing",
   "api/recipes GET": "Loading recipes", "api/recipes POST": "Saving recipes", "api/cookbooks POST": "Saving mini cookbooks",
   "api/chavrusas GET": "Loading chavrusas", "api/chavrusas POST": "Saving chavrusas",
+  "api/people GET": "Loading people", "api/people POST": "Saving people",
   "api/minyanim GET": "Finding shuls and minyanim", "api/shuls/conditions POST": "Weather and drive times",
   "api/shuls/reverse-geocode GET": "Naming a location", "api/daily-quote GET": "Daily quote",
 };

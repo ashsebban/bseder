@@ -35,8 +35,8 @@ const groups = [...new Set(books.map(b => b.group))];
 
 const Question = ({ children }: { children: ReactNode }) => <h3 className="text-lg font-bold text-text">{children}</h3>;
 
-export function ChavrusaForm({ now, onSave, onClose }: { now?: Chavrusa; onSave: (details: Details) => Promise<boolean>; onClose: () => void }) {
-  const [name, setName] = useState(now?.name ?? "");
+export function ChavrusaForm({ now, with: who = "", onSave, onClose }: { now?: Chavrusa; /** Whoever it was started from. */ with?: string; onSave: (details: Details) => Promise<boolean>; onClose: () => void }) {
+  const [name, setName] = useState(now?.name ?? who.slice(0, 60));
   const initial = now?.unit === TOGETHER ? "" : now?.subject ?? "";
   const [book, setBook] = useState(books.some(b => b.name === initial) ? initial : initial ? "custom" : "");
   const [group, setGroup] = useState(books.find(b => b.name === initial)?.group ?? book);
