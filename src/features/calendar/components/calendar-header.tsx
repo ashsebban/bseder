@@ -238,8 +238,8 @@ export function CalendarHeader({
         </div>
 
         <div className={cn("order-4 min-w-0 flex-wrap items-center gap-1 md:order-none md:flex lg:row-start-2 lg:justify-end lg:self-center", onlyWide)}>
-          <div className={cn("calendar-zman-countdown inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-lg bg-info-soft px-2 text-xs font-medium text-info", !zmanContext?.nextLabel && "hidden md:inline-flex")}>
-            <AmbientIcon className="h-4 w-4" />
+          <div className={cn("calendar-zman-countdown inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-xs font-medium text-text", !zmanContext?.nextLabel && "hidden md:inline-flex")}>
+            <AmbientIcon className="h-4 w-4 shrink-0 text-info" />
             {zmanContext?.nextLabel ? (
               <span className="min-w-0 whitespace-normal">{zmanContext.nextLabel}</span>
             ) : (
