@@ -17,6 +17,8 @@ export const cardSchema = z.object({
   phone: z.string().trim().max(40),
   /** For finding their house. */
   address: z.string().trim().max(200).default(""),
+  /** "Brooklyn, NY" or "Jerusalem". */
+  city: z.string().trim().max(80).default(""),
   allergies: z.string().trim().max(500),
   status: z.enum(STATUSES),
   relationships: z.string().trim().max(300),
@@ -79,11 +81,11 @@ export interface Person extends Card {
 }
 export interface Directory { people: Person[]; families: Family[] }
 
-export const blank = (id: string, name: string): Card => ({ id, name, phone: "", address: "", allergies: "", status: "", relationships: "", notes: "", visited: "", photo: "", tags: [] });
+export const blank = (id: string, name: string): Card => ({ id, name, phone: "", address: "", city: "", allergies: "", status: "", relationships: "", notes: "", visited: "", photo: "", tags: [] });
 /** Someone with nothing known about them but a name. */
 export const stranger = (id: string, name: string): Person => ({ ...blank(id, name), family: "", relations: [], toYou: "", gender: "", apart: [], kin: [], kinToYou: "", also: [], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" });
 /** Only the parts someone writes, for sending. */
-export const cardOf = (p: Card): Card => ({ id: p.id, name: p.name, phone: p.phone, address: p.address, allergies: p.allergies, status: p.status, relationships: p.relationships, notes: p.notes, visited: p.visited, photo: p.photo, tags: p.tags });
+export const cardOf = (p: Card): Card => ({ id: p.id, name: p.name, phone: p.phone, address: p.address, city: p.city, allergies: p.allergies, status: p.status, relationships: p.relationships, notes: p.notes, visited: p.visited, photo: p.photo, tags: p.tags });
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 interface Pieces {
@@ -181,7 +183,7 @@ export const whichOne = (p: Person, all: readonly Person[]) => all.some(o => o.i
 /** What you do together now, and if nothing, how you know them. */
 export function aboutText(p: Person, thisWeek?: string): string {
   const learning = p.learning.find(l => !l.finished), came = [p.last, p.visited].sort().at(-1);
-  return learning ? `Learning ${learning.subject}` : p.going ? `Hosting you ${comingText(p.going, thisWeek)}` : p.coming ? `Coming ${comingText(p.coming, thisWeek)}` : p.shares ? "Shares your plan" : p.tags[0] ?? (came ? `Last came ${dayText(came, "brief")}` : "");
+  return learning ? `Learning ${learning.subject}` : p.going ? `Hosting you ${comingText(p.going, thisWeek)}` : p.coming ? `Coming ${comingText(p.coming, thisWeek)}` : p.shares ? "Shares your plan" : p.city || p.tags[0] || (came ? `Last came ${dayText(came, "brief")}` : "");
 }
 /** Every tag in use and how many have it: the app's own first, then theirs by name. */
 export function allTags(people: readonly Person[]): { tag: string; count: number }[] {
@@ -195,7 +197,7 @@ export function find(people: readonly Person[], words: string): Person[] {
   const asked = words.toLowerCase().split(/\s+/).filter(Boolean);
   if (!asked.length) return [...people];
   return people.filter(p => {
-    const text = [p.name, ...tagsOf(p), ...groupsOf(p), p.relationships, p.notes, p.allergies, ...p.learning.map(l => l.subject)].join(" ").toLowerCase();
+    const text = [p.name, ...tagsOf(p), ...groupsOf(p), p.city, p.relationships, p.notes, p.allergies, ...p.learning.map(l => l.subject)].join(" ").toLowerCase();
     return asked.every(w => text.includes(w));
   });
 }

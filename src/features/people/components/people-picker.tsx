@@ -22,7 +22,7 @@ export function PeoplePicker({ title, people, families = [], failed, onRetry, is
   // Whoever came last is likely to come again.
   const lately = (p: Person) => isHosts ? p.going || p.lastHosted || (p.tags.includes("Host") ? "0" : "") : p.coming || p.last;
   const rows = typed ? found : [...found].sort((a, b) => lately(b).localeCompare(lately(a)) || a.name.localeCompare(b.name));
-  const familyOf = (p: Person) => party ? families.find(f => f.id === p.family) : undefined;
+  const familyOf = (p: Person) => party || isHosts ? families.find(f => f.id === p.family) : undefined;
   /** Each household once, where the first of them would be. */
   const units = rows.filter((p, i) => !p.family || !familyOf(p) || rows.findIndex(o => o.family === p.family) === i).map(p => { const f = familyOf(p), members = f ? membersOf(people!, f) : [p]; return { members, kids: f ? unnamed(f, members.length) : 0 }; });
   function choose(p: Person) { if (several) several.onSet(p, !several.isOn(p.id)); else onPick?.(p); setWords(""); }
@@ -43,6 +43,7 @@ export function PeoplePicker({ title, people, families = [], failed, onRetry, is
       <ul className="mt-1 min-h-[40vh]">
         {typed && !same.length && <PersonRow person={{ name: `Add ${typed}` }} about="New in People" onClick={addNew} face={<AddCircle />} />}
         {party ? units.map(u => <PartyRows key={u.members[0]!.id} {...u} party={party} all={people!} />)
+          : isHosts ? units.map(u => { const { adults } = splitHome(u.members), name = adults.length > 1 ? householdName(adults.map(m => m.name), 0) : u.members[0]!.name; return <PersonRow key={u.members[0]!.id} person={{ ...adults[0]!, name }} face={adults.length > 1 ? <Duo people={adults} /> : undefined} about={u.members.length > 1 ? "" : whichOne(u.members[0]!, people!)} onClick={() => choose({ ...adults[0]!, name })} />; })
           : rows.map(p => <PersonRow key={p.id} person={p} about={whichOne(p, people!)} pressed={several && several.isOn(p.id)} end={several && <Tick on={several.isOn(p.id)} />} onClick={() => choose(p)} />)}
       </ul>
     </ResponsiveDialog>

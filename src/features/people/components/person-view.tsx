@@ -58,7 +58,8 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
       <FamilyCard person={p} directory={directory} onOpen={onOpen} />
       <div>
         <Card aria-label="Only you see this"><ul className="px-4">
-          {p.address && <Line label="Address" long={p.address.length > 26} href={walkTo(p.address)}>{p.address}</Line>}
+          {p.address && <Line label="Address" long={p.address.length > 26} href={walkTo(p)}>{p.address}</Line>}
+          {p.city && <Line label="City">{p.city}</Line>}
           {facts.map(([what, text]) => <Line key={what} label={what} long={text.length > 26}>{text}</Line>)}
           {(!p.allergies || !p.notes) && <Line label={[!p.allergies && "Allergies", !p.notes && "Notes"].filter(Boolean).join(" and ").replace("and N", "and n")} onClick={onEdit}><span className="text-brand">Add</span></Line>}
         </ul></Card>

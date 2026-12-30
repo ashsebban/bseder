@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Chips } from "@/components/ui/chips";
 import { SegmentedTabs } from "@/components/ui/tabs";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { changePlan } from "@/features/cookbook/lib/api";
 import { headcount, mealIn, theirs, withMeal, type Meal } from "@/features/shabbos/lib/plan";
+import { cn } from "@/lib/cn";
+import { inviteLink } from "../lib/invite";
 import { isHost, membersOf, setParty, unnamed, type Family, type Person } from "../lib/person";
 import { PersonRow, Tick } from "./person-row";
 import { Stepper } from "./stepper";
@@ -51,7 +53,8 @@ export function MealSheet({ host, people: everyone, more = 0, date, meals, onClo
       <div className="space-y-4 text-center">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success text-onSuccess"><Check className="h-7 w-7" aria-hidden="true" /></span>
         <p role="status" className="text-base text-text">{isOut && host ? `${meal?.label} is at ${theirs(host.name)}.` : <>{picked.length > 3 ? `${count} people` : picked.map(p => p.name).join(", ")} {count === 1 ? "is" : "are"} on {meal?.label}. That makes {added.total} {added.total === 1 ? "guest" : "guests"}. Beseder doesn’t tell them, so let them know.</>}</p>
-        <Link href={`/shabbos?show=meals&meal=${mealId}`} className="flex min-h-12 items-center justify-center rounded-lg bg-brand px-3 text-base font-semibold text-onBrand">See the meal</Link>
+        {!isOut && host && <a href={inviteLink(picked, meal?.label ?? "Shabbos", count > 1)} className="flex min-h-12 items-center justify-center gap-2 rounded-lg bg-brand px-3 text-base font-semibold text-onBrand"><MessageCircle className="h-5 w-5" aria-hidden="true" />Text an invite</a>}
+        <Link href={`/shabbos?show=meals&meal=${mealId}`} className={cn("flex min-h-12 items-center justify-center rounded-lg px-3 text-base font-semibold", !isOut && host ? "border border-line text-text" : "bg-brand text-onBrand")}>See the meal</Link>
       </div>
     </ResponsiveDialog>
   );

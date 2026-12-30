@@ -16,7 +16,7 @@ type Host = NonNullable<PlanMeal["host"]>;
 /** A meal at someone else's house: whose, and what it takes to get there. */
 export function MealHost({ mealId, host, onChange }: { mealId: string; host: Host; /** Left out: at home after all. */ onChange: (host?: Host) => void }) {
   const router = useRouter();
-  const { people, failed, load, change } = useDirectory();
+  const { people, families, failed, load, change } = useDirectory();
   const [open, setOpen] = useState<"host" | "choose" | null>(null);
   const [problem, setProblem] = useState("");
   const about = personFor(people ?? [], host.id), number = about?.phone.replace(/[^\d+]/g, ""), close = () => { setOpen(null); setProblem(""); };
@@ -32,7 +32,7 @@ export function MealHost({ mealId, host, onChange }: { mealId: string; host: Hos
         <div className="space-y-4">
           {(number || about?.address) && <IconLinks tiles links={[
             { label: "Call", icon: Phone, href: number ? `tel:${number}` : undefined }, { label: "Text", icon: MessageCircle, href: number ? `sms:${number}` : undefined },
-            { label: "Walk there", icon: Footprints, href: about?.address ? walkTo(about.address) : undefined, outside: true },
+            { label: "Walk there", icon: Footprints, href: about?.address ? walkTo(about) : undefined, outside: true },
           ]} />}
           {about && !about.address && <button type="button" className="min-h-11 text-base font-semibold text-brand" onClick={() => void openCard(true)}>Add their address</button>}
           {about?.notes && <p className="whitespace-pre-line break-words text-base text-text">{about.notes}</p>}
@@ -41,7 +41,7 @@ export function MealHost({ mealId, host, onChange }: { mealId: string; host: Hos
           <button type="button" className="min-h-11 w-full text-sm font-semibold text-destructive" onClick={() => { close(); onChange(undefined); }}>Eating at home instead</button>
         </div>
       </ResponsiveDialog>}
-      {open === "choose" && <PeoplePicker title="Where are you eating?" people={people} failed={failed} onRetry={load} isHosts onClose={close} onPick={p => choose({ id: p.id, name: p.name })} onNew={name => choose({ id: crypto.randomUUID(), name })} />}
+      {open === "choose" && <PeoplePicker title="Where are you eating?" people={people} families={families} failed={failed} onRetry={load} isHosts onClose={close} onPick={p => choose({ id: p.id, name: p.name })} onNew={name => choose({ id: crypto.randomUUID(), name })} />}
     </section>
   );
 }
