@@ -14,8 +14,8 @@ import { dayText } from "@/lib/date";
 import type { DirectoryState } from "../lib/api";
 import { comingText, membersOf, tagsOf, unnamed, type Person } from "../lib/person";
 import { walkTo } from "../lib/walk";
-import { Face, Faces } from "./face";
-import { FamilySheet } from "./family-sheet";
+import { Face } from "./face";
+import { FamilyCard } from "./family-card";
 import { MealSheet } from "./meal-sheet";
 import { Tag } from "./tag-icon";
 import { TagSheet } from "./tag-sheet";
@@ -25,7 +25,7 @@ interface Props { person: Person; directory: DirectoryState; plan: { date: strin
 /** Someone's card. The bar has the name, so the page starts with the face and what you can do. */
 export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }: Props) {
   const router = useRouter();
-  const [sheet, setSheet] = useState<"family" | "meal" | "tags" | null>(null);
+  const [sheet, setSheet] = useState<"meal" | "tags" | null>(null);
   const people = directory.people!, family = directory.families.find(f => f.id === p.family);
   const members = family ? membersOf(people, family) : [], more = family ? unnamed(family, members.length) : 0;
   const tags = tagsOf(p), cap = (text: string) => text.replace(/^t/, "T");
@@ -48,15 +48,15 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
         { label: "Learn", icon: BookOpen, onClick: () => router.push(`/chavrusas?new=1&person=${encodeURIComponent(p.id)}`) },
       ]} />
       {p.allergies && <p className="whitespace-pre-line break-words rounded-xl bg-destructive-soft px-4 py-3 text-base text-text"><strong className="text-destructive">Allergies</strong> {p.allergies}</p>}
-      <Card aria-label="Together"><ul className="px-4">
+      {(p.shares || p.learning.length > 0 || p.going || p.coming || came || p.lastHosted) && <Card aria-label="Together"><ul className="px-4">
         {p.shares && <Line label="Sharing" href="/shabbos">Shabbos plans and recipes</Line>}
         {p.learning.map(l => <Line key={l.id} label={l.finished ? "Finished" : "Learning"} href={`/chavrusas?with=${l.id}`}>{l.subject}</Line>)}
         {p.going && <Line label="Hosting you" href={p.going === plan.date ? "/shabbos?show=meals" : undefined}>{cap(comingText(p.going, plan.date))}</Line>}
         {p.coming && <Line label="Coming" href={p.coming === plan.date ? "/shabbos?show=meals" : undefined}>{cap(comingText(p.coming, plan.date))}</Line>}
         {came && <Line label="Last came">{dayText(came, "dated")}</Line>}
         {p.lastHosted && <Line label="Last hosted you">{dayText(p.lastHosted, "dated")}</Line>}
-        <Line label="Family" onClick={() => setSheet("family")}>{family ? <span className="flex items-center justify-end gap-2"><span className="min-w-0 break-words">{family.name}</span><Faces people={members.filter(m => m.id !== p.id)} more={more} /></span> : <span className="text-brand">Add</span>}</Line>
-      </ul></Card>
+      </ul></Card>}
+      <FamilyCard person={p} directory={directory} onOpen={onOpen} />
       <div>
         <Card aria-label="Only you see this"><ul className="px-4">
           {p.address && <Line label="Address" long={p.address.length > 26} href={walkTo(p.address)}>{p.address}</Line>}
@@ -65,7 +65,6 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
         </ul></Card>
         <p className="mt-2 flex items-center gap-1.5 px-4 text-sm text-text-muted"><Lock className="h-3.5 w-3.5" aria-hidden="true" />Only you see what you write here.</p>
       </div>
-      {sheet === "family" && <FamilySheet person={p} family={family} people={people} onOpen={onOpen} onClose={() => setSheet(null)} onSave={async (next, list) => !!await directory.change({ action: "family", family: next, members: list })} />}
       {sheet === "tags" && <TagSheet title={`Tags for ${p.name}`} value={p.tags} used={people.flatMap(x => x.tags)} onClose={() => setSheet(null)} onSet={async (tag, on) => !!await directory.change({ action: "tag", tag, ids: [p.id], on })} />}
       {sheet === "meal" && <MealSheet host={p} people={[p, ...members.filter(m => m.id !== p.id)]} more={more} date={plan.date} meals={plan.meals} onClose={() => setSheet(null)} onDone={directory.load} />}
     </div>

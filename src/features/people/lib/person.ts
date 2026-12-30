@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { dayText } from "../../../lib/date";
+import { genderSchema, kindSchema, relationSchema, wordFor, type Gender, type Kind, type Relation } from "./relations";
 import { GIVEN_TAGS, VISIT_TAGS, MAX_TAGS } from "./tags";
 
 // People is a private directory: one card for each person, whether or not they use Beseder. Nothing here is ever shown to anyone else.
@@ -24,8 +25,15 @@ export const cardSchema = z.object({
   tags: z.array(tagSchema).max(MAX_TAGS).default([]),
 });
 /** What is saved. The rest is worked out by the app and never taken from a browser. */
+export const MAX_RELATIONS = 40;
 export const savedSchema = cardSchema.extend({
+  /** Who they come with. */
   family: z.string().max(64).default(""),
+  relations: z.array(relationSchema).max(MAX_RELATIONS).default([]),
+  /** What they are to the one whose list this is: "sibling" for my brother. */
+  toYou: z.union([z.literal(""), kindSchema]).default(""),
+  /** Known from a word like "brother", and used only to choose such words. */
+  gender: genderSchema.default(""),
   /** What connects the app to this person: their chavrusas, and sharing a plan. */
   chavrusas: z.array(id).max(60).default([]),
   /** Other ids they have on old meals, from when their name was typed again. */
@@ -33,14 +41,17 @@ export const savedSchema = cardSchema.extend({
   /** Taken out of People. Meals up to this day don't bring them back. */
   removed: date.default(""),
 });
-export const familySchema = z.object({ id, name: z.string().trim().min(1).max(120), size: z.number().int().min(1).max(30) });
 export type Card = z.infer<typeof cardSchema>;
 export type Saved = z.infer<typeof savedSchema>;
-export type Family = z.infer<typeof familySchema>;
+/** A household. `size` counts everyone, with a card or not. */
+export interface Family { id: string; name: string; size: number }
 
 export interface Learning { id: string; subject: string; finished: boolean }
 export interface Person extends Card {
   family: string;
+  relations: Relation[];
+  toYou: Kind | "";
+  gender: Gender;
   also: string[];
   learning: Learning[];
   /** Their picture in the app, for someone who joined a chavrusa. */
@@ -62,6 +73,8 @@ export interface Person extends Card {
 export interface Directory { people: Person[]; families: Family[] }
 
 export const blank = (id: string, name: string): Card => ({ id, name, phone: "", address: "", allergies: "", status: "", relationships: "", notes: "", visited: "", photo: "", tags: [] });
+/** Someone with nothing known about them but a name. */
+export const stranger = (id: string, name: string): Person => ({ ...blank(id, name), family: "", relations: [], toYou: "", gender: "", also: [], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" });
 /** Only the parts someone writes, for sending. */
 export const cardOf = (p: Card): Card => ({ id: p.id, name: p.name, phone: p.phone, address: p.address, allergies: p.allergies, status: p.status, relationships: p.relationships, notes: p.notes, visited: p.visited, photo: p.photo, tags: p.tags });
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -80,9 +93,9 @@ interface Pieces {
  * the name, so it goes with the one person who has it.
  */
 export function directory({ cards, learning, sharing = [], plans, today }: Pieces): Person[] {
-  const all = cards.map(c => ({ person: { ...cardOf(c), family: c.family, also: [...c.also], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" } as Person, links: new Set(c.chavrusas), account: null as string | null, removed: c.removed }));
+  const all = cards.map(c => ({ person: { ...cardOf(c), family: c.family, relations: c.relations, toYou: c.toYou, gender: c.gender, also: [...c.also], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" } as Person, links: new Set(c.chavrusas), account: null as string | null, removed: c.removed }));
   type Entry = typeof all[number];
-  const start = (id: string, name: string) => { const e: Entry = { person: { ...blank(id, name), family: "", also: [], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" }, links: new Set(), account: null, removed: "" }; all.push(e); return e; };
+  const start = (id: string, name: string) => { const e: Entry = { person: stranger(id, name), links: new Set(), account: null, removed: "" }; all.push(e); return e; };
   const linked = (id: string) => all.find(e => e.links.has(id));
   const isThem = (id: string, account: string | null) => linked(id) ?? all.find(e => e.account !== null && e.account === account) ?? all.find(e => e.person.id === id);
   for (const s of sharing) { const e = linked(s.id); if (e) e.account = s.account; }
@@ -116,6 +129,8 @@ export function directory({ cards, learning, sharing = [], plans, today }: Piece
       if (went.has(e)) { if (isPast) { p.lastHosted ||= endsOn; p.hosted += 1; } else p.going = endsOn; }
     }
   }
+  const here = new Set(all.filter(e => !e.removed).map(e => e.person.id));
+  for (const e of all) e.person.relations = e.person.relations.filter(r => here.has(r.id));
   return all.filter(e => !e.removed).map(e => e.person).sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -135,7 +150,11 @@ export function givenTags(p: Pick<Person, "shares" | "learning" | "last" | "time
 /** What says most about someone comes first: what they are to you often, then how you know them, then what happened once. */
 const FIRST = ["Shares your plan", "Chavrusa", "Super host", "Super guest"], LAST = ["Host", "Guest", "Past chavrusa"];
 const rank = (t: string) => FIRST.includes(t) ? 0 : VISIT_TAGS.includes(t) ? 3 : LAST.includes(t) ? 2 : 1;
-export const tagsOf = (p: Person) => [...new Set([...givenTags(p), ...p.tags])].sort((a, b) => rank(a) - rank(b));
+/** What they are to you, such as "Brother". It says more than anything else. */
+export const yourWord = (p: Pick<Person, "toYou" | "gender">) => p.toYou ? wordFor(p.toYou, p.gender) : "";
+export const tagsOf = (p: Person) => [...new Set([yourWord(p), ...[...givenTags(p), ...p.tags.filter(t => !p.toYou || t !== "Family")].sort((a, b) => rank(a) - rank(b))])].filter(Boolean);
+/** For narrowing the list down: every relative of yours is Family. */
+export const groupsOf = (p: Person) => [...new Set([...(p.toYou ? ["Family"] : []), ...givenTags(p), ...p.tags])];
 /** Beside a name in a list, only the first. What to know for a visit is for planning a meal. */
 export const rowTag = (p: Person): string | undefined => tagsOf(p).find(t => !VISIT_TAGS.includes(t));
 /** What to know before cooking for them or making a bed. */
@@ -150,16 +169,16 @@ export function aboutText(p: Person, thisWeek?: string): string {
 /** Every tag in use and how many have it: the app's own first, then theirs by name. */
 export function allTags(people: readonly Person[]): { tag: string; count: number }[] {
   const counts = new Map<string, number>();
-  for (const p of people) for (const t of tagsOf(p)) counts.set(t, (counts.get(t) ?? 0) + 1);
+  for (const p of people) for (const t of groupsOf(p)) counts.set(t, (counts.get(t) ?? 0) + 1);
   const place = (t: string) => GIVEN_TAGS.includes(t) ? GIVEN_TAGS.indexOf(t) : GIVEN_TAGS.length;
   return [...counts].map(([tag, count]) => ({ tag, count })).sort((a, b) => place(a.tag) - place(b.tag) || a.tag.localeCompare(b.tag));
 }
-/** Every word typed is somewhere in the name, the tags, the family or what is written about them. */
-export function find(people: readonly Person[], families: readonly Family[], words: string): Person[] {
+/** Every word typed is somewhere in the name, the tags or what is written about them. */
+export function find(people: readonly Person[], words: string): Person[] {
   const asked = words.toLowerCase().split(/\s+/).filter(Boolean);
   if (!asked.length) return [...people];
   return people.filter(p => {
-    const text = [p.name, ...tagsOf(p), families.find(f => f.id === p.family)?.name, p.relationships, p.notes, p.allergies, ...p.learning.map(l => l.subject)].join(" ").toLowerCase();
+    const text = [p.name, ...tagsOf(p), ...groupsOf(p), p.relationships, p.notes, p.allergies, ...p.learning.map(l => l.subject)].join(" ").toLowerCase();
     return asked.every(w => text.includes(w));
   });
 }
@@ -171,16 +190,21 @@ export function named(people: readonly Person[], name: string): Person | undefin
   return found.length === 1 ? found[0] : undefined;
 }
 export const membersOf = (people: readonly Person[], family: Family) => people.filter(p => p.family === family.id);
+/** Whose child is in the same household is one of the kids, whatever their age. */
+export const splitHome = (members: readonly Person[]) => { const isKid = (p: Person) => p.relations.some(r => r.kind === "parent" && members.some(m => m.id === r.id)); return { adults: members.filter(m => !isKid(m)), named: members.filter(isKid) }; };
 /** The ones in a family who don't have a card, such as children. Giving someone a card takes one of these places. */
 export const unnamed = (family: Family, members: number) => Math.max(0, family.size - members);
 
 interface Guest { id: string; name: string; others?: number }
-/** Puts people on a meal's list. Whoever is there already stays once, and the ones without a card come with the first of them. */
-export function invite(guests: readonly Guest[], people: readonly Person[], others: number): Guest[] {
-  const next = [...guests];
-  people.forEach((p, i) => {
-    const at = next.findIndex(g => g.id === p.id || p.also.includes(g.id)), more = i === 0 && others > 0 ? { others } : {};
-    if (at < 0) next.push({ id: p.id, name: p.name, ...more }); else next[at] = { ...next[at]!, ...more };
-  });
-  return next;
+/** Puts the ones chosen from a household on a meal's list, in place of whoever of them was on it. The kids without a card come with the first of them. */
+export function setParty(guests: readonly Guest[], household: readonly Person[], chosen: ReadonlySet<string>, /** Null leaves how many come with each as it is. */ kids: number | null): Guest[] {
+  const who = (g: Guest) => household.find(p => p.id === g.id || p.also.includes(g.id)), at = guests.findIndex(who);
+  const party = household.filter(p => chosen.has(p.id)).map((p, i) => { const now = guests.find(g => who(g) === p); return { id: now?.id ?? p.id, name: now?.name ?? p.name, ...(kids === null ? (now?.others ? { others: now.others } : {}) : i === 0 && kids > 0 ? { others: kids } : {}) }; });
+  const rest = guests.filter(g => !who(g)), spot = at < 0 ? rest.length : guests.slice(0, at).filter(g => !who(g)).length;
+  return [...rest.slice(0, spot), ...party, ...rest.slice(spot)];
+}
+/** Who of a household is on a meal's list, and how many kids. */
+export function partyOf(guests: readonly Guest[], household: readonly Person[]): { chosen: Set<string>; kids: number } {
+  const on = household.flatMap(p => { const g = guests.find(g => g.id === p.id || p.also.includes(g.id)); return g ? [{ id: p.id, others: g.others ?? 0 }] : []; });
+  return { chosen: new Set(on.map(o => o.id)), kids: on.reduce((sum, o) => sum + o.others, 0) };
 }

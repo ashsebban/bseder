@@ -15,15 +15,6 @@ export function Face({ person, size = "md", plus, className }: { person: Faced; 
     </span>
   );
 }
-/** A few people as one: overlapping faces. */
-export function Faces({ people, more = 0 }: { people: readonly Faced[]; more?: number }) {
-  return (
-    <span aria-hidden="true" className="flex shrink-0 -space-x-2.5">
-      {people.slice(0, 3).map((p, i) => <span key={i} className="rounded-full border-2 border-surface"><Face person={p} size="sm" /></span>)}
-      {more > 0 && <span className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-surface bg-surfaceMuted text-xs font-semibold text-text-muted">+{more}</span>}
-    </span>
-  );
-}
 /** Two of a family, in the room of one face. There is only room for a letter each. */
 export function Duo({ people: [a, b] }: { people: readonly Faced[] }) {
   if (!a || !b) return <Face person={a ?? { name: "?" }} />;
