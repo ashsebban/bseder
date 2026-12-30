@@ -77,6 +77,8 @@ Every page follows these, so that learning one teaches you the rest.
   all of it fits on the label in any of them.
 - The cookbook has to work with hundreds of dishes and forty cookbooks. Ways to narrow a list down (`dish-list.tsx`) show up once there are
   enough dishes to need them. The arrow back returns to the dish they were looking at.
+- A pasted recipe is sorted by plain rules (`cookbook/lib/paste.ts`), not by AI. They never fix an amount that could be two things: they point
+  it out instead. When one sorts badly, add it to `tests/paste.test.ts` and change the rules until all of them pass.
 - Cooking a recipe (`cooking-view.tsx`) covers the whole screen: big words, one step at a time, buttons a floury thumb can hit, and the
   screen stays on. Amounts for more people come from `scale` in `cookbook/lib/ingredient.ts`, which rounds to what can be measured.
 - A private dish is never in a cookbook other people can see. `cookbook/server/kitchen.ts` enforces it, coming in and going out.
