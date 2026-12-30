@@ -48,7 +48,7 @@ export function RecipeForm({ title: heading, start, onSave, onClose }: { title: 
           <label className={label}><span>Serves</span><input className={`${box} min-h-11`} inputMode="numeric" value={serves} onChange={e => setServes(e.target.value)} /></label>
           <label className={label}><span>Minutes in all</span><input className={`${box} min-h-11`} inputMode="numeric" value={minutes} onChange={e => setMinutes(e.target.value)} /></label>
         </div>
-        <IngredientFields entry={entry} onChange={setEntry} onProblem={setProblem} />
+        <IngredientFields entry={entry} onChange={setEntry} />
         <label className={label}><span>Steps, one on each line</span><textarea className={`${box} py-2 font-normal`} rows={7} value={steps} onChange={e => setSteps(e.target.value)} placeholder={"Heat the oven to 375°F.\nGrate the potatoes and onions."} /></label>
         <label className={label}><span>Note</span><textarea className={`${box} py-2 font-normal`} rows={2} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} placeholder="Freezes well" /></label>
       </div>
