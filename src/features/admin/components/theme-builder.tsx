@@ -7,16 +7,19 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { displayName, ThemeArt, useDesign } from "@/features/settings/components/appearance-editor";
 import { catalogThemes } from "@/features/settings/content/themes";
 import { designOf } from "@/features/settings/lib/design";
-import { blendShades, themeTokens, tinted, unreadable } from "@/features/settings/lib/theme-tokens";
+import { blendShades, contrast, themeTokens, tinted, unreadable } from "@/features/settings/lib/theme-tokens";
 import { cn } from "@/lib/cn";
-import { build, type Blend, type Color, type Form } from "../../../themes/define";
-import { FINISHES, LAYOUTS, PARTS, plain, type Layout, type TryOut } from "../../../themes/menu";
+import { build, type Blend, type Color, type Form, type Theme } from "../../../themes/define";
+import { FINISHES, hasPicture, LAYOUTS, plain, type Layout, type Pair, type TryOut } from "../../../themes/menu";
+import { askClaude, describe, REQUESTS, type RequestName } from "../lib/ask-claude";
 import { closeBuilder } from "../lib/builder-open";
+import { pictureFiles, readPicture, setsFromPicture } from "../lib/picture-colors";
 
-const TABS = { theme: "Theme", layout: "Layout", button: "Buttons", add: "+ button", shape: "+ shape", bar: "Progress bars", size: "Bar size", tick: "Checkmarks", fill: "Second color", card: "Cards", corners: "Corners", page: "Page", blend: "Blend" } as const;
+const TABS = { theme: "Theme", colors: "Colors", layout: "Layout", button: "Buttons", add: "+ button", shape: "+ shape", bar: "Progress bars", size: "Bar size", tick: "Checkmarks", fill: "Second color", card: "Cards", corners: "Corners", page: "Page", blend: "Blend", ask: "Ask Claude" } as const;
 type Tab = keyof typeof TABS;
 /** Every page has its own header, and the builder with it, so what was open is kept here. */
 let lastTab: Tab = "theme";
+const draft = { wants: [] as RequestName[], words: "" };
 const LAYOUT_KEYS = Object.keys(LAYOUTS).map(Number) as Layout[];
 const first = (words: string) => words.slice(0, words.indexOf("."));
 const round = "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
@@ -46,6 +49,11 @@ export function ThemeBuilder() {
     const next = { ...tryOut.blend, [mode]: colors };
     if (JSON.stringify(colors || undefined) === JSON.stringify(form[mode].blend)) delete next[mode];
     set("blend", Object.keys(next).length ? next : undefined, undefined);
+  };
+  const setColors = (pair: Pair | undefined) => {
+    const next = { ...tryOut.colors, [mode]: pair };
+    if (!pair) delete next[mode];
+    set("colors", Object.keys(next).length ? next : undefined, undefined);
   };
   const step = (by: number) => choose(catalogThemes[(at + by + catalogThemes.length) % catalogThemes.length]!.name);
   async function copy() {
@@ -78,16 +86,18 @@ export function ThemeBuilder() {
             <Row key="layout" label="Layouts" className="gap-2 px-3">
               {LAYOUT_KEYS.map(l => <Choice key={l} on={(tryOut.layout ?? form.layout) === l} label={`${l}. ${first(LAYOUTS[l])}`} onClick={() => set("layout", l, form.layout)}><Sample form={form} tryOut={{ ...tryOut, layout: l }} dark={dark} part="layout" /></Choice>)}
             </Row>
-          ) : tab === "blend" ? <BlendChoices key={mode} form={form} tryOut={tryOut} dark={dark} onChange={setBlend} /> : (
+          ) : tab === "colors" ? <ColorChoices key={theme + mode} theme={catalogThemes[at]!} tryOut={tryOut} dark={dark} onChange={setColors} />
+          : tab === "ask" ? <AskClaude theme={catalogThemes[at]!} tryOut={tryOut} dark={dark} />
+          : tab === "blend" ? <BlendChoices key={mode} form={form} tryOut={tryOut} dark={dark} onChange={setBlend} /> : (
             <Row key={tab} label={TABS[tab]} className="gap-2 px-3">
               {/* These two need drawings or a color that only some themes have. */}
-              {Object.keys(FINISHES[tab]).filter(c => c !== "picture" || form.bar === "picture").filter(c => c !== "glow" || form.light.glow).map(c => (
+              {Object.keys(FINISHES[tab]).filter(c => c !== "picture" || hasPicture(form, tab)).filter(c => c !== "glow" || form.light.glow).map(c => (
                 <Choice key={c} on={(tryOut[tab] ?? form[tab] ?? plain(tab)) === c} label={c[0]!.toUpperCase() + c.slice(1)} onClick={() => set(tab, c, form[tab] ?? plain(tab))}><Sample form={form} tryOut={{ ...tryOut, [tab]: c }} dark={dark} part={tab} /></Choice>
               ))}
             </Row>
           )}
         </div>
-        {changes > 0 && <div className="flex gap-2 px-3 pb-3">
+        {changes > 0 && tab !== "ask" && <div className="flex gap-2 px-3 pb-3">
           <Button size="sm" variant="secondary" className="flex-1" onClick={() => tryDesign(undefined)}><Undo2 className="mr-1.5 h-4 w-4" aria-hidden="true" />Undo all</Button>
           <Button size="sm" className="flex-1" onClick={() => void copy()}><Copy className="mr-1.5 h-4 w-4" aria-hidden="true" />Copy design</Button>
         </div>}
@@ -112,7 +122,7 @@ function Choice({ on, label, onClick, children }: { on: boolean; label: string; 
 }
 
 /** A little piece of the app in another design. It uses the app's own styles (`.theme-sample` in finishes.css), so it can't be out of date. */
-function Sample({ form, tryOut, dark, part }: { form: Form; tryOut: TryOut; dark: boolean; part: Exclude<Tab, "theme"> }) {
+function Sample({ form, tryOut, dark, part }: { form: Form; tryOut: TryOut; dark: boolean; part: Exclude<Tab, "theme" | "ask"> }) {
   const key = JSON.stringify(tryOut);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` is the design, spelled out.
   const { names, values } = useMemo(() => designOf(build(form, tryOut), dark), [form, key, dark]);
@@ -124,12 +134,75 @@ function Sample({ form, tryOut, dark, part }: { form: Form; tryOut: TryOut; dark
     : part === "fill" ? <span className="h-7 w-16 rounded-lg bg-progress" />
     : part === "card" ? <span className="block h-11 w-16 rounded-xl border border-line bg-surface" />
     : part === "corners" ? <span className="flex h-12 w-16 items-end rounded-xl border border-line bg-surface p-1.5"><span className="theme-active h-5 w-full rounded-lg" /></span>
-    : part === "layout" || part === "blend" ? <span className="flex w-full flex-col gap-1 px-1.5"><span className="theme-active h-3 w-8 rounded" /><span className="flex flex-col gap-1.5 rounded-lg border border-line bg-surface p-1.5"><span className="h-1 w-10 rounded bg-text/70" /><ProgressBar className="!h-1" percent={60} /></span></span>
+    : part === "layout" || part === "blend" || part === "colors" ? <span className="flex w-full flex-col gap-1 px-1.5"><span className="theme-active h-3 w-8 rounded" /><span className="flex flex-col gap-1.5 rounded-lg border border-line bg-surface p-1.5"><span className="h-1 w-10 rounded bg-text/70" /><ProgressBar className="!h-1" percent={60} /></span></span>
     : null;
   return (
     <span aria-hidden="true" {...names} data-tip={undefined} style={style} className="theme-sample block h-full overflow-hidden rounded-lg">
-      <span className="theme-sample-blend block h-full"><span className={cn("flex h-full !min-h-0 items-center justify-center", part === "page" || part === "layout" || part === "blend" || part === "card" || part === "corners" ? "min-h-screen bg-canvas" : "bg-surface")}>{scene}</span></span>
+      <span className="theme-sample-blend block h-full"><span className={cn("flex h-full !min-h-0 items-center justify-center", part === "page" || part === "layout" || part === "blend" || part === "colors" || part === "card" || part === "corners" ? "min-h-screen bg-canvas" : "bg-surface")}>{scene}</span></span>
     </span>
+  );
+}
+
+function Swatch({ label, value, onChange }: { label: string; value: string; onChange: (color: string) => void }) {
+  return <input type="color" aria-label={label} value={value} onChange={e => onChange(e.target.value)} className="h-11 w-11 shrink-0 cursor-pointer appearance-none overflow-hidden rounded-full border-2 border-line bg-transparent p-0 [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0" />;
+}
+
+/** The main and second color, for day or for night, whichever is on: the theme's own, three sets from its header picture, or any two. */
+function ColorChoices({ theme, tryOut, dark, onChange }: { theme: Theme; tryOut: TryOut; dark: boolean; onChange: (pair: Pair | undefined) => void }) {
+  const { form } = theme, mode = dark ? "dark" as const : "light" as const, p = form[mode], picked = tryOut.colors?.[mode], now = picked ?? { main: p.main, second: p.second };
+  const art = useRef<HTMLSpanElement>(null), [sets, setSets] = useState<Pair[]>();
+  useEffect(() => {
+    let here = true;
+    const tile = art.current?.firstElementChild;
+    if (tile) readPicture(tile).then(pixels => setsFromPicture(pixels, p.card, dark), () => []).then(found => { if (here) setSets(found); });
+    return () => { here = false; };
+  }, [p.card, dark]);
+  const t = build(form, tryOut), tokens = themeTokens(t[mode], dark, t.change?.[mode], t.know?.[mode], t.behind?.[mode]), faint = contrast(now.main, p.card) < 2.4 || unreadable(tokens).length > 0;
+  const change = (part: keyof Pair, color: string) => onChange({ ...now, [part]: color.toUpperCase() });
+  const sample = (pair: Pair | undefined) => <Sample form={form} tryOut={{ ...tryOut, colors: { ...tryOut.colors, [mode]: pair } }} dark={dark} part="colors" />;
+  return (
+    <div>
+      <Row label="Colors" className="gap-2 px-3">
+        <Choice on={!picked} label="Its own" onClick={() => onChange(undefined)}>{sample(undefined)}</Choice>
+        {sets?.map((pair, i) => <Choice key={pair.main + pair.second} on={picked?.main === pair.main && picked.second === pair.second} label={`Picture ${i + 1}`} onClick={() => onChange(pair)}>{sample(pair)}</Choice>)}
+        {theme.art && <span ref={art} className="block h-[72px] w-[92px] shrink-0 overflow-hidden rounded-xl"><ThemeArt theme={theme} dark={dark} height={72} variant="tile" /></span>}
+      </Row>
+      <div className="mt-2 flex items-center gap-2 px-3">
+        <Swatch label="Main color" value={now.main} onChange={c => change("main", c)} /><span className="text-xs font-semibold text-text-muted">Main</span>
+        {now.second && <><Swatch label="Second color" value={now.second} onChange={c => change("second", c)} /><span className="text-xs font-semibold text-text-muted">Second</span></>}
+        <span className="ml-auto text-right text-xs text-text-muted">{dark ? "Night only" : "Day only"}</span>
+      </div>
+      {theme.art && sets?.length === 0 && <p className="mt-2 px-3 text-xs text-text-muted">There were no colors to take from this picture.</p>}
+      {faint && <p role="alert" className="mt-2 px-3 text-xs font-semibold text-warning">{dark ? "This main color is hard to see at night. Try a lighter one." : "This main color is hard to see on a card. Try a deeper one."}</p>}
+    </div>
+  );
+}
+
+/** For what the choices here can't do: a request to paste to Claude, which says which theme it is and what was changed. */
+function AskClaude({ theme, tryOut, dark }: { theme: Theme; tryOut: TryOut; dark: boolean }) {
+  const [wants, setWants] = useState(draft.wants), [words, setWords] = useState(draft.words), [message, setMessage] = useState(""), art = useRef<HTMLSpanElement>(null);
+  const ready = wants.length > 0 || words.trim() !== "";
+  const toggle = (name: RequestName) => { draft.wants = wants.includes(name) ? wants.filter(w => w !== name) : [...wants, name]; setWants(draft.wants); setMessage(""); };
+  async function copy() {
+    const tile = art.current?.firstElementChild, files = tile && theme.art ? pictureFiles(tile).filter(f => !f.startsWith("data:")) : [];
+    try { await navigator.clipboard.writeText(askClaude({ form: theme.form, tryOut, dark, wants, words, art: files })); setMessage("Copied. Paste it to Claude."); } catch { setMessage("It couldn’t be copied on this device."); }
+  }
+  return (
+    <div className="px-3">
+      <Row label="Quick requests" className="-mx-3 gap-2 px-3">
+        {(Object.keys(REQUESTS) as RequestName[]).filter(name => theme.art || (name !== "colors" && name !== "picture")).map(name => (
+          <button key={name} type="button" aria-pressed={wants.includes(name)} onClick={() => toggle(name)} className={cn("flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", wants.includes(name) ? "border-brand bg-brand-soft text-text" : "border-line text-text-muted")}>
+            {wants.includes(name) && <Check className="h-4 w-4" aria-hidden="true" />}{REQUESTS[name].label}
+          </button>
+        ))}
+      </Row>
+      <textarea aria-label="In your own words" placeholder="Or say it in your own words" rows={2} value={words} onChange={e => { draft.words = e.target.value; setWords(e.target.value); setMessage(""); }} className="mt-2 block w-full resize-none rounded-lg border border-line-strong bg-surface px-3 py-2 text-base text-text placeholder:text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" />
+      <div className="mt-2 flex items-center gap-3">
+        <p role="status" className="min-w-0 flex-1 text-xs text-text-muted">{message || "It adds the theme, day or night, your changes and the files."}</p>
+        <Button size="sm" disabled={!ready} onClick={() => void copy()}><Copy className="mr-1.5 h-4 w-4" aria-hidden="true" />Copy request</Button>
+      </div>
+      <span ref={art} hidden><ThemeArt theme={theme} dark={dark} height={1} variant="tile" /></span>
+    </div>
   );
 }
 
@@ -148,7 +221,7 @@ function BlendChoices({ form, tryOut, dark, onChange }: { form: Form; tryOut: Tr
         {now && <div className="min-w-0 flex-1 pl-1">
           <p className="text-xs font-semibold text-text-muted">{dark ? "Night colors" : "Day colors"}</p>
           <div className="mt-1 flex items-center gap-2">
-            {now.map((color, i) => <input key={i} type="color" aria-label={`${["First", "Second", "Third"][i]} color`} value={color} onChange={e => change(i, e.target.value)} className="h-11 w-11 shrink-0 cursor-pointer appearance-none overflow-hidden rounded-full border-2 border-line bg-transparent p-0 [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0" />)}
+            {now.map((color, i) => <Swatch key={i} label={`${["First", "Second", "Third"][i]} color`} value={color} onChange={c => change(i, c)} />)}
           </div>
           <button type="button" className="min-h-9 text-xs font-semibold text-brand" onClick={() => onChange(now.length === 3 ? [now[0], now[2]!] : [now[0], start[1], now[1]])}>{now.length === 3 ? "Use only two" : "Add a third"}</button>
         </div>}
@@ -156,10 +229,4 @@ function BlendChoices({ form, tryOut, dark, onChange }: { form: Form; tryOut: Tr
       {hard && <p role="alert" className="mt-2 text-xs font-semibold text-warning">Some words are hard to read on this. Colors closer to each other work better.</p>}
     </div>
   );
-}
-
-/** The line for the theme's form. */
-function describe(form: Form, tryOut: TryOut) {
-  const now = { ...form, ...tryOut }, blend = (["light", "dark"] as const).filter(m => tryOut.blend?.[m] !== undefined).map(m => `${m} blend: ${JSON.stringify(tryOut.blend![m])}`);
-  return `${form.name}: ` + [`layout: ${now.layout}`, ...PARTS.filter(p => now[p] && now[p] !== plain(p)).map(p => `${p}: "${now[p]}"`), ...blend].join(", ");
 }

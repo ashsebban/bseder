@@ -102,6 +102,9 @@ dark: { … },
 - **Don't like how a theme looks?** Change its `layout` number, or one finish. Every palette can be read in every layout.
 - **Try it first:** the theme builder, for admins, shows any theme in any layout and finish over the real app, on their own device
   only. Hold the light and dark button, or open it from Admin. "Copy design" gives the line for its form.
+  Its Colors tab takes three sets from the header picture (`src/features/admin/lib/picture-colors.ts`), and Ask Claude copies a
+  whole request with the theme, the changes and the files. When a design with other colors is made permanent, put them in the
+  palette and look again at what was picked by hand to go with the old ones: shades, `words`, `bars`, `tile` and `adjust`.
 - **Want something that isn't on the menu?** Add it to `menu.ts` and `finishes.css`, using the palette's colors, so every theme
   can have it. A theme's own `theme.css` only draws its header picture. It can't style a button, bar, card or checkmark.
 - **A blended page:** `blend: ["#A8E8E9", "#E6D9FA", "#F5D6EB"]` in the palette for day or night fades two or three colors into
@@ -109,6 +112,8 @@ dark: { … },
   right on the page get darker or lighter until they read on every shade of it, which a test checks.
 - **Pictures are choices too:** `counter: true` shows `counter.svg`, ten little pictures that fill in over the week. `tip: true`
   puts `tip.svg` at the end of progress bars. `bar: "picture"` repeats `bar-light.svg` and `bar-dark.svg` along them.
+  `tick: "picture"` and `page: "picture"` use `tick.svg` and `page.svg`, which `scripts/themes/pictures.py` makes from
+  `counter.svg`. `plus: true` says there is an `add.svg`, for `add: "picture"`.
 - Progress bars are always `ProgressBar` from `src/components/ui`, so a theme's bar shows everywhere.
 
 **Adding a theme.** One folder, named after it, such as `day-night` for Day & Night:

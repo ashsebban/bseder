@@ -39,6 +39,8 @@ export type Form = Finishes & {
   art?: true;
   /** `counter.svg`: ten little pictures that fill in over the week. */
   counter?: true;
+  /** `add.svg`: a drawing for the +, for `add: "picture"`. Keep its middle dark enough for a white +. */
+  plus?: true;
   /** `tip.svg`: a little picture at the end of a progress bar. */
   tip?: true;
 };
@@ -54,7 +56,7 @@ export type Theme = {
   form: Form;
 };
 export type Touches = Partial<Record<(typeof TOUCHES)[number], string>>;
-export const TOUCHES = ["--main-stops", "--second-stops", "--rind", "--rind-pale", "--check-image", "--know-tile", "--know-tile-ink", "--missed-fill", "--page-glow", "--page-blend", "--counter", "--tip", "--bar-picture"] as const;
+export const TOUCHES = ["--main-stops", "--second-stops", "--rind", "--rind-pale", "--check-image", "--know-tile", "--know-tile-ink", "--missed-fill", "--page-glow", "--page-blend", "--counter", "--tip", "--bar-picture", "--tick-picture", "--add-picture", "--page-picture"] as const;
 export const FINISH_ATTRIBUTES = [...PARTS, "tip", "counter"] as const;
 
 /** `day & night` becomes `day-night`, the name of its folders. */
@@ -98,9 +100,12 @@ const EDGED = ["ring", "halo", "blend", "rind", "twist"];
 /** Turns a form into what the app paints. The second part tries it another way, without touching the form. */
 export function build(form: Form, tryOut: TryOut = {}): Theme {
   const f = { ...form, ...tryOut }, home = f.layout === form.layout;
-  const one = (p: Palette, dark: boolean) => {
+  const one = (own: Palette, dark: boolean) => {
+    // Other colors leave behind whatever was picked by hand to go with the old ones.
+    const picked = tryOut.colors?.[dark ? "dark" : "light"];
+    const p: Palette = picked ? { page: own.page, card: own.card, text: own.text, glow: own.glow, blend: own.blend, missed: own.missed, main: picked.main as Color, second: (picked.second as Color | undefined) ?? own.second } : own;
     const tried = tryOut.blend?.[dark ? "dark" : "light"], blend = tried === false ? undefined : tried ?? p.blend, behind = blend && blendShades(blend);
-    const l = lay(p, f.layout, dark, home), swapped = f.layout === 5;
+    const l = lay(p, f.layout, dark, home && !picked), swapped = f.layout === 5;
     const base: BaseColors = [l.page, l.card, l.main, l.second ?? l.main, p.text, p.extra ?? l.second ?? l.main];
     const secondShades = swapped ? p.mainShades : p.secondShades, mainShades = swapped ? p.secondShades : p.mainShades;
     const gradient = l.second && f.fill === "gradient";
@@ -122,6 +127,7 @@ export function build(form: Form, tryOut: TryOut = {}): Theme {
       ...((p.missed || dark) && { "--missed-fill": p.missed ?? "#9E3344" }),
       ...(f.page === "glow" && p.glow && { "--page-glow": p.glow }), ...(blend && { "--page-blend": blendImage(blend) }),
       ...(form.counter && { "--counter": picture("counter") }), ...(form.tip && { "--tip": picture("tip") }),
+      ...(f.tick === "picture" && { "--tick-picture": picture("tick") }), ...(f.page === "picture" && { "--page-picture": picture("page") }), ...(f.add === "picture" && { "--add-picture": picture("add") }),
       ...(f.bar === "picture" && { "--bar-picture": picture(dark ? "bar-dark" : "bar-light") }),
     };
     return { base, second: l.second, change, touches, behind };

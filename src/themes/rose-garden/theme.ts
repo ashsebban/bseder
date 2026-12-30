@@ -3,7 +3,7 @@ import { defineTheme } from "../define";
 // Crimson and blush. Roses have green leaves, so there is a little green, but only on leaves, streaks and small dots.
 // Missed is plum, because red would look like done.
 export default defineTheme({
-  name: "Rose Garden", description: "Sissinghurst, England · Blush pink and crimson", art: true, counter: true, tip: true, // roses
+  name: "Rose Garden", description: "Sissinghurst, England · Blush pink and crimson", art: true, plus: true, counter: true, tip: true, // roses
   layout: 2, button: "gradient", fill: "gradient", bar: "blend", card: "fade",
   light: {
     page: "#FDE6EB", card: "#FFFFFF", text: "#541B33", main: "#C4204B", second: "#F78FAA", extra: "#4C8F55",

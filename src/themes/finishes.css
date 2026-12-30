@@ -50,6 +50,14 @@
 }
 :is(html,.theme-sample):is([data-add="ring"],[data-add="halo"],[data-add="pale"]):is([data-shape="flower"],[data-shape="star"]) .beseder-add:not(.theme-sample:not([data-add="ring"],[data-add="halo"],[data-add="pale"]) *) { --add-inner: .87; }
 .theme-sample:is([data-shape="flower"],[data-shape="star"])[data-appearance][data-theme] .beseder-add { position: relative; width: 3.1rem; height: 3.1rem; }
+/* A drawing in place of all of that. */
+:is(html,.theme-sample)[data-add="picture"][data-add][data-appearance][data-theme] .beseder-add:not(.theme-sample:not([data-add="picture"]) *) {
+  background: var(--add-picture) center / contain no-repeat; color: rgb(255 255 255); border-radius: 50%; rotate: none; scale: none; width: 4.25rem; height: 4.25rem;
+  &:not(:focus-visible) { box-shadow: none; filter: drop-shadow(0 4px 6px rgb(var(--color-shadow) / .3)); }
+  &::before, &::after { content: none; }
+  > svg { rotate: none; scale: none; }
+}
+.theme-sample[data-add="picture"][data-add][data-appearance][data-theme] .beseder-add { width: 3.5rem; height: 3.5rem; }
 
 /* ---------- The second color where it fills something ---------- */
 :where(:is(html,.theme-sample)[data-fill="gradient"]) :where(.bg-progress,.bg-success):where(:not(.theme-sample:not([data-fill="gradient"]) *)) { background-image: linear-gradient(90deg, var(--second-stops)); }
@@ -88,6 +96,8 @@
 /* ---------- Checkmarks ---------- */
 :is(html,.theme-sample)[data-tick="shine"][data-appearance] .bg-success:is(.border-success,.text-onSuccess):not(.theme-sample:not([data-tick="shine"]) *) { background-image: linear-gradient(120deg, var(--second-stops)); border-color: rgb(var(--color-text) / .35); }
 
+:is(html,.theme-sample)[data-tick="picture"][data-appearance] .bg-success:is(.border-success,.text-onSuccess):not(.theme-sample:not([data-tick="picture"]) *) { background: var(--tick-picture) center / contain no-repeat; border-color: transparent; color: transparent; scale: 1.25; }
+
 /* ---------- Cards ---------- */
 :is(html,.theme-sample)[data-card="fade"][data-appearance] :is(.rounded-xl,.rounded-2xl).border:is(.bg-white,.bg-surface):not(.theme-sample:not([data-card="fade"]) *) { background-image: linear-gradient(155deg, rgb(var(--color-surface)) 25%, rgb(var(--color-brand-soft) / .6)); .theme-progress-hero { background: transparent; } }
 :is(html,.theme-sample)[data-card="edge"][data-appearance] :is(.rounded-xl,.rounded-2xl).border:is(.bg-white,.bg-surface):not(.theme-sample:not([data-card="edge"]) *) { border-color: color-mix(in srgb, var(--rind) 65%, rgb(var(--color-surface))); border-width: 1.5px; }
@@ -101,6 +111,8 @@
 :is(html,.theme-sample)[data-page="fade"][data-appearance]:not([data-blend]) .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="fade"]) *) { background-image: linear-gradient(180deg, rgb(var(--color-brand-soft)), transparent min(520px, 100%)); }
 :is(html,.theme-sample)[data-page="dots"][data-appearance] .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="dots"]) *) { background-image: radial-gradient(circle, rgb(var(--color-brand) / .14) 1.6px, transparent 2px); background-size: 22px 22px; }
 :is(html,.theme-sample)[data-page="stripes"][data-appearance] .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="stripes"]) *) { background-image: repeating-linear-gradient(125deg, rgb(var(--color-brand) / .05) 0 26px, transparent 26px 52px); }
+
+:is(html,.theme-sample)[data-page="picture"][data-appearance] .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="picture"]) *) { background-image: var(--page-picture); background-size: 96px 96px; }
 
 /* ---------- The blend ---------- Two or three colors behind the whole page. It stays put while the page scrolls, so it looks the
    same on a short page and a long one. Dots and stripes go on top of it, and glow and fade give way to it. Cards stay solid. */
