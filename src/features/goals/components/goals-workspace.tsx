@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { ChevronDown, Plus, Compass, SlidersHorizontal } from "lucide-react";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { AddButton } from "@/components/ui/add-button";
 import { PageBar } from "@/components/ui/page-bar";
 import { SegmentedTabs } from "@/components/ui/tabs";
@@ -411,7 +412,7 @@ export function GoalsWorkspace({ storageScope, initialPreferences, initialOpenCa
       {showAll && <div className="space-y-2">
         {!storageLoaded ? <p className="rounded-2xl border border-line bg-surface p-4 text-sm text-text-muted">Loading your goals…</p> : goalGroups.every(g=>g.goals.length===0) ? <div className="rounded-2xl border border-line bg-surface p-4"><h2 className="text-base font-semibold">Start with one goal</h2><p className="mt-1 text-sm text-text-muted">Create a commitment or discover a Jewish routine to add to your calendar.</p><button type="button" onClick={openCreate} className="mt-4 min-h-12 rounded-lg bg-brand px-4 text-sm font-semibold text-onBrand">Add your first goal</button></div> : goalGroups.filter(g=>g.goals.length>0).map(group=><section key={group.value} className="rounded-2xl border border-line bg-surface px-3 py-1">
           <button type="button" aria-expanded={!collapsedGroups[group.value]} onClick={()=>setCollapsedGroups(prev=>({...prev,[group.value]:!prev[group.value]}))} className="flex min-h-11 w-full items-center gap-2 text-left"><span className="flex-1 text-sm font-bold text-text">{group.label}</span><span className="text-xs text-text-muted">{groupProgress(group).total>0?groupProgress(group).done+"/"+groupProgress(group).total+" met":group.goals.length+" goals"}</span><ChevronDown className={cn("h-4 w-4 text-text-muted",!collapsedGroups[group.value]&&"rotate-180")}/></button>
-          {devicePrefs.showGroupProgress&&groupProgress(group).total>0&&<div className="mb-2 h-1 overflow-hidden rounded-full bg-track beseder-goal-progress-track"><div className="h-full rounded-full bg-success" style={{width:100*groupProgress(group).done/groupProgress(group).total+"%"}}/></div>}
+          {devicePrefs.showGroupProgress&&groupProgress(group).total>0&&<ProgressBar className="mb-2 h-1" percent={100*groupProgress(group).done/groupProgress(group).total}/>}
           {!collapsedGroups[group.value]&&<div className="border-t border-line/60">{group.value==="one-time"?<div className="py-2"><ProjectGoalsView directGoals={group.goals} goals={goals} handleUpdateProgress={handleUpdateProgress} handleUpdateMilestones={handleUpdateMilestones} handleSave={handleSave} handleEdit={handleEdit} handleDelete={handleDelete}/></div>:<div className="divide-y divide-line/60">{group.goals.map(renderGoal)}</div>}</div>}
         </section>)}
         {goals.some(g=>g.status==="killed")&&<p className="px-2 text-xs text-text-muted">Ended goals are available by choosing their timeframe.</p>}

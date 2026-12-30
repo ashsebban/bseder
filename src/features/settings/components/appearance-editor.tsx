@@ -5,7 +5,7 @@ import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { catalog, catalogThemes, type Collection, type Theme } from "../content/themes";
 import { rememberAppearancePaint } from "../lib/appearance-paint";
 import { cssColors, themeTokens } from "../lib/theme-tokens";
-import { TOUCHES } from "../../../themes/define";
+import { FINISH_ATTRIBUTES, TOUCHES } from "../../../themes/define";
 import { SettingsChoice, SettingsGroup, SettingsLink } from "./settings-fields";
 
 const legacy: Record<string,string> = {"Ohr & Choshech":"Day & Night",Daisy:"Cherry Blossom Lake",Rose:"Rose Garden",Lavender:"Lavender Hills","Grape & Olive":"Vineyard","Pomegranate & Date":"Orchard",Shoham:"Atzei Shittim","Heaven & Earth":"Earth & Heaven",Blue:"Default Blue",Green:"Default Green",Purple:"Default Purple",Onyx:"Default Black","Beseder Default":"Default Blue",Blossom:"Rose Garden",Evergreen:"Default Green",Eden:"Default Green",Bareket:"Default Green",Shesh:"Malchus",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush",Champagne:"Matza","Shabbos Queen":"Shabbos Candles",Midnight:"Day & Night",Moonlight:"Day & Night","Sunrise, Sunset":"Sunrise & Sunset",Bougainvillea:"Choco B\'Sakit",Shuk:"Choco B\'Sakit","Cherry Blossom":"Cherry Blossom Lake",Opal:"Tulip Fields",Peony:"Tulip Fields",Wheat:"Wheat & Barley",Barley:"Wheat & Barley",Grape:"Vineyard",Olive:"Vineyard",Date:"Orchard","Grape & Pomegranate":"Vineyard","Olive & Date":"Orchard"};
@@ -45,7 +45,7 @@ function paint(p:Preference){
  for(const [css,value] of Object.entries(cssColors(themeTokens(theme[mode],dark,theme.change?.[mode],theme.know?.[mode]),dark)))root.style.setProperty("--color-"+css,value);
  // The last theme's gradient or counter must not stay behind, so a missing one is cleared.
  for(const name of TOUCHES){const value=theme.touches?.[mode][name];if(value)root.style.setProperty(name,value);else root.style.removeProperty(name);}
- root.toggleAttribute("data-counter",Boolean(theme.touches?.[mode]["--counter"]));
+ for(const part of FINISH_ATTRIBUTES){const value=theme.finishes[part];if(value)root.setAttribute("data-"+part,value);else root.removeAttribute("data-"+part);}
  rememberAppearancePaint(p.mode,dark);
 }
 function save(next:Preference){

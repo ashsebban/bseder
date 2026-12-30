@@ -2,15 +2,15 @@ import { defineTheme } from "../define";
 
 // A day at the beach: the sea is what you do, the sand and sun are what you know.
 export default defineTheme({
-  name: "Sababa", description: "Sea, sand and sun", art: true,
+  name: "Sababa", description: "Sea, sand and sun", art: true, tip: true,
+  layout: 2, fill: "gradient", page: "glow",
   light: {
-    page: "#FCF5E6", card: "#FFFEFA", text: "#173E57", do: "#1C6C9C", know: "#F6DC9C", glow: "#F7E6C2",
-    gradient: ["#F0C878", "#F6DC9C 50%", "#FDEFC9"],
-    tile: { background: "linear-gradient(165deg, #FDEFC9, #F6DC9C)", picture: "#1C6C9C" },
-    change: { progress: "primary", info: "primary", success: "primary", "success-solid": "primary", "highlight-2": "primary" },
+    page: "#FCF5E6", card: "#FFFEFA", text: "#173E57", main: "#1C6C9C", second: "#F6DC9C", glow: "#F7E6C2",
+    words: "main", bars: "main",
+    secondShades: ["#F0C878", "#F6DC9C", "#FDEFC9"],
   },
   dark: {
-    page: "#0E2137", card: "#1B3753", text: "#F3F9FF", do: "#7FC6EA", know: "#F9DB98", glow: "#2F4560",
-    gradient: ["#F3C672", "#F9DB98 50%", "#FFEDC6"],
+    page: "#0E2137", card: "#1B3753", text: "#F3F9FF", main: "#7FC6EA", second: "#F9DB98", glow: "#2F4560",
+    secondShades: ["#F3C672", "#F9DB98", "#FFEDC6"],
   },
 });

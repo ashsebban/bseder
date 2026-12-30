@@ -43,7 +43,7 @@ export function ParshaView({ parsha, part = "story" }: { parsha: Parsha; part?: 
 
       <nav aria-label="Parts" className="grid grid-cols-2 gap-2 print:hidden">
         {PARTS.map(p => (
-          <Link key={p.part} href={href(parsha.slug, p.part)} replace scroll={false} aria-current={p.part === part ? "page" : undefined}
+          <Link key={p.part} href={href(parsha.slug, p.part)} replace scroll={false} aria-current={p.part === part ? "true" : undefined}
             className={cn("flex min-h-16 items-center gap-3 rounded-2xl px-3 py-2", p.part === part ? "theme-active" : "border border-line bg-surface text-text-muted")}>
             <ParshaArt part={p.part} className="h-8 w-14 shrink-0" />
             <span className={cn("text-base font-bold leading-tight")}>{p.label}</span>

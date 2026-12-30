@@ -1,6 +1,3 @@
 @import "./scene.css";
 html[data-theme="kiddush"][data-appearance="light"] { --kiddush-liquid: linear-gradient(0deg,#551B35,#AA4672); }
 html[data-theme="kiddush"][data-appearance="dark"] { --kiddush-liquid: linear-gradient(0deg,#79304E,#C96691); }
-/* Done is polished silver with a plum check, like the cup. */
-html[data-theme="kiddush"][data-appearance] button[aria-pressed="true"].bg-success { background: linear-gradient(120deg,#AEB6C6,#F4F6FB 48%,#C9CFDA); border-color: #8E95A6; }
-html[data-theme="kiddush"][data-appearance] button[aria-pressed="true"].bg-success > svg { color: #45243F; }

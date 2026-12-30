@@ -14,6 +14,7 @@ import {
   Pause,
   Play,
 } from "lucide-react";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 import { trackerStreaks } from "../lib/tracker-streaks";
@@ -517,12 +518,7 @@ export function GoalDetails({
             )}
           </div>
           {percent !== null && (
-            <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-track">
-              <div
-                className="h-full rounded-full bg-progress motion-safe:transition-[width]"
-                style={{ width: percent + "%" }}
-              />
-            </div>
+            <ProgressBar className="mb-3" percent={percent} />
           )}
           {weekly && (
             <div className="grid auto-rows-fr grid-cols-2 gap-2">

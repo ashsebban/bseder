@@ -4,6 +4,7 @@ import { loggedBlock } from "../lib/completion-log";
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, type ReactNode } from "react";
 import { useDroppable, useDraggable } from "@dnd-kit/core";
 import { X, ChevronDown, MapPin, Sun, Pencil } from "lucide-react";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { cn } from "@/lib/cn";
 import { toIsoDate, todayIso, addDays } from "@/lib/date";
 import type { CalendarDayMetadata } from "@/features/calendar/types/calendar";
@@ -915,9 +916,7 @@ function ThemedDailyProgress({ completed, total }: { completed: number; total: n
       <div className="min-w-0 flex-1">
         <p className="text-xs font-semibold text-text">Daily completion</p>
         <p className="my-1 text-xl font-semibold tabular-nums text-text">{percent}%</p>
-        <div role="progressbar" aria-label="Daily completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} className="beseder-goal-progress-track h-2 w-full overflow-hidden rounded-full">
-          <div className="beseder-goal-progress-fill h-full rounded-full transition-[width] duration-300" style={{ width: `${rate * 100}%` }} />
-        </div>
+        <ProgressBar className="h-2" percent={rate * 100} label="Daily completion" />
         <p className="mt-1 text-xs text-text-muted">{completed}/{total} goals and tasks complete</p>
       </div>
       <div className="beseder-kiddush-cup" aria-hidden="true">

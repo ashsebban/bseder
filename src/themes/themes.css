@@ -1,4 +1,5 @@
 /* The styles of every theme that has its own folder. */
+@import "./finishes.css";
 @import "./bloom.css";
 @import "./horizon.css";
 @import "./shabbos.css";

@@ -1,65 +1,125 @@
-// The form every theme fills in. A theme is `src/themes/<name>/theme.ts`, its pictures in `public/themes/<name>/`, and, if it has
-// art of its own, `theme.css` beside the form. See "Adding a theme" in docs/DESIGN.md.
-import { onto, type BaseColors, type Overrides } from "../features/settings/lib/theme-tokens";
+// The form every theme fills in: a palette, a layout and finishes. Layouts and finishes come from menu.ts. A theme is
+// `src/themes/<name>/theme.ts`, its pictures in `public/themes/<name>/`, and `theme.css` beside the form only to draw its header.
+// See "Adding a theme" in docs/DESIGN.md.
+import { contrast, onto, shift, strong, isWarm, themeTokens, tinted, type BaseColors, type Overrides } from "../features/settings/lib/theme-tokens";
+import { PARTS, plain, type Finishes, type Layout } from "./menu";
 
-type Color = `#${string}`;
-/** One look, for day or for night. */
-export type Look = {
+export type Color = `#${string}`;
+type Shades = [Color, Color, Color];
+/** The colors for day, or for night. */
+export type Palette = {
   page: Color; card: Color; text: Color;
-  /** Things you do: buttons, tabs, links, the day you picked. */
-  do: Color;
-  /** Things you know: the page you are on, times, progress, done. Pick it by hand and look at it. Left out in the four plain
-   *  themes, which are one color. */
-  know?: Color;
-  /** Light from the header picture falling on the top of the page. */
-  glow?: Color;
-  /** A third color for small tags, if the theme has one. */
+  /** The theme's main color. */
+  main: Color;
+  /** Its second color. Pick it by hand and look at it. Only the four plain themes have none. */
+  second?: Color;
+  /** A third color for small tags. */
   extra?: Color;
-  /** `know` as a gradient, from its start to its end, such as `["#FF4B14", "#FF7F1F 55%", "#FFC247"]`. */
-  gradient?: string[];
+  /** Light from the header picture, for `page: "glow"`. */
+  glow?: Color;
+  /** Three shades across a gradient or a shine. Worked out from the color when left out. */
+  mainShades?: Shades; secondShades?: Shades;
+  /** The second color where it is thin: words such as times, and bars and checkmarks. Worked out when left out. A pale color
+   *  disappears on white and dark gold is brown, so by day a gold or silver theme says "main" here. */
+  words?: Color | "main"; bars?: Color | "main";
   /** The dvar Torah tile: a background, and a color for the picture on it. */
   tile?: { background: string; picture: Color };
   /** The missed part of a day on the Progress page. */
   missed?: Color;
-  /** Single colors that differ from what the template works out. Only what someone would miss. */
-  change?: Overrides;
+  /** Last touches: single colors that differ from what the layout works out. Only what someone would miss. */
+  adjust?: Overrides;
+};
+export type Form = Finishes & {
+  name: string; description: string; light: Palette; dark: Palette; layout: Layout;
+  /** It has a header picture, drawn by its theme.css. */
+  art?: true;
+  /** `counter.svg`: ten little pictures that fill in over the week. */
+  counter?: true;
+  /** `tip.svg`: a little picture at the end of a progress bar. */
+  tip?: true;
 };
 export type Theme = {
   name: string; description: string; light: BaseColors; dark: BaseColors; art?: true;
   know?: { light: string; dark: string }; change?: { light?: Overrides; dark?: Overrides };
   /** CSS properties other than colors, set along with them. */
   touches?: { light: Touches; dark: Touches };
+  /** The finishes that aren't plain. The page shows them as data-button="rind" and so on. */
+  finishes: Partial<Record<(typeof PARTS)[number] | "tip" | "counter", string>>;
+  form: Form;
 };
 export type Touches = Partial<Record<(typeof TOUCHES)[number], string>>;
-export const TOUCHES = ["--know-stops", "--check-image", "--know-tile", "--know-tile-ink", "--missed-fill", "--page-glow", "--counter"] as const;
+export const TOUCHES = ["--main-stops", "--second-stops", "--rind", "--rind-pale", "--check-image", "--know-tile", "--know-tile-ink", "--missed-fill", "--page-glow", "--counter", "--tip", "--bar-picture"] as const;
+export const FINISH_ATTRIBUTES = [...PARTS, "tip", "counter"] as const;
 
 /** `day & night` becomes `day-night`, the name of its folders. */
 export const slug = (name: string) => name.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-");
 
-export function defineTheme({ name, description, art, counter, light, dark }: {
-  name: string; description: string; light: Look; dark: Look;
-  /** It has pictures of its own, drawn by its theme.css. */
-  art?: true;
-  /** Ten little pictures that fill in over the week, in `public/themes/<name>/counter.svg`. */
-  counter?: true;
-}): Theme {
-  const colors = (l: Look): BaseColors => [l.page, l.card, l.do, l.know ?? l.do, l.text, l.extra ?? l.know ?? l.do];
-  const tick = (l: Look) => { const done = l.change?.["success-solid"]; return done === "primary" ? l.do : done; };
-  const touches = (l: Look, night: boolean): Touches => ({
-    ...(l.gradient && { "--know-stops": l.gradient.join(",") }),
-    // A white checkmark disappears on the light end of a gradient, so that circle is one plain color.
-    ...(l.gradient && tick(l) && onto(tick(l)!, l.text) === "#FFFFFF" && { "--check-image": "none" }),
-    ...(l.tile && { "--know-tile": l.tile.background, "--know-tile-ink": l.tile.picture }),
-    // By day a see-through red is clean. On a dark card it turns to mud, so at night it is solid.
-    ...((l.missed || night) && { "--missed-fill": l.missed ?? "#9E3344" }),
-    ...(l.glow && { "--page-glow": l.glow }),
-    ...(counter && { "--counter": `url("/themes/${slug(name)}/counter.svg")` }),
-  });
-  // Words on the holiday ribbon have to read on the gradient, so they are the theme's darkest color.
-  const change = (l: Look, night: boolean): Overrides | undefined =>
-    l.gradient ? { holiday: "info-solid", "on-holiday": night ? l.page : l.text, ...l.change } : l.change;
+/** What a layout does with a palette. `home` is true for the layout the theme was made for, where its hand-picked colors apply. */
+function lay(p: Palette, layout: Layout, dark: boolean, home: boolean) {
+  const { main, second, page, card } = p, adjust = home ? p.adjust : undefined;
+  if (layout === 1 || !second) return { page, card, main, second: undefined, change: adjust };
+  // In a layout the theme wasn't made for, a second color too pale to see on a card leaves thin things to the main one.
+  const pale = !dark && contrast(second, card) < 2.4, words = home ? p.words : pale ? "main" : undefined, bars = home ? p.bars : words;
+  const token = (c: Color | "main") => c === "main" ? "primary" as const : c;
+  const thin: Overrides = { ...(words && { info: token(words), success: token(words), "highlight-2": token(words) }), ...(bars && { progress: token(bars), "success-solid": token(bars) }) };
+  const change = { ...thin, ...adjust };
+  // Dark gold and dark orange are brown, so at night a warm second color leaves the cards to the main one.
+  const cards = dark && isWarm(second) ? main : second;
+  if (layout === 3) return { page: tinted(main, dark ? 0.2 : 0.91, dark ? 0.065 : 0.06), card: tinted(main, dark ? 0.29 : 0.975, dark ? 0.07 : 0.018), main, second, change };
+  if (layout === 4) return { page: tinted(cards, dark ? 0.16 : 0.985, dark ? 0.03 : 0.006), card: tinted(cards, dark ? 0.3 : 0.94, dark ? 0.08 : 0.055), main, second, change };
+  // The buttons are the pale ones now, so links can't be. They take the color of the words.
+  if (layout === 5) return { page, card, main: second, second: main, change: { ...(pale && ({ link: "info" } as Overrides)), ...adjust } };
+  return { page, card, main, second, change };
+}
+
+/** Shades of a color that the words on it can still be read on. */
+function shades(color: string, words: string): string[] {
+  for (let step = 0.055; step > 0.01; step -= 0.005) { const all = [shift(color, -step), color, shift(color, step)]; if (all.every(c => contrast(c, words) >= 4.5)) return all; }
+  return [color, color, color];
+}
+/** The color, if words in it can be read on the other one. */
+const reads = (words: string | undefined, on: string) => words?.startsWith("#") && contrast(words, on) >= 4.5 ? (words as Color) : undefined;
+/** Metal: the light shade in the middle, and the deep one on both sides. */
+const band = ([deep, , light]: string[]) => [deep!, light!, deep!];
+const stops = (all: readonly string[]) => `${all[0]},${all[1]} 50%,${all[2]}`;
+
+/** Turns a form into what the app paints. The second part tries it another way, without touching the form. */
+export function build(form: Form, tryOut: Finishes & { layout?: Layout } = {}): Theme {
+  const f = { ...form, ...tryOut }, home = f.layout === form.layout;
+  const one = (p: Palette, dark: boolean) => {
+    const l = lay(p, f.layout, dark, home), swapped = f.layout === 5;
+    const base: BaseColors = [l.page, l.card, l.main, l.second ?? l.main, p.text, p.extra ?? l.second ?? l.main];
+    const secondShades = swapped ? p.mainShades : p.secondShades, mainShades = swapped ? p.secondShades : p.mainShades;
+    const gradient = l.second && f.fill === "gradient";
+    // Words on the holiday ribbon have to read on the gradient, so they are the theme's darkest color.
+    const ribbon = secondShades ?? (l.second ? shades(l.second, onto(l.second, p.text)) : []);
+    const ink = dark && contrast(ribbon[1] ?? l.page, l.page) >= 4.5 ? l.page : onto(ribbon[1] ?? l.main, p.text);
+    const change: Overrides | undefined = gradient ? { holiday: "info-solid", ...l.change, "on-holiday": reads(l.change?.["on-holiday"], ribbon[1]!) ?? (ink as Color) } : l.change;
+    const t = themeTokens(base, dark, change, l.second), rind = l.second ? strong(l.second, l.card) : l.main;
+    const tile = p.tile ?? (!dark && gradient && !swapped && f.layout !== 3 ? { background: `linear-gradient(165deg, ${ribbon[2]}, ${ribbon[1]})`, picture: l.main } : undefined);
+    const picture = (name: string) => `url("/themes/${slug(form.name)}/${name}.svg")`;
+    const touches: Touches = {
+      ...((f.button === "gradient" || f.button === "shine" || f.bar === "stripes" || mainShades) && { "--main-stops": stops(mainShades ?? (f.button === "shine" ? band : (all: string[]) => all)(shades(t.primary, t["on-primary"]))) }),
+      ...(l.second && (gradient || f.tick === "shine" || f.bar === "stripes") && { "--second-stops": stops(ribbon) }),
+      ...((f.button === "rind" || f.button === "frame" || f.add === "ring" || f.bar === "rind" || f.bar === "blend" || f.card === "edge") && { "--rind": home && p.bars && p.bars !== "main" ? p.bars : rind, "--rind-pale": secondShades?.[2] ?? shift(l.second ?? l.main, dark ? 0.06 : 0.1) }),
+      // A white checkmark disappears on the light end of a gradient, so that circle is one plain color.
+      ...(gradient && onto(t["success-solid"], p.text) === "#FFFFFF" && { "--check-image": "none" }),
+      ...(tile && { "--know-tile": tile.background, "--know-tile-ink": tile.picture }),
+      // By day a see-through red is clean. On a dark card it turns to mud, so at night it is solid.
+      ...((p.missed || dark) && { "--missed-fill": p.missed ?? "#9E3344" }),
+      ...(f.page === "glow" && p.glow && { "--page-glow": p.glow }),
+      ...(form.counter && { "--counter": picture("counter") }), ...(form.tip && { "--tip": picture("tip") }),
+      ...(f.bar === "picture" && { "--bar-picture": picture(dark ? "bar-dark" : "bar-light") }),
+    };
+    return { base, second: l.second, change, touches };
+  };
+  const light = one(form.light, false), dark = one(form.dark, true);
+  const finishes: Theme["finishes"] = { ...(form.tip && { tip: "on" }), ...(form.counter && { counter: "on" }) };
+  for (const part of PARTS) if (f[part] && f[part] !== plain(part)) finishes[part] = f[part];
   return {
-    name, description, ...(art && { art }), light: colors(light), dark: colors(dark), ...(light.know && dark.know && { know: { light: light.know, dark: dark.know } }),
-    change: { light: change(light, false), dark: change(dark, true) }, touches: { light: touches(light, false), dark: touches(dark, true) },
+    name: form.name, description: form.description, ...(form.art && { art: form.art }), light: light.base, dark: dark.base,
+    ...(light.second && dark.second && { know: { light: light.second, dark: dark.second } }),
+    change: { light: light.change, dark: dark.change }, touches: { light: light.touches, dark: dark.touches }, finishes, form,
   };
 }
+export const defineTheme = (form: Form): Theme => build(form);

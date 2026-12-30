@@ -93,6 +93,14 @@ function tint(card: string, color: string, dark: boolean, deeper = 0, lively = f
   if (lively && dark && hue > 0.55 && hue < 1.9) { const [, own, cardHue] = lch(card); return fromLch([light + 0.1 + deeper, Math.min(0.1, Math.max(0.05, own * 1.25)), cardHue]); }
   return fromLch([dark ? light + 0.09 + deeper : light - 0.07 - deeper, kept, gold && !brown ? hue - 0.3 : orange ? Math.min(hue + 0.55, 1.25) : brown && !dark ? Math.min(hue + 0.25, 1.3) : hue]);
 }
+/** The same color, lighter or darker by a little. */
+export const shift = (color: string, by: number) => { const [light, strength, hue] = lch(color); return fromLch([Math.min(0.99, Math.max(0.05, light + by)), strength * (by > 0 ? Math.max(0.4, 1 - by * 4) : 1.05), hue]); };
+/** A color of this lightness with a hint of another one. */
+export const tinted = (color: string, light: number, most: number) => { const [, strength, hue] = lch(color); return fromLch([light, Math.min(most, strength * 0.7), hue]); };
+/** Orange, gold and yellow, which turn brown when they are dark. */
+export const isWarm = (color: string) => { const [, strength, hue] = lch(color); return strength > 0.03 && hue > 0.55 && hue < 1.9; };
+/** Strong enough to see as a thin line on a card. */
+export const strong = (color: string, card: string) => readable(color, [card], 2.4, 1.4);
 export const onto = (fill: string, ink: string) => contrast(ink, fill) >= READABLE ? ink : contrast(WHITE, fill) >= READABLE ? WHITE : "#000000";
 
 /**
