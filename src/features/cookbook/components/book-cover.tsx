@@ -34,13 +34,14 @@ export function CoverBanner({ name, cover, lettering, below }: { name: string; c
   );
 }
 
-/** A little cookbook standing on the shelf. Its cover lifts a bit when it's pointed at or pressed. */
+/** A little cookbook standing on the shelf. Its cover lifts a bit when it's pointed at or pressed. A phone keeps
+ * "pointed at" on the last thing tapped, so there it lifts only while pressed. */
 export function BookCover({ name, cover, lettering, below, className }: { name: string; cover: Cover; lettering: Lettering; /** Under the name: how many dishes, or whose it is. */ below?: ReactNode; className?: string }) {
   return (
     <span className={cn("relative block h-40 w-[7.75rem] [perspective:600px]", cover !== "theme" && atNight, className)}>
       {/* The pages, which show when the cover lifts. */}
       <span aria-hidden="true" className="absolute inset-y-[3px] left-1 right-0 rounded-r-md bg-[#FBF6EA] shadow-[inset_-2px_0_0_#E6DCC6,inset_-4px_0_0_#F4EDDC,0_3px_6px_rgb(30_25_20/0.22)]" />
-      <CoverPattern cover={cover} className="absolute inset-y-0 left-0 right-[3px] origin-left overflow-hidden rounded-l-[4px] rounded-r-lg shadow-[0_1px_2px_rgb(30_25_20/0.25)] transition-transform duration-300 ease-out motion-safe:group-hover/book:[transform:rotateY(-16deg)] motion-safe:group-active/book:[transform:rotateY(-22deg)]">
+      <CoverPattern cover={cover} className="absolute inset-y-0 left-0 right-[3px] origin-left overflow-hidden rounded-l-[4px] rounded-r-lg shadow-[0_1px_2px_rgb(30_25_20/0.25)] transition-transform duration-300 ease-out [@media(hover:hover)]:motion-safe:group-hover/book:[transform:rotateY(-16deg)] motion-safe:group-active/book:[transform:rotateY(-22deg)]">
         <span aria-hidden="true" className="absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/25 via-black/5 to-transparent" />
         <span aria-hidden="true" className="absolute right-3 top-0 h-7 w-2.5 [clip-path:polygon(0_0,100%_0,100%_100%,50%_76%,0_100%)]" style={{ backgroundColor: COVERS[cover].ribbon }} />
         <Label className={cn("absolute inset-x-2 top-9 ml-1.5", cover === "theme" && atNight)}>

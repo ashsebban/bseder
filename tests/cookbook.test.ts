@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SAMPLES } from "../src/features/cookbook/content/samples";
-import { addToMeal, addToShopping, clash, isStaple, linesOf, recipeSchema, recipeText, search, timeText, type Recipe } from "../src/features/cookbook/lib/recipe";
+import { addToMeal, addToShopping, clash, isStaple, EVERYTHING, linesOf, recipeSchema, recipeText, search, sift, timeText, type Recipe } from "../src/features/cookbook/lib/recipe";
 import { copyFrom, mealIn, planSchema, type ShabbosPlan } from "../src/features/shabbos/lib/plan";
 
 let n = 0;
@@ -42,9 +42,19 @@ test("meat and dairy on one meal is pointed out", () => {
   assert.equal(clash(plan, "night-0", cake, SAMPLES), undefined);
   assert.equal(clash(plan, "day-0", cheesecake, SAMPLES), undefined);
 });
+test("dishes with the word in their name come before ones with it as an ingredient", () => {
+  const make = (id: string, title: string, minutes: number | null, stars: number, from = "you"): Recipe => ({ ...cake, id, title, minutes, stars, from });
+  const list = [make("a", "Honey cake", null, 1), make("b", "Egg salad", 10, 5), make("c", "apple kugel 10", 60, 0), make("d", "Apple kugel 9", 30, 2, "Mali")];
+  assert.deepEqual(search(list, "egg").map(r => r.id)[0], "b");
+  assert.deepEqual(search(list, "mali").map(r => r.id), ["d"]);
+  const by = (sort: "newest" | "name" | "stars" | "quick") => sift(list, { ...EVERYTHING, sort }).map(r => r.id).join("");
+  assert.deepEqual([by("newest"), by("name"), by("stars"), by("quick")], ["abcd", "dcba", "bdac", "bdca"]);
+  assert.deepEqual(list.map(r => r.id).join(""), "abcd", "the list itself keeps its order");
+  assert.equal(sift(list, { ...EVERYTHING, kind: "meat" }).length, 0);
+});
 test("search looks at names and ingredients", () => {
-  assert.deepEqual(search(SAMPLES, "chicken honey", null).map(r => r.course), ["Main"]);
-  assert.deepEqual(search(SAMPLES, "", "Dessert"), [cake]);
+  assert.deepEqual(search(SAMPLES, "chicken honey").map(r => r.course), ["Main"]);
+  assert.deepEqual(sift(SAMPLES, { ...EVERYTHING, course: "Dessert" }), [cake]);
   assert.deepEqual([timeText(45), timeText(150), timeText(120)], ["45 min", "2 hr 30 min", "2 hr"]);
   assert.match(recipeText(cake), /^One Bowl Chocolate Cake\nPareve · serves 12 · 50 min\n\n• 2 cups flour/);
 });

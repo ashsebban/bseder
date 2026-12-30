@@ -36,7 +36,7 @@ export function DishCard({ recipe: r, isSharing, onOpen, onStar }: Props) {
   return (
     <Card className="relative flex h-full flex-col overflow-hidden">
       {/* To the left, clear of the star. */}
-      <CourseArt course={r.course} className="h-24 w-full justify-start pl-4" />
+      <CourseArt course={r.course} className="h-[4.5rem] w-full justify-start pl-3" />
       <StarButton recipe={r} onStar={onStar} className="absolute right-2 top-2 z-10" />
       <div className="flex flex-1 flex-col p-3">
         {/* The button covers the whole card, so a tap anywhere but the star opens the dish. */}
