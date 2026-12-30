@@ -17,7 +17,7 @@ export function TickList({ items, onToggle, onRename, onRemove }: { items: TickI
   return (
     <ul className="divide-y divide-line/60">
       {items.map(({ id, text, done, fixed, more, action, fresh }) => (
-        <li key={id} className={cn("transition-colors duration-700 motion-reduce:transition-none", fresh && "rounded-lg bg-info/15")}>
+        <li key={id} data-row className={cn("transition-colors duration-700 motion-reduce:transition-none", fresh && "rounded-lg bg-info/15")}>
           <div className="flex items-start">
             <label className={cn("flex min-h-12 cursor-pointer items-start gap-3 py-3 text-base leading-6", onRename ? "-ms-2 shrink-0 pe-3 ps-2" : "min-w-0 flex-1")}>
               <input type="checkbox" aria-label={text} checked={done} onChange={() => onToggle(id)} className="peer sr-only" />
