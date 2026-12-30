@@ -5,15 +5,17 @@ html[data-logo-test] .beseder-nav-brand { visibility: hidden; }
 html[data-logo-cover] body::before { content: ""; position: fixed; inset: 0; z-index: 94; background: rgb(var(--color-canvas)); animation: logo-cover-off .3s 3.5s forwards; pointer-events: none; }
 @keyframes logo-cover-off { to { opacity: 0; } }
 
-[data-logo="rimon"] { --tile-1: #FFD45E; --tile-2: #FF9F2B; }
-:is([data-logo="be-seder"], [data-logo="big-be"]) { --tile-1: #4468FF; --tile-2: #1A2BCB; --card-1: #FFFFFF; --card-2: #EEF2FF; --gap-1: #CFDAFF; --gap-2: #BCCAFF; --side-1: #C9D6FF; --side-2: #A6BAFF; }
-[data-logo="six-checks"] { --tile-1: #FFFFFF; --tile-2: #E3E9F5; --check-1: #2A3B63; --check-2: #0E1830; }
-[data-logo="clean-up"] { --tile-1: #8B5CFF; --tile-2: #4A1FD0; }
-[data-logo="sunset"] { --tile-1: #3A1450; --tile-2: #170624; }
-[data-logo="luchos"] { --tile-1: #17A67C; --tile-2: #07604A; }
+/* Their own colors. In the colors of the theme, these same names come from lib/logo-colors.ts. */
+[data-logo] { --shade: #070F2C; --light-1: #FFD06A; --light-2: #FFB02E; }
+[data-logo="rimon"] { --rimon-1: #FFD45E; --rimon-2: #FF9F2B; --shade: #8A2A00; }
+:is([data-logo="be-seder"], [data-logo="big-be"]) { --tile-1: #4468FF; --tile-2: #1A2BCB; --shade: #070F5C; --card-1: #FFFFFF; --card-2: #EEF2FF; --gap-1: #CFDAFF; --gap-2: #BCCAFF; --side-1: #C9D6FF; --side-2: #A6BAFF; }
+[data-logo="six-checks"] { --white-tile-1: #FFFFFF; --white-tile-2: #E3E9F5; --check-1: #2A3B63; --check-2: #0E1830; --last-1: #3BDB7E; --last-2: #0FA958; }
+[data-logo="clean-up"] { --tile-1: #8B5CFF; --tile-2: #4A1FD0; --shade: #17045E; --tri-0-1: #7FE0FF; --tri-0-2: #36B7F5; --tri-1-1: #FF9C86; --tri-1-2: #FF6547; --tri-2-1: #7FF3CC; --tri-2-2: #2BD69D; --tri-3-1: #FFE27A; --tri-3-2: #FFB931; --tri-4-1: #FFFFFF; --tri-4-2: #DCD2FF; }
+[data-logo="sunset"] { --night-1: #3A1450; --night-2: #170624; --light-1: #FFE7A0; --light-2: #FFC04A; --sky-1: #FFD27A; --sky-2: #FF9A6B; --sky-3: #F4607F; --sky-4: #B8409A; --far-1: #9A3F98; --far-2: #7A3191; --mid-1: #6A2C8C; --mid-2: #4C237A; --near-1: #3F1F70; --near-2: #2A1656; }
+[data-logo="luchos"] { --tile-1: #17A67C; --tile-2: #07604A; --shade: #02382A; --stone-1: #FFFDF6; --stone-2: #F1E4C8; --line-1: #D9C9A6; --line-2: #C8B58C; --tick-1: #FFB42B; --tick-2: #EC7508; }
 /* Three of them have a night version. */
 html[data-appearance="dark"] :is([data-logo="be-seder"], [data-logo="big-be"]) { --tile-1: #1C2658; --tile-2: #090D28; --card-1: #8FA9FF; --card-2: #5A7BFF; --gap-1: #5875F0; --gap-2: #3353D8; --side-1: #4A66E0; --side-2: #2C47BE; }
-html[data-appearance="dark"] [data-logo="six-checks"] { --tile-1: #1E2C52; --tile-2: #0A1128; --check-1: #FFFFFF; --check-2: #D5DEF4; }
+html[data-appearance="dark"] [data-logo="six-checks"] { --white-tile-1: #1E2C52; --white-tile-2: #0A1128; --check-1: #FFFFFF; --check-2: #D5DEF4; }
 
 /* Coming together. Everything rests in its finished place, so without motion the logo is simply there. */
 [data-logo] [class^="logo-"] { transform-box: fill-box; transform-origin: center; }
