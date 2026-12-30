@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { Eye, EyeOff, ChevronRight, BookOpen, CalendarDays, Target, MapPin, ShieldCheck, UserRound, LogOut, Search, ListChecks, Globe, Sunset, Palette } from "lucide-react";
 import { AppearanceSettings, useThemeName } from "./appearance-editor";
-import { MenuTabsEditor } from "./menu-tabs-editor";
+import { MenuSetting } from "./menu-setting";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +18,7 @@ import { CalendarLocationField } from "@/features/settings/components/calendar-l
 import { MyJudaismEditor, nusachOptions } from "@/features/settings/components/my-judaism-editor";
 
 import { useSyncedCalendarPreferences } from "@/features/settings/hooks/use-synced-calendar-preferences";
+import { rememberUser } from "@/lib/nav-tabs";
 import { cn } from "@/lib/cn";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { clearScopedPlannerStorage } from "@/lib/user-scoped-browser-storage";
@@ -177,14 +178,14 @@ export function SettingsClient({
         <section aria-label="Account" className="divide-y divide-line/60 rounded-2xl border border-line bg-surface px-4">
           <SettingsLink label={MENU.Security.title} icon={ShieldCheck} active={tab==="Security"} onClick={()=>open("Security")}/>
           {isAdmin&&<SettingsLink label="Admin" icon={ShieldCheck} href="/admin"/>}
-          <button type="button" onClick={()=>signOut({callbackUrl:"/auth/sign-in"})} className="flex min-h-12 w-full items-center gap-3 text-left text-sm font-medium text-text"><LogOut className="h-5 w-5 text-text-muted" aria-hidden="true"/>Sign out</button>
+          <button type="button" onClick={()=>{rememberUser(null);void signOut({callbackUrl:"/auth/sign-in"});}} className="flex min-h-12 w-full items-center gap-3 text-left text-sm font-medium text-text"><LogOut className="h-5 w-5 text-text-muted" aria-hidden="true"/>Sign out</button>
         </section>
         </>}
         <p className="flex min-h-11 items-center justify-center gap-1 text-xs text-text-muted">Beseder · Beta · <a href="/privacy" className="inline-flex min-h-11 items-center font-semibold text-brand">Privacy</a></p>
       </aside>
       <main ref={detailRef} className={cn("min-w-0 max-w-2xl space-y-4",!detail&&"hidden lg:block")}>
         <h2 className="hidden text-xl font-semibold tracking-tight text-text lg:block">{MENU[tab].title}</h2>
-      {tab === "Appearance" && <><AppearanceSettings/><MenuTabsEditor userId={user.id} /></>}
+      {tab === "Appearance" && <><AppearanceSettings/><MenuSetting userId={user.id} /></>}
       {tab === "Account" && <AccountTab user={user} storageScope={storageScope} />}
       {tab==="Location"&&<><SettingsGroup title="Calendar location" description="For dates and zmanim, on every device you sign in to. Shuls has its own search location."><div data-setting-label="Planning location" tabIndex={-1} className="min-w-0 scroll-mt-24 py-3"><CalendarLocationField label="Planning location" value={{locationKey:preferences.locationKey,customLocation:preferences.customLocation}} onChange={next=>{updatePreference("customLocation",next.customLocation);updatePreference("locationKey",next.locationKey);}} variant="comfortable" searchableCities/></div></SettingsGroup><SettingsGroup title="Time display">{choose("timeFormat","Clock format",opts(["12h","12-hour"],["24h","24-hour"]))}</SettingsGroup></>}
       {tab==="My Judaism"&&<MyJudaismEditor preferences={preferences} onPreferenceChange={updatePreference}/>}

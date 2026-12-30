@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { catalogThemes } from "../src/features/settings/content/themes";
-import { contrast, cssColors, strength, themeTokens, unreadable, type BaseColors } from "../src/features/settings/lib/theme-tokens";
+import { blendShades, contrast, cssColors, strength, themeTokens, unreadable, type BaseColors } from "../src/features/settings/lib/theme-tokens";
 import { build, slug } from "../src/themes/define";
 import { FINISHES, LAYOUTS, onMenu, plain, type Finishes, type Layout } from "../src/themes/menu";
 
@@ -25,7 +25,7 @@ test("an override that can't be read is noticed", () => {
 });
 test("every theme can be read, in light and dark", () => {
   for (const theme of catalogThemes) for (const mode of ["light", "dark"] as const)
-    assert.deepEqual(unreadable(themeTokens(theme[mode], mode === "dark", theme.change?.[mode], theme.know?.[mode])), [], `${theme.name}, ${mode}`);
+    assert.deepEqual(unreadable(themeTokens(theme[mode], mode === "dark", theme.change?.[mode], theme.know?.[mode], theme.behind?.[mode]), theme.behind?.[mode]), [], `${theme.name}, ${mode}`);
 });
 test("soft backgrounds keep their color instead of turning gray", () => {
   const spread = (color: string) => { const c = [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c); };
@@ -119,7 +119,7 @@ const TRY = Object.keys(LAYOUTS).map(Number) as Layout[];
 test("every palette can be read in every layout, so a theme can switch with one word", () => {
   const bad: string[] = [];
   for (const { form } of catalogThemes) for (const layout of TRY) for (const fill of ["flat", "gradient"] as const) for (const mode of ["light", "dark"] as const) {
-    const t = build(form, { layout, fill }), wrong = unreadable(themeTokens(t[mode], mode === "dark", t.change?.[mode], t.know?.[mode]));
+    const t = build(form, { layout, fill }), wrong = unreadable(themeTokens(t[mode], mode === "dark", t.change?.[mode], t.know?.[mode], t.behind?.[mode]), t.behind?.[mode]);
     if (wrong.length) bad.push(`${form.name}, layout ${layout}, ${mode}: ${wrong.join("; ")}`);
   }
   assert.deepEqual(bad, []);
@@ -151,7 +151,31 @@ test("there is one progress bar, so a theme's bar style shows everywhere", () =>
   for (const file of (readdirSync("src", { recursive: true }) as string[]).filter(f => f.endsWith(".tsx") && !f.endsWith("ui/progress-bar.tsx")))
     assert.doesNotMatch(readFileSync(`src/${file}`, "utf8"), /h-full[^"`]*bg-(progress|success)\b[^"`]*"[^>]*width/, `src/${file}: use ProgressBar from components/ui/progress-bar`);
 });
-test("a design tried in the theme lab only keeps what is still on the menu", () => {
+test("a design tried in the theme builder only keeps what is still on the menu", () => {
   assert.deepEqual(onMenu({ layout: 4, button: "rind", card: "gone", other: "x" }), { layout: 4, button: "rind" });
+  assert.deepEqual(onMenu({ blend: { light: ["#A8E8E9", "#E6D9FA"], dark: ["red", "blue"] } }), { blend: { light: ["#A8E8E9", "#E6D9FA"] } });
   for (const bad of [null, "x", {}, { layout: 9 }, { button: "toString" }, { layout: "constructor" }]) assert.equal(onMenu(bad), undefined);
+});
+test("a blend is off unless a theme asks for it, and only Galaxy does, by day", () => {
+  const on = catalogThemes.flatMap(t => (["light", "dark"] as const).filter(m => t.touches![m]["--page-blend"]).map(m => `${t.name} ${m}`));
+  assert.deepEqual(on, ["Galaxy light"]);
+  const galaxy = catalogThemes.find(t => t.name === "Galaxy")!;
+  assert.deepEqual(galaxy.form.light.blend, ["#A8E8E9", "#E6D9FA", "#F5D6EB"], "the aqua, lavender and pink it had before");
+});
+test("words right on a blend can be read on every shade of it, whichever theme it is put behind", () => {
+  const blends = { light: ["#A8E8E9", "#E6D9FA", "#F5D6EB"], dark: ["#09071D", "#32164F", "#10495B"] } as const;
+  for (const { form } of catalogThemes) for (const mode of ["light", "dark"] as const) {
+    const t = build(form, { blend: { [mode]: blends[mode] } }), shades = blendShades(blends[mode]);
+    assert.deepEqual(unreadable(themeTokens(t[mode], mode === "dark", t.change?.[mode], t.know?.[mode], t.behind?.[mode]), shades), [], `${form.name}, ${mode}`);
+    assert.equal(t[mode][1], form[mode].card, "cards stay the color they were");
+  }
+});
+test("two pastels can mix darker than either, and that counts too", () => {
+  const shades = blendShades(["#00FFFF", "#FF00FF"]), light = (c: string) => contrast(c, "#000000");
+  assert.ok(Math.min(...shades.map(light)) < Math.min(light("#00FFFF"), light("#FF00FF")));
+});
+test("the theme builder's samples use the app's own styles", () => {
+  const css = readFileSync("src/themes/finishes.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const [, selector] of css.matchAll(/(?:^|\})\s*([^{}@]*\[data-(?:button|add|bar|tick|card|page|fill)[^{}]*)\{/g))
+    assert.match(selector!, /\.theme-sample/, `${selector!.trim().slice(0, 90)}: start it with :is(html,.theme-sample), so the builder can show it`);
 });

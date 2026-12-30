@@ -1,7 +1,7 @@
 import { buildScopedStorageKey } from "./user-scoped-browser-storage";
 import { NAV_CHANGED_EVENT } from "./nav-changed";
 
-/** Every page that can go in the bottom bar. The rest are under the profile picture, so nothing gets lost. */
+/** Every page. The first four of someone's order are in the menu, and the rest are under More. */
 export const NAV_PAGES = {
   calendar: { path: "/planner", label: "Calendar" },
   goals: { path: "/goals", label: "Goals" },
@@ -14,51 +14,49 @@ export const NAV_PAGES = {
 } as const;
 export type NavPage = keyof typeof NAV_PAGES;
 const ALL = Object.keys(NAV_PAGES) as NavPage[];
-export const BAR_SIZE = 5;
+export const BAR_SIZE = 4;
 
-export function defaultTabs(gender: string | undefined): NavPage[] {
-  return ["calendar", "goals", gender === "female" ? "mikvahs" : "shuls", "shabbos", "shopping"];
+export function defaultOrder(gender: string | undefined): NavPage[] {
+  const [near, other]: NavPage[] = gender === "female" ? ["mikvahs", "shuls"] : ["shuls", "mikvahs"];
+  return ["calendar", "goals", near!, "shabbos", "shopping", "chavrusas", "cookbook", other!];
 }
-/** Puts a page in a spot. If it already had one, the two trade places. */
-export function placeTab(tabs: readonly NavPage[], spot: number, page: NavPage): NavPage[] {
-  const old = tabs[spot];
-  return tabs.map((tab, i) => i === spot ? page : tab === page && old ? old : tab);
-}
-/** Slides a page over to where another one is. */
-export function moveTab(tabs: readonly NavPage[], page: NavPage, to: NavPage): NavPage[] {
-  const from = tabs.indexOf(page), spot = tabs.indexOf(to);
-  if (from < 0 || spot < 0) return [...tabs];
-  const rest = tabs.filter(tab => tab !== page);
+/** Slides a page to where another one is. The ones between make room. */
+export function movePage(order: readonly NavPage[], page: NavPage, to: NavPage): NavPage[] {
+  const from = order.indexOf(page), spot = order.indexOf(to);
+  if (from < 0 || spot < 0) return [...order];
+  const rest = order.filter(p => p !== page);
   return [...rest.slice(0, spot), page, ...rest.slice(spot)];
 }
-/** Dropped on another page, or tapped one after the other: move within the bar, or trade with one outside it. */
-export function dropTab(tabs: readonly NavPage[], page: NavPage, on: NavPage): NavPage[] {
-  if (tabs.includes(page) && tabs.includes(on)) return moveTab(tabs, page, on);
-  const [inside, outside] = tabs.includes(page) ? [page, on] : [on, page];
-  return tabs.includes(inside) ? placeTab(tabs, tabs.indexOf(inside), outside) : [...tabs];
-}
-export function readTabs(saved: string | null): NavPage[] | null {
+/** Two pages trade places. */
+export const switchPages = (order: readonly NavPage[], a: NavPage, b: NavPage): NavPage[] => order.map(p => p === a ? b : p === b ? a : p);
+
+/** What was saved, whenever that was. An older menu had fewer pages: those keep their order, and the others come after them. */
+export function readOrder(saved: string | null, usual: readonly NavPage[]): NavPage[] | null {
   try {
     const kept: unknown = JSON.parse(saved ?? "null");
-    // Chosen when the menu had four. Theirs stay where they are, and Shopping comes after them.
-    const tabs = Array.isArray(kept) && kept.length === 4 ? [...kept, "shopping"] : kept;
-    return Array.isArray(tabs) && tabs.length === BAR_SIZE && new Set(tabs).size === BAR_SIZE && tabs.every(t => ALL.includes(t)) ? tabs : null;
+    if (!Array.isArray(kept)) return null;
+    const known = [...new Set(kept)].filter((p): p is NavPage => ALL.includes(p));
+    return known.length < BAR_SIZE ? null : [...known, ...usual.filter(p => !known.includes(p))];
   } catch { return null; }
 }
-export const pagesNotIn = (tabs: readonly NavPage[]) => ALL.filter(page => !tabs.includes(page));
 
 // Kept on this device and never sent to the server: whether someone keeps Mikvahs close is theirs to know.
-const KEY = "beseder.nav-tabs.v1";
-export function loadTabs(userId: string): NavPage[] | null {
-  try { return readTabs(window.localStorage.getItem(buildScopedStorageKey(KEY, userId))); } catch { return null; }
+const KEY = "beseder.nav-tabs.v1", LAST = "beseder.nav-tabs.last-user";
+export function loadOrder(userId: string, usual: readonly NavPage[]): NavPage[] | null {
+  try { return readOrder(window.localStorage.getItem(buildScopedStorageKey(KEY, userId)), usual); } catch { return null; }
 }
-/** null goes back to the usual ones. */
-export function saveTabs(userId: string, tabs: NavPage[] | null): boolean {
+/** null goes back to the usual order. */
+export function saveOrder(userId: string, order: NavPage[] | null): boolean {
   let saved = true;
   try {
     const key = buildScopedStorageKey(KEY, userId);
-    if (tabs) window.localStorage.setItem(key, JSON.stringify(tabs)); else window.localStorage.removeItem(key);
+    if (order) window.localStorage.setItem(key, JSON.stringify(order)); else window.localStorage.removeItem(key);
   } catch { saved = false; }
   window.dispatchEvent(new Event(NAV_CHANGED_EVENT));
   return saved;
+}
+/** Who was here last, so their own menu shows right away instead of the usual one until we hear who it is. Forgotten on signing out. */
+export function lastUser(): string | undefined { try { return window.localStorage.getItem(LAST) ?? undefined; } catch { return undefined; } }
+export function rememberUser(userId: string | null) {
+  try { if (userId) window.localStorage.setItem(LAST, userId); else window.localStorage.removeItem(LAST); } catch { /* The usual menu shows for a moment, as before. */ }
 }
