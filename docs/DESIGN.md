@@ -142,7 +142,8 @@ dark: { … },
 - **Don't like how a theme looks?** Change its `layout` number, or one finish. Every palette can be read in every layout.
 - **Try it first:** the theme builder, for admins, shows any theme in any layout and finish over the real app, on their own device
   only. Hold the light and dark button, or open it from Admin. "Copy design" gives the line for its form.
-  Its Colors tab takes three sets from the header picture (`src/features/admin/lib/picture-colors.ts`), and Ask Claude copies a
+  Its Colors tab has the two colors, three sets from the header picture (`src/features/admin/lib/picture-colors.ts`) and the layout, in
+  plain words, and Ask Claude copies a
   whole request with the theme, the changes and the files. When a design with other colors is made permanent, put them in the
   palette and look again at what was picked by hand to go with the old ones: shades, `words`, `bars`, `tile` and `adjust`.
 - **Want something that isn't on the menu?** Add it to `menu.ts` and `finishes.css`, using the palette's colors, so every theme

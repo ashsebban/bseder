@@ -8,7 +8,10 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
-const DRAWN = []; // such as "fig/tick"
+const DRAWN = [
+  "wheat-barley/tick", "wheat-barley/tick-2", // only the heads: a whole stalk is too thin to see that small
+  ...["tick", "tick-2", "page", "page-2", "page-both"].map(name => `winter/${name}`),
+];
 /** The themes whose form says `pair: true`. */
 const PAIRS = readdirSync("src/themes").filter(t => existsSync(`src/themes/${t}/theme.ts`) && /\bpair: true/.test(readFileSync(`src/themes/${t}/theme.ts`, "utf8")));
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), page = await browser.newPage();

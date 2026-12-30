@@ -108,7 +108,7 @@ export const plain = (part: keyof typeof FINISHES) => Object.keys(FINISHES[part]
 
 /** Whether the theme has the drawing this choice needs. Checkmarks and pages use its counter's drawings when it has them. */
 export const canUse = (form: Form, part: keyof typeof FINISHES, choice: string) =>
-  choice === "picture" ? form[part] === "picture" || (part === "add" ? !!form.plus : (part === "tick" || part === "page") && !!form.counter)
+  choice === "picture" ? form[part] === "picture" || (part === "add" ? !!form.plus : part === "bar" ? !!form.ownBar : (part === "tick" || part === "page") && !!form.counter)
   : choice === "picture2" || choice === "both" ? !!form.pair : true;
 
 /** A main color and a second one, in place of the theme's. */
