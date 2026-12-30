@@ -8,7 +8,7 @@ import { find, membersOf, unnamed, whichOne, type Family, type Person } from "..
 import { Duo } from "./face";
 import { AddCircle, PersonRow, Tick } from "./person-row";
 
-interface Several { isOn: (id: string) => boolean; /** Tapped: they are on it now, or off. `others` is how many of a family have no card. */ onSet: (people: Person[], on: boolean, others: number) => void; done: string }
+interface Several { isOn: (id: string) => boolean; /** Tapped: they are on it now, or off. `others` is how many of a family have no card. */ onSet: (people: Person[], on: boolean, others: number) => void; done: string; /** Say who has allergies. */ isMeal?: boolean }
 interface Props { title: string; people?: readonly Person[]; families?: readonly Family[]; failed?: boolean; onRetry?: () => void; onNew: (name: string) => void; onClose: () => void; /** One person: tapping them picks them. */ onPick?: (person: Person) => void; /** More than one: tapping puts them on or takes them off right away. */ several?: Several }
 
 /** The one way to choose people, on every page. Typing a name nobody has offers to add them. */
@@ -35,7 +35,7 @@ export function PeoplePicker({ title, people, families = [], failed, onRetry, on
           const members = membersOf(people!, f), on = members.every(m => several!.isOn(m.id)), more = unnamed(f, members.length);
           return <PersonRow key={f.id} person={{ name: f.name }} about={`All ${f.size}`} pressed={on} end={<Tick on={on} />} face={<Duo people={members} />} onClick={() => several!.onSet(members, !on, more)} />;
         })}
-        {rows.map(p => <PersonRow key={p.id} person={p} about={several && p.allergies ? "Allergies: " + p.allergies : whichOne(p, people!)} warn={!!several && !!p.allergies} pressed={several && several.isOn(p.id)} end={several && <Tick on={several.isOn(p.id)} />} onClick={() => choose(p)} />)}
+        {rows.map(p => <PersonRow key={p.id} person={p} about={several?.isMeal && p.allergies ? "Allergies: " + p.allergies : whichOne(p, people!)} warn={!!several?.isMeal && !!p.allergies} pressed={several && several.isOn(p.id)} end={several && <Tick on={several.isOn(p.id)} />} onClick={() => choose(p)} />)}
       </ul>
     </ResponsiveDialog>
   );

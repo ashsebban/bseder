@@ -15,12 +15,10 @@ export function PersonRow({ person, face, about, warn, end, control, onClick, pr
     </span>
   </>;
   return <li className="group/person flex">{onClick
-    ? <button type="button" aria-label={label} aria-pressed={pressed} onClick={onClick} className={look + " rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"}>{inside}</button>
+    ? <button type="button" aria-label={label} aria-pressed={pressed} onClick={onClick} className={look + " rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand active:opacity-60"}>{inside}</button>
     : <div className={look}>{inside}</div>}{control && <span className={cn("flex items-center", line)}>{control}</span>}</li>;
 }
 /** Stands where a face would, on the line that adds someone. */
 export const AddCircle = () => <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-line-strong text-brand"><Plus className="h-5 w-5" /></span>;
-/** Quiet, because the name is what matters. */
-export const Tag = ({ children }: { children: string }) => <span className="max-w-32 shrink-0 truncate rounded-full bg-surfaceMuted px-2.5 py-0.5 text-xs font-medium text-text-muted">{children}</span>;
 /** At the end of a line that can be chosen. */
 export const Tick = ({ on }: { on: boolean }) => <span aria-hidden="true" className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full border", on ? "border-brand bg-brand text-onBrand" : "border-line-strong")}>{on && <Check className="h-4 w-4" strokeWidth={3} />}</span>;

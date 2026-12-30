@@ -12,11 +12,10 @@ import { invite, type Person } from "../lib/person";
 import { PersonRow, Tick } from "./person-row";
 import { Stepper } from "./stepper";
 
-interface Props { person: Person; /** The rest of the family who have a card. */ family: Person[]; /** And how many don't. */ more: number; date: string; meals: Meal[]; onClose: () => void; onDone: () => void }
+interface Props { /** A family, or everyone with a tag. */ people: readonly Person[]; /** And how many come along who don't have a card. */ more?: number; date: string; meals: Meal[]; onClose: () => void; onDone: () => void }
 
-/** Puts someone on one of this week's meals, with whoever comes along. */
-export function MealSheet({ person, family, more, date, meals, onClose, onDone }: Props) {
-  const everyone = [person, ...family.filter(p => p.id !== person.id)];
+/** Puts people on one of this week's meals, with whoever comes along. */
+export function MealSheet({ people: everyone, more = 0, date, meals, onClose, onDone }: Props) {
   const [mealId, setMealId] = useState(meals[0]?.id ?? "");
   const [coming, setComing] = useState<ReadonlySet<string>>(() => new Set(everyone.map(p => p.id)));
   const [others, setOthers] = useState(more);
@@ -41,7 +40,7 @@ export function MealSheet({ person, family, more, date, meals, onClose, onDone }
     <ResponsiveDialog open onClose={onClose} title="Added">
       <div className="space-y-4 text-center">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-success text-onSuccess"><Check className="h-7 w-7" aria-hidden="true" /></span>
-        <p role="status" className="text-base text-text">{picked.map(p => p.name).join(", ")} {count === 1 ? "is" : "are"} on {meal?.label}. That makes {added.total} {added.total === 1 ? "guest" : "guests"}. Beseder doesn’t tell them, so let them know.</p>
+        <p role="status" className="text-base text-text">{picked.length > 3 ? `${count} people` : picked.map(p => p.name).join(", ")} {count === 1 ? "is" : "are"} on {meal?.label}. That makes {added.total} {added.total === 1 ? "guest" : "guests"}. Beseder doesn’t tell them, so let them know.</p>
         <Link href={`/shabbos?show=meals&meal=${mealId}`} className="flex min-h-12 items-center justify-center rounded-lg bg-brand px-3 text-base font-semibold text-onBrand">See the meal</Link>
       </div>
     </ResponsiveDialog>

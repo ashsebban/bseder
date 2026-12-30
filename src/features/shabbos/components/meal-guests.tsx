@@ -49,7 +49,7 @@ export function MealGuests({ mealId, guests, fresh, onChange, onRemove }: Props)
       </div>
       {isPicking && <PeoplePicker title="Who’s coming?" people={everyone} families={families} failed={failed} onRetry={load} onClose={() => setPicking(false)}
         onNew={name => { if (guests.length < MOST) onChange([...guests, { id: crypto.randomUUID(), name }]); }}
-        several={{ isOn: isComing, done: total ? `Done, ${total} ${total === 1 ? "guest" : "guests"}` : "Done", onSet: (picked, on, others) => {
+        several={{ isMeal: true, isOn: isComing, done: total ? `Done, ${total} ${total === 1 ? "guest" : "guests"}` : "Done", onSet: (picked, on, others) => {
           if (!on) return onChange(guests.filter(g => !picked.some(p => p.id === g.id || p.also.includes(g.id))));
           const next = invite(guests, picked, others);
           if (next.length <= MOST) onChange(next);

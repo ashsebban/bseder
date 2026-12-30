@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, ChevronRight, Flame, Lock, MessageCircle, Pencil, Phone } from "lucide-react";
+import { BookOpen, ChevronRight, Flame, Lock, MessageCircle, Pencil, Phone, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { IconLinks } from "@/components/ui/icon-links";
@@ -16,13 +16,15 @@ import { comingText, membersOf, shownTags, unnamed, type Person } from "../lib/p
 import { Face, Faces } from "./face";
 import { FamilySheet } from "./family-sheet";
 import { MealSheet } from "./meal-sheet";
+import { Tag } from "./tag-icon";
+import { TagSheet } from "./tag-sheet";
 
 interface Props { person: Person; directory: DirectoryState; plan: { date: string; meals: Meal[] }; back: { label: string; href?: string; onClick?: () => void }; onEdit: () => void; onOpen: (id: string) => void }
 
 /** Someone's card. The bar has the name, so the page starts with the face and what you can do. */
 export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }: Props) {
   const router = useRouter();
-  const [sheet, setSheet] = useState<"family" | "meal" | null>(null);
+  const [sheet, setSheet] = useState<"family" | "meal" | "tags" | null>(null);
   const people = directory.people!, family = directory.families.find(f => f.id === p.family);
   const members = family ? membersOf(people, family) : [], more = family ? unnamed(family, members.length) : 0;
   const came = [p.last, p.visited].sort().at(-1), number = p.phone.replace(/[^\d+]/g, "");
@@ -32,7 +34,11 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
       <PageHeader title={p.name} back={back}><Button size="sm" variant="ghost" aria-label={`Edit ${p.name}`} onClick={onEdit}><Pencil className="h-5 w-5" aria-hidden="true" /></Button></PageHeader>
       <div className="flex items-center gap-4">
         <Face person={p} size="xl" className="!h-20 !w-20 !text-2xl" />
-        <div className="min-w-0"><p className="break-words text-base font-semibold text-text">{shownTags(p).join(", ") || "In your People"}</p><p className="text-sm text-text-muted">{p.joined ? "On Beseder with you" : "Only on your list"}</p></div>
+        <div className="min-w-0 flex-1"><p className="text-sm text-text-muted">{p.joined ? "On Beseder with you" : "Only on your list"}</p>
+          <button type="button" aria-label={`Tags: ${shownTags(p).join(", ") || "none"}`} onClick={() => setSheet("tags")} className="-ml-1 mt-1 flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+            {shownTags(p).map(t => <Tag key={t} className="text-text">{t}</Tag>)}
+            <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-line-strong px-2.5 py-1 text-xs font-semibold text-brand"><Plus className="h-3.5 w-3.5" aria-hidden="true" />Tag</span>
+          </button></div>
       </div>
       <IconLinks tiles links={[
         ...(number ? [{ label: "Call", icon: Phone, href: `tel:${number}` }, { label: "Text", icon: MessageCircle, href: `sms:${number}` }] : []),
@@ -55,7 +61,8 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
         <p className="mt-2 flex items-center gap-1.5 px-4 text-sm text-text-muted"><Lock className="h-3.5 w-3.5" aria-hidden="true" />Only you see what you write here.</p>
       </div>
       {sheet === "family" && <FamilySheet person={p} family={family} people={people} onOpen={onOpen} onClose={() => setSheet(null)} onSave={async (next, list) => !!await directory.change({ action: "family", family: next, members: list })} />}
-      {sheet === "meal" && <MealSheet person={p} family={members} more={more} date={plan.date} meals={plan.meals} onClose={() => setSheet(null)} onDone={directory.load} />}
+      {sheet === "tags" && <TagSheet title={`Tags for ${p.name}`} value={p.tags} used={people.flatMap(x => x.tags)} onClose={() => setSheet(null)} onSet={async (tag, on) => !!await directory.change({ action: "tag", tag, ids: [p.id], on })} />}
+      {sheet === "meal" && <MealSheet people={[p, ...members.filter(m => m.id !== p.id)]} more={more} date={plan.date} meals={plan.meals} onClose={() => setSheet(null)} onDone={directory.load} />}
     </div>
   );
 }

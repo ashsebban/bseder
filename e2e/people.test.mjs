@@ -103,6 +103,36 @@ test("someone in People is picked while typing, and isn't added twice", { timeou
   assert.deepEqual([all.length, all[0].learning.length, !!all[0].coming], [1, 1, true]);
 });
 
+test("tagging from a card and from the list, and taking everyone with a tag to a meal", { timeout: 120000 }, async () => {
+  const { page } = await signedIn("Asher");
+  for (const [id, name] of [["a", "Avi"], ["b", "Batya"], ["c", "Chaim"]]) await call(page, "/api/people", { action: "save", card: card(id, name) });
+  await page.goto(BASE + "/people?who=a");
+  await page.getByRole("button", { name: "Tags: none" }).click();
+  await page.getByRole("button", { name: "Great singer" }).click();
+  await page.getByLabel("Find or make a tag").fill("chavrusa");
+  await page.keyboard.press("Enter");
+  await page.getByText("Beseder adds “Chavrusa” by itself.").waitFor();
+  await page.getByLabel("Find or make a tag").fill("Poker night");
+  await page.getByRole("button", { name: "Make “Poker night”" }).click();
+  await page.getByRole("button", { name: "Poker night", pressed: true }).waitFor();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Tags: Great singer, Poker night" }).waitFor();
+
+  await page.getByRole("button", { name: "Back to people" }).click();
+  await page.getByRole("button", { name: "Tag people" }).click();
+  await page.getByRole("button", { name: "Always welcome" }).click();
+  await page.getByRole("button", { name: "Batya" }).click();
+  await page.getByRole("button", { name: "Chaim" }).click();
+  await page.getByRole("button", { name: "Done, 2 people" }).click();
+  await page.getByRole("button", { name: "All to a meal" }).click();
+  await page.getByRole("button", { name: "Add 2 people" }).click();
+  await page.getByText(/That makes 2 guests/).waitFor();
+  assert.deepEqual((await people(page)).map(p => p.tags), [["Great singer", "Poker night"], ["Always welcome"], ["Always welcome"]]);
+  assert.equal((await call(page, "/api/people", { action: "tag", tag: "Super guest", ids: ["a"], on: true })).status, 400, "nobody makes themselves a super guest");
+  await call(page, "/api/people", { action: "tag", tag: "Always welcome", ids: ["b", "nobody"], on: false });
+  assert.deepEqual((await people(page)).map(p => p.tags.length), [2, 0, 1]);
+});
+
 test("removing someone clears what was written, old meals don't bring them back, and Undo does", { timeout: 90000 }, async () => {
   const { page, user } = await signedIn("Asher");
   await db.shabbosPlan.create({ data: { userId: user.id, endsOn: "2026-12-05", data: { meals: [{ id: "night-0", guests: [{ id: "old", name: "Sam Gold" }], dishes: [] }], shopping: [] } } });

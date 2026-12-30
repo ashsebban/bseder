@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { ApiRouteError } from "@/lib/api-route";
 import { db } from "@/lib/db";
 import { planOwner, readPlan, shareState } from "@/features/shabbos/server/sharing";
+import { MAX_TAGS } from "../lib/tags";
 import { blank, cardOf, directory, savedSchema, type Card, type Directory, type Family, type Person, type Saved } from "../lib/person";
 
 type Tx = Prisma.TransactionClient;
@@ -50,6 +51,17 @@ export async function save(userId: string, card: Card) {
     const { cards, people } = await pieces(tx, userId);
     if (cards.length >= MAX_PEOPLE && !cards.some(c => c.id === card.id)) throw new ApiRouteError("Too many people", 409);
     await write(tx, userId, saved(people.find(p => p.id === card.id), card));
+  }, slow);
+}
+
+/** Puts a tag on people, or takes it off. */
+export async function setTag(userId: string, tag: string, ids: string[], on: boolean) {
+  await db.$transaction(async tx => {
+    await lock(tx, userId);
+    const { cards, people } = await pieces(tx, userId), who = people.filter(p => ids.includes(p.id) && p.tags.includes(tag) !== on);
+    if (cards.length + who.length > MAX_PEOPLE) throw new ApiRouteError("Too many people", 409);
+    if (on && who.some(p => p.tags.length >= MAX_TAGS)) throw new ApiRouteError("Too many tags", 409);
+    for (const p of who) await write(tx, userId, saved(p, { ...p, tags: on ? [...p.tags, tag] : p.tags.filter(t => t !== tag) }));
   }, slow);
 }
 

@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { dayText } from "../../../lib/date";
+import { GIVEN_TAGS, MAX_TAGS } from "./tags";
 
 // People is a private directory: one card for each person, whether or not they use Beseder. Nothing here is ever shown to anyone else.
 
 const id = z.string().min(1).max(64);
 const date = z.union([z.literal(""), z.iso.date()]);
-const tag = z.string().trim().min(1).max(24);
+export const tagSchema = z.string().trim().min(1).max(24);
 export const STATUSES = ["", "Single", "Dating", "Engaged", "Married", "Separated", "Divorced", "Widowed", "Other"] as const;
 /** What someone writes about a person. */
 export const cardSchema = z.object({
@@ -18,7 +19,7 @@ export const cardSchema = z.object({
   notes: z.string().trim().max(2000),
   visited: date,
   photo: z.union([z.literal(""), z.string().max(60000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/)]),
-  tags: z.array(tag).max(12).default([]),
+  tags: z.array(tagSchema).max(MAX_TAGS).default([]),
 });
 /** What is saved. The rest is worked out by the app and never taken from a browser. */
 export const savedSchema = cardSchema.extend({
@@ -132,7 +133,7 @@ export const tagsOf = (p: Person) => [...new Set([...givenTags(p), ...p.tags])];
 export function allTags(people: readonly Person[]): { tag: string; count: number }[] {
   const counts = new Map<string, number>();
   for (const p of people) for (const t of tagsOf(p)) counts.set(t, (counts.get(t) ?? 0) + 1);
-  const given = ["Shares your plan", "Chavrusa", "Super guest", "Shabbos guest", "Past chavrusa"], place = (t: string) => given.includes(t) ? given.indexOf(t) : given.length;
+  const place = (t: string) => GIVEN_TAGS.includes(t) ? GIVEN_TAGS.indexOf(t) : GIVEN_TAGS.length;
   return [...counts].map(([tag, count]) => ({ tag, count })).sort((a, b) => place(a.tag) - place(b.tag) || a.tag.localeCompare(b.tag));
 }
 /** Every word typed is somewhere in the name, the tags, the family or what is written about them. */
