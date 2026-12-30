@@ -45,7 +45,7 @@ const BLACK = "#0B0D12", WHITE = "#FFFFFF";
 // Lightness, strength and hue, as the eye sees them (OKLCH). Mixing plain red, green and blue turns purple on cream gray;
 // changing only the lightness keeps a color itself.
 type LCH = [lightness: number, strength: number, hue: number];
-function lch(color: string): LCH {
+export function lch(color: string): LCH {
   const [r, g, b] = rgb(color).map(n => { const v = n / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }) as RGB;
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
   const x = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, y = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
@@ -54,7 +54,7 @@ function lch(color: string): LCH {
 /** How strong a color is: 0 is gray, a calm gold about 0.10, a hot orange 0.22. */
 export const strength = (color: string) => lch(color)[1];
 /** Back to #hex. A color screens can't show is made a little weaker until they can. */
-function fromLch([light, strength, hue]: LCH): string {
+export function fromLch([light, strength, hue]: LCH): string {
   for (let c = strength; ; c -= 0.004) {
     const x = Math.max(0, c) * Math.cos(hue), y = Math.max(0, c) * Math.sin(hue);
     const l = (light + 0.3963377774 * x + 0.2158037573 * y) ** 3, m = (light - 0.1055613458 * x - 0.0638541728 * y) ** 3, s = (light - 0.0894841775 * x - 1.291485548 * y) ** 3;
