@@ -251,7 +251,7 @@ test("mini cookbooks: a private dish is never in a shared one", { timeout: 12000
 
   // Private again: it leaves the shared cookbook, and stays in the private one.
   await post(wife.page, { action: "change", id: secret, recipe: dish("Secret kugel"), seenBy: "me" });
-  assert.deepEqual((await kitchen(wife.page)).cookbooks.map(b => [b.name, b.recipeIds.length]), [["Moms Dishes", 0], ["Experiments", 1]]);
+  assert.deepEqual((await kitchen(wife.page)).cookbooks.map(b => [b.name, b.recipeIds.length]), [["Experiments", 1], ["Moms Dishes", 0]], "newest first");
   assert.deepEqual((await kitchen(husband.page)).cookbooks[0].recipeIds, []);
 });
 
