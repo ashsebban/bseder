@@ -59,7 +59,7 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
     const family = families.find(f => f.id === p.family), members = family ? membersOf(people!, family).map(({ id, name }) => ({ id, name })) : [];
     if (!await change({ action: "remove", id: p.id })) return false;
     go({}, true);
-    if (!p.learning.length) offerUndo(p.name, async () => {
+    if (!p.learning.length && !p.shares) offerUndo(p.name, async () => {
       if (await change({ action: "save", card: cardOf(p) }) && family) await change({ action: "family", family, members });
     });
     return true;
@@ -79,7 +79,7 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
         <div className="space-y-5 px-2 py-8 text-center">
           <div className="flex justify-center -space-x-3">{["Dovid Katz", "Miriam Levy", "Sam Gold"].map(name => <span key={name}><Face person={{ name, photo: "", avatar: null, joined: false }} size="lg" /></span>)}</div>
           <div className="space-y-2"><h2 className="text-2xl font-bold text-text">Everyone in your life, in one place</h2>
-            <p className="mx-auto max-w-sm text-base text-text-muted">Chavrusas and Shabbos guests show up here by themselves. Add anyone else, and keep their allergies, family and notes. Only you see it.</p></div>
+            <p className="mx-auto max-w-sm text-base text-text-muted">Chavrusas, Shabbos guests and whoever you share a plan with show up here by themselves. Add anyone else, and keep their allergies, family and notes. Only you see it.</p></div>
           <Button className="w-full max-w-xs" onClick={() => setAdding(true)}>Add someone</Button>
         </div>
       ) : <>
@@ -97,7 +97,7 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
 function Row({ p, directory, thisWeek, onOpen }: { p: Person; directory: Directory; thisWeek?: string; onOpen: () => void }) {
   const family = directory.families.find(f => f.id === p.family), learning = p.learning.find(l => !l.finished), came = [p.last, p.visited].sort().at(-1);
   const doing = [learning && `Learning ${learning.subject}`, p.coming && `Coming ${comingText(p.coming, thisWeek)}`].filter(Boolean).join(" · ");
-  const quiet = [family && family.size > 1 && `${family.name}, ${family.size}`, ...p.tags, !doing && !p.tags.length && came && `Last came ${dayText(came, "brief")}`].filter(Boolean).join(" · ");
+  const quiet = [p.shares && "Shares your plan", family && family.size > 1 && `${family.name}, ${family.size}`, ...p.tags, !doing && !p.tags.length && came && `Last came ${dayText(came, "brief")}`].filter(Boolean).join(" · ");
   return (
     <button type="button" onClick={onOpen} className="flex min-h-16 w-full items-center gap-3 rounded-2xl px-4 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
       <Face person={p} />

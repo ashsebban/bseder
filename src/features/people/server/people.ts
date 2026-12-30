@@ -1,7 +1,8 @@
+import { createHash } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { ApiRouteError } from "@/lib/api-route";
 import { db } from "@/lib/db";
-import { planOwner, readPlan } from "@/features/shabbos/server/sharing";
+import { planOwner, readPlan, shareState } from "@/features/shabbos/server/sharing";
 import { blank, cardOf, directory, savedSchema, type Card, type Directory, type Family, type Person, type Saved } from "../lib/person";
 
 type Tx = Prisma.TransactionClient;
@@ -11,20 +12,23 @@ const slow = { maxWait: 10_000, timeout: 20_000 };
 const lock = (tx: Tx, userId: string) => tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
 
 async function pieces(tx: Tx, userId: string) {
-  const [rows, families, chavrusas, plans] = await Promise.all([
+  const [rows, families, chavrusas, plans, shared] = await Promise.all([
     tx.person.findMany({ where: { userId } }),
     tx.family.findMany({ where: { userId }, orderBy: { name: "asc" } }),
     tx.chavrusa.findMany({ where: { OR: [{ ownerId: userId }, { partnerId: userId }] }, orderBy: { createdAt: "asc" }, select: { id: true, subject: true, status: true, ownerId: true, partnerId: true, partnerName: true, owner: { select: { displayName: true, avatarUrl: true } }, partner: { select: { displayName: true, avatarUrl: true } } } }),
     // Days sort before words, and the shopping list is saved beside the plans as "shopping".
     tx.shabbosPlan.findMany({ where: { userId: await planOwner(userId), endsOn: { lt: "9" } }, orderBy: { endsOn: "desc" }, take: 60, select: { data: true, endsOn: true } }),
+    shareState(userId),
   ]);
   const cards = rows.flatMap(r => { const read = savedSchema.safeParse(r.data); return read.success ? [read.data] : []; });
   const learning = chavrusas.map(c => {
     const isOwner = c.ownerId === userId, other = isOwner ? c.partner : c.owner;
     return { id: c.id, subject: c.subject, finished: c.status === "finished", account: isOwner ? c.partnerId : c.ownerId, avatar: other?.avatarUrl ?? null, name: other?.displayName?.trim() || (isOwner ? c.partnerName : "Your chavrusa") };
   });
+  // A name for this connection that never gives away whose account it is.
+  const sharing = shared.people.filter(p => !p.you).map(p => ({ id: "with-" + createHash("sha256").update(`shares:${userId}:${p.id}`).digest("hex").slice(0, 24), account: p.id, name: p.name, avatar: p.avatar }));
   const onPlans = plans.map(p => ({ endsOn: p.endsOn, guests: readPlan(p.data).meals.flatMap(m => m.guests) }));
-  return { cards, onPlans, families: families.map((f): Family => ({ id: f.familyId, name: f.name, size: f.size })), people: directory({ cards, learning, plans: onPlans, today: new Date().toISOString().slice(0, 10) }) };
+  return { cards, onPlans, families: families.map((f): Family => ({ id: f.familyId, name: f.name, size: f.size })), people: directory({ cards, learning, sharing, plans: onPlans, today: new Date().toISOString().slice(0, 10) }) };
 }
 export async function load(userId: string): Promise<Directory> {
   const { people, families } = await pieces(db, userId);
@@ -33,7 +37,7 @@ export async function load(userId: string): Promise<Directory> {
 
 const write = (tx: Tx, userId: string, data: Saved) => tx.person.upsert({ where: { userId_personId: { userId, personId: data.id } }, create: { userId, personId: data.id, data }, update: { data } });
 /** Everything saved about someone, with a change. Keeps what the app knows: their chavrusas, their family and their old ids. */
-const saved = (p: Person | undefined, card: Card, family = p?.family ?? ""): Saved => ({ ...cardOf(card), family, chavrusas: p?.learning.map(l => l.id) ?? [], also: p?.also.slice(0, 200) ?? [], removed: "" });
+const saved = (p: Person | undefined, card: Card, family = p?.family ?? ""): Saved => ({ ...cardOf(card), family, chavrusas: p ? [...p.learning.map(l => l.id), ...(p.shares ? [p.shares] : [])] : [], also: p?.also.slice(0, 200) ?? [], removed: "" });
 /** A family nobody is in any more goes away. */
 async function tidy(tx: Tx, userId: string) {
   const { cards, families } = await pieces(tx, userId), used = new Set(cards.map(c => c.family));
@@ -49,14 +53,14 @@ export async function save(userId: string, card: Card) {
   }, slow);
 }
 
-/** Clears everything written about them. Someone you still learn with stays, because the chavrusa does. */
+/** Clears everything written about them. Someone you learn or share a plan with stays, because that does. */
 export async function remove(userId: string, personId: string) {
   await db.$transaction(async tx => {
     await lock(tx, userId);
     const { people, onPlans } = await pieces(tx, userId), p = people.find(x => x.id === personId);
     if (!p) return;
     const ids = new Set([p.id, ...p.also]), on = onPlans.filter(x => x.guests.some(g => ids.has(g.id))).map(x => x.endsOn).sort().at(-1);
-    if (p.learning.length) await write(tx, userId, saved(p, blank(p.id, p.name), ""));
+    if (p.learning.length || p.shares) await write(tx, userId, saved(p, blank(p.id, p.name), ""));
     // Their name is still on old meals, so remember not to bring them back from there.
     else if (on) await write(tx, userId, { ...saved(p, blank(p.id, p.name), ""), removed: on });
     else await tx.person.deleteMany({ where: { userId, personId } });
@@ -83,4 +87,11 @@ export async function setFamily(userId: string, family: Family, members: { id: s
 export async function linkChavrusa(tx: Tx, userId: string, personId: string, name: string, chavrusaId: string) {
   const p = (await pieces(tx, userId)).people.find(x => x.id === personId), now = saved(p, p ?? blank(personId, name));
   await write(tx, userId, { ...now, chavrusas: [...new Set([...now.chavrusas, chavrusaId])] });
+}
+
+/** What someone calls the people they learn with, and the pictures they gave them, by chavrusa. */
+export async function cardsFor(userId: string, chavrusaIds: string[]): Promise<Map<string, { name: string; photo: string }>> {
+  if (!chavrusaIds.length) return new Map();
+  const rows = await db.person.findMany({ where: { userId, OR: chavrusaIds.map(id => ({ data: { path: "$.chavrusas", array_contains: id } })) }, select: { data: true } });
+  return new Map(rows.flatMap(r => { const read = savedSchema.safeParse(r.data); return read.success ? read.data.chavrusas.map((id): [string, { name: string; photo: string }] => [id, { name: read.data.name, photo: read.data.photo }]) : []; }));
 }

@@ -68,15 +68,35 @@ test("a Shabbos guest becomes a chavrusa on the same card", { timeout: 120000 },
   await page.getByRole("button", { name: /^Sam Gold Last came Dec 5/ }).click();
   await page.getByRole("button", { name: "Learn", exact: true }).click();
   await page.waitForURL(/\/chavrusas/);
-  await page.getByLabel("Learning with").waitFor();
-  assert.equal(await page.getByLabel("Learning with").inputValue(), "Sam Gold");
+  await page.getByRole("dialog").getByText("Sam Gold", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Sun", exact: true }).click();
   await page.getByRole("button", { name: "Set it up" }).click();
   await page.getByRole("button", { name: /^Sam Gold/ }).click();
-  await page.getByRole("link", { name: "Sam Gold in People" }).click();
+  await page.getByRole("link", { name: "Open Sam Gold’s card" }).click();
   await page.getByText("Chavrusa", { exact: true }).waitFor();
   await page.getByText("Shabbos guest", { exact: true }).waitFor();
   assert.equal((await people(page)).length, 1);
+  await call(page, "/api/people", { action: "save", card: card("old", "Sammy", { tags: ["Neighbor"] }) });
+  const [c] = (await call(page, "/api/chavrusas")).body.chavrusas;
+  assert.deepEqual([c.name, c.fullName, c.hasCard], ["Sammy", "Sam Gold", true], "a new name on the card shows with the chavrusa too");
+});
+
+test("someone in People is picked while typing, and isn't added twice", { timeout: 90000 }, async () => {
+  const { page } = await signedIn("Asher");
+  await call(page, "/api/people", { action: "save", card: card("j", "Jordan Levy", { tags: ["Neighbor"] }) });
+  await page.goto(BASE + "/chavrusas?new=1");
+  await page.getByLabel("Learning with").fill("jor");
+  await page.getByRole("button", { name: /^Jordan Levy/ }).click();
+  await page.getByRole("button", { name: "Sun", exact: true }).click();
+  await page.getByRole("button", { name: "Set it up" }).click();
+  await page.getByRole("button", { name: /^Jordan Levy/ }).waitFor();
+  await page.goto(BASE + "/shabbos?show=meals");
+  await page.getByLabel("Add a guest").fill("jor");
+  await page.getByRole("button", { name: /^Jordan Levy/ }).click();
+  await page.getByRole("button", { name: /^Friday night 1 guest/ }).waitFor();
+  for (let i = 0; i < 40 && !(await people(page))[0].coming; i += 1) await page.waitForTimeout(250);
+  const all = await people(page);
+  assert.deepEqual([all.length, all[0].learning.length, !!all[0].coming], [1, 1, true]);
 });
 
 test("removing someone clears what was written, old meals don't bring them back, and Undo does", { timeout: 90000 }, async () => {
@@ -101,16 +121,18 @@ test("what you write is yours alone, even from the person it's about and from wh
   await call(asher.page, "/api/chavrusas", { action: "create", zone: "America/New_York", details: { ...details, partnerName: "Dovid" } });
   const { id } = await db.chavrusa.findFirstOrThrow({});
   await db.chavrusa.update({ where: { id }, data: { partnerId: dovid.user.id, partnerZone: "America/New_York" } });
-  const [him] = await people(asher.page);
-  assert.deepEqual([him.name, him.joined], ["Dovid", true]);
+  const him = (await people(asher.page)).find(p => p.name === "Dovid");
+  assert.equal(him.joined, true);
   assert.equal((await call(asher.page, "/api/people", { action: "save", card: card(him.id, "Dovid", { notes: "Private words" }) })).status, 200);
+  assert.deepEqual((await people(rivky.page)).map(p => [p.name, p.joined, !!p.shares]), [["Asher", true, true]], "whoever shares your plan is in People by themselves");
   for (const other of [rivky, dovid]) assert.equal(JSON.stringify(await people(other.page)).includes("Private words"), false);
   assert.equal((await people(dovid.page))[0].name, "Asher");
+  const said = JSON.stringify(await people(asher.page));
   // The same id in someone else's hands is only ever their own card.
   await call(dovid.page, "/api/people", { action: "remove", id: him.id });
   await call(dovid.page, "/api/people", { action: "save", card: card(him.id, "Mine") });
-  assert.equal((await people(asher.page))[0].notes, "Private words");
-  assert.equal(JSON.stringify(await people(asher.page)).includes(dovid.user.id), false, "account ids stay on the server");
+  assert.equal((await people(asher.page)).find(p => p.id === him.id).notes, "Private words");
+  assert.equal([dovid, rivky].some(other => said.includes(other.user.id)), false, "account ids stay on the server");
   assert.equal((await call(asher.page, "/api/people", { action: "save", card: { ...card("x", "X"), photo: "https://example.com/a.jpg" } })).status, 400);
   const stranger = await (await browser.newContext({ ignoreHTTPSErrors: true })).newPage();
   await stranger.goto(BASE + "/auth/sign-in");

@@ -26,7 +26,7 @@ import { AdminUsage, VIEWS, type View } from "./admin-usage";
 
 const PAGES = {
   todo: { title: "To do", icon: ListChecks }, messages: { title: "Messages", icon: Inbox }, quotes: { title: "Quotes", icon: Quote },
-  usage: { title: "Usage", icon: Activity }, people: { title: "People", icon: Users }, log: { title: "Log", icon: ScrollText }, reviews: { title: "Reviews", icon: Star },
+  usage: { title: "Usage", icon: Activity }, people: { title: "Accounts", icon: Users }, log: { title: "Log", icon: ScrollText }, reviews: { title: "Reviews", icon: Star },
 } as const;
 type Page = keyof typeof PAGES;
 const GROUPS: { name: string; pages: Page[] }[] = [{ name: "Waiting for you", pages: ["todo", "messages", "quotes"] }, { name: "How it’s going", pages: ["usage", "people", "log", "reviews"] }];

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Pencil, Send, UserPlus } from "lucide-react";
+import { Pencil, Share } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { InviteLink } from "@/components/ui/invite-link";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { fetchApi } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
@@ -24,7 +25,7 @@ export function SharePlan({ people, mealName, onChange, showName }: { people: Pl
           {people.slice(0, 3).map((p, i) => <PersonDot key={p.id} person={p} className={["z-[3]", "z-[2] -ms-2", "z-[1] -ms-2"][i]} />)}
           {showName && people.length === 1 && <span className="max-w-24 truncate ps-1.5">{people[0]!.name.split(/\s+/)[0]}</span>}
           {people.length > 3 && <span className="ps-1 text-text-muted">+{people.length - 3}</span>}
-        </> : <><UserPlus className="h-5 w-5" aria-hidden="true" />Share</>}
+        </> : <><Share className="h-5 w-5" aria-hidden="true" />Share</>}
       </button>
       {/* Over the page, so nothing moves under a finger when someone starts typing. */}
       <p role="status" className="pointer-events-none absolute end-0 top-full z-10 -mt-1 whitespace-nowrap">
@@ -64,7 +65,6 @@ function Sharing({ people, mealName, onChange }: { people: PlanPerson[]; mealNam
     } catch { setNote("That didn’t work. Try again."); }
     setBusy(false);
   }
-  const copy = () => navigator.clipboard.writeText(link).then(() => setNote("Copied. Paste it into a message."), () => setNote("Couldn’t copy. Press and hold the link instead."));
   if (!state) return <p role="status" className="py-4 text-sm text-text-muted">{note || "Loading…"}</p>;
   const others = state.people.filter(p => !p.you);
   const me = state.people.find(p => p.you)!;
@@ -90,14 +90,7 @@ function Sharing({ people, mealName, onChange }: { people: PlanPerson[]; mealNam
         </ul>
       )}
       {state.isOwner && (link ? (
-        <div className="space-y-2">
-          <p className="select-all break-all rounded-lg border border-line px-3 py-2 text-sm text-text">{link}</p>
-          <div className="flex gap-2">
-            {typeof navigator.share === "function" && <Button className="flex-1 gap-2" onClick={() => navigator.share({ text: "Let’s plan Shabbos together on Beseder", url: link }).catch(() => {})}><Send className="h-4 w-4" aria-hidden="true" />Send</Button>}
-            <Button variant="secondary" className="flex-1 gap-2" onClick={copy}><Copy className="h-4 w-4" aria-hidden="true" />Copy</Button>
-          </div>
-          <p className="text-sm text-text-muted">It works for one person, for a week. Send it only to them.</p>
-        </div>
+        <InviteLink link={link} text="Let’s plan Shabbos together on Beseder" note="Send it only to the person it’s for." />
       ) : (
         <div className="space-y-2">
           <Button className="w-full" variant={others.length ? "secondary" : "primary"} disabled={busy} onClick={() => run(() => changeShare({ action: "invite" }))}>{state.inviteUntil ? "Make a new link" : others.length ? "Invite someone else" : "Make an invite link"}</Button>

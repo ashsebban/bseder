@@ -5,12 +5,14 @@ import Link from "next/link";
 import mishnah from "@hebcal/learning/mishnayot.json";
 import tanach from "@hebcal/learning/tanakhNumChap.json";
 import { useSession } from "next-auth/react";
-import { Award, CalendarClock, Copy, Pencil, Plus, Send, UserPlus } from "lucide-react";
+import { Award, CalendarClock, Pencil, Plus, Send, Share } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { InviteLink } from "@/components/ui/invite-link";
 import { PageHeader } from "@/components/ui/page-bar";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { Face } from "@/features/people/components/face";
 import { formatClockTime } from "@/features/calendar/lib/time-format";
 import { TriColorProgressBar } from "@/features/goals/components/tri-color-progress-bar";
 import type { CalendarTimeFormat } from "@/features/settings/types/calendar-preferences";
@@ -88,7 +90,7 @@ export function ChavrusaView({ c, now, timeFormat, change, onBack }: Props) {
 
       {asks.map(s => (
         <div key={s.id} role="group" aria-label="Asked to move" className="flex items-start gap-3">
-          <span aria-hidden="true" className="mt-1"><Avatar name={s.ask!.mine ? me?.name || "You" : c.name} imageUrl={s.ask!.mine ? me?.image : c.avatar} /></span>
+          <span aria-hidden="true" className="mt-1">{s.ask!.mine ? <Avatar name={me?.name || "You"} imageUrl={me?.image} /> : <Face person={c} />}</span>
           <Card className="min-w-0 flex-1 rounded-tl-lg p-4">
             <p className="text-base leading-relaxed text-text">{s.ask!.mine ? "You asked" : `${c.name} asked`} to move {at(s)} to <strong>{at(s.ask!)}</strong>.</p>
             {s.ask!.mine ? <div className="mt-1 flex items-center justify-between gap-3"><p className="text-sm text-text-muted">Waiting for {c.name}.</p><Button size="sm" variant="ghost" disabled={busy} onClick={() => run({ action: "answer", id, sessionId: s.id, yes: false })}>Take it back</Button></div> : (
@@ -150,7 +152,7 @@ export function ChavrusaView({ c, now, timeFormat, change, onBack }: Props) {
       )}
 
       <div className="flex flex-col items-start pt-2">
-        <Link href={`/people?chavrusa=${id}`} className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-text-muted">{c.name} in People</Link>
+        <Link href={`/people?chavrusa=${id}`} className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-text-muted">Open {c.name}’s card</Link>
         {isActive && <Link href="/goals" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-text-muted">See it in Goals</Link>}
         {isActive && !isTogether && !isAllLearned && p.times > 0 && (asking === "finish"
           ? <Confirm text={`Finish ${c.subject} and make a siyum? Sessions still ahead come off the calendar.`} yes="Yes, finish" busy={busy} onYes={() => run({ action: "finish", id })} onNo={() => setAsking(null)} />
@@ -197,15 +199,8 @@ function Invite({ c, change }: { c: Chavrusa; change: Props["change"] }) {
     <Card aria-label="Invite" className="space-y-3 p-4">
       {!link ? <div className="flex items-center gap-3">
         <p className="min-w-0 flex-1 text-sm text-text">{c.inviteUntil ? `Waiting for ${c.name} to join.` : `Invite ${c.name}, so you can both keep track and ask to move a session.`}</p>
-        <Button size="sm" variant="secondary" className="shrink-0 gap-2" disabled={busy} onClick={make}><UserPlus className="h-4 w-4" aria-hidden="true" />{c.inviteUntil ? "New link" : "Invite"}</Button>
-      </div> : <>
-        <p className="select-all break-all rounded-lg border border-line px-3 py-2 text-sm text-text">{link}</p>
-        <div className="flex gap-2">
-          {typeof navigator.share === "function" && <Button className="flex-1 gap-2" onClick={() => navigator.share({ text: isJust(c) ? "Let’s set up our learning on Beseder" : `Let’s keep track of learning ${c.subject} on Beseder`, url: link }).catch(() => {})}><Send className="h-4 w-4" aria-hidden="true" />Send</Button>}
-          <Button variant="secondary" className="flex-1 gap-2" onClick={() => navigator.clipboard.writeText(link).then(() => setNote("Copied. Paste it into a message."), () => setNote("Couldn’t copy. Press and hold the link instead."))}><Copy className="h-4 w-4" aria-hidden="true" />Copy</Button>
-        </div>
-        <p className="text-sm text-text-muted">It works once, for a week. Send it only to {c.name}.</p>
-      </>}
+        <Button size="sm" variant="secondary" className="shrink-0 gap-2" disabled={busy} onClick={make}><Share className="h-4 w-4" aria-hidden="true" />{c.inviteUntil ? "New link" : "Invite"}</Button>
+      </div> : <InviteLink link={link} text={isJust(c) ? "Let’s set up our learning on Beseder" : `Let’s keep track of learning ${c.subject} on Beseder`} note={`Send it only to ${c.name}.`} />}
       {note && <p role="status" className="text-sm text-text">{note}</p>}
     </Card>
   );
@@ -213,7 +208,7 @@ function Invite({ c, change }: { c: Chavrusa; change: Props["change"] }) {
 
 function Siyum({ c, p, at, busy, onDate, onReopen }: { c: Chavrusa; p: ReturnType<typeof progress>; at: (w: When) => string; busy: boolean; onDate: () => void; onReopen: () => void }) {
   const [note, setNote] = useState("");
-  const words = `Mazel tov! ${c.name} and I finished ${c.subject}: ${amountText(p.together, c.unit)} in ${p.times} ${p.times === 1 ? "session" : "sessions"}.${c.siyum ? ` The siyum is ${dayText(c.siyum.date, "long")} at ${formatClockTime(c.siyum.time, "12h")}.` : ""}`;
+  const words = `Mazel tov! ${c.fullName} and I finished ${c.subject}: ${amountText(p.together, c.unit)} in ${p.times} ${p.times === 1 ? "session" : "sessions"}.${c.siyum ? ` The siyum is ${dayText(c.siyum.date, "long")} at ${formatClockTime(c.siyum.time, "12h")}.` : ""}`;
   async function share() {
     if (navigator.share) { await navigator.share({ text: words }).catch(() => {}); return; }
     await navigator.clipboard.writeText(words).then(() => setNote("Copied. Paste it into a message."), () => setNote("Couldn’t copy it."));

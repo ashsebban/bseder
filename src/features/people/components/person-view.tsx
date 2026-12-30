@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, ChevronRight, Flame, Lock, MessageCircle, Pencil, Phone, Users, type LucideIcon } from "lucide-react";
+import { BookOpen, CalendarHeart, ChevronRight, Flame, Lock, MessageCircle, Pencil, Phone, Users, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { IconLinks } from "@/components/ui/icon-links";
@@ -39,8 +39,9 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
         { label: "Learn", icon: BookOpen, onClick: () => router.push(`/chavrusas?new=1&person=${encodeURIComponent(p.id)}`) },
         ]} /></div>
       </Card>
-      {(p.learning.length > 0 || p.coming || came) && (
+      {(p.shares || p.learning.length > 0 || p.coming || came) && (
         <Card aria-label="Together"><ul className="divide-y divide-line/60">
+          {p.shares && <Line icon={CalendarHeart} href="/shabbos">You share <strong>Shabbos plans, shopping and recipes</strong></Line>}
           {p.learning.map(l => <Line key={l.id} icon={BookOpen} href={`/chavrusas?with=${l.id}`}>{l.finished ? "Finished" : "Learning"} <strong>{l.subject}</strong></Line>)}
           {p.coming && <Line icon={Flame} href={p.coming === plan.date ? "/shabbos?show=meals" : undefined}>Coming <strong>{comingText(p.coming, plan.date)}</strong></Line>}
           {came && <Line icon={Flame}>Last came <strong>{dayText(came, "dated")}</strong></Line>}

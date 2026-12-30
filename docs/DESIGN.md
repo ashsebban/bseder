@@ -57,6 +57,10 @@ Every page follows these, so that learning one teaches you the rest.
 - People (`src/features/people`) is the one place for anybody someone knows: a chavrusa, a guest, a neighbor. Another page that needs people picks
   from it with `useDirectory`, and never keeps a list of its own. A dashed edge (`Face`) is someone Beseder doesn't know. What is written on a card is
   only ever shown to the one who wrote it, and says so. Families are the people with cards and one number for everyone, so children need no card.
+- A person looks the same on every page: `Face`, with the picture and name from their card. Only your own picture, and accounts in Admin, use `Avatar`.
+  Putting a person on something is always `AddPerson` (or `Matches` under a box), so someone already in People is picked, not typed again.
+- Icons for people: `ContactRound` is People, `UserPlus` adds a person to something, `Share` sends an invite, `Users` is a group or something
+  shared, and `BookOpen` is learning. An invite that was just made is `InviteLink`.
 - How many of something: `Stepper`.
 - Which ones to show, such as one store: `Chips`.
 - The shopping list is one line for each thing: the amount quiet, the thing bold, and what it's for at the end. Its store, its recipe and

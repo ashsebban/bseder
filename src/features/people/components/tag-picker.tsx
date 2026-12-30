@@ -14,7 +14,7 @@ export function TagPicker({ value, used, onChange }: { value: string[]; /** The 
     <fieldset>
       <legend className="text-sm font-semibold text-text">Tags</legend>
       <div className="mt-1 flex flex-wrap gap-2">
-        {all.map(tag => <button key={tag} type="button" aria-pressed={value.includes(tag)} onClick={() => toggle(tag)} className={cn("min-h-11 rounded-full border px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", value.includes(tag) ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface text-text-muted")}>{tag}</button>)}
+        {all.map(tag => <button key={tag} type="button" aria-pressed={value.includes(tag)} onClick={() => toggle(tag)} className={cn("min-h-11 rounded-full border px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", value.includes(tag) ? "border-brand bg-brand-soft text-text" : "border-line bg-surface text-text-muted")}>{tag}</button>)}
       </div>
       <AddBox label="Your own tag" placeholder="Your own tag" maxLength={24} full={value.length >= 12} onAdd={text => {
         const same = all.find(t => t.toLowerCase() === text.toLowerCase()) ?? text;

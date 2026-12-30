@@ -22,7 +22,7 @@ export function PersonForm({ person, usedTags, onSave, onRemove, onClose }: Prop
   const [error, setError] = useState("");
   const [isRemoving, setRemoving] = useState(false);
   const set = (part: Partial<Card>) => setCard(now => ({ ...now, ...part }));
-  const learnsWithYou = person.learning.length > 0;
+  const isConnected = person.learning.length > 0 || !!person.shares;
   async function run(work: () => Promise<boolean>) {
     setBusy(true);
     setError("");
@@ -66,10 +66,10 @@ export function PersonForm({ person, usedTags, onSave, onRemove, onClose }: Prop
       <Button type="submit" className="w-full" disabled={busy}>Save</Button>
       {isRemoving ? (
         <Box className="space-y-3 p-4">
-          <p className="text-sm text-text">{learnsWithYou ? `Clear what you wrote about ${person.name}? They stay in People, because you learn together.` : `Remove ${person.name} and everything you wrote about them? Meals they were on keep their name.`}</p>
-          <div className="flex gap-2"><Button size="sm" variant="secondary" className="flex-1" onClick={() => setRemoving(false)}>Not now</Button><Button size="sm" variant="destructive" className="flex-1" disabled={busy} onClick={() => run(onRemove)}>{learnsWithYou ? "Yes, clear it" : "Yes, remove"}</Button></div>
+          <p className="text-sm text-text">{isConnected ? `Clear what you wrote about ${person.name}? They stay in People, because you ${person.learning.length ? "learn together" : "share a plan"}.` : `Remove ${person.name} and everything you wrote about them? Meals they were on keep their name.`}</p>
+          <div className="flex gap-2"><Button size="sm" variant="secondary" className="flex-1" onClick={() => setRemoving(false)}>Not now</Button><Button size="sm" variant="destructive" className="flex-1" disabled={busy} onClick={() => run(onRemove)}>{isConnected ? "Yes, clear it" : "Yes, remove"}</Button></div>
         </Box>
-      ) : <button type="button" className="min-h-11 text-sm font-semibold text-destructive" onClick={() => setRemoving(true)}>{learnsWithYou ? "Clear what I wrote" : "Remove from People"}</button>}
+      ) : <button type="button" className="min-h-11 text-sm font-semibold text-destructive" onClick={() => setRemoving(true)}>{isConnected ? "Clear what I wrote" : "Remove from People"}</button>}
     </form>
   );
 }

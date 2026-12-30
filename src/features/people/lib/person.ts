@@ -23,7 +23,7 @@ export const cardSchema = z.object({
 /** What is saved. The rest is worked out by the app and never taken from a browser. */
 export const savedSchema = cardSchema.extend({
   family: z.string().max(64).default(""),
-  /** Chavrusas that are with this person. */
+  /** What connects the app to this person: their chavrusas, and sharing a plan. */
   chavrusas: z.array(id).max(60).default([]),
   /** Other ids they have on old meals, from when their name was typed again. */
   also: z.array(id).max(200).default([]),
@@ -42,8 +42,10 @@ export interface Person extends Card {
   learning: Learning[];
   /** Their picture in the app, for someone who joined a chavrusa. */
   avatar: string | null;
-  /** They use Beseder, and are connected to you by a chavrusa. */
+  /** They use Beseder, and are connected to you by a chavrusa or a shared plan. */
   joined: boolean;
+  /** Set while you share a Shabbos plan with them. */
+  shares: string;
   /** The last day of the last Shabbos they were on a meal for, and of the next one. */
   last: string;
   coming: string;
@@ -58,24 +60,32 @@ const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().t
 interface Pieces {
   cards: Saved[];
   learning: (Learning & { name: string; avatar: string | null; /** The other person's account, if they joined. */ account: string | null })[];
+  sharing?: { id: string; name: string; avatar: string | null; account: string }[];
   plans: { endsOn: string; guests: { id: string; name: string }[] }[];
   today: string;
 }
 /**
  * Puts everyone in one list: the cards, then the chavrusas and guests who don't have one yet. A chavrusa is matched by the card
- * it was linked to or by account, never by name, because two people can share a name. A name typed on a meal says nothing but
+ * it was linked to or by account, and so is someone sharing a plan, never by name, because two people can share a name. A name typed on a meal says nothing but
  * the name, so it goes with the one person who has it.
  */
-export function directory({ cards, learning, plans, today }: Pieces): Person[] {
-  const all = cards.map(c => ({ person: { ...cardOf(c), family: c.family, also: [...c.also], learning: [], avatar: null, joined: false, last: "", coming: "" } as Person, links: new Set(c.chavrusas), account: null as string | null, removed: c.removed }));
+export function directory({ cards, learning, sharing = [], plans, today }: Pieces): Person[] {
+  const all = cards.map(c => ({ person: { ...cardOf(c), family: c.family, also: [...c.also], learning: [], avatar: null, joined: false, shares: "", last: "", coming: "" } as Person, links: new Set(c.chavrusas), account: null as string | null, removed: c.removed }));
   type Entry = typeof all[number];
-  const start = (id: string, name: string) => { const e: Entry = { person: { ...blank(id, name), family: "", also: [], learning: [], avatar: null, joined: false, last: "", coming: "" }, links: new Set(), account: null, removed: "" }; all.push(e); return e; };
+  const start = (id: string, name: string) => { const e: Entry = { person: { ...blank(id, name), family: "", also: [], learning: [], avatar: null, joined: false, shares: "", last: "", coming: "" }, links: new Set(), account: null, removed: "" }; all.push(e); return e; };
   const linked = (id: string) => all.find(e => e.links.has(id));
+  const isThem = (id: string, account: string | null) => linked(id) ?? all.find(e => e.account !== null && e.account === account) ?? all.find(e => e.person.id === id);
+  for (const s of sharing) { const e = linked(s.id); if (e) e.account = s.account; }
   for (const c of [...learning].sort((a, b) => Number(!linked(a.id)) - Number(!linked(b.id)))) {
-    const e = linked(c.id) ?? all.find(e => e.account !== null && e.account === c.account) ?? all.find(e => e.person.id === c.id) ?? start(c.id, c.name);
+    const e = isThem(c.id, c.account) ?? start(c.id, c.name);
     e.person.learning.push({ id: c.id, subject: c.subject, finished: c.finished });
     if (c.account) { e.account = c.account; e.person.joined = true; e.person.avatar ??= c.avatar; }
     e.removed = "";
+  }
+  for (const s of sharing) {
+    const e = isThem(s.id, s.account) ?? start(s.id, s.name);
+    Object.assign(e, { account: s.account, removed: "" });
+    Object.assign(e.person, { shares: s.id, joined: true, avatar: e.person.avatar ?? s.avatar });
   }
   for (const { endsOn, guests } of [...plans].sort((a, b) => b.endsOn.localeCompare(a.endsOn))) for (const g of guests) {
     let e = all.find(e => e.person.id === g.id || e.person.also.includes(g.id));
@@ -97,15 +107,15 @@ export function comingText(day: string, thisWeek?: string): string {
 }
 
 /** Tags the app gives by itself, from what someone does together with them. */
-export function givenTags(p: Pick<Person, "learning" | "last" | "coming" | "visited">): string[] {
-  return [p.learning.some(l => !l.finished) ? "Chavrusa" : p.learning.length ? "Past chavrusa" : "", p.last || p.coming || p.visited ? "Shabbos guest" : ""].filter(Boolean);
+export function givenTags(p: Pick<Person, "shares" | "learning" | "last" | "coming" | "visited">): string[] {
+  return [p.shares ? "Shares your plan" : "", p.learning.some(l => !l.finished) ? "Chavrusa" : p.learning.length ? "Past chavrusa" : "", p.last || p.coming || p.visited ? "Shabbos guest" : ""].filter(Boolean);
 }
 export const tagsOf = (p: Person) => [...new Set([...givenTags(p), ...p.tags])];
 /** Every tag in use and how many have it: the app's own first, then theirs by name. */
 export function allTags(people: readonly Person[]): { tag: string; count: number }[] {
   const counts = new Map<string, number>();
   for (const p of people) for (const t of tagsOf(p)) counts.set(t, (counts.get(t) ?? 0) + 1);
-  const given = ["Chavrusa", "Shabbos guest", "Past chavrusa"], place = (t: string) => given.includes(t) ? given.indexOf(t) : given.length;
+  const given = ["Shares your plan", "Chavrusa", "Shabbos guest", "Past chavrusa"], place = (t: string) => given.includes(t) ? given.indexOf(t) : given.length;
   return [...counts].map(([tag, count]) => ({ tag, count })).sort((a, b) => place(a.tag) - place(b.tag) || a.tag.localeCompare(b.tag));
 }
 /** Every word typed is somewhere in the name, the tags, the family or what is written about them. */

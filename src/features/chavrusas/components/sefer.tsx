@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { ExternalLink } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
+import { Face } from "@/features/people/components/face";
 import { cn } from "@/lib/cn";
 import { MASECHTOS, type Chavrusa } from "../lib/learning";
 
@@ -15,7 +16,7 @@ export function Pair({ c, size = "md" }: { c: Pick<Chavrusa, "name" | "avatar" |
   return (
     <span aria-hidden="true" className="flex shrink-0 items-center">
       <span className="relative rounded-full bg-surface"><Avatar name={me?.name || "You"} imageUrl={me?.image} size={size} className={cn(small)} /></span>
-      <span className={cn("relative -ml-3 rounded-full bg-surface", !c.joined && "border-2 border-dashed border-line-strong")}><Avatar name={c.name} imageUrl={c.avatar} size={size} className={cn(small, !c.joined && "opacity-70 ring-0")} /></span>
+      <span className="relative -ml-3"><Face person={c} size={size} className={cn(small)} /></span>
     </span>
   );
 }

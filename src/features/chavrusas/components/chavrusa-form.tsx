@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/cn";
+import { Matches } from "@/features/people/components/add-person";
+import { Face } from "@/features/people/components/face";
+import type { Person } from "@/features/people/lib/person";
 import { AMOUNTS, MASECHTOS, masechtaTotal, NO_SUBJECT, TOGETHER, UNITS, bookmark, beforeBookmark, paceBy, amountText, type Chavrusa, type Details, type Unit } from "../lib/learning";
 import tanach from "@hebcal/learning/tanakhNumChap.json";
 import mishnah from "@hebcal/learning/mishnayot.json";
@@ -35,8 +38,9 @@ const groups = [...new Set(books.map(b => b.group))];
 
 const Question = ({ children }: { children: ReactNode }) => <h3 className="text-lg font-bold text-text">{children}</h3>;
 
-export function ChavrusaForm({ now, with: who = "", onSave, onClose }: { now?: Chavrusa; /** Whoever it was started from. */ with?: string; onSave: (details: Details) => Promise<boolean>; onClose: () => void }) {
-  const [name, setName] = useState(now?.name ?? who.slice(0, 60));
+export function ChavrusaForm({ now, with: who, people = [], onSave, onClose }: { now?: Chavrusa; /** Whoever it was started from. */ with?: Person; /** To pick from while typing. */ people?: readonly Person[]; onSave: (details: Details, /** Whose card it goes on. */ person?: string) => Promise<boolean>; onClose: () => void }) {
+  const [name, setName] = useState(now?.name ?? who?.name ?? "");
+  const [person, setPerson] = useState(who);
   const initial = now?.unit === TOGETHER ? "" : now?.subject ?? "";
   const [book, setBook] = useState(books.some(b => b.name === initial) ? initial : initial ? "custom" : "");
   const [group, setGroup] = useState(books.find(b => b.name === initial)?.group ?? book);
@@ -80,7 +84,7 @@ export function ChavrusaForm({ now, with: who = "", onSave, onClose }: { now?: C
       : [...slots, { day, time: slots.at(-1)?.time ?? "20:00" }].sort((a, b) => a.day - b.day));
   }
   async function save() {
-    const wrong = !name.trim() ? "Who are you learning with?" : group && !book ? "Choose a sefer." : book && !subject.trim() ? "Enter the sefer name."
+    const wrong = !(person?.name ?? name).trim() ? "Who are you learning with?" : group && !book ? "Choose a sefer." : book && !subject.trim() ? "Enter the sefer name."
       : book && total && (!size || size > 20000) ? "Check the total length."
       : book && (already === null || already > 20000 || (size && already >= size)) ? "Check the starting place."
       : !slots.length ? "Pick at least one day." : slots.some(s => !s.time) ? "Every day needs a time."
@@ -90,12 +94,12 @@ export function ChavrusaForm({ now, with: who = "", onSave, onClose }: { now?: C
     setProblem(wrong);
     if (wrong) return;
     const details: Details = {
-      partnerName: name.trim(), subject: subject.trim() || NO_SUBJECT, slots, minutes,
+      partnerName: (person?.name ?? name).trim().slice(0, 60), subject: subject.trim() || NO_SUBJECT, slots, minutes,
       unit: book ? unit : TOGETHER, perSession: book ? each! : 1,
       total: book ? size : null, already: book ? already! : 0,
     };
     setBusy(true);
-    if (await onSave(details)) onClose(); else setProblem("That didn’t save. Try again.");
+    if (await onSave(details, person?.id)) onClose(); else setProblem("That didn’t save. Try again.");
     setBusy(false);
   }
 
@@ -107,7 +111,9 @@ export function ChavrusaForm({ now, with: who = "", onSave, onClose }: { now?: C
       <div className="divide-y divide-line">
         <section className="space-y-3 pb-4">
           <Question>Who are you learning with?</Question>
-          {now?.joined ? <p>{name}</p> : <input aria-label="Learning with" className={box} maxLength={60} value={name} onChange={e => setName(e.target.value)} placeholder="Their name" />}
+          {now && (now.joined || now.hasCard) ? <div className="flex items-center gap-3"><Face person={now} /><p className="min-w-0 break-words text-base text-text">{name}</p></div>
+            : person ? <div className="flex items-center gap-3"><Face person={person} /><p className="min-w-0 flex-1 break-words text-base text-text">{person.name}</p><button type="button" className="min-h-11 text-sm font-semibold text-brand" onClick={() => { setPerson(undefined); setName(""); }}>Someone else</button></div>
+            : <div><input aria-label="Learning with" autoComplete="off" className={box} maxLength={60} value={name} onChange={e => setName(e.target.value)} placeholder="Their name" /><Matches people={people} words={name} onPick={setPerson} /></div>}
         </section>
         <section className="space-y-3 py-4">
           <Question>What are you learning?</Question>

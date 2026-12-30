@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ContactRound, UserPlus } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
+import { ContactRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import { AddLine } from "@/components/ui/tick-list";
+import { AddPerson } from "@/features/people/components/add-person";
 import { Face, More } from "@/features/people/components/face";
 import { Stepper } from "@/features/people/components/stepper";
 import { useDirectory } from "@/features/people/lib/api";
-import { blank, find, invite, membersOf, named, personFor, tagsOf, unnamed } from "@/features/people/lib/person";
+import { blank, find, invite, membersOf, personFor, tagsOf, unnamed } from "@/features/people/lib/person";
 import type { Invited } from "../lib/plan";
 
 const action = "inline-flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-brand";
@@ -28,11 +27,6 @@ export function MealGuests({ mealId, guests, fresh, onChange, onRemove }: Props)
   const isComing = (id: string) => guests.some(g => g.id === id || personFor(people, g.id)?.id === id);
   const asked = words.trim().toLowerCase();
   const rows = find(people, families, words).filter(p => asked || !isComing(p.id)), groups = families.filter(f => f.size > 1 && (!asked || f.name.toLowerCase().includes(asked) || membersOf(people, f).some(m => m.name.toLowerCase().includes(asked))));
-  function add(name: string) {
-    const known = named(people, name);
-    if (known && isComing(known.id)) return;
-    onChange([...guests, known ? { id: known.id, name: known.name } : { id: crypto.randomUUID(), name }]);
-  }
   /** The first visit to a card for a name typed just now makes the card. */
   async function openCard() {
     if (!open) return;
@@ -49,14 +43,14 @@ export function MealGuests({ mealId, guests, fresh, onChange, onRemove }: Props)
         {visible.map(g => {
           const p = personFor(people, g.id);
           return <button type="button" key={g.id} aria-label={g.name + (g.others ? ` and ${g.others} more` : "") + (p?.allergies ? ", has allergies" : "")} onClick={() => setOpenId(g.id)} className="relative flex min-h-11 min-w-0 flex-col items-center gap-1 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-            <Avatar name={g.name} imageUrl={p?.photo || p?.avatar} className={fresh.has(g.id) ? "ring-info" : ""} />
+            <Face person={p ?? g} className={fresh.has(g.id) ? "ring-2 ring-info" : ""} />
             {p?.allergies && <span aria-hidden="true" className="absolute left-1/2 top-1 ml-2 h-4 w-4 rounded-full bg-destructive-soft text-xs font-bold text-destructive">!</span>}
             <span aria-hidden="true" className="w-full truncate text-center text-xs font-medium text-text">{g.name.split(" ")[0]}{g.others ? ` +${g.others}` : ""}</span>
           </button>;
         })}
         {guests.length > visible.length && <button type="button" aria-label="Show all guests" onClick={() => setPicking(true)} className="flex min-h-11 flex-col items-center gap-1 py-1 text-xs text-brand"><More count={guests.length - visible.length} />More</button>}
       </div>}
-      {!full && <AddLine label="Add a guest" placeholder="Add a guest" icon={<UserPlus className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />} onAdd={add} />}
+      {!full && <AddPerson label="Add a guest" placeholder="Add a guest" people={people.filter(p => !isComing(p.id))} onPick={p => onChange(invite(guests, [p], 0))} onNew={name => { if (!guests.some(g => g.name.trim().toLowerCase() === name.toLowerCase())) onChange([...guests, { id: crypto.randomUUID(), name }]); }} />}
       {open ? (
         <ResponsiveDialog open title={open.name} onClose={close}>
           <div className="space-y-5">
@@ -67,7 +61,7 @@ export function MealGuests({ mealId, guests, fresh, onChange, onRemove }: Props)
             </div>}
             <Stepper label="More with them" hint="Such as children" value={open.others ?? 0} min={0} max={30} onChange={n => onChange(guests.map(g => g.id === open.id ? { id: g.id, name: g.name, ...(n ? { others: n } : {}) } : g))} />
             {problem && <p role="alert" className="text-sm font-semibold text-destructive">{problem}</p>}
-            <Button variant="secondary" className="w-full" onClick={openCard}>Open their card</Button>
+            <Button variant="secondary" className="w-full" onClick={openCard}>Open {open.name}’s card</Button>
             <button type="button" className="min-h-11 text-sm font-semibold text-destructive" onClick={() => { onRemove(open.id); close(); }}>Remove from this meal</button>
           </div>
         </ResponsiveDialog>
@@ -79,7 +73,7 @@ export function MealGuests({ mealId, guests, fresh, onChange, onRemove }: Props)
             {!asked && guests.map(g => {
               const p = personFor(people, g.id);
               return <li key={g.id}><button type="button" onClick={() => setOpenId(g.id)} className="flex min-h-14 w-full items-center gap-3 rounded-lg py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-                <Avatar name={g.name} imageUrl={p?.photo || p?.avatar} /><span className="min-w-0 flex-1 break-words text-base font-semibold text-text">{g.name}{g.others ? ` +${g.others}` : ""}{p?.allergies && <span className="block text-sm font-normal text-destructive">Allergies</span>}</span><span className="text-sm text-info">Coming</span>
+                <Face person={p ?? g} /><span className="min-w-0 flex-1 break-words text-base font-semibold text-text">{g.name}{g.others ? ` +${g.others}` : ""}{p?.allergies && <span className="block text-sm font-normal text-destructive">Allergies</span>}</span><span className="text-sm text-info">Coming</span>
               </button></li>;
             })}
             {groups.map(f => {
