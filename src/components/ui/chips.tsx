@@ -1,0 +1,17 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
+
+/** Which ones to show. One row that slides sideways on a phone, so what you came for stays near the top. */
+export function Chips<T extends string>({ label, value, options, onChange, after }: { label: string; value: T; options: { value: T; label: string; /** Quieter, after the label. */ count?: number }[]; onChange: (value: T) => void; /** One more button at the end, such as adding one. */ after?: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+      {options.map(o => (
+        <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}
+          className={cn("min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand", value === o.value ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface text-text-muted")}>{o.label}{o.count !== undefined && <span className="ms-1.5 font-normal tabular-nums opacity-80">({o.count})</span>}</button>
+      ))}
+      {after}
+    </div>
+  );
+}

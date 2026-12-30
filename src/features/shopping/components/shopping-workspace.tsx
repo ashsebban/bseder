@@ -19,7 +19,7 @@ export function ShoppingWorkspace() {
   const left = plan ? combine(plan.shopping.filter(i => !i.done)).length : 0;
   return (
     <div className="mx-auto w-full max-w-2xl space-y-3" {...editingProps(SHOPPING, setHere)}>
-      <PageHeader title="Shopping">{left > 0 && <p className="shrink-0 text-sm font-semibold text-text-muted">{left} to buy</p>}{plan && <SharePlan people={saved.people} onChange={saved.reload} />}</PageHeader>
+      <PageHeader title="Shopping">{left > 0 && <p className="me-1.5 shrink-0 text-sm font-semibold text-text-muted">{left} to buy</p>}{plan && <SharePlan people={saved.people} onChange={saved.reload} showName />}</PageHeader>
       {saved.loadFailed ? (
         <Card className="flex items-center justify-between gap-3 p-4 text-sm text-text"><p>Your list didn’t load.</p><Button size="sm" variant="secondary" onClick={saved.retryLoad}>Try again</Button></Card>
       ) : !plan ? <p role="status" className="py-6 text-sm text-text-muted">Loading your list…</p> : <>

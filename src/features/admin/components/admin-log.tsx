@@ -4,7 +4,7 @@ import { useState } from "react";
 import { KeyRound, LogIn, ShieldCheck, TriangleAlert, UserPlus, type LucideIcon } from "lucide-react";
 import { crashInWords } from "@/features/usage/lib/crashes";
 import { cn } from "@/lib/cn";
-import { Chips } from "./chips";
+import { Chips } from "@/components/ui/chips";
 
 export interface LogEntry { id: string; type: string; userEmail: string | null; details: string | null; createdAt: string }
 

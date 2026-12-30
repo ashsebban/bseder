@@ -53,6 +53,9 @@ Every page follows these, so that learning one teaches you the rest.
 - Chavrusas are about two people and a sefer, not attendance. `Pair` is the two of them, `OpenSefer` is where they're holding and what they
   learned last, `SeferCover` and `Shelf` are for what they finished (`src/features/chavrusas/components/sefer.tsx`). Places and titles of
   sefarim are in `font-serif`. Say the place ("9b to 10b"), not only how much. Changing one session is behind a tap, never a row of buttons.
+- Which ones to show, such as one store: `Chips`.
+- The shopping list is one line for each thing: the amount quiet, the thing bold, and what it's for at the end. Its store, its recipe and
+  taking it off are in the sheet that opens from its words, never as buttons on every line.
 - Things to tick off: `TickList` and `AddBox`. A card: `Card`.
 - Days: `dayText`. Times: `formatClockTime`, or `formatTimeInZone` for a zman. Always "4:19pm".
 - One filled `bg-brand` button for each thing being asked. Others are `secondary` or plain.
