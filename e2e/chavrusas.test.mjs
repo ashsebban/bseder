@@ -49,6 +49,7 @@ test("setting up a chavrusa puts it on the calendar and in goals, and it can be 
   await page.goto(BASE + "/chavrusas");
   await page.getByRole("button", { name: "Set up a chavrusa" }).click();
   await page.getByLabel("Learning with").fill("Dovid");
+  await page.getByRole("button", { name: /^Finishing something/ }).click();
   await page.getByLabel("Learning", { exact: true }).selectOption("Makkos");
   assert.equal(await page.getByLabel("How many amudim in all").inputValue(), "46");
   await page.getByRole("button", { name: "Set it up" }).click();
@@ -59,7 +60,7 @@ test("setting up a chavrusa puts it on the calendar and in goals, and it can be 
   await page.getByText("Every day at 8pm").waitFor();
 
   const goal = await db.goal.findFirstOrThrow({ where: { userId: user.id } });
-  assert.deepEqual([goal.title, goal.cadence, goal.target, goal.targetUnit, goal.totalTarget], ["Makkos with Dovid", "weekly", 7, "amud", 46]);
+  assert.deepEqual([goal.title, goal.cadence, goal.target, goal.targetUnit, goal.totalTarget], ["Makkos with Dovid", "weekly", 7, "amudim", 46]);
   const planned = await db.assignment.findMany({ where: { userId: user.id, deletedAt: null } });
   assert.ok(planned.length >= 28 && planned.every(a => a.scheduledTime === "20:00" && a.durationMins === 45), "four weeks are on the calendar");
 
@@ -70,11 +71,40 @@ test("setting up a chavrusa puts it on the calendar and in goals, and it can be 
   await page.getByText("2 of 46 amudim").waitFor();
   await page.getByText(/At this pace/).waitFor();
 
+  // Learning without moving ahead counts as a time, and the place stays.
+  await page.getByRole("button", { name: "Add a time we learned" }).click();
+  await page.getByRole("button", { name: "Just learned" }).click();
+  await page.getByLabel("Minutes").fill("30");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByText("2 times · 1 hour 15 min").waitFor();
+  await page.getByText("2 of 46 amudim").waitFor();
+
   await page.goto(BASE + "/planner?view=day");
   await page.getByText("Makkos with Dovid").first().waitFor({ timeout: 20000 });
   await page.goto(BASE + "/goals");
   await page.getByText("Makkos with Dovid").first().waitFor({ timeout: 20000 });
-  assert.equal(await db.assignment.count({ where: { userId: user.id, deletedAt: null } }), planned.length + 1, "opening the calendar and goals changes nothing");
+  assert.equal(await db.assignment.count({ where: { userId: user.id, deletedAt: null } }), planned.length + 2, "opening the calendar and goals changes nothing");
+});
+
+test("just learning together has nothing to finish, and can become something to finish", { timeout: 60000 }, async () => {
+  const { page, user } = await signedIn("Asher", zone);
+  await page.goto(BASE + "/chavrusas");
+  await page.getByRole("button", { name: "Set up a chavrusa" }).click();
+  await page.getByLabel("Learning with").fill("Dovid");
+  await page.getByRole("button", { name: "Tue", exact: true }).click();
+  await page.getByRole("button", { name: "Set it up" }).click();
+  await page.getByRole("button", { name: /^Dovid Learning/ }).click();
+  await page.getByRole("button", { name: "Add a time we learned" }).click();
+  await page.getByLabel("Minutes").fill("60");
+  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByText("Learned 1 time · 1 hour").waitFor();
+  assert.equal(await page.getByRole("button", { name: "We finished it" }).count(), 0);
+  const goal = await db.goal.findFirstOrThrow({ where: { userId: user.id } });
+  assert.deepEqual([goal.title, goal.target, goal.targetUnit], ["Learning with Dovid", 1, "sessions"]);
+  const [{ id }] = (await read(page)).chavrusas;
+  assert.equal((await act(page, { action: "edit", id, details })).status, 200);
+  const [now] = (await read(page)).chavrusas;
+  assert.deepEqual(now.sessions.filter(s => s.status === "done").map(s => [s.amount, s.minutes]), [[0, 60]], "the time stays, and isn't counted as an amud");
 });
 
 test("a chavrusa in Jerusalem joins, both stay in step, and it ends in a siyum", { timeout: 180000 }, async () => {

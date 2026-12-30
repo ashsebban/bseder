@@ -3,6 +3,8 @@
 // - Credentials: email + bcrypt password
 // - JWT sessions: browser auth without relying on NextAuth adapter tables
 // - Callbacks: sync app-specific user fields onto the session token
+import { usageDay } from "@/features/usage/lib/days";
+import { count } from "@/features/usage/server/counter";
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
@@ -223,8 +225,11 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
 
         // For "active this week" on the admin page. Only the latest time is kept, to the hour or so.
         const now = new Date();
-        if (!account.lastActiveAt || now.getTime() - account.lastActiveAt.getTime() > 3600_000) {
-          await db.user.updateMany({ where: { id: token.id }, data: { lastActiveAt: now } }).catch(() => undefined);
+        const last = account.lastActiveAt, newDay = !last || usageDay(last) !== usageDay(now);
+        if (newDay || now.getTime() - last.getTime() > 3600_000) {
+          // Only if it is still what we read, so that two requests at once count one person once.
+          const saved = await db.user.updateMany({ where: { id: token.id, lastActiveAt: last }, data: { lastActiveAt: now } }).catch(() => undefined);
+          if (newDay && saved?.count) count("people", "active"); // how many people, not who
         }
       }
 

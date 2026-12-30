@@ -52,6 +52,18 @@ calendars Beseder made. Copying is one way: nothing in that calendar is read bac
 - Changing or resetting a password signs out every other device. Each user has a
   `passwordVersion`; a login made before the latest change is refused.
 
+## Watching how it's doing
+
+Admin → **Usage** shows people, app calls, outside services against their free limits, the database's size and the server.
+Admin → **Logs** lists crashes, at most one an hour for each kind. The full message is in Railway's logs.
+
+- The counts are ours, in the `usage_counts` table: one row for each day and thing counted, kept 400 days.
+  `src/features/usage/server/counter.ts` adds them up in memory and saves every 10 seconds, so a restart can lose a few seconds.
+- They are totals, without who, and nothing about the Mikvahs page. The privacy page promises both.
+- A new API route is counted if it uses `withApiHandler`. Give it a name in `src/features/usage/lib/names.ts`,
+  where the outside services and their limits are too.
+- Railway shows processor, memory, disk, cost and every request.
+
 ## Database backups
 
 The live database is the `MySQL-2EPr` service (schema `beseder_beta`).
