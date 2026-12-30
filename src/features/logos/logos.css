@@ -20,7 +20,7 @@ html[data-appearance="dark"] [data-logo="six-checks"] { --white-tile-1: #1E2C52;
 /* Openings. Everything rests in its finished place, so without motion the logo is simply there. Each drawing in logo-mark.tsx says what
    happens in it. `--wait` is when a piece starts, and until then it waits where it starts from. */
 [data-logo] [class^="logo-"] { transform-box: fill-box; transform-origin: center; }
-[data-logo] :is(.logo-open-eye, .logo-sunglasses, .logo-ring, .logo-gleam, .logo-b, .logo-stars, .logo-rays, .logo-red-sun, .logo-dark-hills) { opacity: 0; }
+[data-logo] :is(.logo-ring, .logo-gleam, .logo-sort, .logo-ball-off, .logo-b, .logo-stars, .logo-rays, .logo-red-sun, .logo-dark-hills) { opacity: 0; }
 [data-play] [class^="logo-"] { animation-delay: var(--wait, 0ms); animation-fill-mode: backwards; }
 .logo-arrive { animation: logo-arrive .4s cubic-bezier(.2,.9,.3,1.2) backwards; }
 .logo-word { animation: logo-word .5s .35s cubic-bezier(.2,.9,.3,1) backwards; }
@@ -32,40 +32,42 @@ html[data-appearance="dark"] [data-logo="six-checks"] { --white-tile-1: #1E2C52;
 @keyframes logo-fade { from { opacity: 0; } }
 
 /* Rimon */
-[data-play] .logo-bounce { animation-name: logo-bounce; animation-duration: .95s; }
-@keyframes logo-bounce {
-  0% { transform: translateY(-230px) scale(.96, 1.06); animation-timing-function: cubic-bezier(.5,0,.9,.6); } 38% { transform: translateY(0) scale(1, 1); animation-timing-function: ease-out; }
-  48% { transform: scale(1.12, .82); animation-timing-function: cubic-bezier(.2,.6,.4,1); } 66% { transform: translateY(-14px) scale(.96, 1.05); animation-timing-function: ease-in-out; } 82% { transform: scale(1.03, .96); } 100% { transform: none; }
+[data-play] :is(.logo-peek, .logo-pupil, .logo-blink, .logo-lid, .logo-brow, .logo-smirk) { animation-duration: 2.5s; }
+[data-play] .logo-peek { animation-name: logo-peek; }
+@keyframes logo-peek {
+  0% { transform: translateY(215px); animation-timing-function: cubic-bezier(.2,.8,.3,1.15); } 14%, 43% { transform: translateY(85px); animation-timing-function: ease-in-out; }
+  46% { transform: translateY(76px); } 52% { transform: translateY(78px); animation-timing-function: cubic-bezier(.5,0,.6,1); } 58% { transform: translateY(150px) scale(1.06, .9); animation-timing-function: cubic-bezier(.15,.7,.4,1); }
+  67% { transform: translateY(-26px) scale(.93, 1.09); animation-timing-function: cubic-bezier(.6,0,.9,.6); } 74% { transform: none; animation-timing-function: ease-out; } 78% { transform: scale(1.1, .86); animation-timing-function: ease-in-out; } 84% { transform: scale(.97, 1.04); } 90%, 100% { transform: none; }
 }
-[data-play] .logo-wiggle { animation-name: logo-wiggle; animation-duration: .8s; animation-delay: .38s; }
+[data-play] .logo-pupil { animation-name: logo-pupil; }
+@keyframes logo-pupil { 0%, 17% { transform: translate(-6px, -2px); } 20%, 27% { transform: translate(-17px, 1px); } 31%, 39% { transform: translate(5px, 1px); } 42%, 82% { transform: translate(-6px, -3px); } 88%, 100% { transform: none; } }
+[data-play] .logo-blink { animation-name: logo-blink; }
+@keyframes logo-blink { 0%, 41% { transform: none; } 44%, 46% { transform: scale(1.1); } 48% { transform: scale(1.08, .08); } 50% { transform: scale(1.1); } 52% { transform: scale(1.08, .08); } 54%, 64% { transform: scale(1.1); } 74%, 100% { transform: none; } }
+[data-play] .logo-lid { animation-name: logo-lid; }
+@keyframes logo-lid { 0%, 84% { transform: translateY(-26px); animation-timing-function: cubic-bezier(.3,0,.3,1.2); } 92%, 100% { transform: none; } }
+[data-play] .logo-brow { animation-name: logo-brow; }
+@keyframes logo-brow { 0%, 84% { transform: translateY(9px) scaleY(.7); animation-timing-function: cubic-bezier(.3,0,.3,1.5); } 91% { transform: translateY(-6px); } 95%, 100% { transform: none; } }
+[data-play] .logo-smirk { animation-name: logo-smirk; }
+@keyframes logo-smirk { 0%, 82% { transform: scale(.42, .8); animation-timing-function: cubic-bezier(.3,0,.3,1.3); } 92%, 100% { transform: none; } }
+[data-play] .logo-wiggle { animation-name: logo-wiggle; animation-duration: .8s; animation-delay: 1.8s; }
 @keyframes logo-wiggle { 0% { transform: none; } 18% { transform: scaleY(.78); } 40% { transform: scaleY(1.12) rotate(7deg); } 62% { transform: rotate(-5deg); } 82% { transform: rotate(2deg); } 100% { transform: none; } }
-[data-play] .logo-sunglasses { animation: logo-sunglasses 1.42s linear backwards; }
-@keyframes logo-sunglasses { 0%, 30% { opacity: 1; transform: none; } 37% { opacity: 1; transform: translateY(9px); } 43% { transform: translateY(-5px); } 48%, 68% { opacity: 1; transform: none; animation-timing-function: ease-out; } 76% { transform: translateY(16px) rotate(4deg); animation-timing-function: cubic-bezier(.5,0,.9,.6); } 99% { opacity: 1; transform: translate(14px, 140px) rotate(26deg); } 100% { opacity: 0; } }
-[data-play] .logo-look { animation-name: logo-look; animation-duration: .5s; animation-delay: 1.32s; animation-timing-function: cubic-bezier(.5,0,.2,1.1); }
-@keyframes logo-look { from { transform: translateX(-7px); } }
-[data-play] .logo-tilt { animation-name: logo-tilt; animation-duration: .55s; animation-delay: 1.82s; animation-timing-function: cubic-bezier(.3,0,.3,1); }
-@keyframes logo-tilt { 0%, 100% { transform: none; } 35%, 60% { transform: rotate(5deg); } }
-[data-play] .logo-open-eye { animation: logo-open-eye 2s linear; }
-[data-play] .logo-wink { animation: logo-wink 2s step-end; }
-@keyframes logo-open-eye { 0%, 92% { opacity: 1; transform: none; } 97% { opacity: 1; transform: scaleY(.08); } 98%, 100% { opacity: 0; transform: scaleY(.08); } }
-@keyframes logo-wink { 0% { opacity: 0; } 97%, 100% { opacity: 1; } }
 
-/* BE SEDER, both */
+/* BE SEDER */
 [data-play] .logo-from-right { animation-name: logo-from-right; animation-duration: .4s; animation-timing-function: cubic-bezier(.35,.1,.25,1); }
 @keyframes logo-from-right { 0% { opacity: 0; transform: translateX(120px); } 1% { opacity: 1; } }
 [data-play] :is(.logo-camera, .logo-jump, .logo-squash) { animation-duration: 1.55s; }
 [data-play] .logo-camera { animation-name: logo-camera; }
-@keyframes logo-camera { 0% { opacity: 0; transform: var(--line); } 9% { opacity: 1; } 60% { transform: var(--line); animation-timing-function: cubic-bezier(.4,0,.3,1); } 78%, 82% { transform: translateY(var(--middle)); animation-timing-function: cubic-bezier(.3,0,.3,1); } 94%, 100% { transform: none; } }
+@keyframes logo-camera { 0% { opacity: 0; transform: translate(52.5px, -6.9px) scale(.7); } 9% { opacity: 1; } 60% { transform: translate(52.5px, -6.9px) scale(.7); animation-timing-function: cubic-bezier(.4,0,.3,1); } 78%, 82% { transform: translateY(-25px); animation-timing-function: cubic-bezier(.3,0,.3,1); } 94%, 100% { transform: none; } }
 [data-play] .logo-jump { animation-name: logo-jump; }
 @keyframes logo-jump {
-  0%, 26% { transform: translate(var(--left), var(--down)) scale(var(--small)); animation-timing-function: ease-out; }
-  32% { transform: translate(var(--left), var(--down)) scale(calc(var(--small) * 1.1), calc(var(--small) * .78)); animation-timing-function: cubic-bezier(.2,.7,.5,1); }
-  38% { transform: translate(var(--left), calc(var(--down) - 17px)) rotate(-7deg) scale(calc(var(--small) * .97), calc(var(--small) * 1.05)); animation-timing-function: cubic-bezier(.5,0,.8,.4); }
-  44% { transform: translate(var(--left), var(--down)) scale(var(--small)); animation-timing-function: ease-out; }
-  52% { transform: translate(var(--left), var(--down)) rotate(5deg) scale(calc(var(--small) * 1.16), calc(var(--small) * .6)); animation-timing-function: cubic-bezier(.15,.7,.5,1); }
-  65% { transform: translate(calc(var(--left) * .3), var(--top)) rotate(-9deg) scale(.95, 1.1); animation-timing-function: cubic-bezier(.5,0,.85,.5); }
-  75% { transform: translateY(var(--land)); animation-timing-function: ease-out; }
-  80% { transform: translateY(calc(var(--land) + 8px)) scale(1.17, .66); animation-timing-function: cubic-bezier(.2,.7,.4,1); }
+  0%, 26% { transform: translate(-64.4px, 105.3px); animation-timing-function: ease-out; }
+  32% { transform: translate(-64.4px, 105.3px) scale(1.1, .78); animation-timing-function: cubic-bezier(.2,.7,.5,1); }
+  38% { transform: translate(-64.4px, 88.3px) rotate(-7deg) scale(.97, 1.05); animation-timing-function: cubic-bezier(.5,0,.8,.4); }
+  44% { transform: translate(-64.4px, 105.3px); animation-timing-function: ease-out; }
+  52% { transform: translate(-64.4px, 105.3px) rotate(5deg) scale(1.16, .6); animation-timing-function: cubic-bezier(.15,.7,.5,1); }
+  65% { transform: translate(-19.3px, 12px) rotate(-9deg) scale(.95, 1.1); animation-timing-function: cubic-bezier(.5,0,.85,.5); }
+  75% { transform: translateY(50.6px); animation-timing-function: ease-out; }
+  80% { transform: translateY(58.6px) scale(1.17, .66); animation-timing-function: cubic-bezier(.2,.7,.4,1); }
   92% { transform: translateY(-5px) scale(.98, 1.03); animation-timing-function: ease-in-out; }
   100% { transform: none; }
 }
@@ -73,10 +75,34 @@ html[data-appearance="dark"] [data-logo="six-checks"] { --white-tile-1: #1E2C52;
 @keyframes logo-squash { 0%, 75% { transform: none; } 80% { transform: scale(1.05, .83); } 88% { transform: scale(.98, 1.05); } 100% { transform: none; } }
 [data-play] .logo-nudge { animation-name: logo-nudge; animation-duration: .32s; animation-delay: 1.52s; animation-timing-function: ease-out; }
 @keyframes logo-nudge { 0%, 100% { transform: none; } 30% { transform: translateX(-5px); } 68% { transform: translateX(1.5px); } }
-[data-play] .logo-light { animation-name: logo-light; animation-duration: .5s; }
-@keyframes logo-light { 0% { opacity: 0; } 12% { opacity: .8; } 22% { opacity: .15; } 40%, 100% { opacity: 1; } }
-[data-play] .logo-glow { animation-name: logo-glow; animation-duration: .8s; animation-delay: 1.74s; animation-timing-function: ease-out; }
+[data-play] .logo-ball { animation-name: logo-ball; animation-duration: .95s; animation-delay: 1.62s; }
+@keyframes logo-ball {
+  0% { transform: translate(-92px, -6px); animation-timing-function: cubic-bezier(.4,.2,.8,.7); } 20% { transform: translate(-50px, 11px); } 24% { transform: translate(-44px, 14.5px) scale(1.16, .8); animation-timing-function: cubic-bezier(.2,.6,.6,1); }
+  40% { transform: translate(-20px, -9px) scale(.96, 1.05); animation-timing-function: cubic-bezier(.5,0,.8,.5); } 55% { transform: translate(0, 11px); } 59% { transform: translate(0, 14px) scale(1.13, .84); animation-timing-function: cubic-bezier(.2,.6,.5,1); }
+  78% { transform: translateY(-4px); animation-timing-function: ease-in-out; } 100% { transform: none; }
+}
+[data-play] .logo-ball-off { animation-name: logo-ball-off; animation-duration: 2.42s; }
+@keyframes logo-ball-off { 0%, 92% { opacity: 1; } 100% { opacity: 0; } }
+[data-play] .logo-glow { animation-name: logo-glow; animation-duration: .6s; animation-delay: 2.25s; animation-timing-function: ease-out; }
 @keyframes logo-glow { 0% { opacity: 0; transform: scale(.5); } 45% { opacity: 1; transform: scale(1.7); } 100% { transform: none; } }
+
+/* Big BE */
+[data-play] .logo-be { animation-name: logo-be; animation-duration: .85s; }
+@keyframes logo-be { 0% { opacity: 0; transform: translate(10px, 37px) scale(.7); animation-timing-function: cubic-bezier(.2,.9,.3,1.3); } 14% { opacity: 1; } 34%, 58% { transform: translate(10px, 37px) scale(1.12); animation-timing-function: cubic-bezier(.5,0,.25,1.2); } 100% { transform: none; } }
+/* The letters are only there until they are sorted. After that it is one piece again. */
+[data-play] .logo-whole { animation: logo-whole 1.96s step-end; }
+@keyframes logo-whole { 0% { opacity: 0; } 100% { opacity: 1; } }
+[data-play] .logo-sort { animation: logo-sort-on 1.98s step-end, logo-sort .42s var(--wait) backwards; }
+@keyframes logo-sort-on { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes logo-sort { 0% { transform: translateX(var(--x)); animation-timing-function: cubic-bezier(.3,.5,.5,1); } 50% { transform: translate(calc(var(--x) * .5), var(--over)); animation-timing-function: cubic-bezier(.5,0,.7,.5); } 100% { transform: none; } }
+[data-play] .logo-pop-up { animation-name: logo-pop-up; animation-duration: .42s; animation-timing-function: cubic-bezier(.2,.9,.3,1.3); }
+@keyframes logo-pop-up { from { transform: translateY(80px) scale(.9, 1.2); } }
+[data-play] .logo-reach { animation-name: logo-reach; animation-duration: .22s; animation-timing-function: cubic-bezier(.5,0,.8,.7); }
+@keyframes logo-reach { 0% { opacity: 0; transform: scaleY(0); } 1% { opacity: 1; } }
+[data-play] .logo-click { animation-name: logo-click; animation-duration: .36s; animation-delay: 2.17s; animation-timing-function: ease-in-out; }
+@keyframes logo-click { 0%, 100% { transform: none; } 30% { transform: scale(.955); } 68% { transform: scale(1.02); } }
+[data-play] .logo-dot { animation-name: logo-dot; animation-duration: .4s; animation-timing-function: cubic-bezier(.2,.8,.3,1.9); }
+@keyframes logo-dot { from { transform: scale(0); } }
 
 /* Six checks */
 [data-play] .logo-swing { animation-name: logo-swing; animation-duration: .5s; animation-timing-function: cubic-bezier(.2,.8,.3,1.12); }
@@ -89,13 +115,14 @@ html[data-appearance="dark"] [data-logo="six-checks"] { --white-tile-1: #1E2C52;
 @keyframes logo-ring { 0% { opacity: 0; transform: scale(.5); } 1% { opacity: .75; } 100% { opacity: 0; transform: scale(2.1); } }
 
 /* Clean it up */
-[data-play] .logo-tidy { animation-name: logo-tidy; animation-duration: .65s; animation-timing-function: cubic-bezier(.4,0,.2,1.06); }
-@keyframes logo-tidy { 0% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(.5); } 25% { opacity: 1; } }
-[data-play] .logo-break { animation-name: logo-break; animation-duration: .5s; animation-timing-function: cubic-bezier(.25,1.7,.45,1); }
-@keyframes logo-break { from { transform: translate(var(--x), var(--y)) rotate(var(--turn)); } }
-[data-play] .logo-perfect { animation-name: logo-perfect; animation-duration: .5s; animation-delay: 1.24s; animation-timing-function: ease-in-out; }
-@keyframes logo-perfect { 0%, 100% { transform: none; } 40% { transform: scale(1.09); } }
-[data-play] .logo-gleam { animation-name: logo-gleam; animation-duration: .55s; animation-delay: 1.3s; animation-timing-function: ease-in-out; }
+[data-play] .logo-tidy { animation-name: logo-tidy; animation-duration: .5s; animation-timing-function: cubic-bezier(.45,0,.2,1.08); }
+@keyframes logo-tidy { from { transform: translate(var(--x), var(--y)) rotate(var(--turn)) scale(.86); } }
+[data-play] .logo-solve { animation-name: logo-solve; animation-duration: 1.3s; animation-delay: 1.75s; }
+@keyframes logo-solve { 0% { transform: none; animation-timing-function: cubic-bezier(.4,0,.3,1.25); } 18%, 56% { transform: translate(var(--x), var(--y)) rotate(var(--turn)); animation-timing-function: cubic-bezier(.2,1.5,.4,1); } 92%, 100% { transform: none; } }
+[data-play] .logo-beat { animation-name: logo-beat; animation-duration: .5s; animation-delay: 2.28s; }
+@keyframes logo-beat { 0%, 100% { transform: none; } 20% { transform: scale(.95); } 42% { transform: scale(1.1); } 72% { transform: scale(.99); } }
+[data-play][data-logo="clean-up"] .logo-ring { animation-delay: 2.42s; animation-duration: .6s; }
+[data-play] .logo-gleam { animation-name: logo-gleam; animation-duration: .5s; animation-delay: 1.9s; animation-timing-function: ease-in-out; }
 @keyframes logo-gleam { 0% { opacity: 0; translate: 0; } 1%, 99% { opacity: .4; } 100% { opacity: 0; translate: 330px; } }
 
 /* Sunset */
@@ -116,11 +143,17 @@ html[data-appearance="dark"] [data-logo="six-checks"] { --white-tile-1: #1E2C52;
 [data-play][data-logo="sunset"] .logo-glow { animation-delay: 1.5s; animation-duration: 1s; }
 
 /* Luchos */
-[data-play] :is(.logo-b, .logo-stand) { animation-duration: 1.7s; }
-[data-play] .logo-b { animation-name: logo-b; }
-@keyframes logo-b { 0% { opacity: 0; transform: scale(.55); animation-timing-function: cubic-bezier(.2,.9,.3,1.25); } 8% { opacity: 1; } 20%, 57% { opacity: 1; transform: none; animation-timing-function: ease-out; } 65% { transform: rotate(9deg); animation-timing-function: cubic-bezier(.5,0,.8,.6); } 73% { opacity: 1; transform: rotate(-45deg) scaleX(1.18); } 76%, 100% { opacity: 0; transform: rotate(-62deg) scaleX(1.25); } }
-[data-play] .logo-stand { animation-name: logo-stand; }
-@keyframes logo-stand { 0%, 71% { opacity: 0; } 73% { opacity: 1; transform: rotate(45deg) scaleY(.84); animation-timing-function: cubic-bezier(.2,.5,.4,1); } 87% { transform: rotate(-6deg); animation-timing-function: ease-in-out; } 95% { transform: rotate(2deg); } 100% { opacity: 1; transform: none; } }
+[data-play] .logo-b { animation: logo-b 1s; }
+@keyframes logo-b { 0% { opacity: 0; transform: scale(.55); animation-timing-function: cubic-bezier(.2,.9,.3,1.25); } 12% { opacity: 1; } 30%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+[data-play] .logo-hole { animation-name: logo-hole; animation-duration: .32s; animation-timing-function: cubic-bezier(.5,0,.6,1); animation-fill-mode: forwards; }
+@keyframes logo-hole { to { transform: scale(0); } }
+[data-play] .logo-split { animation-name: logo-split; animation-duration: 2.3s; }
+@keyframes logo-split { 0% { opacity: 0; } 38% { opacity: 0; } 39%, 44% { opacity: 1; transform: translateX(var(--x)); animation-timing-function: cubic-bezier(.2,.9,.3,1.4); } 52%, 80% { transform: translateX(var(--out)); animation-timing-function: ease-in-out; } 95%, 100% { opacity: 1; transform: none; } }
+[data-play] .logo-turn { animation-name: logo-turn; animation-duration: 2.3s; }
+@keyframes logo-turn { 0%, 44% { transform: rotate(90deg) scale(.95, .73); animation-timing-function: ease-in-out; } 54% { transform: rotate(98deg) scale(.95, .73); animation-timing-function: cubic-bezier(.4,0,.35,1); } 91% { transform: translateY(-10px) rotate(-5deg) scale(1.02); animation-timing-function: cubic-bezier(.6,0,.9,.6); } 100% { transform: none; } }
+[data-play] .logo-land { animation-name: logo-land; animation-duration: .36s; animation-delay: 2.28s; }
+@keyframes logo-land { 0%, 100% { transform: none; } 30% { transform: scale(1.04, .93); } 65% { transform: scale(.99, 1.02); } }
+[data-play][data-logo="luchos"] .logo-ring { animation-delay: 2.28s; }
 [data-play] .logo-write { transform-origin: left; animation-name: logo-write; animation-duration: .28s; animation-timing-function: ease-out; }
 @keyframes logo-write { from { opacity: 0; transform: scaleX(0); } }
 [data-play] .logo-tick { stroke-dasharray: 1; animation-name: logo-tick; animation-duration: .36s; animation-timing-function: cubic-bezier(.4,0,.3,1); }
