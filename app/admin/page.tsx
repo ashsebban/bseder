@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AppNav } from "@/components/layout/app-nav";
 import { PageContainer, PageShell } from "@/components/ui/page-shell";
 import { AdminDashboard } from "@/features/admin/components/admin-dashboard";
+import { getReviews, liveCommit } from "@/features/admin/server/reviews";
 import { getUsage } from "@/features/usage/server/report";
 import { getCurrentActiveUser } from "@/lib/current-active-user";
 import { db } from "@/lib/db";
@@ -13,7 +14,7 @@ export default async function AdminPage() {
   const currentUser = await getCurrentActiveUser();
   if (!currentUser?.user.isAdmin) notFound();
 
-  const [usage, people, log, todos, messages, quoteTags] = await Promise.all([
+  const [usage, people, log, todos, messages, quoteTags, reviews] = await Promise.all([
     getUsage(),
     db.user.findMany({
       where: { deletedAt: null }, orderBy: [{ lastActiveAt: "desc" }, { createdAt: "desc" }], take: 200,
@@ -23,6 +24,7 @@ export default async function AdminPage() {
     db.adminChecklistItem.findMany({ orderBy: { createdAt: "asc" } }),
     db.contactMessage.findMany({ orderBy: { createdAt: "desc" }, take: 200 }),
     db.quoteTag.findMany({ select: { quoteId: true, status: true, wording: true, confirmedBy: true } }),
+    getReviews(),
   ]);
 
   return (
@@ -36,6 +38,8 @@ export default async function AdminPage() {
           todos={todos.map(t => ({ id: t.id, title: t.title, done: t.doneAt !== null }))}
           messages={messages.map(m => ({ id: m.id, email: m.email, message: m.message, createdAt: m.createdAt.toISOString() }))}
           quoteTags={quoteTags}
+          reviews={reviews}
+          commit={liveCommit()}
         />
       </PageContainer>
     </PageShell>
