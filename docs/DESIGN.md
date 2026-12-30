@@ -164,6 +164,8 @@ dark: { … },
   - **The +** is a soft square, like the other buttons, so it looks like part of the app. It is a circle when the thing is round (fruit, a
     coin, the sun), and a leaf, a blossom or an arch only when that is what the theme is about. It has the main color, because adding is
     something you do. A ring around it is a rim the real thing has: a rind, the setting of a stone.
+    It is a drawing when the thing, **seen from above**, has a middle for the sign: the wine in a cup, the pole of an umbrella, the jelly in a
+    sufganiyah. Use one only if people know what it is in a second. Never four arms of one color, which is a cross.
   - **A gradient** is light. Metal, flame, water, sky, petals, silk and honey have it. Paint, cloth, stone, bread, leaves and the skin of a
     lemon don't. Only metal shines on a button.
   - **Plain** is right when the header picture or the checkmarks already say it. Each place has one idea: a bar has a pattern or a picture

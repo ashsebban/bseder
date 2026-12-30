@@ -107,6 +107,28 @@ leaves = leaf(6, 5, -28, "#C5391F", 1.15) + leaf(17, 9.4, 24, "#FFE1A0", 1.1) + 
 BARS = {"spring": (44, blossoms, blossoms), "autumn": (44, leaves, leaves), "choshen": (60, stones(), stones()), "tiberias": (24, waves("#E2FBF7", "#0E7C92"), waves("#FFFFFF", "#2C93A5")),
         "matza": (46, matza("#F7DBA0", "#B4752F"), matza("#FBE0A6", "#B4752F")), "chanukah": (18, candle("#3A66E0", "#F3F7FF", "#7FA6FF"), candle("#4468DC", "#FFF6E0", "#8FB6FF")),
         "havdalah": (27, braid("#8F68C4", "#FBF6FF", "#C9B0EC"), braid("#9C78DA", "#FFFBF2", "#CDB6F4"))}
+# The +, seen from above, so the sign is the middle of the thing: the wine in a cup, the pole of an umbrella. The middle is dark, because the
+# sign is white. Never four arms of one color, as an umbrella of eight panels has: that is a cross.
+at = lambda r, turn: (r * math.sin(math.radians(turn)), -r * math.cos(math.radians(turn)))
+def loop(r, wobble): return "M" + "L".join("%.1f %.1f" % at(r + .45 * math.sin(3 * t * math.pi / 20 + wobble) + .35 * math.sin(5 * t * math.pi / 20 + 2 * wobble), 9 * t) for t in range(40)) + "Z"
+def glow(name, *stops): return f'<radialGradient id="{name}" cx=".5" cy=".5" r=".5">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops) + "</radialGradient>"
+def panel(k):
+    (x, y), (x2, y2), (bx, by) = at(30.4, k * 36 - 18), at(30.4, k * 36 + 18), at(26, k * 36)
+    return f'<path d="M0 0L{x:.1f} {y:.1f}Q{bx:.1f} {by:.1f} {x2:.1f} {y2:.1f}Z" fill="{"#1C6C9C" if k % 2 == 0 else "#FFFFFF"}" stroke="#17587F" stroke-width=".9" stroke-linejoin="round"/>'
+PLUS = {
+    "kiddush": (shade("rim", "#FFFFFF", "#BCC4D2", "#F6F8FC", "#96A0B4", x=(-22, 22), y=(-22, 22)) + glow("wine", (0, "#93315F"), (.7, "#7A2450"), (1, "#4F1435")),
+        '<circle r="30.5" fill="url(#rim)" stroke="#8D97AB"/><circle r="25.4" fill="#7E889D"/><circle r="24.4" fill="url(#wine)"/><path d="M-18 -9A20 20 0 0 1 -7 -18.6" fill="none" stroke="#F3C4DA" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>'),
+    "sababa": ("", "".join(map(panel, range(10))) + '<circle r="13" fill="#1C6C9C"/>'),
+    "atzei-shittim": ("", f'<path d="{loop(30, 1)}" fill="#6A3C1D"/><path d="{loop(26.6, 1)}" fill="#E3B67F"/><path d="{loop(17.4, 1.3)}" fill="#A5672F"/><path d="{loop(12.8, 1.5)}" fill="#8A5024"/><g fill="none" stroke="#9C6330">'
+        + "".join(f'<path d="{loop(r, 1 + r * .03)}" stroke-opacity="{o}" stroke-width="{w}"/>' for r, o, w in ((24.4, .55, 1), (22, .7, 1.3), (20, .5, .9))) + f'</g><path d="{loop(15, 1.4)}" fill="none" stroke="#5E3414" stroke-opacity=".5"/><path d="M14 -14L21.4 -20.4" stroke="#6A3C1D" stroke-width="1.3" stroke-linecap="round"/>'),
+    "malchus": (glow("velvet", (0, "#5A3590"), (.75, "#6B40A6"), (1, "#43276F")) + shade("gold", "#FFEBB0", "#EDBE55", "#C98F2C", x=(-22, 22), y=(-22, 22)),
+        around(10, '<path d="M-7.6 -20.6L0 -29.6L7.6 -20.6Z" fill="url(#gold)" stroke="#A87418" stroke-linejoin="round"/><circle cy="-29.4" r="1.9" fill="#FFF3CE" stroke="#A87418" stroke-width=".9"/>') + '<circle r="22.8" fill="url(#gold)" stroke="#A87418"/>' + around(10, '<circle cy="-21.5" r="1.2" fill="#8C5AD8"/>', 18)
+        + '<circle r="19.2" fill="url(#velvet)" stroke="#A87418"/>'),
+    "chanukah": (glow("dough", (.6, "#F0BE6E"), (1, "#D48E38")), '<circle r="30" fill="url(#dough)" stroke="#B4752C"/><path d="M' + "L".join("%.1f %.1f" % at(24 + 1.7 * math.sin(7 * t * math.pi / 30), t * 6) for t in range(60)) + 'Z" fill="#FFFFFF" stroke="#DCE2F0"/><circle r="13.4" fill="#C52C4E" stroke="#9C1F3C"/>'
+        '<path d="M-9 -5A10.4 10.4 0 0 1 -4 -9.6" fill="none" stroke="#FFC4D0" stroke-width="1.8" stroke-linecap="round"/><g fill="#C9D6EE"><circle cx="-18" cy="6" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="6" cy="-19" r="1"/><circle cx="-7" cy="19" r="1"/><circle cx="19" cy="-8" r="1"/></g>'),
+    "limonana": ("", '<circle r="30.4" fill="#DDF3E4" stroke="#7FBF9C" stroke-width="1.2"/><circle r="26.4" fill="#F4E36A" stroke="#D8C23A"/><g fill="#FFFBE0" fill-opacity=".85"><rect x="-22" y="-7" width="8" height="8" rx="2" transform="rotate(-20 -18 -3)"/><rect x="11" y="10" width="8" height="8" rx="2" transform="rotate(25 15 14)"/><rect x="8" y="-22" width="7" height="7" rx="2" transform="rotate(12 11 -18)"/></g>'
+        + around(5, '<path d="M0 -4C-9 -9 -8 -19 0 -24C8 -19 9 -9 0 -4Z" fill="#2E9A62" stroke="#1B6B42"/><path d="M0 -8V-20" stroke="#A9E5BE"/>', 10) + '<circle r="12" fill="#1B7852"/>'),
+}
 svg = lambda box, defs, body, more="": f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box}"{more} data-drawn="">{f"<defs>{defs}</defs>" if defs else ""}{body}</svg>\n'
 if __name__ == "__main__":
     for theme, names in {**THEMES, **KEEP}.items():
@@ -121,3 +143,4 @@ if __name__ == "__main__":
     for theme, name in TIPS.items(): open(f"public/themes/{theme}/tip.svg", "w").write(svg("-20 -22.5 40 45", *D[name]))
     for theme, (wide, *both) in BARS.items():
         for mode, body in zip(("light", "dark"), both): open(f"public/themes/{theme}/bar-{mode}.svg", "w").write(svg(f"0 0 {wide} 14", "", body, f' width="{wide}" height="14"'))
+    for theme, drawing in PLUS.items(): os.makedirs(f"public/themes/{theme}", exist_ok=True); open(f"public/themes/{theme}/add.svg", "w").write(svg("-32 -32 64 64", *drawing))
