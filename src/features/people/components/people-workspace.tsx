@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Flame, Plus, Search, UserPlus } from "lucide-react";
+import { Flame, Pencil, Phone, Plus, Search, Trash2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chips } from "@/components/ui/chips";
 import { PageHeader } from "@/components/ui/page-bar";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import type { SwipeAction } from "@/components/ui/swipe";
 import { useUndo } from "@/components/ui/toast";
 import { useCalendarPreferences } from "@/features/settings/hooks/use-calendar-preferences";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
@@ -17,7 +18,7 @@ import { isGiven } from "../lib/tags";
 import { Face } from "./face";
 import { PersonForm } from "./person-form";
 import { PersonView } from "./person-view";
-import { MealSheet } from "./meal-sheet";
+import { MealSheet, withHome } from "./meal-sheet";
 import { PeoplePicker } from "./people-picker";
 import { PersonRow } from "./person-row";
 import { Tag, tagIcon } from "./tag-icon";
@@ -43,6 +44,9 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
   const [isAdding, setAdding] = useState(false);
   /** What is open for a tag: choosing one, putting people on it, or taking them all to a meal. */
   const [tagging, setTagging] = useState<"choose" | "people" | "meal" | null>(null);
+  /** Swiped to a meal from the list. */
+  const [toMeal, setToMeal] = useState<Person | null>(null);
+  const [problem, setProblem] = useState("");
   const offerUndo = useUndo();
   useEffect(() => {
     const read = () => setPlace(placeNow());
@@ -69,7 +73,7 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
     // Everyone who is something to them, or lives with them.
     const ties = people!.filter(o => o.id !== p.id && (p.relations.some(r => r.id === o.id) || (family && o.family === p.family))).map(o => ({ who: { id: o.id, name: o.name }, gender: o.gender, kind: p.relations.find(r => r.id === o.id)?.kind ?? null, together: !!family && o.family === p.family }));
     if (!await change({ action: "remove", id: p.id })) return false;
-    go({}, true);
+    if (place.who) go({}, true);
     if (!p.learning.length && !p.shares) offerUndo(p.name, async () => {
       if (!await change({ action: "save", card: cardOf(p) })) return;
       const back = [...(p.toYou ? [{ who: { id: p.id, name: p.name }, kind: p.toYou, gender: p.gender, together: false }] : []), ...ties.map(tie => ({ of: p.id, ...tie }))];
@@ -78,6 +82,12 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
     });
     return true;
   }
+  /** On a swipe. Whoever is here because you learn or share a plan can't be removed, only changed. */
+  const actionsFor = (p: Person): SwipeAction[] => {
+    const number = p.phone.replace(/[^\d+]/g, "");
+    return [...(number ? [{ label: "Call", icon: Phone, href: `tel:${number}` }] : []), { label: "Shabbos", icon: Flame, onClick: () => setToMeal(p) },
+      p.learning.length || p.shares ? { label: "Edit", icon: Pencil, onClick: () => go({ who: p.id, edit: true }) } : { label: "Remove", icon: Trash2, isDanger: true, onClick: async () => setProblem(await remove(p) ? "" : `${p.name} wasn’t removed. Try again.`) }];
+  };
   if (person && plan && place.edit) return <PersonForm key={person.id} person={person} usedTags={ownTags} onClose={() => go({ who: person.id, meal: place.meal }, true)} onRemove={() => remove(person)}
     onSave={async card => { if (!await change({ action: "save", card })) return false; go({ who: person.id, meal: place.meal }, true); return true; }} />;
   if (person && plan) return <PersonView key={person.id} person={person} directory={directory} plan={plan} onEdit={() => go({ who: person.id, meal: place.meal, edit: true })} onOpen={id => go({ who: id })}
@@ -105,12 +115,14 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
           {!isGiven(tag) && <Button size="sm" variant="secondary" className="flex-1 gap-1.5" onClick={() => setTagging("people")}><UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />{shown.length ? "Add or remove" : "Add people"}</Button>}
           {shown.length > 0 && <Button size="sm" variant="secondary" className="flex-1 gap-1.5" onClick={() => setTagging("meal")}><Flame className="h-4 w-4 shrink-0" aria-hidden="true" />{shown.length > 1 ? "All to a meal" : "Add to a meal"}</Button>}
         </div>}
-        {shown.length ? <Card><ul className="px-4">{shown.map(p => { const t = tag ? undefined : rowTag(p); return <PersonRow key={p.id} person={p} about={whichOne(p, people)} onClick={() => go({ who: p.id })} end={t && <Tag>{t}</Tag>} />; })}</ul></Card>
+        {problem && <p role="alert" className="text-sm font-semibold text-destructive">{problem}</p>}
+        {shown.length ? <Card className="overflow-hidden"><ul className="px-4">{shown.map(p => { const t = tag ? undefined : rowTag(p); return <PersonRow key={p.id} actions={actionsFor(p)} person={p} about={whichOne(p, people)} onClick={() => go({ who: p.id })} end={t && <Tag>{t}</Tag>} />; })}</ul></Card>
           : <p className="py-4 text-sm text-text-muted">{tag && !words ? `Nobody has ${tag} yet.` : "Nobody matches that."}</p>}
       </>}
       {people && tagging === "choose" && <ResponsiveDialog open title="Which tag?" onClose={() => setTagging(null)}><Tags value={[]} used={ownTags} onSet={t => { setTag(t); setWords(""); setTagging("people"); }} /></ResponsiveDialog>}
       {people && tagging === "people" && <TagPeople key={tag} tag={tag} people={people} onClose={() => setTagging(null)} onNew={name => change({ action: "save", card: { ...blank(crypto.randomUUID(), name), tags: [tag] } })} onSet={async (ids, on) => !!await change({ action: "tag", tag, ids, on })} />}
       {plan && tagging === "meal" && <MealSheet people={shown} date={plan.date} meals={plan.meals} onClose={() => setTagging(null)} onDone={directory.load} />}
+      {plan && toMeal && <MealSheet {...withHome(toMeal, people!, families)} date={plan.date} meals={plan.meals} onClose={() => setToMeal(null)} onDone={directory.load} />}
       {isAdding && <NewPerson people={people ?? []} usedTags={ownTags} onClose={() => setAdding(false)} onOpen={id => { setAdding(false); go({ who: id }); }} onSave={async card => !!await change({ action: "save", card })} />}
     </div>
   );

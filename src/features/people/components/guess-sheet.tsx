@@ -6,7 +6,7 @@ import { Chips } from "@/components/ui/chips";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { theirs } from "@/features/shabbos/lib/plan";
 import type { DirectoryState } from "../lib/api";
-import { about, guesses, keyOf, YOU, type Guess } from "../lib/guesses";
+import { guessesFor, keyOf, YOU, type Guess } from "../lib/guesses";
 
 import { firstName, wordFor, type Kind } from "../lib/relations";
 import { PersonRow, Tick } from "./person-row";
@@ -14,7 +14,7 @@ import { PersonRow, Tick } from "./person-row";
 type Answer = Kind | "no";
 /** What follows from what was just said. All of it is ticked, one tap adds it, and a wrong one is unticked and not suggested again. */
 export function GuessSheet({ ids, directory, onClose }: { /** Whose card it is, and anyone just added to it. */ ids: readonly string[]; directory: DirectoryState; onClose: () => void }) {
-  const people = directory.people!, all = about(guesses(people), ids);
+  const people = directory.people!, all = guessesFor(people, ids);
   const [answers, setAnswers] = useState<ReadonlyMap<string, Answer>>(new Map());
   const [state, setState] = useState<"" | "saving" | "failed">("");
   const person = (id: string) => people.find(p => p.id === id)!;
@@ -29,7 +29,7 @@ export function GuessSheet({ ids, directory, onClose }: { /** Whose card it is, 
     if (!next) return setState("failed");
     // One thing leads to another: his father's father is only known once his father is.
     const seen = new Set(all.map(keyOf));
-    if (!about(guesses(next.people), ids).some(g => !seen.has(keyOf(g)))) return onClose();
+    if (!guessesFor(next.people, ids).some(g => !seen.has(keyOf(g)))) return onClose();
     setAnswers(new Map()); setState("");
   }
   const whose = (g: Guess) => g.of === YOU ? "Your" : theirs(firstName(person(g.of).name));

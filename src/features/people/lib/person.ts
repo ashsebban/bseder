@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { dayText } from "../../../lib/date";
+import { kinOf, YOU } from "./guesses";
 import { genderSchema, kindSchema, relationSchema, wordFor, type Gender, type Kind, type Relation } from "./relations";
 import { GIVEN_TAGS, VISIT_TAGS, MAX_TAGS } from "./tags";
 
@@ -55,6 +56,9 @@ export interface Person extends Card {
   toYou: Kind | "";
   gender: Gender;
   apart: string[];
+  /** Who else they are related to, and what they are to you, worked out from everyone's relations. Never saved. */
+  kin: Relation[];
+  kinToYou: Kind | "";
   also: string[];
   learning: Learning[];
   /** Their picture in the app, for someone who joined a chavrusa. */
@@ -77,7 +81,7 @@ export interface Directory { people: Person[]; families: Family[] }
 
 export const blank = (id: string, name: string): Card => ({ id, name, phone: "", address: "", allergies: "", status: "", relationships: "", notes: "", visited: "", photo: "", tags: [] });
 /** Someone with nothing known about them but a name. */
-export const stranger = (id: string, name: string): Person => ({ ...blank(id, name), family: "", relations: [], toYou: "", gender: "", apart: [], also: [], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" });
+export const stranger = (id: string, name: string): Person => ({ ...blank(id, name), family: "", relations: [], toYou: "", gender: "", apart: [], kin: [], kinToYou: "", also: [], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" });
 /** Only the parts someone writes, for sending. */
 export const cardOf = (p: Card): Card => ({ id: p.id, name: p.name, phone: p.phone, address: p.address, allergies: p.allergies, status: p.status, relationships: p.relationships, notes: p.notes, visited: p.visited, photo: p.photo, tags: p.tags });
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -96,7 +100,7 @@ interface Pieces {
  * the name, so it goes with the one person who has it.
  */
 export function directory({ cards, learning, sharing = [], plans, today }: Pieces): Person[] {
-  const all = cards.map(c => ({ person: { ...cardOf(c), family: c.family, relations: c.relations, toYou: c.toYou, gender: c.gender, apart: c.apart, also: [...c.also], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" } as Person, links: new Set(c.chavrusas), account: null as string | null, removed: c.removed }));
+  const all = cards.map(c => ({ person: { ...cardOf(c), family: c.family, relations: c.relations, toYou: c.toYou, gender: c.gender, apart: c.apart, kin: [], kinToYou: "", also: [...c.also], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" } as Person, links: new Set(c.chavrusas), account: null as string | null, removed: c.removed }));
   type Entry = typeof all[number];
   const start = (id: string, name: string) => { const e: Entry = { person: stranger(id, name), links: new Set(), account: null, removed: "" }; all.push(e); return e; };
   const linked = (id: string) => all.find(e => e.links.has(id));
@@ -134,7 +138,12 @@ export function directory({ cards, learning, sharing = [], plans, today }: Piece
   }
   const here = new Set(all.filter(e => !e.removed).map(e => e.person.id));
   for (const e of all) e.person.relations = e.person.relations.filter(r => here.has(r.id));
-  return all.filter(e => !e.removed).map(e => e.person).sort((a, b) => a.name.localeCompare(b.name));
+  const people = all.filter(e => !e.removed).map(e => e.person), kin = kinOf(people);
+  for (const p of people) {
+    p.kin = [...(kin.get(p.id) ?? [])].flatMap(([id, kind]) => id === YOU ? [] : [{ id, kind }]);
+    p.kinToYou = kin.get(YOU)?.get(p.id) ?? "";
+  }
+  return people.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /** "this Shabbos", or the day for a later one. Plans are named by their last day, which on Yom Tov can be any day. */
@@ -154,10 +163,11 @@ export function givenTags(p: Pick<Person, "shares" | "learning" | "last" | "time
 const FIRST = ["Shares your plan", "Chavrusa", "Super host", "Super guest"], LAST = ["Host", "Guest", "Past chavrusa"];
 const rank = (t: string) => FIRST.includes(t) ? 0 : VISIT_TAGS.includes(t) ? 3 : LAST.includes(t) ? 2 : 1;
 /** What they are to you, such as "Brother". It says more than anything else. */
-export const yourWord = (p: Pick<Person, "toYou" | "gender">) => p.toYou ? wordFor(p.toYou, p.gender) : "";
-export const tagsOf = (p: Person) => [...new Set([yourWord(p), ...[...givenTags(p), ...p.tags.filter(t => !p.toYou || t !== "Family")].sort((a, b) => rank(a) - rank(b))])].filter(Boolean);
+export const kindToYou = (p: Pick<Person, "toYou" | "kinToYou">): Kind | "" => p.kinToYou && (!p.toYou || p.toYou === "inlaw") ? p.kinToYou : p.toYou;
+export const yourWord = (p: Pick<Person, "toYou" | "kinToYou" | "gender">) => { const kind = kindToYou(p); return kind && wordFor(kind, p.gender); };
+export const tagsOf = (p: Person) => [...new Set([yourWord(p), ...[...givenTags(p), ...p.tags.filter(t => !kindToYou(p) || t !== "Family")].sort((a, b) => rank(a) - rank(b))])].filter(Boolean);
 /** For narrowing the list down: every relative of yours is Family. */
-export const groupsOf = (p: Person) => [...new Set([...(p.toYou ? ["Family"] : []), ...givenTags(p), ...p.tags])];
+export const groupsOf = (p: Person) => [...new Set([...(kindToYou(p) ? ["Family"] : []), ...givenTags(p), ...p.tags])];
 /** Beside a name in a list, only the first. What to know for a visit is for planning a meal. */
 export const rowTag = (p: Person): string | undefined => tagsOf(p).find(t => !VISIT_TAGS.includes(t));
 /** What to know before cooking for them or making a bed. */

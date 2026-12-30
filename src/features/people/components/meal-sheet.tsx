@@ -9,11 +9,17 @@ import { SegmentedTabs } from "@/components/ui/tabs";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { changePlan } from "@/features/cookbook/lib/api";
 import { headcount, mealIn, theirs, withMeal, type Meal } from "@/features/shabbos/lib/plan";
-import { setParty, type Person } from "../lib/person";
+import { membersOf, setParty, unnamed, type Family, type Person } from "../lib/person";
 import { PersonRow, Tick } from "./person-row";
 import { Stepper } from "./stepper";
 
 interface Props { /** From one person's card, it can be the other way too: eating at theirs. */ host?: Person; /** A family, or everyone with a tag. */ people: readonly Person[]; /** And how many come along who don't have a card. */ more?: number; date: string; meals: Meal[]; onClose: () => void; onDone: () => void }
+
+/** Someone and whoever comes with them, for the sheet. */
+export function withHome(p: Person, people: readonly Person[], families: readonly Family[]) {
+  const home = families.find(f => f.id === p.family), members = home ? membersOf(people, home) : [];
+  return { host: p, people: [p, ...members.filter(m => m.id !== p.id)], more: home ? unnamed(home, members.length) : 0 };
+}
 
 /** Puts people on one of this week's meals, with whoever comes along. */
 export function MealSheet({ host, people: everyone, more = 0, date, meals, onClose, onDone }: Props) {
