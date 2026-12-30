@@ -15,8 +15,8 @@ export default async function CookbookPage() {
   const preferences = await db.userPreferences.findUnique({ where: { userId: current.user.id } });
   return (
     <PageShell>
-      <AppNav pageBar />
-      <PageContainer className="pb-24 md:pb-16"><CookbookWorkspace storageScope={current.user.id} initialPreferences={calendarPreferencesFromUserPreferences(preferences)} /></PageContainer>
+      <div className="print:hidden"><AppNav pageBar /></div>
+      <PageContainer className="pb-24 md:pb-16 print:p-0"><CookbookWorkspace storageScope={current.user.id} initialPreferences={calendarPreferencesFromUserPreferences(preferences)} /></PageContainer>
     </PageShell>
   );
 }

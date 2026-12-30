@@ -324,3 +324,33 @@ test("a lot of dishes: narrowing down, sorting, and back to the same spot", { ti
   await page.getByLabel("Search recipes").fill("book 3");
   await page.getByRole("button", { name: /^Book 3/ }).waitFor();
 });
+
+test("cooking for more people, one step at a time", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn("Rivky");
+  await db.recipe.create({ data: { userId: user.id, data: { ...dish("Honey carrots"), serves: 8, ingredients: ["4 carrots", "1/4 cup honey"], steps: ["Slice the carrots.", "Pour the honey on top."] } } });
+  await page.goto(BASE + "/cookbook");
+  await page.getByRole("button", { name: "Honey carrots", exact: true }).click();
+  await page.getByLabel("Serves").selectOption("16");
+  await page.getByText("Pareve side dish for 16").waitFor();
+  // What goes on the shopping list is for 16 too.
+  await page.getByRole("button", { name: "Add to a Shabbos meal" }).click();
+  await page.getByRole("checkbox", { name: "8 carrots" }).waitFor({ state: "attached" });
+  await page.getByRole("button", { name: "Close" }).click();
+
+  await page.getByRole("button", { name: "Start cooking" }).click();
+  await page.getByRole("checkbox", { name: "½ cup honey" }).check({ force: true });
+  await page.getByRole("button", { name: "Start cooking" }).click();
+  await page.getByText("Slice the carrots.").waitFor();
+  await page.getByRole("button", { name: "Next step" }).click();
+  await page.getByText("Pour the honey on top.").waitFor();
+  assert.match(await page.getByRole("region", { name: "Ingredients in this step" }).textContent(), /½ cup honey$/);
+  // The phone went off and the page loaded again: same step, same number of people.
+  await page.reload();
+  await page.getByText("Step 2 of 2").waitFor();
+  assert.match(await page.getByRole("region", { name: "Ingredients in this step" }).textContent(), /½ cup honey$/);
+  await page.getByRole("button", { name: "All ingredients" }).click();
+  assert.equal(await page.getByRole("checkbox", { name: "½ cup honey" }).isChecked(), true);
+  await page.getByRole("button", { name: "Back to step 2" }).click();
+  await page.getByRole("button", { name: "All done" }).click();
+  await page.getByRole("heading", { name: "Steps" }).waitFor();
+});

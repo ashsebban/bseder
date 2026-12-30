@@ -1,19 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, BookPlus, CalendarPlus, Copy, Pencil, Send } from "lucide-react";
+import { BookOpen, BookPlus, CalendarPlus, CookingPot, Copy, Pencil, Printer, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
 import { cn } from "@/lib/cn";
-import { aboutText, recipeText, type Recipe } from "../lib/recipe";
+import { aboutText, recipeText, scaled, type Recipe } from "../lib/recipe";
 import { CourseArt } from "./course-art";
 import { Maker, SEEN_WORDS, SeenIcon, StarButton } from "./dish-card";
 import { IngredientText, ingredientRow, noteBox, PartTitle, StepRow, titleText } from "./recipe-page";
+import { Servings, writtenFor } from "./servings";
 
-interface Props { recipe: Recipe; isSharing: boolean; /** Their cookbooks it is in. */ inBooks: readonly string[]; onStar: () => void; onBooks: () => void; onBack: () => void; onAdd: () => void; onEdit: () => void; onCopy: () => void; onRemove: () => Promise<boolean> }
+interface Props { recipe: Recipe; isSharing: boolean; /** Their cookbooks it is in. */ inBooks: readonly string[]; times: number; onTimes: (times: number) => void; onCook: () => void; onStar: () => void; onBooks: () => void; onBack: () => void; onAdd: () => void; onEdit: () => void; onCopy: () => void; onRemove: () => Promise<boolean> }
 
-export function RecipeView({ recipe: r, isSharing, inBooks, onStar, onBooks, onBack, onAdd, onEdit, onCopy, onRemove }: Props) {
+export function RecipeView({ recipe, isSharing, inBooks, times, onTimes, onCook, onStar, onBooks, onBack, onAdd, onEdit, onCopy, onRemove }: Props) {
+  /** For as many people as they picked. What they send or print is for that many too. */
+  const r = scaled(recipe, times);
   const [note, setNote] = useState("");
   const [removing, setRemoving] = useState(false);
   async function send() {
@@ -23,30 +26,33 @@ export function RecipeView({ recipe: r, isSharing, inBooks, onStar, onBooks, onB
   }
   return (
     <article className="mx-auto w-full max-w-2xl space-y-3">
-      <PageHeader title={r.title} back={{ label: "Back to the cookbook", onClick: onBack }}>{r.from === "you" && <Button size="sm" variant="ghost" aria-label="Edit recipe" onClick={onEdit}><Pencil className="h-5 w-5" aria-hidden="true" /></Button>}</PageHeader>
-      {r.from === "sample" && <p role="note" className="rounded-2xl border border-line bg-canvas px-4 py-3 text-sm text-text">This is a sample to show how the cookbook works. No one has cooked it yet.</p>}
-      <Card className="overflow-hidden">
-        <CourseArt course={r.course} className="h-32" iconClassName="h-16 w-16" />
-        <div className="space-y-8 p-4 pb-6 sm:p-6">
+      <PageHeader className="print:hidden" title={r.title} back={{ label: "Back to the cookbook", onClick: onBack }}>{r.from === "you" && <Button size="sm" variant="ghost" aria-label="Edit recipe" onClick={onEdit}><Pencil className="h-5 w-5" aria-hidden="true" /></Button>}</PageHeader>
+      {r.from === "sample" && <p role="note" className="print:hidden rounded-2xl border border-line bg-canvas px-4 py-3 text-sm text-text">This is a sample to show how the cookbook works. No one has cooked it yet.</p>}
+      <Card className="overflow-hidden print:rounded-none print:border-0 print:shadow-none">
+        <CourseArt course={r.course} className="h-32 print:hidden" iconClassName="h-16 w-16" />
+        <div className="space-y-8 p-4 pb-6 sm:p-6 print:space-y-5 print:p-0">
           <div>
             <h2 className={cn(titleText, "break-words")}>{r.title}</h2>
             <p className="mt-2 text-base text-text">{aboutText(r)}</p>
-            <div className="mt-3 flex items-center gap-4"><Maker from={r.from} />{r.from === "you" && isSharing && <span className="flex items-center gap-1 text-sm text-text-muted"><SeenIcon seenBy={r.seenBy} /><span aria-hidden="true">{SEEN_WORDS[r.seenBy]}</span></span>}</div>
-            <div className="mt-4 flex gap-2"><StarButton recipe={r} onStar={onStar} /><Button size="sm" variant="secondary" className="min-w-0 flex-1 gap-2" onClick={onBooks}>{inBooks.length ? <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" /> : <BookPlus className="h-4 w-4 shrink-0" aria-hidden="true" />}<span className="truncate">{!inBooks.length ? "Add to a cookbook" : inBooks.length === 1 ? `In ${inBooks[0]}` : `In ${inBooks.length} cookbooks`}</span></Button></div>
-            <Button className="mt-2 w-full gap-2" onClick={onAdd}><CalendarPlus className="h-5 w-5" aria-hidden="true" />Add to a Shabbos meal</Button>
+            <div className="mt-3 flex print:hidden items-center gap-4"><Maker from={r.from} />{r.from === "you" && isSharing && <span className="flex items-center gap-1 text-sm text-text-muted"><SeenIcon seenBy={r.seenBy} /><span aria-hidden="true">{SEEN_WORDS[r.seenBy]}</span></span>}</div>
+            <div className="mt-4 flex gap-2 print:hidden"><StarButton recipe={r} onStar={onStar} /><Button size="sm" variant="secondary" className="min-w-0 flex-1 gap-2" onClick={onBooks}>{inBooks.length ? <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" /> : <BookPlus className="h-4 w-4 shrink-0" aria-hidden="true" />}<span className="truncate">{!inBooks.length ? "Add to a cookbook" : inBooks.length === 1 ? `In ${inBooks[0]}` : `In ${inBooks.length} cookbooks`}</span></Button></div>
+            <Button className="mt-2 w-full gap-2 print:hidden" onClick={onCook}><CookingPot className="h-5 w-5" aria-hidden="true" />Start cooking</Button>
+            <Button variant="secondary" className="mt-2 w-full gap-2 print:hidden" onClick={onAdd}><CalendarPlus className="h-5 w-5" aria-hidden="true" />Add to a Shabbos meal</Button>
           </div>
           <div>
-            <PartTitle>Ingredients</PartTitle>
+            <div className="flex flex-wrap items-center justify-between gap-2"><PartTitle>Ingredients</PartTitle><Servings recipe={recipe} times={times} onTimes={onTimes} /></div>
             <ul className="mt-1 divide-y divide-line/60">{r.ingredients.map((i, n) => <li key={n} className={cn(ingredientRow, "py-2.5 text-text")}><IngredientText text={i} /></li>)}</ul>
           </div>
           <div>
             <PartTitle>Steps</PartTitle>
+            {times !== 1 && <p className="mt-1 text-sm text-text-muted">{writtenFor(recipe)}</p>}
             <ol className="mt-3 space-y-4">{r.steps.map((s, n) => <StepRow key={n} number={n + 1}>{s}</StepRow>)}</ol>
           </div>
           {r.note && <p className={cn(noteBox, "whitespace-pre-line break-words")}>{r.note}</p>}
         </div>
       </Card>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 print:hidden">
+        <Button size="sm" variant="secondary" className="gap-2" onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden="true" />Print</Button>
         <Button size="sm" variant="secondary" className="gap-2" onClick={send}><Send className="h-4 w-4" aria-hidden="true" />Send</Button>
         {r.from !== "you" && <Button size="sm" variant="secondary" className="gap-2" onClick={onCopy}><Copy className="h-4 w-4" aria-hidden="true" />Make my own version</Button>}
         {r.from === "you" && !removing && <Button size="sm" variant="ghost" onClick={() => setRemoving(true)}>Delete</Button>}

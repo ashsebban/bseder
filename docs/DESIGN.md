@@ -77,6 +77,8 @@ Every page follows these, so that learning one teaches you the rest.
   all of it fits on the label in any of them.
 - The cookbook has to work with hundreds of dishes and forty cookbooks. Ways to narrow a list down (`dish-list.tsx`) show up once there are
   enough dishes to need them. The arrow back returns to the dish they were looking at.
+- Cooking a recipe (`cooking-view.tsx`) covers the whole screen: big words, one step at a time, buttons a floury thumb can hit, and the
+  screen stays on. Amounts for more people come from `scale` in `cookbook/lib/ingredient.ts`, which rounds to what can be measured.
 - A private dish is never in a cookbook other people can see. `cookbook/server/kitchen.ts` enforces it, coming in and going out.
 - The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
 - Anything you tap is at least 44px tall on a phone (`min-h-11`).

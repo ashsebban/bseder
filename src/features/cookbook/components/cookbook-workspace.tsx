@@ -10,24 +10,25 @@ import type { CalendarPreferences } from "@/features/settings/types/calendar-pre
 import { nextPlan } from "@/features/shabbos/lib/coming";
 import { loadKitchen, saveBook, saveRecipe, saveStar, type Changed, type Kitchen, type RecipeAction } from "../lib/api";
 import { fits, type BookAction } from "../lib/books";
-import { EVERYTHING, MAX_RECIPES, search, type Recipe } from "../lib/recipe";
+import { EVERYTHING, MAX_RECIPES, scaled, search, type Recipe } from "../lib/recipe";
 import { AddToMeal } from "./add-to-meal";
 import { BookPage } from "./book-page";
 import { BookForm, ChooseDishes, PutInBooks } from "./book-sheets";
 import { AllBooks, BookShelf, FoundBooks, SAMPLE_BOOK, STARRED } from "./book-shelf";
+import { CookingView } from "./cooking-view";
 import { DishList } from "./dish-list";
 import { RecipeForm } from "./recipe-form";
 import { RecipeView } from "./recipe-view";
 
 type Writing = "new" | "edit" | "copy";
 /** Where they are, all of it in the address, so Back and reloading work. */
-interface Place { recipe: string | null; book: string | null; /** Looking at every cookbook. */ all: string | null; write: Writing | null; /** A meal they are picking something for. */ for: string | null }
-const NOWHERE: Place = { recipe: null, book: null, all: null, write: null, for: null };
+interface Place { recipe: string | null; book: string | null; /** Looking at every cookbook. */ all: string | null; /** Cooking the recipe. */ cook: string | null; write: Writing | null; /** A meal they are picking something for. */ for: string | null }
+const NOWHERE: Place = { recipe: null, book: null, all: null, cook: null, write: null, for: null };
 function placeNow(): Place {
   const params = new URLSearchParams(window.location.search), write = params.get("write");
-  return { recipe: params.get("recipe"), book: params.get("book"), all: params.get("all"), for: params.get("for"), write: write === "new" || write === "edit" || write === "copy" ? write : null };
+  return { recipe: params.get("recipe"), book: params.get("book"), all: params.get("all"), cook: params.get("cook"), for: params.get("for"), write: write === "new" || write === "edit" || write === "copy" ? write : null };
 }
-const spotOf = (p: Place) => [p.recipe, p.book, p.all].join("/");
+const spotOf = (p: Place) => [p.recipe, p.book, p.all, p.cook].join("/");
 type Sheet = { kind: "meal" | "books"; recipe: Recipe } | { kind: "new"; recipe?: Recipe } | { kind: "edit" | "choose" };
 
 export function CookbookWorkspace({ storageScope, initialPreferences }: { storageScope: string; initialPreferences: Partial<CalendarPreferences> }) {
@@ -39,6 +40,8 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
   /** Each cookbook starts with everything in it showing. */
   const [filters, setFilters] = useState(EVERYTHING), [bookFilters, setBookFilters] = useState(EVERYTHING);
   const [sheet, setSheet] = useState<Sheet | null>(null);
+  /** Which recipes they are making more or less of, until they leave the page. */
+  const [sizes, setSizes] = useState<Readonly<Record<string, number>>>({});
   const load = () => { setFailed(false); loadKitchen().then(setKitchen, () => setFailed(true)); };
   useEffect(() => {
     const read = () => { setPlace(placeNow()); setSheet(null); };
@@ -54,7 +57,7 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
   useLayoutEffect(() => { if (landing.current !== null) window.scrollTo(0, landing.current); landing.current = null; }, [place]);
   /** Leaving the form takes its place in the history, so Back never opens it again. */
   function go(to: Partial<Place>, isBack = false) {
-    const next = { ...place, write: null, ...to };
+    const next = { ...place, write: null, cook: null, ...to };
     spots.current.set(spotOf(place), window.scrollY);
     landing.current = isBack ? spots.current.get(spotOf(next)) ?? 0 : 0;
     if (next.book !== place.book) setBookFilters(EVERYTHING);
@@ -85,9 +88,12 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
   const all = kitchen?.recipes, books = kitchen?.cookbooks ?? [], isSharing = !!kitchen?.isSharing;
   const mine = books.filter(b => b.from === "you"), book = books.find(b => b.id === place.book), open = all?.find(r => r.id === place.recipe);
   const editBook = (body: BookAction) => change(saveBook(body), ({ id }) => { if (body.action === "add") go({ book: id, recipe: null }); else if (body.action === "remove") go({ book: null }, true); else setSheet(s => s?.kind === "edit" ? null : s); });
-  const close = () => setSheet(null);
+  const close = () => setSheet(null), timesOf = (r: Recipe) => sizes[r.id] ?? 1;
+  const setTimes = (r: Recipe) => (times: number) => setSizes(now => ({ ...now, [r.id]: times }));
+  // Kept the same between renders, because the sheet loads their plan again for a new one.
+  const big = sheet?.kind === "meal" ? sheet.recipe : null, bigTimes = big ? timesOf(big) : 1, made = useMemo(() => big && scaled(big, bigTimes), [big, bigTimes]);
   const sheets = kitchen && sheet && <>
-    {sheet.kind === "meal" && plan && <AddToMeal recipe={sheet.recipe} all={kitchen.recipes} date={plan.date} meals={plan.meals} start={place.for} onClose={close} />}
+    {made && plan && <AddToMeal recipe={made} all={kitchen.recipes} date={plan.date} meals={plan.meals} start={place.for} onClose={close} />}
     {sheet.kind === "books" && open && <PutInBooks recipe={open} books={mine} onSave={editBook} onNew={() => setSheet({ kind: "new", recipe: open })} onClose={close} />}
     {sheet.kind === "new" && <BookForm used={mine.map(b => b.cover)} dish={sheet.recipe} recipes={kitchen.recipes} isSharing={isSharing} onSave={editBook} onClose={close} />}
     {sheet.kind === "edit" && book && <BookForm used={[]} book={book} recipes={kitchen.recipes} isSharing={isSharing} onSave={editBook} onClose={close} />}
@@ -100,7 +106,8 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
       isFull={write !== "edit" && (all?.filter(r => r.from === "you").length ?? 0) >= MAX_RECIPES} isSharing={isSharing} sharedBooks={write === "edit" ? mine.filter(b => b.seenBy === "shared" && b.recipeIds.includes(open!.id)).map(b => b.name) : []}
       onSave={(recipe, seenBy) => save(write === "edit" && open ? { action: "change", id: open.id, recipe, seenBy } : { action: "add", recipe, seenBy })} />
   );
-  if (open) return <><RecipeView key={open.id} recipe={open} isSharing={isSharing} inBooks={mine.filter(b => b.recipeIds.includes(open.id)).map(b => b.name)} onBack={() => go({ recipe: null }, true)} onAdd={() => setSheet({ kind: "meal", recipe: open })} onStar={() => star(open)} onBooks={() => setSheet(mine.length ? { kind: "books", recipe: open } : { kind: "new", recipe: open })} onEdit={() => go({ write: "edit" })} onCopy={() => go({ write: "copy" })} onRemove={() => save({ action: "remove", id: open.id })} />{sheets}</>;
+  if (open && place.cook) return <CookingView key={open.id} recipe={open} storageScope={storageScope} times={timesOf(open)} isPicked={open.id in sizes} onTimes={setTimes(open)} onClose={() => go({}, true)} />;
+  if (open) return <><RecipeView key={open.id} recipe={open} times={timesOf(open)} onTimes={setTimes(open)} onCook={() => go({ cook: "1" })} isSharing={isSharing} inBooks={mine.filter(b => b.recipeIds.includes(open.id)).map(b => b.name)} onBack={() => go({ recipe: null }, true)} onAdd={() => setSheet({ kind: "meal", recipe: open })} onStar={() => star(open)} onBooks={() => setSheet(mine.length ? { kind: "books", recipe: open } : { kind: "new", recipe: open })} onEdit={() => go({ write: "edit" })} onCopy={() => go({ write: "copy" })} onRemove={() => save({ action: "remove", id: open.id })} />{sheets}</>;
   const opened = !all ? null : book ? { book, name: book.name, cover: book.cover, lettering: book.lettering, empty: book.from === "you" ? "A brand new cookbook. What goes in first?" : "Nothing in it yet.", recipes: book.recipeIds.flatMap(id => all.filter(r => r.id === id)) }
     : place.book === STARRED ? { name: "Starred", cover: "stars" as const, lettering: "classic" as const, empty: "Tap the star on any dish to keep it here.", recipes: all.filter(r => r.starred) }
     : place.book === SAMPLE_BOOK ? { name: "Samples", cover: "stripes" as const, lettering: "classic" as const, empty: "", recipes: all.filter(r => r.from === "sample") } : null;

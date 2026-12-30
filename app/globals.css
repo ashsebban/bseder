@@ -431,3 +431,14 @@ html[data-appearance]:is([data-theme="avatiach"],[data-theme="sababa"],[data-the
    In the gallery each city keeps its true proportions (360 wide by 62 or 82 high), sits on the
    ground at most of the card's height, and the sky above continues in the art's own top colour,
    so the card shows the skyline rather than a close-up of one building. */
+
+/* Paper is white in every theme. Dark mode's light words would not show on it. */
+@media print {
+  html:root {
+    --color-canvas: 255 255 255 !important;
+    --color-surface: 255 255 255 !important;
+    --color-text: 0 0 0 !important;
+    --color-text-muted: 64 64 64 !important;
+    --color-info: 0 0 0 !important;
+  }
+}
