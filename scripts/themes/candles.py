@@ -36,7 +36,8 @@ def window(x, night):
         roof, wall, wall2, pane, tree, tree2 = "#A9ABB8", "#EFE6D3", "#E2D7C2", "#AEB2BF", "#AEBB9C", "#C3CDB0"
     else:
         q = random.Random(31)
-        view += [f'<circle cx="{x + q.uniform(-88, 88):.0f}" cy="{q.uniform(-48, 40):.0f}" r="{q.uniform(.6, 1.4):.1f}" fill="#FFF9E8" opacity="{q.uniform(.45, .95):.2f}"/>' for _ in range(34)]
+        spots = [(q.uniform(-88, 88), q.uniform(-48, 40), q.uniform(.6, 1.4), q.uniform(.45, .95)) for _ in range(34)]
+        view += [f'<circle cx="{x + a:.0f}" cy="{b:.0f}" r="{r:.1f}" fill="#FFF9E8" opacity="{o:.2f}"/>' for a, b, r, o in spots if math.hypot(a - 20, b - 13) > 22]  # none on the moon
         view += [f'<circle class="lichter-star" style="animation-delay:-{k * 1.1:.1f}s;--lichter-base:.95" cx="{x + a}" cy="{b}" r="1.9" fill="#FFFBEA" opacity=".95"/>' for k, (a, b) in enumerate(((-24, 18), (22, -40), (68, 20)))]
         view.append(f'<g class="lichter-moon"><g transform="translate(20 21)"><circle cx="{x}" cy="-8" r="34" fill="url(#moonlight)"/><path d="M{x + 5} -21A13.4 13.4 0 1 0 {x + 13} -1A11 11 0 0 1 {x + 5} -21Z" fill="#F4F3FF"/></g></g>')
         roof, wall, wall2, pane, tree, tree2 = "#070A1A", "#171D38", "#11162D", "#FFDC96", "#0C1024", "#121730"
@@ -101,15 +102,20 @@ def runner(night, lit=False):
     return f'<path d="M{MID - 150} {SILL}H{MID + 150}L{MID + 226} {BOTTOM}H{MID - 226}Z" fill="url(#{"runner-lit" if lit else "runner"})"/><path d="{threads}" stroke="{line}" stroke-width=".7" opacity=".28"/><path d="{side(-1, 9)}{side(1, 9)}{side(-1, 17)}{side(1, 17)}" stroke="{line}" stroke-width="1.7" opacity=".85"/>'
 
 def siddur(x, night):
-    """Open by day, while someone davens from it. Closed at night: davening is over, and the candles have burned low."""
-    shadow = f'<ellipse cx="{x}" cy="142" rx="31" ry="4" fill="url(#shadow)"/>'
+    """On the table behind the candlesticks, by the window, where someone stands to daven. Open by day, leaning toward us so its pages show. Closed
+    at night: davening is over, and the candles have burned low."""
+    cover, line, gold = ("#8A4256", "#55222F", "#E8CB94") if not night else ("#7A3346", "#3B1826", "#F0D49C")
     if night:
-        cover, line, gold, page = "#7A3346", "#3B1826", "#F0D49C", "#FFF1D2"
-        return (shadow + f'<path d="M{x - 25} 134.6L{x - 26.6} 141.4H{x + 26.6}L{x + 25} 134.6Z" fill="{line}"/><path d="M{x - 24.4} 134.8L{x - 25.4} 139.8H{x + 25.6}L{x + 24.4} 134.8Z" fill="{page}"/><path d="M{x - 24.8} 136.6H{x + 24.8}M{x - 25} 138.3H{x + 25}" stroke="#CBB48C" stroke-width=".6"/>'
-                f'<path d="M{x - 18} 126.4H{x + 18}Q{x + 19.4} 126.4 {x + 20} 127.6L{x + 25.6} 135.4H{x - 25.6}L{x - 20} 127.6Q{x - 19.4} 126.4 {x - 18} 126.4Z" fill="{cover}" stroke="{line}" stroke-width=".8" stroke-linejoin="round"/>'
-                f'<path d="M{x - 15.6} 128.2H{x + 15.6}L{x + 20} 133.6H{x - 20}Z" fill="none" stroke="{gold}" stroke-width=".9" stroke-linejoin="round"/><path d="M{x - 6} 130.9H{x + 6}" stroke="{gold}" stroke-width="1.5" stroke-linecap="round"/>')
-    a, b, c = "#FFFFFF", "#A09C98", "#8A8F9D"
-    return shadow + f'<path d="M{x - 26} 141L{x - 23} 131Q{x - 11} 128 {x} 131Q{x + 11} 128 {x + 23} 131L{x + 26} 141Q{x + 12} 138 {x} 141.6Q{x - 12} 138 {x - 26} 141Z" fill="{a}" stroke="{c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M{x} 131V141M{x - 18} 133.4q6 -1.4 14 .2M{x - 19} 136q7 -1.4 15 .2M{x + 4} 133.6q8 -1.6 14 -.2M{x + 4} 136.2q8 -1.6 15 -.2" fill="none" stroke="{b}" stroke-width=".9"/>'
+        return (f'<ellipse cx="{x}" cy="121" rx="38" ry="3.6" fill="url(#shadow)"/><path d="M{x - 28} 113L{x - 30} 121H{x + 30}L{x + 28} 113Z" fill="{line}"/><path d="M{x - 27.6} 113L{x - 28.8} 119.4H{x + 29}L{x + 27.6} 113Z" fill="#FFF1D2"/><path d="M{x - 28} 115.2H{x + 28}M{x - 28.4} 117.3H{x + 28.4}" stroke="#CBB48C" stroke-width=".6"/>'
+                f'<path d="M{x - 21} 104.6H{x + 21}Q{x + 22.6} 104.6 {x + 23.2} 106L{x + 29} 113.8H{x - 29}L{x - 23.2} 106Q{x - 22.6} 104.6 {x - 21} 104.6Z" fill="{cover}" stroke="{line}" stroke-width=".8" stroke-linejoin="round"/>'
+                f'<path d="M{x - 18.4} 106.4H{x + 18.4}L{x + 22.8} 112H{x - 22.8}Z" fill="none" stroke="{gold}" stroke-width=".9" stroke-linejoin="round"/><path d="M{x - 7} 109.2H{x + 7}" stroke="{gold}" stroke-width="1.6" stroke-linecap="round"/>')
+    page = lambda m: f"M{x} 100.4C{x + m * 7} 96.6 {x + m * 20} 96.4 {x + m * 28} 98.6L{x + m * 33} 119C{x + m * 22} 116.6 {x + m * 9} 117 {x} 120.4Z"
+    # Hebrew starts on the right, so the short line of a page ends early on its left.
+    row = lambda y, a, b: f"M{x + a:.1f} {y - abs(a) * .05:.1f}Q{x + (a + b) / 2:.1f} {y - 2:.1f} {x + b:.1f} {y - abs(b) * .05:.1f}"
+    text = "".join(row(y, -24 - k * .8, -4.6 - k * .5) + row(y, 4.6 + k * .5, 24 + k * .8) if k != 3 else row(y, -18, -6.1) + row(y, 14, 26.4) for k, y in ((i, 104.6 + i * 2.7) for i in range(5)))
+    return (f'<ellipse cx="{x}" cy="121.6" rx="42" ry="3.6" fill="url(#shadow)"/><path d="M{x - 30.4} 97.4Q{x} 95.6 {x + 30.4} 97.4L{x + 36} 121.4Q{x} 122.8 {x - 36} 121.4Z" fill="{cover}" stroke="{line}" stroke-width=".9" stroke-linejoin="round"/>'
+            f'<path d="{page(-1)}{page(1)}" fill="#FFFDF4" stroke="#B9A88C" stroke-width=".8" stroke-linejoin="round"/><path d="{text}" fill="none" stroke="#7D7468" stroke-width="1" stroke-linecap="round" opacity=".8"/>'
+            f'<path d="M{x - 3.4} 99.6V120.2L{x} 120.6L{x + 3.4} 120.2V99.6L{x} 100.6Z" fill="#CDBD9F" opacity=".32"/><path d="M{x} 100.4V120.4" stroke="#B9A88C" stroke-width=".8"/><path d="M{x + 1.4} 100V123.4L{x + 2.6} 122.2L{x + 3.8} 123.4V101" fill="{gold}" opacity=".95"/>')
 
 def flowers(x, night, size=.86):
     return f'<g transform="translate({x} 116) scale({size})"><ellipse cy="13" rx="26" ry="4" fill="url(#shadow)"/>{FLOWERS}</g>'
@@ -156,7 +162,7 @@ def picture(night):
     else: room = [wall(night), *sides, lit(f'<ellipse cx="{MID}" cy="-24" rx="560" ry="230" fill="url(#room)"/>'), window(MID, night), curtains(MID, ("#2A3049", "#1F243A", "#3A405B", "#6A6F85")),
                   lit(curtains(MID, ("#D9C3B4", "#AE96A0", "#FFF3D6", "#F1DDB4"))), table, runner(night), lit(f'<ellipse cx="{MID}" cy="126" rx="430" ry="46" fill="url(#pool)"/>' + runner(night, True))]
     d, plate = tray(night); defs.append(d)
-    room += [f'<g transform="translate(-52 -35.5) scale(1.25)">{siddur(214, night)}</g>', "" if night else matches(560), flowers(622, night, .8), plate]
+    room += [siddur(MID, night), "" if night else matches(222), flowers(622, night, .8), plate]
     room += [candle(x, 9 + i if night else 22, i, night) for i, x in enumerate(CANDLES)]
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{LEFT} -64.285714 7800 214.285714" preserveAspectRatio="xMidYMid slice"><defs>{"".join(defs)}</defs>{"".join(room)}</svg>\n'
 
