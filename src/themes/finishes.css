@@ -5,7 +5,7 @@
 
    A `.theme-sample` shows another design inside a page, as the theme builder does. It carries the same names as <html> does, so
    every rule starts at either one. `:not(.theme-sample:not(…) *)` keeps the page's own design out of the samples. */
-.theme-sample { --button-image: initial; --button-lines: initial; --bar: initial; --bar-up: initial; }
+.theme-sample { --add-color: initial; --add-image: initial; --add-line: initial; --add-edge: initial; --add-shape: initial; --radius-md: initial; --radius-lg: initial; --radius-xl: initial; --radius-2xl: initial; --radius-3xl: initial; --button-image: initial; --button-lines: initial; --bar: initial; --bar-up: initial; }
 
 /* ---------- Buttons ---------- */
 :is(html,.theme-sample)[data-button="gradient"] { --button-image: linear-gradient(125deg, var(--main-stops)); }
@@ -24,6 +24,33 @@
 :is(html,.theme-sample)[data-add="second"][data-appearance][data-theme] .beseder-add:not(.theme-sample:not([data-add="second"]) *) { background-color: rgb(var(--color-nav-solid)); background-image: linear-gradient(135deg, var(--second-stops)); color: rgb(var(--color-nav-foreground)); }
 :is(html,.theme-sample)[data-add="ring"][data-appearance][data-theme] .beseder-add:not(.theme-sample:not([data-add="ring"]) *):not(:focus-visible) { box-shadow: inset 0 0 0 3px var(--rind), inset 0 0 0 5px var(--rind-pale), 0 6px 16px rgb(var(--color-shadow) / .22); }
 
+:is(html,.theme-sample)[data-add="halo"][data-appearance][data-theme] .beseder-add:not(.theme-sample:not([data-add="halo"]) *):not(:focus-visible) { box-shadow: 0 0 0 3px rgb(var(--color-surface)), 0 0 0 5.5px var(--rind), 0 6px 16px rgb(var(--color-shadow) / .22); }
+:is(html,.theme-sample)[data-add="blend"] { --add-image: radial-gradient(circle at 100% 100%, var(--rind), transparent 54%); }
+:is(html,.theme-sample)[data-add="blend"][data-appearance][data-theme] .beseder-add:not(.theme-sample:not([data-add="blend"]) *) { background-image: var(--add-image); }
+:is(html,.theme-sample)[data-add="pale"] { --add-color: rgb(var(--color-surface)); --add-image: none; --add-edge: rgb(var(--color-brand-text)); }
+:is(html,.theme-sample)[data-add="pale"][data-appearance][data-theme] .beseder-add:not(.theme-sample:not([data-add="pale"]) *) { background-color: var(--add-color); background-image: none; color: rgb(var(--color-text)); &:not(:focus-visible) { box-shadow: inset 0 0 0 2px var(--add-edge), 0 6px 16px rgb(var(--color-shadow) / .22); } }
+
+/* Its shape. The first four are corners, so every line above follows them. */
+:is(html,.theme-sample)[data-shape="circle"] .beseder-add:not(.theme-sample:not([data-shape="circle"]) *) { border-radius: 50%; }
+:is(html,.theme-sample)[data-shape="arch"] .beseder-add:not(.theme-sample:not([data-shape="arch"]) *) { border-radius: 50% 50% 18% 18%; }
+:is(html,.theme-sample)[data-shape="leaf"] .beseder-add:not(.theme-sample:not([data-shape="leaf"]) *) { border-radius: 60% 12%; }
+:is(html,.theme-sample)[data-shape="diamond"] .beseder-add:not(.theme-sample:not([data-shape="diamond"]) *) { border-radius: 22%; rotate: 45deg; scale: .84; > svg { rotate: -45deg; scale: 1.15; } }
+/* These two are cut out, and a cut takes shadows with it. So the button is empty, and its color and its edge are two layers inside. */
+:is(html,.theme-sample)[data-shape="flower"] { --add-shape: url("/themes/shapes/flower.svg"); }
+:is(html,.theme-sample)[data-shape="star"] { --add-shape: url("/themes/shapes/star.svg"); }
+:is(html,.theme-sample)[data-add="second"] { --add-color: rgb(var(--color-nav-solid)); --add-image: linear-gradient(135deg, var(--second-stops)); }
+:is(html,.theme-sample):is([data-add="ring"],[data-add="halo"]) { --add-edge: var(--rind); }
+:is(html,.theme-sample):is([data-shape="flower"],[data-shape="star"])[data-appearance][data-theme] .beseder-add:not(.theme-sample:not([data-shape="flower"],[data-shape="star"]) *) {
+  isolation: isolate; background: none; width: 4.25rem; height: 4.25rem;
+  &:not(:focus-visible) { box-shadow: none; filter: drop-shadow(0 4px 6px rgb(var(--color-shadow) / .3)); }
+  &::before, &::after { content: ""; position: absolute; z-index: -1; inset: 0; mask: var(--add-shape) center / contain no-repeat; background: var(--add-image, var(--button-image, none)) var(--add-color, rgb(var(--color-brand))); }
+  &::before { background: var(--add-edge, none); }
+  &::after { scale: var(--add-inner, 1); }
+  > svg { width: 1.6rem; height: 1.6rem; }
+}
+:is(html,.theme-sample):is([data-add="ring"],[data-add="halo"],[data-add="pale"]):is([data-shape="flower"],[data-shape="star"]) .beseder-add:not(.theme-sample:not([data-add="ring"],[data-add="halo"],[data-add="pale"]) *) { --add-inner: .87; }
+.theme-sample:is([data-shape="flower"],[data-shape="star"])[data-appearance][data-theme] .beseder-add { position: relative; width: 3.1rem; height: 3.1rem; }
+
 /* ---------- The second color where it fills something ---------- */
 :where(:is(html,.theme-sample)[data-fill="gradient"]) :where(.bg-progress,.bg-success):where(:not(.theme-sample:not([data-fill="gradient"]) *)) { background-image: linear-gradient(90deg, var(--second-stops)); }
 :where(:is(html,.theme-sample)[data-fill="gradient"]) :where(.bg-success:is(.border-success,.text-onSuccess)):where(:not(.theme-sample:not([data-fill="gradient"]) *)) { background-image: var(--check-image, linear-gradient(90deg, var(--second-stops))); }
@@ -35,12 +62,22 @@
 :is(html,.theme-sample)[data-bar="blend"] { --bar: linear-gradient(90deg, var(--rind-pale), rgb(var(--color-nav-solid)) 40%, rgb(var(--color-brand))); --bar-up: linear-gradient(180deg, var(--rind-pale), rgb(var(--color-nav-solid)) 35%, rgb(var(--color-brand))); }
 :is(html,.theme-sample)[data-bar="stripes"] { --bar: repeating-linear-gradient(125deg, transparent 0 6px, rgb(var(--color-surface) / .38) 6px 12px); --bar-up: var(--bar); }
 :is(html,.theme-sample)[data-bar="rind"] { --bar: linear-gradient(0deg, var(--rind) 0 30%, var(--rind-pale) 30% 42%, rgb(var(--color-brand)) 42%); --bar-up: linear-gradient(0deg, var(--rind) 0 5px, var(--rind-pale) 5px 7.5px, rgb(var(--color-brand)) 7.5px); }
+:is(html,.theme-sample)[data-bar="twist"] { --bar: repeating-linear-gradient(120deg, rgb(var(--color-brand)) 0 7px, var(--rind-pale) 7px 9px, var(--rind) 9px 15px, var(--rind-pale) 15px 17px); --bar-up: var(--bar); }
+:is(html,.theme-sample)[data-bar="shine"] { --bar: linear-gradient(180deg, transparent 8%, rgb(255 255 255 / .6) 30%, transparent 52%, rgb(0 0 0 / .14)); --bar-up: linear-gradient(90deg, transparent 8%, rgb(255 255 255 / .45) 30%, transparent 55%, rgb(0 0 0 / .12)); }
 :is(html,.theme-sample)[data-bar="picture"] { --bar: var(--bar-picture) left center / auto 100% repeat-x; }
-:is(html,.theme-sample)[data-bar][data-appearance][data-color-roles] .theme-bar-fill:not(.theme-sample:not([data-bar]) *) { background: var(--bar) rgb(var(--color-progress-solid)); }
-:is(html,.theme-sample):is([data-bar="blend"],[data-bar="stripes"],[data-bar="rind"])[data-appearance] .theme-week-day-column .bg-success { background: var(--bar-up) rgb(var(--color-progress-solid)); }
+:is(html,.theme-sample)[data-bar][data-appearance][data-color-roles] .theme-bar-fill:not(.theme-sample:not([data-bar]) *) { background: var(--bar, none) rgb(var(--color-progress-solid)); }
+:is(html,.theme-sample):is([data-bar="blend"],[data-bar="stripes"],[data-bar="rind"],[data-bar="twist"],[data-bar="shine"])[data-appearance] .theme-week-day-column .bg-success { background: var(--bar-up) rgb(var(--color-progress-solid)); }
+
+:is(html,.theme-sample)[data-bar="glow"][data-appearance] .theme-bar-fill:not(.theme-bar-empty,.theme-sample:not([data-bar="glow"]) *) { box-shadow: 0 0 9px 1px rgb(var(--color-progress-solid) / .75); }
+/* Beads and blocks are cut out of the bar, the empty part too, so what is left can be counted. */
+:is(html,.theme-sample)[data-bar="beads"][data-appearance] .theme-bar:not(.theme-sample:not([data-bar="beads"]) *) { mask: radial-gradient(circle closest-side, rgb(0 0 0) 92%, transparent) left / var(--bead, 13px) 100% round no-repeat; border-radius: 0; }
+:is(html,.theme-sample)[data-bar="steps"][data-appearance] .theme-bar:not(.theme-sample:not([data-bar="steps"]) *) { mask: linear-gradient(90deg, rgb(0 0 0) calc(100% - 3px), transparent 0) left / 20px 100% round no-repeat; border-radius: 2px; }
 
 /* Thin bars get a little thicker when there is something to see on them. */
 :is(html,.theme-sample):is([data-bar],[data-tip])[data-appearance] .theme-bar { height: 8px; }
+:is(html,.theme-sample):is([data-bar="beads"],[data-bar="twist"],[data-bar="shine"])[data-appearance] .theme-bar:not(.theme-sample:not([data-bar="beads"],[data-bar="twist"],[data-bar="shine"]) *) { height: 10px; }
+:is(html,.theme-sample)[data-size="slim"][data-appearance][data-theme] .theme-bar:not(.theme-sample:not([data-size="slim"]) *) { height: 4px; --bead: 8px; }
+:is(html,.theme-sample)[data-size="thick"][data-appearance][data-theme] .theme-bar:not(.theme-sample:not([data-size="thick"]) *) { height: 14px; --bead: 18px; }
 /* A picture at the end of the bar: tip.svg. */
 :is(html,.theme-sample)[data-tip][data-appearance] .theme-bar-fill:not(.theme-bar-empty) { position: relative; }
 :is(html,.theme-sample)[data-tip][data-appearance] .theme-bar-fill:not(.theme-bar-empty)::after {
@@ -54,6 +91,10 @@
 /* ---------- Cards ---------- */
 :is(html,.theme-sample)[data-card="fade"][data-appearance] :is(.rounded-xl,.rounded-2xl).border:is(.bg-white,.bg-surface):not(.theme-sample:not([data-card="fade"]) *) { background-image: linear-gradient(155deg, rgb(var(--color-surface)) 25%, rgb(var(--color-brand-soft) / .6)); .theme-progress-hero { background: transparent; } }
 :is(html,.theme-sample)[data-card="edge"][data-appearance] :is(.rounded-xl,.rounded-2xl).border:is(.bg-white,.bg-surface):not(.theme-sample:not([data-card="edge"]) *) { border-color: color-mix(in srgb, var(--rind) 65%, rgb(var(--color-surface))); border-width: 1.5px; }
+
+/* ---------- Corners ---------- The sizes that rounded-md to rounded-3xl use, in tailwind.config.ts. */
+:is(html,.theme-sample)[data-corners="round"] { --radius-md: .625rem; --radius-lg: 1rem; --radius-xl: 1.5rem; --radius-2xl: 2rem; --radius-3xl: 2.5rem; }
+:is(html,.theme-sample)[data-corners="square"] { --radius-md: 2px; --radius-lg: 3px; --radius-xl: 4px; --radius-2xl: 6px; --radius-3xl: 8px; }
 
 /* ---------- The page ---------- */
 :is(html,.theme-sample)[data-page="glow"][data-appearance]:not([data-blend]) .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="glow"]) *) { background-image: radial-gradient(ellipse 100% 440px at 50% 0, var(--page-glow, transparent), transparent); }

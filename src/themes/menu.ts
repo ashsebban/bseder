@@ -29,6 +29,19 @@ export const FINISHES = {
     same: "Like the other buttons.",
     second: "The second color.",
     ring: "A ring of the second color around it.",
+    halo: "A thin line of the second color around it, with a gap between.",
+    blend: "The second color shining from one corner.",
+    pale: "The color of a card, with a line of the main color around it.",
+  },
+  /** The outline of the +. */
+  shape: {
+    soft: "A square with soft corners.",
+    circle: "Round.",
+    arch: "Round on top, like a window or the luchos.",
+    leaf: "Two round corners and two pointed ones.",
+    diamond: "A square standing on its corner.",
+    flower: "Eight petals.",
+    star: "Six points, a Magen David.",
   },
   /** The second color wherever it fills something: the menu, progress, done and holidays. */
   fill: {
@@ -41,7 +54,18 @@ export const FINISHES = {
     blend: "From the second color into the main one.",
     stripes: "Slanted stripes in two shades.",
     rind: "The main color, with a stripe of the second under it.",
+    twist: "Strands of both colors, like a Havdalah candle.",
+    shine: "Polished, with light along the top.",
+    glow: "A soft light around it.",
+    beads: "A string of round beads that fills in.",
+    steps: "Little blocks with gaps between.",
     picture: "A drawing that repeats: bar-light.svg and bar-dark.svg in the theme's pictures.",
+  },
+  /** How thick the progress bars are. */
+  size: {
+    regular: "As thick as its style needs.",
+    slim: "A thin line.",
+    thick: "Twice as thick.",
   },
   /** The checkmark on something done. */
   tick: {
@@ -52,6 +76,12 @@ export const FINISHES = {
     plain: "One color.",
     fade: "A little of the main color toward one corner.",
     edge: "A thin line of the second color around it.",
+  },
+  /** On cards, buttons and boxes, all together. */
+  corners: {
+    soft: "A little round.",
+    round: "Very round.",
+    square: "Nearly square.",
   },
   /** Behind the cards. */
   page: {

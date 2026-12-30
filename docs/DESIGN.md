@@ -88,7 +88,8 @@ minyan time you tap to choose, it is something you do.
 
 1. **Palette:** its colors for day and for night. Page, card, text, `main` and `second`.
 2. **Layout, 1 to 5:** where the colors go. One color, two colors, colored page, colored cards, or swapped.
-3. **Finishes:** how things are painted. `button`, `add` (the +), `fill`, `bar`, `tick`, `card` and `page`.
+3. **Finishes:** how things are painted. `button`, `add` (the color of the +), `shape` (its outline), `fill`, `bar`, `size` (how thick
+   bars are), `tick`, `card`, `corners` and `page`.
 
 The layouts and finishes are listed, with what each one does, in `src/themes/menu.ts`. This is all of Avatiach:
 

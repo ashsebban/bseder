@@ -92,6 +92,9 @@ const stops = (all: readonly string[]) => `${all[0]},${all[1]} 50%,${all[2]}`;
 /** Across the page from corner to corner, with a soft pool of the last color near the top and of the first near the bottom. */
 const blendImage = (colors: Blend) => `radial-gradient(ellipse at 15% 25%,${colors.at(-1)}CC,transparent 48%),radial-gradient(ellipse at 85% 65%,${colors[0]}CC,transparent 50%),linear-gradient(160deg,${colors.join()})`;
 
+/** The choices for the + and the bars that use the second color as a line or a strand. */
+const EDGED = ["ring", "halo", "blend", "rind", "twist"];
+
 /** Turns a form into what the app paints. The second part tries it another way, without touching the form. */
 export function build(form: Form, tryOut: TryOut = {}): Theme {
   const f = { ...form, ...tryOut }, home = f.layout === form.layout;
@@ -111,7 +114,7 @@ export function build(form: Form, tryOut: TryOut = {}): Theme {
     const touches: Touches = {
       ...((f.button === "gradient" || f.button === "shine" || f.bar === "stripes" || mainShades) && { "--main-stops": stops(mainShades ?? (f.button === "shine" ? band : (all: string[]) => all)(shades(t.primary, t["on-primary"]))) }),
       ...(l.second && (gradient || f.tick === "shine" || f.bar === "stripes") && { "--second-stops": stops(ribbon) }),
-      ...((f.button === "rind" || f.button === "frame" || f.add === "ring" || f.bar === "rind" || f.bar === "blend" || f.card === "edge") && { "--rind": home && p.bars && p.bars !== "main" ? p.bars : rind, "--rind-pale": secondShades?.[2] ?? shift(l.second ?? l.main, dark ? 0.06 : 0.1) }),
+      ...((f.button === "rind" || f.button === "frame" || EDGED.includes(f.add ?? "") || EDGED.includes(f.bar ?? "") || f.card === "edge") && { "--rind": home && p.bars && p.bars !== "main" ? p.bars : rind, "--rind-pale": secondShades?.[2] ?? shift(l.second ?? l.main, dark ? 0.06 : 0.1) }),
       // A white checkmark disappears on the light end of a gradient, so that circle is one plain color.
       ...(gradient && onto(t["success-solid"], p.text) === "#FFFFFF" && { "--check-image": "none" }),
       ...(tile && { "--know-tile": tile.background, "--know-tile-ink": tile.picture }),

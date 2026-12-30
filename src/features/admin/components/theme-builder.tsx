@@ -13,7 +13,7 @@ import { build, type Blend, type Color, type Form } from "../../../themes/define
 import { FINISHES, LAYOUTS, PARTS, plain, type Layout, type TryOut } from "../../../themes/menu";
 import { closeBuilder } from "../lib/builder-open";
 
-const TABS = { theme: "Theme", layout: "Layout", button: "Buttons", add: "+ button", bar: "Progress bars", tick: "Checkmarks", fill: "Second color", card: "Cards", page: "Page", blend: "Blend" } as const;
+const TABS = { theme: "Theme", layout: "Layout", button: "Buttons", add: "+ button", shape: "+ shape", bar: "Progress bars", size: "Bar size", tick: "Checkmarks", fill: "Second color", card: "Cards", corners: "Corners", page: "Page", blend: "Blend" } as const;
 type Tab = keyof typeof TABS;
 /** Every page has its own header, and the builder with it, so what was open is kept here. */
 let lastTab: Tab = "theme";
@@ -118,16 +118,17 @@ function Sample({ form, tryOut, dark, part }: { form: Form; tryOut: TryOut; dark
   const { names, values } = useMemo(() => designOf(build(form, tryOut), dark), [form, key, dark]);
   const style = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, value ?? "initial"])) as CSSProperties;
   const scene = part === "button" ? <span className="theme-active flex h-9 w-16 items-center justify-center rounded-lg text-xs font-bold">Save</span>
-    : part === "add" ? <span className={cn("beseder-add flex h-11 w-11 items-center justify-center rounded-2xl", "theme-active")}><Plus className="h-6 w-6" /></span>
-    : part === "bar" ? <span className="w-full px-2"><ProgressBar className="h-2" percent={65} /></span>
+    : part === "add" || part === "shape" ? <span className={cn("beseder-add flex h-11 w-11 items-center justify-center rounded-2xl", "theme-active")}><Plus className="h-6 w-6" /></span>
+    : part === "bar" || part === "size" ? <span className="w-full px-2"><ProgressBar className="h-2" percent={65} /></span>
     : part === "tick" ? <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-success bg-success text-onSuccess"><Check className="h-4 w-4" strokeWidth={3} /></span>
     : part === "fill" ? <span className="h-7 w-16 rounded-lg bg-progress" />
     : part === "card" ? <span className="block h-11 w-16 rounded-xl border border-line bg-surface" />
+    : part === "corners" ? <span className="flex h-12 w-16 items-end rounded-xl border border-line bg-surface p-1.5"><span className="theme-active h-5 w-full rounded-lg" /></span>
     : part === "layout" || part === "blend" ? <span className="flex w-full flex-col gap-1 px-1.5"><span className="theme-active h-3 w-8 rounded" /><span className="flex flex-col gap-1.5 rounded-lg border border-line bg-surface p-1.5"><span className="h-1 w-10 rounded bg-text/70" /><ProgressBar className="!h-1" percent={60} /></span></span>
     : null;
   return (
     <span aria-hidden="true" {...names} data-tip={undefined} style={style} className="theme-sample block h-full overflow-hidden rounded-lg">
-      <span className="theme-sample-blend block h-full"><span className={cn("flex h-full !min-h-0 items-center justify-center", part === "page" || part === "layout" || part === "blend" || part === "card" ? "min-h-screen bg-canvas" : "bg-surface")}>{scene}</span></span>
+      <span className="theme-sample-blend block h-full"><span className={cn("flex h-full !min-h-0 items-center justify-center", part === "page" || part === "layout" || part === "blend" || part === "card" || part === "corners" ? "min-h-screen bg-canvas" : "bg-surface")}>{scene}</span></span>
     </span>
   );
 }
