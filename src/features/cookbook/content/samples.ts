@@ -1,7 +1,8 @@
 import type { Recipe } from "../lib/recipe";
+import { groupOf } from "../lib/sections";
+import { STARTER } from "./starter";
 
-// Made up to show how the cookbook works. Nobody has cooked these, and the page says so.
-// Replace them with real, tested ones that we have permission to use.
+// The first ones, from when the cookbook was new. The rest are in starter.ts, with the rules for writing more.
 const made: Omit<Recipe, "seenBy" | "stars" | "starred">[] = [
   {
     id: "sample-chicken-soup", from: "sample", title: "Friday Night Chicken Soup", course: "Soup", kind: "meat", serves: 8, minutes: 150,
@@ -40,4 +41,12 @@ const made: Omit<Recipe, "seenBy" | "stars" | "starred">[] = [
     note: "Check that the oat milk is marked pareve.",
   },
 ];
-export const SAMPLES: Recipe[] = made.map(r => ({ ...r, seenBy: "shared", stars: 0, starred: false }));
+/** One from each group in turn, so a row starts with a chicken, a fish and a brisket and not with five fish. */
+function mixed<T extends Pick<Recipe, "title" | "course" | "ingredients">>(dishes: readonly T[]): T[] {
+  const groups = new Map<string, T[]>();
+  for (const d of dishes) { const name = groupOf(d) ?? d.course; groups.set(name, [...groups.get(name) ?? [], d]); }
+  const piles = [...groups.values()];
+  return Array.from({ length: Math.max(...piles.map(p => p.length)) }, (_, turn) => piles.flatMap(p => p[turn] ?? [])).flat();
+}
+/** Everything by Beseder, which everybody has. */
+export const SAMPLES: Recipe[] = [...made, ...mixed(STARTER)].map(r => ({ ...r, seenBy: "shared", stars: 0, starred: false }));

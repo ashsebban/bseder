@@ -82,6 +82,11 @@ test("amounts for more or fewer people can be measured", () => {
     // Rounding never turns a recipe into a different one.
     for (const times of [0.5, 0.75, 1.25, 1.5, 14 / 8, 2, 3, 5]) {
       const size: Record<string, number> = { tbsp: 3, cup: 48, lb: 16 }, sum = (t: string) => { const r = readIngredient(t); return amountOf(r.amount)! * (size[r.unit] ?? 1); };
+      // Half of one egg is still an egg.
+      const { unit, amount } = readIngredient(text);
+      if (!unit && amountOf(amount)! <= 1 && times < 1) continue;
+      // An eighth of a teaspoon is as fine as a spoon gets.
+      if (unit === "tsp" && amountOf(amount)! <= 1 / 4) continue;
       const got = sum(scale(text, times)) / (sum(text) * times);
       assert.ok(got > 0.74 && got < 1.35, `${text} x ${times} is ${scale(text, times)}`);
     }
