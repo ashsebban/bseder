@@ -1,21 +1,23 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { DoorOpen, Plus } from "lucide-react";
+import { DoorOpen, MessageCircle, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Face } from "@/features/people/components/face";
 import { PeoplePicker } from "@/features/people/components/people-picker";
 import { Stepper } from "@/features/people/components/stepper";
 import { useDirectory } from "@/features/people/lib/api";
-import { blank, partyOf, personFor, setParty, stranger, visitNote } from "@/features/people/lib/person";
+import { blank, partyOf, personFor, setParty, stranger, visitNote, type Person } from "@/features/people/lib/person";
+import { inviteLink } from "@/features/people/lib/invite";
+import { firstName } from "@/features/people/lib/relations";
 import { headcount, type Invited } from "../lib/plan";
 
-interface Props { mealId: string; guests: Invited[]; fresh: ReadonlySet<string>; onChange: (guests: Invited[]) => void; /** They are eating at someone's house instead. */ onHost: (host: { id: string; name: string }) => void; onRemove: (id: string) => void }
+interface Props { mealId: string; /** "Friday night" */ label: string; guests: Invited[]; fresh: ReadonlySet<string>; onChange: (guests: Invited[]) => void; /** They are eating at someone's house instead. */ onHost: (host: { id: string; name: string }) => void; onRemove: (id: string) => void }
 const MOST = 60;
 const spot = "flex w-[60px] shrink-0 flex-col items-center gap-1 rounded-lg text-xs font-medium text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
 /** Who's coming to a meal: faces in a row, and + to change it. They come from People, and what is written about them stays there. */
-export function MealGuests({ mealId, guests, fresh, onChange, onHost, onRemove }: Props) {
+export function MealGuests({ mealId, label, guests, fresh, onChange, onHost, onRemove }: Props) {
   const router = useRouter();
   const { people, families, failed, load, change } = useDirectory();
   const [isPicking, setPicking] = useState(false);
@@ -25,6 +27,9 @@ export function MealGuests({ mealId, guests, fresh, onChange, onHost, onRemove }
   const personOf = (id: string) => personFor(people ?? [], id);
   const open = guests.find(g => g.id === openId), about = open && personOf(open.id);
   const total = headcount(guests);
+  /** What the menu has to work around, right above it. */
+  const diet = (p: Person) => ["Vegetarian", "Gluten free"].filter(t => p.tags.includes(t)).join(", ").toLowerCase();
+  const eats = guests.flatMap(g => { const p = personOf(g.id); return p && (p.allergies || diet(p)) ? [p] : []; });
   // Someone typed a moment ago isn't in People until the plan is saved. They still belong in the list.
   const everyone = people && [...people, ...guests.filter(g => !personOf(g.id)).map(g => stranger(g.id, g.name))];
   const close = () => { setOpenId(null); setProblem(""); };
@@ -48,10 +53,11 @@ export function MealGuests({ mealId, guests, fresh, onChange, onHost, onRemove }
           </button>;
         })}
       </div>
+      {eats.length > 0 && <ul aria-label="What to know" className="mt-2 space-y-0.5 text-sm">{eats.map(p => <li key={p.id} className="break-words text-text-muted"><span className="font-semibold text-text">{firstName(p.name)}</span> {p.allergies && <span className="font-semibold text-destructive">allergic: {p.allergies}</span>}{p.allergies && diet(p) && ", "}{diet(p)}</li>)}</ul>}
       {isPicking && <PeoplePicker title="Who’s coming?" people={everyone} families={families} failed={failed} onRetry={load} onClose={() => setPicking(false)}
         onNew={name => { if (guests.length < MOST) onChange([...guests, { id: crypto.randomUUID(), name }]); }}
         party={{ done: total ? `Done, ${total} ${total === 1 ? "guest" : "guests"}` : "Done", of: household => partyOf(guests, household), onSet: (household, chosen, kids) => { const next = setParty(guests, household, chosen, kids); if (next.length <= MOST) onChange(next); } }} />}
-      {isGoing && <PeoplePicker title="Where are you eating?" people={people} failed={failed} onRetry={load} isHosts onClose={() => setGoing(false)} onPick={p => onHost({ id: p.id, name: p.name })} onNew={name => onHost({ id: crypto.randomUUID(), name })} />}
+      {isGoing && <PeoplePicker title="Where are you eating?" people={people} families={families} failed={failed} onRetry={load} isHosts onClose={() => setGoing(false)} onPick={p => onHost({ id: p.id, name: p.name })} onNew={name => onHost({ id: crypto.randomUUID(), name })} />}
       {open && <ResponsiveDialog open title={open.name} onClose={close}>
         <div className="space-y-5">
           {about && (visitNote(about) || about.notes) && <div className="space-y-1">
@@ -59,6 +65,7 @@ export function MealGuests({ mealId, guests, fresh, onChange, onHost, onRemove }
             {about.notes && <p className="whitespace-pre-line break-words text-base text-text">{about.notes}</p>}
           </div>}
           <Stepper label="More with them" hint="Such as children" value={open.others ?? 0} min={0} max={30} onChange={n => onChange(guests.map(g => g.id === open.id ? { id: g.id, name: g.name, ...(n ? { others: n } : {}) } : g))} />
+          <a href={inviteLink([about ?? stranger(open.id, open.name)], label, !!open.others)} className="flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line px-3 text-sm font-semibold text-brand"><MessageCircle className="h-4 w-4" aria-hidden="true" />Text an invite</a>
           {problem && <p role="alert" className="text-sm font-semibold text-destructive">{problem}</p>}
           <div className="flex gap-2"><Button variant="secondary" className="flex-1" aria-label={`Open ${open.name}’s card`} onClick={openCard}>Open card</Button>
             <Button variant="secondary" className="flex-1 text-destructive" aria-label="Remove from this meal" onClick={() => { onRemove(open.id); close(); }}>Remove</Button></div>

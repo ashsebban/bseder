@@ -106,7 +106,7 @@ function OpenMeal({ plan, meal, now, fresh, onChange, onRemove }: { plan: Shabbo
   return (
     <div className="space-y-4 px-4 pb-4">
       {now.host ? <MealHost mealId={meal.id} host={now.host} onChange={host => onChange({ ...now, host })} />
-        : <MealGuests mealId={meal.id} guests={now.guests} fresh={fresh} onChange={guests => onChange({ ...now, guests })} onHost={host => onChange({ ...now, host })} onRemove={id => onRemove("guests", id)} />}
+        : <MealGuests mealId={meal.id} label={meal.label} guests={now.guests} fresh={fresh} onChange={guests => onChange({ ...now, guests })} onHost={host => onChange({ ...now, host })} onRemove={id => onRemove("guests", id)} />}
       <div>
         <h3 className="text-sm font-semibold text-text-muted">{now.host ? "What you’re bringing" : "Menu"}</h3>
         <ul className="divide-y divide-line/60">
