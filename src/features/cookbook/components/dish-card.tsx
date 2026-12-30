@@ -4,9 +4,10 @@ import { Lock, Star, Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Face } from "@/features/people/components/face";
 import { cn } from "@/lib/cn";
-import type { SeenBy } from "../lib/books";
+import type { Cookbook, SeenBy } from "../lib/books";
 import { KINDS, makerOf, timeText, type Recipe } from "../lib/recipe";
 import { DishArt } from "./dish-art";
+import { FromBook } from "./from-book";
 
 export const SEEN_WORDS: Record<SeenBy, string> = { me: "Private", shared: "Shared" };
 export function SeenIcon({ seenBy, className = "h-4 w-4" }: { seenBy: SeenBy; className?: string }) {
@@ -32,8 +33,8 @@ export function Maker({ from, className }: { from: string; className?: string })
   );
 }
 
-interface Props { recipe: Recipe; /** Then a lock says which of theirs only they can see. */ isSharing: boolean; onOpen: () => void; onStar: () => void }
-export function DishCard({ recipe: r, isSharing, onOpen, onStar }: Props) {
+interface Props { recipe: Recipe; /** The cookbook it comes from. */ home?: Cookbook; /** Then a lock says which of theirs only they can see. */ isSharing: boolean; onOpen: () => void; onStar: () => void }
+export function DishCard({ recipe: r, home, isSharing, onOpen, onStar }: Props) {
   return (
     <Card className="relative flex h-full flex-col overflow-hidden">
       <DishArt dish={r} className="h-28 w-full pb-1 pt-2" />
@@ -42,14 +43,14 @@ export function DishCard({ recipe: r, isSharing, onOpen, onStar }: Props) {
         {/* The button covers the whole card, so a tap anywhere but the star opens the dish. */}
         <h3 className="font-serif text-lg font-semibold leading-snug text-text"><button type="button" onClick={onOpen} className="line-clamp-4 w-full break-words text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand">{r.title}</button></h3>
         <p className="mt-1 text-sm text-text-muted">{KINDS[r.kind]}{r.minutes ? `, ${timeText(r.minutes)}` : ""}{isSharing && r.from === "you" && r.seenBy === "me" && <SeenIcon seenBy="me" className="ml-1.5 inline h-3.5 w-3.5 align-[-0.125em]" />}</p>
-        {/* Most dishes are their own, so only someone else's says whose it is. */}
-        {r.from !== "you" && <div className="mt-auto pt-3"><Maker from={r.from} /></div>}
+        {/* Where it's from: its cookbook, or else whose it is. Their own needs neither. */}
+        {(home || r.from !== "you") && <div className="mt-auto pt-3">{home ? <FromBook book={home} /> : <Maker from={r.from} />}</div>}
       </div>
     </Card>
   );
 }
 /** What every list of dishes needs. */
-export interface Dishes { recipes: readonly Recipe[]; isSharing: boolean; onOpen: (id: string) => void; onStar: (recipe: Recipe) => void }
-export function DishGrid({ recipes, isSharing, onOpen, onStar }: Dishes) {
-  return <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{recipes.map(r => <li key={r.id}><DishCard recipe={r} isSharing={isSharing} onOpen={() => onOpen(r.id)} onStar={() => onStar(r)} /></li>)}</ul>;
+export interface Dishes { recipes: readonly Recipe[]; /** The cookbook each comes from. Left out inside a cookbook. */ homes?: ReadonlyMap<string, Cookbook>; isSharing: boolean; onOpen: (id: string) => void; onStar: (recipe: Recipe) => void }
+export function DishGrid({ recipes, homes, isSharing, onOpen, onStar }: Dishes) {
+  return <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{recipes.map(r => <li key={r.id}><DishCard recipe={r} home={homes?.get(r.id)} isSharing={isSharing} onOpen={() => onOpen(r.id)} onStar={() => onStar(r)} /></li>)}</ul>;
 }

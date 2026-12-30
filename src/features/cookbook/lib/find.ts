@@ -1,18 +1,31 @@
 import { KINDS, makerOf, sift, type Kind, type Recipe, type Sort } from "./recipe";
+import type { Cookbook } from "./books";
 import { groupOf, MORE, sectionFor, sectionsOf } from "./sections";
 
 /** Narrowing down, one question at a time: meat, then mains, then chicken. Any of them can be left open, and in any order. */
-export interface By { kind: Kind | null; section: string | null; group: string | null; sort: Sort }
-export const EVERYTHING: By = { kind: null, section: null, group: null, sort: "newest" };
+export interface By { kind: Kind | null; section: string | null; group: string | null; /** Ready in this many minutes. */ time: number | null; /** "mine", "starred", or the id of a cookbook. */ whose: string | null; sort: Sort }
+export const EVERYTHING: By = { kind: null, section: null, group: null, time: null, whose: null, sort: "newest" };
+export const TIMES = [30, 60] as const;
+type Books = readonly Pick<Cookbook, "id" | "recipeIds">[];
+/** Before the sections, which are worked out from what is left. */
+function leftOf(recipes: readonly Recipe[], by: By, books: Books): Recipe[] {
+  const inside = by.whose && by.whose !== "mine" && by.whose !== "starred" ? new Set(books.find(b => b.id === by.whose)?.recipeIds) : null;
+  return sift(recipes, by).filter(r => (!by.time || (!!r.minutes && r.minutes <= by.time)) && (inside ? inside.has(r.id) : by.whose === "mine" ? r.from === "you" : by.whose !== "starred" || r.starred));
+}
+/** How many answers they gave, not counting the order. */
+export const picksIn = (by: By) => [by.kind, by.section, by.group, by.time, by.whose].filter(Boolean).length;
 /** What fits all of it. */
-export function narrow(recipes: readonly Recipe[], by: By): Recipe[] {
-  const left = sift(recipes, by), section = by.section ? sectionsOf(left).find(s => s.id === by.section) : null;
+export function narrow(recipes: readonly Recipe[], by: By, books: Books = []): Recipe[] {
+  const left = leftOf(recipes, by, books), section = by.section ? sectionsOf(left).find(s => s.id === by.section) : null;
   return !by.section ? left : (by.group ? section?.groups.find(g => g.name === by.group) : section)?.dishes ?? [];
 }
 /** What there is to pick from, given what is picked. A group there are none of anymore, such as chicken after picking dairy, counts as not picked. */
-export function choices(recipes: readonly Recipe[], by: By) {
-  const sections = sectionsOf(sift(recipes, by)), groups = sections.find(s => s.id === by.section)?.groups ?? [];
-  return { sections, groups: groups.length > 1 ? groups : [], by: { ...by, group: groups.some(g => g.name === by.group) ? by.group : null } };
+export function choices(recipes: readonly Recipe[], asked: By, books: Books = []) {
+  // The same goes for a cookbook that isn't on the shelf anymore.
+  const by = asked.whose && !["mine", "starred"].includes(asked.whose) && !books.some(b => b.id === asked.whose) ? { ...asked, whose: null } : asked;
+  const sections = sectionsOf(leftOf(recipes, by, books)), groups = sections.find(s => s.id === by.section)?.groups ?? [];
+  const kinds = (Object.keys(KINDS) as Kind[]).filter(kind => narrow(recipes, { ...by, kind, group: null }, books).length);
+  return { kinds, sections, groups: groups.length > 1 ? groups : [], by: { ...by, group: groups.some(g => g.name === by.group) ? by.group : null } };
 }
 
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").replace(/[’']/g, "").toLowerCase();

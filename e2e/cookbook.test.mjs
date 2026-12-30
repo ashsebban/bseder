@@ -42,12 +42,12 @@ test("a recipe goes on a meal, and what's missing goes on the shopping list", { 
   await page.getByText(/^Pick something for /).waitFor();
   // A new kitchen is empty, and what Beseder has is in Browse.
   await page.getByText(/^Your kitchen is empty/).waitFor();
-  await page.getByRole("button", { name: "Browse recipes" }).click();
+  await page.getByRole("button", { name: "Browse cookbooks" }).click();
   await page.getByText(/^Pick something for /).waitFor();
   await page.getByRole("button", { name: "Dairy", exact: true }).click();
   await page.getByRole("button", { name: "Baked Ziti", exact: true }).waitFor();
   assert.equal(await page.getByRole("button", { name: /^All Challah/ }).count(), 0);
-  await page.getByRole("button", { name: "All", exact: true }).click();
+  await page.getByRole("button", { name: "Take off Dairy" }).click();
   await page.getByRole("searchbox", { name: "Search recipes" }).waitFor({ state: "detached" }); // nothing is picked anymore, so it's the front page again
   await find(page, "parsnip");
   await page.getByRole("button", { name: /^Friday Night Chicken Soup/ }).click();
@@ -358,11 +358,13 @@ test("narrowing down: meat, then mains, then chicken, and Back one step at a tim
   await page.getByRole("heading", { name: "In Browse" }).waitFor();
   await page.getByRole("button", { name: "Crispy Chicken Schnitzel", exact: true }).waitFor();
   await page.reload();
-  await page.getByRole("button", { name: "Chicken", exact: true, pressed: true }).waitFor();
+  await page.getByRole("button", { name: "Take off Chicken" }).waitFor();
   // No dairy chicken, so it shows the dairy mains there are.
+  await pick("Take off Meat");
   await pick("Dairy");
   await page.getByRole("heading", { name: "Mains", exact: true }).waitFor();
   assert.deepEqual(await theirs(), ["Baked ziti"]);
+  await pick("Take off Dairy");
   await pick("Meat");
   await page.getByRole("heading", { name: "Chicken", exact: true }).waitFor();
   await back();
@@ -379,6 +381,32 @@ test("narrowing down: meat, then mains, then chicken, and Back one step at a tim
   await back();
   await pick("My kitchen");
   await page.getByRole("button", { name: "Crispy Chicken Schnitzel", exact: true }).waitFor();
+});
+
+test("a cookbook from Browse brings its dishes along, and a dish leads back to it", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn("Rivky");
+  await page.goto(BASE + "/cookbook?tab=browse");
+  await page.getByRole("button", { name: /^Weeknight Suppers/ }).click();
+  await page.getByRole("button", { name: "Add to my kitchen" }).click();
+  await page.getByText(/^It’s on your shelf/).waitFor();
+  assert.deepEqual(await db.cookbookAdd.findMany({ where: { userId: user.id }, select: { cookbookId: true } }), [{ cookbookId: "beseder-weeknights" }]);
+  await page.getByRole("button", { name: "Go to my kitchen" }).click();
+  await page.getByRole("button", { name: "My kitchen", pressed: true }).waitFor();
+  // All the filters at once. Nothing changes until they are done.
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: "Meat", exact: true }).click();
+  await sheet.getByRole("button", { name: "30 minutes or less" }).click();
+  await sheet.getByRole("button", { name: /^Show 1 dish/ }).click();
+  await page.getByRole("button", { name: "Take off 30 minutes or less" }).waitFor();
+  await page.getByRole("button", { name: "Backyard Burgers", exact: true }).click();
+  await page.getByRole("button", { name: "From the cookbook Weeknight Suppers" }).click();
+  await page.getByRole("button", { name: "Take it out" }).click();
+  await page.getByRole("button", { name: "Add to my kitchen" }).waitFor();
+  assert.equal(await db.cookbookAdd.count(), 0);
+  await page.goto(BASE + "/cookbook");
+  await page.getByText(/^Your kitchen is empty/).waitFor();
+  assert.equal((await book(page, { action: "keep", id: "someone-elses", on: true })).status, 404);
 });
 
 test("cooking for more people, one step at a time", { timeout: 120000 }, async () => {
