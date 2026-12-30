@@ -79,17 +79,18 @@ test("people write their own recipes, family can see them, and nobody else can",
   await form.getByLabel("Amount").fill("1");
   await form.getByRole("button", { name: "1/2", exact: true }).click();
   await form.getByLabel("Measurement").selectOption("tsp");
-  await form.getByLabel("Item").fill("sea salt");
+  await form.getByLabel("Ingredient", { exact: true }).fill("sea salt");
   await form.getByRole("button", { name: "Add", exact: true }).click();
   await form.getByRole("button", { name: "Change 1 1/2 tsp sea salt" }).waitFor();
-  await form.getByRole("button", { name: "Type or paste a whole list" }).click();
-  assert.equal(await form.getByLabel(/^Ingredients/).inputValue(), "1 1/2 tsp sea salt");
-  await form.getByLabel(/^Ingredients/).fill("• 6 potatoes\n• 4 eggs");
-  await form.getByRole("button", { name: "Add them one at a time" }).click();
+  await form.getByRole("button", { name: "Paste a whole list" }).click();
+  assert.equal(await form.getByLabel(/^All the ingredients/).inputValue(), "1 1/2 tsp sea salt");
+  await form.getByLabel(/^All the ingredients/).fill("• 6 potatoes\n• 4 eggs");
+  await form.getByRole("button", { name: "Done with the list" }).click();
   // Still in the boxes when the recipe is saved.
   await form.getByLabel("Amount").fill("2");
-  await form.getByLabel("Item").fill("onions");
-  await wife.page.getByLabel(/^Steps/).fill("1. Grate.\n2. Bake.");
+  await form.getByLabel("Ingredient", { exact: true }).fill("onions");
+  await wife.page.getByLabel("Step 1").fill("1. Grate.\n2. Bake."); // pasted
+  await wife.page.getByLabel("Step 2").waitFor();
   await wife.page.getByRole("button", { name: "Save recipe" }).click();
   await wife.page.getByRole("heading", { name: "Ingredients" }).waitFor();
   const saved = await db.recipe.findFirstOrThrow({ where: { userId: wife.user.id } });
@@ -142,16 +143,17 @@ test("a recipe is written on its own page, and leaving by mistake doesn't lose i
   await form.getByLabel("Amount").fill("6");
   await form.getByRole("button", { name: "Add", exact: true }).click();
   await form.getByText("What is the 6 for?").waitFor();
-  await form.getByLabel("Item").fill("carrots");
-  await form.getByLabel("Item").press("Enter");
+  await form.getByLabel("Ingredient", { exact: true }).fill("carrots");
+  await form.getByLabel("Ingredient", { exact: true }).press("Enter");
   await form.getByLabel("Name").fill("Salad");
   await page.goBack();
   await page.getByLabel("Search recipes").waitFor();
   await page.getByRole("button", { name: "New" }).click();
-  await form.getByText(/what you typed before/).waitFor();
+  await form.getByText(/what you wrote before/).waitFor();
   assert.equal(await form.getByLabel("Name").inputValue(), "Salad");
   await form.getByRole("button", { name: "Change 6 carrots" }).waitFor();
-  await form.getByLabel(/^Steps/).fill("Mix.");
+  await form.getByLabel("Step 1").pressSequentially("Chop.\nMix.");
+  assert.equal(await form.getByLabel("Step 2").inputValue(), "Mix.");
   await form.getByRole("button", { name: "Save recipe" }).click();
   await page.getByRole("heading", { name: "Steps" }).waitFor();
   // Back goes to the cookbook, not to the form, and the next recipe starts empty.

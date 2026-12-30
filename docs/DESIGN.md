@@ -52,7 +52,10 @@ Every page follows these, so that learning one teaches you the rest.
 - One filled `bg-brand` button for each thing being asked. Others are `secondary` or plain.
 - Sheets: `ResponsiveDialog`. While a phone's keyboard is open, its footer scrolls with the rest and it keeps the box being typed in
   in view. A form with more than a few boxes to type in is a page instead, such as New recipe: phones handle typing
-  better there. The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
+  better there.
+- Writing a recipe looks like reading one: both are made of `cookbook/components/recipe-page.tsx`, and `write-on.tsx` has the dashed
+  lines to write on. No labels in boxes there. Recipe names and headings are the only `font-serif` in the cookbook.
+- The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
 - Anything you tap is at least 44px tall on a phone (`min-h-11`).
 
 ## Colors

@@ -1,19 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
-import { Select } from "@/components/ui/select";
-import { COURSES, KINDS, linesOf, recipeSchema, type Course, type Kind, type RecipeData } from "../lib/recipe";
-import { finishEntry, IngredientFields, startEntry, type Entry } from "./ingredient-fields";
+import { cn } from "@/lib/cn";
+import { COURSES, COURSE_WORDS, KINDS, linesOf, recipeSchema, type Course, type Kind, type RecipeData } from "../lib/recipe";
+import { openSteps } from "../lib/steps";
+import { CourseArt } from "./course-art";
+import { noteBox, PartTitle, titleText } from "./recipe-page";
+import { finishEntry, startEntry, WriteIngredients, type Entry } from "./write-ingredients";
+import { blankLine, Grow, PickWord } from "./write-on";
+import { WriteSteps } from "./write-steps";
 
-const box = "w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-base text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand";
-const label = "block space-y-1 text-sm font-semibold text-text";
 const number = (text: string) => text.trim() ? Number(text) : null;
 
-interface Fields { title: string; course: Course; kind: Kind; serves: string; minutes: string; entry: Entry; steps: string; note: string }
-const fieldsOf = (r?: RecipeData): Fields => ({ title: r?.title ?? "", course: r?.course ?? "Main", kind: r?.kind ?? "pareve", serves: r?.serves ? String(r.serves) : "", minutes: r?.minutes ? String(r.minutes) : "", entry: startEntry(r?.ingredients), steps: r?.steps.join("\n") ?? "", note: r?.note ?? "" });
+interface Fields { title: string; course: Course; kind: Kind; serves: string; minutes: string; entry: Entry; steps: string[]; note: string }
+const fieldsOf = (r?: RecipeData): Fields => ({ title: r?.title ?? "", course: r?.course ?? "Main", kind: r?.kind ?? "pareve", serves: r?.serves ? String(r.serves) : "", minutes: r?.minutes ? String(r.minutes) : "", entry: startEntry(r?.ingredients), steps: openSteps(r?.steps ?? []), note: r?.note ?? "" });
 // What was typed and not saved, kept in this tab: swiping back by mistake shouldn't lose a whole recipe.
 function readDraft(key: string): Fields | null {
   try { return JSON.parse(window.sessionStorage.getItem(key) ?? "null") as Fields | null; } catch { return null; }
@@ -22,53 +25,75 @@ function keepDraft(key: string, fields: Fields | null) {
   try { if (fields) window.sessionStorage.setItem(key, JSON.stringify(fields)); else window.sessionStorage.removeItem(key); } catch { /* It just isn't kept. */ }
 }
 
+type Part = "title" | "facts" | "ingredients" | "steps" | "note";
+const PROBLEMS: Record<string, [Part, string]> = {
+  title: ["title", "Give it a name first."], serves: ["facts", "How many it feeds should be a number from 1 to 100."], minutes: ["facts", "Minutes should be a whole number, up to 2,880."],
+  ingredients: ["ingredients", "Add at least one ingredient."], steps: ["steps", "Write at least one step."], note: ["note", "The note is too long."],
+};
+
 /**
- * A page and not a sheet, because it is long. A phone keeps the box being typed in above its keyboard by itself on a page,
- * and doesn't in a sheet.
+ * Writing a recipe looks like reading one (recipe-view.tsx), and both are made of recipe-page.tsx. It is a page and not a
+ * sheet: a phone keeps the line being typed on above its keyboard by itself on a page, and doesn't in a sheet.
  */
 export function RecipeForm({ title: heading, start, draftKey, onSave, onClose }: { title: string; start?: RecipeData; draftKey: string; onSave: (recipe: RecipeData) => Promise<boolean>; onClose: () => void }) {
   const [draft] = useState(() => readDraft(draftKey));
   const [resumed, setResumed] = useState(!!draft);
   const [fields, setFields] = useState(() => draft ?? fieldsOf(start));
-  const [problem, setProblem] = useState("");
+  /** Said next to the part it is about, or at the top when it's about saving. */
+  const [problem, setProblem] = useState<{ part: Part | "top"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const page = useRef<HTMLElement>(null);
   const { title, course, kind, serves, minutes, entry, steps, note } = fields;
+  useEffect(() => {
+    if (!problem) return;
+    if (problem.part === "top") window.scrollTo({ top: 0 });
+    else page.current?.querySelector<HTMLElement>(`[data-part=${problem.part}] :is(input, textarea)`)?.focus();
+  }, [problem]);
   function set(next: Partial<Fields>) {
     const now = { ...fields, ...next };
     setFields(now);
+    setProblem(null);
     keepDraft(draftKey, now);
   }
-  function startOver() { keepDraft(draftKey, null); setFields(fieldsOf(start)); setProblem(""); setResumed(false); }
+  function startOver() { keepDraft(draftKey, null); setFields(fieldsOf(start)); setProblem(null); setResumed(false); }
   async function save() {
     const ingredients = finishEntry(entry);
-    if (!ingredients) return setProblem(`What is the ${entry.draft.amount.trim()} for? Add the ingredient, or clear the amount.`);
-    const made = recipeSchema.safeParse({ title, course, kind, serves: number(serves), minutes: number(minutes), ingredients, steps: linesOf(steps, true), note });
+    if (!ingredients) return setProblem({ part: "ingredients", text: `What is the ${entry.draft.amount.trim()} for?` });
+    const made = recipeSchema.safeParse({ title, course, kind, serves: number(serves), minutes: number(minutes), ingredients, steps: linesOf(steps.join("\n"), true), note });
     if (!made.success) {
-      const field = String(made.error.issues[0]?.path[0]);
-      return setProblem(({ title: "Give it a name, up to 80 letters.", serves: "Serves should be a number from 1 to 100.", minutes: "Minutes should be a whole number.",
-        ingredients: "Add between 1 and 60 ingredients, up to 120 letters each.", steps: "Add the steps, one on each line.", note: "The note is too long." } as Record<string, string>)[field] ?? "Check what you typed.");
+      const { path, code } = made.error.issues[0]!, [part, text] = PROBLEMS[String(path[0])] ?? ["top", "Check what you wrote."];
+      return setProblem({ part, text: code === "too_big" && part === "ingredients" ? "One of these is too long, or there are more than 60." : code === "too_big" && part === "steps" ? "One of these is too long, or there are more than 40." : text } as { part: Part; text: string });
     }
-    setProblem("");
+    setProblem(null);
     setBusy(true);
-    if (await onSave(made.data)) keepDraft(draftKey, null); else { setProblem("That didn’t save. Try again."); setBusy(false); }
+    if (await onSave(made.data)) keepDraft(draftKey, null); else { setProblem({ part: "top", text: "That didn’t save. Try again." }); setBusy(false); }
   }
+  const says = (part: Part | "top") => problem?.part === part && <p role="alert" className="mt-2 text-sm font-semibold text-destructive">{problem.text}</p>;
+  const count = cn(blankLine, "w-11 text-center font-semibold tabular-nums");
   return (
-    <section aria-label={heading} className="mx-auto w-full max-w-2xl space-y-3">
-      <PageHeader title={heading} back={{ label: "Back to the cookbook", onClick: onClose }} />
-      {resumed && <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-2 text-sm text-text"><p>Here’s what you typed before.</p><Button size="sm" variant="ghost" onClick={startOver}>Start over</Button></div>}
-      <Card className="space-y-4 p-4">
-        <label className={label}><span>Name</span><input className={`${box} min-h-11`} maxLength={80} value={title} onChange={e => set({ title: e.target.value })} placeholder="Bubby’s potato kugel" /></label>
-        <div className="grid grid-cols-2 gap-3">
-          <label className={label}><span>Course</span><Select aria-label="Course" value={course} onChange={e => set({ course: e.target.value as Course })}>{COURSES.map(c => <option key={c}>{c}</option>)}</Select></label>
-          <label className={label}><span>Kind</span><Select aria-label="Kind" value={kind} onChange={e => set({ kind: e.target.value as Kind })}>{Object.entries(KINDS).map(([k, name]) => <option key={k} value={k}>{name}</option>)}</Select></label>
-          <label className={label}><span>Serves</span><input className={`${box} min-h-11`} inputMode="numeric" value={serves} onChange={e => set({ serves: e.target.value })} /></label>
-          <label className={label}><span>Minutes in all</span><input className={`${box} min-h-11`} inputMode="numeric" value={minutes} onChange={e => set({ minutes: e.target.value })} /></label>
+    <section ref={page} aria-label={heading} className="mx-auto w-full max-w-2xl space-y-3">
+      <PageHeader title={heading} back={{ label: "Back to the cookbook", onClick: onClose }}><Button size="sm" className="shrink-0" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save recipe"}</Button></PageHeader>
+      {says("top")}
+      {resumed && <div className="flex items-center justify-between gap-3 text-sm text-text-muted"><p>Here’s what you wrote before.</p><Button size="sm" variant="ghost" onClick={startOver}>Start over</Button></div>}
+      <Card className="overflow-hidden">
+        <CourseArt course={course} className="h-32" iconClassName="h-16 w-16" />
+        <div className="space-y-8 p-4 pb-6 sm:p-6">
+          <div>
+            <div data-part="title"><Grow label="Name" className={titleText} maxLength={80} value={title} onChange={text => set({ title: text.replace(/[\r\n]+/g, " ") })} placeholder="What are you making?" />{says("title")}</div>
+            <div data-part="facts">
+              <div className="mt-1 flex flex-wrap items-end gap-x-2 text-base leading-6 text-text">
+                <PickWord label="Kind" value={kind} shown={KINDS[kind]} onPick={v => set({ kind: v as Kind })}>{Object.entries(KINDS).map(([k, name]) => <option key={k} value={k}>{name}</option>)}</PickWord>
+                <PickWord label="Course" value={course} shown={COURSE_WORDS[course]} onPick={v => set({ course: v as Course })}>{COURSES.map(c => <option key={c}>{c}</option>)}</PickWord>
+                <span className="inline-flex items-end"><span className="pb-1 pr-2">for</span><input data-line aria-label="Serves" className={count} inputMode="numeric" maxLength={3} value={serves} onChange={e => set({ serves: e.target.value })} /><span className="pb-1">,</span></span>
+                <span className="inline-flex items-end gap-2"><span className="pb-1">ready in</span><input data-line aria-label="Minutes in all" className={count} inputMode="numeric" maxLength={4} value={minutes} onChange={e => set({ minutes: e.target.value })} /><span className="pb-1">minutes</span></span>
+              </div>
+              {says("facts")}
+            </div>
+          </div>
+          <div data-part="ingredients"><PartTitle>Ingredients</PartTitle><WriteIngredients entry={entry} onChange={next => set({ entry: next })} />{says("ingredients")}</div>
+          <div data-part="steps"><PartTitle>Steps</PartTitle><WriteSteps steps={steps} onChange={next => set({ steps: next })} />{says("steps")}</div>
+          <div data-part="note"><Grow label="Note" className={noteBox} maxLength={1000} value={note} onChange={text => set({ note: text })} placeholder="A note for next time: who it came from, what to change, whether it freezes." />{says("note")}</div>
         </div>
-        <IngredientFields entry={entry} onChange={next => set({ entry: next })} />
-        <label className={label}><span>Steps, one on each line</span><textarea className={`${box} py-2 font-normal`} rows={7} value={steps} onChange={e => set({ steps: e.target.value })} placeholder={"Heat the oven to 375°F.\nGrate the potatoes and onions."} /></label>
-        <label className={label}><span>Note</span><textarea className={`${box} py-2 font-normal`} rows={2} maxLength={1000} value={note} onChange={e => set({ note: e.target.value })} placeholder="Freezes well" /></label>
-        {problem && <p role="alert" className="text-sm font-semibold text-destructive">{problem}</p>}
-        <Button className="w-full" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save recipe"}</Button>
       </Card>
     </section>
   );
