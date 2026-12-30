@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { dishesOf } from "../../shopping/lib/combine";
 import { mealIn, withMeal, type ShabbosPlan, type ShoppingItem } from "../../shabbos/lib/plan";
+import type { SeenBy } from "./books";
 import { isSameItem, sameKey } from "./ingredient";
 
 /** What a recipe is for, in the order a menu goes. The same words the Shabbos menu uses. */
@@ -24,7 +25,8 @@ export const recipeSchema = z.object({
 });
 export type RecipeData = z.infer<typeof recipeSchema>;
 /** `from`: "you", "sample", or the name of someone sharing the Shabbos plan. */
-export interface Recipe extends RecipeData { id: string; from: string }
+export interface Recipe extends RecipeData { id: string; from: string; seenBy: SeenBy; /** How many people starred it. */ stars: number; /** This person did. */ starred: boolean }
+export const makerOf = (r: Pick<Recipe, "from">) => r.from === "you" ? "You" : r.from === "sample" ? "Sample" : r.from;
 
 /** One per line, however it was pasted: blank lines, bullets, tick boxes and step numbers go, amounts like "2 eggs" stay. */
 export const linesOf = (text: string, isSteps = false) => text.split(/\r?\n/)

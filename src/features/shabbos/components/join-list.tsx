@@ -14,7 +14,7 @@ export function JoinList({ signedIn }: { signedIn: boolean }) {
       busy="You already share a Shabbos plan. Stop sharing that one first, on the Shabbos page, then open this link again."
       full="This plan already has as many people as it can."
       details={() => <>
-        <p className="text-base text-text">You’ll both see and change the same guests, menus, to-do and shopping lists. You’ll see each other’s recipes too. Anything you already have for the coming Shabbos is added to it.</p>
+        <p className="text-base text-text">You’ll both see and change the same guests, menus, to-do and shopping lists. You’ll see each other’s recipes too, except private ones. Anything you already have for the coming Shabbos is added to it.</p>
         <p className="text-sm text-text-muted">Your goals, calendar and notes stay private. You can stop at any time and keep a copy.</p>
       </>} />
   );

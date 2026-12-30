@@ -1,37 +1,27 @@
 import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
-import { SAMPLES } from "@/features/cookbook/content/samples";
+import { seenBySchema } from "@/features/cookbook/lib/books";
 import { kindsFor } from "@/features/cookbook/lib/kashrus";
-import { recipeSchema, type Recipe } from "@/features/cookbook/lib/recipe";
-import { shareState } from "@/features/shabbos/server/sharing";
+import { recipeSchema } from "@/features/cookbook/lib/recipe";
+import { changeRecipe, kitchen, removeRecipe, star } from "@/features/cookbook/server/kitchen";
 import { ApiRouteError, readJsonBody, withApiHandler } from "@/lib/api-route";
 import { db } from "@/lib/db";
 import { requireAuth } from "@/lib/require-auth";
 
 const MAX_RECIPES = 300;
-const id = z.string().uuid();
+const id = z.string().uuid(), seenBy = seenBySchema.optional();
 const bodySchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("add"), recipe: recipeSchema }),
-  z.object({ action: z.literal("change"), id, recipe: recipeSchema }),
+  z.object({ action: z.literal("add"), recipe: recipeSchema, seenBy }),
+  z.object({ action: z.literal("change"), id, recipe: recipeSchema, seenBy }),
   z.object({ action: z.literal("remove"), id }),
+  // The samples can be starred too, and their ids aren't uuids.
+  z.object({ action: z.literal("star"), id: z.string().min(1).max(64), on: z.boolean() }),
 ]);
-
-/** Theirs, then the recipes of whoever shares their Shabbos plan, then the samples. */
-async function list(userId: string): Promise<Recipe[]> {
-  const { people } = await shareState(userId);
-  const names = new Map(people.map(p => [p.id, p.you ? "you" : p.name]));
-  const rows = await db.recipe.findMany({ where: { userId: { in: [...names.keys()] } }, orderBy: { createdAt: "desc" } });
-  const saved = rows.flatMap(row => {
-    const parsed = recipeSchema.safeParse(row.data);
-    return parsed.success ? [{ ...parsed.data, id: row.id, from: names.get(row.userId)! }] : [];
-  });
-  return [...saved.filter(r => r.from === "you"), ...saved.filter(r => r.from !== "you"), ...SAMPLES];
-}
 
 export const GET = withApiHandler(async () => {
   const { user } = await requireAuth();
-  return NextResponse.json({ recipes: await list(user.id) });
+  return NextResponse.json(await kitchen(user.id));
 }, { label: "api/recipes GET" });
 
 export const POST = withApiHandler(async (request) => {
@@ -40,17 +30,16 @@ export const POST = withApiHandler(async (request) => {
   if (!parsed.success) throw new ApiRouteError("Invalid recipe", 400);
   const body = parsed.data, userId = user.id;
   // Not in recipeSchema: recipes saved before this rule have to keep loading.
-  if (body.action !== "remove" && !kindsFor(body.recipe.course).includes(body.recipe.kind)) throw new ApiRouteError("That dish can’t be " + body.recipe.kind, 400);
-  let changed: string | undefined;
+  if ("recipe" in body && !kindsFor(body.recipe.course).includes(body.recipe.kind)) throw new ApiRouteError("That dish can’t be " + body.recipe.kind, 400);
+  let changed: string;
   if (body.action === "add") {
     if (await db.recipe.count({ where: { userId } }) >= MAX_RECIPES) throw new ApiRouteError("Your cookbook is full", 409);
-    changed = (await db.recipe.create({ data: { userId, data: body.recipe as Prisma.InputJsonValue }, select: { id: true } })).id;
+    changed = (await db.recipe.create({ data: { userId, data: body.recipe as Prisma.InputJsonValue, ...(body.seenBy ? { seenBy: body.seenBy } : {}) }, select: { id: true } })).id;
   } else {
-    // Only their own, whoever else can see it.
-    const where = { id: body.id, userId };
-    const { count } = body.action === "remove" ? await db.recipe.deleteMany({ where }) : await db.recipe.updateMany({ where, data: { data: body.recipe as Prisma.InputJsonValue } });
-    if (!count) throw new ApiRouteError("Recipe not found", 404);
     changed = body.id;
+    if (body.action === "star") await star(userId, body.id, body.on);
+    else if (body.action === "remove") await removeRecipe(userId, body.id);
+    else await changeRecipe(userId, body.id, body.recipe as Prisma.InputJsonValue, body.seenBy);
   }
-  return NextResponse.json({ recipes: await list(userId), id: changed });
+  return NextResponse.json({ ...await kitchen(userId), id: changed });
 }, { label: "api/recipes POST", maxBodyBytes: 100_000 });
