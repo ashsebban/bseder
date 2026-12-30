@@ -49,8 +49,9 @@ test("setting up a chavrusa puts it on the calendar and in goals, and it can be 
   await page.goto(BASE + "/chavrusas");
   await page.getByRole("button", { name: "Set up a chavrusa" }).click();
   await page.getByLabel("Learning with").fill("Dovid");
-  await page.getByRole("button", { name: /^Finishing something/ }).click();
+  await page.getByLabel("Type of learning").selectOption("Talmud Bavli");
   await page.getByLabel("Learning", { exact: true }).selectOption("Makkos");
+  await page.getByLabel("Pace", { exact: true }).selectOption("amount");
   assert.equal(await page.getByLabel("How many amudim in all").inputValue(), "46");
   await page.getByRole("button", { name: "Set it up" }).click();
   await page.getByText("Pick at least one day.").waitFor();
@@ -178,6 +179,38 @@ test("a chavrusa in Jerusalem joins, both stay in step, and it ends in a siyum",
   assert.deepEqual([kept.name, kept.joined, kept.status, kept.sessions.filter(s => s.status === "done").length], ["Asher", false, "finished", 2]);
 });
 
+test("Discover opens custom learning and weekly attendance stays separate from simanim", { timeout: 90000 }, async () => {
+  const { page, user } = await signedIn("Asher", zone);
+  await page.goto(BASE + "/goals");
+  await page.getByRole("button", { name: "Discover", exact: true }).click();
+  await page.getByRole("button", { name: "Learning", exact: true }).click();
+  await page.getByRole("button", { name: "Add Mishnah Yomis" }).click();
+  await until(async () => await db.goal.count({ where: { userId: user.id, programKey: "mishnaYomi" } }), "saved the learning cycle");
+  await page.getByRole("link", { name: /Set up a chavrusa/ }).click();
+  await page.getByLabel("Learning with").fill("Levi");
+  await page.getByLabel("Type of learning").selectOption("custom");
+  await page.getByLabel("Sefer or topic").fill("My sefer");
+  await page.getByLabel("Counted in", { exact: true }).selectOption("siman");
+  await page.getByLabel("Starting siman").fill("14");
+  await page.getByRole("button", { name: "Tue", exact: true }).click();
+  await page.getByRole("button", { name: "Set it up" }).click();
+  await page.getByRole("button", { name: /^Levi My sefer/ }).click();
+  await page.getByRole("button", { name: "Add a time we learned" }).click();
+  await page.getByLabel("Learned through").fill("18");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByText(/up to siman 19/).waitFor();
+  const goal = await db.goal.findFirstOrThrow({ where: { userId: user.id, title: "My sefer with Levi" } });
+  assert.deepEqual([goal.target, goal.targetUnit], [1, "sessions"]);
+  const logged = await db.assignment.findFirstOrThrow({ where: { goalId: goal.id, completed: true } });
+  assert.equal(logged.targetAmount, 1);
+  const [c] = (await read(page)).chavrusas;
+  assert.equal(c.sessions.find(s => s.status === "done").amount, 5);
+  await page.goto(BASE + "/goals");
+  await page.locator('a[href^="https://www.sefaria.org/Mishnah_"], a[href^="https://www.sefaria.org/Pirkei_Avot."]').first().waitFor();
+  await page.getByRole("link", { name: "View learning progress" }).click();
+  await page.getByText(/up to siman 19/).waitFor();
+});
+
 // Browsers under test have no on-screen keyboard, so this stands in for an iPhone's: it leaves a smaller part of the screen,
 // and slides the screen to the tapped box and back without saying when it's done.
 test("in a sheet, the box being typed in stays above a phone's keyboard", { timeout: 60000 }, async () => {
@@ -192,10 +225,10 @@ test("in a sheet, the box being typed in stays above a phone's keyboard", { time
   await page.goto(BASE + "/chavrusas");
   await page.getByRole("button", { name: "Set up a chavrusa" }).click();
   const sheet = page.getByRole("dialog"), title = sheet.getByRole("heading", { name: "New chavrusa" });
-  await sheet.getByLabel(/^What are you learning/).focus();
+  await sheet.getByLabel("Sefer or topic").focus();
   await page.evaluate(() => window.keyboard(true));
   await page.waitForTimeout(1500);
-  const box = await sheet.getByLabel(/^What are you learning/).boundingBox(), bar = await title.boundingBox();
+  const box = await sheet.getByLabel("Sefer or topic").boundingBox(), bar = await title.boundingBox();
   assert.ok(box.y >= bar.y + bar.height && box.y + box.height <= 353, JSON.stringify([bar, box]));
   // The button scrolls with the rest while typing, and is pinned at the bottom after.
   await page.evaluate(() => window.keyboard(false));

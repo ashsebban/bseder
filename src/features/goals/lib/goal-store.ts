@@ -1,3 +1,4 @@
+import { learningKeys } from "./learning-programs";
 import { z } from "zod";
 import type { Goal } from "@/features/goals/types/goal";
 import { PREBUILT_GOALS } from "@/features/goals/lib/prebuilt-goals";
@@ -79,7 +80,7 @@ const GoalSchema = z.object({
   preferredMonthDay: z.union([z.literal("first"), z.literal("last"), z.number()]).optional(),
   startsAt: z.string().optional(),
   expiresAt: z.string().optional(),
-  programKey: z.enum(["daf-yomi", "omer"]).optional(),
+  programKey: z.enum(["omer", ...learningKeys]).optional(),
   source: z.enum(["preset", "preset_modified", "custom", "one_off"]).optional(),
   presetId: z.string().optional(),
   lockInDays: z.boolean().optional(),

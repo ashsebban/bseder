@@ -18,7 +18,7 @@ import { ChavrusaForm } from "./chavrusa-form";
 import { LogSheet, WhenSheet } from "./session-sheets";
 import { dayName, slotsText } from "./text";
 
-type Sheet = { kind: "edit" } | { kind: "log"; session?: Session } | { kind: "move"; session: Session } | { kind: "siyum" };
+type Sheet = { kind: "edit" } | { kind: "log"; session?: Session; makeup?: number } | { kind: "move"; session: Session } | { kind: "siyum" };
 interface Props { c: Chavrusa; now: When; timeFormat: CalendarTimeFormat; change: (body: ChavrusaAction) => Promise<string | boolean>; onBack: () => void }
 
 export function ChavrusaView({ c, now, timeFormat, change, onBack }: Props) {
@@ -45,7 +45,7 @@ export function ChavrusaView({ c, now, timeFormat, change, onBack }: Props) {
   const asks = isActive ? open.filter(s => s.ask) : [];
   const done = c.sessions.filter(s => s.status !== "planned" && (s.status === "done" || isPast(s))).reverse();
   const at = (w: When) => `${dayName(w.date, now.date)} at ${formatClockTime(w.time, timeFormat)}`;
-  const place = upTo(c.subject, c.unit, p.learned);
+  const place = p.left === 0 ? null : upTo(c.subject, c.unit, p.learned);
   const isAllLearned = isActive && p.left === 0;
   const theirs = (s: Session) => s.theirs && c.joined ? ` · ${formatClockTime(s.theirs, timeFormat)} for ${c.name}` : "";
 
@@ -65,6 +65,9 @@ export function ChavrusaView({ c, now, timeFormat, change, onBack }: Props) {
           {c.total && <TriColorProgressBar className="mt-4 h-3" done={p.learned} missed={0} total={c.total} />}
           {isTogether ? <p className="mt-3 text-base font-semibold text-text">{p.times ? `Learned ${p.times} ${p.times === 1 ? "time" : "times"} · ${lengthText(p.minutes)}` : "Nothing yet. Your first session is coming up."}</p>
             : <p className="mt-2 text-base font-semibold tabular-nums text-text">{c.total ? `${p.learned} of ${amountText(c.total, c.unit)}` : `${amountText(p.learned, c.unit)} learned`}{place && <span className="font-normal text-text-muted"> · up to {place}</span>}</p>}
+          {!isTogether && <p className="text-sm text-text-muted">{c.perSession ? amountText(c.perSession, c.unit) + " each time" : "At your own pace"} · <a href="/goals" className="font-semibold text-brand">Weekly goal</a></p>}
+          {!isTogether && p.catchUp > 0 && <button type="button" className="min-h-11 text-left text-sm font-semibold text-brand"
+            onClick={() => setSheet({ kind: "log", makeup: p.catchUp })}>Make up {amountText(p.catchUp, c.unit)}</button>}
           {p.finishesOn && <p className="text-sm text-text-muted">At this pace you’ll finish around {dayText(p.finishesOn, "full")}.</p>}
           {isAllLearned ? (
             <div className="mt-4 rounded-2xl bg-accent-soft p-4"><p className="text-lg font-bold text-text">You finished {c.subject}! Mazel tov!</p><Button className="mt-3 w-full gap-2" disabled={busy} onClick={() => run({ action: "finish", id })}><Award className="h-5 w-5" aria-hidden="true" />Make a siyum</Button></div>
@@ -139,7 +142,7 @@ export function ChavrusaView({ c, now, timeFormat, change, onBack }: Props) {
       </div>
 
       {sheet?.kind === "edit" && <ChavrusaForm now={c} onClose={close} onSave={async details => !!await change({ action: "edit", id, details })} />}
-      {sheet?.kind === "log" && <LogSheet c={c} session={sheet.session} learned={p.learned} busy={busy} onClose={close}
+      {sheet?.kind === "log" && <LogSheet c={c} session={sheet.session} makeup={sheet.makeup} learned={p.learned} busy={busy} onClose={close}
         onSave={(amount, when, minutes) => run(sheet.session ? { action: "log", id, sessionId: sheet.session.id, amount, minutes } : { action: "add", id, when, minutes, amount })} />}
       {sheet?.kind === "move" && <WhenSheet title="Another time" start={sheet.session.ask ?? sheet.session} busy={busy} onClose={close} save={c.joined ? `Ask ${c.name}` : "Move it"}
         note={c.joined ? `It moves once ${c.name} says yes. They’ll see it when they open Beseder, so a message helps if it’s soon.` : undefined} onSave={when => run({ action: "move", id, sessionId: sheet.session.id, when })} />}

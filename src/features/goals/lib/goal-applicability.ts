@@ -1,3 +1,4 @@
+import { hasScheduledReading } from "./goal-programs";
 import { toIsoDate } from "../../../lib/date";
 import type { Goal } from "../types/goal";
 
@@ -71,6 +72,7 @@ export function isGoalApplicableOnDate(
   if (goal.endDate && isoDate > goal.endDate) return false;
   if (isGoalExcludedOnDate(goal, isoDate, options.excludedByGoal)) return false;
 
+  if (!hasScheduledReading(goal.programKey, date)) return false;
   if (goal.id === FAST_GOAL_ID) return options.isFastDay?.(date) ?? false;
   const dayKey = DAY_KEYS[date.getDay()];
   const activeDays: string[] = goal.activeDays ?? [...DAY_KEYS];

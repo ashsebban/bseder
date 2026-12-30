@@ -34,6 +34,10 @@ export function ChavrusasWorkspace({ timeFormat }: { timeFormat: CalendarTimeFor
   }, []);
   useEffect(() => {
     setOpenId(fromAddress());
+    if (new URLSearchParams(window.location.search).get("new") === "1") {
+      setAdding(true);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     void refresh();
     const look = () => { if (document.visibilityState === "visible") void refresh(); };
     const timer = setInterval(look, LOOK_EVERY), back = () => setOpenId(fromAddress());

@@ -1,11 +1,12 @@
 import { addDays, parseIsoDate, startOfDay, toIsoDate } from "../../../lib/date";
 import { DAY_KEYS } from "./goal-applicability";
-import { getGoalProgramLabel } from "./goal-programs";
+import { getGoalProgramLabel, learningReading } from "./goal-programs";
 import type { Goal } from "../types/goal";
 
 export interface DailyBacklogEntry {
   date: string;
   label?: string;
+  parts?: { label: string; url?: string }[];
 }
 
 export function isDailyBinaryBacklogGoal(goal: Goal): boolean {
@@ -35,7 +36,10 @@ export function getDailyBacklogEntries(goal: Goal, referenceDate: Date): DailyBa
     if (!activeDays.includes(dayKey) || goal.excludes?.individual?.includes("date:"+isoDate) || completedDates.has(isoDate)) {
       continue;
     }
+    const reading = learningReading(goal.programKey, cursor);
+    if (goal.programKey && goal.programKey !== "omer" && !reading) continue;
     entries.push({
+      ...(reading && { parts: reading.parts ?? [reading] }),
       date: isoDate,
       label: getGoalProgramLabel(goal, cursor) ?? undefined,
     });

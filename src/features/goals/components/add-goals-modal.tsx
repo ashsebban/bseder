@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { Check, ChevronLeft, ChevronRight, Pencil, Search, X, BookOpen, Sun, CalendarDays, HeartHandshake, Target, Layers, Plus, Sunrise, Flame, Moon } from "lucide-react";
+import { DailyLearningList } from "./daily-learning";
 import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -241,7 +242,7 @@ export function AddGoalsModal({
           {/* Tab content — scrollable */}
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {activeTab === "individual" ? (
-              <IndividualGoalsTab
+              <IndividualGoalsTab today={today}
                 selectedCategory={selectedCategory}
                 onSelectCategory={setSelectedCategory}
                 search={search}
@@ -276,6 +277,7 @@ export function AddGoalsModal({
 // ─── Individual Goals tab ─────────────────────────────────────────────────────
 
 function IndividualGoalsTab({
+  today,
   selectedCategory,
   onSelectCategory,
   search,
@@ -290,6 +292,7 @@ function IndividualGoalsTab({
   searchPlaceholder,
   gender,
 }: {
+  today: Date;
   gender: Gender;
   selectedCategory: string;
   onSelectCategory: (cat: string) => void;
@@ -304,6 +307,8 @@ function IndividualGoalsTab({
   browseOnly: boolean;
   searchPlaceholder: string;
 }) {
+  const learning = selectedCategory === "Learning" && browseOnly;
+  const other = learning ? filteredGoals.filter(g => !g.buildGoal?.(today).programKey) : filteredGoals;
   return (
     <div className="flex flex-col gap-2 px-3 py-3 md:px-5">
       {/* Search */}
@@ -338,10 +343,10 @@ function IndividualGoalsTab({
         ))}
       </div>
 
-      {/* Goal list */}
-      {filteredGoals.length > 0 ? (
+      {learning && <DailyLearningList today={today} goals={filteredGoals} added={id => !!findGoal(id)} add={onAdd} />}
+      {other.length > 0 ? (
         <div className={browseOnly?"divide-y divide-line/60 rounded-2xl border border-line bg-surface px-2":"flex flex-col gap-2"}>
-          {filteredGoals.map((def) => (
+          {other.map((def) => (
             <GoalCard
               key={def.id}
               def={def}
@@ -355,7 +360,7 @@ function IndividualGoalsTab({
             />
           ))}
         </div>
-      ) : (
+      ) : filteredGoals.length ? null : (
         <div className="py-10 text-center">
           <p className="text-sm font-medium text-text-muted">No goals match your search</p>
           <button
