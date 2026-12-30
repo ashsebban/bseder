@@ -10,6 +10,7 @@
 /* ---------- Buttons ---------- */
 :is(html,.theme-sample)[data-button="gradient"] { --button-image: linear-gradient(125deg, var(--main-stops)); }
 :is(html,.theme-sample)[data-button="shine"] { --button-image: linear-gradient(117deg, var(--main-stops)); }
+:is(html,.theme-sample)[data-button="grain"] { --button-image: url("/themes/shapes/grain.svg"); }
 :is(html,.theme-sample)[data-button="rind"] { --button-lines: inset 0 -4px 0 var(--rind), inset 0 -6px 0 var(--rind-pale); }
 :is(html,.theme-sample)[data-button="frame"] { --button-lines: inset 0 0 0 2px var(--rind), inset 0 0 0 3.5px var(--rind-pale); }
 :is(html,.theme-sample)[data-button="outline"] { --button-lines: inset 0 0 0 1.5px rgb(var(--color-brand-text)); }
@@ -19,6 +20,9 @@
   &:not(:focus-visible) { box-shadow: var(--button-lines, var(--tw-shadow, none)); }
   :is(html[data-button="outline"] &:not(.theme-sample *),.theme-sample[data-button="outline"] &) { background-color: rgb(var(--color-brand-soft)); &, .text-onBrand { color: rgb(var(--color-text)); } }
 }
+/* Today in the month is a small circle, and thick lines leave no room for its number. */
+:is(html,.theme-sample)[data-button="frame"] .theme-date-selected:not(.theme-sample:not([data-button="frame"]) *) { --button-lines: inset 0 0 0 1.5px var(--rind); }
+:is(html,.theme-sample)[data-button="rind"] .theme-date-selected:not(.theme-sample:not([data-button="rind"]) *) { --button-lines: inset 0 -3px 0 var(--rind); }
 
 /* ---------- The + ---------- */
 :is(html,.theme-sample)[data-add="second"][data-appearance][data-theme] .beseder-add:not(.theme-sample:not([data-add="second"]) *) { background-color: rgb(var(--color-nav-solid)); background-image: linear-gradient(135deg, var(--second-stops)); color: rgb(var(--color-nav-foreground)); }
@@ -65,6 +69,9 @@
 :where(:is(html,.theme-sample)[data-fill="gradient"]) :where(.theme-week-day-column .bg-success) { background-image: linear-gradient(0deg, var(--second-stops)); }
 :is(html,.theme-sample)[data-fill="gradient"] .calendar-festival-ribbon { background-image: linear-gradient(90deg, var(--second-stops)); }
 :is(html,.theme-sample)[data-fill="gradient"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] { background-image: linear-gradient(135deg, var(--second-stops)); }
+
+:where(:is(html,.theme-sample)[data-fill="grain"]) :where(.bg-progress,.bg-success):where(:not(.theme-sample:not([data-fill="grain"]) *)) { background-image: url("/themes/shapes/grain.svg"); }
+:is(html,.theme-sample)[data-fill="grain"][data-appearance] :is(.calendar-festival-ribbon,:is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"]) { background-image: url("/themes/shapes/grain.svg"); }
 
 /* ---------- Progress bars ---------- `--bar` lies down, `--bar-up` stands up, for the days on the Progress page. */
 :is(html,.theme-sample)[data-bar="blend"] { --bar: linear-gradient(90deg, var(--rind-pale), rgb(var(--color-nav-solid)) 40%, rgb(var(--color-brand))); --bar-up: linear-gradient(180deg, var(--rind-pale), rgb(var(--color-nav-solid)) 35%, rgb(var(--color-brand))); }
@@ -114,6 +121,7 @@
 :is(html,.theme-sample)[data-page="glow"][data-appearance]:not([data-blend]) .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="glow"]) *) { background-image: radial-gradient(ellipse 100% 440px at 50% 0, var(--page-glow, transparent), transparent); }
 :is(html,.theme-sample)[data-page="fade"][data-appearance]:not([data-blend]) .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="fade"]) *) { background-image: linear-gradient(180deg, rgb(var(--color-brand-soft)), transparent min(520px, 100%)); }
 :is(html,.theme-sample)[data-page="dots"][data-appearance] .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="dots"]) *) { background-image: radial-gradient(circle, rgb(var(--color-brand) / .14) 1.6px, transparent 2px); background-size: 22px 22px; }
+:is(html,.theme-sample)[data-page="grain"][data-appearance] .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="grain"]) *) { background-image: url("/themes/shapes/planks.svg"); }
 :is(html,.theme-sample)[data-page="stripes"][data-appearance] .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="stripes"]) *) { background-image: repeating-linear-gradient(125deg, rgb(var(--color-brand) / .05) 0 26px, transparent 26px 52px); }
 
 :is(html,.theme-sample):is([data-page="picture"],[data-page="picture2"],[data-page="both"])[data-appearance] .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="picture"],[data-page="picture2"],[data-page="both"]) *) { background-image: var(--page-picture); background-size: var(--picture-size, 96px); }

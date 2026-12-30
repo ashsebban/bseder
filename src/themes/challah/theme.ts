@@ -4,7 +4,7 @@ import { defineTheme } from "../define";
 // thin gold turns brown.
 export default defineTheme({
   name: "Challah", description: "Friday kitchen · golden braids and blue tiles", art: true, counter: true,
-  layout: 2, fill: "gradient", bar: "picture", page: "glow",
+  layout: 2, fill: "gradient", bar: "picture", size: "thick", tick: "picture", page: "glow",
   light: {
     glow: "#FFF6E2", page: "#F9EFDC", card: "#FFFCF5", text: "#22344D", main: "#2F6396", second: "#F7D290",
     secondShades: ["#EFB968", "#F7D290", "#FDE9C4"],

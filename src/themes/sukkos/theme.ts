@@ -2,8 +2,8 @@ import { defineTheme } from "../define";
 
 // The four species: the lulav is what you do, the esrog is what you know. By day thin things are lulav green, because thin yellow disappears.
 export default defineTheme({
-  name: "Sukkos", description: "Fresh lulav and esrog", art: true, counter: true, // esrogim
-  layout: 2, fill: "gradient",
+  name: "Sukkos", description: "Fresh lulav and esrog", art: true, counter: true, pair: true, // esrogim
+  layout: 2, fill: "gradient", tick: "both",
   light: {
     page: "#EDF6E6", card: "#FDFFFA", text: "#143F2A", main: "#1E7D45", second: "#F7E582",
     secondShades: ["#F2DA5C", "#F7E582", "#FCF3BD"],

@@ -23,6 +23,7 @@ export const FINISHES = {
     rind: "A stripe of the second color under it, with a pale line between, like watermelon.",
     frame: "The second color all the way around, with a pale line inside.",
     outline: "Pale inside, with a line of the main color around it.",
+    grain: "Wood grain over the color.",
   },
   /** The round + on Calendar and Goals. */
   add: {
@@ -48,6 +49,7 @@ export const FINISHES = {
   fill: {
     flat: "One color.",
     gradient: "Deep to light.",
+    grain: "Wood grain over the color.",
   },
   /** Progress bars. */
   bar: {
@@ -94,6 +96,7 @@ export const FINISHES = {
     fade: "A little of the main color at the top, fading down.",
     dots: "Small, faint dots.",
     stripes: "Wide, faint stripes.",
+    grain: "Planks of wood.",
     picture: "A faint drawing that repeats: page.svg in the theme's pictures.",
     picture2: "The theme's other drawing: page-2.svg.",
     both: "The two drawings, taking turns: page-both.svg.",

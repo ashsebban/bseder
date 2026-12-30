@@ -3,7 +3,7 @@ import { defineTheme } from "../define";
 // Earth: terracotta, and the olive trees that grow in it. The hills at night are purple, because dark earth is only brown.
 export default defineTheme({
   name: "Chevron", description: "Terracotta hills and olive trees", art: true, counter: true, // olive trees
-  layout: 2, fill: "gradient",
+  layout: 2, fill: "gradient", tick: "picture",
   light: {
     page: "#FDF1E2", card: "#FFFDF9", text: "#4B3150", main: "#B44E30", second: "#C6D196",
     secondShades: ["#A9BC6C", "#C6D196", "#E8EDC9"],

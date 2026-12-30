@@ -156,9 +156,9 @@ test("a design tried in the theme builder only keeps what is still on the menu",
   assert.deepEqual(onMenu({ blend: { light: ["#A8E8E9", "#E6D9FA"], dark: ["red", "blue"] } }), { blend: { light: ["#A8E8E9", "#E6D9FA"] } });
   for (const bad of [null, "x", {}, { layout: 9 }, { button: "toString" }, { layout: "constructor" }]) assert.equal(onMenu(bad), undefined);
 });
-test("a blend is off unless a theme asks for it, and only Galaxy and Wheat & Barley do, by day", () => {
+test("a blend is off unless a theme asks for it, and only Galaxy, Wheat & Barley and three seasons do, by day", () => {
   const on = catalogThemes.flatMap(t => (["light", "dark"] as const).filter(m => t.touches![m]["--page-blend"]).map(m => `${t.name} ${m}`));
-  assert.deepEqual(on.sort(), ["Galaxy light", "Wheat & Barley light"]);
+  assert.deepEqual(on.sort(), ["Autumn light", "Galaxy light", "Spring light", "Summer light", "Wheat & Barley light"]);
   const galaxy = catalogThemes.find(t => t.name === "Galaxy")!;
   assert.deepEqual(galaxy.form.light.blend, ["#A8E8E9", "#E6D9FA", "#F5D6EB"], "the aqua, lavender and pink it had before");
 });

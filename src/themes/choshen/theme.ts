@@ -1,13 +1,18 @@
 import { defineTheme } from "../define";
 
-// Two of the twelve stones: amethyst is what you do, turquoise is what you know.
+// The twelve stones: a button is an amethyst set in gold, and what you know is the pale light inside it. The checkmarks are stones, and a
+// progress bar is a row of them. All the other colors are in the stones.
 export default defineTheme({
-  name: "Choshen", description: "Twelve stones, set in gold", art: true,
-  layout: 2, page: "glow",
+  name: "Choshen", description: "Twelve stones, set in gold", art: true, counter: true, pair: true, // stones
+  layout: 2, button: "frame", add: "ring", bar: "picture", size: "thick", tick: "both", page: "glow",
   light: {
-    page: "#F2EEFB", card: "#FFFFFF", text: "#2F2957", main: "#6B4CB5", second: "#9FDFDC", glow: "#E3F2F4",
+    page: "#F3EFE8", card: "#FFFFFF", text: "#2E2857", main: "#5A41AE", second: "#D9D0F6", glow: "#E9E3F8",
+    words: "main", bars: "#E0B04A",
+    adjust: { "highlight-1-soft": "#EAE4FB", "highlight-2-soft": "#F8ECCF", border: "#E6E0EE" },
   },
   dark: {
-    page: "#16132F", card: "#28234A", text: "#F3F0FF", main: "#B49CF4", second: "#86DEDA", glow: "#2F2A5C",
+    page: "#15122E", card: "#28224B", text: "#F4F1FF", main: "#B7A0F6", second: "#DCD2FF", glow: "#332A62",
+    bars: "#E9BE5E",
+    adjust: { "highlight-1-soft": "#42367A", "highlight-2-soft": "#3A3068", border: "#443B72" },
   },
 });

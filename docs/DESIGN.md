@@ -153,6 +153,10 @@ dark: { … },
   `tick: "picture"` and `page: "picture"` use `tick.svg` and `page.svg`, which `scripts/themes/pictures.mjs` makes from
   `counter.svg`. `pair: true` says two drawings take turns in the counter, such as
   grapes and olives, and adds `picture2` and `both` to checkmarks and the page. `plus: true` says there is an `add.svg`, for `add: "picture"`.
+- **Drawings:** `scripts/themes/drawings.py` draws the checkmarks, counters, tips and picture bars of the seasons and most others, and says which
+  theme uses what. They have to be clear at the size of a fingernail: a long thin one, such as a whole stalk, disappears. Look at a repeating
+  bar in the app, not only up close. Red and white slants are a candy cane, black and yellow ones are warning tape, and even rows of dots
+  are a ruler. `scripts/themes/grain.py` makes the wood grain, which goes over any color.
 - Progress bars are always `ProgressBar` from `src/components/ui`, so a theme's bar shows everywhere.
 
 **Adding a theme.** One folder, named after it, such as `day-night` for Day & Night:

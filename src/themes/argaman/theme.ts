@@ -3,7 +3,7 @@ import { defineTheme } from "../define";
 // Royal purple is one color, so its two jobs are two shades of it: deep purple is what you do, orchid is what you know.
 export default defineTheme({
   name: "Argaman", description: "Royal purple", art: true,
-  layout: 2, page: "glow",
+  layout: 2, bar: "twist", page: "glow",
   light: {
     page: "#F6EAF7", card: "#FEFAFE", text: "#4A2A58", main: "#84397E", second: "#E2B4DC", glow: "#EBCFEE",
     words: "main", bars: "main",

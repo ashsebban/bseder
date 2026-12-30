@@ -2,8 +2,8 @@ import { defineTheme } from "../define";
 
 // The Seder table: the wine is what you do, the matza is what you know. By day thin things are wine, because thin gold turns brown.
 export default defineTheme({
-  name: "Matza", description: "Wine and golden matza at the Seder", art: true, counter: true, // round matzos
-  layout: 2, fill: "gradient",
+  name: "Matza", description: "Wine and golden matza at the Seder", art: true, counter: true, pair: true, // round matzos
+  layout: 2, fill: "gradient", bar: "picture", size: "thick", tick: "both",
   light: {
     page: "#FBF1EC", card: "#FFFDFB", text: "#4C1632", main: "#A3204F", second: "#F8D892",
     secondShades: ["#F3C36F", "#F8D892", "#FDEDC4"],
