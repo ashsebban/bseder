@@ -2,13 +2,14 @@
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
-import { ChefHat, Plus, Send, Store } from "lucide-react";
+import { ChefHat, ChevronDown, Plus, Send, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AddBox, TickList } from "@/components/ui/tick-list";
 import { useUndo } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { addStore, buyAgain, byStore, clearCart, putBack, removeStore, shoppingText, storesFor, type ShabbosPlan, type ShoppingItem } from "@/features/shabbos/lib/plan";
+import { combine, dishesOf, rewrite, type ShoppingLine } from "../lib/combine";
 
 interface Props { plan: ShabbosPlan; saved: { lastStores: string[]; fresh: ReadonlySet<string> }; update: (next: ShabbosPlan) => void }
 
@@ -21,25 +22,25 @@ export function ShoppingList({ plan, saved, update }: Props) {
   const set = (shopping: ShoppingItem[]) => update({ ...plan, shopping });
   const offerUndo = useUndo(), latest = useRef({ plan, update });
   latest.current = { plan, update };
+  const lineOf = (id: string) => combine(plan.shopping).find(l => l.id === id);
+  const change = (line: ShoppingLine | undefined, next: Partial<ShoppingItem>) => { if (line) set(plan.shopping.map(i => line.items.includes(i) ? { ...i, ...next } : i)); };
   function remove(id: string) {
-    const at = plan.shopping.findIndex(i => i.id === id), item = plan.shopping[at];
-    if (!item) return;
-    set(plan.shopping.filter(i => i.id !== id));
-    offerUndo(item.text, () => { const { plan: now, update: save } = latest.current; save({ ...now, shopping: putBack(now.shopping, item, at) }); });
+    const line = lineOf(id);
+    if (!line) return;
+    const removed = line.items.map(item => ({ item, at: plan.shopping.indexOf(item) }));
+    set(plan.shopping.filter(i => !line.items.includes(i)));
+    offerUndo(line.text, () => { const { plan: now, update: save } = latest.current; save({ ...now, shopping: removed.reduce((list, r) => putBack(list, r.item, r.at), now.shopping) }); });
   }
   const shown = store ? plan.shopping.filter(i => i.store === store) : plan.shopping;
   const groups = byStore(shown, stores);
-  const done = shown.filter(i => i.done);
+  const done = shown.filter(i => i.done), inCart = combine(done).length;
   const again = buyAgain(plan, store);
-  const left = (name?: string) => plan.shopping.filter(i => !i.done && (!name || i.store === name)).length;
+  const left = (name?: string) => combine(plan.shopping.filter(i => !i.done && (!name || i.store === name))).length;
 
   const list = (items: ShoppingItem[]) => (
-    <TickList onToggle={id => set(plan.shopping.map(i => i.id === id ? { ...i, done: !i.done } : i))} onRename={(id, text) => set(plan.shopping.map(i => i.id === id ? { ...i, text } : i))} onRemove={remove}
-      items={items.map(i => ({ ...i, fresh: saved.fresh.has(i.id), more: i.recipe && !i.done && (
-        <Link href={`/cookbook?recipe=${encodeURIComponent(i.recipe.id)}`} className="-mt-2 inline-flex min-h-9 max-w-full items-center gap-1.5 text-sm font-semibold text-brand"><ChefHat className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate"><span className="sr-only">For </span>{i.recipe.title}</span></Link>
-      ), action: !i.done && stores.length > 0 && (
-        <StorePicker item={i} stores={stores} onPick={name => set(plan.shopping.map(x => x.id === i.id ? { ...x, store: name } : x))} />
-      ) }))} />
+    <TickList onToggle={id => { const line = lineOf(id); change(line, { done: !line?.done }); }} onRename={(id, text) => { const line = lineOf(id); if (line) set(rewrite(plan.shopping, line, text)); }} onRemove={remove}
+      items={combine(items).map(line => ({ ...line, fresh: line.items.some(i => saved.fresh.has(i.id)), more: !line.done && line.dishes.length > 0 && <Dishes line={line} />,
+        action: !line.done && stores.length > 0 && <StorePicker item={line} stores={stores} onPick={store => change(line, { store })} /> }))} />
   );
   async function send() {
     const text = shoppingText(shown, stores);
@@ -93,7 +94,7 @@ export function ShoppingList({ plan, saved, update }: Props) {
         {!shown.length && <p className="pt-4 text-sm text-text-muted">{store ? `Nothing to get at ${store} yet.` : "Nothing on the list yet."}</p>}
         {done.length > 0 && (
           <section aria-label="In the cart" className="mt-3 border-t border-line pt-2">
-            <div className="flex items-center justify-between"><h3 className="text-sm font-semibold text-text-muted">In the cart ({done.length})</h3>
+            <div className="flex items-center justify-between"><h3 className="text-sm font-semibold text-text-muted">In the cart ({inCart})</h3>
               <Button variant="ghost" size="sm" onClick={() => update(clearCart(plan, done))}>Clear</Button></div>
             {list(done)}
           </section>
@@ -115,8 +116,31 @@ function Chip({ on, dashed, onClick, children }: { on?: boolean; dashed?: boolea
     on ? "border-transparent bg-brand text-onBrand" : dashed ? "border-dashed border-line text-text-muted hover:border-brand/40 hover:text-brand" : "border-line text-text")}><span className="contents">{children}</span></button>;
 }
 
+/** What a line is for. One dish is a link to its recipe. More are a chef's hat each, and open to show how much each one needs. */
+function Dishes({ line }: { line: ShoppingLine }) {
+  const row = "min-h-11 max-w-full items-center gap-1.5 text-sm font-semibold text-brand";
+  const link = (dish: { id: string; title: string }) => <Link href={`/cookbook?recipe=${encodeURIComponent(dish.id)}`} className={cn("-my-1 inline-flex", row)}><ChefHat className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate"><span className="sr-only">For </span>{dish.title}</span></Link>;
+  if (line.dishes.length === 1) return <div className="-mt-2">{link(line.dishes[0]!)}</div>;
+  return (
+    <details className="group -mt-2">
+      <summary className={cn("inline-flex cursor-pointer list-none rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand [&::-webkit-details-marker]:hidden", row)}>
+        <span aria-hidden="true" className="flex">{line.dishes.slice(0, 4).map(d => <ChefHat key={d.id} className="h-4 w-4" />)}</span>
+        {line.dishes.length} dishes<ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+      </summary>
+      <ul className="space-y-1 pb-1">
+        {line.items.map(i => (
+          <li key={i.id} className="text-sm text-text-muted">
+            {line.items.length > 1 && <span className="block break-words">{i.text}{!i.recipe && ", added by hand"}</span>}
+            {dishesOf(i).map(d => <div key={d.id}>{link(d)}</div>)}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 /** The phone's own picker, behind a small icon. */
-function StorePicker({ item, stores, onPick }: { item: ShoppingItem; stores: string[]; onPick: (store?: string) => void }) {
+function StorePicker({ item, stores, onPick }: { item: Pick<ShoppingItem, "text" | "store">; stores: string[]; onPick: (store?: string) => void }) {
   return (
     <span className="relative flex h-12 w-11 shrink-0 items-center justify-center rounded-lg text-text-muted focus-within:ring-2 focus-within:ring-brand">
       <Store className="h-4 w-4" aria-hidden="true" />

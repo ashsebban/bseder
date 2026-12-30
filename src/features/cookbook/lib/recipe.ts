@@ -1,5 +1,7 @@
 import { z } from "zod";
-import { mealIn, withMeal, type ShabbosPlan } from "../../shabbos/lib/plan";
+import { dishesOf } from "../../shopping/lib/combine";
+import { mealIn, withMeal, type ShabbosPlan, type ShoppingItem } from "../../shabbos/lib/plan";
+import { isSameItem, sameKey } from "./ingredient";
 
 /** What a recipe is for, in the order a menu goes. The same words the Shabbos menu uses. */
 export const COURSES = ["Challah", "Fish", "Soup", "Salads", "Main", "Cholent", "Sides", "Dessert", "Other"] as const;
@@ -42,13 +44,18 @@ export function search(recipes: readonly Recipe[], words: string, course: Course
 /** Things most kitchens have, so they start as not needed. */
 export const isStaple = (ingredient: string) => /^[^,(]*\b(salt|pepper|water|oil|sugar|flour|baking (powder|soda)|cinnamon|paprika|vanilla( extract)?)\b/i.test(ingredient) && !/\b(bell|red|green|yellow|chili|sweet) peppers?\b|\bpeppers\b/i.test(ingredient);
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-export const isOnList = (list: ShabbosPlan, ingredient: string) => list.shopping.some(i => !i.done && same(i.text, ingredient));
+/** Another dish's carrots don't count: both dishes need theirs, and the list adds them up. */
+const isFor = (item: ShoppingItem, recipeId: string, ingredient: string) => !item.done && (!item.recipe ? same(item.text, ingredient)
+  : dishesOf(item).some(d => d.id === recipeId) && (same(item.text, ingredient) || !!item.also && isSameItem(item.text, ingredient)));
+export const isOnList = (list: ShabbosPlan, recipeId: string, ingredient: string) => list.shopping.some(i => isFor(i, recipeId, ingredient));
 /** Each one says which recipe it's for. The recipe's things that were already on the list say so from now on too. */
 export function addToShopping(list: ShabbosPlan, { id, title, ingredients }: Pick<Recipe, "id" | "title" | "ingredients">, toBuy: readonly string[], newId: () => string): ShabbosPlan {
   const recipe = { id, title };
-  const kept = list.shopping.map(i => !i.done && !i.recipe && ingredients.some(x => same(x, i.text)) ? { ...i, recipe } : i);
-  const missing = toBuy.filter(i => !isOnList(list, i));
-  return { ...list, shopping: [...kept, ...missing.map(text => ({ id: newId(), text, done: false, recipe }))].slice(0, 150) };
+  const kept = list.shopping.map(i => !i.recipe && ingredients.some(x => isFor(i, id, x)) ? { ...i, recipe } : i);
+  const missing = toBuy.filter(i => !isOnList(list, id, i));
+  // At the same store as the ones it goes with, so they stay one line.
+  const storeOf = (text: string) => list.shopping.find(i => !i.done && i.store && sameKey(i.text) === sameKey(text))?.store;
+  return { ...list, shopping: [...kept, ...missing.map(text => { const store = storeOf(text); return { id: newId(), text, done: false, recipe, ...(store ? { store } : {}) }; })].slice(0, 150) };
 }
 /** Puts it on a meal's menu, under its course. A meal has it once. */
 export function addToMeal(plan: ShabbosPlan, mealId: string, recipe: Pick<Recipe, "id" | "title" | "course">, newId: () => string): ShabbosPlan {

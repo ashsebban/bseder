@@ -71,12 +71,26 @@ test("people write their own recipes, family can see them, and nobody else can",
   await wife.page.getByText(/Give it a name/).waitFor();
   await wife.page.getByLabel("Name").fill("Potato kugel");
   await wife.page.getByLabel("Course", { exact: true }).selectOption("Sides");
-  await wife.page.getByLabel(/^Ingredients/).fill("• 6 potatoes\n• 4 eggs");
+  // One at a time, or a whole list pasted in.
+  const form = wife.page.getByRole("dialog");
+  await form.getByLabel("Amount").fill("1");
+  await form.getByRole("button", { name: "1/2", exact: true }).click();
+  await form.getByLabel("Measurement").selectOption("tsp");
+  await form.getByLabel("Item").fill("sea salt");
+  await form.getByRole("button", { name: "Add", exact: true }).click();
+  await form.getByRole("button", { name: "Change 1 1/2 tsp sea salt" }).waitFor();
+  await form.getByRole("button", { name: "Type or paste a whole list" }).click();
+  assert.equal(await form.getByLabel(/^Ingredients/).inputValue(), "1 1/2 tsp sea salt");
+  await form.getByLabel(/^Ingredients/).fill("• 6 potatoes\n• 4 eggs");
+  await form.getByRole("button", { name: "Add them one at a time" }).click();
+  // Still in the boxes when the recipe is saved.
+  await form.getByLabel("Amount").fill("2");
+  await form.getByLabel("Item").fill("onions");
   await wife.page.getByLabel(/^Steps/).fill("1. Grate.\n2. Bake.");
   await wife.page.getByRole("button", { name: "Save recipe" }).click();
   await wife.page.getByRole("heading", { name: "Ingredients" }).waitFor();
   const saved = await db.recipe.findFirstOrThrow({ where: { userId: wife.user.id } });
-  assert.deepEqual([saved.data.ingredients, saved.data.steps], [["6 potatoes", "4 eggs"], ["Grate.", "Bake."]]);
+  assert.deepEqual([saved.data.ingredients, saved.data.steps], [["6 potatoes", "4 eggs", "2 onions"], ["Grate.", "Bake."]]);
 
   assert.ok(!(await titles(husband.page)).some(t => t.startsWith("Potato kugel")), "a stranger doesn't see it");
   await db.shabbosShare.create({ data: { memberId: husband.user.id, ownerId: wife.user.id } });
@@ -88,4 +102,31 @@ test("people write their own recipes, family can see them, and nobody else can",
   await wife.page.getByRole("button", { name: "Yes, delete" }).click();
   await wife.page.getByLabel("Search recipes").waitFor();
   assert.equal(await db.recipe.count(), 0);
+});
+
+test("two dishes that need the same thing make one line on the shopping list", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn("Rivky");
+  await page.goto(BASE + "/cookbook");
+  await page.getByLabel("Search recipes").waitFor();
+  for (const [title, carrots] of [["Carrot kugel", "6 carrots"], ["Tzimmes", "4 carrots"]]) {
+    const { status, body } = await post(page, { action: "add", recipe: { title, course: "Sides", kind: "pareve", serves: null, minutes: null, ingredients: [carrots], steps: ["Bake."], note: "" } });
+    assert.equal(status, 200);
+    await page.goto(BASE + "/cookbook?recipe=" + body.id);
+    await page.getByRole("button", { name: "Add to a Shabbos meal" }).click();
+    await page.getByRole("button", { name: "Add, with 1 to buy" }).click();
+    await page.getByText(/1 ingredient is on your shopping list/).waitFor();
+  }
+  await page.goto(BASE + "/shopping");
+  await page.getByRole("checkbox", { name: "10 carrots" }).waitFor({ state: "attached" });
+  await page.getByText("1 to buy").waitFor();
+  await page.getByText("2 dishes").click();
+  await page.getByRole("link", { name: "For Tzimmes" }).waitFor();
+  await page.getByRole("button", { name: "Remove 10 carrots" }).click();
+  await page.getByText("Nothing on the list yet.").waitFor();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByRole("checkbox", { name: "10 carrots" }).check({ force: true });
+  await page.getByText("In the cart (1)").waitFor();
+  await page.waitForTimeout(1500); // it saves a moment after a change
+  const list = await db.shabbosPlan.findFirstOrThrow({ where: { userId: user.id, endsOn: "shopping" } });
+  assert.deepEqual(list.data.shopping.map(i => [i.text, i.done, i.recipe.title]), [["6 carrots", true, "Carrot kugel"], ["4 carrots", true, "Tzimmes"]], "each dish's own amount is kept");
 });
