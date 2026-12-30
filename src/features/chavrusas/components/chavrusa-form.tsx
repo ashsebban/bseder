@@ -5,7 +5,11 @@ import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/cn";
-import { AMOUNTS, MASECHTOS, masechtaTotal, NO_SUBJECT, TOGETHER, UNITS, upTo, type Chavrusa, type Details, type Unit } from "../lib/learning";
+import { AMOUNTS, MASECHTOS, masechtaTotal, NO_SUBJECT, TOGETHER, UNITS, bookmark, beforeBookmark, paceBy, amountText, type Chavrusa, type Details, type Unit } from "../lib/learning";
+import tanach from "@hebcal/learning/tanakhNumChap.json";
+import mishnah from "@hebcal/learning/mishnayot.json";
+import { clockIn } from "../lib/when";
+import { myZone } from "../lib/api";
 import { DAYS } from "./text";
 
 export const box = "min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-base text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand";
@@ -15,100 +19,165 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 const whole = (text: string) => /^\d{1,5}$/.test(text.trim()) ? Number(text) : null;
 const LENGTHS = [15, 20, 30, 45, 60, 75, 90, 120, 150, 180];
 
-/** Sets one up, or changes it. */
+type Book = { group: string; name: string; unit: Unit; total: number | null };
+const otherBooks: [string, Unit, number | null][] = [
+  ["Kitzur Shulchan Aruch", "siman", 221], ["Mesillas Yesharim", "perek", 26],
+  ["Tanya · Likkutei Amarim", "perek", 53], ["Pirkei Avos", "perek", 6],
+  ["Mishnah Berurah", "siman", 697], ["Chofetz Chaim", "page", null],
+];
+const books: Book[] = [
+  ...Object.keys(MASECHTOS).map((name): Book => ({ group: "Talmud Bavli", name, unit: "amud", total: masechtaTotal(name, "amud")! })),
+  ...Object.entries(mishnah).map(([name, chapters]): Book => ({ group: "Mishnah", name: "Mishnah " + name, unit: "perek", total: chapters.length })),
+  ...Object.entries(tanach).map(([name, total]): Book => ({ group: "Tanach", name, unit: "perek", total })),
+  ...otherBooks.map(([name, unit, total]) => ({ group: "Halacha, Mussar & Chassidus", name, unit, total })),
+];
+const groups = [...new Set(books.map(b => b.group))];
+
+function Question({ step, children }: { step: number; children: ReactNode }) {
+  return <h3 className="flex items-center gap-2 text-base font-bold text-text">
+    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-soft text-sm text-brand">{step}</span>{children}
+  </h3>;
+}
+
 export function ChavrusaForm({ now, onSave, onClose }: { now?: Chavrusa; onSave: (details: Details) => Promise<boolean>; onClose: () => void }) {
-  const [finishing, setFinishing] = useState(!!now && now.unit !== TOGETHER);
   const [name, setName] = useState(now?.name ?? "");
-  const [masechta, setMasechta] = useState(now ? (now.subject in MASECHTOS ? now.subject : "") : "");
-  const [subject, setSubject] = useState(now?.subject ?? "");
-  const [unit, setUnit] = useState<Unit>(now && now.unit !== TOGETHER ? now.unit : "amud");
-  const [per, setPer] = useState(String(now?.perSession ?? 1));
+  const initial = now?.unit === TOGETHER ? "" : now?.subject ?? "";
+  const [book, setBook] = useState(books.some(b => b.name === initial) ? initial : initial ? "custom" : "");
+  const [group, setGroup] = useState(books.find(b => b.name === initial)?.group ?? book);
+  const [subject, setSubject] = useState(now?.subject === NO_SUBJECT ? "" : now?.subject ?? "");
+  const [unit, setUnit] = useState<Unit>(now && now.unit !== TOGETHER ? now.unit : "page");
+  const [pace, setPace] = useState(now?.perSession && initial ? "amount" : "");
+  const [per, setPer] = useState(String(now?.perSession || 1));
+  const [end, setEnd] = useState("");
   const [total, setTotal] = useState(now?.total ? String(now.total) : "");
-  const [already, setAlready] = useState(now?.already ? String(now.already) : "");
+  const [start, setStart] = useState(now ? bookmark(now.subject, now.unit, now.already) : "1");
   const [slots, setSlots] = useState<Details["slots"]>(now?.slots ?? []);
   const [minutes, setMinutes] = useState(now?.minutes ?? 45);
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   const many = UNITS[unit][1];
+  const talmud = book !== "custom" && Object.hasOwn(MASECHTOS, book);
+  const completed = now?.sessions.reduce((sum, s) => sum + (s.status === "done" && now.unit !== TOGETHER ? s.amount ?? 0 : 0), 0) ?? 0;
+  const already = beforeBookmark(subject.trim(), unit, start);
+  const size = whole(total);
+  const clock = clockIn(myZone(), Date.now());
+  const remaining = (size ?? 0) - (already ?? 0) - completed;
+  const each = pace === "date" ? paceBy(slots, clock, end, remaining) : pace === "amount" ? whole(per) : 0;
 
-  function pick(nextMasechta: string, nextUnit: Unit) {
-    setMasechta(nextMasechta);
-    setUnit(nextUnit);
-    const size = masechtaTotal(nextMasechta, nextUnit);
-    if (nextMasechta) setSubject(nextMasechta); else if (masechta) setSubject("");
-    if (size) setTotal(String(size)); else if (masechta && !nextMasechta) setTotal("");
+  function pick(value: string, nextUnit?: Unit) {
+    const selected = books.find(b => b.name === value);
+    const next = nextUnit ?? selected?.unit ?? "page";
+    const title = selected?.name ?? (nextUnit ? subject : "");
+    setBook(value);
+    setSubject(title);
+    setUnit(next);
+    setStart(bookmark(title, next, 0));
+    const chapters = Object.entries(mishnah).find(([name]) => "Mishnah " + name === value)?.[1];
+    const count = masechtaTotal(value, next) ?? (next === "mishna" && chapters
+      ? chapters.reduce((sum, n) => sum + n, 0) : selected?.unit === next ? selected.total : null);
+    setTotal(count ? String(count) : "");
+    if (!value) setPace("");
   }
-  const toggle = (day: number) => setSlots(slots.some(s => s.day === day) ? slots.filter(s => s.day !== day) : [...slots, { day, time: slots.at(-1)?.time ?? "20:00" }].sort((a, b) => a.day - b.day));
+
+  function toggle(day: number) {
+    setSlots(slots.some(s => s.day === day) ? slots.filter(s => s.day !== day)
+      : [...slots, { day, time: slots.at(-1)?.time ?? "20:00" }].sort((a, b) => a.day - b.day));
+  }
   async function save() {
-    const together: Details = { partnerName: name.trim(), subject: subject.trim() || NO_SUBJECT, unit: TOGETHER, perSession: 1, total: null, already: 0, slots, minutes };
-    const details: Details = !finishing ? together : { partnerName: name.trim(), subject: subject.trim(), unit, perSession: whole(per) ?? 0, total: total.trim() ? whole(total) : null, already: whole(already || "0") ?? 0, slots, minutes };
-    const wrong = !details.partnerName ? "Who are you learning with?" : !details.subject ? "What are you learning?" : !details.perSession || details.perSession > 500 ? `How many ${many} each time?`
-      : total.trim() && !details.total ? `Check how many ${many} there are.` : details.total && details.already >= details.total ? "You’ve already learned all of it. Check those two numbers." : !slots.length ? "Pick at least one day." : slots.some(s => !s.time) ? "Every day needs a time." : "";
+    const wrong = !name.trim() ? "Who are you learning with?" : group && !book ? "Choose a sefer." : book && !subject.trim() ? "Enter the sefer name."
+      : book && total && (!size || size > 20000) ? "Check the total length."
+      : book && (already === null || already > 20000 || (size && already >= size)) ? "Check the starting place."
+      : !slots.length ? "Pick at least one day." : slots.some(s => !s.time) ? "Every day needs a time."
+      : pace === "date" && !size ? "Enter the total length to calculate a pace."
+      : pace === "date" && !each ? "Choose a date that includes a learning session."
+      : pace && (!each || each > 500) ? "Choose a pace between 1 and 500 per meeting." : "";
     setProblem(wrong);
     if (wrong) return;
+    const details: Details = {
+      partnerName: name.trim(), subject: subject.trim() || NO_SUBJECT, slots, minutes,
+      unit: book ? unit : TOGETHER, perSession: book ? each! : 1,
+      total: book ? size : null, already: book ? already! : 0,
+    };
     setBusy(true);
     if (await onSave(details)) onClose(); else setProblem("That didn’t save. Try again.");
     setBusy(false);
   }
-  // Numbers already entered were in this unit, so it stays.
-  const isCounted = !!now && now.unit !== TOGETHER && now.sessions.some(s => s.status === "done" && s.amount);
-  const place = upTo(subject, unit, whole(already || "0") ?? 0);
 
   return (
     <ResponsiveDialog open onClose={onClose} title={now ? "Change chavrusa" : "New chavrusa"} footer={<>
       {problem && <p role="alert" className="mb-2 text-sm font-semibold text-destructive">{problem}</p>}
       <Button className="w-full" disabled={busy} onClick={save}>{busy ? "Saving…" : now ? "Save" : "Set it up"}</Button>
     </>}>
-      <div className="space-y-5">
-        {!now?.joined && <Field label="Learning with"><input className={box} maxLength={60} value={name} onChange={e => setName(e.target.value)} placeholder="Their name" /></Field>}
-        <fieldset>
-          <legend className="text-sm font-semibold text-text">Keep track of</legend>
-          <div className="mt-1 grid gap-2">
-            {([[false, "Learning together", "How often and how long. Nothing to finish."], [true, "Finishing something", "How much you’ve covered, up to a siyum."]] as const).map(([value, title, about]) => (
-              <button key={title} type="button" aria-pressed={finishing === value} onClick={() => setFinishing(value)} className={cn("min-h-14 rounded-lg border px-3 py-2 text-left", finishing === value ? "border-brand bg-brand-soft" : "border-line")}>
-                <span className="block text-base font-semibold text-text">{title}</span><span className="block text-sm text-text-muted">{about}</span></button>
-            ))}
-          </div>
-        </fieldset>
-        {!finishing && <Field label="What are you learning?" hint="You can leave this empty."><input className={box} maxLength={80} value={subject === NO_SUBJECT ? "" : subject} onChange={e => { setSubject(e.target.value); setMasechta(""); }} placeholder="Parsha, halacha, whatever comes up" /></Field>}
-        {finishing && <>
-        <Field label="Learning">
-          <Select aria-label="Learning" value={masechta} onChange={e => pick(e.target.value, e.target.value && unit !== "daf" ? "amud" : unit)}>
-            <option value="">Something else</option>
-            {Object.keys(MASECHTOS).map(m => <option key={m} value={m}>{m}</option>)}
+      <div className="divide-y divide-line">
+        <section className="space-y-3 pb-4">
+          <Question step={1}>Who are you learning with?</Question>
+          {now?.joined ? <p>{name}</p> : <input aria-label="Learning with" className={box} maxLength={60} value={name} onChange={e => setName(e.target.value)} placeholder="Their name" />}
+        </section>
+        <section className="space-y-3 py-4">
+          <Question step={2}>What are you learning?</Question>
+          <Select aria-label="Type of learning" disabled={completed > 0} value={group} onChange={e => {
+            const next = e.target.value;
+            setGroup(next);
+            pick(next === "custom" ? next : "");
+          }}>
+            <option value="">Open learning · track meetings</option>
+            <option value="custom">My own sefer or topic</option>
+            {groups.map(category => <option key={category}>{category}</option>)}
           </Select>
-        </Field>
-        {!masechta && <Field label="What is it?"><input className={box} maxLength={80} value={subject} onChange={e => setSubject(e.target.value)} placeholder="Mishna Berurah, Tanya, Chumash…" /></Field>}
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Each time"><input className={box} inputMode="numeric" value={per} onChange={e => setPer(e.target.value)} /></Field>
-          <Field label="Counted in">
-            <Select aria-label="Counted in" disabled={isCounted} value={unit} onChange={e => pick(masechta, e.target.value as Unit)}>
-              {(masechta ? ["amud", "daf"] as Unit[] : AMOUNTS).map(u => <option key={u} value={u}>{UNITS[u][1]}</option>)}
-            </Select>
+          {group && group !== "custom" && <Select aria-label="Learning" disabled={completed > 0} value={book} onChange={e => pick(e.target.value)}>
+            <option value="">{group === "Talmud Bavli" || group === "Mishnah" ? "Choose a masechta" : "Choose a sefer"}</option>
+            {books.filter(b => b.group === group).map(b => <option key={b.name} value={b.name}>{b.name}</option>)}
+          </Select>}
+          {(!group || group === "custom") && <input aria-label="Sefer or topic" className={box} maxLength={80} value={subject} onChange={e => setSubject(e.target.value)} placeholder={book ? "Sefer or topic" : "Topic (optional)"} />}
+          {!!book && <>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Counted in">
+                <Select aria-label="Counted in" disabled={completed > 0} value={unit} onChange={e => pick(book, e.target.value as Unit)}>
+                  {(talmud ? ["amud", "daf"] as Unit[] : AMOUNTS).map(u => <option key={u} value={u}>{UNITS[u][1]}</option>)}
+                </Select>
+              </Field>
+              <Field label={"Total " + many}><input className={box} aria-label={"How many " + many + " in all"} inputMode="numeric" readOnly={talmud} value={total} onChange={e => setTotal(e.target.value)} placeholder="Optional" /></Field>
+            </div>
+            <Field label={"Starting " + UNITS[unit][0]} hint={talmud ? "First page 2a · Last page " + MASECHTOS[book] : "Where you started, before logged sessions."}>
+              <input className={box} inputMode={talmud && unit === "amud" ? "text" : "numeric"} value={start} onChange={e => setStart(e.target.value)} />
+            </Field>
+          </>}
+        </section>
+        <section className="space-y-3 py-4">
+          <Question step={3}>What’s your schedule?</Question>
+          <fieldset>
+            <legend className="text-sm font-semibold text-text">Days</legend>
+            <div className="mt-1 grid grid-cols-7 gap-1">
+              {DAYS.map((day, i) => {
+                const on = slots.some(s => s.day === i);
+                return <button key={day} type="button" aria-pressed={on} aria-label={day} onClick={() => toggle(i)} className={cn("min-h-11 rounded-lg border text-sm font-semibold", on ? "border-brand bg-brand text-onBrand" : "border-line text-text-muted")}>{i === 6 ? "שבת" : day}</button>;
+              })}
+            </div>
+            {slots.length > 0 && <ul className="mt-2 space-y-2">
+              {slots.map(s => (
+                <li key={s.day}><label className="flex items-center gap-3"><span className="w-20 shrink-0 text-base text-text">{DAYS[s.day]}</span>
+                  <input type="time" className={box} value={s.time} onChange={e => setSlots(slots.map(x => x.day === s.day ? { ...x, time: e.target.value } : x))} /></label></li>
+              ))}
+            </ul>}
+          </fieldset>
+          <Field label="How long">
+            <Select aria-label="How long" value={minutes} onChange={e => setMinutes(Number(e.target.value))}>{[...new Set([...LENGTHS, minutes])].sort((a, b) => a - b).map(m => <option key={m} value={m}>{m} minutes</option>)}</Select>
           </Field>
-          <Field label={`How many ${many} in all`}><input className={box} inputMode="numeric" value={total} onChange={e => setTotal(e.target.value)} placeholder="If it ends" /></Field>
-          <Field label="Already learned" hint={already && place ? `Up to ${place}` : undefined}><input className={box} inputMode="numeric" value={already} onChange={e => setAlready(e.target.value)} placeholder="0" /></Field>
-        </div>
-        </>}
-        <fieldset>
-          <legend className="text-sm font-semibold text-text">Days</legend>
-          <div className="mt-1 grid grid-cols-7 gap-1">
-            {DAYS.map((day, i) => {
-              const on = slots.some(s => s.day === i);
-              return <button key={day} type="button" aria-pressed={on} aria-label={day} onClick={() => toggle(i)} className={cn("min-h-11 rounded-lg border text-sm font-semibold", on ? "border-brand bg-brand text-onBrand" : "border-line text-text-muted")}>{i === 6 ? "שבת" : day}</button>;
-            })}
-          </div>
-          {slots.length > 0 && <ul className="mt-2 space-y-2">
-            {slots.map(s => (
-              <li key={s.day}><label className="flex items-center gap-3"><span className="w-20 shrink-0 text-base text-text">{DAYS[s.day]}</span>
-                <input type="time" className={box} value={s.time} onChange={e => setSlots(slots.map(x => x.day === s.day ? { ...x, time: e.target.value } : x))} /></label></li>
-            ))}
-          </ul>}
-        </fieldset>
-        <Field label="How long">
-          <Select aria-label="How long" value={minutes} onChange={e => setMinutes(Number(e.target.value))}>{[...new Set([...LENGTHS, minutes])].sort((a, b) => a - b).map(m => <option key={m} value={m}>{m} minutes</option>)}</Select>
-        </Field>
-        {now && <p className="text-sm text-text-muted">New days, times or amounts replace the sessions still ahead{now.joined ? `, for ${now.name} too` : ""}. What you’ve learned stays.{finishing === (now.unit === TOGETHER) && now.sessions.some(s => s.status === "done") ? finishing ? " Times you already learned stay, with nothing counted toward finishing." : " The times you learned stay, but not how much you covered." : ""}</p>}
+        </section>
+        {!!book && <section className="space-y-3 pt-4">
+          <Question step={4}>Set a pace <span className="text-sm font-normal text-text-muted">Optional</span></Question>
+          <Select aria-label="Pace" value={pace} onChange={e => setPace(e.target.value)}>
+            <option value="">Learn at our own pace</option>
+            <option value="amount">Set an amount per meeting</option>
+            <option value="date">Calculate from a finish date</option>
+          </Select>
+          {pace === "amount" && <Field label={many + " per meeting"}><input className={box} aria-label="Each time" inputMode="numeric" value={per} onChange={e => setPer(e.target.value)} /></Field>}
+          {pace === "date" && <Field label="Finish by"><input className={box} type="date" min={clock.date} value={end} onChange={e => setEnd(e.target.value)} /></Field>}
+          <p className="text-sm text-text-muted">{!pace ? "Your weekly goal counts meetings. Mark your place after learning to track progress toward a siyum."
+            : each && slots.length ? amountText(each, unit) + " per meeting · " + amountText(each * slots.length, unit) + " per week in Goals. You can make up missed learning."
+            : "Choose a schedule, total length and pace."}</p>
+        </section>}
+        {now && <p className="mt-4 pt-3 text-sm text-text-muted">Changes apply to future sessions{now.joined ? " for both of you" : ""}. Your recorded learning stays.</p>}
       </div>
     </ResponsiveDialog>
   );

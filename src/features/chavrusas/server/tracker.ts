@@ -27,13 +27,16 @@ const goalAt = (userId: string, clientId: string) => ({ userId_clientId: { userI
 /** Makes or updates one person's goal. Theirs to delete: after that nothing brings it back. */
 export async function writeGoal(tx: Tx, c: Row, { userId }: Member): Promise<string> {
   const clientId = GOAL + c.id;
+  const paced = c.perSession > 0 && c.unit !== "session";
   const values = {
-    title: `${c.subject || NO_SUBJECT} with ${otherName(c, userId)}`, target: c.perSession * slotsOf(c).length, targetUnit: UNITS[c.unit as Unit]?.[1] ?? c.unit, totalTarget: c.total,
+    carryover: paced ? "rollover" : "drop",
+    title: `${c.subject || NO_SUBJECT} with ${otherName(c, userId)}`, target: (c.perSession || 1) * slotsOf(c).length,
+    targetUnit: paced ? UNITS[c.unit as Unit][1] : "sessions", totalTarget: paced ? c.total : null,
     status: c.status === "finished" ? "done" : "ongoing", completedAt: c.finishedOn ? isoToUtcDate(c.finishedOn) : null,
   };
   const goal = await tx.goal.upsert({
     where: goalAt(userId, clientId), update: values, select: { id: true },
-    create: { userId, clientId, ...values, cadence: "weekly", measure: "numeric", source: "custom", failureMode: "forgiving", carryover: "drop", startDate: isoToUtcDate(c.startsOn) },
+    create: { userId, clientId, ...values, cadence: "weekly", measure: "numeric", source: "custom", failureMode: "forgiving", startDate: isoToUtcDate(c.startsOn) },
   });
   return goal.id;
 }
@@ -46,7 +49,7 @@ function entry(c: Chavrusa, s: ChavrusaSession, zone: string) {
   };
 }
 const outcome = (c: Chavrusa, s: ChavrusaSession, date: string, time: string) => ({
-  targetAmount: s.amount ?? c.perSession, completed: s.status === "done", status: s.status === "done" ? "completed" : s.status,
+  targetAmount: c.perSession === 0 ? 1 : s.amount ?? c.perSession, completed: s.status === "done", status: s.status === "done" ? "completed" : s.status,
   completedAt: s.status === "done" ? isoAndHHMMToUtcDateTime(date, time) : null,
   ...(s.status === "done" ? { durationMins: s.minutes } : {}), // how long it really was
 });

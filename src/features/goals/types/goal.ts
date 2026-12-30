@@ -52,7 +52,7 @@ export type GoalSource =
 // "jewish" = day boundary is nightfall (occurrenceDate may differ from plannerDate)
 export type GoalDayModel = "civil" | "jewish";
 
-export type GoalProgramKey = "daf-yomi" | "omer"; // add more as needed
+export type GoalProgramKey = import("../lib/learning-programs").LearningKey | "omer";
 
 export type DayKey = "Sun" | "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat";
 

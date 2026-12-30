@@ -8,7 +8,8 @@ import { TriColorProgressBar } from "@/features/goals/components/tri-color-progr
 import { DailyBacklogBadge } from "@/features/planner/components/daily-backlog-badge";
 import { GoalOriginPill } from "@/features/goals/components/goal-origin-pill";
 import type { DailyBacklogEntry } from "@/features/goals/lib/daily-backlog";
-import { todayIso } from "@/lib/date";
+import { Reading } from "./daily-learning";
+import { todayIso, parseIsoDate } from "@/lib/date";
 import { buildGoalDetailText, computeCurrentStreak } from "@/features/goals/lib/goal-progress";
 import { getGoalOccurrenceDateForPlannerDate } from "@/features/calendar/lib/goal-day";
 import type { Goal } from "@/features/goals/types/goal";
@@ -126,6 +127,9 @@ export function GoalRow({
             <span className="hidden shrink-0 md:contents"><GoalOriginPill goal={goal} /></span>
             <DailyBacklogBadge goalTitle={goal.title} entries={dailyBacklogEntries} onResolveDate={onResolveBacklogDate} />
           </div>
+          {goal.programKey && <Reading program={goal.programKey} date={parseIsoDate(todayIsoStr) ?? refDate} />}
+          {goal.id.startsWith("chavrusa-") && !goal.id.startsWith("chavrusa-siyum-") &&
+            <a className="inline-flex min-h-11 items-center text-sm font-semibold text-brand" href={"/chavrusas?with=" + encodeURIComponent(goal.id.slice(9))}>View learning progress</a>}
           {detail ? <p className="break-words text-xs leading-snug text-text-muted lg:mt-0.5 lg:truncate lg:leading-4">{detail}</p> : null}
         </div>
 

@@ -76,7 +76,7 @@ export async function list(userId: string): Promise<Shown[]> {
       inviteUntil: !c.partnerId && c.inviteUntil && c.inviteUntil > new Date() ? c.inviteUntil.toISOString() : null,
       sessions: c.sessions.map(s => {
         const at = here(s), there = convert(s, c.timeZone, theirZone);
-        return { id: s.id, ...at, minutes: s.minutes, status: s.status as Shown["sessions"][number]["status"], amount: s.amount, theirs: there.time === at.time ? null : there.time,
+        return { id: s.id, extra: s.slot.startsWith("x-"), ...at, minutes: s.minutes, status: s.status as Shown["sessions"][number]["status"], amount: s.amount, theirs: there.time === at.time ? null : there.time,
           ask: s.askDate && s.askTime ? { ...here({ date: s.askDate, time: s.askTime }), mine: s.askBy === userId } : null };
       }),
     };
@@ -99,6 +99,9 @@ export const edit = (userId: string, id: string, details: Details) => change(use
   const { slots: given, partnerName, ...rest } = details;
   const slots = slotsIn(given, zoneOf(c, userId), c.timeZone, todayFor(c));
   if (new Set(slots.map(s => s.day)).size !== slots.length) throw new ApiRouteError("Two of these fall on one day for your chavrusa", 400);
+  if (rest.unit !== c.unit && c.unit !== TOGETHER && await tx.chavrusaSession.count({ where: { chavrusaId: id, status: "done", amount: { gt: 0 } } })) {
+    throw new ApiRouteError("Cannot change the unit of recorded learning", 409);
+  }
   const isNewPlan = JSON.stringify(slots) !== JSON.stringify(slotsIn(slotsOf(c), c.timeZone, c.timeZone, todayFor(c))) || rest.minutes !== c.minutes || rest.perSession !== c.perSession;
   if (isNewPlan) await clearAhead(tx, c);
   await tx.chavrusa.update({ where: { id }, data: { ...rest, slots: slots as unknown as Prisma.InputJsonValue, ...(c.partnerId ? {} : { partnerName }), ...(isNewPlan ? { plannedUntil: null } : {}) } });
@@ -107,7 +110,9 @@ export const edit = (userId: string, id: string, details: Details) => change(use
   // "3 amudim" and "1 session" aren't the same kind of number, so changing between them keeps the times but not the amounts.
   if ((c.unit === TOGETHER) !== (next.unit === TOGETHER)) {
     await tx.chavrusaSession.updateMany({ where: { chavrusaId: id, status: "done" }, data: { amount: next.unit === TOGETHER ? 1 : 0 } });
-    for (const s of await tx.chavrusaSession.findMany({ where: { chavrusaId: id, status: "done" } })) await writeEntry(tx, next, s);
+  }
+  if (c.unit !== next.unit || c.perSession !== next.perSession) {
+    for (const s of await tx.chavrusaSession.findMany({ where: { chavrusaId: id } })) await writeEntry(tx, next, s);
   }
   if (isNewPlan) await plan(tx, next);
 });
@@ -222,10 +227,12 @@ export async function readFromCalendar(userId: string): Promise<string[]> {
   if (!await db.chavrusa.count({ where: mine(userId) })) return [];
   const rows = await db.assignment.findMany({ where: { userId, deletedAt: null, clientId: { startsWith: SESSION } }, select: { clientId: true, completed: true, status: true, targetAmount: true } });
   const byId = new Map(rows.map(r => [r.clientId!.slice(SESSION.length), r]));
-  const sessions = await db.chavrusaSession.findMany({ where: { id: { in: [...byId.keys()] }, chavrusa: mine(userId) } });
+  const sessions = await db.chavrusaSession.findMany({ where: { id: { in: [...byId.keys()] }, chavrusa: mine(userId) }, include: { chavrusa: { select: { perSession: true } } } });
   const changed = sessions.flatMap((s): { s: ChavrusaSession; result: Outcome }[] => {
     const row = byId.get(s.id)!;
-    if (row.completed && (s.status !== "done" || (row.targetAmount && row.targetAmount !== s.amount))) return [{ s, result: { status: "done", amount: row.targetAmount || 1 } }];
+    // A calendar tick is attendance only when the partners chose their own pace.
+    const amount = s.chavrusa.perSession ? row.targetAmount ?? s.chavrusa.perSession : s.amount ?? 0;
+    if (row.completed && (s.status !== "done" || amount !== s.amount)) return [{ s, result: { status: "done", amount } }];
     return !row.completed && row.status !== "skipped" && s.status === "done" ? [{ s, result: { status: "planned", amount: null } }] : [];
   });
   const others = new Set<string>();
