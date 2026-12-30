@@ -87,8 +87,8 @@
 :is(html,.theme-sample)[data-size="slim"][data-appearance][data-theme] .theme-bar:not(.theme-sample:not([data-size="slim"]) *) { height: 4px; --bead: 8px; }
 :is(html,.theme-sample)[data-size="thick"][data-appearance][data-theme] .theme-bar:not(.theme-sample:not([data-size="thick"]) *) { height: 14px; --bead: 18px; }
 /* A picture at the end of the bar: tip.svg. */
-:is(html,.theme-sample)[data-tip][data-appearance] .theme-bar-fill:not(.theme-bar-empty) { position: relative; }
-:is(html,.theme-sample)[data-tip][data-appearance] .theme-bar-fill:not(.theme-bar-empty)::after {
+:is(html,.theme-sample)[data-tip][data-appearance] .theme-bar-fill:not(.theme-bar-empty,.theme-sample:not([data-tip]) *) { position: relative; }
+:is(html,.theme-sample)[data-tip][data-appearance] .theme-bar-fill:not(.theme-bar-empty,.theme-sample:not([data-tip]) *)::after {
   content: ""; position: absolute; inset-block-start: 50%; inset-inline-end: -6px; width: 16px; height: 18px; transform: translateY(-50%);
   background: var(--tip) center / contain no-repeat; pointer-events: none;
 }
