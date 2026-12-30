@@ -57,7 +57,7 @@ test("shows this Shabbos, moves on after Havdalah, and clears the ticks but keep
   assert.match(shown, /5:17pm/);
   await page.getByText("Other Havdalah times").click();
   assert.match(await times(page), /42 min after sunset · yours\s+5:17pm[\s\S]*72 min after sunset\s+5:47pm/);
-  await page.getByRole("link", { name: "Star your shul to see its Mincha here" }).waitFor();
+  await page.getByRole("link", { name: "Star your shul to see davening times here" }).waitFor();
   await open(page, "Parsha");
   await page.getByRole("link", { name: /^The whole parsha/ }).waitFor();
   await page.getByText(/^Melachim I 2:1–12, on Sefaria/).waitFor();
