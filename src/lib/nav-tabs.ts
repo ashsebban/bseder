@@ -10,6 +10,7 @@ export const NAV_PAGES = {
   shabbos: { path: "/shabbos", label: "Shabbos" },
   shopping: { path: "/shopping", label: "Shopping" },
   chavrusas: { path: "/chavrusas", label: "Chavrusas" },
+  cookbook: { path: "/cookbook", label: "Cookbook" },
 } as const;
 export type NavPage = keyof typeof NAV_PAGES;
 const ALL = Object.keys(NAV_PAGES) as NavPage[];

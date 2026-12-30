@@ -48,11 +48,12 @@ export function ResponsiveDialog({ open, onClose, title, children, footer, descr
     };
   }, [open]);
   if (!open) return null;
+  // max-h-none: browsers cap a dialog a little shorter than our own limit, which cut the bottom off tall ones.
   return (
     <dialog ref={ref} aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined}
       onCancel={e => { e.preventDefault(); onClose(); }}
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}
-      className={cn("fixed inset-x-0 top-auto bottom-[var(--sheet-bottom,0px)] m-0 w-full max-w-none overflow-hidden rounded-t-2xl border-0 bg-surface p-0 text-text shadow-panel backdrop:bg-shade/35 sm:inset-0 sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-[440px] sm:rounded-xl", panelClassName)}>
+      className={cn("fixed inset-x-0 top-auto bottom-[var(--sheet-bottom,0px)] m-0 max-h-none w-full max-w-none overflow-hidden rounded-t-2xl border-0 bg-surface p-0 text-text shadow-panel backdrop:bg-shade/35 sm:inset-0 sm:m-auto sm:w-[calc(100%-2rem)] sm:max-w-[440px] sm:rounded-xl", panelClassName)}>
       <div className="flex max-h-[min(calc(100dvh-1rem),var(--sheet-height,100dvh))] min-w-0 flex-col">
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-2">
           <div className="min-w-0 flex-1"><h2 id={titleId} ref={titleRef} tabIndex={-1} className="break-words outline-none text-lg font-semibold">{title}</h2>{description && <p id={descriptionId} className="mt-1 break-words text-sm text-text-muted">{description}</p>}</div>

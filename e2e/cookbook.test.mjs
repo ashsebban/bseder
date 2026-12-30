@@ -1,0 +1,82 @@
+// Browser test: a recipe goes on a Shabbos meal and what's missing goes on the shopping list; people's own recipes are theirs.
+// Setup steps are at the top of auth.test.mjs.
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import bcrypt from "bcryptjs";
+import { chromium } from "playwright";
+import { BASE, startApp } from "./harness.mjs";
+
+const PASSWORD = "first-password-123";
+let app, db, browser;
+before(async () => { app = await startApp(); db = app.db; browser = await chromium.launch(); });
+after(async () => { await browser?.close(); await app?.stop(); });
+beforeEach(async () => {
+  await db.authRateBucket.deleteMany({});
+  await db.assignment.deleteMany({});
+  await db.goal.deleteMany({});
+  await db.userPreferences.deleteMany({});
+  await db.user.deleteMany({});
+});
+async function signedIn(name) {
+  const user = await db.user.create({ data: { email: name.toLowerCase() + "@example.test", displayName: name, passwordHash: await bcrypt.hash(PASSWORD, 12), onboardingComplete: true } });
+  await db.userPreferences.create({ data: { userId: user.id, gender: "female", locationKey: "new-york" } });
+  const page = await (await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 }, timezoneId: "UTC" })).newPage();
+  await page.goto(BASE + "/auth/sign-in");
+  await page.fill('input[type="email"]', name.toLowerCase() + "@example.test");
+  await page.fill('input[type="password"]', PASSWORD);
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/\/planner/, { timeout: 15000 });
+  return { user, page };
+}
+const post = (page, body) => page.evaluate(async (body) => { const r = await fetch("/api/recipes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json() }; }, body);
+const titles = (page) => page.evaluate(async () => (await (await fetch("/api/recipes")).json()).recipes.map(r => `${r.title} / ${r.from}`));
+
+test("a recipe goes on a meal, and what's missing goes on the shopping list", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn("Rivky");
+  await page.goto(BASE + "/shabbos?show=meals");
+  await page.getByRole("button", { name: /^Shabbos lunch|^Friday night/ }).first().waitFor();
+  await page.getByRole("link", { name: "Add from the cookbook" }).click();
+  await page.waitForURL(/\/cookbook\?for=/);
+  await page.getByText(/^Pick something for /).waitFor();
+  await page.getByLabel("Search recipes").fill("parsnip");
+  await page.getByRole("button", { name: /^Friday Night Chicken Soup/ }).click();
+  await page.getByText(/This is a sample/).waitFor();
+  await page.getByRole("button", { name: "Add to a Shabbos meal" }).click();
+  await page.getByRole("button", { name: /^Add, with 7 to buy/ }).waitFor();
+  await page.getByRole("checkbox", { name: "2 onions" }).uncheck({ force: true });
+  await page.getByRole("button", { name: "Add, with 6 to buy" }).click();
+  await page.getByText(/6 ingredients are on your shopping list/).waitFor();
+  const plans = await db.shabbosPlan.findMany({ where: { userId: user.id } });
+  const list = plans.find(p => p.endsOn === "shopping").data.shopping.map(i => i.text);
+  assert.ok(list.includes("1 parsnip") && !list.includes("2 onions") && !list.includes("12 cups water"));
+  await page.getByRole("link", { name: "See the menu" }).click();
+  await page.getByRole("link", { name: "Recipe for Friday Night Chicken Soup" }).click();
+  await page.getByRole("heading", { name: "Steps" }).waitFor();
+});
+
+test("people write their own recipes, family can see them, and nobody else can", { timeout: 120000 }, async () => {
+  const wife = await signedIn("Rivky"), husband = await signedIn("Dovid");
+  await wife.page.goto(BASE + "/cookbook");
+  await wife.page.getByRole("button", { name: "New" }).click();
+  await wife.page.getByRole("button", { name: "Save recipe" }).click();
+  await wife.page.getByText(/Give it a name/).waitFor();
+  await wife.page.getByLabel("Name").fill("Potato kugel");
+  await wife.page.getByLabel("Course", { exact: true }).selectOption("Sides");
+  await wife.page.getByLabel(/^Ingredients/).fill("• 6 potatoes\n• 4 eggs");
+  await wife.page.getByLabel(/^Steps/).fill("1. Grate.\n2. Bake.");
+  await wife.page.getByRole("button", { name: "Save recipe" }).click();
+  await wife.page.getByRole("heading", { name: "Ingredients" }).waitFor();
+  const saved = await db.recipe.findFirstOrThrow({ where: { userId: wife.user.id } });
+  assert.deepEqual([saved.data.ingredients, saved.data.steps], [["6 potatoes", "4 eggs"], ["Grate.", "Bake."]]);
+
+  assert.ok(!(await titles(husband.page)).some(t => t.startsWith("Potato kugel")), "a stranger doesn't see it");
+  await db.shabbosShare.create({ data: { memberId: husband.user.id, ownerId: wife.user.id } });
+  assert.ok((await titles(husband.page)).includes("Potato kugel / Rivky"));
+  assert.equal((await post(husband.page, { action: "change", id: saved.id, recipe: { ...saved.data, title: "Mine" } })).status, 404, "seeing isn't changing");
+  assert.equal((await post(husband.page, { action: "remove", id: saved.id })).status, 404);
+  assert.equal((await post(wife.page, { action: "add", recipe: { ...saved.data, kind: "pork" } })).status, 400);
+  await wife.page.getByRole("button", { name: "Delete" }).click();
+  await wife.page.getByRole("button", { name: "Yes, delete" }).click();
+  await wife.page.getByLabel("Search recipes").waitFor();
+  assert.equal(await db.recipe.count(), 0);
+});

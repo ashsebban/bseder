@@ -3,7 +3,7 @@ import { z } from "zod";
 const id = z.string().min(1).max(64);
 const text = z.string().trim().min(1).max(120);
 const item = z.object({ id, text, done: z.boolean() });
-const dish = item.extend({ /** The course it is for, e.g. "Soup". Left out: anything else. */ course: z.string().trim().min(1).max(20).optional() });
+const dish = item.extend({ /** The course it is for, e.g. "Soup". Left out: anything else. */ course: z.string().trim().min(1).max(20).optional(), /** The recipe it came from. */ recipe: id.optional() });
 const store = z.string().trim().min(1).max(40);
 const shoppingItem = item.extend({ /** The store to get it at. Left out: anywhere. */ store: store.optional() });
 export const planSchema = z.object({
@@ -65,7 +65,7 @@ export function withMeal(plan: ShabbosPlan, meal: PlanMeal): ShabbosPlan {
 export function copyFrom(previous: ShabbosPlan, current: ShabbosPlan, meals: readonly Meal[], newId: () => string): ShabbosPlan {
   const fresh = (from: Dish[], to: Dish[]) => {
     const have = new Set(to.map(i => i.text.toLowerCase()));
-    return [...to, ...from.filter(i => !have.has(i.text.toLowerCase())).map(i => ({ id: newId(), text: i.text, done: false, ...(i.course ? { course: i.course } : {}) }))];
+    return [...to, ...from.filter(i => !have.has(i.text.toLowerCase())).map(i => ({ id: newId(), text: i.text, done: false, ...(i.course ? { course: i.course } : {}), ...(i.recipe ? { recipe: i.recipe } : {}) }))];
   };
   let next = current;
   for (const { id } of meals) {
