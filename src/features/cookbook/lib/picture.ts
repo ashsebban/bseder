@@ -2,7 +2,7 @@ import type { Recipe } from "./recipe";
 import { groupOf } from "./sections";
 
 /** The drawings in public/dishes. */
-export type Picture = "bagels" | "baked" | "brisket" | "brownies" | "burger" | "cake" | "challah" | "cheesecake" | "chicken" | "cholent" | "compote" | "cookies" | "dip-beige" | "dip-green" | "dip-red" | "dips" | "drumsticks" | "duck" | "eggs" | "fish" | "iced-coffee" | "kugel" | "latkes" | "lemon-bars" | "lemonade" | "loaf" | "meatballs" | "pancakes" | "pasta" | "pastries" | "pie" | "pizza" | "potatoes" | "rice" | "salad" | "salad-chopped" | "salad-slaw" | "salmon" | "schnitzel" | "sorbet" | "soup" | "soup-brown" | "soup-green" | "soup-orange" | "stew" | "vegetables";
+export type Picture = "bagels" | "baked" | "brisket" | "brownies" | "burger" | "cake" | "challah" | "cheesecake" | "chicken" | "cholent" | "compote" | "cookies" | "covered" | "dip-beige" | "dip-green" | "dip-red" | "dips" | "drumsticks" | "duck" | "eggs" | "fish" | "iced-coffee" | "kugel" | "latkes" | "lemon-bars" | "lemonade" | "loaf" | "meatballs" | "pancakes" | "pasta" | "pastries" | "pie" | "pizza" | "potatoes" | "rice" | "salad" | "salad-chopped" | "salad-slaw" | "salmon" | "schnitzel" | "sorbet" | "soup" | "soup-brown" | "soup-green" | "soup-orange" | "stew" | "vegetables";
 /** By its name, the first that fits. The more exact ones come first: a cheesecake before a cake, and chicken soup before chicken. */
 const BY_NAME: readonly [RegExp, Picture][] = [
   [/\b(?:squash|butternut|carrot|tomato|lentil|pumpkin|sweet potato)\b.*\bsoup/i, "soup-orange"], [/\b(?:pea|broccoli|zucchini|spinach|asparagus)\b.*\bsoup/i, "soup-green"], [/\b(?:mushroom|barley|beef|bean|onion)\b.*\bsoup/i, "soup-brown"],
@@ -18,12 +18,15 @@ const BY_NAME: readonly [RegExp, Picture][] = [
   [/\bchicken|\bcornish hen|\bturkey/i, "chicken"], [/\bziti|\bpasta|\bmacaroni|\bmac\b|\bpenne|\bspaghetti|\bgnocchi|\bravioli|\bnoodles? (?!kugel)|\blo mein\b|\bvarnishkes/i, "pasta"],
   [/\brice|\bcouscous|\bquinoa|\bfarro|\bkasha|\borzo/i, "rice"], [/\bpotato|\bfries\b/i, "potatoes"], [/\bfish|\btilapia|\btuna|\bcod\b|\bflounder/i, "fish"],
 ];
-const BY_GROUP: Record<string, Picture> = { Chicken: "chicken", Beef: "brisket", "Ground meat": "meatballs", "Duck and turkey": "duck", "Lamb and veal": "stew", Pasta: "pasta", Pizza: "pizza", Fish: "fish", Meatless: "baked", Cholent: "cholent", Kugels: "kugel", Potatoes: "potatoes", "Rice and grains": "rice", Vegetables: "vegetables", "Cookies and bars": "cookies", Cakes: "cake", "Pies and crisps": "pie", Frozen: "sorbet", "Eggs and pancakes": "eggs", Bagels: "bagels", Drinks: "lemonade" };
-const BY_COURSE: Record<Recipe["course"], Picture> = { Challah: "challah", Fish: "fish", Soup: "soup", Dips: "dips", Salads: "salad", Main: "chicken", Cholent: "cholent", Sides: "vegetables", Dessert: "cookies", Cake: "cake", Bagels: "bagels", Eggs: "eggs", Juice: "lemonade", Other: "stew" };
+const BY_GROUP: Record<string, Picture> = { Chicken: "chicken", Beef: "brisket", "Ground meat": "meatballs", "Duck and turkey": "duck", "Lamb and veal": "stew", Pasta: "pasta", Pizza: "pizza", Fish: "fish", Cholent: "cholent", Kugels: "kugel", Potatoes: "potatoes", "Rice and grains": "rice", Vegetables: "vegetables", "Cookies and bars": "cookies", Cakes: "cake", "Pies and crisps": "pie", Frozen: "sorbet", "Eggs and pancakes": "eggs", Bagels: "bagels", Drinks: "lemonade" };
+const BY_COURSE: Record<Recipe["course"], Picture> = { Challah: "challah", Fish: "fish", Soup: "soup", Dips: "dips", Salads: "salad", Main: "covered", Cholent: "cholent", Sides: "vegetables", Dessert: "cookies", Cake: "cake", Bagels: "bagels", Eggs: "eggs", Juice: "lemonade", Other: "covered" };
 /** A dip is its color, whatever is in its name: a red pepper dip isn't stuffed peppers. */
 const DIPS: readonly [RegExp, Picture][] = [[/\bfranks?\b|\bknish|\bb[ou]u?re?kas?\b|\begg rolls?\b|\bcigars\b/i, "pastries"], [/\bhummus|\btahini|\btechina|\bbaba|\beggplant/i, "dip-beige"], [/\bguacamole|\bavocado|\bdill|\bolive|\bpesto|\bschug/i, "dip-green"], [/\bmatbucha|\bsalsa|\btomato|\bpepper|\bharissa/i, "dip-red"]];
-/** What a dish looks like, more or less. Stands in for a photo, and nothing about it is saved. */
-export function pictureOf(dish: Pick<Recipe, "title" | "course" | "ingredients">): Picture {
-  const rules = dish.course === "Dips" ? DIPS : BY_NAME;
-  return rules.find(([words]) => words.test(dish.title))?.[1] ?? BY_GROUP[groupOf(dish) ?? ""] ?? BY_COURSE[dish.course];
+/** These are plainly meat, so a dairy or pareve dish never gets one, whatever its name says. A vegetable stew gets the mushroom soup. */
+const MEAT: Partial<Record<Picture, Picture | null>> = { chicken: null, drumsticks: null, brisket: null, duck: null, stew: "soup-brown" };
+/** What a dish looks like, more or less. Stands in for a photo, and nothing about it is saved. Without a clue it's a covered pot: better no guess than a wrong one. */
+export function pictureOf(dish: Pick<Recipe, "title" | "course" | "kind" | "ingredients">): Picture {
+  const fits = (picture?: Picture) => !picture || dish.kind === "meat" || !(picture in MEAT) ? picture : MEAT[picture] ?? undefined;
+  const rules = dish.course === "Dips" ? DIPS : BY_NAME, group = groupOf(dish);
+  return fits(rules.find(([words]) => words.test(dish.title))?.[1]) ?? fits(group === "Meatless" ? (dish.kind === "dairy" ? "baked" : "vegetables") : BY_GROUP[group ?? ""]) ?? BY_COURSE[dish.course];
 }

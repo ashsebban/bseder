@@ -29,7 +29,8 @@ steps. Each one works by itself, and nothing is built before a page needs it.
 - Finding is the same everywhere: `components/finder.tsx`, with `lib/find.ts` behind it. Words, or narrowing down from meat to mains to chicken, or
   both. A new place with dishes in it uses `Narrow`, not filters of its own.
 
-- A dish has no photo yet, so `lib/picture.ts` picks a drawing from `public/dishes` by its name. A new drawing is an SVG there, 200 by 160, and a
+- A dish has no photo yet, so `lib/picture.ts` picks a drawing from `public/dishes` by its name, then its ingredients.
+  Without a clue it's a covered pot, never a guess, and only a meat dish gets a chicken or a brisket. A new drawing is an SVG there, 200 by 160, and a
   line in that file. The tests check that each one exists and is used.
 
 ## Steps
