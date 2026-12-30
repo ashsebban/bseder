@@ -23,7 +23,7 @@ export function AddToMeal({ recipe, all, date, meals, start, onClose }: Props) {
   useEffect(() => {
     Promise.all([loadPlan(date), loadPlan(SHOPPING)]).then(([a, b]) => {
       setPlans({ plan: a.plan, list: b.plan });
-      setNeed(new Set(recipe.ingredients.filter(i => !isStaple(i) && !isOnList(b.plan, i))));
+      setNeed(new Set(recipe.ingredients.filter(i => !isStaple(i) && !isOnList(b.plan, recipe.id, i))));
     }, () => setState("failed"));
   }, [date, recipe]);
   const meal = meals.find(m => m.id === mealId), other = plans && clash(plans.plan, mealId, recipe, all);
@@ -68,7 +68,7 @@ export function AddToMeal({ recipe, all, date, meals, start, onClose }: Props) {
         <legend className="text-sm font-semibold text-text">What do you need to buy?</legend>
         <ul className="mt-1 divide-y divide-line/60">
           {items.map(i => {
-            const already = !!plans && isOnList(plans.list, i), on = need.has(i);
+            const already = !!plans && isOnList(plans.list, recipe.id, i), on = need.has(i);
             return (
               <li key={i}><label className={cn("flex min-h-12 items-start gap-3 py-3 text-base leading-6", !already && "cursor-pointer")}>
                 <input type="checkbox" className="peer sr-only" disabled={!plans || already} checked={on || already} onChange={() => { const next = new Set(need); if (on) next.delete(i); else next.add(i); setNeed(next); }} />

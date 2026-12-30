@@ -8,6 +8,7 @@ import { SharePlan } from "@/features/shabbos/components/share-plan";
 import { editingProps } from "@/features/shabbos/lib/people";
 import { SHOPPING } from "@/features/shabbos/lib/plan";
 import { useShabbosPlan } from "@/features/shabbos/lib/use-shabbos-plan";
+import { combine } from "../lib/combine";
 import { ShoppingList } from "./shopping-list";
 
 /** One running list for the whole week, Shabbos included. */
@@ -15,7 +16,7 @@ export function ShoppingWorkspace() {
   const saved = useShabbosPlan(SHOPPING);
   const { plan, state, setHere } = saved;
   useEffect(() => setHere(SHOPPING, false), [setHere]);
-  const left = plan?.shopping.filter(i => !i.done).length ?? 0;
+  const left = plan ? combine(plan.shopping.filter(i => !i.done)).length : 0;
   return (
     <div className="mx-auto w-full max-w-2xl space-y-3" {...editingProps(SHOPPING, setHere)}>
       <PageHeader title="Shopping">{left > 0 && <p className="shrink-0 text-sm font-semibold text-text-muted">{left} to buy</p>}{plan && <SharePlan people={saved.people} onChange={saved.reload} />}</PageHeader>
