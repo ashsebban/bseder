@@ -43,7 +43,7 @@ test("a request to Claude says which theme, day or night, what was changed and w
   assert.ok(describe(fig, {}).startsWith("Fig: layout: "));
 });
 test("a theme has the drawings it says it has", () => {
-  for (const { form } of catalogThemes) for (const [says, files] of [[form.counter, ["counter", "tick", "page"]], [form.pair, ["tick-2", "page-2", "page-both"]], [form.plus, ["add"]], [form.tip, ["tip"]]] as const) if (says)
+  for (const { form } of catalogThemes) for (const [says, files] of [[form.counter, ["counter", "tick", "page"]], [form.pair, ["tick-2", "page-2", "page-both"]], [form.plus, ["add"]], [form.ownBar, ["bar-light", "bar-dark"]], [form.tip, ["tip"]]] as const) if (says)
     for (const file of files) assert.ok(existsSync(`public/themes/${slug(form.name)}/${file}.svg`), `${form.name} needs ${file}.svg. scripts/themes/pictures.mjs makes tick.svg and page.svg from counter.svg`);
 });
 test("each theme's files are in its folder", () => { for (const { name } of catalogThemes) assert.ok(existsSync(`src/themes/${slug(name)}/theme.ts`), name); });

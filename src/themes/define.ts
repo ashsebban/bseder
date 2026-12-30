@@ -43,6 +43,8 @@ export type Form = Finishes & {
   pair?: true;
   /** `add.svg`: a drawing for the +, for `add: "picture"`. Keep its middle dark enough for a white +. */
   plus?: true;
+  /** `bar-light.svg` and `bar-dark.svg`, for `bar: "picture"`, in a theme that draws them but uses another bar. */
+  ownBar?: true;
   /** `tip.svg`: a little picture at the end of a progress bar. */
   tip?: true;
 };
