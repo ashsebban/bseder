@@ -8,8 +8,9 @@ test("nobody gets a new logo unless they chose one", () => {
   for (const saved of [null, "", "null", "{}", "not json", '{"logo":"something else"}', '{"logo":3}']) assert.equal(readLogoChoice(saved).logo, null);
 });
 test("a chosen logo and opening are kept, and an unknown opening plays on the whole screen", () => {
-  for (const { id } of LOGOS) assert.deepEqual(readLogoChoice(JSON.stringify({ logo: id, opening: "header" })), { logo: id, opening: "header" });
+  for (const { id } of LOGOS) assert.deepEqual(readLogoChoice(JSON.stringify({ logo: id, opening: "header" })), { logo: id, opening: "header", colors: "theme" });
   assert.equal(readLogoChoice('{"logo":"rimon","opening":"loud"}').opening, "screen");
+  assert.equal(readLogoChoice('{"logo":"rimon","colors":"own"}').colors, "own");
 });
 
 // What the script in <head> does to the page before the app starts.
