@@ -8,9 +8,10 @@ const dish = (title: string, course: Course = "Main", ingredients: string[] = ["
 test("a main goes in the group people would look in", () => {
   const cases: [string, string[], string][] = [
     ["Friday roast chicken", [], "Chicken"], ["Schnitzel", [], "Chicken"], ["Slow sweet brisket", [], "Beef"], ["Sweet and sour meatballs", ["2 lb ground beef"], "Meatballs and ground meat"], ["Orange glazed duck", [], "Duck and turkey"],
-    ["Baked ziti", [], "Pasta"], ["Sunday supper", ["1 tbsp chicken soup powder", "3 lb brisket"], "Beef"], ["Honey garlic something", ["2 onions", "8 chicken legs"], "Chicken"], ["Surprise", ["1 onion"], "More"], ["Turkey burgers", [], "Duck and turkey"],
+    ["Baked ziti", [], "Pasta"], ["Penne alla vodka", ["1 onion"], "Pasta"], ["Sunday supper", ["1 tbsp chicken soup powder", "3 lb brisket"], "Beef"], ["Honey garlic something", ["2 onions", "8 chicken legs"], "Chicken"], ["Surprise", ["1 onion"], "More"], ["Turkey burgers", [], "Duck and turkey"],
   ];
   for (const [title, ingredients, want] of cases) assert.equal(groupOf(dish(title, "Main", ingredients)), want, title);
+  assert.deepEqual([groupOf(dish("Warm fruit compote", "Dessert", ["4 apples", "2 cups frozen strawberries"])), groupOf(dish("Mandelbrot", "Dessert"))], ["More", "Cookies and bars"]);
   assert.deepEqual([groupOf(dish("Yeshivish", "Cholent")), groupOf(dish("Lemon salmon", "Fish")), groupOf(dish("Lentil", "Soup"))], ["Cholent", "Fish", null]);
 });
 test("sections come in order, hold every dish once, and leave out what's empty", () => {

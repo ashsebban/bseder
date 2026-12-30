@@ -11,6 +11,10 @@ test("a recipe sent from Beseder comes back the same", () => {
     assert.deepEqual([found.title, found.kind, found.serves, found.minutes, found.ingredients, found.steps, found.note, found.left], [r.title, r.kind, r.serves, r.minutes, r.ingredients, r.steps, r.note, []]);
   }
 });
+test("the course comes from the name", () => {
+  const course = (title: string) => readPasted(`${title}\n1 onion\n1 tsp salt\nBake for an hour.`).course;
+  assert.deepEqual(["One pan chicken and rice", "Rice pilaf", "Shepherd’s pie", "Apple pie"].map(course), ["Main", "Sides", "Main", "Dessert"]);
+});
 test("words a phone read from a picture", () => {
   // What a text reader really gave back, with ½ read as %. That one is pointed out, not guessed at.
   const found = readPasted("Honey Tzimmes\n\n6 carrots\n\n1/4 cup honey\n\n2 tbsp oil\n\n1% tsp salt\n\n1 1b sweet potatoes\n\nDirections\n\n1. Slice the carrots and sweet potatoes.\n2. Mix with the honey, oil and salt.\n\n3. Bake at 350°F for 45 minutes.");

@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { IconLinks } from "@/components/ui/icon-links";
 import { PageHeader } from "@/components/ui/page-bar";
 import { cn } from "@/lib/cn";
-import { aboutText, recipeText, scaled, type Recipe } from "../lib/recipe";
+import { aboutText, makerOf, recipeText, scaled, type Recipe } from "../lib/recipe";
 import { CourseArt } from "./course-art";
 import { Maker, SEEN_WORDS, SeenIcon } from "./dish-card";
 import { IngredientText, ingredientRow, noteBox, PartTitle, StepRow, titleText } from "./recipe-page";
@@ -28,7 +28,7 @@ export function RecipeView({ recipe, isSharing, inBooks, onOpen, times, onTimes,
   return (
     <article className="mx-auto w-full max-w-2xl space-y-3">
       <PageHeader className="print:hidden" title={r.title} back={{ label: "Back to the cookbook", onClick: onBack }}>{r.from === "you" && <Button size="sm" variant="ghost" aria-label="Edit recipe" onClick={onEdit}><Pencil className="h-5 w-5" aria-hidden="true" /></Button>}</PageHeader>
-      {r.from === "sample" && <p role="note" className="print:hidden rounded-2xl border border-line bg-canvas px-4 py-3 text-sm text-text">This is a sample to show how the cookbook works. No one has cooked it yet.</p>}
+      {r.from === "sample" && <p role="note" className="print:hidden rounded-2xl border border-line bg-canvas px-4 py-3 text-sm text-text">From Beseder. Nobody has cooked it from these exact words yet, so taste as you go. Check greens and packages the way you always do.</p>}
       <Card className="overflow-hidden print:rounded-none print:border-0 print:shadow-none">
         <CourseArt course={r.course} className="h-32 print:hidden" iconClassName="h-16 w-16" />
         <div className="space-y-8 p-4 pb-6 sm:p-6 print:space-y-5 print:p-0">
@@ -38,7 +38,7 @@ export function RecipeView({ recipe, isSharing, inBooks, onOpen, times, onTimes,
             <div className="mt-3 flex print:hidden items-center gap-4"><Maker from={r.from} />{r.from === "you" && isSharing && <span className="flex items-center gap-1 text-sm text-text-muted"><SeenIcon seenBy={r.seenBy} /><span aria-hidden="true">{SEEN_WORDS[r.seenBy]}</span></span>}</div>
             {r.basedOn && (
               <button type="button" onClick={() => onOpen(r.basedOn!.id)} className="mt-1 min-h-11 text-left text-sm text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand print:hidden">
-                {r.from === "you" ? "Your version of " : "Based on "}<span className="font-semibold text-brand">{r.basedOn.title}</span>{["you", "sample"].includes(r.basedOn.from) ? "" : ` from ${r.basedOn.from}`}
+                {r.from === "you" ? "Your version of " : "Based on "}<span className="font-semibold text-brand">{r.basedOn.title}</span>{r.basedOn.from === "you" ? "" : ` from ${makerOf(r.basedOn)}`}
               </button>
             )}
             <div className="mt-4 space-y-2 print:hidden">
