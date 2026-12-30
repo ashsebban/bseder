@@ -8,7 +8,7 @@ import { QuoteText } from "@/features/quotes/components/daily-quote";
 import { QUOTES, type Quote } from "@/features/quotes/content/quotes";
 import { STATUSES, tagOf, wordingOf, type QuoteStatus, type QuoteTagState, type SavedTag } from "@/features/quotes/lib/tags";
 import { cn } from "@/lib/cn";
-import { Chips } from "./chips";
+import { Chips } from "@/components/ui/chips";
 
 const LABEL: Record<QuoteStatus, string> = { unreviewed: "Unreviewed", reviewed: "Reviewed", confirmed: "Confirmed", hidden: "Not using" };
 const EXPLAIN: Record<QuoteStatus, string> = {

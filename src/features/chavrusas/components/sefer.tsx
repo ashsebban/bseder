@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useSession } from "next-auth/react";
+import { ExternalLink } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";
 import { MASECHTOS, type Chavrusa } from "../lib/learning";
@@ -19,16 +20,17 @@ export function Pair({ c, size = "md" }: { c: Pick<Chavrusa, "name" | "avatar" |
   );
 }
 
-/** An open sefer. It reads from the right, so the page just learned is on the right and the one they're holding at is on the left. */
-export function OpenSefer({ holding, last }: { holding: ReactNode; last: ReactNode }) {
+/** An open sefer. With `href`, tapping where they're holding opens that page. It reads from the right, so the page just learned is on the right and the one they're holding at is on the left. */
+export function OpenSefer({ holding, last, href }: { holding: ReactNode; last: ReactNode; href?: string | null }) {
   const page = "relative flex min-h-36 min-w-0 flex-col justify-center px-2 pb-6 pt-8 text-center";
+  const ribbon = <span aria-hidden="true" className="absolute -top-px left-3 h-8 w-3 bg-info [clip-path:polygon(0_0,100%_0,100%_100%,50%_76%,0_100%)]" />;
   return (
     <div className="pb-2.5">
       <div className="relative grid grid-cols-2 rounded-lg border border-line-strong bg-surface shadow-[0_4px_0_-1px_rgb(var(--color-surface)),0_5px_0_-1px_rgb(var(--color-line-strong)),0_9px_0_-3px_rgb(var(--color-surface)),0_10px_0_-3px_rgb(var(--color-line-strong))]">
-        <div className={page}>
-          <span aria-hidden="true" className="absolute -top-px left-3 h-8 w-3 bg-info [clip-path:polygon(0_0,100%_0,100%_100%,50%_76%,0_100%)]" />
-          {holding}
-        </div>
+        {href ? <a href={href} target="_blank" rel="noreferrer" className={cn(page, "rounded-l-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand")}>
+          {ribbon}{holding}
+          <span className="mt-2 inline-flex items-center justify-center gap-1 text-sm font-semibold text-brand">Open on Sefaria<ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /></span>
+        </a> : <div className={page}>{ribbon}{holding}</div>}
         <div className={cn(page, "border-l border-line")}>{last}</div>
         <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 w-10 -translate-x-1/2 bg-gradient-to-r from-transparent via-shade/15 to-transparent" />
       </div>

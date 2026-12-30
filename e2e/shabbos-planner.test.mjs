@@ -73,21 +73,21 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   await until(async () => JSON.stringify(await shopping(user.id) ?? "").includes("Grape juice"));
   await page.reload();
   await page.getByRole("region", { name: "Costco" }).getByText("Grape juice", { exact: true }).waitFor();
-  await page.getByLabel("Filter by store").selectOption("Costco");
+  await page.getByRole("group", { name: "Filter by store" }).getByRole("button", { name: /^Costco/ }).click();
   await page.getByPlaceholder("Add for Costco").waitFor();
-  await page.getByLabel("Filter by store").selectOption("");
-  // Tapping the words edits them and doesn't tick the box. Escape puts them back.
+  await page.getByRole("group", { name: "Filter by store" }).getByRole("button", { name: /^All/ }).click();
+  // Tapping the words opens it and doesn't tick the box. Closing without saving changes nothing.
   await page.getByRole("button", { name: "Grape juice", exact: true }).click();
   await page.getByLabel("Edit Grape juice").fill("Two grape juice");
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Two grape juice", exact: true }).click();
   await page.getByLabel("Edit Two grape juice").fill("Nothing");
-  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Close" }).click();
   await until(async () => { const [item] = (await shopping(user.id)).shopping; return item.text === "Two grape juice" && !item.done; });
   await page.getByRole("button", { name: "Two grape juice", exact: true }).click();
   await page.getByLabel("Edit Two grape juice").fill("Grape juice");
-  await page.getByLabel("Add to the shopping list").focus(); // tapping away keeps it
-  await page.getByLabel("Store for Grape juice").selectOption("");
+  await page.getByLabel("Store for Two grape juice").selectOption("");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByRole("region", { name: "Any store" }).getByText("Grape juice", { exact: true }).waitFor();
   await page.getByRole("checkbox", { name: "Grape juice" }).check({ force: true });
   await page.getByRole("region", { name: "In the cart" }).getByText("Grape juice", { exact: true }).waitFor();
