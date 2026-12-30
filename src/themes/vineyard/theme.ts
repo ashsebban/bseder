@@ -4,7 +4,7 @@ import { defineTheme } from "../define";
 export default defineTheme({
   name: "Vineyard", description: "Grape purple and fresh olive", art: true, counter: true, // grapes and olives
   layout: 3, add: "second", shape: "circle", bar: "rind", size: "thick", tick: "picture", card: "edge", corners: "round", page: "picture",
-  light: { page: "#EAEFD8", card: "#FCFDF6", text: "#3E2650", main: "#526318", second: "#7C509A" },
+  light: { page: "#EAEFD8", card: "#FCFDF6", text: "#3E2650", main: "#BBCC90", second: "#7C509A" },
   dark: {
     page: "#190F2E", card: "#2D1F52", text: "#F7F1FF", main: "#664787", second: "#789066",
     // Olive on a dark card turns swampy, so at night green is only ever light, on grape. The empty part of a bar is deep, because
