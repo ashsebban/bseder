@@ -82,9 +82,12 @@ const config: Config = {
         soft: "0 10px 30px rgba(26, 42, 78, 0.08)",
       },
       borderRadius: {
-        xl: "1rem",
-        '2xl': "1.5rem",
-        '3xl': "2rem",
+        // A theme can make them rounder or squarer: `corners` in src/themes/menu.ts.
+        md: "var(--radius-md, 0.375rem)",
+        lg: "var(--radius-lg, 0.5rem)",
+        xl: "var(--radius-xl, 1rem)",
+        '2xl': "var(--radius-2xl, 1.5rem)",
+        '3xl': "var(--radius-3xl, 2rem)",
       },
       fontFamily: {
         sans: ["ui-sans-serif", "system-ui", "sans-serif"],

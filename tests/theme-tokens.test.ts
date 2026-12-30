@@ -176,6 +176,6 @@ test("two pastels can mix darker than either, and that counts too", () => {
 });
 test("the theme builder's samples use the app's own styles", () => {
   const css = readFileSync("src/themes/finishes.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  for (const [, selector] of css.matchAll(/(?:^|\})\s*([^{}@]*\[data-(?:button|add|bar|tick|card|page|fill)[^{}]*)\{/g))
+  for (const [, selector] of css.matchAll(/(?:^|\})\s*([^{}@]*\[data-(?:button|add|shape|bar|size|tick|card|corners|page|fill)[^{}]*)\{/g))
     assert.match(selector!, /\.theme-sample/, `${selector!.trim().slice(0, 90)}: start it with :is(html,.theme-sample), so the builder can show it`);
 });
