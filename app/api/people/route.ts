@@ -12,7 +12,7 @@ const bodySchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("save"), card: cardSchema }),
   z.object({ action: z.literal("tag"), tag: tagSchema.refine(t => !isGiven(t)), ids: z.array(cardSchema.shape.id).min(1).max(100), on: z.boolean() }),
   z.object({ action: z.literal("remove"), id: cardSchema.shape.id }),
-  z.object({ action: z.literal("relate"), of: cardSchema.shape.id.optional(), who: cardSchema.pick({ id: true, name: true }), kind: kindSchema.nullable(), gender: genderSchema, together: z.boolean() }),
+  z.object({ action: z.literal("relate"), ties: z.array(z.object({ of: cardSchema.shape.id.optional(), who: cardSchema.pick({ id: true, name: true }), kind: kindSchema.nullable(), gender: genderSchema, together: z.boolean(), apart: z.boolean().optional() })).min(1).max(60) }),
   z.object({ action: z.literal("kids"), id: cardSchema.shape.id, count: z.number().int().min(0).max(20) }),
 ]);
 export type PeopleAction = z.input<typeof bodySchema>;
@@ -29,7 +29,7 @@ export const POST = withApiHandler(async request => {
   if (body.action === "save") await people.save(user.id, body.card);
   else if (body.action === "tag") await people.setTag(user.id, body.tag, body.ids, body.on);
   else if (body.action === "remove") await people.remove(user.id, body.id);
-  else if (body.action === "relate") await people.relate(user.id, body);
+  else if (body.action === "relate") await people.relate(user.id, body.ties);
   else await people.setKids(user.id, body.id, body.count);
   return answer(user.id);
 }, { label: "api/people POST", maxBodyBytes: 90_000 });

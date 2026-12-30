@@ -14,6 +14,13 @@ const KINDS = {
   uncle: { words: ["Uncle", "Aunt", "Uncle or aunt"], back: "nephew" },
   nephew: { words: ["Nephew", "Niece", "Nephew or niece"], back: "uncle" },
   cousin: { words: ["Cousin", "Cousin", "Cousin"], back: "cousin" },
+  parentinlaw: { words: ["Father-in-law", "Mother-in-law", "Parent-in-law"], back: "childinlaw" },
+  childinlaw: { words: ["Son-in-law", "Daughter-in-law", "Child-in-law"], back: "parentinlaw" },
+  siblinginlaw: { words: ["Brother-in-law", "Sister-in-law", "Sibling-in-law"], back: "siblinginlaw" },
+  stepparent: { words: ["Stepfather", "Stepmother", "Stepparent"], back: "stepchild" },
+  stepchild: { words: ["Stepson", "Stepdaughter", "Stepchild"], back: "stepparent" },
+  stepsibling: { words: ["Stepbrother", "Stepsister", "Stepsibling"], back: "stepsibling" },
+  // From before the other in-laws. Not offered any more.
   inlaw: { words: ["In-law", "In-law", "In-law"], back: "inlaw" },
 } as const;
 export type Kind = keyof typeof KINDS;
@@ -29,17 +36,21 @@ export const wordFor = (kind: Kind, gender: Gender) => KINDS[kind].words[gender 
 export const isRelative = (word: string) => Object.values(KINDS).some(k => (k.words as readonly string[]).includes(word));
 export const backOf = (kind: Kind): Kind => KINDS[kind].back;
 /** Who usually comes along. Anyone can be changed. */
-export const isTogether = (kind: Kind) => kind === "spouse" || kind === "child";
+export const isTogether = (kind: Kind) => kind === "spouse" || kind === "child" || kind === "stepchild";
 
 export interface Choice { word: string; kind: Kind; gender: Gender }
-/** The words to choose from, a few first and the rest behind More. What is known already leaves out the ones that can't be. */
-export function choices({ gender, other, isMarried }: { /** The one being described. */ gender: Gender; /** Whose relative they are. */ other: Gender; /** Either already has a husband or wife. */ isMarried?: boolean }): { first: Choice[]; more: Choice[] } {
+/** The words to choose from, a few first and the rest behind More, in groups. What is known already leaves out the ones that can't be. */
+export function choices({ gender, other, isMarried }: { /** The one being described. */ gender: Gender; /** Whose relative they are. */ other: Gender; /** Either already has a husband or wife. */ isMarried?: boolean }): { first: Choice[]; more: { title: string; words: Choice[] }[] } {
   const both = (kind: Kind): Choice[] => {
     const all = (["m", "f"] as const).map(g => ({ word: wordFor(kind, g), kind, gender: g as Gender }));
     if (all[0]!.word === all[1]!.word) return [{ ...all[0]!, gender: "" }];
     return all.filter(c => (!gender || c.gender === gender) && (kind !== "spouse" || !other || c.gender !== other));
   };
-  return { first: [...(isMarried ? [] : both("spouse")), ...both("child"), ...both("parent"), ...both("sibling")], more: [...both("grandparent"), ...both("grandchild"), ...both("uncle"), ...both("nephew"), ...both("cousin"), ...both("inlaw")] };
+  return { first: [...(isMarried ? [] : both("spouse")), ...both("child"), ...both("parent"), ...both("sibling")], more: [
+    { title: "Extended family", words: [...both("grandparent"), ...both("grandchild"), ...both("uncle"), ...both("nephew"), ...both("cousin")] },
+    { title: "In-laws", words: [...both("parentinlaw"), ...both("siblinginlaw"), ...both("childinlaw")] },
+    { title: "Step family", words: [...both("stepparent"), ...both("stepsibling"), ...both("stepchild")] },
+  ] };
 }
 
 const first = (name: string) => name.trim().split(/\s+/)[0]!, last = (name: string) => { const parts = name.trim().split(/\s+/); return parts.length > 1 ? parts.at(-1)! : ""; };
