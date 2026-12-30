@@ -38,7 +38,7 @@ def window(x, night):
         q = random.Random(31)
         view += [f'<circle cx="{x + q.uniform(-88, 88):.0f}" cy="{q.uniform(-48, 40):.0f}" r="{q.uniform(.6, 1.4):.1f}" fill="#FFF9E8" opacity="{q.uniform(.45, .95):.2f}"/>' for _ in range(34)]
         view += [f'<circle class="lichter-star" style="animation-delay:-{k * 1.1:.1f}s;--lichter-base:.95" cx="{x + a}" cy="{b}" r="1.9" fill="#FFFBEA" opacity=".95"/>' for k, (a, b) in enumerate(((-24, 18), (22, -40), (68, 20)))]
-        view.append(f'<g class="lichter-moon"><g transform="translate(21 0)"><circle cx="{x}" cy="-8" r="34" fill="url(#moonlight)"/><path d="M{x + 5} -21A13.4 13.4 0 1 0 {x + 13} -1A11 11 0 0 1 {x + 5} -21Z" fill="#F4F3FF"/></g></g>')
+        view.append(f'<g class="lichter-moon"><g transform="translate(20 21)"><circle cx="{x}" cy="-8" r="34" fill="url(#moonlight)"/><path d="M{x + 5} -21A13.4 13.4 0 1 0 {x + 13} -1A11 11 0 0 1 {x + 5} -21Z" fill="#F4F3FF"/></g></g>')
         roof, wall, wall2, pane, tree, tree2 = "#070A1A", "#171D38", "#11162D", "#FFDC96", "#0C1024", "#121730"
     for dx, w, h, c in ((-94, 44, 30, wall2), (-50, 40, 40, wall), (12, 40, 36, wall), (54, 42, 30, wall2)):
         top = 96 - h
@@ -87,9 +87,9 @@ def wall(night):
     return (band(TOP, 215, "url(#wall)") + f'<path d="{boxes}" fill="none" stroke="{panel}" stroke-width="1.6" opacity=".7"/><path d="{boxes}" transform="translate(1.6 1.6)" fill="none" stroke="{light}" stroke-width="1" opacity=".6"/>'
             + band(96, 5, rail) + band(101, 1.4, panel))
 
-def matches(x, night):
-    """The matchbox, open, for lighting."""
-    a, b, c, d = ("#E4E6EB", "#A3A8B5", "#FFFDF6", "#B98A8A") if not night else ("#8C8896", "#4A4C66", "#FFF0CE", "#B9695A")
+def matches(x):
+    """The matchbox, open, for lighting. Only by day: at night it is Shabbos, and it is put away."""
+    a, b, c, d = "#E4E6EB", "#A3A8B5", "#FFFDF6", "#B98A8A"
     sticks = "".join(f'<path d="M{x + 5 + i * 3.2} 131l11 -1.6" stroke="#E8D3A4" stroke-width="1.5" stroke-linecap="round"/><circle cx="{x + 16.4 + i * 3.2}" cy="129.3" r="1.2" fill="{d}"/>' for i in range(4))
     return f'<ellipse cx="{x + 4}" cy="141" rx="27" ry="3.6" fill="url(#shadow)"/><path d="M{x - 2} 132H{x + 26}V140H{x - 2}Z" fill="{c}" stroke="{b}" stroke-width=".8"/>{sticks}<path d="M{x - 20} 129H{x + 8}V141H{x - 20}Z" fill="{a}" stroke="{b}" stroke-width=".9"/><path d="M{x - 16} 132.6H{x + 4}V137.4H{x - 16}Z" fill="none" stroke="{b}" stroke-width=".8"/>'
 
@@ -101,8 +101,15 @@ def runner(night, lit=False):
     return f'<path d="M{MID - 150} {SILL}H{MID + 150}L{MID + 226} {BOTTOM}H{MID - 226}Z" fill="url(#{"runner-lit" if lit else "runner"})"/><path d="{threads}" stroke="{line}" stroke-width=".7" opacity=".28"/><path d="{side(-1, 9)}{side(1, 9)}{side(-1, 17)}{side(1, 17)}" stroke="{line}" stroke-width="1.7" opacity=".85"/>'
 
 def siddur(x, night):
-    a, b, c = ("#FFFFFF", "#A09C98", "#8A8F9D") if not night else ("#FFF0CE", "#A98C6A", "#4A4C6E")
-    return f'<ellipse cx="{x}" cy="142" rx="30" ry="4" fill="url(#shadow)"/><path d="M{x - 26} 141L{x - 23} 131Q{x - 11} 128 {x} 131Q{x + 11} 128 {x + 23} 131L{x + 26} 141Q{x + 12} 138 {x} 141.6Q{x - 12} 138 {x - 26} 141Z" fill="{a}" stroke="{c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M{x} 131V141M{x - 18} 133.4q6 -1.4 14 .2M{x - 19} 136q7 -1.4 15 .2M{x + 4} 133.6q8 -1.6 14 -.2M{x + 4} 136.2q8 -1.6 15 -.2" fill="none" stroke="{b}" stroke-width=".9"/>'
+    """Open by day, while someone davens from it. Closed at night: davening is over, and the candles have burned low."""
+    shadow = f'<ellipse cx="{x}" cy="142" rx="31" ry="4" fill="url(#shadow)"/>'
+    if night:
+        cover, line, gold, page = "#7A3346", "#3B1826", "#F0D49C", "#FFF1D2"
+        return (shadow + f'<path d="M{x - 25} 134.6L{x - 26.6} 141.4H{x + 26.6}L{x + 25} 134.6Z" fill="{line}"/><path d="M{x - 24.4} 134.8L{x - 25.4} 139.8H{x + 25.6}L{x + 24.4} 134.8Z" fill="{page}"/><path d="M{x - 24.8} 136.6H{x + 24.8}M{x - 25} 138.3H{x + 25}" stroke="#CBB48C" stroke-width=".6"/>'
+                f'<path d="M{x - 18} 126.4H{x + 18}Q{x + 19.4} 126.4 {x + 20} 127.6L{x + 25.6} 135.4H{x - 25.6}L{x - 20} 127.6Q{x - 19.4} 126.4 {x - 18} 126.4Z" fill="{cover}" stroke="{line}" stroke-width=".8" stroke-linejoin="round"/>'
+                f'<path d="M{x - 15.6} 128.2H{x + 15.6}L{x + 20} 133.6H{x - 20}Z" fill="none" stroke="{gold}" stroke-width=".9" stroke-linejoin="round"/><path d="M{x - 6} 130.9H{x + 6}" stroke="{gold}" stroke-width="1.5" stroke-linecap="round"/>')
+    a, b, c = "#FFFFFF", "#A09C98", "#8A8F9D"
+    return shadow + f'<path d="M{x - 26} 141L{x - 23} 131Q{x - 11} 128 {x} 131Q{x + 11} 128 {x + 23} 131L{x + 26} 141Q{x + 12} 138 {x} 141.6Q{x - 12} 138 {x - 26} 141Z" fill="{a}" stroke="{c}" stroke-width="1.6" stroke-linejoin="round"/><path d="M{x} 131V141M{x - 18} 133.4q6 -1.4 14 .2M{x - 19} 136q7 -1.4 15 .2M{x + 4} 133.6q8 -1.6 14 -.2M{x + 4} 136.2q8 -1.6 15 -.2" fill="none" stroke="{b}" stroke-width=".9"/>'
 
 def flowers(x, night, size=.86):
     return f'<g transform="translate({x} 116) scale({size})"><ellipse cy="13" rx="26" ry="4" fill="url(#shadow)"/>{FLOWERS}</g>'
@@ -110,6 +117,7 @@ def flowers(x, night, size=.86):
 def candle(x, tall, order, night):
     wick = f'<path d="M0 {-tall - .4}l.25 -2.4" stroke="{"#7A5540" if night else "#746A5D"}" stroke-width=".8" stroke-linecap="round" fill="none"/>'
     body = f'<path d="M-4.1 {-tall}Q0 {-tall - 1.2} 4.1 {-tall}L3.95 .8Q0 2.3 -3.95 .8Z" fill="url(#wax)" stroke="{"#E3C79C" if night else "#B8A98E"}" stroke-width=".38"/><ellipse cy="{-tall}" rx="4.1" ry="1.15" fill="{"#FFF6DC" if night else "#FFFDF4"}"/>'
+    if night: body += f'<path d="M-4.4 {-tall + .3}Q-5.4 {-tall + 3} -4.9 {-tall + 5.4}Q-4.3 {-tall + 6.6} -3.8 {-tall + 5}L-3.4 {-tall + .6}ZM2.2 {-tall + .8}Q2.2 {-tall + 3.4} 3 {-tall + 3.8}Q3.9 {-tall + 3.6} 4.2 {-tall + .4}Z" fill="#FFF3D4" stroke="#D9B98A" stroke-width=".3"/>'
     light = f'''<g class="lichter-ignite" style="--lichter-candle:{order}"><g class="shabbos-halo" style="animation-delay:-{order * .7:.1f}s"><ellipse cy="{-tall - 6}" rx="26" ry="31" fill="url(#halo)"/></g></g><g class="lichter-ignite" style="--lichter-candle:{order}"><g class="shabbos-flame" style="animation-delay:-{order * .7:.1f}s"><path transform="translate(0 {-tall})" d="M0 -16.5C-1.4 -11 -4.9 -7.2 -3.6 -3Q0 .6 3.5 -3C5 -7 1.6 -11.4 0 -16.5Z" fill="url(#flame)"/><path transform="translate(0 {-tall})" d="M0 -9.4Q-2 -5 0 -2.4Q1.9 -5 0 -9.4Z" fill="#FFFFF4"/></g></g>''' if night else ""
     return f'<g transform="translate({x} {BASE - 100 * SIZE:.1f}) scale({SIZE})"><ellipse cy="100" rx="24" ry="3.4" fill="url(#shadow)"/>{STAND}{body}{wick}{light}</g>'
 
@@ -148,8 +156,8 @@ def picture(night):
     else: room = [wall(night), *sides, lit(f'<ellipse cx="{MID}" cy="-24" rx="560" ry="230" fill="url(#room)"/>'), window(MID, night), curtains(MID, ("#2A3049", "#1F243A", "#3A405B", "#6A6F85")),
                   lit(curtains(MID, ("#D9C3B4", "#AE96A0", "#FFF3D6", "#F1DDB4"))), table, runner(night), lit(f'<ellipse cx="{MID}" cy="126" rx="430" ry="46" fill="url(#pool)"/>' + runner(night, True))]
     d, plate = tray(night); defs.append(d)
-    room += [siddur(214, night), matches(560, night), flowers(622, night, .8), plate]
-    room += [candle(x, 22, i, night) for i, x in enumerate(CANDLES)]
+    room += [f'<g transform="translate(-52 -35.5) scale(1.25)">{siddur(214, night)}</g>', "" if night else matches(560), flowers(622, night, .8), plate]
+    room += [candle(x, 9 + i if night else 22, i, night) for i, x in enumerate(CANDLES)]
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{LEFT} -64.285714 7800 214.285714" preserveAspectRatio="xMidYMid slice"><defs>{"".join(defs)}</defs>{"".join(room)}</svg>\n'
 
 if __name__ == "__main__":
