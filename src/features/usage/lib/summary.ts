@@ -42,8 +42,8 @@ export function summarize(rows: CountRow[], today: string, range: Range) {
   return {
     calls: { total: all.calls, failed: all.failed, ms: average(all.ms, all.calls), sent: all.bytes, perDay: perDay("call"), list: calls },
     peoplePerDay: perDay("people"), services, sizeBefore: before && { day: before.day, bytes: before.bytes },
-    /** The first day with counts, when that is inside the days shown. */
-    startedOn: started > from ? started : null,
+    /** The first day with counts, when that is inside the days shown and so they may not be complete. */
+    startedOn: started >= from && rows.some(r => r.kind === "call") ? started : null,
   };
 }
 
