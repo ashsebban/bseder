@@ -366,7 +366,8 @@ test("he joins from my invite, finds his family there, and neither of us sees an
   await page.getByRole("button", { name: "Stepmother" }).click();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByRole("button", { name: "Yes, keep them all" }).click();
-  await page.getByRole("button", { name: /^Ella Gold/ }).first().waitFor();
+  await page.getByRole("heading", { name: "Is this your family?" }).waitFor({ state: "detached" });
+  await page.getByRole("button", { name: /^Ella Gold/ }).waitFor();
 
   const his = (await call(page, "/api/people")).body;
   assert.deepEqual(his.people.map(p => [p.name, p.toYou, p.connected]), [["Asher", "sibling", true], ["Ella Gold", "spouse", false], ["Julia Stein", "stepparent", false]]);
