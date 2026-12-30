@@ -61,7 +61,7 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
 
   const open = all?.find(r => r.id === openId);
   if (writing === "new" || (open && (writing === "copy" || (writing === "edit" && open.from === "you")))) return (
-    <RecipeForm key={writing + open?.id} title={writing === "new" ? "New recipe" : writing === "edit" ? "Edit recipe" : "Your version"} start={open} draftKey={["beseder.recipe-draft", storageScope, writing, open?.id].join(":")} onClose={() => show(open?.id ?? null)}
+    <RecipeForm key={writing + open?.id} title={writing === "new" ? "New recipe" : writing === "edit" ? "Edit recipe" : "Your version"} start={open} draftKey={["beseder.recipe-draft.v2", storageScope, writing, open?.id].join(":")} onClose={() => show(open?.id ?? null)}
       onSave={recipe => save(writing === "edit" && open ? { action: "change", id: open.id, recipe } : { action: "add", recipe })} />
   );
   if (open) return <><RecipeView key={open.id} recipe={open} onBack={() => show(null)} onAdd={() => setAdding(open)} onEdit={() => show(open.id, "edit")} onCopy={() => show(open.id, "copy")} onRemove={() => save({ action: "remove", id: open.id })} />{sheets}</>;
@@ -90,7 +90,7 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
             <li key={r.id}><Card className="h-full overflow-hidden">
               <button type="button" onClick={() => show(r.id)} className="flex h-full w-full flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
                 <CourseArt course={r.course} className="h-24 w-full" />
-                <span className="block p-3"><span className="block break-words text-base font-bold leading-snug text-text">{r.title}</span>
+                <span className="block p-3"><span className="block break-words font-serif text-lg font-semibold leading-snug text-text">{r.title}</span>
                   <span className="mt-1 block text-sm text-text-muted">{[KINDS[r.kind], r.minutes && timeText(r.minutes)].filter(Boolean).join(" · ")}</span>
                   {r.from !== "you" && <span className="block break-words text-sm text-text-muted">{r.from === "sample" ? "Sample" : `From ${r.from}`}</span>}</span>
               </button>

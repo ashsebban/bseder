@@ -79,19 +79,20 @@ test("people write their own recipes, family can see them, and nobody else can",
   await form.getByLabel("Amount").fill("1");
   await form.getByRole("button", { name: "1/2", exact: true }).click();
   await form.getByLabel("Measurement").selectOption("tsp");
-  await form.getByLabel("Item").fill("sea salt");
+  await form.getByLabel("Ingredient", { exact: true }).fill("sea salt");
   await form.getByRole("button", { name: "Add", exact: true }).click();
   await form.getByRole("button", { name: "Change 1 1/2 tsp sea salt" }).waitFor();
-  await form.getByRole("button", { name: "Type or paste a whole list" }).click();
-  assert.equal(await form.getByLabel(/^Ingredients/).inputValue(), "1 1/2 tsp sea salt");
-  await form.getByLabel(/^Ingredients/).fill("• 6 potatoes\n• 4 eggs");
-  await form.getByRole("button", { name: "Add them one at a time" }).click();
+  await form.getByRole("button", { name: "Paste a whole list" }).click();
+  assert.equal(await form.getByLabel(/^All the ingredients/).inputValue(), "1 1/2 tsp sea salt");
+  await form.getByLabel(/^All the ingredients/).fill("• 6 potatoes\n• 4 eggs");
+  await form.getByRole("button", { name: "Done with the list" }).click();
   // Still in the boxes when the recipe is saved.
   await form.getByLabel("Amount").fill("2");
-  await form.getByLabel("Item").fill("onions");
-  await wife.page.getByLabel(/^Steps/).fill("1. Grate.\n2. Bake.");
+  await form.getByLabel("Ingredient", { exact: true }).fill("onions");
+  await wife.page.getByLabel("Step 1").fill("1. Grate.\n2. Bake."); // pasted
+  await wife.page.getByLabel("Step 2").waitFor();
   await wife.page.getByRole("button", { name: "Save recipe" }).click();
-  await wife.page.getByRole("heading", { name: "Ingredients" }).waitFor();
+  await wife.page.getByRole("button", { name: "Edit recipe" }).waitFor(); // only a saved recipe has it
   const saved = await db.recipe.findFirstOrThrow({ where: { userId: wife.user.id } });
   assert.deepEqual([saved.data.ingredients, saved.data.steps], [["6 potatoes", "4 eggs", "2 onions"], ["Grate.", "Bake."]]);
 
@@ -142,21 +143,50 @@ test("a recipe is written on its own page, and leaving by mistake doesn't lose i
   await form.getByLabel("Amount").fill("6");
   await form.getByRole("button", { name: "Add", exact: true }).click();
   await form.getByText("What is the 6 for?").waitFor();
-  await form.getByLabel("Item").fill("carrots");
-  await form.getByLabel("Item").press("Enter");
+  await form.getByLabel("Ingredient", { exact: true }).fill("carrots");
+  await form.getByLabel("Ingredient", { exact: true }).press("Enter");
   await form.getByLabel("Name").fill("Salad");
   await page.goBack();
   await page.getByLabel("Search recipes").waitFor();
   await page.getByRole("button", { name: "New" }).click();
-  await form.getByText(/what you typed before/).waitFor();
+  await form.getByText(/what you wrote before/).waitFor();
   assert.equal(await form.getByLabel("Name").inputValue(), "Salad");
   await form.getByRole("button", { name: "Change 6 carrots" }).waitFor();
-  await form.getByLabel(/^Steps/).fill("Mix.");
+  await form.getByLabel("Step 1").pressSequentially("Chop.\nMix.");
+  assert.equal(await form.getByLabel("Step 2").inputValue(), "Mix.");
   await form.getByRole("button", { name: "Save recipe" }).click();
-  await page.getByRole("heading", { name: "Steps" }).waitFor();
+  await page.getByRole("button", { name: "Edit recipe" }).waitFor();
   // Back goes to the cookbook, not to the form, and the next recipe starts empty.
   await page.goBack();
   await page.getByLabel("Search recipes").waitFor();
   await page.getByRole("button", { name: "New" }).click();
   assert.equal(await form.getByLabel("Name").inputValue(), "");
+});
+
+test("dishes that can't be are not offered, and what is written sets and checks the kind", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn("Rivky");
+  await page.goto(BASE + "/cookbook");
+  await page.getByRole("button", { name: "New" }).click();
+  const form = page.getByRole("region", { name: "New recipe" }), kind = form.getByLabel("Kind");
+  await form.getByLabel("Course", { exact: true }).selectOption("Challah");
+  assert.deepEqual(await kind.locator("option").allInnerTexts(), ["Pareve"]);
+  await form.getByLabel("Course", { exact: true }).selectOption("Cholent");
+  assert.deepEqual(await kind.locator("option").allInnerTexts(), ["Meat", "Pareve"]);
+  const item = form.getByLabel("Ingredient", { exact: true });
+  await item.fill("flanken");
+  await item.press("Enter");
+  await form.getByText("Flanken makes this a meat dish.").waitFor();
+  assert.equal(await kind.inputValue(), "meat");
+  await form.getByLabel("Name").fill("Cholent");
+  await form.getByLabel("Step 1").fill("Cook it overnight.");
+  // Still on the line when it's saved: it asks once, and saves the second time.
+  await item.fill("butter");
+  await form.getByRole("button", { name: "Save recipe" }).click();
+  await form.getByText("Flanken and butter can’t go in one dish. If it’s right, tap Save recipe again.").waitFor();
+  assert.equal(await db.recipe.count(), 0);
+  await form.getByRole("button", { name: "Save recipe" }).click();
+  await page.getByRole("button", { name: "Edit recipe" }).waitFor();
+  const { data } = await db.recipe.findFirstOrThrow({ where: { userId: user.id } });
+  assert.deepEqual([data.kind, data.ingredients], ["meat", ["flanken", "butter"]]);
+  assert.equal((await post(page, { action: "add", recipe: { ...data, kind: "dairy" } })).status, 400, "no dairy cholent, whoever asks");
 });

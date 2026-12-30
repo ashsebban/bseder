@@ -1,3 +1,4 @@
+import { USER_AGENT } from "../../../lib/user-agent";
 export interface GeocodedLocation {
   lat: number;
   lng: number;
@@ -18,7 +19,7 @@ export async function autocompleteAddress(query: string): Promise<GeocodedLocati
   if (query.trim().length < 3) return [];
   try {
     const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&limit=5`;
-    const res = await fetch(url, { headers: { "User-Agent": "Beseder/1.0" } });
+    const res = await fetch(url, { headers: { "User-Agent": USER_AGENT } });
     const data: NominatimResult[] = await res.json();
     return data.map((result) => ({
       lat: parseFloat(result.lat),

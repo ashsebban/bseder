@@ -55,6 +55,8 @@ calendars Beseder made. Copying is one way: nothing in that calendar is read bac
 ## Watching how it's doing
 
 Admin → **Usage** shows people, app calls, outside services against their free limits, the database's size and the server.
+Admin → **Reviews** has one prompt for having any AI review the code, and every score so far. What it asks is in
+`src/features/admin/content/review-areas.ts` and `src/features/admin/lib/review-prompt.ts`.
 Admin → **Logs** lists crashes, at most one an hour for each kind. The full message is in Railway's logs.
 
 - The counts are ours, in the `usage_counts` table: one row for each day and thing counted, kept 400 days.
@@ -63,6 +65,18 @@ Admin → **Logs** lists crashes, at most one an hour for each kind. The full me
 - A new API route is counted if it uses `withApiHandler`. Give it a name in `src/features/usage/lib/names.ts`,
   where the outside services and their limits are too.
 - Railway shows processor, memory, disk, cost and every request.
+
+## When shul times are missing
+
+Times come from ShulGo, and from GoDaven when ShulGo can't answer. Admin → Usage → Services shows both.
+
+- **ShulGo sends a web page instead of times.** In December 2026 this happened on 6 of the servers Railway gave us and
+  never on the others: a server either always got it or never did. Each deploy starts a new server, usually with another
+  outgoing address, so it seems to depend on the address. `ShulGo unavailable` in the logs says what the page was.
+  Never redeploy to get around it. The fix is asking ShulGo to let our key through, or an outgoing address that
+  stays the same (Railway's Pro plan).
+- **GoDaven times out.** It isn't an official API, so asking for their OK is in Admin → To do. Go easy on it: four requests
+  at once for the whole app, and the list of shuls is kept for a week (`src/features/shuls/lib/godaven.ts`).
 
 ## Database backups
 

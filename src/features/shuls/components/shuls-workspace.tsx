@@ -400,7 +400,7 @@ export function ShulsWorkspace({ storageScope }: { storageScope: string }) {
         {searching ? <LoadingMinyan prayer={filters.prayer} locating={waitingForLocation} /> : available.length ? <div className="divide-y divide-line/60">{available.slice(0, 3).map(renderCard)}</div>
           : <p className="p-4 text-sm text-text-muted">No upcoming times. Try another tefillah, day or a wider area.</p>}
       </div>}
-      <p className="px-1 text-xs leading-relaxed text-text-muted">Times from {shulGroups.some(group => group.sourceUrl) ? <a className="font-semibold text-brand" href="https://shulgo.com" target="_blank" rel="noreferrer">ShulGo</a> : "GoDaven"}. They can change, so check with the shul before you go.{directoryLimited && " Only the nearest shuls are listed."}</p>
+      <p className="px-1 text-xs leading-relaxed text-text-muted">Times from {shulGroups.some(group => group.sourceUrl) ? <a className="font-semibold text-brand" href="https://shulgo.com" target="_blank" rel="noreferrer">ShulGo</a> : "GoDaven"}. They can change, so check with the shul before you go.{directoryLimited && " Some shuls nearby may be missing."}</p>
       <LocationSearch
         open={locationOpen}
         onClose={() => setLocationOpen(false)}

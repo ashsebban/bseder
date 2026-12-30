@@ -709,6 +709,21 @@ model AdminChecklistItem {
   @@map("admin_checklist")
 }
 
+// Scores other AIs gave the code, pasted in by an admin (admin/lib/review.ts reads them).
+model CodeReview {
+  id            String   @id @default(uuid()) @db.Char(36)
+  reviewer      String   @db.VarChar(80)
+  commit        String?  @db.VarChar(40)
+  promptVersion Int?
+  overall       Float
+  summary       String   @db.Text
+  details       Json // limits, filesRead, scores and problems
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("code_reviews")
+}
+
 // From the contact form. Anyone can send one, so the address is only what they typed.
 model ContactMessage {
   id        String   @id @default(uuid()) @db.Char(36)
