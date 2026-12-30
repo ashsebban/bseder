@@ -58,7 +58,7 @@ export function IngredientFields({ entry, onChange }: { entry: Entry; onChange: 
     </div>
   );
   const boxes = (
-    <div data-keep-together className="space-y-3 rounded-2xl border border-line bg-surfaceMuted p-3">
+    <div className="space-y-3 rounded-2xl border border-line bg-surfaceMuted p-3">
       <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-2">
         <label className={label}><span>Amount</span><input ref={amount} className={box} inputMode="decimal" maxLength={12} autoComplete="off" value={draft.amount} onChange={e => set({ amount: e.target.value })} onKeyDown={enter} /></label>
         <label className={label}><span>Measurement</span>

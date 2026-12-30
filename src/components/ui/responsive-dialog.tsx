@@ -19,8 +19,8 @@ interface Props {
  * Native top-layer dialog: a bottom sheet on phones and centered on desktop.
  *
  * With a phone's keyboard open there is only about a third of the screen left. So the footer goes to the end of what
- * scrolls, the title bar gets shorter, and the box being typed in is kept in view. Put `data-keep-together` around boxes
- * that are filled in together, and they stay in view as one. A sheet with its own `bodyClassName` scrolls its own way.
+ * scrolls, the title bar gets shorter, and the box being typed in is kept in view. A sheet
+ * with its own `bodyClassName` scrolls its own way. Use a page, not a sheet, for a long form.
  */
 export function ResponsiveDialog({ open, onClose, title, children, footer, description, panelClassName, bodyClassName }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -58,24 +58,31 @@ export function ResponsiveDialog({ open, onClose, title, children, footer, descr
       const sheet = sheetRef.current, box = document.activeElement;
       if (ownBody || !sheet || !hasKeyboard() || !box?.matches("input, textarea, select") || !sheet.contains(box)) return;
       const top = sheet.getBoundingClientRect().top + (sheet.firstElementChild?.clientHeight ?? 0) + 8, bottom = sheet.getBoundingClientRect().bottom - 8;
-      const all = [box.closest("[data-keep-together]"), box.closest("label"), box].filter(el => !!el).map(el => el.getBoundingClientRect());
+      const all = [box.closest("label"), box].filter(el => !!el).map(el => el.getBoundingClientRect());
       const at = all.find(r => r.height <= bottom - top) ?? all.at(-1)!;
       if (at.top < top) sheet.scrollTop += at.top - top;
       else if (at.bottom > bottom) sheet.scrollTop += Math.min(at.bottom - bottom, at.top - top);
     };
-    // Once when the keyboard starts to move, and once when it and the browser's own scrolling are done.
+    // An iPhone slides the screen to the tapped box and back, and doesn't always say when it's done. So measure again for a while.
     let timers: ReturnType<typeof setTimeout>[] = [];
-    const showSoon = () => { timers.forEach(clearTimeout); timers = [50, 350].map(ms => setTimeout(showBox, ms)); };
+    const place = () => { fit(); settle(); showBox(); };
+    const showSoon = () => { timers.forEach(clearTimeout); timers = [50, 200, 400, 700, 1100].map(ms => setTimeout(place, ms)); };
     const resized = () => { fit(); settle(); showSoon(); };
+    // Someone moving it by hand is in charge.
+    const stop = () => timers.forEach(clearTimeout);
     resized();
     dialog.addEventListener("focusin", showSoon);
+    dialog.addEventListener("touchmove", stop, { passive: true });
     viewport?.addEventListener("resize", resized);
     viewport?.addEventListener("scroll", fit);
+    window.addEventListener("scroll", fit);
     return () => {
-      timers.forEach(clearTimeout);
+      stop();
       dialog.removeEventListener("focusin", showSoon);
+      dialog.removeEventListener("touchmove", stop);
       viewport?.removeEventListener("resize", resized);
       viewport?.removeEventListener("scroll", fit);
+      window.removeEventListener("scroll", fit);
       if (dialog.open) dialog.close();
       document.body.style.overflow = previousOverflow;
       previousFocus?.focus({ preventScroll: true });
