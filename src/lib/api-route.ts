@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { counted, logCrash } from "@/features/usage/server/counter";
 
 const DEFAULT_MAX_BODY_BYTES = 1_000_000;
 
@@ -23,7 +24,7 @@ export function withApiHandler(
   handler: ApiRouteHandler,
   options: ApiRouteOptions,
 ): ApiRouteHandler {
-  return async (request) => {
+  return counted(options.label, async (request) => {
     try {
       const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
       const contentLength = request.headers.get("content-length");
@@ -40,13 +41,14 @@ export function withApiHandler(
       }
 
       console.error(`[${options.label}]`, error);
+      void logCrash(options.label, error);
       const detail = error instanceof Error ? error.message : "Unknown error";
       return NextResponse.json(
         { error: process.env.NODE_ENV === "development" ? detail : "Internal server error" },
         { status: 500 },
       );
     }
-  };
+  });
 }
 
 export async function readJsonBody<T = unknown>(

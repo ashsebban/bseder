@@ -103,6 +103,10 @@ test("connect, see events by day and week, hide a calendar, disconnect", { timeo
   await page.getByRole("button", { name: "Disconnect" }).click();
   await page.getByText("Disconnected.").waitFor();
   assert.deepEqual([(await links(user)).length, revoked], [0, ["lasting-key"]]);
+  // Requests to outside services are counted for the admin. The pretend Google isn't one we know by name.
+  const counted = () => db.usageCount.findFirst({ where: { kind: "service", name: "Other", calls: { gt: 5 } } });
+  await until("counts requests to outside services", counted);
+  assert.equal((await counted()).failed, 0);
 });
 
 test("saying no, or leaving a box unticked, connects nothing", { timeout: 90000 }, async () => {

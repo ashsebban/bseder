@@ -732,3 +732,21 @@ model QuoteTag {
 
   @@map("quote_tags")
 }
+
+// How much the app is used each day, for the Usage tab in Admin. Totals only: never add who, or what
+// they looked at. The privacy page promises that. See usage/server/counter.ts.
+model UsageCount {
+  // YYYY-MM-DD in New York.
+  day     String @db.Char(10)
+  // "call" (to our own API), "service" (from our server to an outside one), "people" or "size"
+  kind    String @db.VarChar(10)
+  name    String @db.VarChar(60)
+  calls   Int    @default(0)
+  failed  Int    @default(0)
+  // All the calls added up, so the average is this divided by calls.
+  totalMs BigInt @default(0)
+  bytes   BigInt @default(0)
+
+  @@id([day, kind, name])
+  @@map("usage_counts")
+}

@@ -63,6 +63,18 @@ test("a woman finds mikvahs near a place, with details and credit to mikvah.org"
   assert.equal(await page.getByRole("button", { name: "Men", exact: true }).count(), 0);
   assert.match(asked[0], /^\/near\?a=-?\d+(\.\d{1,2})?&b=-?\d+(\.\d{1,2})?$/, "only a rounded place is sent");
 });
+test("nothing about the page is counted, not even a total", { timeout: 60000 }, async () => {
+  const page = await signedIn({ gender: "female" });
+  const before = asked.length;
+  await db.usageCount.deleteMany({});
+  assert.equal((await page.request.post(BASE + "/api/mikvahs", { data: { lat: 30 + Math.random(), lng: -90 } })).status(), 200);
+  assert.equal(asked.length, before + 1, "mikvah.org was really asked");
+  await page.request.get(BASE + "/api/daily-quote?date=2026-12-27");
+  const rows = () => db.usageCount.findMany();
+  for (let i = 0; i < 120 && !(await rows()).some(r => r.name === "api/daily-quote GET"); i++) await new Promise(r => setTimeout(r, 250));
+  assert.ok((await rows()).some(r => r.name === "api/daily-quote GET"), "other things are");
+  assert.deepEqual((await rows()).filter(r => /mikvah/i.test(r.name) || r.kind === "service"), []);
+});
 test("she adds an appointment, with the drive, and it doesn't say what it is", { timeout: 60000 }, async () => {
   const page = await signedIn({ gender: "female" });
   await openFromMenu(page);

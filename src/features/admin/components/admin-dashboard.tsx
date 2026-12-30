@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Users, Activity, UserPlus, Star, Mail, Database } from "lucide-react";
+import { Users, Activity, UserPlus, Star } from "lucide-react";
 import { SegmentedTabs } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Avatar } from "@/components/ui/avatar";
@@ -11,6 +11,8 @@ import { AdminChecklist, type SavedTodo } from "./admin-checklist";
 import { AdminMessages, type AdminMessage } from "./admin-messages";
 import { AdminQuotes } from "./admin-quotes";
 import { AdminReviews } from "./admin-reviews";
+import { AdminUsage } from "./admin-usage";
+import type { UsageReport } from "@/features/usage/server/report";
 
 interface AdminStats {
   totalUsers: number;
@@ -46,12 +48,13 @@ interface Props {
   todos: SavedTodo[];
   messages: AdminMessage[];
   quoteTags: SavedTag[];
+  usage: UsageReport;
 }
 
-const TABS = ["To do", "Messages", "Quotes", "Reviews", "Users", "Infrastructure", "Logs"] as const;
+const TABS = ["To do", "Usage", "Messages", "Quotes", "Reviews", "Users", "Logs"] as const;
 type Tab = (typeof TABS)[number];
 
-export function AdminDashboard({ stats, logs, users, todos, messages: loaded, quoteTags }: Props) {
+export function AdminDashboard({ stats, logs, users, todos, messages: loaded, quoteTags, usage }: Props) {
   const [messages, setMessages] = useState(loaded);
   const [tab, setTab] = useState<Tab>("To do");
 
@@ -66,6 +69,7 @@ export function AdminDashboard({ stats, logs, users, todos, messages: loaded, qu
       </div>
 
       {tab === "To do" && <AdminChecklist saved={todos} />}
+      {tab === "Usage" && <AdminUsage usage={usage} />}
       {tab === "Messages" && <AdminMessages messages={messages} onDeleted={(id) => setMessages(was => was.filter(m => m.id !== id))} />}
       {/* Kept while other tabs are open, so that what was just tagged still shows. */}
       <div className={cn(tab !== "Quotes" && "hidden")}><AdminQuotes saved={quoteTags} /></div>
@@ -79,7 +83,6 @@ export function AdminDashboard({ stats, logs, users, todos, messages: loaded, qu
         </div>
         <UsersTab users={users} />
       </>}
-      {tab === "Infrastructure" && <InfraTab stats={stats} />}
       {tab === "Logs" && <LogsTab logs={logs} />}
     </div>
   );
@@ -162,96 +165,6 @@ function UsersTab({ users }: { users: UserRow[] }) {
   );
 }
 
-// ─── Infrastructure Tab ───────────────────────────────────────────────────────
-function InfraTab({ stats }: { stats: AdminStats }) {
-  type InfraService = {
-    icon: React.ElementType;
-    name: string;
-    description: string;
-    current: number | null;
-    limit: number | null;
-    unit: string;
-    note: string;
-    link: string | null;
-    status: "ok" | "warn" | "critical";
-  };
-
-  const services: InfraService[] = [
-    {
-      icon: Database,
-      name: "Railway (MySQL)",
-      description: "Hosted database — $5 free credit/month",
-      current: null,
-      limit: null,
-      unit: "",
-      note: "Check Railway dashboard for storage usage",
-      link: "https://railway.app",
-      status: "ok",
-    },
-    {
-      icon: Mail,
-      name: "Resend (Email)",
-      description: "Password reset & notification emails",
-      current: null,
-      limit: 3000,
-      unit: "emails/mo",
-      note: "Check Resend dashboard for current month count",
-      link: "https://resend.com",
-      status: "ok",
-    },
-    {
-      icon: Users,
-      name: "NextAuth Sessions",
-      description: "Active login sessions",
-      current: stats.activeThisWeek,
-      limit: null,
-      unit: "active sessions",
-      note: "No hard limit — sessions expire after 30 days",
-      link: null,
-      status: "ok",
-    },
-  ];
-
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {services.map((s) => (
-        <div key={s.name} className="rounded-2xl border border-line/60 bg-surface p-5">
-          <div className="mb-3 flex items-start justify-between">
-            <div className="flex items-center gap-2">
-              <s.icon className="h-4 w-4 text-text-muted" />
-              <span className="text-sm font-semibold text-text">{s.name}</span>
-            </div>
-            <StatusDot status={s.status} />
-          </div>
-          <p className="mb-2 text-xs text-text-subtle">{s.description}</p>
-
-          {s.current !== null && (
-            <p className="mb-1 text-lg font-bold text-text">
-              {s.current}
-              {s.limit && <span className="text-sm font-normal text-text-muted"> / {s.limit} {s.unit}</span>}
-              {!s.limit && <span className="text-sm font-normal text-text-muted"> {s.unit}</span>}
-            </p>
-          )}
-          {s.current === null && (
-            <p className="mb-1 text-xs text-text-subtle italic">{s.note}</p>
-          )}
-
-          {s.link && (
-            <a
-              href={s.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-xs text-brand hover:underline"
-            >
-              Open dashboard →
-            </a>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 // ─── Logs Tab ─────────────────────────────────────────────────────────────────
 function LogsTab({ logs }: { logs: LogEntry[] }) {
   const [filter, setFilter] = useState("all");
@@ -296,6 +209,7 @@ function LogsTab({ logs }: { logs: LogEntry[] }) {
                 </td>
                 <td className="px-4 py-2.5">
                   <EventTypeBadge type={l.type} />
+                  {l.details && <p className="mt-1 break-words text-xs text-text-subtle md:hidden">{l.details}</p>}
                 </td>
                 <td className="px-4 py-2.5 text-text-muted text-xs">{l.userEmail ?? "—"}</td>
                 <td className="px-4 py-2.5 text-xs text-text-subtle hidden md:table-cell">
@@ -325,19 +239,6 @@ function StatCard({ icon: Icon, label, value }: { icon: React.ElementType; label
       <p className="text-2xl font-bold text-text">{value.toLocaleString()}</p>
       <p className="text-xs text-text-subtle">{label}</p>
     </div>
-  );
-}
-
-function StatusDot({ status }: { status: "ok" | "warn" | "critical" }) {
-  return (
-    <div
-      className={cn(
-        "h-2.5 w-2.5 rounded-full",
-        status === "ok" && "bg-success",
-        status === "warn" && "bg-amber-400",
-        status === "critical" && "bg-red-500",
-      )}
-    />
   );
 }
 

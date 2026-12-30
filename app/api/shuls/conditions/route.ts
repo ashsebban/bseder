@@ -1,4 +1,5 @@
 import { getCurrentActiveUser } from "@/lib/current-active-user";
+import { counted } from "@/features/usage/server/counter";
 import { estimateDriveMinutes } from "@/features/shuls/lib/drive-estimate";
 import type {
   CurrentWeather,
@@ -322,7 +323,7 @@ async function fetchRouteInsights(
   };
 }
 
-export async function POST(request: Request) {
+export const POST = counted("api/shuls/conditions POST", async (request: Request) => {
   // Signed-in users only: this calls outside services on our behalf.
   if (!(await getCurrentActiveUser())) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -378,4 +379,4 @@ export async function POST(request: Request) {
   };
 
   return Response.json(response);
-}
+});
