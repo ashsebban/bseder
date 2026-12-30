@@ -42,7 +42,7 @@ Every page follows these, so that learning one teaches you the rest.
   phone. The menu under the profile picture is for the account: Settings, Admin, Sign out. Pages are never in it.
 - Holding is a shortcut nobody can see (`useHold`), so there is always another way. Holding the header picture opens the themes,
   which are in Settings too. Holding the light and dark button does the same, and opens the theme builder for an admin.
-- For now an admin can tap the logo to try a new one, with an opening that shrinks into the header (`src/features/logos`). It takes the colors of the theme, or keeps its own (`lib/logo-colors.ts`). It changes only
+- For now an admin can tap the logo to try a new one, with an opening that shrinks into the header (`src/features/logos`). It takes the colors of the theme and of the header picture behind it, or keeps its own (`lib/logo-colors.ts`, `content/pictures.ts`). It changes only
   their device. When one is chosen, make it `BesederLogo` and delete that folder.
 - Page title: `text-xl font-bold`, `md:text-2xl`. Section title: `text-sm` or `text-base`, bold.
 - Nothing smaller than 11px. 11px is for labels in tight grids; text people read is `text-sm` or more.
