@@ -3,8 +3,8 @@ import { defineTheme } from "../define";
 // By day the sun is what you do and the sky is what you know. By night the moon is, and the evening sky. The sky by day is pale: a strong
 // blue next to gold looked like a sports team.
 export default defineTheme({
-  name: "Day & Night", description: "The sun by day, the moon by night", art: true, counter: true, pair: true, // suns and moons
-  layout: 2, button: "gradient", shape: "circle", tick: "both", page: "glow",
+  name: "Day & Night", description: "The sun by day, the moon by night", art: "moves", counter: true, pair: true, // suns and moons
+  layout: 2, button: "gradient", shape: "circle", tick: "daynight", page: "glow",
   light: {
     page: "#E6F3FC", card: "#FFFFFF", text: "#1D3F5C", main: "#FAD677", second: "#BCE0F8", glow: "#FFF3CF",
     mainShades: ["#FCE29A", "#FAD677", "#F6C65A"],

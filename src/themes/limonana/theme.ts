@@ -2,8 +2,8 @@ import { defineTheme } from "../define";
 
 // Mint and lemon: the mint is what you do, the lemon is what you know.
 export default defineTheme({
-  name: "Limonana", description: "Frozen mint lemonade", art: true, plus: true, counter: true, pair: true, tip: true, // lemon and mint
-  layout: 2, add: "picture", tick: "both", page: "glow",
+  name: "Limonana", description: "Frozen mint lemonade", art: "moves", plus: true, counter: true, tip: true, // lemon
+  layout: 2, add: "picture", tick: "picture", page: "glow",
   light: {
     page: "#EEF8EC", card: "#FDFFFB", text: "#12402F", main: "#1B7852", second: "#F5E27A", glow: "#F4F6CF",
     words: "main", bars: "#EACB3E",

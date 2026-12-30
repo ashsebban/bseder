@@ -1,9 +1,9 @@
 import { defineTheme } from "../define";
 
-// Earth: terracotta, and the olive trees that grow in it. The hills at night are purple, because dark earth is only brown.
+// Chevron is earth: terracotta, and the olive trees that grow in it. A progress bar is painted clay, and the + is a clay bowl of olives. The hills at night are purple, because dark earth is only brown.
 export default defineTheme({
-  name: "Chevron", description: "Terracotta hills and olive trees", art: true, counter: true, // olive trees
-  layout: 2, tick: "picture",
+  name: "Chevron", description: "City of earth · terracotta hills and olive trees", art: "moves", plus: true, counter: true, // olive trees
+  layout: 2, add: "picture", bar: "picture", size: "thick", tick: "picture",
   light: {
     page: "#FDF1E2", card: "#FFFDF9", text: "#4B3150", main: "#B44E30", second: "#C6D196",
     tile: { background: "linear-gradient(#DCE4B8, #DCE4B8)", picture: "#B44E30" },

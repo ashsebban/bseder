@@ -100,13 +100,13 @@ class Sky:
 
 def jerusalem(s, night):  # fire: light, and gold on the edge of everything
     if night:
-        s.fill([(0, "#141C48"), (.45, "#2C3873"), (.8, "#6A6796"), (1, "#E6C48E")])
+        s.fill([(0, "#211747"), (.4, "#46306A"), (.75, "#A5607A"), (1, "#FFB876")])
         s.rays(180, 34, 130, 11, "#FFE9B8", .25, (196, 344))
         s.glow(180, 24, 95, 34, "#FFD98C", .55)
         s.stars(46, 26)
         s.ribbon(85, 11, 150, 2.6, "#C9CBEA", .3, .6); s.ribbon(312, 15, 140, 2.6, "#F0D7AE", .3, -.5)
     else:
-        s.fill([(0, "#8EC5F2"), (.35, "#C4E2F8"), (.62, "#FFF1CE"), (1, "#FFE2A4")])
+        s.fill([(0, "#F9C9A4"), (.35, "#FFDFB4"), (.65, "#FFF0CC"), (1, "#FFDD9C")])
         s.glow(SUN_X, 12, 130, 44, "#FFE08A", .8)
         s.ribbon(70, 6, 170, 2.2, "#FFFFFF", .8, .5); s.ribbon(318, 6, 130, 2, "#FFFFFF", .8, -.5)
         s.cloud(137, 12.5, 6.4, "#FFFFFF", "#FFEBC0", edge="#FFD98A"); s.cloud(88, 10, 4.6, "#FFFFFF", "#FFEBC0", .9, edge="#FFD98A"); s.cloud(24, 13, 6, "#FFFFFF", "#FFEBC0", .9, edge="#FFD98A")

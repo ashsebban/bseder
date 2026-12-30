@@ -35,8 +35,9 @@ export type Palette = {
 };
 export type Form = Finishes & {
   name: string; description: string; light: Palette; dark: Palette; layout: Layout;
-  /** It has a header picture, drawn by its theme.css. */
-  art?: true;
+  /** It has a header picture, drawn by its theme.css. `"moves"`: the picture goes from day to night by itself, such as a sun that sets.
+   *  The others fade. */
+  art?: true | "moves";
   /** `counter.svg`: ten little pictures that fill in over the week. */
   counter?: true;
   /** Two drawings take turns in `counter.svg`, such as grapes and olives. */
@@ -46,11 +47,13 @@ export type Form = Finishes & {
   plus?: true | "bare";
   /** `bar-light.svg` and `bar-dark.svg`, for `bar: "picture"`, in a theme that draws them but uses another bar. */
   ownBar?: true;
+  /** `texture.svg`: a see-through pattern that repeats, for `button: "texture"` and `fill: "texture"`. */
+  texture?: true;
   /** `tip.svg`: a little picture at the end of a progress bar. */
   tip?: true;
 };
 export type Theme = {
-  name: string; description: string; light: BaseColors; dark: BaseColors; art?: true;
+  name: string; description: string; light: BaseColors; dark: BaseColors; art?: true; moves?: true;
   know?: { light: string; dark: string }; change?: { light?: Overrides; dark?: Overrides };
   /** CSS properties other than colors, set along with them. */
   touches?: { light: Touches; dark: Touches };
@@ -61,7 +64,7 @@ export type Theme = {
   form: Form;
 };
 export type Touches = Partial<Record<(typeof TOUCHES)[number], string>>;
-export const TOUCHES = ["--main-stops", "--second-stops", "--rind", "--rind-pale", "--check-image", "--know-tile", "--know-tile-ink", "--missed-fill", "--page-glow", "--page-blend", "--counter", "--tip", "--bar-picture", "--tick-picture", "--tick-picture-2", "--add-picture", "--add-sign", "--page-picture"] as const;
+export const TOUCHES = ["--main-stops", "--second-stops", "--rind", "--rind-pale", "--check-image", "--know-tile", "--know-tile-ink", "--missed-fill", "--page-glow", "--page-blend", "--counter", "--tip", "--bar-picture", "--tick-picture", "--tick-picture-2", "--add-picture", "--add-sign", "--page-picture", "--texture"] as const;
 export const FINISH_ATTRIBUTES = [...PARTS, "tip", "counter"] as const;
 
 /** `day & night` becomes `day-night`, the name of its folders. */
@@ -131,8 +134,9 @@ export function build(form: Form, tryOut: TryOut = {}): Theme {
       // By day a see-through red is clean. On a dark card it turns to mud, so at night it is solid.
       ...((p.missed || dark) && { "--missed-fill": p.missed ?? (l.second ? shift(t["missed-solid"], -0.26) : "#9E3344") }),
       ...(f.page === "glow" && p.glow && { "--page-glow": p.glow }), ...(blend && { "--page-blend": blendImage(blend) }),
+      ...((f.button === "texture" || f.fill === "texture") && { "--texture": picture("texture") }),
       ...(form.counter && { "--counter": picture("counter") }), ...(form.tip && { "--tip": picture("tip") }),
-      ...((f.tick === "picture" || f.tick === "both") && { "--tick-picture": picture("tick") }), ...(f.tick === "picture2" && { "--tick-picture": picture("tick-2") }), ...(f.tick === "both" && { "--tick-picture-2": picture("tick-2") }),
+      ...((f.tick === "picture" || f.tick === "both") && { "--tick-picture": picture("tick") }), ...(f.tick === "picture2" && { "--tick-picture": picture("tick-2") }), ...(f.tick === "daynight" && { "--tick-picture": picture(dark ? "tick-2" : "tick") }), ...(f.tick === "both" && { "--tick-picture-2": picture("tick-2") }),
       ...((f.page === "picture" || f.page === "picture2" || f.page === "both") && { "--page-picture": picture({ picture: "page", picture2: "page-2", both: "page-both" }[f.page]) }), ...(f.add === "picture" && { "--add-picture": picture("add"), ...(form.plus === "bare" && { "--add-sign": "0" }) }),
       ...(f.bar === "picture" && { "--bar-picture": picture(dark ? "bar-dark" : "bar-light") }),
     };
@@ -142,7 +146,7 @@ export function build(form: Form, tryOut: TryOut = {}): Theme {
   const finishes: Theme["finishes"] = { ...(form.tip && { tip: "on" }), ...(form.counter && { counter: "on" }) };
   for (const part of PARTS) if (f[part] && f[part] !== plain(part)) finishes[part] = f[part];
   return {
-    name: form.name, description: form.description, ...(form.art && { art: form.art }), light: light.base, dark: dark.base,
+    name: form.name, description: form.description, ...(form.art && { art: true as const, ...(form.art === "moves" && { moves: true as const }) }), light: light.base, dark: dark.base,
     ...(light.second && dark.second && { know: { light: light.second, dark: dark.second } }),
     ...((light.behind || dark.behind) && { behind: { light: light.behind, dark: dark.behind } }), change: { light: light.change, dark: dark.change }, touches: { light: light.touches, dark: dark.touches }, finishes, form,
   };

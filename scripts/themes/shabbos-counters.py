@@ -1,5 +1,5 @@
 """Makes the ten little pictures for the Shabbos themes (public/themes/<name>/counter.svg) out of their own drawings: the Kiddush cup,
-the Havdalah candle, a Shabbos candle and a challah, copied exactly. Run from any directory: python3 scripts/themes/shabbos-counters.py
+the Havdalah candle and a challah, copied exactly. Run from any directory: python3 scripts/themes/shabbos-counters.py
 """
 from pathlib import Path
 import re
@@ -11,7 +11,6 @@ STRETCH = 1.42  # The page draws the row lower than it is here, so each picture 
 PICTURES = {
     "kiddush": ("day", '<g class="kd-cup">', (-28, -62.8, 56, 65.8), 25),
     "havdalah": ("night", '<g class="hv-place" style="--hv-place:2">', (356.8, 28, 30.4, 89.2), 34),
-    "shabbos-candles": ("night", 'id="g447">', (315.5, 5.8, 29.3, 123.2), 34),
     "challah": ("night", '<g class="cs-baked">', (249.2, 74.8, 104.8, 31.2), 8.6),
 }
 

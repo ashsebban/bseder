@@ -4,7 +4,7 @@ import { defineTheme } from "../define";
 // team, and no green, which looked like grass. The checkmarks are only the
 // heads, because a whole stalk is too thin to see that small.
 export default defineTheme({
-  name: "Wheat & Barley", description: "Ripe wheat and pale barley", art: true, counter: true, pair: true, tip: true, ownBar: true, // wheat and barley
+  name: "Wheat & Barley", description: "Ripe wheat and pale barley", art: "moves", counter: true, pair: true, tip: true, ownBar: true, // wheat and barley
   layout: 2, add: "second", shape: "circle", bar: "shine", size: "thick", tick: "both", card: "edge", corners: "round", page: "both",
   light: {
     page: "#FBF1DA", card: "#FFFDF7", text: "#4A3517", main: "#DFAF55", second: "#FEF2D4", blend: ["#E6DDC9", "#FBF1DA", "#F9D9A1"],

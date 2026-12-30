@@ -1,7 +1,7 @@
 import { defineTheme } from "../define";
 
 export default defineTheme({
-  name: "Fig", description: "Pistachio, raspberry and fig purple", art: true, plus: true, counter: true,
+  name: "Fig", description: "Pistachio, raspberry and fig purple", art: "moves", plus: true, counter: true,
   layout: 2, shape: "circle", bar: "shine", size: "thick", tick: "picture", card: "edge", corners: "round", page: "picture",
   light: { page: "#E8F1D3", card: "#F8FBEF", text: "#56334F", main: "#B44778", second: "#BCD48E", extra: "#EBA0B9" },
   dark: {

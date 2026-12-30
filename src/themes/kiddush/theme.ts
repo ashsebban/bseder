@@ -2,7 +2,7 @@ import { defineTheme } from "../define";
 
 // The Kiddush cup: the wine is what you do, the silver is what you know. By day thin things are wine, because thin silver disappears.
 export default defineTheme({
-  name: "Kiddush", description: "Merlot velvet and polished silver", art: true, plus: true, counter: true,
+  name: "Kiddush", description: "Merlot velvet and polished silver", art: "moves", plus: true, counter: true,
   layout: 2, button: "shine", add: "picture", fill: "gradient", bar: "rind", tick: "shine", card: "edge", page: "dots",
   light: {
     glow: "#F9D9E7", page: "#F4E4EC", card: "#FFFAFC", text: "#45243F", main: "#7C2F57", second: "#D9DEE8",

@@ -2,7 +2,7 @@ import { defineTheme } from "../define";
 
 // By day the lilac of early morning is what you do and the first light is what you know. By night, the rose of sunset and its glow.
 export default defineTheme({
-  name: "Sunrise & Sunset", description: "First light and last light", art: true,
+  name: "Sunrise & Sunset", description: "First light and last light", art: "moves",
   layout: 2, button: "shine", fill: "gradient", bar: "blend", card: "fade", page: "glow",
   light: {
     page: "#F7F0F8", card: "#FFFDFE", text: "#432F5C", main: "#77569F", second: "#FBD6A4", glow: "#FBE3DC",

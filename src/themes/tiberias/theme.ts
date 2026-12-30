@@ -1,9 +1,9 @@
 import { defineTheme } from "../define";
 
-// Water: the deep teal of the Kinneret, and the pale aqua at its edge.
+// Tiberias is water: the deep teal of the Kinneret, and the pale aqua at its edge. A progress bar is waves, and the + is where a drop fell in.
 export default defineTheme({
-  name: "Tiberias", description: "Morning on the Kinneret", art: true, counter: true, // sailboats
-  layout: 2, fill: "gradient", bar: "picture", size: "thick", tick: "picture",
+  name: "Tiberias", description: "City of water · morning on the Kinneret", art: "moves", plus: true, counter: true, // sailboats
+  layout: 2, add: "picture", fill: "gradient", bar: "picture", size: "thick", tick: "picture",
   light: {
     page: "#E3F5F5", card: "#FFFFFF", text: "#12465A", main: "#0E7C92", second: "#9ADFDC",
     secondShades: ["#63C9C9", "#9ADFDC", "#DCF7F1"],

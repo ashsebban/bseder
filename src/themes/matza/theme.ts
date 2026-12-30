@@ -1,19 +1,19 @@
 import { defineTheme } from "../define";
 
-// The Seder table: the wine is what you do, the matza is what you know. By day thin things are wine, because thin gold turns brown.
+// Only matza, not the whole Seder: pale dough, golden where it baked, dark where the fire caught it. The buttons are baked too. At night
+// the table is plum, because a brown page looked like wood.
 export default defineTheme({
-  name: "Matza", description: "Wine and golden matza at the Seder", art: true, counter: true, pair: true, // round matzos
-  layout: 2, bar: "picture", size: "thick", tick: "both",
+  name: "Matza", description: "Hand-made matza, fresh from the oven", art: "moves", counter: true, texture: true, // matzos
+  layout: 2, button: "texture", shape: "circle", fill: "texture", bar: "picture", size: "thick", tick: "picture", card: "edge",
   light: {
-    page: "#FBF1EC", card: "#FFFDFB", text: "#4C1632", main: "#A3204F", second: "#F8D892",
-    tile: { background: "linear-gradient(#FAE0A8, #FAE0A8)", picture: "#A3204F" },
-    words: "#861A45", bars: "#E9BD6C",
-    adjust: { "success-solid": "#861A45", "success-soft": "#FBE4EA", border: "#F0DCD8" },
+    page: "#FCF6E8", card: "#FFFEFA", text: "#4A3222", main: "#F0D49C", second: "#F7E6BF",
+    tile: { background: "linear-gradient(#F7E6BF, #F7E6BF)", picture: "#8A5324" },
+    words: "#8A5324", bars: "#DDAE6A",
+    adjust: { link: "#8A5324", "success-solid": "#E9C488", "success-soft": "#FBF1DA", "highlight-1-soft": "#F9EACB", "highlight-2-soft": "#FAEFD6", border: "#EFE1C3" },
   },
-  // The same table at night, under a deep violet-blue sky.
   dark: {
-    page: "#191846", card: "#2B2965", text: "#FFF6EA", main: "#FF8FB2", second: "#FFDD96",
-    tile: { background: "linear-gradient(#5B2F78, #5B2F78)", picture: "#FFDD96" },
-    adjust: { border: "#403E86", "highlight-1-soft": "#4A2F74", "highlight-2-soft": "#3D3A82" },
+    page: "#1F1730", card: "#33274A", text: "#FBF3E4", main: "#F0D6A2", second: "#E2B877",
+    tile: { background: "linear-gradient(#57406B, #57406B)", picture: "#F3DDB0" },
+    adjust: { border: "#4E3F69", "highlight-1-soft": "#4E3D68", "highlight-2-soft": "#443659" },
   },
 });

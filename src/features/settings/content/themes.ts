@@ -33,7 +33,7 @@ import roseGarden from "../../../themes/rose-garden/theme";
 import sababa from "../../../themes/sababa/theme";
 import shabbosCandles from "../../../themes/shabbos-candles/theme";
 import spring from "../../../themes/spring/theme";
-import sukkos from "../../../themes/sukkos/theme";
+import arbaMinim from "../../../themes/arba-minim/theme";
 import summer from "../../../themes/summer/theme";
 import sunriseSunset from "../../../themes/sunrise-sunset/theme";
 import techelet from "../../../themes/techelet/theme";
@@ -85,7 +85,7 @@ export const catalog: Collection[] = [
   {
     name: "Chagim", description: "The Jewish year", themes: [
       appleHoney,
-      sukkos,
+      arbaMinim,
       matza,
       chanukah,
     ],
