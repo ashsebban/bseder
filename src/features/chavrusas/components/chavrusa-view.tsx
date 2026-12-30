@@ -12,7 +12,7 @@ import type { CalendarTimeFormat } from "@/features/settings/types/calendar-pref
 import { dayText } from "@/lib/date";
 import type { ChavrusaAction } from "../../../../app/api/chavrusas/route";
 import { inviteLink } from "../lib/api";
-import { amountText, lengthText, progress, upTo, type Chavrusa, type Session } from "../lib/learning";
+import { amountText, lengthText, NO_SUBJECT, progress, TOGETHER, upTo, type Chavrusa, type Session } from "../lib/learning";
 import { addDaysIso, type When } from "../lib/when";
 import { ChavrusaForm } from "./chavrusa-form";
 import { LogSheet, WhenSheet } from "./session-sheets";
@@ -36,6 +36,7 @@ export function ChavrusaView({ c, now, timeFormat, change, onBack }: Props) {
     if (worked && !keepOpen) { close(); setAsking(null); }
     return worked;
   }
+  const isTogether = c.unit === TOGETHER, came = (s: Session) => isTogether ? lengthText(s.minutes) : s.amount ? amountText(s.amount, c.unit) : `Learned ${lengthText(s.minutes)}`;
   const { id } = c, p = progress(c, now.date), isActive = c.status === "active";
   const isPast = (s: Session) => s.date < now.date || (s.date === now.date && s.time <= now.time);
   const open = c.sessions.filter(s => s.status === "planned");
@@ -62,7 +63,8 @@ export function ChavrusaView({ c, now, timeFormat, change, onBack }: Props) {
             <div className="min-w-0"><h2 className="break-words text-xl font-bold leading-tight text-text">{c.subject}</h2><p className="text-sm text-text-muted">{slotsText(c.slots, timeFormat)}</p></div>
           </div>
           {c.total && <TriColorProgressBar className="mt-4 h-3" done={p.learned} missed={0} total={c.total} />}
-          <p className="mt-2 text-base font-semibold tabular-nums text-text">{c.total ? `${p.learned} of ${amountText(c.total, c.unit)}` : `${amountText(p.learned, c.unit)} learned`}{place && <span className="font-normal text-text-muted"> · up to {place}</span>}</p>
+          {isTogether ? <p className="mt-3 text-base font-semibold text-text">{p.times ? `Learned ${p.times} ${p.times === 1 ? "time" : "times"} · ${lengthText(p.minutes)}` : "Nothing yet. Your first session is coming up."}</p>
+            : <p className="mt-2 text-base font-semibold tabular-nums text-text">{c.total ? `${p.learned} of ${amountText(c.total, c.unit)}` : `${amountText(p.learned, c.unit)} learned`}{place && <span className="font-normal text-text-muted"> · up to {place}</span>}</p>}
           {p.finishesOn && <p className="text-sm text-text-muted">At this pace you’ll finish around {dayText(p.finishesOn, "full")}.</p>}
           {isAllLearned ? (
             <div className="mt-4 rounded-2xl bg-accent-soft p-4"><p className="text-lg font-bold text-text">You finished {c.subject}! Mazel tov!</p><Button className="mt-3 w-full gap-2" disabled={busy} onClick={() => run({ action: "finish", id })}><Award className="h-5 w-5" aria-hidden="true" />Make a siyum</Button></div>
@@ -118,7 +120,7 @@ export function ChavrusaView({ c, now, timeFormat, change, onBack }: Props) {
           <ul className="divide-y divide-line/60">
             {done.slice(0, older ? undefined : 5).map(s => (
               <li key={s.id} className="flex min-h-12 items-center gap-2 text-base"><span className="min-w-0 flex-1 text-text">{dayText(s.date)}</span>
-                <span className={s.status === "done" ? "font-semibold tabular-nums text-text" : "text-text-muted"}>{s.status === "done" ? amountText(s.amount ?? 0, c.unit) : "Skipped"}</span>
+                <span className={s.status === "done" ? "font-semibold tabular-nums text-text" : "text-text-muted"}>{s.status === "done" ? came(s) : "Skipped"}</span>
                 {isActive && <Button size="sm" variant="ghost" className="-mr-2" aria-label={`Change ${dayText(s.date)}`} onClick={() => setSheet({ kind: "log", session: s })}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>}</li>
             ))}
           </ul>
@@ -127,7 +129,7 @@ export function ChavrusaView({ c, now, timeFormat, change, onBack }: Props) {
       )}
 
       <div className="flex flex-col items-start pt-2">
-        {isActive && !isAllLearned && p.times > 0 && (asking === "finish"
+        {isActive && !isTogether && !isAllLearned && p.times > 0 && (asking === "finish"
           ? <Confirm text={`Finish ${c.subject} and make a siyum? Sessions still ahead come off the calendar.`} yes="Yes, finish" busy={busy} onYes={() => run({ action: "finish", id })} onNo={() => setAsking(null)} />
           : <Button size="sm" variant="ghost" onClick={() => setAsking("finish")}>We finished it</Button>)}
         {asking === "leave"
@@ -138,13 +140,15 @@ export function ChavrusaView({ c, now, timeFormat, change, onBack }: Props) {
 
       {sheet?.kind === "edit" && <ChavrusaForm now={c} onClose={close} onSave={async details => !!await change({ action: "edit", id, details })} />}
       {sheet?.kind === "log" && <LogSheet c={c} session={sheet.session} learned={p.learned} busy={busy} onClose={close}
-        onSave={(amount, when, minutes) => run(sheet.session ? { action: "log", id, sessionId: sheet.session.id, amount } : { action: "add", id, when, minutes, amount })} />}
+        onSave={(amount, when, minutes) => run(sheet.session ? { action: "log", id, sessionId: sheet.session.id, amount, minutes } : { action: "add", id, when, minutes, amount })} />}
       {sheet?.kind === "move" && <WhenSheet title="Another time" start={sheet.session.ask ?? sheet.session} busy={busy} onClose={close} save={c.joined ? `Ask ${c.name}` : "Move it"}
         note={c.joined ? `It moves once ${c.name} says yes. They’ll see it when they open Beseder, so a message helps if it’s soon.` : undefined} onSave={when => run({ action: "move", id, sessionId: sheet.session.id, when })} />}
       {sheet?.kind === "siyum" && <WhenSheet title="When is the siyum?" start={c.siyum ?? { date: now.date, time: "19:00" }} busy={busy} onClose={close} save="Put it on the calendar" onSave={when => run({ action: "siyum", id, when })} />}
     </div>
   );
 }
+
+const isJust = (c: Chavrusa) => c.subject === NO_SUBJECT;
 
 function Confirm({ text, yes, busy, onYes, onNo }: { text: string; yes: string; busy: boolean; onYes: () => void; onNo: () => void }) {
   return <Card className="w-full space-y-3 p-4"><p className="text-sm text-text">{text}</p><div className="flex gap-2"><Button size="sm" variant="secondary" className="flex-1" onClick={onNo}>Not now</Button><Button size="sm" className="flex-1" disabled={busy} onClick={onYes}>{yes}</Button></div></Card>;
@@ -168,7 +172,7 @@ function Invite({ c, change }: { c: Chavrusa; change: Props["change"] }) {
       </div> : <>
         <p className="select-all break-all rounded-lg border border-line px-3 py-2 text-sm text-text">{link}</p>
         <div className="flex gap-2">
-          {typeof navigator.share === "function" && <Button className="flex-1 gap-2" onClick={() => navigator.share({ text: `Let’s keep track of learning ${c.subject} on Beseder`, url: link }).catch(() => {})}><Send className="h-4 w-4" aria-hidden="true" />Send</Button>}
+          {typeof navigator.share === "function" && <Button className="flex-1 gap-2" onClick={() => navigator.share({ text: isJust(c) ? "Let’s set up our learning on Beseder" : `Let’s keep track of learning ${c.subject} on Beseder`, url: link }).catch(() => {})}><Send className="h-4 w-4" aria-hidden="true" />Send</Button>}
           <Button variant="secondary" className="flex-1 gap-2" onClick={() => navigator.clipboard.writeText(link).then(() => setNote("Copied. Paste it into a message."), () => setNote("Couldn’t copy. Press and hold the link instead."))}><Copy className="h-4 w-4" aria-hidden="true" />Copy</Button>
         </div>
         <p className="text-sm text-text-muted">It works once, for a week. Send it only to {c.name}.</p>

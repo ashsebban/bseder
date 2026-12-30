@@ -33,7 +33,7 @@ export function AddToMeal({ recipe, all, date, meals, start, onClose }: Props) {
     const newId = () => crypto.randomUUID();
     try {
       await changePlan(date, plan => addToMeal(plan, mealId, recipe, newId));
-      if (toBuy.length) await changePlan(SHOPPING, list => addToShopping(list, toBuy, newId));
+      await changePlan(SHOPPING, list => addToShopping(list, recipe, toBuy, newId));
       setAdded(toBuy.length);
       setState("done");
     } catch { setState("failed"); }

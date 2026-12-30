@@ -35,8 +35,14 @@ test("the finish date goes by the plan at first, then by what really happens", (
   assert.equal(progress({ ...c, sessions: [session("2026-12-29", 36)] }, "2026-12-29").left, 0);
   assert.deepEqual([lengthText(45), lengthText(60), lengthText(135)], ["45 min", "1 hour", "2 hours 15 min"]);
 });
+test("learning counts without moving ahead, and doesn't need anything to finish", () => {
+  const c = { already: 0, total: 46, perSession: 2, slots: [{ day: 0, time: "20:00" }], startsOn: "2026-12-29", sessions: [session("2026-12-29", 2), { ...session("2027-01-03", null), status: "done" as const, amount: 0 }] };
+  const p = progress(c, "2027-01-03");
+  assert.deepEqual([p.times, p.minutes, p.learned], [2, 90, 2]);
+  assert.equal(detailsSchema.safeParse({ partnerName: "David", subject: "Learning", unit: "session", perSession: 1, total: null, already: 0, slots: [{ day: 0, time: "20:00" }], minutes: 45 }).success, true);
+});
 test("a setup that makes no sense is refused", () => {
   const good = { partnerName: "David", subject: "Makkos", unit: "amud", perSession: 1, total: 46, already: 0, slots: [{ day: 0, time: "20:00" }], minutes: 45 };
   assert.equal(detailsSchema.safeParse(good).success, true);
-  for (const bad of [{ partnerName: " " }, { unit: "constructor" }, { perSession: 0 }, { already: 46 }, { slots: [] }, { slots: [{ day: 0, time: "24:00" }] }, { slots: [{ day: 0, time: "20:00" }, { day: 0, time: "21:00" }] }, { minutes: 0 }]) assert.equal(detailsSchema.safeParse({ ...good, ...bad }).success, false, JSON.stringify(bad));
+  for (const bad of [{ partnerName: " " }, { unit: "constructor" }, { perSession: 0 }, { already: 46 }, { slots: [] }, { slots: [{ day: 0, time: "24:00" }] }, { slots: [{ day: 0, time: "20:00" }, { day: 0, time: "21:00" }] }, { minutes: 0 }, { unit: "session" }]) assert.equal(detailsSchema.safeParse({ ...good, ...bad }).success, false, JSON.stringify(bad));
 });

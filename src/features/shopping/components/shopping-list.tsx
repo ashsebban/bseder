@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
-import { Plus, Send, Store } from "lucide-react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import Link from "next/link";
+import { ChefHat, Plus, Send, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AddBox, TickList } from "@/components/ui/tick-list";
+import { useUndo } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
-import { addStore, buyAgain, byStore, clearCart, removeStore, shoppingText, storesFor, type ShabbosPlan, type ShoppingItem } from "@/features/shabbos/lib/plan";
+import { addStore, buyAgain, byStore, clearCart, putBack, removeStore, shoppingText, storesFor, type ShabbosPlan, type ShoppingItem } from "@/features/shabbos/lib/plan";
 
 interface Props { plan: ShabbosPlan; saved: { lastStores: string[]; fresh: ReadonlySet<string> }; update: (next: ShabbosPlan) => void }
 
@@ -17,6 +19,14 @@ export function ShoppingList({ plan, saved, update }: Props) {
   const [sent, setSent] = useState("");
   const store = chosen && stores.includes(chosen) ? chosen : null;
   const set = (shopping: ShoppingItem[]) => update({ ...plan, shopping });
+  const offerUndo = useUndo(), latest = useRef({ plan, update });
+  latest.current = { plan, update };
+  function remove(id: string) {
+    const at = plan.shopping.findIndex(i => i.id === id), item = plan.shopping[at];
+    if (!item) return;
+    set(plan.shopping.filter(i => i.id !== id));
+    offerUndo(item.text, () => { const { plan: now, update: save } = latest.current; save({ ...now, shopping: putBack(now.shopping, item, at) }); });
+  }
   const shown = store ? plan.shopping.filter(i => i.store === store) : plan.shopping;
   const groups = byStore(shown, stores);
   const done = shown.filter(i => i.done);
@@ -24,8 +34,10 @@ export function ShoppingList({ plan, saved, update }: Props) {
   const left = (name?: string) => plan.shopping.filter(i => !i.done && (!name || i.store === name)).length;
 
   const list = (items: ShoppingItem[]) => (
-    <TickList onToggle={id => set(plan.shopping.map(i => i.id === id ? { ...i, done: !i.done } : i))} onRename={(id, text) => set(plan.shopping.map(i => i.id === id ? { ...i, text } : i))} onRemove={id => set(plan.shopping.filter(i => i.id !== id))}
-      items={items.map(i => ({ ...i, fresh: saved.fresh.has(i.id), action: !i.done && stores.length > 0 && (
+    <TickList onToggle={id => set(plan.shopping.map(i => i.id === id ? { ...i, done: !i.done } : i))} onRename={(id, text) => set(plan.shopping.map(i => i.id === id ? { ...i, text } : i))} onRemove={remove}
+      items={items.map(i => ({ ...i, fresh: saved.fresh.has(i.id), more: i.recipe && !i.done && (
+        <Link href={`/cookbook?recipe=${encodeURIComponent(i.recipe.id)}`} className="-mt-2 inline-flex min-h-9 max-w-full items-center gap-1.5 text-sm font-semibold text-brand"><ChefHat className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate"><span className="sr-only">For </span>{i.recipe.title}</span></Link>
+      ), action: !i.done && stores.length > 0 && (
         <StorePicker item={i} stores={stores} onPick={name => set(plan.shopping.map(x => x.id === i.id ? { ...x, store: name } : x))} />
       ) }))} />
   );

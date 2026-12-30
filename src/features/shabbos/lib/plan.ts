@@ -5,7 +5,7 @@ const text = z.string().trim().min(1).max(120);
 const item = z.object({ id, text, done: z.boolean() });
 const dish = item.extend({ /** The course it is for, e.g. "Soup". Left out: anything else. */ course: z.string().trim().min(1).max(20).optional(), /** The recipe it came from. */ recipe: id.optional() });
 const store = z.string().trim().min(1).max(40);
-const shoppingItem = item.extend({ /** The store to get it at. Left out: anywhere. */ store: store.optional() });
+const shoppingItem = item.extend({ /** The store to get it at. Left out: anywhere. */ store: store.optional(), /** The recipe it is for, and that recipe's name. */ recipe: z.object({ id, title: text }).optional() });
 export const planSchema = z.object({
   meals: z.array(z.object({
     /** From mealsFor below, e.g. "night-0". */
@@ -81,6 +81,9 @@ export function byCourse(dishes: readonly Dish[], courses: readonly string[]): {
   return [...courses, undefined].map(course => ({ course, dishes: dishes.filter(d => of(d) === course) }));
 }
 export const hasFood = (plan: ShabbosPlan) => plan.meals.some(m => m.dishes.length > 0);
+
+/** Puts something back where it was. */
+export const putBack = <T extends { id: string }>(items: readonly T[], item: T, at: number): T[] => items.some(i => i.id === item.id) ? [...items] : [...items.slice(0, at), item, ...items.slice(at)];
 
 /** The stores to offer: this plan's own list, or the last one used. */
 export const storesFor = (plan: ShabbosPlan, last: readonly string[]) => plan.stores ?? [...last];

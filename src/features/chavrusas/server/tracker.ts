@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Chavrusa, ChavrusaSession, Prisma } from "@prisma/client";
 import { computePeriodKey } from "@/features/planner/lib/period-key";
 import { isoAndHHMMToUtcDateTime, isoToUtcDate } from "@/lib/date";
+import { NO_SUBJECT, UNITS, type Unit } from "../lib/learning";
 import type { Slot } from "../lib/when";
 import { convert } from "../lib/when";
 
@@ -27,7 +28,7 @@ const goalAt = (userId: string, clientId: string) => ({ userId_clientId: { userI
 export async function writeGoal(tx: Tx, c: Row, { userId }: Member): Promise<string> {
   const clientId = GOAL + c.id;
   const values = {
-    title: `${c.subject} with ${otherName(c, userId)}`, target: c.perSession * slotsOf(c).length, targetUnit: c.unit, totalTarget: c.total,
+    title: `${c.subject || NO_SUBJECT} with ${otherName(c, userId)}`, target: c.perSession * slotsOf(c).length, targetUnit: UNITS[c.unit as Unit]?.[1] ?? c.unit, totalTarget: c.total,
     status: c.status === "finished" ? "done" : "ongoing", completedAt: c.finishedOn ? isoToUtcDate(c.finishedOn) : null,
   };
   const goal = await tx.goal.upsert({
@@ -47,6 +48,7 @@ function entry(c: Chavrusa, s: ChavrusaSession, zone: string) {
 const outcome = (c: Chavrusa, s: ChavrusaSession, date: string, time: string) => ({
   targetAmount: s.amount ?? c.perSession, completed: s.status === "done", status: s.status === "done" ? "completed" : s.status,
   completedAt: s.status === "done" ? isoAndHHMMToUtcDateTime(date, time) : null,
+  ...(s.status === "done" ? { durationMins: s.minutes } : {}), // how long it really was
 });
 
 /** New sessions, for one person. */
