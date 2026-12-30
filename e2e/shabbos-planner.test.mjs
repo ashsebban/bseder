@@ -101,7 +101,8 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   await page.getByRole("button", { name: "Add Grape juice" }).click();
   await page.getByRole("checkbox", { name: "Grape juice" }).waitFor({ state: "attached" });
   await page.goto(BASE + "/shabbos?show=meals");
-  for (const text of ["Rivky", "Chicken soup", "Potato kugel"]) await page.getByText(text, { exact: true }).waitFor();
+  // A guest with something to know is named twice: by their circle, and in the What to know list once it has loaded.
+  for (const text of ["Rivky", "Chicken soup", "Potato kugel"]) await page.getByText(text, { exact: true }).first().waitFor();
   await page.getByRole("button", { name: "Rivky and 1 more, has allergies" }).click();
   await page.getByText("Allergies: Peanuts").waitFor();
 });
