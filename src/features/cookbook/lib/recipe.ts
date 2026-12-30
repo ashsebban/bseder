@@ -6,6 +6,8 @@ import { isSameItem, sameKey } from "./ingredient";
 /** What a recipe is for, in the order a menu goes. The same words the Shabbos menu uses. */
 export const COURSES = ["Challah", "Fish", "Soup", "Salads", "Main", "Cholent", "Sides", "Dessert", "Cake", "Bagels", "Eggs", "Juice", "Other"] as const;
 export type Course = typeof COURSES[number];
+/** In a sentence: "Meat soup for 8". */
+export const COURSE_WORDS: Record<Course, string> = { Challah: "challah", Fish: "fish", Soup: "soup", Salads: "salad", Main: "main dish", Cholent: "cholent", Sides: "side dish", Dessert: "dessert", Cake: "cake", Bagels: "bagels", Eggs: "egg dish", Juice: "drink", Other: "dish" };
 export const KINDS = { meat: "Meat", dairy: "Dairy", pareve: "Pareve" } as const;
 export type Kind = keyof typeof KINDS;
 
@@ -32,6 +34,8 @@ export function timeText(minutes: number): string {
   const h = Math.floor(minutes / 60), m = minutes % 60;
   return [h && `${h} hr`, m && `${m} min`].filter(Boolean).join(" ");
 }
+/** "Meat soup for 8, ready in 2 hr 30 min" */
+export const aboutText = (r: RecipeData) => `${KINDS[r.kind]} ${COURSE_WORDS[r.course]}${r.serves ? ` for ${r.serves}` : ""}${r.minutes ? `, ready in ${timeText(r.minutes)}` : ""}`;
 export function recipeText(r: RecipeData): string {
   const facts = [KINDS[r.kind], r.serves && `serves ${r.serves}`, r.minutes && timeText(r.minutes)].filter(Boolean).join(" · ");
   return [r.title, facts, "", ...r.ingredients.map(i => "• " + i), "", ...r.steps.map((s, i) => `${i + 1}. ${s}`), ...(r.note ? ["", r.note] : [])].join("\n");

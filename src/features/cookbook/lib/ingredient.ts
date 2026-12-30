@@ -62,6 +62,13 @@ export function readIngredient(text: string): Ingredient {
 const unitText = (id: UnitId, count: number) => count > 1 ? unit(id).many ?? id : id;
 export const writeIngredient = ({ amount, unit: id, item }: Ingredient) => [amount.trim(), id && unitText(id, amountOf(amount) ?? 1), item.trim()].filter(Boolean).join(" ").replace(/\s+/g, " ");
 
+export const unitName = ({ amount, unit: id }: Ingredient) => id && unitText(id, amountOf(amount) ?? 1);
+/** The amount as a cookbook prints it: "1½ cups". */
+export const amountText = (i: Ingredient) => [i.amount.trim().replace(/(\d+\s+)?(\d\/\d)(?!\d)/g, (all, whole: string | undefined, part: string) => {
+  const glyph = Object.keys(GLYPHS).find(g => GLYPHS[g] === part);
+  return glyph ? (whole?.trim() ?? "") + glyph : all;
+}), unitName(i)].filter(Boolean).join(" ");
+
 // What it is, however it was written: "2 large onions, diced" and "1 onion" are both onion.
 const PREP = /,\s*(?:(?:finely|thinly|roughly|coarsely|lightly|freshly|well)\s+)?(?:beaten|chopped|crushed|cubed|cut|diced|divided|drained|grated|halved|mashed|melted|minced|peeled|quartered|rinsed|shredded|sliced|softened|trimmed|washed)\b.*$/i;
 const bare = (item: string) => item.replace(PREP, "").trim();
