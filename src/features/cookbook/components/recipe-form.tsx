@@ -123,8 +123,8 @@ export function RecipeForm({ title: heading, start, draftKey, isFull, isSharing,
         <Button size="sm" variant="ghost" className="-ml-3" onClick={() => setPasting(pasted.text)}>Change what I pasted</Button>
       </div>}
       <Card className="overflow-hidden">
-        {/* It changes as they write the name. */}
-        <DishArt dish={{ title, course, ingredients: [] }} className="h-36 pb-2 pt-3" />
+        {/* It changes as they write. */}
+        <DishArt dish={{ title, course, kind, ingredients: writtenIn(entry) }} className="h-36 pb-2 pt-3" />
         <div className="space-y-8 p-4 pb-6 sm:p-6">
           <div>
             <div data-part="title"><Grow label="Name" className={titleText} maxLength={NAME_LENGTH} value={title} onChange={text => set({ title: text.replace(/[\r\n]+/g, " ") })} placeholder="What are you making?" />{title.length > NAME_LENGTH - 15 && <p role="status" className="mt-1 text-sm text-text-muted">{title.length < NAME_LENGTH ? `${NAME_LENGTH - title.length} letters left` : "That’s as long as a name can be."}</p>}{says("title")}</div>

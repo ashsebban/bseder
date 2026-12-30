@@ -13,4 +13,4 @@ export function Drawing({ picture, className }: { picture: Picture; className?: 
   );
 }
 /** Stands in for a photo of the dish. */
-export const DishArt = ({ dish, className }: { dish: Pick<Recipe, "title" | "course" | "ingredients">; className?: string }) => <Drawing picture={pictureOf(dish)} className={className} />;
+export const DishArt = ({ dish, className }: { dish: Pick<Recipe, "title" | "course" | "kind" | "ingredients">; className?: string }) => <Drawing picture={pictureOf(dish)} className={className} />;
