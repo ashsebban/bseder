@@ -5,7 +5,7 @@ import { Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
-import { cn } from "@/lib/cn";
+import { Select } from "@/components/ui/select";
 import { useCalendarPreferences } from "@/features/settings/hooks/use-calendar-preferences";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { nextPlan } from "@/features/shabbos/lib/coming";
@@ -65,8 +65,7 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
       onSave={recipe => save(writing === "edit" && open ? { action: "change", id: open.id, recipe } : { action: "add", recipe })} />
   );
   if (open) return <><RecipeView key={open.id} recipe={open} onBack={() => show(null)} onAdd={() => setAdding(open)} onEdit={() => show(open.id, "edit")} onCopy={() => show(open.id, "copy")} onRemove={() => save({ action: "remove", id: open.id })} />{sheets}</>;
-  const courses = COURSES.filter(c => all?.some(r => r.course === c));
-  const found = all ? search(all, words, course && courses.includes(course) ? course : null) : [];
+  const found = all ? search(all, words, course) : [];
   const meal = plan?.meals.find(m => m.id === forMeal);
   return (
     <div className="mx-auto w-full max-w-2xl space-y-3">
@@ -79,9 +78,13 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
           <Search className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
           <input type="search" aria-label="Search recipes" placeholder="Search a dish or an ingredient" value={words} onChange={e => setWords(e.target.value)} className="min-w-0 flex-1 bg-transparent text-base text-text placeholder:text-text-muted focus:outline-none" />
         </label>
-        {courses.length > 1 && <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
-          {[null, ...courses].map(c => <button key={c ?? "all"} type="button" aria-pressed={c === course} onClick={() => setCourse(c)} className={cn("min-h-11 rounded-full border px-4 text-sm font-semibold", c === course ? "border-transparent bg-brand text-onBrand" : "border-line bg-surface text-text")}>{c ?? "All"}</button>)}
-        </div>}
+        <div className="flex items-center justify-between gap-3">
+          <Select aria-label="Dish category" value={course ?? ""} onChange={e => setCourse((e.target.value || null) as Course | null)}>
+            <option value="">All categories</option>
+            {COURSES.map(c => <option key={c} value={c}>{c} ({all.filter(r => r.course === c).length})</option>)}
+          </Select>
+          <span className="shrink-0 text-sm text-text-muted" role="status">{found.length} {found.length === 1 ? "recipe" : "recipes"}</span>
+        </div>
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {found.map(r => (
             <li key={r.id}><Card className="h-full overflow-hidden">
@@ -94,7 +97,7 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
             </Card></li>
           ))}
         </ul>
-        {!found.length && <p className="py-6 text-center text-base text-text-muted">Nothing matches. Try another word.</p>}
+        {!found.length && <p className="py-6 text-center text-base text-text-muted">{words ? "Nothing matches. Try another word." : "No recipes in this category yet."}</p>}
       </>}
       {sheets}
     </div>

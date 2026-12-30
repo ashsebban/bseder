@@ -38,6 +38,9 @@ test("a recipe goes on a meal, and what's missing goes on the shopping list", { 
   await page.getByRole("link", { name: "Add from the cookbook" }).click();
   await page.waitForURL(/\/cookbook\?for=/);
   await page.getByText(/^Pick something for /).waitFor();
+  await page.getByLabel("Dish category").selectOption("Eggs");
+  await page.getByText("No recipes in this category yet.").waitFor();
+  await page.getByLabel("Dish category").selectOption("Soup");
   await page.getByLabel("Search recipes").fill("parsnip");
   await page.getByRole("button", { name: /^Friday Night Chicken Soup/ }).click();
   await page.getByText(/This is a sample/).waitFor();

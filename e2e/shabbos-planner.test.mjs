@@ -48,9 +48,15 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   assert.equal(await page.getByText("Old Guest").count(), 0);
   await page.getByLabel("Add a guest").fill("Rivky");
   await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Rivky", exact: true }).click();
+  await page.getByLabel("Allergies", { exact: true }).fill("Peanuts");
+  await page.getByLabel("Relationship status").selectOption("Married");
+  await page.getByRole("button", { name: "Save guest" }).click();
+  await page.getByRole("dialog").waitFor({ state: "detached" });
   await page.getByLabel("Add to Soup").fill("Chicken soup");
   await page.keyboard.press("Enter");
   await until(async () => (await saved(user.id)).meals[0].dishes.some(d => d.text === "Chicken soup" && d.course === "Soup"));
+  assert.equal(JSON.stringify(await saved(user.id)).includes("Peanuts"), false);
   // The other meals stay in view, and leaving a line without pressing Enter still keeps what was typed.
   await page.getByRole("button", { name: /^Shabbos lunch/ }).click();
   await page.getByLabel("Add to Cholent").fill("Bubby’s cholent");
@@ -67,6 +73,9 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   await until(async () => JSON.stringify(await shopping(user.id) ?? "").includes("Grape juice"));
   await page.reload();
   await page.getByRole("region", { name: "Costco" }).getByText("Grape juice", { exact: true }).waitFor();
+  await page.getByLabel("Filter by store").selectOption("Costco");
+  await page.getByPlaceholder("Add for Costco").waitFor();
+  await page.getByLabel("Filter by store").selectOption("");
   // Tapping the words edits them and doesn't tick the box. Escape puts them back.
   await page.getByRole("button", { name: "Grape juice", exact: true }).click();
   await page.getByLabel("Edit Grape juice").fill("Two grape juice");
@@ -87,6 +96,9 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   await page.getByRole("checkbox", { name: "Grape juice" }).waitFor({ state: "attached" });
   await page.goto(BASE + "/shabbos?show=meals");
   for (const text of ["Rivky", "Chicken soup", "Potato kugel"]) await page.getByText(text, { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Rivky, has allergies" }).click();
+  assert.equal(await page.getByLabel("Allergies", { exact: true }).inputValue(), "Peanuts");
+  assert.equal(await page.getByLabel("Relationship status").inputValue(), "Married");
 });
 
 test("leaving the page right after typing still saves", { timeout: 60000 }, async () => {
