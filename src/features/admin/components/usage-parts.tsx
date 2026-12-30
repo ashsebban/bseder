@@ -7,10 +7,13 @@ const number = (n: number) => n.toLocaleString("en-US");
 /** "Dec 29", for a day written as 2026-12-29. */
 export const dayName = (day: string) => new Date(day + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
-export function Figures({ items }: { items: [string, string][] }) {
+/** A number, what it is, and maybe something to judge it by. */
+export function Figures({ items }: { items: [label: string, value: string, note?: string][] }) {
   return (
-    <dl className="flex flex-wrap gap-x-8 gap-y-3 px-4 pb-4">
-      {items.map(([label, value]) => <div key={label} className="flex flex-col-reverse justify-end"><dt className="text-sm text-text-muted">{label}</dt><dd className="whitespace-nowrap text-xl font-bold text-text">{value}</dd></div>)}
+    <dl className={cn("flex-wrap gap-x-8 gap-y-3 px-4 pb-4", items.length === 4 ? "grid grid-cols-2 sm:flex" : "flex")}>
+      {items.map(([label, value, note]) => (
+        <div key={label} className="flex flex-col"><dt className="order-2 text-sm text-text">{label}</dt><dd className="order-1 whitespace-nowrap text-2xl font-bold tracking-tight text-text">{value}</dd>{note && <dd className="order-3 text-sm text-text-muted">{note}</dd>}</div>
+      ))}
     </dl>
   );
 }

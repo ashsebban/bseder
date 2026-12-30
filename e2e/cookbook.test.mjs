@@ -133,3 +133,46 @@ test("two dishes that need the same thing make one line on the shopping list", {
   const list = await db.shabbosPlan.findFirstOrThrow({ where: { userId: user.id, endsOn: "shopping" } });
   assert.deepEqual(list.data.shopping.map(i => [i.text, i.done, i.recipe.title]), [["6 carrots", true, "Carrot kugel"], ["4 carrots", true, "Tzimmes"]], "each dish's own amount is kept");
 });
+
+// Browsers under test have no on-screen keyboard, so this stands in for one: the part of the screen it leaves is smaller.
+const withKeyboard = (page, left) => page.addInitScript((left) => {
+  const view = new EventTarget();
+  let up = false;
+  Object.defineProperties(view, { height: { get: () => up ? left : window.innerHeight }, width: { get: () => window.innerWidth }, offsetTop: { value: 0 }, offsetLeft: { value: 0 }, scale: { value: 1 } });
+  Object.defineProperty(window, "visualViewport", { value: view });
+  window.keyboard = (next) => { up = next; view.dispatchEvent(new Event("resize")); };
+}, left);
+test("with a phone's keyboard open, what is being filled in stays in view", { timeout: 120000 }, async () => {
+  const { page } = await signedIn("Rivky");
+  await withKeyboard(page, 353);
+  await page.goto(BASE + "/cookbook");
+  await page.getByRole("button", { name: "New" }).click();
+  const form = page.getByRole("dialog"), title = form.getByRole("heading", { name: "New recipe" });
+  const inView = async (locator, what) => {
+    const box = await locator.boundingBox(), bar = await title.boundingBox();
+    assert.ok(box.y >= bar.y + bar.height && box.y + box.height <= 353, `${what} is in view: ${JSON.stringify([bar, box])}`);
+  };
+  const amount = form.getByLabel("Amount"), item = form.getByLabel("Item"), add = form.getByRole("button", { name: "Add", exact: true });
+  await amount.focus();
+  await page.evaluate(() => window.keyboard(true));
+  await amount.fill("6");
+  await add.click();
+  await inView(form.getByText("What is the 6 for?"), "What is missing");
+  for (const name of ["6 carrots", "2 onions", "4 eggs", "3 limes"]) {
+    await page.waitForTimeout(500);
+    await inView(amount, "Amount"); await inView(item, "Item"); await inView(add, "Add");
+    await amount.fill(name.split(" ")[0]);
+    await item.fill(name.split(" ")[1]);
+    await item.press("Enter");
+  }
+  await form.getByLabel(/^Steps/).focus();
+  await page.waitForTimeout(500);
+  await inView(form.getByLabel(/^Steps/), "Steps");
+  // It closes, and the button is back at the bottom without losing the place.
+  await page.evaluate(() => window.keyboard(false));
+  await page.waitForTimeout(500);
+  await form.getByLabel(/^Steps/).fill("Mix.");
+  await form.getByLabel("Name").fill("Salad");
+  await form.getByRole("button", { name: "Save recipe" }).click();
+  await page.getByRole("heading", { name: "Ingredients" }).waitFor();
+});

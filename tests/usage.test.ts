@@ -3,8 +3,9 @@ import assert from "node:assert/strict";
 import { dayStart, daysBefore, usageDay } from "../src/features/usage/lib/days";
 import { didFail, isOurselves, isPrivate, serviceAt } from "../src/features/usage/lib/names";
 import { channel } from "node:diagnostics_channel";
+import { crashInWords } from "../src/features/usage/lib/crashes";
 import { watchServices } from "../src/features/usage/server/watch-services";
-import { sizeText, summarize, timeText, warnings, type CountRow } from "../src/features/usage/lib/summary";
+import { sizeText, summarize, timeText, warnings, yesterday, type CountRow } from "../src/features/usage/lib/summary";
 
 const row = (day: string, kind: string, name: string, calls: number, more: Partial<CountRow> = {}): CountRow => ({ day, kind, name, calls, failed: 0, totalMs: 0, bytes: 0, ...more });
 
@@ -100,11 +101,19 @@ test("warnings: a service that keeps failing, one near its limit, and anything o
   const day = "2026-12-31";
   assert.deepEqual(warnings([row(day, "call", "api/goals GET", 9), row(day, "service", "ShulGo", 100, { failed: 2 }), row("2026-12-30", "call", "api/goals GET", 9, { failed: 9 })], day), []);
   assert.deepEqual(warnings([row(day, "service", "ShulGo", 1600, { failed: 1000 }), row(day, "call", "api/goals PUT", 9, { failed: 1 })], day),
-    ["ShulGo failed 1000 of 1600 times today.", "ShulGo has had 1,600 of its 2,000 free requests today.", "“Saving goals” failed once today."]);
-  assert.deepEqual(warnings([row("2026-12-01", "service", "Mapbox", 9000)], day), ["Mapbox has had 9,000 of its 10,000 free requests this month."]);
+    [{ text: "ShulGo failed 1000 of 1600 times today.", where: "services" }, { text: "ShulGo has had 1,600 of its 2,000 free requests today.", where: "services" }, { text: "“Saving goals” failed once today.", where: "log" }]);
+  assert.deepEqual(warnings([row("2026-12-01", "service", "Mapbox", 9000)], day), [{ text: "Mapbox has had 9,000 of its 10,000 free requests this month.", where: "services" }]);
+  assert.deepEqual(yesterday([row("2026-12-30", "call", "api/goals GET", 9, { failed: 2 }), row("2026-12-30", "people", "active", 4), row(day, "call", "api/goals GET", 1)], day), { people: 4, calls: 9, failed: 2 });
+  assert.equal(yesterday([row(day, "call", "api/goals GET", 1)], day), null, "not counted isn't the same as none");
 });
 
 test("sizes and times read the way people say them", () => {
   assert.deepEqual([0, 999, 1500, 999_499, 999_500, 9_940_000, 327_669_000, 5e9].map(sizeText), ["0 bytes", "999 bytes", "2 KB", "999 KB", "1.0 MB", "9.9 MB", "328 MB", "5.0 GB"]);
   assert.deepEqual([12.4, 999, 1240].map(timeText), ["12 ms", "999 ms", "1.2 s"]);
+});
+
+test("a crash reads as words, and keeps the code for whoever fixes it", () => {
+  assert.deepEqual(crashInWords("api/assignments PUT: PrismaClientKnownRequestError P2024"), { where: "Saving the calendar", what: "The database was too busy", code: "PrismaClientKnownRequestError P2024" });
+  assert.deepEqual(crashInWords("/shabbos/parsha/[slug]: TypeError"), { where: "/shabbos/parsha/[slug]", what: "A mistake in our code", code: "TypeError" });
+  assert.equal(crashInWords("api/goals GET: Whatever").what, "Something went wrong");
 });

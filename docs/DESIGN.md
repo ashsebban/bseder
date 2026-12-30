@@ -22,7 +22,7 @@ Every page follows these, so that learning one teaches you the rest.
 | Cookbook | New, or the recipe's name |
 | Mikvahs | The page's name and the place |
 | Settings | The page's name, and back |
-| Admin | The page's name, and back. On Usage, the days it covers |
+| Admin | The page's name, and back. On the overview, refresh. On Usage, the days it covers |
 | Others | The page's name |
 
 ## Adding things
@@ -50,7 +50,8 @@ Every page follows these, so that learning one teaches you the rest.
 - Things to tick off: `TickList` and `AddBox`. A card: `Card`.
 - Days: `dayText`. Times: `formatClockTime`, or `formatTimeInZone` for a zman. Always "4:19pm".
 - One filled `bg-brand` button for each thing being asked. Others are `secondary` or plain.
-- Sheets: `ResponsiveDialog`. The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
+- Sheets: `ResponsiveDialog`. While a phone's keyboard is open, its footer scrolls with the rest and it keeps the box being typed in
+  in view. Put `data-keep-together` around boxes that are filled in together. The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
 - Anything you tap is at least 44px tall on a phone (`min-h-11`).
 
 ## Colors

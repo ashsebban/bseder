@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { RemoveButton } from "@/components/ui/tick-list";
@@ -26,17 +26,19 @@ const box = "min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px
 const label = "block space-y-1 text-sm font-semibold text-text";
 
 /** Asks for one ingredient at a time: how much, the measurement, and what it is. */
-export function IngredientFields({ entry, onChange, onProblem }: { entry: Entry; onChange: (next: Entry) => void; onProblem: (text: string) => void }) {
+export function IngredientFields({ entry, onChange }: { entry: Entry; onChange: (next: Entry) => void }) {
   const { lines, draft, at, list } = entry;
   const amount = useRef<HTMLInputElement>(null), item = useRef<HTMLInputElement>(null);
   const goTo = useRef(false);
+  /** Next to the box it is about, where a phone's keyboard doesn't cover it. */
+  const [problem, setProblem] = useState("");
   useEffect(() => { if (goTo.current) { goTo.current = false; amount.current?.focus(); } });
-  const set = (next: Partial<Ingredient>) => onChange({ ...entry, draft: { ...draft, ...next } });
+  const set = (next: Partial<Ingredient>) => { setProblem(""); onChange({ ...entry, draft: { ...draft, ...next } }); };
   /** Keeps what is in the boxes, then opens another one, or empty boxes for the next. */
   function put(then: number | null) {
     const next = finishEntry(entry);
-    if (!next) { onProblem(`What is the ${draft.amount.trim()} for?`); item.current?.focus(); return; }
-    onProblem("");
+    if (!next) { setProblem(`What is the ${draft.amount.trim()} for?`); item.current?.focus(); return; }
+    setProblem("");
     goTo.current = true;
     onChange({ lines: next, at: then, list: null, draft: then === null ? NOTHING : readIngredient(next[then]!) });
   }
@@ -56,7 +58,7 @@ export function IngredientFields({ entry, onChange, onProblem }: { entry: Entry;
     </div>
   );
   const boxes = (
-    <div className="space-y-3 rounded-2xl border border-line bg-surfaceMuted p-3">
+    <div data-keep-together className="space-y-3 rounded-2xl border border-line bg-surfaceMuted p-3">
       <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-2">
         <label className={label}><span>Amount</span><input ref={amount} className={box} inputMode="decimal" maxLength={12} autoComplete="off" value={draft.amount} onChange={e => set({ amount: e.target.value })} onKeyDown={enter} /></label>
         <label className={label}><span>Measurement</span>
@@ -72,9 +74,10 @@ export function IngredientFields({ entry, onChange, onProblem }: { entry: Entry;
         })}
       </div>
       <div className="flex items-end gap-2">
-        <label className={cn(label, "min-w-0 flex-1")}><span>Item</span><input ref={item} className={box} maxLength={90} autoComplete="off" autoCapitalize="none" enterKeyHint="done" value={draft.item} onChange={e => set({ item: e.target.value })} onKeyDown={enter} placeholder={lines.length ? undefined : "carrots"} /></label>
+        <label className={cn(label, "min-w-0 flex-1")}><span>Item</span><input ref={item} className={box} maxLength={90} autoComplete="off" autoCapitalize="none" enterKeyHint={at === null ? "next" : "done"} value={draft.item} onChange={e => set({ item: e.target.value })} onKeyDown={enter} placeholder={lines.length ? undefined : "carrots"} /></label>
         <Button variant="secondary" className="min-h-11" onClick={add}>{at === null ? "Add" : "Done"}</Button>
       </div>
+      {problem && <p role="alert" className="text-sm font-semibold text-destructive">{problem}</p>}
     </div>
   );
   return (
@@ -89,7 +92,7 @@ export function IngredientFields({ entry, onChange, onProblem }: { entry: Entry;
         ))}
       </ul>
       {at === null && boxes}
-      <Button size="sm" variant="ghost" className="mt-1" onClick={() => { const all = finishEntry(entry); if (all) { onProblem(""); onChange({ ...startEntry(), list: all.join("\n") }); } else put(null); }}>Type or paste a whole list</Button>
+      <Button size="sm" variant="ghost" className="mt-1" onClick={() => { const all = finishEntry(entry); if (all) { setProblem(""); onChange({ ...startEntry(), list: all.join("\n") }); } else put(null); }}>Type or paste a whole list</Button>
     </fieldset>
   );
 }
