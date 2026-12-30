@@ -80,7 +80,7 @@ test("setting up a chavrusa puts it on the calendar and in goals, and it can be 
   await page.getByText("2 of 46 amudim").waitFor();
 
   await page.goto(BASE + "/planner?view=day");
-  await page.getByText("Makkos with Dovid").first().waitFor({ timeout: 20000 });
+  await page.getByText("Makkos with Dovid").filter({ visible: true }).first().waitFor({ timeout: 20000 });
   await page.goto(BASE + "/goals");
   await page.getByText("Makkos with Dovid").first().waitFor({ timeout: 20000 });
   assert.equal(await db.assignment.count({ where: { userId: user.id, deletedAt: null } }), planned.length + 2, "opening the calendar and goals changes nothing");
