@@ -7,14 +7,14 @@ import { isZone } from "@/features/chavrusas/lib/when";
 import { ApiRouteError, readJsonBody, withApiHandler } from "@/lib/api-route";
 import { requireAuth } from "@/lib/require-auth";
 
-const id = z.string().uuid(), sessionId = id, token = z.string().regex(/^[\w-]{20,64}$/), zone = z.string().refine(isZone);
+const id = z.string().uuid(), sessionId = id, token = z.string().regex(/^[\w-]{20,64}$/), zone = z.string().refine(isZone), minutes = z.number().int().min(5).max(600);
 const bodySchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("create"), zone, details: detailsSchema }),
   z.object({ action: z.literal("edit"), id, details: detailsSchema }),
-  z.object({ action: z.literal("log"), id, sessionId, amount: amountSchema }),
+  z.object({ action: z.literal("log"), id, sessionId, amount: amountSchema, minutes: minutes.optional() }),
   z.object({ action: z.literal("skip"), id, sessionId }),
   z.object({ action: z.literal("undo"), id, sessionId }),
-  z.object({ action: z.literal("add"), id, when: whenSchema, minutes: z.number().int().min(5).max(600), amount: amountSchema }),
+  z.object({ action: z.literal("add"), id, when: whenSchema, minutes, amount: amountSchema }),
   z.object({ action: z.literal("move"), id, sessionId, when: whenSchema }),
   z.object({ action: z.literal("answer"), id, sessionId, yes: z.boolean() }),
   z.object({ action: z.literal("finish"), id }),
@@ -38,7 +38,7 @@ function run(userId: string, b: ChavrusaAction): Promise<string[]> {
   switch (b.action) {
     case "create": return chavrusas.create(userId, b.zone, b.details);
     case "edit": return chavrusas.edit(userId, b.id, b.details);
-    case "log": return chavrusas.settle(userId, b.id, b.sessionId, { status: "done", amount: b.amount });
+    case "log": return chavrusas.settle(userId, b.id, b.sessionId, { status: "done", amount: b.amount, minutes: b.minutes });
     case "skip": return chavrusas.settle(userId, b.id, b.sessionId, { status: "skipped", amount: null });
     case "undo": return chavrusas.settle(userId, b.id, b.sessionId, { status: "planned", amount: null });
     case "add": return chavrusas.addSession(userId, b.id, b.when, b.minutes, b.amount);

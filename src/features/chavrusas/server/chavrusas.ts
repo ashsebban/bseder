@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { Prisma, type ChavrusaSession } from "@prisma/client";
 import { ApiRouteError } from "@/lib/api-route";
 import { db } from "@/lib/db";
-import type { Chavrusa as Shown, Details } from "../lib/learning";
+import { TOGETHER, type Chavrusa as Shown, type Details } from "../lib/learning";
 import { addDaysIso, clockIn, convert, plannedDays, slotsIn, type Slot, type When } from "../lib/when";
 import { addEntries, GOAL, membersOf, otherName, removeEntries, SESSION, slotsOf, writeEntry, writeGoal, writeSiyum, type Row, type Tx } from "./tracker";
 
@@ -104,6 +104,11 @@ export const edit = (userId: string, id: string, details: Details) => change(use
   await tx.chavrusa.update({ where: { id }, data: { ...rest, slots: slots as unknown as Prisma.InputJsonValue, ...(c.partnerId ? {} : { partnerName }), ...(isNewPlan ? { plannedUntil: null } : {}) } });
   const next = await fresh(tx, id);
   for (const member of membersOf(next)) await writeGoal(tx, next, member);
+  // "3 amudim" and "1 session" aren't the same kind of number, so changing between them keeps the times but not the amounts.
+  if ((c.unit === TOGETHER) !== (next.unit === TOGETHER)) {
+    await tx.chavrusaSession.updateMany({ where: { chavrusaId: id, status: "done" }, data: { amount: next.unit === TOGETHER ? 1 : 0 } });
+    for (const s of await tx.chavrusaSession.findMany({ where: { chavrusaId: id, status: "done" } })) await writeEntry(tx, next, s);
+  }
   if (isNewPlan) await plan(tx, next);
 });
 
@@ -113,7 +118,7 @@ async function sessionIn(tx: Tx, c: Row, sessionId: string) {
   return s;
 }
 const noAsk = { askDate: null, askTime: null, askBy: null };
-type Outcome = { status: "done"; amount: number } | { status: "skipped" | "planned"; amount: null };
+type Outcome = { status: "done"; amount: number; minutes?: number } | { status: "skipped" | "planned"; amount: null };
 export const settle = (userId: string, id: string, sessionId: string, result: Outcome) => change(userId, id, async (tx, c) => {
   await sessionIn(tx, c, sessionId);
   await writeEntry(tx, c, await tx.chavrusaSession.update({ where: { id: sessionId }, data: { ...result, ...noAsk } }));

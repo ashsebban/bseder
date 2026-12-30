@@ -26,7 +26,8 @@ test("a recipe goes on a meal once, under its course, and is still linked when t
 });
 test("only what isn't on the shopping list yet is added", () => {
   const list: ShabbosPlan = { meals: [], shopping: [{ id: "a", text: "4 Carrots", done: false }, { id: "b", text: "2 onions", done: true }] };
-  assert.deepEqual(addToShopping(list, ["4 carrots", "2 onions", "1 parsnip"], newId).shopping.map(i => i.text), ["4 Carrots", "2 onions", "2 onions", "1 parsnip"]);
+  assert.deepEqual(addToShopping(list, soup, ["4 carrots", "2 onions", "1 parsnip"], newId).shopping.map(i => [i.text, i.recipe?.id]), [["4 Carrots", soup.id], ["2 onions", undefined], ["2 onions", soup.id], ["1 parsnip", soup.id]]);
+  assert.equal(planSchema.safeParse(addToShopping(list, soup, soup.ingredients, newId)).success, true);
 });
 test("things most kitchens have start as not needed", () => {
   for (const have of ["1 tbsp kosher salt", "1/2 tsp black pepper", "2 cups flour", "1/2 cup vegetable oil", "12 cups water", "2 tsp vanilla"]) assert.equal(isStaple(have), true, have);

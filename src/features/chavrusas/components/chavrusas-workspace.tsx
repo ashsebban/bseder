@@ -12,7 +12,7 @@ import { TriColorProgressBar } from "@/features/goals/components/tri-color-progr
 import type { CalendarTimeFormat } from "@/features/settings/types/calendar-preferences";
 import type { ChavrusaAction } from "../../../../app/api/chavrusas/route";
 import { act, load, myZone } from "../lib/api";
-import { amountText, progress, type Chavrusa } from "../lib/learning";
+import { amountText, lengthText, progress, TOGETHER, type Chavrusa } from "../lib/learning";
 import { clockIn } from "../lib/when";
 import { ChavrusaForm } from "./chavrusa-form";
 import { ChavrusaView } from "./chavrusa-view";
@@ -71,7 +71,7 @@ export function ChavrusasWorkspace({ timeFormat }: { timeFormat: CalendarTimeFor
         <Card className="flex flex-col items-center gap-3 px-6 py-10 text-center">
           <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-soft text-brand"><Users className="h-8 w-8" aria-hidden="true" /></span>
           <h2 className="text-lg font-bold text-text">Learn with someone</h2>
-          <p className="max-w-sm text-base text-text-muted">Pick what you’re learning and when. It goes on your calendar, and you’ll see how close you are to a siyum.</p>
+          <p className="max-w-sm text-base text-text-muted">Pick what you’re learning and when. It goes on your calendar, and you can work toward a siyum or just learn.</p>
           <Button className="mt-2" onClick={() => setAdding(true)}>Set up a chavrusa</Button>
         </Card>
       ) : <>
@@ -96,7 +96,7 @@ function Summary({ c, today, timeFormat, onOpen }: { c: Chavrusa; today: string;
         </span>
         {c.total && <span className="mt-3 block"><TriColorProgressBar done={p.learned} missed={0} total={c.total} /></span>}
         <span className="mt-2 flex flex-wrap justify-between gap-x-3 text-sm text-text-muted">
-          <span className="tabular-nums">{c.total ? `${p.learned} of ${amountText(c.total, c.unit)}` : `${amountText(p.learned, c.unit)} learned`}</span>
+          <span className="tabular-nums">{c.unit === TOGETHER ? p.times ? `${amountText(p.times, c.unit)} · ${lengthText(p.minutes)}` : "Just getting started" : c.total ? `${p.learned} of ${amountText(c.total, c.unit)}` : `${amountText(p.learned, c.unit)} learned`}</span>
           {isAsked ? <span className="font-semibold text-brand">Asked to move a session</span>
             : c.status === "active" && next && <span className="font-semibold text-info">{dayName(next.date, today)} {formatClockTime(next.time, timeFormat)}</span>}
         </span>
