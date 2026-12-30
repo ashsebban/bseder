@@ -24,6 +24,9 @@ SILL = 102
 
 def lin(name, *stops, flat=False): return f'<linearGradient id="{name}" x2="{1 if flat else 0}" y2="{0 if flat else 1}">' + "".join(f'<stop offset="{o}" stop-color="{c}"' + (f' stop-opacity="{a[0]}"' if a else "") + "/>" for o, c, *a in stops) + "</linearGradient>"
 def rad(name, *stops): return f'<radialGradient id="{name}">' + "".join(f'<stop offset="{o}" stop-color="{c}" stop-opacity="{a}"/>' for o, c, a in stops) + "</radialGradient>"
+def near(name, *stops):
+    """Light on a curtain, from the flame beside it. Measured inside the curtain's own drawing, so it is mirrored together with it."""
+    return f'<radialGradient id="{name}" gradientUnits="userSpaceOnUse" cx="46" cy="-34" r="150">' + "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops) + "</radialGradient>"
 def band(y, h, fill): return f'<rect x="{LEFT}" y="{y}" width="{RIGHT - LEFT}" height="{h}" fill="{fill}"/>'
 
 def window(x, night):
@@ -149,9 +152,11 @@ def picture(night):
             lin("petal", (0, "#FFFFFF"), (.54, "#FFF6E2" if not night else "#FFEFD2"), (1, "#E2DCD2" if not night else "#A8947E"))]
     if not night: defs += [lin("wall", (0, "#F1E8D5"), (.5, "#FAF4E6"), (1, "#FFFCF3")), lin("sky", (0, "#A3C0DA"), (.5, "#C6D9E6"), (1, "#F6EBD2")), rad("sunlight", (0, "#FFF0C4", .95), (.45, "#FFF3D6", .4), (1, "#FFF6E2", 0))]
     else: defs += [lin("wall", (0, "#06080F"), (.55, "#0B0E1A"), (1, "#111526")), lin("sky", (0, "#050816"), (.6, "#0C1230"), (1, "#1D2750")), rad("moonlight", (0, "#E8E4FF", .5), (1, "#C9C2F5", 0)),
-                 rad("room", (0, "#FFF3D2", .98), (.12, "#FFE3B0", .74), (.3, "#F6C99E", .42), (.55, "#C9A394", .18), (.78, "#8C7F84", .07), (1, "#5A5A68", 0)), rad("halo", (0, "#FFFFF2", 1), (.2, "#FFF0BE", .8), (.5, "#FFD98C", .3), (1, "#FFCB78", 0)),
-                 rad("pool", (0, "#FFF8E4", 1), (.45, "#FFE9C2", .72), (1, "#FFDCB0", 0)), lin("flame", (0, "#FFF7D2"), (.45, "#FFFBE6"), (.74, "#FFDE84"), (1, "#F79A48"))]
-    defs.append(lin("runner", (0, "#FFFFFF"), (1, "#F6F0E2")) if not night else lin("runner", (0, "#5E617A"), (.4, "#42465F"), (1, "#23273C")) + rad("runner-lit", (0, "#FFFBEE", 1), (.5, "#FFEBCB", 1), (1, "#D9B8AC", 1)))
+                 rad("room", (0, "#FFF3D2", .98), (.12, "#FFE6B8", .74), (.3, "#F3D3A0", .4), (.55, "#C4AE90", .16), (.78, "#88847F", .06), (1, "#5A5A68", 0)), rad("halo", (0, "#FFFFF2", 1), (.2, "#FFF0BE", .8), (.5, "#FFD98C", .3), (1, "#FFCB78", 0)),
+                 rad("pool", (0, "#FFF8E4", 1), (.45, "#FFEFD2", .7), (1, "#FFEBCB", 0)), lin("flame", (0, "#FFF7D2"), (.45, "#FFFBE6"), (.74, "#FFDE84"), (1, "#F79A48"))]
+    defs.append(lin("runner", (0, "#FFFFFF"), (1, "#F6F0E2")) if not night else lin("runner", (0, "#5E617A"), (.4, "#42465F"), (1, "#23273C")) + rad("runner-lit", (0, "#FFFBEE", 1), (.5, "#FBEED6", 1), (1, "#A9A296", 1)))
+    # White curtains stay white in candlelight: cream next to the flame, and dark again further away. A pink or yellow shade looks like colored cloth.
+    if night: defs += [near("cloth-lit", (0, "#FFFCF2"), (.3, "#FBF1DC"), (.62, "#B5B1AC"), (1, "#3C4152")), near("fold-lit", (0, "#EFE4CC"), (.3, "#D8CEBA"), (.62, "#83828A"), (1, "#2A2F41"))]
     lit = lambda body, order=.5: f'<g class="lichter-lit" style="--lichter-candle:{order}"><g class="lichter-glow" style="--lichter-base:1">{body}</g></g>'
     # Quiet on both sides: seforim and one picture, and then only the wall.
     # At night the light is on what is inside: the wall, the curtains and the linen. Outside it stays dark, so the window comes after the light.
@@ -160,7 +165,7 @@ def picture(night):
     d, table = cloth(night); defs.append(d)
     if not night: room = [wall(night), *sides, window(MID, night), curtains(MID, ("#FFFDF7", "#E6DDCD", "#FFFFFF", "#A9AEBA")), table, runner(night)]
     else: room = [wall(night), *sides, lit(f'<ellipse cx="{MID}" cy="-24" rx="560" ry="230" fill="url(#room)"/>'), window(MID, night), curtains(MID, ("#2A3049", "#1F243A", "#3A405B", "#6A6F85")),
-                  lit(curtains(MID, ("#D9C3B4", "#AE96A0", "#FFF3D6", "#F1DDB4"))), table, runner(night), lit(f'<ellipse cx="{MID}" cy="126" rx="430" ry="46" fill="url(#pool)"/>' + runner(night, True))]
+                  lit(curtains(MID, ("url(#cloth-lit)", "url(#fold-lit)", "#FFFAEC", "#8F8F9C"))), table, runner(night), lit(f'<ellipse cx="{MID}" cy="126" rx="430" ry="46" fill="url(#pool)"/>' + runner(night, True))]
     d, plate = tray(night); defs.append(d)
     room += [siddur(MID, night), "" if night else matches(222), flowers(622, night, .8), plate]
     room += [candle(x, 9 + i if night else 22, i, night) for i, x in enumerate(CANDLES)]
