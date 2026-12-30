@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
 import { cn } from "@/lib/cn";
 import type { SeenBy } from "../lib/books";
-import { COURSES, COURSE_WORDS, KINDS, linesOf, recipeSchema, type Course, type Kind, type RecipeData } from "../lib/recipe";
+import { COURSES, COURSE_WORDS, KINDS, linesOf, MAX_RECIPES, recipeSchema, type Course, type Kind, type RecipeData } from "../lib/recipe";
 import { concern, fitKind, kindsFor, turnedInto } from "../lib/kashrus";
 import { openSteps } from "../lib/steps";
 import { CourseArt } from "./course-art";
@@ -40,7 +40,7 @@ const PROBLEMS: Record<string, [Part, string]> = {
  * Writing a recipe looks like reading one (recipe-view.tsx), and both are made of recipe-page.tsx. It is a page and not a
  * sheet: a phone keeps the line being typed on above its keyboard by itself on a page, and doesn't in a sheet.
  */
-export function RecipeForm({ title: heading, start, draftKey, isSharing, sharedBooks, onSave, onClose }: { title: string; start?: Start; draftKey: string; isSharing: boolean; /** Shared cookbooks it is in, which it leaves if it turns private. */ sharedBooks: string[]; onSave: (recipe: RecipeData, seenBy: SeenBy) => Promise<boolean>; onClose: () => void }) {
+export function RecipeForm({ title: heading, start, draftKey, isFull, isSharing, sharedBooks, onSave, onClose }: { title: string; start?: Start; draftKey: string; /** There is no room for a new one. */ isFull: boolean; isSharing: boolean; /** Shared cookbooks it is in, which it leaves if it turns private. */ sharedBooks: string[]; onSave: (recipe: RecipeData, seenBy: SeenBy) => Promise<boolean>; onClose: () => void }) {
   const [draft] = useState(() => readDraft(draftKey));
   const [resumed, setResumed] = useState(!!draft);
   const [fields, setFields] = useState<Fields>(() => ({ ...fieldsOf(start), ...draft }));
@@ -87,7 +87,7 @@ export function RecipeForm({ title: heading, start, draftKey, isSharing, sharedB
     }
     setProblem(null);
     setBusy(true);
-    if (await onSave(made.data, seenBy)) keepDraft(draftKey, null); else { setProblem({ part: "top", text: "That didn’t save. Try again." }); setBusy(false); }
+    if (await onSave(made.data, seenBy)) keepDraft(draftKey, null); else { setProblem({ part: "top", text: isFull ? `Your cookbook is full, with ${MAX_RECIPES} recipes. Delete one you don’t make anymore, then save this one.` : "That didn’t save. Try again." }); setBusy(false); }
   }
   const worry = concern(course, kind, writtenIn(entry));
   const says = (part: Part | "top") => problem?.part === part && <p role="alert" className="mt-2 text-sm font-semibold text-destructive">{problem.text}</p>;

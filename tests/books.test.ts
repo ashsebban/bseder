@@ -10,7 +10,7 @@ test("a private dish fits only in a private cookbook", () => {
 });
 test("dishes keep their order and are in once", () => {
   assert.deepEqual(withDishes(["a", "b"], ["c", "a"], ["b"]), ["a", "c"]);
-  assert.equal(withDishes([], Array.from({ length: 400 }, (_, i) => String(i)), []).length, 300);
+  assert.equal(withDishes([], Array.from({ length: 600 }, (_, i) => String(i)), []).length, 500);
 });
 test("a cookbook needs a name, and nothing unknown gets through", () => {
   const add = { action: "add", name: " Moms Dishes ", cover: "daisies", lettering: "hand", seenBy: "me", recipeIds: [] };

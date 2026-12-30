@@ -14,14 +14,17 @@ export interface Kitchen { recipes: Recipe[]; cookbooks: Cookbook[]; /** Someone
 const seen = (value: string): SeenBy => seenBySchema.catch("me").parse(value);
 const idsIn = (value: unknown) => z.array(z.string()).catch([]).parse(value);
 
+const visible = (userId: string, people: readonly { id: string; you?: boolean }[]) => ({ OR: [{ userId }, { userId: { in: people.filter(p => !p.you).map(p => p.id) }, seenBy: "shared" }] });
+const visibleTo = async (userId: string) => visible(userId, (await shareState(userId)).people);
+
 /** Everything this person can see: theirs, what is shared by the people on their Shabbos plan, and the samples. */
 export async function kitchen(userId: string): Promise<Kitchen> {
   const { people } = await shareState(userId);
   const names = new Map(people.map(p => [p.id, p.you ? "you" : p.name]));
-  const where = { OR: [{ userId }, { userId: { in: people.filter(p => !p.you).map(p => p.id) }, seenBy: "shared" }] };
+  const where = visible(userId, people);
   const [rows, books] = await Promise.all([
     db.recipe.findMany({ where, orderBy: { createdAt: "desc" } }),
-    db.cookbook.findMany({ where, orderBy: { createdAt: "asc" } }),
+    db.cookbook.findMany({ where, orderBy: { createdAt: "desc" } }),
   ]);
   const saved = rows.flatMap(row => {
     const parsed = recipeSchema.safeParse(row.data);
@@ -72,7 +75,7 @@ export async function removeRecipe(userId: string, id: string) {
 }
 export async function star(userId: string, recipeId: string, on: boolean) {
   if (!on) { await db.recipeStar.deleteMany({ where: { userId, recipeId } }); return; }
-  if (!(await kitchen(userId)).recipes.some(r => r.id === recipeId)) throw new ApiRouteError("Recipe not found", 404);
+  if (!SAMPLES.some(s => s.id === recipeId) && !await db.recipe.count({ where: { id: recipeId, ...await visibleTo(userId) } })) throw new ApiRouteError("Recipe not found", 404);
   await db.recipeStar.upsert({ where: { userId_recipeId: { userId, recipeId } }, create: { userId, recipeId }, update: {} });
 }
 

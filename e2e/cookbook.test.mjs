@@ -294,3 +294,31 @@ test("a new cookbook starts empty and is filled by choosing dishes", { timeout: 
   await page.getByLabel("Search recipes").waitFor();
   assert.equal(await db.cookbook.count(), 0);
 });
+
+test("a lot of dishes: narrowing down, sorting, and back to the same spot", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn("Rivky");
+  await db.recipe.createMany({ data: Array.from({ length: 30 }, (_, i) => ({ userId: user.id, data: { ...dish(`Dish ${i + 1}`), ...(i % 3 ? {} : { course: "Main", kind: "meat" }), minutes: 100 - i } })) });
+  await db.cookbook.createMany({ data: Array.from({ length: 8 }, (_, i) => ({ userId: user.id, name: `Book ${i + 1}`, cover: "lemons", lettering: "round", seenBy: "me", recipeIds: [] })) });
+  await page.goto(BASE + "/cookbook");
+  await page.getByLabel("Sort by").selectOption("quick");
+  assert.equal(await page.locator("h3").first().textContent(), "Dish 30");
+  await page.getByRole("button", { name: "Meat", exact: true }).click();
+  assert.equal(await page.locator("h3").count(), 10);
+  await page.getByRole("button", { name: "Meat", exact: true }).click();
+  // Opened from far down the page, the arrow back returns there.
+  await page.getByRole("button", { name: "Dish 1", exact: true }).click();
+  await page.getByRole("heading", { name: "Steps" }).waitFor();
+  assert.equal(await page.evaluate(() => window.scrollY), 0);
+  await page.getByRole("button", { name: "Back to the cookbook" }).click();
+  await page.getByLabel("Sort by").waitFor();
+  assert.ok(await page.evaluate(() => window.scrollY) > 500, "back where they were");
+  // Every cookbook at once, and Back from one of them returns to all of them.
+  await page.getByRole("button", { name: "See all" }).click();
+  await page.getByRole("button", { name: /^Book 8/ }).click();
+  await page.getByText("A brand new cookbook. What goes in first?").waitFor();
+  await page.getByRole("button", { name: "Back to the cookbook" }).click();
+  await page.getByRole("heading", { name: "Cookbooks" }).waitFor();
+  await page.getByRole("button", { name: "Back to the cookbook" }).click();
+  await page.getByLabel("Search recipes").fill("book 3");
+  await page.getByRole("button", { name: /^Book 3/ }).waitFor();
+});
