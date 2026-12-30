@@ -64,7 +64,7 @@ export function PersonForm({ person, usedTags, onSave, onRemove, onClose }: Prop
         {person.status && <Label text="Relationship status"><Select wrapperClassName="mt-1" value={card.status} onChange={e => set({ status: e.target.value as Card["status"] })}>{STATUSES.map(s => <option key={s} value={s}>{s || "Not specified"}</option>)}</Select></Label>}
         {person.relationships && <Label text="How they’re connected"><input className={field} maxLength={300} placeholder="Such as Rivky’s cousin" value={card.relationships} onChange={e => set({ relationships: e.target.value })} /></Label>}
         <Label text="Last visit"><input type="date" className={field} max={todayIso()} value={card.visited} onChange={e => set({ visited: e.target.value })} /></Label>
-        <p className="flex items-start gap-2 text-sm text-text-muted"><Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />Only you see any of this. They don’t, and neither does anyone you share a plan with.</p>
+        <p className="flex items-start gap-2 text-sm text-text-muted"><Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />Only you see this, except allergies and food needs: whoever plans Shabbos with you sees those for your guests.</p>
       </Box>
       <Button type="submit" className="w-full" disabled={busy}>Save</Button>
       {isRemoving ? (

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { allTags, blank, cardSchema, comingText, directory, find, givenTags, groupsOf, isHost, named, partyOf, rowTag, savedSchema, setParty, splitHome, tagsOf, visitNote, yourWord, whichOne, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
+import { allergiesOf, allTags, blank, cardSchema, comingText, directory, find, givenTags, groupsOf, isHost, named, partyOf, rowTag, savedSchema, setParty, splitHome, tagsOf, toTell, visitNote, yourWord, whichOne, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
 import { backOf, choices, householdName, isRelative, isTogether, kindSchema, wordFor, type Gender, type Kind } from "../src/features/people/lib/relations";
 import { guesses, guessesFor, kindTo, YOU } from "../src/features/people/lib/guesses";
 import { inviteLink } from "../src/features/people/lib/invite";
@@ -247,7 +247,7 @@ test("all Shabbos and fast-day menu courses are cookbook categories", () => {
 });
 
 test("the invite asks what they don't eat only when it isn't known, and tells nobody anything private", () => {
-  const text = (allergies: string) => decodeURIComponent(inviteLink([{ name: "Aaron Gold", phone: "(555) 201-3344", allergies }], "Friday night", true));
+  const text = (allergies: string) => decodeURIComponent(inviteLink([{ name: "Aaron Gold", phone: "(555) 201-3344", allergies, told: [] }], "Friday night", true));
   assert.equal(text(""), "sms:5552013344?&body=Hi Aaron, we’d love to have you all over for Friday night this week. Can you make it? Is there anything you don’t eat?");
   assert.equal(text("Sesame").endsWith("Can you make it?"), true);
 });
@@ -255,4 +255,12 @@ test("the invite asks what they don't eat only when it isn't known, and tells no
 test("a city tells two people with one name apart, and is searched", () => {
   const people = list({ cards: [saved("a", "Dovid", { city: "Lakewood, NJ" }), saved("b", "Dovid", { city: "Jerusalem" })] });
   assert.deepEqual([people.map(p => whichOne(p, people)).sort(), find(people, "lakewood").length], [["Jerusalem", "Lakewood, NJ"], 1]);
+});
+
+test("only what a guest can't eat is told, and the same allergy from both is said once", () => {
+  const [sam] = list({ cards: [saved("a", "Sam", { allergies: "Sesame", notes: "Private", tags: ["Vegetarian", "Friend"], phone: "555" })] });
+  assert.deepEqual(toTell(sam!, "Mali"), { by: "Mali", allergies: "Sesame", diet: ["Vegetarian"] });
+  assert.equal(toTell({ allergies: "", tags: ["Friend"] }, "Mali"), null);
+  const told = [{ by: "Mali", allergies: "sesame", diet: ["Gluten free"] }, { by: "Avi", allergies: "Nuts", diet: [] }];
+  assert.deepEqual([allergiesOf({ ...sam!, told }), visitNote({ ...sam!, told })], ["Sesame; Nuts", "Allergies: Sesame; Nuts, Vegetarian, Gluten free"]);
 });

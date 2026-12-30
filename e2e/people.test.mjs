@@ -320,3 +320,17 @@ test("swiping someone to the left shows what to do with them", { timeout: 90000 
   await row("Batya").waitFor();
   assert.equal((await people(page)).find(p => p.name === "Batya").notes, "Loves herring");
 });
+
+test("whoever shares the plan sees what a guest can't eat, and nothing else, and only for guests", { timeout: 90000 }, async () => {
+  const asher = await signedIn("Asher"), mali = await signedIn("Mali");
+  await db.shabbosShare.create({ data: { ownerId: asher.user.id, memberId: mali.user.id } });
+  await call(asher.page, "/api/people", { action: "save", card: card("s", "Sam Gold", { allergies: "Sesame", notes: "Private words", phone: "5550001", tags: ["Vegetarian", "Neighbor"] }) });
+  await call(asher.page, "/api/people", { action: "save", card: card("z", "Zev", { allergies: "Milk" }) });
+  assert.equal(JSON.stringify(await people(mali.page)).includes("Sesame"), false, "not a guest yet");
+  await db.shabbosPlan.create({ data: { userId: asher.user.id, endsOn: "2026-12-05", data: { meals: [{ id: "night-0", guests: [{ id: "s", name: "Sam Gold" }], dishes: [] }], shopping: [] } } });
+  const hers = await people(mali.page), sam = hers.find(p => p.name === "Sam Gold"), said = JSON.stringify(hers);
+  assert.deepEqual([sam.allergies, sam.told], ["", [{ by: "Asher", allergies: "Sesame", diet: ["Vegetarian"] }]]);
+  assert.deepEqual(["Private words", "5550001", "Neighbor", "Milk", "Zev"].filter(w => said.includes(w)), []);
+  await db.shabbosShare.deleteMany({});
+  assert.equal(JSON.stringify(await people(mali.page)).includes("Sesame"), false, "it stops when sharing does");
+});

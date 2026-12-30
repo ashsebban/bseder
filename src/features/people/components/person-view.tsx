@@ -47,6 +47,7 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
         { label: "Learn", icon: BookOpen, onClick: () => router.push(`/chavrusas?new=1&person=${encodeURIComponent(p.id)}`) },
       ]} />
       {p.allergies && <p className="whitespace-pre-line break-words rounded-xl bg-destructive-soft px-4 py-3 text-base text-text"><strong className="text-destructive">Allergies</strong> {p.allergies}</p>}
+      {p.told.map(t => <p key={t.by} className="whitespace-pre-line break-words rounded-xl bg-destructive-soft px-4 py-3 text-base text-text"><strong className="text-destructive">{t.allergies ? "Allergies" : "Food"}</strong> {[t.allergies, ...t.diet].filter(Boolean).join(", ")}<span className="block text-sm text-text-muted">{t.by} wrote this</span></p>)}
       {(p.shares || p.learning.length > 0 || p.going || p.coming || came || p.lastHosted) && <Card aria-label="Together"><ul className="px-4">
         {p.shares && <Line label="Sharing" href="/shabbos">Shabbos plans and recipes</Line>}
         {p.learning.map(l => <Line key={l.id} label={l.finished ? "Finished" : "Learning"} href={`/chavrusas?with=${l.id}`}>{l.subject}</Line>)}
@@ -63,7 +64,7 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
           {facts.map(([what, text]) => <Line key={what} label={what} long={text.length > 26}>{text}</Line>)}
           {(!p.allergies || !p.notes) && <Line label={[!p.allergies && "Allergies", !p.notes && "Notes"].filter(Boolean).join(" and ").replace("and N", "and n")} onClick={onEdit}><span className="text-brand">Add</span></Line>}
         </ul></Card>
-        <p className="mt-2 flex items-center gap-1.5 px-4 text-sm text-text-muted"><Lock className="h-3.5 w-3.5" aria-hidden="true" />Only you see what you write here.</p>
+        <p className="mt-2 flex items-start gap-1.5 px-4 text-sm text-text-muted"><Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />Only you see what you write here, except allergies and food needs. Whoever plans Shabbos with you sees those for your guests.</p>
       </div>
       {sheet === "tags" && <TagSheet title={`Tags for ${p.name}`} value={p.tags} used={people.flatMap(x => x.tags)} onClose={() => setSheet(null)} onSet={async (tag, on) => !!await directory.change({ action: "tag", tag, ids: [p.id], on })} />}
       {sheet === "meal" && <MealSheet {...withHome(p, people, directory.families)} date={plan.date} meals={plan.meals} onClose={() => setSheet(null)} onDone={directory.load} />}

@@ -61,6 +61,8 @@ export interface Person extends Card {
   /** Who else they are related to, and what they are to you, worked out from everyone's relations. Never saved. */
   kin: Relation[];
   kinToYou: Kind | "";
+  /** What the ones you share your plan with wrote that they can't or don't eat. Only for guests on that plan. Never saved here. */
+  told: Told[];
   also: string[];
   learning: Learning[];
   /** Their picture in the app, for someone who joined a chavrusa. */
@@ -79,11 +81,12 @@ export interface Person extends Card {
   hosted: number;
   going: string;
 }
+export interface Told { by: string; allergies: string; diet: string[] }
 export interface Directory { people: Person[]; families: Family[] }
 
 export const blank = (id: string, name: string): Card => ({ id, name, phone: "", address: "", city: "", allergies: "", status: "", relationships: "", notes: "", visited: "", photo: "", tags: [] });
 /** Someone with nothing known about them but a name. */
-export const stranger = (id: string, name: string): Person => ({ ...blank(id, name), family: "", relations: [], toYou: "", gender: "", apart: [], kin: [], kinToYou: "", also: [], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" });
+export const stranger = (id: string, name: string): Person => ({ ...blank(id, name), family: "", relations: [], toYou: "", gender: "", apart: [], kin: [], kinToYou: "", told: [], also: [], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" });
 /** Only the parts someone writes, for sending. */
 export const cardOf = (p: Card): Card => ({ id: p.id, name: p.name, phone: p.phone, address: p.address, city: p.city, allergies: p.allergies, status: p.status, relationships: p.relationships, notes: p.notes, visited: p.visited, photo: p.photo, tags: p.tags });
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -102,7 +105,7 @@ interface Pieces {
  * the name, so it goes with the one person who has it.
  */
 export function directory({ cards, learning, sharing = [], plans, today }: Pieces): Person[] {
-  const all = cards.map(c => ({ person: { ...cardOf(c), family: c.family, relations: c.relations, toYou: c.toYou, gender: c.gender, apart: c.apart, kin: [], kinToYou: "", also: [...c.also], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" } as Person, links: new Set(c.chavrusas), account: null as string | null, removed: c.removed }));
+  const all = cards.map(c => ({ person: { ...cardOf(c), family: c.family, relations: c.relations, toYou: c.toYou, gender: c.gender, apart: c.apart, kin: [], kinToYou: "", told: [], also: [...c.also], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" } as Person, links: new Set(c.chavrusas), account: null as string | null, removed: c.removed }));
   type Entry = typeof all[number];
   const start = (id: string, name: string) => { const e: Entry = { person: stranger(id, name), links: new Set(), account: null, removed: "" }; all.push(e); return e; };
   const linked = (id: string) => all.find(e => e.links.has(id));
@@ -176,8 +179,16 @@ export const tagsOf = (p: Person) => [...new Set([yourWord(p), ...[...givenTags(
 export const groupsOf = (p: Person) => [...new Set([...(kindToYou(p) ? ["Family"] : []), ...givenTags(p), ...theirTags(p)])];
 /** Beside a name in a list, only the first. What to know for a visit is for planning a meal. */
 export const rowTag = (p: Person): string | undefined => tagsOf(p).find(t => !VISIT_TAGS.includes(t));
+/** What they don't eat, of all the tags. */
+const DIET = ["Vegetarian", "Gluten free"];
+const once = (all: string[]) => all.filter((t, i) => t.trim() && all.findIndex(o => o.trim().toLowerCase() === t.trim().toLowerCase()) === i);
+/** Yours and what you were told, each once. */
+export const allergiesOf = (p: Pick<Person, "allergies" | "told">) => once([p.allergies, ...p.told.map(t => t.allergies)]).join("; ");
+export const dietOf = (p: Pick<Person, "tags" | "told">) => DIET.filter(t => p.tags.includes(t) || p.told.some(o => o.diet.includes(t)));
+/** The only two things about a guest that go to whoever shares the plan. */
+export const toTell = (p: Pick<Person, "allergies" | "tags">, by: string): Told | null => { const diet = DIET.filter(t => p.tags.includes(t)); return p.allergies || diet.length ? { by, allergies: p.allergies, diet } : null; };
 /** What to know before cooking for them or making a bed. */
-export const visitNote = (p: Pick<Person, "allergies" | "tags">) => [p.allergies && `Allergies: ${p.allergies}`, ...VISIT_TAGS.filter(t => p.tags.includes(t))].filter(Boolean).join(", ");
+export const visitNote = (p: Pick<Person, "allergies" | "tags" | "told">) => [allergiesOf(p) && `Allergies: ${allergiesOf(p)}`, ...VISIT_TAGS.filter(t => p.tags.includes(t) || dietOf(p).includes(t))].filter(Boolean).join(", ");
 /** Two people with one name need something to tell them apart. Nobody else has a line under their name. */
 export const whichOne = (p: Person, all: readonly Person[]) => all.some(o => o.id !== p.id && sameName(o.name, p.name)) ? aboutText(p) : "";
 /** What you do together now, and if nothing, how you know them. */
