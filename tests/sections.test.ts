@@ -7,7 +7,7 @@ import { COURSES, type Course } from "../src/features/cookbook/lib/recipe";
 const dish = (title: string, course: Course = "Main", ingredients: string[] = ["1 onion"]) => ({ title, course, ingredients });
 test("a main goes in the group people would look in", () => {
   const cases: [string, string[], string][] = [
-    ["Friday roast chicken", [], "Chicken"], ["Schnitzel", [], "Chicken"], ["Slow sweet brisket", [], "Beef"], ["Sweet and sour meatballs", ["2 lb ground beef"], "Meatballs and ground meat"], ["Orange glazed duck", [], "Duck and turkey"],
+    ["Friday roast chicken", [], "Chicken"], ["Schnitzel", [], "Chicken"], ["Slow sweet brisket", [], "Beef"], ["Sweet and sour meatballs", ["2 lb ground beef"], "Ground meat"], ["Orange glazed duck", [], "Duck and turkey"],
     ["Baked ziti", [], "Pasta"], ["Penne alla vodka", ["1 onion"], "Pasta"], ["Sunday supper", ["1 tbsp chicken soup powder", "3 lb brisket"], "Beef"], ["Honey garlic something", ["2 onions", "8 chicken legs"], "Chicken"], ["Surprise", ["1 onion"], "More"], ["Turkey burgers", [], "Duck and turkey"],
   ];
   for (const [title, ingredients, want] of cases) assert.equal(groupOf(dish(title, "Main", ingredients)), want, title);

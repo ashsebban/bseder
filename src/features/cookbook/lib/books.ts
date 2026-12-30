@@ -28,4 +28,9 @@ export const privateIn = <T extends Dish>(dishes: readonly T[], recipeIds: reado
 export function withDishes(now: readonly string[], add: readonly string[], remove: readonly string[]): string[] {
   return [...new Set([...now, ...add])].filter(i => !remove.includes(i)).slice(0, MAX_DISHES);
 }
+/** Their own kitchen: what they or their family wrote, what they starred, and what is in one of their cookbooks. Everything else is in Browse. */
+export function inKitchen<T extends { id: string; from: string; starred: boolean }>(recipes: readonly T[], books: readonly Pick<Cookbook, "from" | "recipeIds">[]): T[] {
+  const kept = new Set(books.filter(b => b.from === "you").flatMap(b => b.recipeIds));
+  return recipes.filter(r => r.from !== "sample" || r.starred || kept.has(r.id));
+}
 export const countText = (n: number) => `${n} ${n === 1 ? "dish" : "dishes"}`;
