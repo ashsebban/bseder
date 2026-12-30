@@ -50,7 +50,7 @@ export function AdminQuotes({ saved }: { saved: SavedTag[] }) {
       <div role="group" aria-label="Show quotes" className="flex flex-wrap gap-2">
         {STATUSES.map(status => (
           <button key={status} type="button" aria-pressed={filter === status} onClick={() => { setFilter(status); setShown(PAGE); setAsking(null); setMessage(""); }}
-            className={cn("min-h-11 rounded-full border px-4 text-sm font-semibold", filter === status ? "border-brand bg-brand-soft text-brand" : "border-line bg-white text-text-muted")}>{LABEL[status]} ({count(status)})</button>
+            className={cn("min-h-11 rounded-full border px-4 text-sm font-semibold", filter === status ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface text-text-muted")}>{LABEL[status]} ({count(status)})</button>
         ))}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -63,7 +63,7 @@ export function AdminQuotes({ saved }: { saved: SavedTag[] }) {
         {list.slice(0, shown).map(quote => {
           const { status, confirmedBy, changed } = tags.get(quote.id)!;
           return (
-            <li key={quote.id} className="rounded-2xl border border-line bg-white p-4">
+            <li key={quote.id} className="rounded-2xl border border-line bg-surface p-4">
               <p className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
                 <span className={cn("rounded-full px-2.5 py-1", TONE[status])}>{LABEL[status]}{confirmedBy && ` by ${confirmedBy}`}</span>
                 {quote.friday && <span className="rounded-full bg-surfaceMuted px-2.5 py-1 text-text-muted">Fridays</span>}
@@ -73,7 +73,7 @@ export function AdminQuotes({ saved }: { saved: SavedTag[] }) {
               {asking === quote.id ? (
                 <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={e => { e.preventDefault(); void tag(quote, "confirmed"); }}>
                   <label className="min-w-0 flex-1 text-sm font-semibold text-text">Which rabbi?
-                    <input autoFocus value={rabbi} maxLength={120} onChange={e => setRabbi(e.target.value)} className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-white px-3 text-base font-normal" /></label>
+                    <input autoFocus value={rabbi} maxLength={120} onChange={e => setRabbi(e.target.value)} className="mt-1 block min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base font-normal" /></label>
                   <Button size="sm" type="submit">Confirm</Button><Button size="sm" variant="secondary" onClick={() => setAsking(null)}>Cancel</Button>
                 </form>
               ) : (

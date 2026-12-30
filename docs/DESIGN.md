@@ -1,7 +1,6 @@
 # How Beseder's pages work
 
-Every page follows these, so that learning one teaches you the rest. Calendar and Goals follow them
-now, and so do Mikvahs, Settings, Shuls and Shabbos. Admin is next.
+Every page follows these, so that learning one teaches you the rest.
 
 ## What stays while you scroll (phones)
 
@@ -23,6 +22,7 @@ now, and so do Mikvahs, Settings, Shuls and Shabbos. Admin is next.
 | Cookbook | New, or the recipe's name |
 | Mikvahs | The page's name and the place |
 | Settings | The page's name, and back |
+| Admin | The page's name, and back. On Usage, the days it covers |
 | Others | The page's name |
 
 ## Adding things

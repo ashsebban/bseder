@@ -5,7 +5,8 @@ import type { Instrumentation } from "next";
 export async function register() {
   if (process.env.NEXT_RUNTIME === "nodejs") {
     const { watchServices } = await import("./src/features/usage/server/watch-services");
-    watchServices();
+    const { count } = await import("./src/features/usage/server/counter");
+    watchServices(count);
   }
 }
 

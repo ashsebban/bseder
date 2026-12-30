@@ -36,10 +36,15 @@ test("an admin sees calls, people and sizes; each person counts once a day", { t
   await Promise.all(Array.from({ length: 8 }, () => visitor.request.get(BASE + "/api/daily-quote?date=2026-12-27")));
   const page = await signIn("admin@example.test");
   await page.goto(BASE + "/admin");
-  await page.getByRole("button", { name: "Usage", exact: true }).click();
+  await page.getByText("Everything looks fine today").waitFor();
+  await page.getByRole("button", { name: /^Usage/ }).click();
   const part = name => page.getByRole("region", { name });
+  await page.getByText("Counting started today").waitFor();
+  if (!(await part("App calls").getByText("Daily quote").count())) await part("App calls").getByRole("button", { name: /^Show all/ }).click();
   await part("App calls").getByText("Daily quote").waitFor();
-  await part("Outside services").getByText("0 of 2,000 free today").waitFor();
+  // No keys in this test, so nothing may look as if it's working.
+  await part("Outside services").getByText("Nobody can reset a forgotten password.").waitFor();
+  assert.equal(await part("Outside services").getByText(/of (2,000|10,000|100) free/).count(), 1); // the weather, which needs no key
   const people = part("Database").getByRole("listitem").filter({ hasText: /^People/ });
   if (!(await people.count())) await part("Database").getByRole("button", { name: /^Show all/ }).click();
   await people.getByText("2 rows").waitFor();
