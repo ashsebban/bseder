@@ -1,7 +1,8 @@
+import { sefariaUrl } from "../src/features/chavrusas/lib/sefaria";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { convert, isZone, plannedDays, slotsIn } from "../src/features/chavrusas/lib/when";
-import { beforeBookmark, bookmark, paceBy, detailsSchema, lengthText, MASECHTOS, masechtaTotal, progress, spanText, startedAt, upTo, type Session } from "../src/features/chavrusas/lib/learning";
+import { beforeBookmark, bookmark, paceBy, detailsSchema, lengthText, MASECHTOS, masechtaTotal, progress, spanText, startedAt, upTo, type Session, type Unit } from "../src/features/chavrusas/lib/learning";
 
 const NY = "America/New_York", JLM = "Asia/Jerusalem";
 test("each person sees the time on their own clock, also when the clocks change", () => {
@@ -85,4 +86,19 @@ test("what was covered is named by its place, in order of day", () => {
   const at = (id: string, date: string, amount: number | null, status: Session["status"] = "done"): Session => ({ id, date, time: "20:00", minutes: 45, status, amount, theirs: null, ask: null });
   const began = startedAt({ already: 4, sessions: [at("later", "2026-12-20", 2), at("first", "2026-12-10", 3), at("chazarah", "2026-12-15", 0), at("skipped", "2026-12-16", null, "skipped")] });
   assert.deepEqual([...began], [["first", 4], ["later", 7]]);
+});
+
+test("where they're holding opens on Sefaria, when Sefaria has it", () => {
+  const lengths = { mishnah: { Berakhot: [5, 8, 6, 7, 5, 8, 5, 8, 5], Makkot: [10, 8, 16], Avot: [18, 16, 18, 22, 23, 11], Taanit: [7, 10, 9, 8] }, tanach: { Genesis: 50, "I Samuel": 31, Nachum: 3 } };
+  type Place = [subject: string, unit: Unit, covered: number];
+  const at = (...place: Place) => sefariaUrl(...place, lengths)?.replace("https://www.sefaria.org/", "") ?? null;
+  assert.equal(at("Makkos", "amud", 18), "Makkot.11a?lang=bi"); assert.equal(at("Bava Basra", "daf", 3), "Bava_Batra.5a?lang=bi");
+  assert.equal(at("Mishnah Makkot", "perek", 1), "Mishnah_Makkot.2?lang=bi"); assert.equal(at("Mishnah Berakhot", "mishna", 6), "Mishnah_Berakhot.2.2?lang=bi");
+  assert.equal(at("Mishnah Avot", "perek", 0), "Pirkei_Avot.1?lang=bi"); assert.equal(at("Mishnah Taanit", "perek", 0), "Mishnah_Ta'anit.1?lang=bi");
+  assert.equal(at("I Samuel", "perek", 2), "I_Samuel.3?lang=bi"); assert.equal(at("Nachum", "perek", 0), "Nahum.1?lang=bi");
+  assert.equal(at("Tanya · Likkutei Amarim", "perek", 2), "Tanya%2C_Part_I%3B_Likkutei_Amarim.3?lang=bi");
+  assert.equal(at("Mishnah Berurah", "siman", 13), "Shulchan_Arukh%2C_Orach_Chayim.14?lang=bi&with=Mishnah_Berurah");
+  const nowhere: Place[] = [["Chofetz Chaim", "page", 4], ["My own sefer", "perek", 1], ["Learning", "session", 3], ["Genesis", "page", 1], ["Mishnah Makkot", "perek", 9], ["constructor", "perek", 0]];
+  for (const none of nowhere) assert.equal(at(...none), null, none[0]);
+  for (const name of Object.keys(MASECHTOS)) assert.ok(at(name, "amud", 0), name);
 });

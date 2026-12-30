@@ -54,12 +54,14 @@ test("a recipe goes on a meal, and what's missing goes on the shopping list", { 
   assert.ok(list.includes("1 parsnip") && !list.includes("2 onions") && !list.includes("12 cups water"));
   await page.getByRole("link", { name: "Shopping list" }).click();
   // Removed by mistake, and put back.
+  await page.getByRole("button", { name: /^1 parsnip, for/ }).click();
   await page.getByRole("button", { name: "Remove 1 parsnip" }).click();
   await page.getByText("Removed 1 parsnip").waitFor();
   assert.equal(await page.getByRole("checkbox", { name: "1 parsnip" }).count(), 0);
   await page.getByRole("button", { name: "Undo" }).click();
   await page.getByRole("checkbox", { name: "1 parsnip" }).waitFor({ state: "attached" });
-  await page.getByRole("listitem").filter({ hasText: "1 parsnip" }).getByRole("link", { name: "For Friday Night Chicken Soup" }).click();
+  await page.getByRole("button", { name: /^1 parsnip, for/ }).click();
+  await page.getByRole("link", { name: "Friday Night Chicken Soup" }).click();
   await page.getByRole("heading", { name: "Steps" }).waitFor();
   await page.goto(BASE + "/shabbos?show=meals");
   await page.getByRole("link", { name: "Recipe for Friday Night Chicken Soup" }).click();
@@ -124,7 +126,7 @@ test("two dishes that need the same thing make one line on the shopping list", {
   await page.getByRole("checkbox", { name: "10 carrots" }).waitFor({ state: "attached" });
   await page.getByText("1 to buy").waitFor();
   await page.getByText("2 dishes").click();
-  await page.getByRole("link", { name: "For Tzimmes" }).waitFor();
+  await page.getByRole("link", { name: "Tzimmes 4 carrots" }).waitFor();
   await page.getByRole("button", { name: "Remove 10 carrots" }).click();
   await page.getByText("Nothing on the list yet.").waitFor();
   await page.getByRole("button", { name: "Undo" }).click();
