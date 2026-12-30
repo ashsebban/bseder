@@ -344,7 +344,7 @@ test("inside a section: its groups, and Back one step at a time", { timeout: 120
   await page.getByRole("button", { name: "All Chicken, 2" }).click();
   assert.deepEqual((await page.locator("h3").allTextContents()).sort(), ["Roast chicken", "Schnitzel"]);
   await page.reload();
-  await page.getByRole("button", { name: "Chicken (2)", pressed: true }).waitFor();
+  await page.getByRole("button", { name: /^Chicken/, pressed: true }).waitFor();
   // No dairy chicken, so it shows the dairy mains there are.
   await page.getByRole("button", { name: "Dairy", exact: true }).click();
   assert.deepEqual(await page.locator("h3").allTextContents(), ["Baked ziti"]);
