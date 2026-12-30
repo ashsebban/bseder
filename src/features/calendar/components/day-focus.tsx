@@ -262,7 +262,7 @@ function EventBlock({
       />
 
       {/* Title + time + optional location */}
-      <div className="min-w-0 flex flex-1 flex-col justify-center overflow-hidden">
+      <div className="min-w-0 flex flex-1 flex-col justify-center overflow-hidden [container-type:inline-size]">
         <div className="flex items-center gap-1.5">
           {onOpenSchedule && !assignment.completed && !assignment.disabled && <button type="button" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onOpenSchedule(assignment.id);}} aria-label={"Edit schedule for " + goal.title} className="flex min-w-0 flex-1 items-center gap-1 text-left text-[11px] font-semibold text-text md:hidden"><span className="min-w-0 flex-1 truncate">{goal.title}</span><Pencil className="h-3 w-3 shrink-0 text-brand" aria-hidden="true"/></button>}
           <div className={cn("min-w-0 flex-1", onOpenSchedule && !assignment.completed && !assignment.disabled && "hidden md:block")}><EditableGoalTitle
@@ -274,7 +274,8 @@ function EventBlock({
             )}
             inputClassName="text-[11px] font-semibold"
           /></div>
-          <span className="shrink-0 text-[11px] tabular-nums leading-none text-text-muted">
+          {/* When things overlap there is only room for the name. Where it sits shows the time. */}
+          <span className="shrink-0 text-[11px] tabular-nums leading-none text-text-muted [@container(max-width:9rem)]:hidden">
             {timeRange}
           </span>
         </div>
