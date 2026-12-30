@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-const sources = ["/themes/shoko-day.svg?v=2", "/themes/shoko-night.svg?v=2"] as const;
+const sources = ["/themes/shoko-day.svg?v=3", "/themes/shoko-night.svg?v=3"] as const;
 let sceneAssets: Promise<string[]> | undefined;
 function loadScenes(){
  if(!sceneAssets) sceneAssets=Promise.all(sources.map(async url=>{

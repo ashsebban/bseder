@@ -96,8 +96,8 @@
 .beseder-gallery-art[data-preview-theme="sababa"][data-preview-mode="dark"] { background: url("/themes/sababa-night.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="limonana"][data-preview-mode="light"] { background: url("/themes/limonana-day.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="limonana"][data-preview-mode="dark"] { background: url("/themes/limonana-night.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="choco b'sakit"][data-preview-mode="light"] { background: url("/themes/shoko-day.svg?v=2") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="choco b'sakit"][data-preview-mode="dark"] { background: url("/themes/shoko-night.svg?v=2") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="choco b'sakit"][data-preview-mode="light"] { background: url("/themes/shoko-day.svg?v=3") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="choco b'sakit"][data-preview-mode="dark"] { background: url("/themes/shoko-night.svg?v=3") center / cover no-repeat, var(--gallery-fallback); }
 
 /* The compact picture of a theme with a horizon contains its scene, sky and celestial body.
    Keep its proportions instead of stretching it into a narrow rectangle. */
