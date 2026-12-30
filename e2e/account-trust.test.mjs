@@ -74,7 +74,7 @@ test("losing admin rights takes effect without signing in again, and use is reco
   const page = await signIn(user.email);
   assert.equal((await page.goto(BASE + "/admin")).status(), 200);
   await page.getByRole("button", { name: /^People/ }).click();
-  await page.getByText("Active this week").first().waitFor();
+  await page.getByText(/^Here today/).waitFor();
   assert.ok((await db.user.findUnique({ where: { id: user.id } })).lastActiveAt);
   await db.user.update({ where: { id: user.id }, data: { isAdmin: false } });
   assert.equal((await page.goto(BASE + "/admin")).status(), 404);
