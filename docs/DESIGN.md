@@ -58,7 +58,7 @@ Every page follows these, so that learning one teaches you the rest.
   sefarim are in `font-serif`. Say the place ("9b to 10b"), not only how much. Changing one session is behind a tap, never a row of buttons.
 - People (`src/features/people`) is the one place for anybody someone knows: a chavrusa, a guest, a neighbor. Another page that needs people picks
   from it with `useDirectory`, and never keeps a list of its own. What is written on a card is
-  only ever shown to the one who wrote it, and says so.
+  only ever shown to the one who wrote it, and says so. The one exception is what a guest can't eat (`toTell`): whoever shares the Shabbos plan sees it.
 - Family is two things, kept apart. A household (`Family`) comes together: the people with cards and one number for everyone, so children need no card.
   A relation (`people/lib/relations.ts`) says who someone is, to you or to someone else, and reads right from both cards. A brother is a relation and never
   comes along because of it. What follows from relations is in `people/lib/guesses.ts`. What is true by

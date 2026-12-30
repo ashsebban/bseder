@@ -5,7 +5,7 @@ import { Check, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { cn } from "@/lib/cn";
-import { find, membersOf, splitHome, unnamed, visitNote, whichOne, type Family, type Person } from "../lib/person";
+import { find, membersOf, splitHome, allergiesOf, unnamed, visitNote, whichOne, type Family, type Person } from "../lib/person";
 import { firstName, householdName, kidsText } from "../lib/relations";
 import { Duo } from "./face";
 import { AddCircle, PersonRow, Tick } from "./person-row";
@@ -58,7 +58,7 @@ function PartyRows({ members, kids, party, all }: { members: readonly Person[]; 
   const name = isAlone ? members[0]!.name : householdName(adults.map(m => m.name), adults.length > 1 ? 0 : allKids);
   return <>
     <PersonRow person={{ ...adults[0]!, name }} face={adults.length > 1 ? <Duo people={adults} /> : undefined} pressed={isOn} end={<Tick on={isOn} />}
-      about={notes ? <>{who && `${who}. `}<span className={members.some(m => m.allergies) ? "text-destructive" : undefined}>{notes}</span></> : who || (isAlone ? whichOne(members[0]!, all) : "")}
+      about={notes ? <>{who && `${who}. `}<span className={members.some(allergiesOf) ? "text-destructive" : undefined}>{notes}</span></> : who || (isAlone ? whichOne(members[0]!, all) : "")}
       onClick={() => party.onSet(members, new Set(isOn ? [] : members.map(m => m.id)), isOn ? 0 : kids)} />
     {isOn && !isAlone && <li className="border-b border-line/50 pb-3 pt-2 ps-[52px]"><div role="group" aria-label={`Who is coming from ${name}`} className="flex flex-wrap gap-2">
       {[...adults, ...named].map(m => <Coming key={m.id} on={chosen.has(m.id)} onClick={() => flip(m.id)}>{firstName(m.name)}</Coming>)}
