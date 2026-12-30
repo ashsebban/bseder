@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 interface AvatarProps {
   name?: string | null;
   imageUrl?: string | null;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
   className?: string;
 }
 
@@ -16,6 +16,7 @@ const sizeClasses = {
   sm: "h-8 w-8 text-xs",
   md: "h-10 w-10 text-sm",
   lg: "h-14 w-14 text-base",
+  xl: "h-24 w-24 text-3xl",
 };
 
 export function Avatar({ name, imageUrl, size = "md", className }: AvatarProps) {

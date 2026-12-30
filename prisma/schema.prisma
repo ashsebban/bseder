@@ -41,7 +41,8 @@ model User {
   goals       Goal[]
   assignments Assignment[]
   shabbosPlans ShabbosPlan[]
-  guestProfiles GuestProfile[]
+  people Person[]
+  families Family[]
   shabbosShare   ShabbosShare?  @relation("ShareMember")
   shabbosMembers ShabbosShare[] @relation("ShareOwner")
   shabbosInvite  ShabbosInvite?
@@ -803,13 +804,25 @@ model UsageCount {
   @@map("usage_counts")
 }
 
-// Private to the host, even when their meal plan is shared.
-model GuestProfile {
+/// Someone's own card about a person they know. Only they see it, even when their meal plan is shared.
+model Person {
   userId String @db.Char(36)
-  guestId String @db.VarChar(64)
+  personId String @map("guestId") @db.VarChar(64)
   data Json
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@id([userId, guestId])
+  @@id([userId, personId])
   @@map("guest_profiles")
+}
+
+/// A family in someone's People. Who is in it is on each person's card, and `size` counts everyone, with a card or not.
+model Family {
+  userId String @db.Char(36)
+  familyId String @db.VarChar(64)
+  name String @db.VarChar(120)
+  size Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, familyId])
+  @@map("families")
 }
