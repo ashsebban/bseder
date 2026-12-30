@@ -22,7 +22,7 @@ def n(v): return f"{v:.2f}".rstrip("0").rstrip(".")
 
 
 class Scene:
-    def __init__(self, seed): self.defs, self.body, self.rng, self.count = [], [], random.Random(seed), 0
+    def __init__(self, seed): self.defs, self.body, self.rng, self.count, self.stamps = [], [], random.Random(seed), 0, set()
 
     def add(self, *parts): self.body.extend(parts)
 
@@ -117,30 +117,146 @@ def matza(s, cx, cy, r, turn, seed, night, broken=False):
     s.add("</g>")
 
 
+def baked(s, cx, cy, r, turn, seed, night):
+    """A matza that is drawn once and then used again, so a full bakery stays a small file."""
+    name = f"m{seed % 3}"
+    if name not in s.stamps:
+        s.stamps.add(name)
+        one = Scene("baked " + name); one.defs, one.count = s.defs, s.count
+        matza(one, 0, 0, 14, 0, seed % 3 + 2, night)
+        s.count = one.count
+        s.defs.append(f'<g id="{name}">{"".join(one.body)}</g>')
+    s.add(f'<use href="#{name}" transform="translate({n(cx)} {n(cy)}) rotate({n(turn * 57.3)}) scale({n(r / 14)})"/>')
+
+
+def tile(s, width, draw):
+    """Draws one stretch of a street or a shop, and repeats it to both sides for a wide screen."""
+    start = len(s.body); draw()
+    body = "".join(s.body[start:]); del s.body[start:]
+    name = f"tile{len(s.defs)}"
+    s.defs.append(f'<g id="{name}">{body}</g>')
+    return lambda ks: s.add("".join(f'<use href="#{name}" x="{k * width}"/>' for k in ks))
+
+
 def matza_sky(night):
+    """Morning outside the bakery's windows, or the night before Pesach."""
     s = Scene("matza sky")
-    if night:  # the night of the Seder is always a full moon
-        s.band(0, 82, s.grad([(0, "#221733"), (.42, "#46305A"), (.7, "#8A6076"), (1, "#8A6076")]))
-        s.stars(190, 40)
-        for x, y, r in ((120, 9, 2.4), (-60, 12, 2.4), (470, 9, 2.4), (690, 14, 2.2), (-320, 10, 2.4)): s.twinkle(x, y, r)
+    if night:
+        s.band(0, 82, s.grad([(0, "#1B1540"), (.5, "#3B2C6A"), (1, "#7A5688")])); s.stars(230, 60)
+        for x, y, r in ((268, 14, 1.8), (294, 34, 1.5), (-96, 16, 1.8), (640, 18, 1.8)): s.twinkle(x, y, r)
     else:
-        s.band(0, 82, s.grad([(0, "#FFF1D6"), (.45, "#FFF8E8"), (.75, "#FFFCF4"), (1, "#FFFCF4")]))
-        s.glow(279, 19, 110, "#FFE2A0", .8, 52)
+        s.band(0, 82, s.grad([(0, "#BFE0F4"), (.45, "#E6F3F6"), (.8, "#FFF1D2")])); s.glow(279, 19, 60, "#FFE7AE", .9, 40)
+        for x, y, k in ((262, 30, .5), (300, 13, .42), (-110, 18, .6), (636, 20, .6), (900, 16, .6)): s.cloud(x, y, k)
     return s
 
 
+def bricks(s, d, face, line, x0, x1, y0, y1, size=3.6):
+    """Bricks inside a shape."""
+    s.count += 1
+    s.defs.append(f'<clipPath id="b{s.count}"><path d="{d}"/></clipPath>')
+    rows = "".join(f"M{n(x0)} {n(y)}H{n(x1)}" for y in [y0 + i * size for i in range(int((y1 - y0) / size) + 1)])
+    ends = "".join(f"M{n(x0 + k * size * 2.2 + (size * 1.1 if i % 2 else 0))} {n(y0 + i * size)}v{size}" for i in range(int((y1 - y0) / size) + 1) for k in range(int((x1 - x0) / size / 2.2) + 2))
+    s.add(f'<path d="{d}" fill="{face}"/><g clip-path="url(#b{s.count})"><path d="{rows}{ends}" fill="none" stroke="{line}" stroke-width=".6" opacity=".75"/></g>')
+
+
+def oven(s, x, night):
+    """The brick oven, with the fire in the back and a matza baking in front of it."""
+    face, line, lip, dark = ("#DE9468", "#F6CDA6", "#F3D3A8", "#4A2418") if not night else ("#9C5560", "#C98574", "#D79A72", "#2B1220")
+    dome = f"M{x - 38} 66V34C{x - 38} 12 {x - 22} 3 {x} 3S{x + 38} 12 {x + 38} 34V66Z"
+    bricks(s, dome, face, line, x - 40, x + 40, 3, 68)
+    bricks(s, f"M{x + 6} 8V-2H{x + 24}V10Z", face, line, x + 4, x + 26, -2, 12)
+    s.add(f'<path d="{dome}" fill="none" stroke="{line}" stroke-width="1"/>')
+    fire = s.grad([(0, "#FFE9A8"), (.4, "#FFB24E"), (.8, "#E8642C"), (1, dark)], "r", 'cx=".5" cy=".78" r=".78"')
+    s.add(f'<path d="M{x - 26} 56V40C{x - 26} 25 {x - 14} 18 {x} 18S{x + 26} 25 {x + 26} 40V56Z" fill="{lip}" stroke="{line}" stroke-width=".7"/><path d="M{x - 21} 55V41C{x - 21} 29 {x - 11} 23 {x} 23S{x + 21} 29 {x + 21} 41V55Z" fill="{fire}"/>')
+    for i in range(7):  # the stones around the mouth
+        a = math.pi * (i + .5) / 7
+        s.add(f'<path d="M{n(x - 21.4 * math.cos(a - .22))} {n(41 - 18.4 * math.sin(a - .22))}L{n(x - 25.6 * math.cos(a - .22))} {n(41 - 22.6 * math.sin(a - .22))}" stroke="{line}" stroke-width=".7"/>')
+    for a, h, w in ((-13, 15, 4), (-6, 20, 5), (3, 17, 4.6), (11, 21, 5), (16, 12, 3.4)):
+        s.add(f'<path d="M{x + a} {54 - h}C{x + a + w * .5} {54 - h * .62} {x + a + w * 1.1} {54 - h * .5} {x + a + w * .9} {54 - h * .2}Q{x + a} {55} {x + a - w * .9} {54 - h * .2}C{x + a - w * 1.1} {54 - h * .5} {x + a - w * .3} {54 - h * .6} {x + a} {54 - h}Z" fill="#F9A03C"/><path d="M{x + a} {54 - h * .58}Q{x + a + w * .7} {54 - h * .28} {x + a} 54Q{x + a - w * .7} {54 - h * .28} {x + a} {54 - h * .58}Z" fill="#FFE9A2"/>')
+    s.add(f'<path d="M{x - 30} 55H{x + 30}V60H{x - 30}Z" fill="{lip}" stroke="{line}" stroke-width=".7"/>')
+    if night: s.glow(x, 44, 74, "#FFB868", .62, 44)
+
+
+def peel(s, x, y, length, turn, seed, night):
+    """The long pole that takes a matza in and out of the fire."""
+    wood, edge = ("#D9A566", "#A8733A") if not night else ("#C08C62", "#7F5340")
+    s.add(f'<g transform="translate({x} {y}) rotate({turn})"><rect x="12" y="-1.2" width="{length}" height="2.4" rx="1.2" fill="{wood}" stroke="{edge}" stroke-width=".5"/><ellipse rx="15" ry="5.4" fill="{wood}" stroke="{edge}" stroke-width=".6"/>')
+    s.add('<g transform="translate(0 -1.8) scale(1 .36)">'); baked(s, 0, 0, 12.6, .3, seed, night); s.add("</g></g>")
+
+
+def opening(x, w, top, low): return f"M{x - w} {low}V{top + w}A{w} {w} 0 0 1 {x + w} {top + w}V{low}Z"
+
+
+def frame(s, x, w, top, low, night):
+    a, b = ("#C98F56", "#8F5C30") if not night else ("#8A5A62", "#4C2F48")
+    s.add(f'<path d="{opening(x, w, top, low)}" fill="none" stroke="{b}" stroke-width="4.2"/><path d="{opening(x, w, top, low)}" fill="none" stroke="{a}" stroke-width="3"/><path d="M{x} {top}V{low}M{x - w} {top + w}H{x + w}" stroke="{a}" stroke-width="1.5"/><rect x="{x - w - 4}" y="{low - 1}" width="{2 * w + 8}" height="3.4" rx="1" fill="{a}" stroke="{b}" stroke-width=".5"/>')
+
+
+def sack(s, x, y, k, night, water=False):
+    """Flour, or a jug with the water that stayed overnight."""
+    if water:
+        a, b, c = ("#B9CFDF", "#6F8CA6", "#EFF7FB") if not night else ("#8693C4", "#4A5490", "#D7DCF6")
+        s.add(f'<g transform="translate({x} {y}) scale({k})"><path d="M-5 -19H5L4 -15.4C10 -12 10 -3 6.4 0H-6.4C-10 -3 -10 -12 -4 -15.4Z" fill="{a}" stroke="{b}" stroke-width=".8" stroke-linejoin="round"/><path d="M7 -13Q13.6 -12 11 -5.6Q10 -3.6 7.8 -3.4" fill="none" stroke="{b}" stroke-width="1.7"/><path d="M-6 -10Q-7 -6 -5 -3" fill="none" stroke="{c}" stroke-width="1.5" stroke-linecap="round"/></g>')
+        return
+    a, b, c = ("#F3E4C6", "#C7A673", "#A97C44") if not night else ("#C9AAB4", "#8A6480", "#6E4768")
+    s.add(f'<g transform="translate({x} {y}) scale({k})"><path d="M-10 0C-13 -8 -12 -16 -8 -21L-9.6 -25Q0 -22.4 9.6 -25L8 -21C12 -16 13 -8 10 0Q0 2 -10 0Z" fill="{a}" stroke="{b}" stroke-width=".8" stroke-linejoin="round"/><path d="M-8 -21Q0 -18.6 8 -21" fill="none" stroke="{c}" stroke-width="1.5"/><path d="M0 -4.4V-14M0 -7L-3 -9.4M0 -7L3 -9.4M0 -10.4L-3 -12.8M0 -10.4L3 -12.8M0 -13.6L0 -16" stroke="{c}" stroke-width="1" fill="none" stroke-linecap="round"/></g>')
+
+
+def rack(s, x, night, seed):
+    """Baked matzos, cooling on shelves."""
+    a, b = ("#D3A066", "#9A6838") if not night else ("#8E5F64", "#553650")
+    s.add(f'<path d="M{x - 31} 6V66M{x + 31} 6V66" stroke="{b}" stroke-width="3"/><path d="M{x - 31} 6V66M{x + 31} 6V66" stroke="{a}" stroke-width="2"/>')
+    for r, y in enumerate((23, 43, 62)):
+        for k in range(4): baked(s, x - 21 + k * 14, y - 8.4, 8.6, k * .8, seed + r * 7 + k, night)
+        s.add(f'<rect x="{x - 34}" y="{y}" width="68" height="2.8" rx=".8" fill="{a}" stroke="{b}" stroke-width=".5"/>')
+
+
+def timer(s, x, y, r, night):
+    """Eighteen minutes, from the water to the oven."""
+    face, line, red = ("#FFFDF6", "#8F5C30", "#D8503A") if not night else ("#FFF0D6", "#5A3A54", "#F0714E")
+    t = 18 * 6 * math.pi / 180
+    s.add(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{face}" stroke="{line}" stroke-width="1.7"/><path d="M{x} {y}V{n(y - r * .8)}A{n(r * .8)} {n(r * .8)} 0 0 1 {n(x + r * .8 * math.sin(t))} {n(y - r * .8 * math.cos(t))}Z" fill="{red}" opacity=".85"/>'
+          + "".join(f'<path d="M{n(x + r * .74 * math.sin(k * math.pi / 6))} {n(y - r * .74 * math.cos(k * math.pi / 6))}L{n(x + r * .88 * math.sin(k * math.pi / 6))} {n(y - r * .88 * math.cos(k * math.pi / 6))}" stroke="{line}" stroke-width=".7"/>' for k in range(12)) + f'<circle cx="{x}" cy="{y}" r="1" fill="{line}"/>')
+
+
 def matza_front(night):
-    """A stack of round matzos on white linen, one of them broken in two, and more stacks along the table on wide screens."""
-    s = Scene("matza")
-    s.hills(52, 12, 190, "#F6E4BE" if not night else "#5D4263", 3); s.hills(58, 8, 130, "#EFD6A2" if not night else "#4C3557", 8)
-    s.cloth(60, night, "#D9A860" if not night else "#EBCB93")
-    if night: s.glow(196, 44, 120, "#FFE0A8", .5, 46)
-    for x, k, seed in ((-560, .82, 31), (-300, .9, 32), (-60, .8, 33), (470, .86, 34), (720, .92, 35), (980, .84, 36)):
-        s.shadow(x, 74, 40 * k, 5, night); matza(s, x - 15 * k, 74 - 29 * k, 27 * k, 1, seed, night); matza(s, x + 15 * k, 74 - 26 * k, 25 * k, 2, seed + 40, night)
-    s.shadow(196, 76, 78, 6, night)
-    matza(s, 152, 45, 30, .4, 4, night); matza(s, 236, 46, 29, 1.2, 9, night); matza(s, 193, 40, 36, .15, 2, night)
-    s.shadow(272, 77, 24, 4, night); matza(s, 262, 60, 17, .3, 21, night, broken=True)
-    s.add('<g fill="%s"><path d="M250 74l3 -1.4l1.4 2l-3 1.4zM244.6 77l2 -.8l.8 1.4l-2 .6z"/><circle cx="255.6" cy="77.6" r=".8"/></g>' % ("#E6C080" if not night else "#EBC68A"))
+    """A matza bakery before Pesach: the fire, the long poles, dough being rolled and matzos cooling. The windows are really open, so the sky,
+    the sun and the moon behind them show through."""
+    s = Scene("bakery")
+    # what repeats on a wide screen: (what, where)
+    plan = [(k * 390 + a, what) for k in range(-3, 4) for a, what in ((160, "oven"), (279, "window"), (355, "rack"), (229, "timer"), (478, "window2"))]
+    gaps = "".join(opening(x, 19 if w == "window" else 15, 4, 42) for x, w in plan if w.startswith("window"))
+    wall = s.grad([(0, "#F6E2BF"), (.6, "#FDF1DA"), (1, "#F8E6C6")] if not night else [(0, "#3A2650"), (.55, "#573A66"), (1, "#6B4770")])
+    s.add(f'<path fill-rule="evenodd" d="M{LEFT} 0H{RIGHT}V82H{LEFT}Z{gaps}" fill="{wall}"/>')
+    # stones here and there in the plaster, and a beam along the top
+    q, stone = random.Random(12), "#E9CFA2" if not night else "#7A547C"
+    s.add("".join(f'<rect x="{n(q.uniform(LEFT, RIGHT))}" y="{n(q.uniform(44, 58))}" width="{n(q.uniform(5, 10))}" height="3.4" rx="1" fill="{stone}" opacity=".7"/>' for _ in range(110)))
+    beam, bl = ("#C98F56", "#8F5C30") if not night else ("#6E4658", "#3E2742")
+    s.add(f'<rect x="{LEFT}" y="-1" width="{RIGHT - LEFT}" height="4" fill="{beam}"/><path d="M{LEFT} 3H{RIGHT}" stroke="{bl}" stroke-width=".7"/>')
+    def shop():
+      for x, what in [(160, "oven"), (279, "window"), (355, "rack"), (229, "timer"), (478, "window2")]:
+        if what == "oven": oven(s, x, night)
+        elif what.startswith("window"): frame(s, x, 19 if what == "window" else 15, 4, 42, night)
+        elif what == "rack": rack(s, x, night, int(x) % 97)
+        else: timer(s, x, 25, 11, night)
+    tile(s, 390, shop)(range(-3, 4))
+    if not night: s.add("".join(f'<path d="M{x - 17} 42L{x - 60} 66H{x - 16}L{x + 17} 42Z" fill="#FFF6DA" opacity=".4"/>' for x, w in plan if w.startswith("window")))
+    # the long table: white paper, flour, and dough on its way to the oven
+    top, edge, leg = ("#FFFDF7", "#E7D3AC", "#C99A62") if not night else ("#F6DFC4", "#B98A92", "#6F4A68")
+    s.add(f'<rect x="{LEFT}" y="63" width="{RIGHT - LEFT}" height="19" fill="{s.grad([(0, top), (.5, top), (1, edge)])}"/><path d="M{LEFT} 63H{RIGHT}" stroke="{edge}" stroke-width=".9"/>')
+    raw, rim = ("#FBF3DF", "#DCC79C") if not night else ("#F3E2D8", "#BFA0A8")
+    def table():
+        at = k = 0
+        s.add("".join(f'<ellipse cx="{at + x}" cy="{y}" rx="{r}" ry="{n(r * .3)}" fill="#FFFFFF" opacity="{.9 if not night else .3}"/>' for x, y, r in ((214, 74, 34), (330, 75, 40), (440, 74, 36))))
+        for x, r in ((226, 15), (398, 14), (434, 13)):
+            s.add(f'<ellipse cx="{at + x}" cy="72" rx="{r}" ry="{n(r * .3)}" fill="{raw}" stroke="{rim}" stroke-width=".7"/><path d="{"".join(f"M{n(at + x + a)} {n(72 + b)}h.01" for a in range(-r + 5, r - 3, 3) for b in (-1.6, 0, 1.6))}" stroke="{rim}" stroke-width=".7" stroke-linecap="round"/>')
+        pin, pl = ("#D9A566", "#A8733A") if not night else ("#C08C62", "#7F5340")
+        for x, t in ((250, -9), (416, 7)): s.add(f'<g transform="translate({at + x} 69.4) rotate({t})"><rect x="-15" y="-2.3" width="30" height="4.6" rx="2.2" fill="{pin}" stroke="{pl}" stroke-width=".6"/><path d="M-19 0h4M15 0h4" stroke="{pl}" stroke-width="1.8" stroke-linecap="round"/></g>')
+        sack(s, at + 318, 70, .92, night); sack(s, at + 336, 72, .82, night); sack(s, at + 462, 72, .9, night); sack(s, at + 306, 74, .74, night, True); sack(s, at + 480, 74, .8, night, True)
+        s.shadow(at + 200, 77, 24, 3, night)
+        peel(s, at + 180, 57.6, 76, 6, 40 + k, night)
+        for i in range(5): s.add(f'<g transform="translate({at + 198 + (i % 2) * 1.6} {n(75.6 - i * 2.2)}) scale(1 .3)">'); baked(s, 0, 0, 14.6, i * .7, 60 + i, night); s.add("</g>")
+    tile(s, 390, table)(range(-3, 4))
     return s
 
 
@@ -194,13 +310,6 @@ def willow(s, x, length, night, seed):
           + "".join(leaf(x + 2.2 * math.sin(i / 3), 1 + i * 3.6, 9 + q.random() * 2.4, 1.5, 180 + (-34 if i % 2 else 30) + q.random() * 8, green, vein) for i in range(int(length / 3.6))))
 
 
-def esrog_tree(s, x, y, k, night, seed):
-    """The tree the esrog grows on, round and full, with its fruit among the leaves."""
-    q, dark, mid, light = random.Random(seed), *(("#4F9A5B", "#66B06B", "#8CCB83") if not night else ("#1F5A68", "#2A6C75", "#3C8486"))
-    s.add(f'<g transform="translate({x} {y}) scale({k})"><path d="M-1.6 2V-14H1.6V2Z" fill="{"#A87D55" if not night else "#5A5470"}"/><circle cy="-24" r="14" fill="{dark}"/><circle cx="-9" cy="-20" r="9" fill="{dark}"/><circle cx="9" cy="-20" r="9" fill="{dark}"/><circle cx="-4" cy="-28" r="9.6" fill="{mid}"/><circle cx="6" cy="-25" r="8" fill="{mid}"/><circle cx="-5" cy="-31" r="4.6" fill="{light}"/>'
-          + "".join(f'<ellipse cx="{a}" cy="{b}" rx="2" ry="2.7" fill="{"#FFD84A" if not night else "#F6D873"}" stroke="{"#D7A326" if not night else "#B9924A"}" stroke-width=".4"/>' for a, b in ((-11, -17), (-3, -16), (5, -20), (11, -16), (-7, -26), (3, -30))) + "</g>")
-
-
 def palm(s, x, y, k, night):
     """The date palm the lulav comes from."""
     dark, light, trunk = ("#3E8F4B", "#74B96B", "#B58C5E") if not night else ("#1F5F63", "#36807D", "#5C5674")
@@ -210,34 +319,141 @@ def palm(s, x, y, k, night):
 
 def minim_sky(night):
     s = Scene("arba minim sky")
-    if night:  # the first night of Sukkos is a full moon
-        s.band(0, 82, s.grad([(0, "#0F2450"), (.4, "#214A7C"), (.7, "#5B86A8"), (1, "#5B86A8")]))
-        s.stars(260, 46)
-        for x, y, r in ((128, 30, 2.4), (230, 22, 2), (-120, 28, 2.4), (480, 26, 2.4), (760, 32, 2.2), (-420, 26, 2.4)): s.twinkle(x, y, r)
+    if night:
+        s.band(0, 82, s.grad([(0, "#0D1840"), (.55, "#2B3B78"), (1, "#6E6AA0")])); s.stars(230, 50)
+        for x, y, r in ((262, 12, 2), (300, 26, 1.7), (-130, 14, 2), (660, 16, 2)): s.twinkle(x, y, r)
     else:
-        s.band(0, 82, s.grad([(0, "#6FBDF0"), (.45, "#B5DFF9"), (.72, "#F0F8F6"), (1, "#F0F8F6")]))
-        s.glow(265, 26, 95, "#FFF1BF", .7, 40)
-        for x, y, r in ((296, 40, 5.4), (126, 38, 5.4), (-120, 32, 7), (-380, 34, 8), (-620, 31, 7), (460, 33, 7), (690, 31, 8), (960, 34, 7)): s.cloud(x, y, r)
+        s.band(0, 82, s.grad([(0, "#8FCBF4"), (.5, "#CDE8F8"), (.85, "#FFF3D2")])); s.glow(281, 20, 80, "#FFE9AE", .9, 46)
+        for x, y, k in ((258, 26, .56), (306, 14, .5), (-130, 20, .7), (640, 18, .7), (890, 22, .7)): s.cloud(x, y, k)
     return s
 
 
+def alley(s, night):
+    """Old stone houses behind the stalls, with arched windows and domes."""
+    q = random.Random(8)
+    tones = ("#F1DFBB", "#E9D2A6", "#F6E8CB") if not night else ("#4A4A82", "#3F3F76", "#56558E")
+    line, shade, warm = ("#CFAF7C", "#C79F6A", "#8FB6CE") if not night else ("#2C2C60", "#2A2A5C", "#FFD98C")
+    x = LEFT
+    while x < RIGHT:
+        w = q.uniform(34, 58); mid = x + w / 2
+        h = q.uniform(8, 20) if not 236 < mid < 322 else 34  # low by the sun and the moon
+        s.add(f'<path d="M{n(x)} 82V{n(h)}H{n(x + w)}V82Z" fill="{q.choice(tones)}" stroke="{line}" stroke-width=".6"/>')
+        if q.random() < .4 and h < 30: s.add(f'<path d="M{n(x + w * .2)} {n(h)}A{n(w * .3)} {n(w * .24)} 0 0 1 {n(x + w * .8)} {n(h)}Z" fill="{q.choice(tones)}" stroke="{line}" stroke-width=".6"/>')
+        for k in range(int(w // 17)):
+            a = x + 10 + k * 17
+            s.add(f'<path d="M{n(a - 3.4)} {n(h + 17)}V{n(h + 9)}a3.4 3.4 0 0 1 6.8 0V{n(h + 17)}Z" fill="{warm if q.random() < .75 or not night else shade}" stroke="{line}" stroke-width=".7"/>')
+        s.add("".join(f'<path d="M{n(x + q.uniform(2, w - 8))} {n(q.uniform(h + 3, 60))}h{n(q.uniform(3, 6))}" stroke="{line}" stroke-width=".7" opacity=".7"/>' for _ in range(7)))
+        x += w
+
+
+def awning(s, x0, x1, y, drop, colors, night):
+    a, b, line = colors
+    k = max(4, round((x1 - x0) / 11)); w = (x1 - x0) / k
+    for i in range(k):
+        l, r = x0 + i * w, x0 + (i + 1) * w
+        tl, tr = x0 + 5 + (l - x0) * (x1 - x0 - 10) / (x1 - x0), x0 + 5 + (r - x0) * (x1 - x0 - 10) / (x1 - x0)
+        s.add(f'<path d="M{n(tl)} {y}H{n(tr)}L{n(r)} {y + drop}A{n(w / 2)} {n(w * .42)} 0 0 1 {n(l)} {y + drop}Z" fill="{a if i % 2 == 0 else b}" stroke="{line}" stroke-width=".5"/>')
+    s.add(f'<path d="M{n(x0 + 5)} {y}H{n(x1 - 5)}" stroke="{line}" stroke-width="1.4" stroke-linecap="round"/>')
+
+
+def esrog_box(s, x, y, k, night, seed):
+    """An esrog on flax in its open white box."""
+    a, b, c = ("#FFFFFF", "#C9BFA8", "#FBEFC9") if not night else ("#DAD6F0", "#8F8ABC", "#F6E6C4")
+    s.add(f'<g transform="translate({x} {y}) scale({k})"><path d="M-11 -20L-9 -9H9L11 -20Z" fill="{a}" stroke="{b}" stroke-width=".7" stroke-linejoin="round"/><path d="M-9 -9V1H9V-9Z" fill="{a}" stroke="{b}" stroke-width=".7"/>')
+    esrog(s, 0, -9.4, .46, (seed % 5 - 2) * 7, night)
+    s.add(f'<path d="M-9 -4.4Q-6 -7.4 -3 -4.6T3 -4.6T9 -4.4V1H-9Z" fill="{c}"/><path d="M-9 -3.4H9V1H-9Z" fill="{a}" stroke="{b}" stroke-width=".7"/></g>')
+
+
+def bucket(s, x, y, k, night, what):
+    """A tin bucket of aravos, or of hadassim."""
+    a = s.grad([(0, "#8FA0B4"), (.3, "#EDF2F7"), (.6, "#B9C5D3"), (1, "#7F90A6")] if not night else [(0, "#59639A"), (.3, "#C4CBEE"), (.6, "#8790C0"), (1, "#4C5590")], "h")
+    green, vein, stem = (("#8FC466", "#DDF0B4", "#B8614A") if what == "willow" else ("#2F8B4C", "#8ED08C", "#5E7A3C")) if not night else (("#7FB98E", "#CDEBC8", "#A87A8A") if what == "willow" else ("#2C8A72", "#8AD0B0", "#4E7068"))
+    s.add(f'<g transform="translate({x} {y}) scale({k})">')
+    for i, t in enumerate((-30, -19, -8, 4, 15, 27)):
+        s.add(f'<g transform="translate({n(t * .14)} -10) rotate({t})"><path d="M0 0V-25" stroke="{stem}" stroke-width="1"/>' + "".join(leaf(0, -3 - j * 3, 8.4 if what == "willow" else 5.2, 1.6 if what == "willow" else 2, (-1 if j % 2 else 1) * (36 if what == "willow" else 52), green, vein) for j in range(8)) + leaf(0, -24, 7, 1.7, 0, green, vein) + "</g>")
+    s.add(f'<path d="M-9 -13H9L6.8 1H-6.8Z" fill="{a}" stroke="#6E7F96" stroke-width=".6" stroke-linejoin="round"/><path d="M-9.6 -13H9.6" stroke="#6E7F96" stroke-width="1.4" stroke-linecap="round"/></g>')
+
+
+def upright(s, x, y, h, night, t=0):
+    """A lulav standing by itself."""
+    a, b, c = ("#5DAE55", "#2F7D45", "#D9F0B4") if not night else ("#4FA77E", "#246B5C", "#CDEBC8")
+    s.add(f'<g transform="translate({x} {y}) rotate({t})"><path d="M-2 0C-3 {n(-h * .5)} -1.8 {n(-h * .85)} 0 {-h}C1.8 {n(-h * .85)} 3 {n(-h * .5)} 2 0Z" fill="{a}" stroke="{b}" stroke-width=".6"/><path d="M0 -1V{n(-h * .9)}" stroke="{c}" stroke-width=".7"/><path d="M-2.3 {n(-h * .2)}h4.6M-2.5 {n(-h * .3)}h5" stroke="{b}" stroke-width="1"/></g>')
+
+
+def lights(s, x0, x1, y, night):
+    """Bulbs on a string between the stalls."""
+    wire = "#8A7350" if not night else "#8E8CC4"
+    s.add(f'<path d="M{x0} {y}Q{(x0 + x1) / 2} {y + 9} {x1} {y}" fill="none" stroke="{wire}" stroke-width=".6"/>')
+    k = max(3, int((x1 - x0) / 11))
+    for i in range(1, k):
+        t = i / k; x, yy = x0 + (x1 - x0) * t, y + 18 * t * (1 - t)
+        if night: s.glow(x, yy + 2, 8, "#FFE39A", .8)
+        s.add(f'<ellipse cx="{n(x)}" cy="{n(yy + 1.9)}" rx="1.5" ry="2" fill="{"#FFF0C0" if not night else "#FFF3C4"}" stroke="{"#D9B25F" if not night else "#FFD98C"}" stroke-width=".5"/>')
+
+
+def stall(s, x0, x1, colors, goods, night, seed):
+    """One stall: posts, an awning, a back wall in the shade, and what it sells on a wooden counter."""
+    wood, edge, back = ("#D7A468", "#9E6B38", "#8C6A4A") if not night else ("#8A6474", "#573C58", "#33305E")
+    s.add(f'<rect x="{x0 + 3}" y="14" width="{x1 - x0 - 6}" height="44" fill="{back}" opacity="{.62 if not night else .9}"/>')
+    if night: s.glow((x0 + x1) / 2, 36, (x1 - x0) * .6, "#FFCF86", .75, 32)
+    s.add(f'<path d="M{x0 + 4} 10V80M{x1 - 4} 10V80" stroke="{edge}" stroke-width="3.2"/><path d="M{x0 + 4} 10V80M{x1 - 4} 10V80" stroke="{wood}" stroke-width="2.2"/>')
+    goods()
+    s.add(f'<rect x="{x0 - 2}" y="64" width="{x1 - x0 + 4}" height="18" fill="{s.grad([(0, "#E3B478"), (1, "#C08A4E")] if not night else [(0, "#A07884"), (1, "#5E425E")])}" stroke="{edge}" stroke-width=".7"/><path d="M{x0 - 2} 68.4H{x1 + 2}M{x0 - 2} 75H{x1 + 2}" stroke="{edge}" stroke-width=".6" opacity=".7"/><rect x="{x0 - 4}" y="61.6" width="{x1 - x0 + 8}" height="3.6" rx="1" fill="{wood}" stroke="{edge}" stroke-width=".6"/>')
+    awning(s, x0 - 5, x1 + 5, 3, 12, colors, night)
+
+
+def glass(s, x, y, night):
+    """A magnifying glass, for checking the pitam."""
+    a = "#8A5A34" if not night else "#C79A84"
+    s.add(f'<path d="M{x + 5.6} {y + 5.6}l8 8" stroke="{a}" stroke-width="2.6" stroke-linecap="round"/><circle cx="{x}" cy="{y}" r="7.6" fill="#EAF7FF" fill-opacity=".34" stroke="{"#B98A34" if not night else "#FFD98C"}" stroke-width="1.7"/><path d="M{x - 4.6} {y - 1}a4.8 4.8 0 0 1 3 -3.6" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>')
+
+
 def minim_front(night):
-    """The four species on a white cloth, and behind them where they grow: palms, esrog trees and willows."""
+    """The arba minim shuk: esrogim in their boxes, lulavim standing in rows, buckets of hadassim and aravos, and a glass to check with.
+    The sky is open over the houses, for the sun and the moon."""
     s = Scene("arba minim")
-    s.hills(50, 13, 200, "#BCE0AE" if not night else "#2F6480", 21); s.hills(60, 8, 120, "#9BD092" if not night else "#27536F", 22)
-    for x, y, k in ((-690, 63, .9), (-455, 64, 1.05), (-205, 63, .95), (12, 64, .9), (404, 64, 1.05), (640, 63, .9), (905, 64, 1), (1120, 63, .9)): palm(s, x, y, k, night)
-    for i, (x, y, k) in enumerate(((-575, 64, .95), (-330, 65, 1.05), (-95, 64, .95), (92, 65, .86), (326, 65, .95), (520, 65, 1.05), (775, 64, .95), (1015, 65, 1))): esrog_tree(s, x, y, k, night, i)
-    for i in range(62):
-        x = LEFT + i * 32 + (i * 7) % 11
-        if not 118 < x < 300: willow(s, x, 10 + (i * 13) % 12, night, i)
-    s.cloth(63, night, "#6FAE55" if not night else "#C4E3B0")
-    if night: s.glow(204, 48, 110, "#FFE9A8", .42, 44)
-    s.shadow(180, 78, 46, 4, night); s.shadow(268, 78, 26, 4, night)
-    lulav(s, 134, 78, 52, night)
-    silver = s.grad([(0, "#8F9BB8"), (.22, "#FFFFFF"), (.5, "#C2CBDF"), (.74, "#FFFFFF"), (1, "#7C88A8")] if not night else [(0, "#6F78A4"), (.22, "#F3F1FF"), (.5, "#A6AED2"), (.74, "#FFF4DC"), (1, "#5F6896")], "h")
-    esrog(s, 266, 48, 1.08, 10, night)
-    s.add(f'<path d="M243 64.6Q266 70 289 64.6L283.6 75Q266 79.4 248.4 75Z" fill="{silver}" stroke="#7D89A8" stroke-width=".5"/>', '<path d="M249 68.6Q266 73 283 68.6M251 73Q266 76.6 281 73" fill="none" stroke="#7D89A8" stroke-width=".45" opacity=".7"/>',
-          '<path d="M246 65.6Q251 60.4 258 64.4Q265 68 271 64.6Q279 60.8 286 65.6" fill="none" stroke="#FFF3CF" stroke-width="2.4" stroke-linecap="round"/>')
+    alley(s, night)
+    ground = s.grad([(0, "#EAD3A6"), (1, "#D4B57E")] if not night else [(0, "#3B3A70"), (1, "#28285A")])
+    s.band(66, 16, ground)
+    green = ("#3E9A5A", "#FFFBEA", "#2A7442") if not night else ("#2F8068", "#D9D4EE", "#1C5450")
+    yellow = ("#F4CB46", "#FFFBEA", "#C99A20") if not night else ("#D9AE52", "#E4DDF2", "#8F6E40")
+    wood, edge = ("#C08A4E", "#8A5C30") if not night else ("#7A5670", "#4C3550")
+    def esrogim(x0, x1):
+        def draw():
+            a = int((x1 - x0 - 14) / 17)
+            s.add(f'<rect x="{x0 + 5}" y="42" width="{x1 - x0 - 10}" height="2.4" fill="{wood}" stroke="{edge}" stroke-width=".5"/>')
+            for i in range(a): esrog_box(s, x0 + 15 + i * 17, 41.6, .72, night, i + 1)
+            for i in range(a): esrog_box(s, x0 + 15 + i * 17, 61.4, .84, night, i + 3)
+        return draw
+    def lulavim(x0, x1):
+        def draw():
+            a = x0 + 9
+            i = 0
+            while a < x1 - 38: upright(s, a, 62, 40 + (i * 7) % 6, night, (i % 3 - 1) * 2.6); a += 6.4; i += 1
+            s.add(f'<rect x="{x0 + 5}" y="50" width="{n(a - x0 - 6)}" height="12" fill="{wood}" stroke="{edge}" stroke-width=".6"/><path d="M{x0 + 5} 54h{n(a - x0 - 6)}M{x0 + 5} 58h{n(a - x0 - 6)}" stroke="{edge}" stroke-width=".5"/>')
+            bucket(s, x1 - 25, 61, .8, night, "hadas"); bucket(s, x1 - 11, 61.4, .7, night, "willow")
+        return draw
+    def side():
+        at, k = 0, 2
+        stall(s, at + 338, at + 440, yellow, esrogim(at + 338, at + 440), night, k)
+        lights(s, at + 445, at + 508, 16, night); lights(s, at + 258, at + 334, 3.4, night)  # above the sun and the moon
+        bucket(s, at + 460, 80, 1.1, night, "hadas"); bucket(s, at + 486, 81, 1.05, night, "willow")
+    def ours():  # the one a phone shows, with the best of everything on its counter
+            def best():
+                for i in range(5): upright(s, 124 + i * 6.6, 62, 44 - (i * 7) % 6, night, (i % 3 - 1) * 2.4)
+                s.add(f'<rect x="119" y="50" width="36" height="12" fill="{wood}" stroke="{edge}" stroke-width=".6"/><path d="M119 54h36M119 58h36" stroke="{edge}" stroke-width=".5"/>')
+                s.add(f'<rect x="160" y="40.6" width="88" height="2.2" fill="{wood}" stroke="{edge}" stroke-width=".5"/>')
+                for i in range(5): esrog_box(s, 169 + i * 17, 40.2, .7, night, i + 1)
+                esrog_box(s, 172, 61.4, 1.05, night, 2); esrog_box(s, 196, 61.4, 1.05, night, 4)
+                bucket(s, 240, 61.2, .84, night, "hadas")
+            stall(s, 114, 254, green, best, night, 1)
+            esrog(s, 218, 53.4, .52, 6, night); glass(s, 221, 52, night)
+            bucket(s, 268, 80, 1.15, night, "willow"); bucket(s, 296, 81, 1, night, "hadas")
+    def other():
+        stall(s, 114, 254, green, lulavim(114, 254), night, 1); bucket(s, 270, 80, 1.1, night, "willow"); bucket(s, 296, 81, 1, night, "hadas")
+    tile(s, 410, side)(range(-3, 4))
+    tile(s, 410, other)((-3, -2, -1, 1, 2, 3))
+    ours()
     return s
 
 

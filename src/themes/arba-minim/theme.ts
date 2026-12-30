@@ -2,7 +2,7 @@ import { defineTheme } from "../define";
 
 // The four species: the lulav is what you do, the esrog is what you know. By day thin things are lulav green, because thin yellow disappears.
 export default defineTheme({
-  name: "Arba Minim", description: "Lulav, esrog, hadassim and aravos", art: "moves", counter: true, pair: true, // esrogim
+  name: "Arba Minim", description: "The market before Sukkos: lulavim, esrogim, hadassim and aravos", art: "moves", counter: true, pair: true, // esrogim
   layout: 2, tick: "both",
   light: {
     page: "#EDF6E6", card: "#FDFFFA", text: "#143F2A", main: "#1E7D45", second: "#F6E06E",

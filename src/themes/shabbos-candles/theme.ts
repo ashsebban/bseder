@@ -3,7 +3,7 @@ import { defineTheme } from "../define";
 // By day, silver and candles: the silver is what you do, and candle white with a little gold is what you know. By night the candles are lit:
 // their light is on everything you do, on the deep violet blue of a sky after sunset. A progress bar is a candle, with its flame.
 export default defineTheme({
-  name: "Shabbos Candles", description: "Silver and white candles by day, holy light by night", art: "moves", counter: true, tip: true,
+  name: "Shabbos Candles", description: "Silver and white by day, candles lighting up the home at night", art: "moves", counter: true, tip: true,
   layout: 2, button: "shine", bar: "glow", size: "thick", page: "glow",
   light: {
     page: "#EEF1F6", card: "#FFFFFF", text: "#3C4158", main: "#DDE2EB", second: "#FBEBC4", glow: "#FBFCFE",
