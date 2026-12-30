@@ -8,7 +8,7 @@ export type SeenBy = z.infer<typeof seenBySchema>;
 export interface Cookbook { id: string; name: string; cover: Cover; lettering: Lettering; seenBy: SeenBy; recipeIds: string[]; from: string }
 
 export const MAX_BOOKS = 40;
-export const MAX_DISHES = 300;
+export const MAX_DISHES = 500;
 const dishes = z.array(z.string().min(1).max(64)).max(MAX_DISHES);
 const id = z.string().uuid(), name = z.string().trim().min(1).max(MAX_NAME), cover = z.enum(COVER_IDS), lettering = z.enum(LETTERING_IDS);
 /** `share`: they were asked, and the private dishes in it are to be shared too. */
