@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Activity, Inbox, ListChecks, Quote, RotateCw, ScrollText, Star, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-bar";
 import { SegmentedTabs } from "@/components/ui/tabs";
@@ -13,6 +13,7 @@ import type { UsageReport } from "@/features/usage/server/report";
 import { cn } from "@/lib/cn";
 import { REVIEWS } from "../content/reviews";
 import { TODOS } from "../content/todos";
+import { usePlace } from "../hooks/use-place";
 import { AdminChecklist, type SavedTodo } from "./admin-checklist";
 import { AdminLog, type LogEntry } from "./admin-log";
 import { AdminMessages, type AdminMessage } from "./admin-messages";
@@ -34,22 +35,27 @@ interface Props { usage: UsageReport; people: Person[]; log: LogEntry[]; todos: 
 
 /** An overview, and a page for each part of it. On a phone one shows at a time, as in Settings; on a computer the list stays beside it. */
 export function AdminDashboard({ usage, people, log, todos, messages: loaded, quoteTags }: Props) {
-  const router = useRouter(), pathname = usePathname(), params = useSearchParams(), asked = params.get("tab");
+  const router = useRouter(), [place, setPlace] = usePlace(), asked = place.get("tab");
   const page = asked && Object.hasOwn(PAGES, asked) ? asked as Page : null;
-  const view: View = VIEWS.find(v => v.value === params.get("view"))?.value ?? "activity";
+  const view: View = VIEWS.find(v => v.value === place.get("view"))?.value ?? "activity";
   const [deleted, setDeleted] = useState<string[]>([]);
   const [range, setRange] = useState("7");
   // A page stays once opened, so what was just ticked or tagged is still there on coming back.
   const [opened, setOpened] = useState<Page[]>([]);
   if (page && !opened.includes(page)) setOpened([...opened, page]);
 
-  // The address changes too, so the phone's own back button works. Moving around also brings the numbers up to date.
-  const go = (to: Page | null, part?: View) => { window.history.pushState(null, "", to ? `${pathname}?tab=${to}${part ? `&view=${part}` : ""}` : pathname); window.scrollTo({ top: 0 }); };
+  const go = (to: Page | null, part?: View) => { setPlace(to ? `tab=${to}${part ? `&view=${part}` : ""}` : ""); window.scrollTo({ top: 0 }); };
   const [refreshing, startRefresh] = useTransition();
-  const refresh = useRef(() => {});
+  const refresh = useRef(() => {}), read = useRef(0);
   refresh.current = () => startRefresh(() => router.refresh());
-  const first = useRef(true);
-  useEffect(() => { if (first.current) first.current = false; else refresh.current(); }, [page]);
+  useEffect(() => { read.current = Date.now(); }, [usage.asOf]);
+  // The overview counts what was just ticked or read, and Usage is about now.
+  const before = useRef(page);
+  useEffect(() => {
+    if (before.current === page) return;
+    before.current = page;
+    if (!page || (page === "usage" && Date.now() - read.current > 15_000)) refresh.current();
+  }, [page]);
   // Coming back to the app after a while shows today as it is now, not as it was.
   useEffect(() => {
     let left = 0;
@@ -97,7 +103,7 @@ export function AdminDashboard({ usage, people, log, todos, messages: loaded, qu
           {opened.includes("todo") && <div className={show("todo")}><AdminChecklist saved={todos} /></div>}
           {opened.includes("messages") && <div className={show("messages")}><AdminMessages messages={messages} onDeleted={id => setDeleted(was => [...was, id])} /></div>}
           {opened.includes("quotes") && <div className={show("quotes")}><AdminQuotes saved={quoteTags} /></div>}
-          {page === "usage" && <AdminUsage usage={usage} range={Number(range) as Range} view={view} onView={v => window.history.replaceState(null, "", `${pathname}?tab=usage&view=${v}`)} />}
+          {page === "usage" && <AdminUsage usage={usage} range={Number(range) as Range} view={view} onView={v => setPlace(`tab=usage&view=${v}`, "replace")} />}
           {opened.includes("people") && <div className={show("people")}><AdminPeople people={people} total={usage.people.all} /></div>}
           {opened.includes("log") && <div className={show("log")}><AdminLog log={log} /></div>}
           {page === "reviews" && <AdminReviews />}
