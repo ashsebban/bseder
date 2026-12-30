@@ -22,7 +22,7 @@ Every page follows these, so that learning one teaches you the rest.
 | Cookbook | New, or the recipe's name |
 | Mikvahs | The page's name and the place |
 | Settings | The page's name, and back |
-| Admin | The page's name, and back. On Usage, the days it covers |
+| Admin | The page's name, and back. On the overview, refresh. On Usage, the days it covers |
 | Others | The page's name |
 
 ## Adding things

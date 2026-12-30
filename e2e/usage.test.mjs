@@ -42,9 +42,11 @@ test("an admin sees calls, people and sizes; each person counts once a day", { t
   await page.getByText("Counting started today").waitFor();
   if (!(await part("App calls").getByText("Daily quote").count())) await part("App calls").getByRole("button", { name: /^Show all/ }).click();
   await part("App calls").getByText("Daily quote").waitFor();
+  await page.getByRole("button", { name: "Services", exact: true }).click();
   // No keys in this test, so nothing may look as if it's working.
   await part("Outside services").getByText("Nobody can reset a forgotten password.").waitFor();
   assert.equal(await part("Outside services").getByText(/of (2,000|10,000|100) free/).count(), 1); // the weather, which needs no key
+  await page.getByRole("button", { name: "Storage", exact: true }).click();
   const people = part("Database").getByRole("listitem").filter({ hasText: /^People/ });
   if (!(await people.count())) await part("Database").getByRole("button", { name: /^Show all/ }).click();
   await people.getByText("2 rows").waitFor();
@@ -59,6 +61,29 @@ test("an admin sees calls, people and sizes; each person counts once a day", { t
   assert.equal(saved.includes(other.id) || saved.includes("example.test"), false);
 
   assert.equal((await visitor.goto(BASE + "/admin")).status(), 404);
+});
+
+test("tapping around works at once while the numbers refresh", { timeout: 60000 }, async () => {
+  await makeUser("admin@example.test", { isAdmin: true });
+  const page = await signIn("admin@example.test");
+  await page.goto(BASE + "/admin");
+  await page.waitForLoadState("networkidle");
+  let slowed = 0;
+  await page.route("**/admin**", async route => { if (route.request().headers().rsc) { slowed += 1; await new Promise(r => setTimeout(r, 4000)); } await route.continue().catch(() => {}); });
+  const soon = { timeout: 1500 }, region = name => page.getByRole("region", { name });
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await page.getByRole("button", { name: /^Usage/ }).click();
+  await region("App calls").waitFor(soon);
+  await page.getByRole("button", { name: "Services", exact: true }).click();
+  await region("Outside services").waitFor(soon);
+  await page.goBack();
+  await region("Today").waitFor(soon);
+  await page.getByRole("button", { name: /^People/ }).click();
+  await page.getByText(/^Here today/).waitFor(soon);
+  await page.waitForTimeout(6000); // the refresh lands, and nothing moves
+  assert.ok(slowed > 0);
+  assert.ok(await page.getByText(/^Here today/).isVisible());
+  assert.match(page.url(), /\/admin\?tab=people$/);
 });
 
 test("counts from separate saves add up", { timeout: 90000 }, async () => {

@@ -52,20 +52,30 @@ function usedOf(rows: CountRow[], today: string, name: string, per: "day" | "mon
 }
 
 const NEARLY = 0.8;
+/** Something to look at, and which part of Admin says more about it. */
+export interface Warning { text: string; where: "services" | "log" }
 /** What to look at today, in words. Empty when all is well. */
-export function warnings(rows: CountRow[], today: string): string[] {
-  const now = rows.filter(r => r.day === today), found: string[] = [];
+export function warnings(rows: CountRow[], today: string): Warning[] {
+  const now = rows.filter(r => r.day === today), found: Warning[] = [];
   for (const { name, limit } of SERVICES) {
     const row = now.find(r => r.kind === "service" && r.name === name);
     // One or two misses happen to everyone.
-    if (row && row.failed >= 3 && row.failed / row.calls >= 0.25) found.push(`${name} failed ${row.failed} of ${row.calls} times today.`);
+    if (row && row.failed >= 3 && row.failed / row.calls >= 0.25) found.push({ text: `${name} failed ${row.failed} of ${row.calls} times today.`, where: "services" });
     if (!limit) continue;
     const used = usedOf(rows, today, name, limit.per);
-    if (used >= limit.calls * NEARLY) found.push(`${name} has had ${used.toLocaleString("en-US")} of its ${limit.calls.toLocaleString("en-US")} free requests ${limit.per === "day" ? "today" : "this month"}.`);
+    if (used >= limit.calls * NEARLY) found.push({ text: `${name} has had ${used.toLocaleString("en-US")} of its ${limit.calls.toLocaleString("en-US")} free requests ${limit.per === "day" ? "today" : "this month"}.`, where: "services" });
   }
-  for (const row of now) if (row.kind === "call" && row.failed) found.push(`“${callName(row.name)}” failed ${row.failed === 1 ? "once" : `${row.failed} times`} today.`);
+  for (const row of now) if (row.kind === "call" && row.failed) found.push({ text: `“${callName(row.name)}” failed ${row.failed === 1 ? "once" : `${row.failed} times`} today.`, where: "log" });
   return found;
 }
+
+/** The whole of yesterday, to judge today by. Null when it wasn't counted. */
+export function yesterday(rows: CountRow[], today: string) {
+  const day = rows.filter(r => r.day === daysBefore(today, 1)), sum = (kind: string, of: "calls" | "failed") => day.reduce((n, r) => r.kind === kind ? n + r[of] : n, 0);
+  return day.some(r => r.kind === "call") ? { people: sum("people", "calls"), calls: sum("call", "calls"), failed: sum("call", "failed") } : null;
+}
+/** Long enough that someone would notice waiting. */
+export const isSlow = (ms: number) => ms >= 1500;
 
 export function sizeText(bytes: number) {
   if (bytes < 1000) return `${Math.round(bytes)} bytes`;

@@ -121,6 +121,7 @@ test("an admin's checklist saves, and nobody else can open it", { timeout: 90000
   for (let i = 0; i < 40 && !(await done()); i++) await new Promise((r) => setTimeout(r, 100));
   await page.reload();
   await page.getByText("Call Rafi").waitFor();
+  await page.getByRole("button", { name: "Done (1)" }).click();
   assert.equal(await page.getByRole("checkbox", { name: "GitHub: require tests to pass before code goes live" }).isChecked(), true);
   // The browser's own back button goes to the overview, not out of Admin.
   await page.goto(BASE + "/admin");
@@ -177,7 +178,7 @@ test("a daily quote shows only after an admin approves it, and only admins can",
   await page.goto(BASE + "/admin");
   await page.getByRole("button", { name: /^Quotes/ }).click();
   const item = page.getByRole("listitem").filter({ hasText: "Buy yourself a friend" });
-  await item.getByRole("button", { name: "A rabbi confirmed it" }).click();
+  await item.getByRole("button", { name: "Rabbi confirmed" }).click();
   await item.getByLabel("Which rabbi?").fill("Rav Cohen");
   await item.getByRole("button", { name: "Confirm", exact: true }).click();
   await page.getByRole("button", { name: "Confirmed (1)" }).click();
