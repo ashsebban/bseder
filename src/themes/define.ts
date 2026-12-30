@@ -129,7 +129,7 @@ export function build(form: Form, tryOut: TryOut = {}): Theme {
       ...(gradient && onto(t["success-solid"], p.text) === "#FFFFFF" && { "--check-image": "none" }),
       ...(tile && { "--know-tile": tile.background, "--know-tile-ink": tile.picture }),
       // By day a see-through red is clean. On a dark card it turns to mud, so at night it is solid.
-      ...((p.missed || dark) && { "--missed-fill": p.missed ?? "#9E3344" }),
+      ...((p.missed || dark) && { "--missed-fill": p.missed ?? (l.second ? shift(t["missed-solid"], -0.26) : "#9E3344") }),
       ...(f.page === "glow" && p.glow && { "--page-glow": p.glow }), ...(blend && { "--page-blend": blendImage(blend) }),
       ...(form.counter && { "--counter": picture("counter") }), ...(form.tip && { "--tip": picture("tip") }),
       ...((f.tick === "picture" || f.tick === "both") && { "--tick-picture": picture("tick") }), ...(f.tick === "picture2" && { "--tick-picture": picture("tick-2") }), ...(f.tick === "both" && { "--tick-picture-2": picture("tick-2") }),

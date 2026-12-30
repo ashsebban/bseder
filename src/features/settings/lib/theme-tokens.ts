@@ -81,6 +81,13 @@ function apart(a: string, b: string) {
   const [[, c1, h1], [, c2, h2]] = [lch(a), lch(b)], turn = (Math.abs(h1 - h2) * 180) / Math.PI;
   return Math.min(c1, c2) < 0.035 ? 0 : Math.min(turn, 360 - turn);
 }
+/** Red and amber mean the same in every theme, so they stay red and amber. But the same red everywhere looks pasted on, so it goes a
+ *  little way toward the theme's own color, at most `most` around the color wheel, and is a little quieter. Only toward rose: the other
+ *  way is orange, and next to gold or green that is brown. */
+function leaning(color: string, toward: string, most: number, quieter: number) {
+  const [light, strength, hue] = lch(color), [, theirs, goal] = lch(toward), turn = Math.atan2(Math.sin(goal - hue), Math.cos(goal - hue));
+  return fromLch([light, strength * quieter, hue + (theirs < 0.035 ? 0 : Math.max(-most, Math.min(-most / 4, turn * 0.5)))]);
+}
 /** A soft background that still looks like its color. */
 function tint(card: string, color: string, dark: boolean, deeper = 0, lively = false) {
   const [light] = lch(card), [, strength, hue] = lch(color);
@@ -124,7 +131,8 @@ export function themeTokens([page, card, primary, first, ink, second]: BaseColor
   const track = mix(card, ink, dark ? 0.22 : 0.13);
   // A pale second color is lovely behind the menu, but a thin bar or a tick in it would vanish, so those are a little stronger.
   const bar = know ? readable(know, [card, track], 2.4, 1.4) : readable(primary, [card, track], 2.4);
-  const solids = { "success-solid": bar, "warning-solid": dark ? "#F5C36E" : "#E08A0B", "missed-solid": dark ? "#F88787" : "#DC2626" };
+  const alert = (plain: string, lean: number, soft: number) => know ? leaning(plain, primary, lean, soft) : plain;
+  const solids = { "success-solid": bar, "warning-solid": alert(dark ? "#F5C36E" : "#E08A0B", 0.14, 0.95), "missed-solid": alert(dark ? "#F88787" : "#DC2626", 0.38, dark ? 0.9 : 0.78) };
   const [success, successSoft] = meaning(solids["success-solid"]);
   const [warning, warningSoft] = meaning(solids["warning-solid"]);
   const [missed, missedSoft] = meaning(solids["missed-solid"]);
