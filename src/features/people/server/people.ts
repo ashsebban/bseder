@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { ApiRouteError } from "@/lib/api-route";
 import { db } from "@/lib/db";
 import { planOwner, readPlan, shareState } from "@/features/shabbos/server/sharing";
+import { MAX_TAGS } from "../lib/tags";
 import { blank, cardOf, directory, savedSchema, type Card, type Directory, type Family, type Person, type Saved } from "../lib/person";
 
 type Tx = Prisma.TransactionClient;
@@ -27,7 +28,7 @@ async function pieces(tx: Tx, userId: string) {
   });
   // A name for this connection that never gives away whose account it is.
   const sharing = shared.people.filter(p => !p.you).map(p => ({ id: "with-" + createHash("sha256").update(`shares:${userId}:${p.id}`).digest("hex").slice(0, 24), account: p.id, name: p.name, avatar: p.avatar }));
-  const onPlans = plans.map(p => ({ endsOn: p.endsOn, guests: readPlan(p.data).meals.flatMap(m => m.guests) }));
+  const onPlans = plans.map(p => ({ endsOn: p.endsOn, guests: readPlan(p.data).meals.flatMap(m => m.host ? [] : m.guests), hosts: readPlan(p.data).meals.flatMap(m => m.host ? [m.host] : []) }));
   return { cards, onPlans, families: families.map((f): Family => ({ id: f.familyId, name: f.name, size: f.size })), people: directory({ cards, learning, sharing, plans: onPlans, today: new Date().toISOString().slice(0, 10) }) };
 }
 export async function load(userId: string): Promise<Directory> {
@@ -53,13 +54,24 @@ export async function save(userId: string, card: Card) {
   }, slow);
 }
 
+/** Puts a tag on people, or takes it off. */
+export async function setTag(userId: string, tag: string, ids: string[], on: boolean) {
+  await db.$transaction(async tx => {
+    await lock(tx, userId);
+    const { cards, people } = await pieces(tx, userId), who = people.filter(p => ids.includes(p.id) && p.tags.includes(tag) !== on);
+    if (cards.length + who.length > MAX_PEOPLE) throw new ApiRouteError("Too many people", 409);
+    if (on && who.some(p => p.tags.length >= MAX_TAGS)) throw new ApiRouteError("Too many tags", 409);
+    for (const p of who) await write(tx, userId, saved(p, { ...p, tags: on ? [...p.tags, tag] : p.tags.filter(t => t !== tag) }));
+  }, slow);
+}
+
 /** Clears everything written about them. Someone you learn or share a plan with stays, because that does. */
 export async function remove(userId: string, personId: string) {
   await db.$transaction(async tx => {
     await lock(tx, userId);
     const { people, onPlans } = await pieces(tx, userId), p = people.find(x => x.id === personId);
     if (!p) return;
-    const ids = new Set([p.id, ...p.also]), on = onPlans.filter(x => x.guests.some(g => ids.has(g.id))).map(x => x.endsOn).sort().at(-1);
+    const ids = new Set([p.id, ...p.also]), on = onPlans.filter(x => [...x.guests, ...x.hosts].some(g => ids.has(g.id))).map(x => x.endsOn).sort().at(-1);
     if (p.learning.length || p.shares) await write(tx, userId, saved(p, blank(p.id, p.name), ""));
     // Their name is still on old meals, so remember not to bring them back from there.
     else if (on) await write(tx, userId, { ...saved(p, blank(p.id, p.name), ""), removed: on });

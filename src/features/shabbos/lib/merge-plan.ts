@@ -20,7 +20,8 @@ export function mergePlans(base: ShabbosPlan, mine: ShabbosPlan, theirs: Shabbos
   const ids = [...new Set([...theirs.meals, ...mine.meals].map(m => m.id))].slice(0, 20);
   const meals: PlanMeal[] = ids.map(id => {
     const [b, m, t] = [base, mine, theirs].map(plan => mealIn(plan, id)) as [PlanMeal, PlanMeal, PlanMeal];
-    return { id, guests: mergeItems(b.guests, m.guests, t.guests, 60), dishes: mergeItems(b.dishes, m.dishes, t.dishes, 40) };
+    const host = JSON.stringify(m.host) === JSON.stringify(b.host) ? t.host : m.host;
+    return { id, ...(host ? { host } : {}), guests: mergeItems(b.guests, m.guests, t.guests, 60), dishes: mergeItems(b.dishes, m.dishes, t.dishes, 40) };
   });
   const named = (list?: string[]) => (list ?? []).map(id => ({ id }));
   const stores = mine.stores && theirs.stores ? mergeItems(named(base.stores), named(mine.stores), named(theirs.stores), 20).map(s => s.id) : mine.stores ?? theirs.stores;
@@ -39,7 +40,7 @@ export function addPlan(family: ShabbosPlan, joining: ShabbosPlan): ShabbosPlan 
     todo: family.todo ? undefined : joining.todo, // their way of getting ready stays as it is
     meals: joining.meals.map(m => {
       const now = mealIn(family, m.id);
-      return { ...m, guests: m.guests.filter(g => isNew(g.name, now.guests.map(x => x.name))), dishes: m.dishes.filter(d => isNew(d.text, now.dishes.map(x => x.text))) };
+      return { ...m, host: now.host || now.guests.length ? undefined : m.host, guests: m.guests.filter(g => isNew(g.name, now.guests.map(x => x.name))), dishes: m.dishes.filter(d => isNew(d.text, now.dishes.map(x => x.text))) };
     }),
     shopping: joining.shopping.filter(i => isNew(i.text, family.shopping.map(x => x.text))),
   }, family);
@@ -47,7 +48,7 @@ export function addPlan(family: ShabbosPlan, joining: ShabbosPlan): ShabbosPlan 
 
 /** What someone else added or changed between two copies, so it can be pointed out. */
 export function changedIds(before: ShabbosPlan, after: ShabbosPlan): string[] {
-  const all = (plan: ShabbosPlan) => new Map([...plan.meals.flatMap(m => [...m.guests, ...m.dishes]), ...plan.shopping, ...(plan.todo ?? [])].map(i => [i.id, JSON.stringify(Object.entries(i).filter(([, v]) => v !== undefined).sort())]));
+  const all = (plan: ShabbosPlan) => new Map([...plan.meals.flatMap(m => [...m.guests, ...m.dishes, ...(m.host ? [m.host] : [])]), ...plan.shopping, ...(plan.todo ?? [])].map(i => [i.id, JSON.stringify(Object.entries(i).filter(([, v]) => v !== undefined).sort())]));
   const old = all(before);
   return [...all(after)].filter(([id, was]) => old.get(id) !== was).map(([id]) => id);
 }
