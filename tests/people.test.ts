@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { allTags, blank, cardSchema, comingText, directory, find, givenTags, groupsOf, named, partyOf, rowTag, savedSchema, setParty, splitHome, tagsOf, visitNote, yourWord, whichOne, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
+import { allTags, blank, cardSchema, comingText, directory, find, givenTags, groupsOf, isHost, named, partyOf, rowTag, savedSchema, setParty, splitHome, tagsOf, visitNote, yourWord, whichOne, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
 import { backOf, choices, householdName, isRelative, isTogether, kindSchema, wordFor, type Gender, type Kind } from "../src/features/people/lib/relations";
 import { guesses, guessesFor, kindTo, YOU } from "../src/features/people/lib/guesses";
 import { GIVEN_TAGS, isGiven, ownTags, spelled, TAG_IDEAS } from "../src/features/people/lib/tags";
@@ -52,6 +52,13 @@ test("eating at theirs makes a host, three times a super host, and someone can b
   assert.deepEqual([often!.hosted, often!.lastHosted, tagsOf(often!), rowTag(often!)], [3, "2026-12-26", ["Super host", "Guest"], "Super host"]);
 });
 
+test("a Rav who hosts can be tagged so before any meal, and Super host goes over Host", () => {
+  const [rav] = list({ cards: [saved("r", "Rabbi Katz", { tags: ["Host", "Rav"] })] });
+  assert.deepEqual([tagsOf(rav!), rowTag(rav!), isHost(rav!)], [["Rav", "Host"], "Rav", true]);
+  assert.deepEqual(tagsOf({ ...rav!, hosted: 3, lastHosted: "2026-12-19" }), ["Rav", "Super host"]);
+  assert.equal(isHost({ ...rav!, last: "2026-12-19" }), false, "someone who comes and hosts starts as coming");
+});
+
 test("where a meal is survives two people changing the plan at once", () => {
   const meal = (more: object) => planSchema.parse({ meals: [{ id: "night-0", guests: [], dishes: [], ...more }], shopping: [] });
   const host = { id: "h", name: "Gold" }, wine = { id: "d", text: "Wine", done: false }, home = meal({}), out = meal({ host });
@@ -70,7 +77,7 @@ test("only people who share a name have a line under it", () => {
 
 test("there are few tags, none is one the app gives, and each has its own icon", () => {
   const ideas = TAG_IDEAS.flatMap(g => g.tags) as string[], icons = readFileSync("src/features/people/components/tag-icon.tsx", "utf8");
-  assert.ok(ideas.length <= 10, "anything else, people type themselves");
+  assert.ok(ideas.length <= 12, "anything else, people type themselves");
   assert.deepEqual(ideas.filter(isGiven), []);
   for (const t of [...ideas, ...GIVEN_TAGS]) assert.ok(icons.includes(`${/^[A-Z][a-z]+$/.test(t) ? t : `"${t}"`}: `), `${t} has no icon`);
   assert.deepEqual(ownTags(["Poker", "Friend", "Chavrusa", "Poker"]), ["Poker"]);
