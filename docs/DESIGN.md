@@ -51,7 +51,8 @@ Every page follows these, so that learning one teaches you the rest.
 - Days: `dayText`. Times: `formatClockTime`, or `formatTimeInZone` for a zman. Always "4:19pm".
 - One filled `bg-brand` button for each thing being asked. Others are `secondary` or plain.
 - Sheets: `ResponsiveDialog`. While a phone's keyboard is open, its footer scrolls with the rest and it keeps the box being typed in
-  in view. Put `data-keep-together` around boxes that are filled in together. The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
+  in view. A form with more than a few boxes to type in is a page instead, such as New recipe: phones handle typing
+  better there. The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
 - Anything you tap is at least 44px tall on a phone (`min-h-11`).
 
 ## Colors
