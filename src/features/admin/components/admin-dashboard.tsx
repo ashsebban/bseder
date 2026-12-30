@@ -12,6 +12,7 @@ import type { Range } from "@/features/usage/lib/summary";
 import type { UsageReport } from "@/features/usage/server/report";
 import { cn } from "@/lib/cn";
 import { REVIEWS } from "../content/reviews";
+import { openBuilder } from "../lib/builder-open";
 import { TODOS } from "../content/todos";
 import { usePlace } from "../hooks/use-place";
 import { AdminChecklist, type SavedTodo } from "./admin-checklist";
@@ -96,7 +97,7 @@ export function AdminDashboard({ usage, people, log, todos, messages: loaded, qu
           ))}
           <section aria-label="Design">
             <h2 className="mb-1.5 px-1 text-sm font-semibold text-text-muted">Design</h2>
-            <div className="rounded-2xl border border-line bg-surface px-4"><SettingsLink label="Theme lab" icon={Palette} href="/admin/themes" /></div>
+            <div className="rounded-2xl border border-line bg-surface px-4"><SettingsLink label="Theme builder" icon={Palette} onClick={openBuilder} /></div>
           </section>
         </nav>
         <main className="order-1 min-w-0 max-w-3xl lg:order-2">

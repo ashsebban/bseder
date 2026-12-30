@@ -153,7 +153,7 @@ test("a chavrusa in Jerusalem joins, both stay in step, and it ends in a siyum",
   assert.equal((await act(asher.page, { action: "answer", id, sessionId: next.id, yes: true })).status, 403, "he can't answer himself");
   assert.equal((await db.chavrusaSession.findUniqueOrThrow({ where: { id: next.id } })).time, "20:00", "nothing moves yet");
   await dovid.page.goto(BASE + "/chavrusas");
-  await dovid.page.getByRole("button", { name: "User menu" }).getByText("Someone is waiting for your answer").waitFor({ state: "attached" });
+  await dovid.page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("button", { name: /^More/ }).getByText("Someone is waiting for your answer").waitFor({ state: "attached" });
   await dovid.page.getByRole("button", { name: /Asked to move a session/ }).click();
   await dovid.page.getByRole("button", { name: "That works" }).click();
   await until(async () => (await db.chavrusaSession.findUniqueOrThrow({ where: { id: next.id } })).time === "21:30", "it moved");

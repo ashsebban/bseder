@@ -1,6 +1,8 @@
 // Everything a theme can choose from. A theme is a palette, one layout and a few finishes, so to try another look you change one
 // word in its form. If two themes would want something, it belongs here. Nothing here names a theme.
 
+import type { Blend } from "./define";
+
 /** Where the palette's colors go. Any palette works in any layout: a test tries all of them. */
 export const LAYOUTS = {
   1: "One color. The main color does everything.",
@@ -68,12 +70,15 @@ export const PARTS = Object.keys(FINISHES) as (keyof typeof FINISHES)[];
 export const plain = (part: keyof typeof FINISHES) => Object.keys(FINISHES[part])[0]!;
 
 /** A design somebody is trying out: a layout and finishes that differ from the theme's own. */
-export type TryOut = Finishes & { layout?: Layout };
+export type TryOut = Finishes & { layout?: Layout; /** Behind the page, by day and by night. `false` is none, for a theme that has one. */ blend?: { light?: Blend | false; dark?: Blend | false } };
+const isBlend = (v: unknown): v is Blend => Array.isArray(v) && (v.length === 2 || v.length === 3) && v.every(c => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c));
 /** Only what is still on the menu. What was saved on a phone can be older than the menu. */
 export function onMenu(saved: unknown): TryOut | undefined {
   if (!saved || typeof saved !== "object") return undefined;
   const from = saved as Record<string, unknown>, out: Record<string, unknown> = {};
   if (Object.hasOwn(LAYOUTS, String(from.layout))) out.layout = Number(from.layout);
   for (const part of PARTS) if (typeof from[part] === "string" && Object.hasOwn(FINISHES[part], from[part])) out[part] = from[part];
+  const blend = Object.fromEntries((["light", "dark"] as const).flatMap(mode => { const v = (from.blend as Record<string, unknown> | undefined)?.[mode]; return v === false || isBlend(v) ? [[mode, v]] : []; }));
+  if (Object.keys(blend).length) out.blend = blend;
   return Object.keys(out).length ? (out as TryOut) : undefined;
 }

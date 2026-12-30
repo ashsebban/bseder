@@ -49,7 +49,7 @@ async function signedIn({ isAdmin = false, gender }) {
 async function openFromMenu(page) {
   const bar = page.getByRole("navigation", { name: "Mobile navigation" });
   await page.waitForLoadState("networkidle"); // the bar settles once it knows who this is
-  if (!(await bar.getByRole("link", { name: "Mikvahs" }).count())) await page.getByRole("button", { name: "User menu" }).click();
+  if (!(await bar.getByRole("link", { name: "Mikvahs" }).count())) await bar.getByRole("button", { name: /^More/ }).click();
   await page.getByRole("link", { name: "Mikvahs" }).last().click();
   await page.waitForURL(/\/mikvahs/);
 }

@@ -6,8 +6,9 @@ Every page follows these, so that learning one teaches you the rest.
 
 - One slim bar at the top says **where you are**, with the control you'd need while scrolling. Use
   `PageBar` (`src/components/ui/page-bar.tsx`), and `pageBar` on `AppNav` so the logo scrolls away.
-- The four tabs at the bottom always stay. People choose their own in Settings; pages left out go in the menu under the
-  profile picture. A new page goes in `src/lib/nav-tabs.ts`, and both menus and the setting follow.
+- The menu at the bottom always stays: four pages, and **More** for the rest. Everyone has one list of pages, and the first four
+  are the menu, so arranging it can't lose a page. It is arranged in one place, `more-sheet.tsx`, which opens from More, from
+  Settings, and by holding the menu. A new page goes in `src/lib/nav-tabs.ts` and starts under More.
 - Everything else scrolls. The exception is a calendar **day** on phones: its timeline fills the screen and scrolls by itself,
   opening at the current time. Goals, zmanim, the quote and notes are one row of small buttons above it, each opening a
   sheet. A new daily extra goes in that row (`day-tools.tsx`), never in a box above the timeline.
@@ -37,7 +38,9 @@ Every page follows these, so that learning one teaches you the rest.
 ## Look
 
 - The header picture stays clear. The logo, the light and dark button and the profile picture are the only things on it on a
-  phone. Anything else, such as Admin, goes in the menu under the profile picture.
+  phone. The menu under the profile picture is for the account: Settings, Admin, Sign out. Pages are never in it.
+- Holding is a shortcut nobody can see (`useHold`), so there is always another way. Holding the header picture opens the themes,
+  which are in Settings too. Holding the light and dark button does the same, and opens the theme builder for an admin.
 - Page title: `text-xl font-bold`, `md:text-2xl`. Section title: `text-sm` or `text-base`, bold.
 - Nothing smaller than 11px. 11px is for labels in tight grids; text people read is `text-sm` or more.
 - Corners: `rounded-lg` for things you tap or type in, `rounded-2xl` for cards and sheets,
@@ -96,10 +99,13 @@ dark: { … },
 ```
 
 - **Don't like how a theme looks?** Change its `layout` number, or one finish. Every palette can be read in every layout.
-- **Try it first:** Admin, then Theme lab, shows any theme in any layout and finish, on your own device only. "Copy this design"
-  gives the line for its form.
+- **Try it first:** the theme builder, for admins, shows any theme in any layout and finish over the real app, on their own device
+  only. Hold the light and dark button, or open it from Admin. "Copy design" gives the line for its form.
 - **Want something that isn't on the menu?** Add it to `menu.ts` and `finishes.css`, using the palette's colors, so every theme
   can have it. A theme's own `theme.css` only draws its header picture. It can't style a button, bar, card or checkmark.
+- **A blended page:** `blend: ["#A8E8E9", "#E6D9FA", "#F5D6EB"]` in the palette for day or night fades two or three colors into
+  each other behind the whole page, as in Galaxy by day. It is off unless a theme has one. Cards stay solid, and words that sit
+  right on the page get darker or lighter until they read on every shade of it, which a test checks.
 - **Pictures are choices too:** `counter: true` shows `counter.svg`, ten little pictures that fill in over the week. `tip: true`
   puts `tip.svg` at the end of progress bars. `bar: "picture"` repeats `bar-light.svg` and `bar-dark.svg` along them.
 - Progress bars are always `ProgressBar` from `src/components/ui`, so a theme's bar shows everywhere.
