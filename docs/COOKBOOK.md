@@ -1,6 +1,6 @@
 # The cookbook
 
-Two places: **My kitchen**, where someone's own recipes and cookbooks are, and later **Browse**, where people publish theirs. Built in small
+Two places: **My kitchen**, with what someone wrote, starred or put in a cookbook of theirs, and **Browse**, with what others made. For now that is Beseder's own recipes, and later what people publish. Built in small
 steps. Each one works by itself, and nothing is built before a page needs it.
 
 ## What is saved
@@ -20,14 +20,19 @@ steps. Each one works by itself, and nothing is built before a page needs it.
 - Sections and groups, such as Mains and Chicken, aren't saved. `lib/sections.ts` works them out from the course, the name and the
   ingredients, so a better rule fixes every recipe at once.
 
-- Beseder's own recipes are in `content/starter.ts`, in our own words, and everybody has them. They come after a person's own in every row. Change
-  the words of one freely, but keep its id: stars and people's cookbooks point to it.
+- Beseder's own recipes are in `content/starter.ts`, in our own words, and everybody has them. They are in Browse, and in the kitchen
+  of whoever starred one or put it in a cookbook. Change the words of one freely, but keep its id: stars and people's cookbooks point to it.
+
+- Finding is the same everywhere: `components/finder.tsx`, with `lib/find.ts` behind it. Words, or narrowing down from meat to mains to chicken, or
+  both. A new place with dishes in it uses `Narrow`, not filters of its own.
+
+- A dish has no photo yet, so `lib/picture.ts` picks a drawing from `public/dishes` by its name. A new drawing is an SVG there, 200 by 160, and a
+  line in that file. The tests check that each one exists and is used.
 
 ## Steps
 
 1. **Done:** groups, `basedOn`, and a kashrus check that reads the name.
-2. **Done:** My kitchen has a row for each section, a page for a section with its groups, and search on a page of its own. The cards are plain on
-   purpose: how they look comes last.
+2. **Done:** My kitchen has a row for each section, a page for a section with its groups, and search on a page of its own. Browse is there too, with only Beseder's own recipes in it so far.
 3. Browse, free only. It needs: a third `seenBy` for everyone, pages of results from the database instead of all at once (so title, course and
    kind become columns), Report, and hiding for admins.
 4. Selling. It needs: prices, purchases, payouts to chefs, refunds and terms. Someone who bought a cookbook sees its recipes through `visible`.
