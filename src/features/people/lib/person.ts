@@ -76,7 +76,7 @@ export interface Person extends Card {
   link: string;
   /** You both said yes to knowing each other here. */
   connected: boolean;
-  /** You sent them a link they haven't used yet. */
+  /** You sent them a link they haven't used, or offered them their family and they haven't answered. */
   invited: boolean;
   /** The last day of the last Shabbos they were on a meal for, and of the next one. */
   last: string;

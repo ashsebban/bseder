@@ -36,9 +36,7 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
       <PageHeader title={p.name} back={back}><Button size="sm" variant="ghost" aria-label={`Edit ${p.name}`} onClick={onEdit}><Pencil className="h-5 w-5" aria-hidden="true" /></Button></PageHeader>
       <div className="flex items-center gap-4">
         <Face person={p} size="xl" className="!h-20 !w-20 !text-2xl" />
-        <div className="min-w-0 flex-1">{p.connected || !p.joined
-          ? <button type="button" onClick={() => setSheet("connect")} className="-my-1.5 min-h-11 rounded-lg text-sm font-semibold text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{p.connected ? "Connected" : p.invited ? "Invited to Beseder" : "Invite to Beseder"}</button>
-          : <p className="text-sm text-text-muted">On Beseder with you</p>}
+        <div className="min-w-0 flex-1"><button type="button" onClick={() => setSheet("connect")} className="-my-1.5 min-h-11 rounded-lg text-sm font-semibold text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{p.connected ? "Connected" : p.joined ? "On Beseder with you" : p.invited ? "Invited to Beseder" : "Invite to Beseder"}</button>
           <button type="button" aria-label={`Tags: ${tags.join(", ") || "none"}`} onClick={() => setSheet("tags")} className="-ml-1 mt-1 flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
             {tags.map(t => <Tag key={t} className="text-text">{t}</Tag>)}
             <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-line-strong px-2.5 py-1 text-xs font-semibold text-brand"><Plus className="h-3.5 w-3.5" aria-hidden="true" />Tag</span>

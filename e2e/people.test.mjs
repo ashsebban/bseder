@@ -404,3 +404,29 @@ test("someone who already has a family down keeps it, and a cancelled invite is 
   const his = await people(aaron.page);
   assert.deepEqual(his.map(p => [p.name, p.toYou, p.notes]), [["Asher", "", ""], ["Ella", "spouse", "My own words"], ["Julia", "parent", ""]], "one Ella, with his words");
 });
+
+test("a wife who already shares the plan gets the whole family, with blank cards to fill in herself", { timeout: 120000 }, async () => {
+  const asher = await signedIn("Asher"), mali = await signedIn("Mali");
+  await db.shabbosShare.create({ data: { ownerId: asher.user.id, memberId: mali.user.id } });
+  const wife = (await people(asher.page))[0].id, tie = (of, id, name, kind, gender, together = false) => ({ ...(of ? { of } : {}), who: { id, name }, kind, gender, together });
+  await call(asher.page, "/api/people", { action: "relate", ties: [tie("", wife, "Mali", "spouse", "f"), tie(wife, "d", "Tatty Klein", "parent", "m"), tie(wife, "s", "Shana Abrams", "sibling", "f"), tie("s", "d", "Tatty Klein", "parent", "m"), tie("s", "h", "Shmuli Abrams", "spouse", "m", true), tie("", "a", "Aaron Sebban", "sibling", "m")] });
+  await call(asher.page, "/api/people", { action: "kids", id: "s", count: 2 });
+  await call(asher.page, "/api/people", { action: "save", card: card("d", "Tatty Klein", { phone: "5550009", notes: "Private words" }) });
+  await asher.page.goto(BASE + "/people?who=" + wife);
+  await asher.page.getByRole("button", { name: "On Beseder with you" }).click();
+  await asher.page.getByRole("button", { name: "Offer it" }).click();
+  await asher.page.getByRole("heading", { name: "Mali is on Beseder" }).waitFor({ state: "detached" });
+
+  await mali.page.goto(BASE + "/people");
+  await mali.page.getByRole("button", { name: "Show me" }).click();
+  await mali.page.getByRole("button", { name: "Asher: Husband" }).waitFor();
+  await mali.page.getByRole("button", { name: "Shmuli Abrams: Brother-in-law" }).waitFor();
+  await mali.page.getByRole("button", { name: "Yes, keep them all" }).click();
+  await mali.page.getByRole("heading", { name: "Is this your family?" }).waitFor({ state: "detached" });
+  const { people: hers, families } = (await call(mali.page, "/api/people")).body, by = name => hers.find(p => p.name === name);
+  assert.deepEqual(hers.map(p => [p.name, p.toYou, p.kinToYou]), [["Aaron Sebban", "", "siblinginlaw"], ["Asher", "spouse", ""], ["Shana Abrams", "sibling", ""], ["Shmuli Abrams", "", "siblinginlaw"], ["Tatty Klein", "parent", ""]]);
+  assert.deepEqual([by("Shana Abrams").relations.length, by("Shana Abrams").family === by("Shmuli Abrams").family, families.map(f => f.size)], [2, true, [4]], "her sister's card knows her husband, her father and two kids");
+  assert.deepEqual([by("Tatty Klein").phone, by("Tatty Klein").notes, JSON.stringify(hers).includes("5550009")], ["", "", false]);
+  await call(mali.page, "/api/people", { action: "save", card: { ...card(by("Tatty Klein").id, "Tatty Klein"), notes: "Her own words" } });
+  assert.equal(JSON.stringify(await people(asher.page)).includes("Her own words"), false);
+});

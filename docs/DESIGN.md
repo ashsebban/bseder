@@ -65,7 +65,7 @@ Every page follows these, so that learning one teaches you the rest.
   definition, such as in-laws, aunts and cousins, just shows (`kinOf`) and is never saved. What is only likely (my brother's mother is my mother) is offered in
   `GuessSheet`, ticked, and never saved without a tap. Where it could be a stepparent, it asks.
 - Connecting (`people/server/connect.ts`) is two people who each said yes, from an invite made on someone's card. It lets nobody read anything. The invite can
-  offer their close family (`offerFor`), names and relations only, seen first by whoever sends it and shown to them only if they ask.
+  offer their close family, or the whole family for a husband or wife (`offerFor`), names and relations only, seen first by whoever sends it and shown to them only if they ask.
 - A swipe to the left on someone in People shows Call, Shabbos and Remove (`components/ui/swipe.tsx`). It is only a shortcut: all of it is on their card too. Guests are chosen by household: one row brings everyone, and under it is who of them is coming.
 - A person looks the same on every page: `Face`, with the picture and name from their card. Only your own picture, and accounts in Admin, use `Avatar`.
   Everyone keeps one color, from their name. How many come with them is the small number on the face.

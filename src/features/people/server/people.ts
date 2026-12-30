@@ -43,7 +43,7 @@ export async function pieces(tx: Tx, userId: string) {
 export async function load(userId: string): Promise<Directory> {
   const [{ people, families, onPlans }, shared] = await Promise.all([pieces(db, userId), shareState(userId)]);
   const [offer, invited] = await Promise.all([offerTo(userId), waiting(userId)]);
-  for (const p of people) p.invited = invited.has(p.id) && !p.joined;
+  for (const p of people) p.invited = invited.has(p.id);
   const guests = new Set(onPlans.flatMap(p => p.guests.map(g => g.id)));
   // A guest you both feed: what either of you wrote that they can't eat, and nothing else from the card.
   for (const other of guests.size ? shared.people.filter(p => !p.you) : []) for (const theirs of (await pieces(db, other.id)).people) {

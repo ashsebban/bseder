@@ -8,15 +8,13 @@ import { Button } from "@/components/ui/button";
 import type { DirectoryState } from "../lib/api";
 import { guesses, guessesFor, keyOf, kindTo, YOU } from "../lib/guesses";
 import { kindToYou, membersOf, unnamed, yourWord, type Person } from "../lib/person";
-import { firstName, kidsText, wordFor, type Gender, type Kind } from "../lib/relations";
+import { CLOSEST, ORDER, firstName, kidsText, wordFor, type Gender, type Kind } from "../lib/relations";
 import { GuessSheet } from "./guess-sheet";
 import { PeoplePicker } from "./people-picker";
 import { AddCircle, KidsFace, PersonRow } from "./person-row";
 import { RelationSheet } from "./relation-sheet";
 import { Stepper } from "./stepper";
 
-/** The closest first. From the in-laws on, it is the wider family. */
-const ORDER: readonly Kind[] = ["spouse", "parent", "stepparent", "sibling", "stepsibling", "child", "stepchild", "parentinlaw", "siblinginlaw", "childinlaw", "inlaw", "grandparent", "grandchild", "uncle", "cousin", "nephew"], CLOSEST = 7;
 
 type Who = Pick<Person, "id" | "name" | "gender">;
 type Open = { sheet: "you" | "add" | "choose" } | { sheet: "means"; ids: string[] } | { sheet: "word"; who: Who; now?: { kind: Kind | null; together: boolean } };
