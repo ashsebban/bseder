@@ -141,6 +141,7 @@ function Sunset({ id }: { id: string }) {
       <radialGradient id={`${id}-glow`}><stop stopColor="var(--light-2)" stopOpacity=".55" /><stop offset="1" stopColor="var(--light-2)" stopOpacity="0" /></radialGradient><clipPath id={`${id}-in`}><path d={SUNSET_BET} /></clipPath>
     </defs>
     {/* Night, with stars. The dawn climbs out from behind the hills, the sun comes up red and turns gold, and the hills light up. */}
+    <rect className="logo-dark-hills" width="200" height="200" fill="var(--near-2)" />
     <g className="logo-stars" fill="#fff">{STARS.map(([x, y, r], i) => <circle key={i} className="logo-twinkle" style={wait(i * 130)} cx={x} cy={y} r={r} />)}</g>
     <Shadow d={SUNSET_BET} id={id} color="#05021A" opacity={0.5} />
     <g className="logo-rays" stroke="var(--light-1)" strokeWidth="3.4" strokeLinecap="round" style={around(64, 100.5)}>{Array.from({ length: 12 }, (_, i) => <path key={i} d="M64 79V71" transform={`rotate(${i * 30} 64 100.5)`} />)}</g>
@@ -188,7 +189,7 @@ export function LogoDrawing({ logo, play = false, className, palette }: { logo: 
         <Shade id={`${id}-tile`} colors={TILES[logo] ?? ["var(--tile-1)", "var(--tile-2)"]} /><clipPath id={`${id}-shape`}><path d={TILE} /></clipPath>
         <filter id={`${id}-blur`} x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="3.6" /></filter>
       </defs>
-      <g clipPath={`url(#${id}-shape)`}><rect width="200" height="200" fill={`url(#${id}-tile)`} /><Drawing id={id} /></g>
+      <g clipPath={`url(#${id}-shape)`}><rect width="200" height="200" fill={`url(#${id}-tile)`} /><Drawing id={id} /><path d={TILE} fill="none" stroke="var(--edge)" strokeWidth="4" /></g>
     </svg>
   );
 }
