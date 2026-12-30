@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Lock } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card as Box } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
@@ -10,6 +9,7 @@ import { Select } from "@/components/ui/select";
 import { todayIso } from "@/lib/date";
 import { thumbnail } from "../lib/api";
 import { cardOf, STATUSES, type Card, type Person } from "../lib/person";
+import { Face } from "./face";
 import { TagPicker } from "./tag-picker";
 
 const field = "mt-1 block min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-base font-normal text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand";
@@ -39,7 +39,7 @@ export function PersonForm({ person, usedTags, onSave, onRemove, onClose }: Prop
       {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
       <Box className="space-y-4 p-4">
         <div className="flex items-center gap-4">
-          <span aria-hidden="true"><Avatar name={card.name} imageUrl={card.photo || person.avatar} size="lg" /></span>
+          <Face person={{ name: card.name || person.name, photo: card.photo, avatar: person.avatar }} size="lg" />
           <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg text-sm font-semibold text-brand focus-within:ring-2 focus-within:ring-brand">
             {card.photo ? "Change photo" : "Add a photo"}
             <input type="file" className="sr-only" accept="image/*" disabled={busy} onChange={async e => {

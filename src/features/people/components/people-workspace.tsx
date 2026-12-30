@@ -11,12 +11,12 @@ import { useUndo } from "@/components/ui/toast";
 import { useCalendarPreferences } from "@/features/settings/hooks/use-calendar-preferences";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { nextPlan } from "@/features/shabbos/lib/coming";
-import { dayText } from "@/lib/date";
 import { useDirectory } from "../lib/api";
-import { allTags, blank, cardOf, comingText, find, membersOf, named, tagsOf, type Card as Written, type Directory, type Person } from "../lib/person";
+import { aboutText, allTags, blank, cardOf, find, membersOf, named, tagsOf, type Card as Written, type Person } from "../lib/person";
 import { Face } from "./face";
 import { PersonForm } from "./person-form";
 import { PersonView } from "./person-view";
+import { PersonRow } from "./person-row";
 import { TagPicker } from "./tag-picker";
 
 /** In the address, so Back and reloading work. A chavrusa or a meal can lead here too. */
@@ -77,35 +77,20 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
         ? <Card className="flex items-center justify-between gap-3 p-4 text-sm text-text"><p>Your people didn’t load.</p><Button size="sm" variant="secondary" onClick={directory.load}>Try again</Button></Card>
         : <p role="status" className="py-6 text-sm text-text-muted">Loading…</p>) : !people.length ? (
         <div className="space-y-5 px-2 py-8 text-center">
-          <div className="flex justify-center -space-x-3">{["Dovid Katz", "Miriam Levy", "Sam Gold"].map(name => <span key={name}><Face person={{ name, photo: "", avatar: null, joined: false }} size="lg" /></span>)}</div>
+          <div className="flex justify-center -space-x-3">{["Dovid Katz", "Miriam Levy", "Sam Gold"].map(name => <span key={name} className="rounded-full border-2 border-canvas"><Face person={{ name }} size="lg" /></span>)}</div>
           <div className="space-y-2"><h2 className="text-2xl font-bold text-text">Everyone in your life, in one place</h2>
             <p className="mx-auto max-w-sm text-base text-text-muted">Chavrusas, Shabbos guests and whoever you share a plan with show up here by themselves. Add anyone else, and keep their allergies, family and notes. Only you see it.</p></div>
           <Button className="w-full max-w-xs" onClick={() => setAdding(true)}>Add someone</Button>
         </div>
       ) : <>
-        <label className="flex min-h-12 items-center gap-2 rounded-lg border border-line bg-surface px-3 focus-within:ring-2 focus-within:ring-brand"><Search className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
-          <input type="search" aria-label="Search people" placeholder="Name, tag or note" value={words} onChange={e => setWords(e.target.value)} className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-text placeholder:text-text-muted focus:outline-none" /></label>
+        <label className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3 focus-within:ring-2 focus-within:ring-brand"><Search className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
+          <input data-line type="search" aria-label="Search people" placeholder="Name, tag or note" value={words} onChange={e => setWords(e.target.value)} className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-text placeholder:text-text-muted focus:outline-none" /></label>
         {tags.length > 0 && <Chips label="Which people" value={tag} onChange={setTag} options={[{ value: "", label: "Everyone", count: people.length }, ...tags.map(t => ({ value: t.tag, label: t.tag, count: t.count }))]} />}
-        {shown.length ? <Card><ul className="divide-y divide-line/60">{shown.map(p => <li key={p.id}><Row p={p} directory={{ people, families }} thisWeek={plan?.date} onOpen={() => go({ who: p.id })} /></li>)}</ul></Card>
+        {shown.length ? <Card><ul className="px-4">{shown.map(p => <PersonRow key={p.id} person={p} about={aboutText(p, plan?.date)} onClick={() => go({ who: p.id })} end={p.allergies && <span className="shrink-0 rounded-full bg-destructive-soft px-2 py-0.5 text-xs font-semibold text-destructive">Allergies</span>} />)}</ul></Card>
           : <p className="py-4 text-sm text-text-muted">Nobody matches that.</p>}
       </>}
       {isAdding && <NewPerson people={people ?? []} usedTags={ownTags} onClose={() => setAdding(false)} onOpen={id => { setAdding(false); go({ who: id }); }} onSave={async card => !!await change({ action: "save", card })} />}
     </div>
-  );
-}
-
-function Row({ p, directory, thisWeek, onOpen }: { p: Person; directory: Directory; thisWeek?: string; onOpen: () => void }) {
-  const family = directory.families.find(f => f.id === p.family), learning = p.learning.find(l => !l.finished), came = [p.last, p.visited].sort().at(-1);
-  const doing = [learning && `Learning ${learning.subject}`, p.coming && `Coming ${comingText(p.coming, thisWeek)}`].filter(Boolean).join(" · ");
-  const quiet = [p.shares && "Shares your plan", family && family.size > 1 && `${family.name}, ${family.size}`, ...p.tags, !doing && !p.tags.length && came && `Last came ${dayText(came, "brief")}`].filter(Boolean).join(" · ");
-  return (
-    <button type="button" onClick={onOpen} className="flex min-h-16 w-full items-center gap-3 rounded-2xl px-4 py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
-      <Face person={p} />
-      <span className="min-w-0 flex-1"><span className="block break-words text-base font-bold leading-snug text-text">{p.name}</span>
-        {doing && <span className="block break-words text-sm font-semibold text-info">{doing}</span>}
-        {quiet && <span className="block truncate text-sm text-text-muted">{quiet}</span>}</span>
-      {p.allergies && <span className="shrink-0 rounded-full bg-destructive-soft px-2 py-0.5 text-xs font-semibold text-destructive">Allergies</span>}
-    </button>
   );
 }
 

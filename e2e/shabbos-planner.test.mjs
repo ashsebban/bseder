@@ -46,8 +46,10 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   await page.getByRole("button", { name: /Copy last time/ }).click();
   await page.getByText("Potato kugel").waitFor();
   assert.equal(await page.getByText("Old Guest").count(), 0);
-  await page.getByLabel("Add a guest").fill("Rivky");
+  await page.getByRole("button", { name: "Add guests" }).click();
+  await page.getByLabel("Search people").fill("Rivky");
   await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Done, 1 guest" }).click();
   await page.getByRole("button", { name: "Rivky", exact: true }).click();
   await page.getByRole("button", { name: "One more" }).click();
   await page.getByRole("button", { name: "Open Rivky’s card" }).click();
@@ -100,7 +102,7 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   await page.getByRole("button", { name: "Add Grape juice" }).click();
   await page.getByRole("checkbox", { name: "Grape juice" }).waitFor({ state: "attached" });
   await page.goto(BASE + "/shabbos?show=meals");
-  for (const text of ["Rivky +1", "Chicken soup", "Potato kugel"]) await page.getByText(text, { exact: true }).waitFor();
+  for (const text of ["Rivky", "Chicken soup", "Potato kugel"]) await page.getByText(text, { exact: true }).waitFor();
   await page.getByRole("button", { name: "Rivky and 1 more, has allergies" }).click();
   await page.getByText("Allergies: Peanuts").waitFor();
 });
@@ -132,7 +134,9 @@ test("men can plan too", { timeout: 60000 }, async () => {
   const { page, user } = await signedIn({ gender: "male" });
   await page.goto(BASE + "/shabbos");
   await open(page, "Meals");
-  await page.getByLabel("Add a guest").fill("Dovid");
+  await page.getByRole("button", { name: "Add guests" }).click();
+  await page.getByLabel("Search people").fill("Dovid");
   await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Done, 1 guest" }).click();
   await until(async () => JSON.stringify(await saved(user.id) ?? "").includes("Dovid"));
 });

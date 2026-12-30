@@ -110,6 +110,11 @@ export function comingText(day: string, thisWeek?: string): string {
 export function givenTags(p: Pick<Person, "shares" | "learning" | "last" | "coming" | "visited">): string[] {
   return [p.shares ? "Shares your plan" : "", p.learning.some(l => !l.finished) ? "Chavrusa" : p.learning.length ? "Past chavrusa" : "", p.last || p.coming || p.visited ? "Shabbos guest" : ""].filter(Boolean);
 }
+/** The one thing worth saying under a name: what you do together now, and if nothing, how you know them. */
+export function aboutText(p: Person, thisWeek?: string): string {
+  const learning = p.learning.find(l => !l.finished), came = [p.last, p.visited].sort().at(-1);
+  return learning ? `Learning ${learning.subject}` : p.coming ? `Coming ${comingText(p.coming, thisWeek)}` : p.shares ? "Shares your plan" : p.tags[0] ?? (came ? `Last came ${dayText(came, "brief")}` : "");
+}
 export const tagsOf = (p: Person) => [...new Set([...givenTags(p), ...p.tags])];
 /** Every tag in use and how many have it: the app's own first, then theirs by name. */
 export function allTags(people: readonly Person[]): { tag: string; count: number }[] {

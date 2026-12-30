@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
 import { formatClockTime } from "@/features/calendar/lib/time-format";
 import { Face } from "@/features/people/components/face";
+import { PeoplePicker } from "@/features/people/components/people-picker";
 import { useDirectory } from "@/features/people/lib/api";
 import { TriColorProgressBar } from "@/features/goals/components/tri-color-progress-bar";
 import type { CalendarTimeFormat } from "@/features/settings/types/calendar-preferences";
@@ -31,6 +32,8 @@ export function ChavrusasWorkspace({ timeFormat }: { timeFormat: CalendarTimeFor
   /** Set when they came from someone's card in People. */
   const [personId, setPersonId] = useState<string | null>(null);
   const directory = useDirectory(adding), person = directory.people?.find(p => p.id === personId);
+  /** Who the new chavrusa is with: someone from People, or a name that was just typed. */
+  const [newName, setNewName] = useState(""), stop = () => { setAdding(false); setPersonId(null); setNewName(""); };
   const acting = useRef(0);
   const refresh = useCallback(() => {
     const started = acting.current;
@@ -92,7 +95,9 @@ export function ChavrusasWorkspace({ timeFormat }: { timeFormat: CalendarTimeFor
         {rest.length > 0 && <Card><ul className="divide-y divide-line/60">{rest.map(c => <li key={c.id}><Row c={c} today={now.date} timeFormat={timeFormat} onOpen={() => show(c.id)} /></li>)}</ul></Card>}
         {finished.length > 0 && <section aria-labelledby="finished" className="space-y-3 pt-2"><h2 id="finished" className="text-base font-bold text-text">Finished together</h2><Shelf finished={finished} onOpen={show} /></section>}
       </>}
-      {adding && (!personId || directory.people || directory.failed) && <ChavrusaForm with={person} people={directory.people} onClose={() => { setAdding(false); setPersonId(null); }} onSave={async (details, person) => !!await change({ action: "create", zone: myZone(), details, ...(person ? { person } : {}) })} />}
+      {adding && (person || newName
+        ? <ChavrusaForm key={person?.id ?? newName} who={person ?? { name: newName }} onChange={() => { setPersonId(null); setNewName(""); }} onClose={stop} onSave={async details => !!await change({ action: "create", zone: myZone(), details, ...(person ? { person: person.id } : {}) })} />
+        : (!personId || directory.people || directory.failed) && <PeoplePicker title="Who are you learning with?" people={directory.people} failed={directory.failed} onRetry={directory.load} onClose={stop} onPick={p => setPersonId(p.id)} onNew={setNewName} />)}
     </div>
   );
 }

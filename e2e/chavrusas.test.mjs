@@ -48,7 +48,8 @@ test("setting up a chavrusa puts it on the calendar and in goals, and it can be 
   const { page, user } = await signedIn("Asher", zone);
   await page.goto(BASE + "/chavrusas");
   await page.getByRole("button", { name: "Set up a chavrusa" }).click();
-  await page.getByLabel("Learning with").fill("Dovid");
+  await page.getByLabel("Search people").fill("Dovid");
+  await page.getByRole("button", { name: /^Add Dovid/ }).click();
   await page.getByLabel("Type of learning").selectOption("Talmud Bavli");
   await page.getByLabel("Learning", { exact: true }).selectOption("Makkos");
   await page.getByLabel("Pace", { exact: true }).selectOption("amount");
@@ -102,7 +103,8 @@ test("just learning together has nothing to finish, and can become something to 
   const { page, user } = await signedIn("Asher", zone);
   await page.goto(BASE + "/chavrusas");
   await page.getByRole("button", { name: "Set up a chavrusa" }).click();
-  await page.getByLabel("Learning with").fill("Dovid");
+  await page.getByLabel("Search people").fill("Dovid");
+  await page.getByRole("button", { name: /^Add Dovid/ }).click();
   await page.getByRole("button", { name: "Tue", exact: true }).click();
   await page.getByRole("button", { name: "Set it up" }).click();
   await page.getByRole("button", { name: /^Dovid Learning/ }).click();
@@ -196,7 +198,8 @@ test("Discover opens custom learning and weekly attendance stays separate from s
   await page.getByRole("button", { name: "Add Mishnah Yomis" }).click();
   await until(async () => await db.goal.count({ where: { userId: user.id, programKey: "mishnaYomi" } }), "saved the learning cycle");
   await page.getByRole("link", { name: /Set up a chavrusa/ }).click();
-  await page.getByLabel("Learning with").fill("Levi");
+  await page.getByLabel("Search people").fill("Levi");
+  await page.getByRole("button", { name: /^Add Levi/ }).click();
   await page.getByLabel("Type of learning").selectOption("custom");
   await page.getByLabel("Sefer or topic").fill("My sefer");
   await page.getByLabel("Counted in", { exact: true }).selectOption("siman");
@@ -233,6 +236,8 @@ test("in a sheet, the box being typed in stays above a phone's keyboard", { time
   });
   await page.goto(BASE + "/chavrusas");
   await page.getByRole("button", { name: "Set up a chavrusa" }).click();
+  await page.getByLabel("Search people").fill("Dovid");
+  await page.getByRole("button", { name: /^Add Dovid/ }).click();
   const sheet = page.getByRole("dialog"), title = sheet.getByRole("heading", { name: "New chavrusa" });
   await sheet.getByLabel("Sefer or topic").focus();
   await page.evaluate(() => window.keyboard(true));

@@ -1,32 +1,33 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ContactRound } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import { AddPerson } from "@/features/people/components/add-person";
-import { Face, More } from "@/features/people/components/face";
+import { Face } from "@/features/people/components/face";
+import { PeoplePicker } from "@/features/people/components/people-picker";
 import { Stepper } from "@/features/people/components/stepper";
 import { useDirectory } from "@/features/people/lib/api";
-import { blank, find, invite, membersOf, personFor, tagsOf, unnamed } from "@/features/people/lib/person";
-import type { Invited } from "../lib/plan";
+import { blank, invite, personFor } from "@/features/people/lib/person";
+import { headcount, type Invited } from "../lib/plan";
 
-const action = "inline-flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-brand";
 interface Props { mealId: string; guests: Invited[]; fresh: ReadonlySet<string>; onChange: (guests: Invited[]) => void; onRemove: (id: string) => void }
+const MOST = 60;
+const spot = "flex w-[60px] shrink-0 flex-col items-center gap-1 rounded-lg text-xs font-medium text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
-/** Who's coming to a meal. They are picked from People, and what is written about them stays there: the plan has only a name and how many. */
+/** Who's coming to a meal: faces in a row, and + to change it. They come from People, and what is written about them stays there. */
 export function MealGuests({ mealId, guests, fresh, onChange, onRemove }: Props) {
   const router = useRouter();
-  const { people = [], families, failed, load, change } = useDirectory();
+  const { people, families, failed, load, change } = useDirectory();
   const [isPicking, setPicking] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [words, setWords] = useState("");
   const [problem, setProblem] = useState("");
-  const close = () => { setOpenId(null); setPicking(false); setWords(""); setProblem(""); };
-  const open = guests.find(g => g.id === openId), about = open && personFor(people, open.id);
-  const full = guests.length >= 60, visible = guests.length > 5 ? guests.slice(0, 4) : guests;
-  const isComing = (id: string) => guests.some(g => g.id === id || personFor(people, g.id)?.id === id);
-  const asked = words.trim().toLowerCase();
-  const rows = find(people, families, words).filter(p => asked || !isComing(p.id)), groups = families.filter(f => f.size > 1 && (!asked || f.name.toLowerCase().includes(asked) || membersOf(people, f).some(m => m.name.toLowerCase().includes(asked))));
+  const personOf = (id: string) => personFor(people ?? [], id);
+  const open = guests.find(g => g.id === openId), about = open && personOf(open.id);
+  const isComing = (id: string) => guests.some(g => g.id === id || personOf(g.id)?.id === id);
+  const total = headcount(guests);
+  // Someone typed a moment ago isn't in People until the plan is saved. They still belong in the list.
+  const everyone = people && [...people, ...guests.filter(g => !personOf(g.id)).map(g => ({ ...blank(g.id, g.name), family: "", also: [], learning: [], avatar: null, joined: false, shares: "", last: "", coming: "" }))];
+  const close = () => { setOpenId(null); setProblem(""); };
   /** The first visit to a card for a name typed just now makes the card. */
   async function openCard() {
     if (!open) return;
@@ -35,64 +36,36 @@ export function MealGuests({ mealId, guests, fresh, onChange, onRemove }: Props)
   }
   return (
     <section aria-label="Who’s coming">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-text-muted">Who’s coming</h3>
-        <button type="button" className={action} onClick={() => setPicking(true)}><ContactRound aria-hidden="true" className="h-5 w-5" />People</button>
-      </div>
-      {!!guests.length && <div className="grid grid-cols-5 gap-1">
-        {visible.map(g => {
-          const p = personFor(people, g.id);
-          return <button type="button" key={g.id} aria-label={g.name + (g.others ? ` and ${g.others} more` : "") + (p?.allergies ? ", has allergies" : "")} onClick={() => setOpenId(g.id)} className="relative flex min-h-11 min-w-0 flex-col items-center gap-1 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-            <Face person={p ?? g} className={fresh.has(g.id) ? "ring-2 ring-info" : ""} />
-            {p?.allergies && <span aria-hidden="true" className="absolute left-1/2 top-1 ml-2 h-4 w-4 rounded-full bg-destructive-soft text-xs font-bold text-destructive">!</span>}
-            <span aria-hidden="true" className="w-full truncate text-center text-xs font-medium text-text">{g.name.split(" ")[0]}{g.others ? ` +${g.others}` : ""}</span>
+      <div className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-3 py-1">
+        <button type="button" aria-label="Add guests" onClick={() => setPicking(true)} className={spot + " font-semibold text-brand"}><span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-dashed border-line-strong"><Plus className="h-5 w-5" /></span>{guests.length ? "Add" : "Guests"}</button>
+        {guests.map(g => {
+          const p = personOf(g.id);
+          return <button type="button" key={g.id} aria-label={g.name + (g.others ? ` and ${g.others} more` : "") + (p?.allergies ? ", has allergies" : "")} onClick={() => setOpenId(g.id)} className={spot + " relative"}>
+            <Face person={p ?? g} plus={g.others} className={"!h-12 !w-12" + (fresh.has(g.id) ? " ring-2 ring-info" : "")} />
+            {p?.allergies && <span aria-hidden="true" className="absolute -top-0.5 right-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 border-surface bg-destructive text-[11px] font-bold leading-none text-surface">!</span>}
+            <span aria-hidden="true" className="w-full truncate text-center">{g.name.split(" ")[0]}</span>
           </button>;
         })}
-        {guests.length > visible.length && <button type="button" aria-label="Show all guests" onClick={() => setPicking(true)} className="flex min-h-11 flex-col items-center gap-1 py-1 text-xs text-brand"><More count={guests.length - visible.length} />More</button>}
-      </div>}
-      {!full && <AddPerson label="Add a guest" placeholder="Add a guest" people={people.filter(p => !isComing(p.id))} onPick={p => onChange(invite(guests, [p], 0))} onNew={name => { if (!guests.some(g => g.name.trim().toLowerCase() === name.toLowerCase())) onChange([...guests, { id: crypto.randomUUID(), name }]); }} />}
-      {open ? (
-        <ResponsiveDialog open title={open.name} onClose={close}>
-          <div className="space-y-5">
-            {about && (about.allergies || about.notes) && <div className="space-y-2">
-              {about.allergies && <p className="whitespace-pre-line break-words text-base font-semibold text-destructive">Allergies: {about.allergies}</p>}
-              {about.notes && <p className="whitespace-pre-line break-words text-base text-text">{about.notes}</p>}
-              <p className="text-sm text-text-muted">Only you see this.</p>
-            </div>}
-            <Stepper label="More with them" hint="Such as children" value={open.others ?? 0} min={0} max={30} onChange={n => onChange(guests.map(g => g.id === open.id ? { id: g.id, name: g.name, ...(n ? { others: n } : {}) } : g))} />
-            {problem && <p role="alert" className="text-sm font-semibold text-destructive">{problem}</p>}
-            <Button variant="secondary" className="w-full" onClick={openCard}>Open {open.name}’s card</Button>
-            <button type="button" className="min-h-11 text-sm font-semibold text-destructive" onClick={() => { onRemove(open.id); close(); }}>Remove from this meal</button>
-          </div>
-        </ResponsiveDialog>
-      ) : isPicking && (
-        <ResponsiveDialog open title="Who’s coming?" onClose={close}>
-          <input type="search" aria-label="Search people" placeholder="Name, tag or note" value={words} onChange={e => setWords(e.target.value)} className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand" />
-          {failed && <button type="button" className={action} onClick={load}>Your people didn’t load. Try again</button>}
-          <ul className="divide-y divide-line/60">
-            {!asked && guests.map(g => {
-              const p = personFor(people, g.id);
-              return <li key={g.id}><button type="button" onClick={() => setOpenId(g.id)} className="flex min-h-14 w-full items-center gap-3 rounded-lg py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
-                <Face person={p ?? g} /><span className="min-w-0 flex-1 break-words text-base font-semibold text-text">{g.name}{g.others ? ` +${g.others}` : ""}{p?.allergies && <span className="block text-sm font-normal text-destructive">Allergies</span>}</span><span className="text-sm text-info">Coming</span>
-              </button></li>;
-            })}
-            {groups.map(f => {
-              const members = membersOf(people, f), isAll = members.every(m => isComing(m.id));
-              return (asked || !isAll) && <li key={f.id} className="flex items-center gap-3 py-2">
-                <More count={f.size} />
-                <span className="min-w-0 flex-1 break-words text-base font-semibold text-text">{f.name}<span className="block truncate text-sm font-normal text-text-muted">{members.map(m => m.name.split(" ")[0]).join(", ")}{unnamed(f, members.length) ? ` and ${unnamed(f, members.length)} more` : ""}</span></span>
-                {isAll ? <span className="text-sm text-info">Coming</span> : guests.length + members.length <= 60 && <button type="button" className={action} aria-label={`Add the ${f.name}`} onClick={() => onChange(invite(guests, members, unnamed(f, members.length)))}>Add all</button>}
-              </li>;
-            })}
-            {rows.map(p => <li key={p.id} className="flex items-center gap-3 py-2">
-              <Face person={p} />
-              <span className="min-w-0 flex-1 break-words text-base font-semibold text-text">{p.name}<span className="block truncate text-sm font-normal text-text-muted">{tagsOf(p).join(" · ")}</span>{p.allergies && <span className="block text-sm font-normal text-destructive">Allergies</span>}</span>
-              {isComing(p.id) ? <span className="text-sm text-info">Coming</span> : !full && <button type="button" className={action} aria-label={`Add ${p.name}`} onClick={() => onChange(invite(guests, [p], 0))}>Add</button>}
-            </li>)}
-          </ul>
-          {!rows.length && !groups.length && (asked || !guests.length) && !failed && <p className="py-4 text-sm text-text-muted">{asked ? "Nobody matches that." : "Add a name to a meal, and they’ll be here next time."}</p>}
-        </ResponsiveDialog>
-      )}
+      </div>
+      {isPicking && <PeoplePicker title="Who’s coming?" people={everyone} families={families} failed={failed} onRetry={load} onClose={() => setPicking(false)}
+        onNew={name => { if (guests.length < MOST) onChange([...guests, { id: crypto.randomUUID(), name }]); }}
+        several={{ isOn: isComing, done: total ? `Done, ${total} ${total === 1 ? "guest" : "guests"}` : "Done", onSet: (picked, on, others) => {
+          if (!on) return onChange(guests.filter(g => !picked.some(p => p.id === g.id || p.also.includes(g.id))));
+          const next = invite(guests, picked, others);
+          if (next.length <= MOST) onChange(next);
+        } }} />}
+      {open && <ResponsiveDialog open title={open.name} onClose={close}>
+        <div className="space-y-5">
+          {about && (about.allergies || about.notes) && <div className="space-y-1">
+            {about.allergies && <p className="whitespace-pre-line break-words text-base font-semibold text-destructive">Allergies: {about.allergies}</p>}
+            {about.notes && <p className="whitespace-pre-line break-words text-base text-text">{about.notes}</p>}
+          </div>}
+          <Stepper label="More with them" hint="Such as children" value={open.others ?? 0} min={0} max={30} onChange={n => onChange(guests.map(g => g.id === open.id ? { id: g.id, name: g.name, ...(n ? { others: n } : {}) } : g))} />
+          {problem && <p role="alert" className="text-sm font-semibold text-destructive">{problem}</p>}
+          <div className="flex gap-2"><Button variant="secondary" className="flex-1" aria-label={`Open ${open.name}’s card`} onClick={openCard}>Open card</Button>
+            <Button variant="secondary" className="flex-1 text-destructive" aria-label="Remove from this meal" onClick={() => { onRemove(open.id); close(); }}>Remove</Button></div>
+        </div>
+      </ResponsiveDialog>}
     </section>
   );
 }

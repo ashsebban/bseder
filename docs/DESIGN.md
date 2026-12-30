@@ -55,10 +55,15 @@ Every page follows these, so that learning one teaches you the rest.
   learned last, `SeferCover` and `Shelf` are for what they finished (`src/features/chavrusas/components/sefer.tsx`). Places and titles of
   sefarim are in `font-serif`. Say the place ("9b to 10b"), not only how much. Changing one session is behind a tap, never a row of buttons.
 - People (`src/features/people`) is the one place for anybody someone knows: a chavrusa, a guest, a neighbor. Another page that needs people picks
-  from it with `useDirectory`, and never keeps a list of its own. A dashed edge (`Face`) is someone Beseder doesn't know. What is written on a card is
+  from it with `useDirectory`, and never keeps a list of its own. What is written on a card is
   only ever shown to the one who wrote it, and says so. Families are the people with cards and one number for everyone, so children need no card.
 - A person looks the same on every page: `Face`, with the picture and name from their card. Only your own picture, and accounts in Admin, use `Avatar`.
-  Putting a person on something is always `AddPerson` (or `Matches` under a box), so someone already in People is picked, not typed again.
+  Everyone keeps one color, from their name. How many come with them is the small number on the face.
+- Choosing people is always `PeoplePicker`, the same sheet on every page, opened from a + in a dashed circle. Never a box on the page to type a name in.
+  When it is for several, tapping puts someone on or takes them off right away, and Done only closes it.
+- A person in a list is one `PersonRow`: face, name, one fact, one control. If there are two facts, pick one (`aboutText`). The line under it starts at
+  the name.
+- What you can do with a person or a recipe is one row of up to four `IconLinks` with `tiles`, with at most one filled button above it.
 - Icons for people: `ContactRound` is People, `UserPlus` adds a person to something, `Share` sends an invite, `Users` is a group or something
   shared, and `BookOpen` is learning. An invite that was just made is `InviteLink`.
 - How many of something: `Stepper`.

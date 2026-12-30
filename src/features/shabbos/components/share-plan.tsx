@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { Pencil, Share } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { InviteLink } from "@/components/ui/invite-link";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { Face } from "@/features/people/components/face";
+import { PersonRow } from "@/features/people/components/person-row";
 import { fetchApi } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import { dayText } from "@/lib/date";
@@ -22,7 +23,7 @@ export function SharePlan({ people, mealName, onChange, showName }: { people: Pl
       <button type="button" aria-haspopup="dialog" aria-label={people.length ? `Shared with ${people.map(p => p.name).join(", ")}` : "Share with your family"} onClick={() => setOpen(true)}
         className={cn("flex min-h-11 items-center justify-end text-sm font-semibold text-brand", !people.length && "gap-1.5 rounded-lg ps-2")}>
         {people.length ? <>
-          {people.slice(0, 3).map((p, i) => <PersonDot key={p.id} person={p} className={["z-[3]", "z-[2] -ms-2", "z-[1] -ms-2"][i]} />)}
+          {people.slice(0, 3).map((p, i) => <PersonDot key={p.id} person={p} className={people.length > 1 ? ["z-[3] ring-2 ring-canvas", "z-[2] -ms-2 ring-2 ring-canvas", "z-[1] -ms-2 ring-2 ring-canvas"][i] : undefined} />)}
           {showName && people.length === 1 && <span className="max-w-24 truncate ps-1.5">{people[0]!.name.split(/\s+/)[0]}</span>}
           {people.length > 3 && <span className="ps-1 text-text-muted">+{people.length - 3}</span>}
         </> : <><Share className="h-5 w-5" aria-hidden="true" />Share</>}
@@ -39,8 +40,8 @@ export function SharePlan({ people, mealName, onChange, showName }: { people: Pl
 /** A person's picture or initial, with a dot while they have the plan open. */
 export function PersonDot({ person, className }: { person: PlanPerson; className?: string }) {
   return (
-    <span className={cn("relative rounded-full bg-canvas", className)}>
-      <Avatar name={person.name} imageUrl={person.avatar} size="sm" className={person.here?.editing ? "ring-info" : ""} />
+    <span className={cn("relative rounded-full", className)}>
+      <Face person={person} size="sm" className={person.here?.editing ? "ring-2 ring-info" : ""} />
       {person.here && <span className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-canvas bg-success"><span className="sr-only">Here now</span></span>}
     </span>
   );
@@ -72,23 +73,17 @@ function Sharing({ people, mealName, onChange }: { people: PlanPerson[]; mealNam
 
   return (
     <div className="space-y-4">
-      <p className="text-sm leading-relaxed text-text">{others.length
-        ? "Everyone here sees and changes the same guests, menus, to-do and shopping lists, and can see each other’s recipes, except private ones."
-        : "Share the guests, menus, to-do and shopping lists with your husband, wife or roommate. You both change the same ones, and you’ll see each other’s changes as they happen. You’ll also see each other’s recipes, except private ones."} Goals, calendar and notes stay private.</p>
       {others.length > 0 && (
-        <ul className="divide-y divide-line/60">
+        <ul>
           {state.people.map(p => (
-            <li key={p.id} className="flex min-h-12 flex-wrap items-center gap-2 py-1 text-base text-text">
-              <PersonDot person={{ ...p, here: people.find(x => x.id === p.id)?.here ?? null }} />
-              <span className="min-w-0 flex-1 break-words ps-1">{p.you ? "You" : p.name}{p.owner && <span className="text-sm text-text-muted"> · started it</span>}
-                {doingNow(p.id) && <span className="block text-sm text-text-muted">{doingNow(p.id)}</span>}</span>
-              {state.isOwner && !p.owner && (asking === p.id
+            <PersonRow key={p.id} person={{ name: p.you ? "You" : p.name }} face={<PersonDot person={{ ...p, here: people.find(x => x.id === p.id)?.here ?? null }} />} about={doingNow(p.id) || (p.owner ? "Started it" : undefined)}
+              control={state.isOwner && !p.owner && (asking === p.id
                 ? <Button size="sm" variant="destructive" disabled={busy} onClick={() => run(() => changeShare({ action: "end", memberId: p.id }))}>Yes, remove</Button>
-                : <Button size="sm" variant="ghost" onClick={() => setAsking(p.id)}>Remove</Button>)}
-            </li>
+                : <Button size="sm" variant="ghost" className="-mr-3" onClick={() => setAsking(p.id)}>Remove</Button>)} />
           ))}
         </ul>
       )}
+      <p className="text-base leading-relaxed text-text-muted">{others.length ? "You all change the same guests, menus and lists, and see each other’s recipes." : "Plan with your husband, wife or roommate. You’ll change the same guests, menus and lists, and see each other’s recipes."} Private recipes, goals, calendar and notes stay yours.</p>
       {state.isOwner && (link ? (
         <InviteLink link={link} text="Let’s plan Shabbos together on Beseder" note="Send it only to the person it’s for." />
       ) : (

@@ -4,12 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Chips } from "@/components/ui/chips";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { changePlan } from "@/features/cookbook/lib/api";
 import { headcount, mealIn, withMeal, type Meal } from "@/features/shabbos/lib/plan";
-import { cn } from "@/lib/cn";
 import { invite, type Person } from "../lib/person";
-import { Face } from "./face";
+import { PersonRow, Tick } from "./person-row";
 import { Stepper } from "./stepper";
 
 interface Props { person: Person; /** The rest of the family who have a card. */ family: Person[]; /** And how many don't. */ more: number; date: string; meals: Meal[]; onClose: () => void; onDone: () => void }
@@ -51,23 +51,11 @@ export function MealSheet({ person, family, more, date, meals, onClose, onDone }
       {(state === "failed" || state === "full") && <p role="alert" className="mb-2 text-sm font-semibold text-destructive">{state === "full" ? "That meal’s list is full." : "That didn’t save. Try again."}</p>}
       <Button className="w-full" disabled={!meal || !picked.length || state === "saving"} onClick={add}>{state === "saving" ? "Adding…" : count > 1 ? `Add ${count} people` : "Add"}</Button>
     </>}>
-      <fieldset>
-        <legend className="text-sm font-semibold text-text">Which meal?</legend>
-        <div className="mt-1 grid gap-2">
-          {meals.map(m => <button key={m.id} type="button" aria-pressed={m.id === mealId} onClick={() => setMealId(m.id)} className={cn("flex min-h-12 items-center justify-between rounded-lg border px-3 text-left text-base font-semibold", m.id === mealId ? "border-brand bg-brand-soft text-text" : "border-line text-text-muted")}>{m.label}{m.id === mealId && <Check className="h-5 w-5 text-brand" aria-hidden="true" />}</button>)}
-        </div>
-      </fieldset>
-      <fieldset className="mt-5 space-y-3">
-        <legend className="text-sm font-semibold text-text">Who’s coming?</legend>
-        {everyone.length > 1 && <ul>{everyone.map(p => {
-          const on = coming.has(p.id);
-          return <li key={p.id}><label className="flex min-h-12 cursor-pointer items-center gap-3 text-base text-text">
-            <input type="checkbox" className="peer sr-only" checked={on} onChange={() => { const next = new Set(coming); if (on) next.delete(p.id); else next.add(p.id); setComing(next); }} />
-            <span aria-hidden="true" className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-md border peer-focus-visible:ring-2 peer-focus-visible:ring-brand", on ? "border-brand bg-brand text-onBrand" : "border-line-strong")}>{on && <Check className="h-4 w-4" />}</span>
-            <Face person={p} size="sm" /><span className="min-w-0 break-words">{p.name}</span>
-          </label></li>;
-        })}</ul>}
-        <Stepper label="More with them" hint="Such as children" value={others} min={0} max={30} onChange={setOthers} />
+      <Chips label="Which meal?" value={mealId} onChange={setMealId} options={meals.map(m => ({ value: m.id, label: m.label }))} />
+      <fieldset className="mt-4">
+        <legend className="sr-only">Who’s coming?</legend>
+        {everyone.length > 1 && <ul>{everyone.map(p => { const on = coming.has(p.id); return <PersonRow key={p.id} person={p} pressed={on} end={<Tick on={on} />} onClick={() => { const next = new Set(coming); if (on) next.delete(p.id); else next.add(p.id); setComing(next); }} />; })}</ul>}
+        <div className="mt-3"><Stepper label="More with them" hint="Such as children" value={others} min={0} max={30} onChange={setOthers} /></div>
       </fieldset>
     </ResponsiveDialog>
   );
