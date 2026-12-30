@@ -81,10 +81,6 @@ test("setting up a chavrusa puts it on the calendar and in goals, and it can be 
   await page.getByText("2 of 46 amudim").waitFor();
   await page.getByRole("button", { name: /: 2a to 2b$/ }).waitFor();
 
-  await page.getByRole("button", { name: "Can’t make it?" }).click();
-  await page.getByRole("button", { name: /^Skip / }).click();
-  await until(async () => await db.chavrusaSession.count({ where: { status: "skipped" } }) === 1, "it was skipped");
-
   // The browser and server can be on different days. Check a scheduled session.
   const sessionDate = planned.map(a => a.date.toISOString().slice(0, 10)).sort()[1];
   await page.goto(BASE + "/planner?view=day&date=" + sessionDate);
@@ -92,6 +88,13 @@ test("setting up a chavrusa puts it on the calendar and in goals, and it can be 
   await page.goto(BASE + "/goals");
   await page.getByText("Makkos with Dovid").filter({ visible: true }).first().waitFor({ timeout: 20000 });
   assert.equal(await db.assignment.count({ where: { userId: user.id, deletedAt: null } }), planned.length + 2, "opening the calendar and goals changes nothing");
+
+  // Last, because a skipped session leaves the calendar.
+  await page.goto(BASE + "/chavrusas");
+  await page.getByRole("button", { name: /^Dovid Makkos/ }).click();
+  await page.getByRole("button", { name: "Can’t make it?" }).click();
+  await page.getByRole("button", { name: /^Skip / }).click();
+  await until(async () => await db.chavrusaSession.count({ where: { status: "skipped" } }) === 1, "it was skipped");
 });
 
 test("just learning together has nothing to finish, and can become something to finish", { timeout: 60000 }, async () => {
