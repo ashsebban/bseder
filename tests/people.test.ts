@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { allTags, blank, cardSchema, comingText, directory, find, givenTags, groupsOf, isHost, named, partyOf, rowTag, savedSchema, setParty, splitHome, tagsOf, visitNote, yourWord, whichOne, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
 import { backOf, choices, householdName, isRelative, isTogether, kindSchema, wordFor, type Gender, type Kind } from "../src/features/people/lib/relations";
 import { guesses, guessesFor, kindTo, YOU } from "../src/features/people/lib/guesses";
+import { inviteLink } from "../src/features/people/lib/invite";
 import { GIVEN_TAGS, isGiven, ownTags, spelled, TAG_IDEAS } from "../src/features/people/lib/tags";
 import { addPlan, changedIds, mergePlans } from "../src/features/shabbos/lib/merge-plan";
 import { headcount, mealsFor, planSchema, theirs } from "../src/features/shabbos/lib/plan";
@@ -243,4 +244,15 @@ test("all Shabbos and fast-day menu courses are cookbook categories", () => {
   for (const fast of [true, false]) for (const meal of mealsFor(day, day, fast)) {
     for (const course of meal.courses) assert.ok(COURSES.some(c => c === course), course);
   }
+});
+
+test("the invite asks what they don't eat only when it isn't known, and tells nobody anything private", () => {
+  const text = (allergies: string) => decodeURIComponent(inviteLink([{ name: "Aaron Gold", phone: "(555) 201-3344", allergies }], "Friday night", true));
+  assert.equal(text(""), "sms:5552013344?&body=Hi Aaron, we’d love to have you all over for Friday night this week. Can you make it? Is there anything you don’t eat?");
+  assert.equal(text("Sesame").endsWith("Can you make it?"), true);
+});
+
+test("a city tells two people with one name apart, and is searched", () => {
+  const people = list({ cards: [saved("a", "Dovid", { city: "Lakewood, NJ" }), saved("b", "Dovid", { city: "Jerusalem" })] });
+  assert.deepEqual([people.map(p => whichOne(p, people)).sort(), find(people, "lakewood").length], [["Jerusalem", "Lakewood, NJ"], 1]);
 });

@@ -137,16 +137,17 @@ function TagPeople({ tag, people, onSet, onNew, onClose }: { tag: string; people
     several={{ isOn, done: count ? `Done, ${count} ${count === 1 ? "person" : "people"}` : "Done", onSet: async (p, on) => { mark(p.id, on); if (!await onSet([p.id], on)) mark(p.id, !on); } }} />;
 }
 
+const field = "mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base font-normal text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand";
 function NewPerson({ people, usedTags, onSave, onOpen, onClose }: { people: readonly Person[]; usedTags: string[]; onSave: (card: Written) => Promise<boolean>; onOpen: (id: string) => void; onClose: () => void }) {
   const [id] = useState(() => crypto.randomUUID());
-  const [name, setName] = useState("");
+  const [name, setName] = useState(""), [phone, setPhone] = useState(""), [city, setCity] = useState("");
   const [tags, setTags] = useState<string[]>([]);
   const [state, setState] = useState<"" | "saving" | "failed">("");
   const same = named(people, name);
   async function save() {
     if (!name.trim() || state === "saving") return;
     setState("saving");
-    if (await onSave({ ...blank(id, name.trim()), tags })) onOpen(id); else setState("failed");
+    if (await onSave({ ...blank(id, name.trim()), phone, city, tags })) onOpen(id); else setState("failed");
   }
   return (
     <ResponsiveDialog open onClose={onClose} title="New person" footer={<>
@@ -154,7 +155,12 @@ function NewPerson({ people, usedTags, onSave, onOpen, onClose }: { people: read
       <Button className="w-full" disabled={!name.trim() || state === "saving"} onClick={save}>{state === "saving" ? "Adding…" : "Add"}</Button>
     </>}>
       <div className="space-y-5">
-        <form onSubmit={e => { e.preventDefault(); void save(); }}><label className="block text-sm font-semibold text-text">Name<input autoComplete="off" maxLength={120} enterKeyHint="done" value={name} onChange={e => setName(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base font-normal text-text focus:outline-none focus:ring-2 focus:ring-brand" /></label></form>
+        <form className="grid grid-cols-2 gap-3" onSubmit={e => { e.preventDefault(); void save(); }}>
+          <label className="col-span-2 block text-sm font-semibold text-text">Name<input autoComplete="off" maxLength={120} enterKeyHint="done" value={name} onChange={e => setName(e.target.value)} className={field} /></label>
+          <label className="block text-sm font-semibold text-text">Phone<input type="tel" autoComplete="off" maxLength={40} value={phone} onChange={e => setPhone(e.target.value)} className={field} /></label>
+          <label className="block text-sm font-semibold text-text">City<input autoComplete="off" maxLength={80} placeholder="Brooklyn, NY" value={city} onChange={e => setCity(e.target.value)} className={field} /></label>
+          <button type="submit" hidden />
+        </form>
         {same && <button type="button" onClick={() => onOpen(same.id)} className="flex min-h-12 w-full items-center gap-3 rounded-lg border border-line px-3 text-left text-sm text-text"><Face person={same} size="sm" /><span className="min-w-0 flex-1">{same.name} is already here</span><span className="font-semibold text-brand">Open</span></button>}
         <Tags value={tags} used={usedTags} onSet={(tag, on) => setTags(on ? [...tags, tag] : tags.filter(t => t !== tag))} />
       </div>
