@@ -11,8 +11,8 @@ import { SettingsLink } from "@/features/settings/components/settings-fields";
 import type { Range } from "@/features/usage/lib/summary";
 import type { UsageReport } from "@/features/usage/server/report";
 import { cn } from "@/lib/cn";
-import { REVIEWS } from "../content/reviews";
 import { openBuilder } from "../lib/builder-open";
+import type { SavedReview } from "../lib/review";
 import { TODOS } from "../content/todos";
 import { usePlace } from "../hooks/use-place";
 import { AdminChecklist, type SavedTodo } from "./admin-checklist";
@@ -32,14 +32,15 @@ type Page = keyof typeof PAGES;
 const GROUPS: { name: string; pages: Page[] }[] = [{ name: "Waiting for you", pages: ["todo", "messages", "quotes"] }, { name: "How it’s going", pages: ["usage", "people", "log", "reviews"] }];
 const RANGES = [{ label: "Today", value: "1" }, { label: "7 days", value: "7" }, { label: "30 days", value: "30" }];
 
-interface Props { usage: UsageReport; people: Person[]; log: LogEntry[]; todos: SavedTodo[]; messages: AdminMessage[]; quoteTags: SavedTag[] }
+interface Props { usage: UsageReport; people: Person[]; log: LogEntry[]; todos: SavedTodo[]; messages: AdminMessage[]; quoteTags: SavedTag[]; reviews: SavedReview[]; commit: string | null }
 
 /** An overview, and a page for each part of it. On a phone one shows at a time, as in Settings; on a computer the list stays beside it. */
-export function AdminDashboard({ usage, people, log, todos, messages: loaded, quoteTags }: Props) {
+export function AdminDashboard({ usage, people, log, todos, messages: loaded, quoteTags, reviews: savedReviews, commit }: Props) {
   const router = useRouter(), [place, setPlace] = usePlace(), asked = place.get("tab");
   const page = asked && Object.hasOwn(PAGES, asked) ? asked as Page : null;
   const view: View = VIEWS.find(v => v.value === place.get("view"))?.value ?? "activity";
   const [deleted, setDeleted] = useState<string[]>([]);
+  const [reviews, setReviews] = useState(savedReviews);
   const [range, setRange] = useState("7");
   // A page stays once opened, so what was just ticked or tagged is still there on coming back.
   const [opened, setOpened] = useState<Page[]>([]);
@@ -72,7 +73,7 @@ export function AdminDashboard({ usage, people, log, todos, messages: loaded, qu
   const crashes = log.filter(l => l.type === "error").length;
   const now: Partial<Record<Page, string>> = {
     todo: toDo ? `${toDo} left` : "All done", messages: messages.length ? `${messages.length} waiting` : "None", quotes: unread ? `${unread} to read` : "All read",
-    people: `${usage.people.all}`, log: crashes ? `${crashes} ${crashes === 1 ? "crash" : "crashes"}` : undefined, reviews: REVIEWS[0] && `${REVIEWS[0].overall} / 10`,
+    people: `${usage.people.all}`, log: crashes ? `${crashes} ${crashes === 1 ? "crash" : "crashes"}` : undefined, reviews: reviews[0] && `${reviews[0].overall} / 10`,
   };
   const show = (which: Page) => cn(page !== which && "hidden");
 
@@ -111,7 +112,7 @@ export function AdminDashboard({ usage, people, log, todos, messages: loaded, qu
           {page === "usage" && <AdminUsage usage={usage} range={Number(range) as Range} view={view} onView={v => setPlace(`tab=usage&view=${v}`, "replace")} />}
           {opened.includes("people") && <div className={show("people")}><AdminPeople people={people} total={usage.people.all} /></div>}
           {opened.includes("log") && <div className={show("log")}><AdminLog log={log} /></div>}
-          {page === "reviews" && <AdminReviews />}
+          {opened.includes("reviews") && <div className={show("reviews")}><AdminReviews reviews={reviews} commit={commit} onSaved={review => setReviews(was => [review, ...was])} onDeleted={id => setReviews(was => was.filter(r => r.id !== id))} /></div>}
         </main>
       </div>
     </>
