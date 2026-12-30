@@ -2,21 +2,21 @@
 html[data-theme="choco b'sakit"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-shoko-scene[data-inline-ready="true"]{display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 /* Until the scene is ready, the header shows its own picture as a still, framed the way the scene frames it:
    full height, centred, and widened past the drawing (the #svgView fragment), so the switch is invisible. */
-html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance="light"] body nav[aria-label="Main navigation"]{background:url("/themes/shoko-day.svg?v=2#svgView(viewBox(-2840,0,6480,150))") center / auto 100% no-repeat,#F4E6D9}
-html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance="dark"] body nav[aria-label="Main navigation"]{background:url("/themes/shoko-night.svg?v=2#svgView(viewBox(-2840,0,6480,150))") center / auto 100% no-repeat,#2D1B16}
+html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance="light"] body nav[aria-label="Main navigation"]{background:url("/themes/shoko-day.svg?v=3#svgView(viewBox(-2840,0,6480,150))") center / auto 100% no-repeat,#F1E6DF}
+html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance="dark"] body nav[aria-label="Main navigation"]{background:url("/themes/shoko-night.svg?v=3#svgView(viewBox(-2840,0,6480,150))") center / auto 100% no-repeat,#2D1B16}
 html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance] body nav[aria-label="Main navigation"]:has(.beseder-shoko-scene[data-inline-ready="true"]){background:none!important;isolation:isolate}
 .beseder-shoko-scene>div{position:absolute;inset:0}
-.beseder-shoko-scene .lim-day{background-color:#F4E6D9}
+.beseder-shoko-scene .lim-day{background-color:#F1E6DF}
 .beseder-shoko-scene .lim-night{background-color:#2D1B16;opacity:0;transition:opacity 1.4s ease-in-out}
 html[data-appearance="dark"] .beseder-shoko-scene .lim-night{opacity:1}
 html[data-celestial-motion="off"] .beseder-shoko-scene .lim-night{transition:none}
 @media(prefers-reduced-motion:reduce){.beseder-shoko-scene .lim-night{transition:none}}
 html[data-theme="choco b'sakit"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before,html[data-theme="choco b'sakit"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after{content:none!important}
 html[data-theme="choco b'sakit"][data-theme-art="custom"] nav[aria-label="Main navigation"]::before,html[data-theme="choco b'sakit"][data-theme-art="custom"] nav[aria-label="Main navigation"]::after{content:none!important}
-html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance="light"] .beseder-nav-brand>span{color:#5B3D2D;text-shadow:0 0 4px #F4E6D9}
+html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance="light"] .beseder-nav-brand>span{color:#5B3D2D;text-shadow:0 0 4px #F1E6DF}
 html[data-theme="choco b'sakit"][data-theme-art="custom"][data-appearance="dark"] .beseder-nav-brand>span{color:#FBE8D7}
-[data-preview-theme="choco b'sakit"][data-preview-mode="light"]{--beseder-custom-art:url("/themes/shoko-day.svg?v=2")!important}
-[data-preview-theme="choco b'sakit"][data-preview-mode="dark"]{--beseder-custom-art:url("/themes/shoko-night.svg?v=2")!important}
+[data-preview-theme="choco b'sakit"][data-preview-mode="light"]{--beseder-custom-art:url("/themes/shoko-day.svg?v=3")!important}
+[data-preview-theme="choco b'sakit"][data-preview-mode="dark"]{--beseder-custom-art:url("/themes/shoko-night.svg?v=3")!important}
 
 .beseder-shoko-scene>div>svg{display:block;width:100%;height:100%}
 

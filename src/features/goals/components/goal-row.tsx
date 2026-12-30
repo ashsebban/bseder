@@ -117,20 +117,21 @@ export function GoalRow({
   const barOnPhone = !amount && showBar;
 
   return (
-    <div data-row className="group py-1 md:py-2">
+    <div data-row className="group py-1.5 md:py-2">
       <div className="flex min-w-0 flex-wrap items-center gap-x-1 lg:grid lg:grid-cols-[minmax(0,1fr)_7rem_5.75rem_6.5rem_3.5rem] lg:gap-x-3 xl:grid-cols-[minmax(0,1fr)_10rem_7rem_7rem_3.5rem]">
         <div className="min-w-0 flex-1 lg:col-start-1 lg:row-start-1">
-          <div className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-2 gap-y-1 lg:min-h-0 lg:flex-nowrap">
-            {open ? <button type="button" onClick={open} className="min-h-11 min-w-0 break-words text-left text-sm font-semibold leading-snug text-text hover:text-brand md:text-base lg:min-h-0 lg:truncate">{goal.title}</button>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 lg:flex-nowrap">
+            {/* The place to press is taller than the words. It lies over the row, so it takes no room between the title and the line under it. */}
+            {open ? <button type="button" onClick={open} className="relative min-w-0 break-words text-left text-sm font-semibold leading-snug text-text before:absolute before:-inset-x-1 before:-bottom-4 before:-top-3 before:content-[''] hover:text-brand md:text-base lg:truncate lg:before:hidden">{goal.title}</button>
               : <span className="min-w-0 break-words text-sm font-semibold text-text md:text-base lg:truncate">{goal.title}</span>}
             {streak > 0 && <span className="shrink-0 rounded-full bg-accent-soft px-1.5 py-0.5 text-[11px] font-bold text-accent" title={`${streak} day streak`}><Flame className="inline h-3 w-3" aria-hidden /> {streak}</span>}
             <span className="hidden shrink-0 md:contents"><GoalOriginPill goal={goal} /></span>
             <DailyBacklogBadge goalTitle={goal.title} entries={dailyBacklogEntries} onResolveDate={onResolveBacklogDate} />
           </div>
-          {goal.programKey && <Reading program={goal.programKey} date={parseIsoDate(todayIsoStr) ?? refDate} />}
+          {goal.programKey && <div className="relative"><Reading program={goal.programKey} date={parseIsoDate(todayIsoStr) ?? refDate} /></div>}
           {goal.id.startsWith("chavrusa-") && !goal.id.startsWith("chavrusa-siyum-") &&
-            <a className="inline-flex min-h-11 items-center text-sm font-semibold text-brand" href={"/chavrusas?with=" + encodeURIComponent(goal.id.slice(9))}>View learning progress</a>}
-          {detail ? <p className="break-words text-xs leading-snug text-text-muted lg:mt-0.5 lg:truncate lg:leading-4">{detail}</p> : null}
+            <a className="relative inline-flex min-h-11 items-center text-sm font-semibold text-brand" href={"/chavrusas?with=" + encodeURIComponent(goal.id.slice(9))}>View learning progress</a>}
+          {detail ? <p className="mt-0.5 break-words text-xs leading-snug text-text-muted lg:truncate lg:leading-4">{detail}</p> : null}
         </div>
 
         <div className={cn("order-last mt-1 basis-full items-center gap-2 lg:contents", barOnPhone ? "flex" : "hidden")}>
