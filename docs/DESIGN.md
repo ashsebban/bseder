@@ -56,13 +56,16 @@ Every page follows these, so that learning one teaches you the rest.
   sefarim are in `font-serif`. Say the place ("9b to 10b"), not only how much. Changing one session is behind a tap, never a row of buttons.
 - People (`src/features/people`) is the one place for anybody someone knows: a chavrusa, a guest, a neighbor. Another page that needs people picks
   from it with `useDirectory`, and never keeps a list of its own. What is written on a card is
-  only ever shown to the one who wrote it, and says so. Families are the people with cards and one number for everyone, so children need no card.
+  only ever shown to the one who wrote it, and says so.
+- Family is two things, kept apart. A household (`Family`) comes together: the people with cards and one number for everyone, so children need no card.
+  A relation (`people/lib/relations.ts`) says who someone is, to you or to someone else, and reads right from both cards. A brother is a relation and never
+  comes along because of it. Guests are chosen by household: one row brings everyone, and under it is who of them is coming.
 - A person looks the same on every page: `Face`, with the picture and name from their card. Only your own picture, and accounts in Admin, use `Avatar`.
   Everyone keeps one color, from their name. How many come with them is the small number on the face.
 - Choosing people is always `PeoplePicker`, the same sheet on every page, opened from a + in a dashed circle. Never a box on the page to type a name in.
   When it is for several, tapping puts someone on or takes them off right away, and Done only closes it.
 - A person in a list is one `PersonRow`: face and name, with nothing under the name. In People, one quiet `Tag` says who they are to you, such as
-  Chavrusa, Super guest or Super host (three times or more). What they are doing this week is on their card. The exceptions are allergies when choosing guests, and two people with one name
+  Brother, Chavrusa, Super guest or Super host (three times or more). What they are doing this week is on their card. The exceptions are allergies when choosing guests, and two people with one name
   (`whichOne`). The line under a row starts at the name.
 - A meal is at home or at someone's house (`host` on the meal). At home it has guests and a menu by course. Out, it has whose house, how to walk there, and
   what to bring. The dishes are the same list either way, so changing where never loses them.

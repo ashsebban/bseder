@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { cardSchema, familySchema, tagSchema } from "@/features/people/lib/person";
+import { cardSchema, tagSchema } from "@/features/people/lib/person";
+import { genderSchema, kindSchema } from "@/features/people/lib/relations";
 import { isGiven } from "@/features/people/lib/tags";
 import * as people from "@/features/people/server/people";
 import { ApiRouteError, readJsonBody, withApiHandler } from "@/lib/api-route";
@@ -11,7 +12,8 @@ const bodySchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("save"), card: cardSchema }),
   z.object({ action: z.literal("tag"), tag: tagSchema.refine(t => !isGiven(t)), ids: z.array(cardSchema.shape.id).min(1).max(100), on: z.boolean() }),
   z.object({ action: z.literal("remove"), id: cardSchema.shape.id }),
-  z.object({ action: z.literal("family"), family: familySchema, members: z.array(cardSchema.pick({ id: true, name: true })).max(30) }),
+  z.object({ action: z.literal("relate"), of: cardSchema.shape.id.optional(), who: cardSchema.pick({ id: true, name: true }), kind: kindSchema.nullable(), gender: genderSchema, together: z.boolean() }),
+  z.object({ action: z.literal("kids"), id: cardSchema.shape.id, count: z.number().int().min(0).max(20) }),
 ]);
 export type PeopleAction = z.input<typeof bodySchema>;
 
@@ -27,6 +29,7 @@ export const POST = withApiHandler(async request => {
   if (body.action === "save") await people.save(user.id, body.card);
   else if (body.action === "tag") await people.setTag(user.id, body.tag, body.ids, body.on);
   else if (body.action === "remove") await people.remove(user.id, body.id);
-  else await people.setFamily(user.id, body.family, body.members);
+  else if (body.action === "relate") await people.relate(user.id, body);
+  else await people.setKids(user.id, body.id, body.count);
   return answer(user.id);
 }, { label: "api/people POST", maxBodyBytes: 90_000 });
