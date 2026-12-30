@@ -1,24 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BookOpen, BookPlus, CalendarPlus, CookingPot, Copy, Pencil, Printer, Share, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { IconLinks } from "@/components/ui/icon-links";
 import { PageHeader } from "@/components/ui/page-bar";
 import { cn } from "@/lib/cn";
+import type { Cookbook } from "../lib/books";
 import { aboutText, makerOf, recipeText, scaled, type Recipe } from "../lib/recipe";
 import { DishArt } from "./dish-art";
 import { Maker, SEEN_WORDS, SeenIcon } from "./dish-card";
+import { DishRow, type RowSpots } from "./dish-row";
+import { BookLink } from "./from-book";
 import { IngredientText, ingredientRow, noteBox, PartTitle, StepRow, titleText } from "./recipe-page";
 import { Servings, writtenFor } from "./servings";
 
-interface Props { recipe: Recipe; isSharing: boolean; /** Their cookbooks it is in. */ inBooks: readonly string[]; onOpen: (id: string) => void; times: number; onTimes: (times: number) => void; onCook: () => void; onStar: () => void; onBooks: () => void; onBack: () => void; onAdd: () => void; onEdit: () => void; onCopy: () => void; onRemove: () => Promise<boolean> }
+interface Props { recipe: Recipe; isSharing: boolean; /** The cookbook it comes from, and what else is in it. */ home?: Cookbook; more: readonly Recipe[]; onBook: (id: string) => void; onStarOther: (recipe: Recipe) => void; /** Their cookbooks it is in. */ inBooks: readonly string[]; onOpen: (id: string) => void; times: number; onTimes: (times: number) => void; onCook: () => void; onStar: () => void; onBooks: () => void; onBack: () => void; onAdd: () => void; onEdit: () => void; onCopy: () => void; onRemove: () => Promise<boolean> }
 
-export function RecipeView({ recipe, isSharing, inBooks, onOpen, times, onTimes, onCook, onStar, onBooks, onBack, onAdd, onEdit, onCopy, onRemove }: Props) {
+export function RecipeView({ recipe, home, more, onBook, onStarOther, isSharing, inBooks, onOpen, times, onTimes, onCook, onStar, onBooks, onBack, onAdd, onEdit, onCopy, onRemove }: Props) {
   /** For as many people as they picked. What they send or print is for that many too. */
   const r = scaled(recipe, times);
   const [note, setNote] = useState("");
+  const spots = useRef<RowSpots>(new Map());
   const [removing, setRemoving] = useState(false);
   async function send() {
     const text = recipeText(r);
@@ -35,12 +39,13 @@ export function RecipeView({ recipe, isSharing, inBooks, onOpen, times, onTimes,
           <div>
             <h2 className={cn(titleText, "break-words")}>{r.title}</h2>
             <p className="mt-2 text-base text-text">{aboutText(r)}</p>
-            <div className="mt-3 flex print:hidden items-center gap-4"><Maker from={r.from} />{r.from === "you" && isSharing && <span className="flex items-center gap-1 text-sm text-text-muted"><SeenIcon seenBy={r.seenBy} /><span aria-hidden="true">{SEEN_WORDS[r.seenBy]}</span></span>}</div>
+            <div className="mt-3 flex print:hidden items-center gap-4">{(!home || r.from === "you") && <Maker from={r.from} />}{r.from === "you" && isSharing && <span className="flex items-center gap-1 text-sm text-text-muted"><SeenIcon seenBy={r.seenBy} /><span aria-hidden="true">{SEEN_WORDS[r.seenBy]}</span></span>}</div>
             {r.basedOn && (
               <button type="button" onClick={() => onOpen(r.basedOn!.id)} className="mt-1 min-h-11 text-left text-sm text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand print:hidden">
                 {r.from === "you" ? "Your version of " : "Based on "}<span className="font-semibold text-brand">{r.basedOn.title}</span>{r.basedOn.from === "you" ? "" : ` from ${makerOf(r.basedOn)}`}
               </button>
             )}
+            {home && <div className="mt-4 print:hidden"><BookLink book={home} onOpen={() => onBook(home.id)} /></div>}
             <div className="mt-4 space-y-2 print:hidden">
               <Button className="w-full gap-2" onClick={onCook}><CookingPot className="h-5 w-5" aria-hidden="true" />Start cooking</Button>
               <IconLinks tiles links={[
@@ -71,6 +76,7 @@ export function RecipeView({ recipe, isSharing, inBooks, onOpen, times, onTimes,
       {removing && <Card className="space-y-3 p-4"><p className="text-sm text-text">Delete this recipe? It can’t be undone. Meals that have it keep the dish’s name.</p>
         <div className="flex gap-2"><Button size="sm" variant="secondary" className="flex-1" onClick={() => setRemoving(false)}>Keep it</Button><Button size="sm" variant="destructive" className="flex-1" onClick={async () => { if (!await onRemove()) setNote("That didn’t work. Try again."); }}>Yes, delete</Button></div></Card>}
       {note && <p role="status" className="text-sm text-text">{note}</p>}
+      {home && more.length > 0 && <div className="pt-3 print:hidden"><DishRow name={`More from ${home.name}`} recipes={more} spots={spots.current} isSharing={isSharing} onAll={() => onBook(home.id)} onOpen={onOpen} onStar={onStarOther} /></div>}
     </article>
   );
 }

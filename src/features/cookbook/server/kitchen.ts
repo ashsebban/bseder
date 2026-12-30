@@ -3,6 +3,7 @@ import { z } from "zod";
 import { shareState } from "@/features/shabbos/server/sharing";
 import { ApiRouteError } from "@/lib/api-route";
 import { db } from "@/lib/db";
+import { BESEDER_BOOKS } from "../content/beseder-books";
 import { isCover, isLettering } from "../content/covers";
 import { SAMPLES } from "../content/samples";
 import { fits, MAX_BOOKS, seenBySchema, withDishes, type BookAction, type Cookbook, type SeenBy } from "../lib/books";
@@ -33,9 +34,11 @@ export async function kitchen(userId: string): Promise<Kitchen> {
     return parsed.success ? [{ ...parsed.data, id: row.id, from: names.get(row.userId)!, seenBy: seen(row.seenBy), origin: row.basedOn }] : [];
   });
   const dishes = [...saved.filter(r => r.from === "you"), ...saved.filter(r => r.from !== "you"), ...SAMPLES.map(s => ({ ...s, origin: null }))], ids = dishes.map(d => d.id);
-  const [counts, mine] = await Promise.all([
+  const [counts, mine, adds, added] = await Promise.all([
     db.recipeStar.groupBy({ by: ["recipeId"], where: { recipeId: { in: ids } }, _count: { recipeId: true } }),
     db.recipeStar.findMany({ where: { userId, recipeId: { in: ids } }, select: { recipeId: true } }),
+    db.cookbookAdd.groupBy({ by: ["cookbookId"], where: { cookbookId: { in: BESEDER_BOOKS.map(b => b.id) } }, _count: { cookbookId: true } }),
+    db.cookbookAdd.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, select: { cookbookId: true } }),
   ]);
   const stars = new Map(counts.map(c => [c.recipeId, c._count.recipeId])), starred = new Set(mine.map(s => s.recipeId));
   const titles = new Map(dishes.map(({ id, title, from }) => [id, { id, title, from }]));
@@ -43,11 +46,14 @@ export async function kitchen(userId: string): Promise<Kitchen> {
   const recipes: Recipe[] = dishes.map(({ origin, ...d }) => ({ ...d, ...(origin && titles.has(origin) ? { basedOn: titles.get(origin)! } : {}), stars: stars.get(d.id) ?? 0, starred: starred.has(d.id) }));
   const byId = new Map(recipes.map(r => [r.id, r]));
   const cookbooks: Cookbook[] = books.map(b => {
-    const book = { id: b.id, name: b.name, cover: isCover(b.cover) ? b.cover : "gingham" as const, lettering: isLettering(b.lettering) ? b.lettering : "classic" as const, seenBy: seen(b.seenBy), from: names.get(b.userId)! };
+    const book = { id: b.id, name: b.name, cover: isCover(b.cover) ? b.cover : "gingham" as const, lettering: isLettering(b.lettering) ? b.lettering : "classic" as const, seenBy: seen(b.seenBy), from: names.get(b.userId)!, about: "", kept: false, adds: 0 };
     // Someone else's dish can become private after it was put in, so the rule is checked on the way out too.
     return { ...book, recipeIds: idsIn(b.recipeIds).filter(i => { const dish = byId.get(i); return !!dish && fits(dish, book); }) };
   });
-  return { recipes, cookbooks: [...cookbooks.filter(b => b.from === "you"), ...cookbooks.filter(b => b.from !== "you")], isSharing: people.length > 1 };
+  // The ones they added come first, the newest at the front.
+  const kept = added.map(a => a.cookbookId), total = new Map(adds.map(a => [a.cookbookId, a._count.cookbookId])), place = (id: string) => kept.includes(id) ? kept.indexOf(id) : kept.length;
+  const beseders: Cookbook[] = BESEDER_BOOKS.map(b => ({ ...b, from: "sample", seenBy: "shared" as const, kept: kept.includes(b.id), adds: total.get(b.id) ?? 0 })).sort((a, b) => place(a.id) - place(b.id));
+  return { recipes, cookbooks: [...cookbooks.filter(b => b.from === "you"), ...cookbooks.filter(b => b.from !== "you"), ...beseders], isSharing: people.length > 1 };
 }
 
 /** One change at a time for each person, so a dish can't turn private while it is being put in a shared cookbook. */
@@ -83,8 +89,16 @@ export async function star(userId: string, recipeId: string, on: boolean) {
   await db.recipeStar.upsert({ where: { userId_recipeId: { userId, recipeId } }, create: { userId, recipeId }, update: {} });
 }
 
-/** Changes one of their own cookbooks, and answers with its id. */
+/** Puts a cookbook by someone else in their kitchen, with every dish in it, or takes it out. */
+async function keep(userId: string, cookbookId: string, on: boolean) {
+  if (!on) { await db.cookbookAdd.deleteMany({ where: { userId, cookbookId } }); return cookbookId; }
+  if (!BESEDER_BOOKS.some(b => b.id === cookbookId)) throw new ApiRouteError("Cookbook not found", 404);
+  await db.cookbookAdd.upsert({ where: { userId_cookbookId: { userId, cookbookId } }, create: { userId, cookbookId }, update: {} });
+  return cookbookId;
+}
+/** Changes one of their own cookbooks, or keeps someone else's, and answers with its id. */
 export async function changeBook(userId: string, body: BookAction): Promise<string | undefined> {
+  if (body.action === "keep") return keep(userId, body.id, body.on);
   const canSee = new Set(body.action === "add" || body.action === "dishes" ? (await kitchen(userId)).recipes.map(r => r.id) : []);
   return db.$transaction(async tx => {
     await lock(tx, userId);
