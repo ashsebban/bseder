@@ -1,17 +1,23 @@
 /* The styles of every theme that has its own folder. */
+@import "./finishes.css";
 @import "./bloom.css";
 @import "./horizon.css";
+@import "./shabbos.css";
 @import "./day-night.css";
 @import "./apple-honey/theme.css";
+@import "./challah/theme.css";
 @import "./chanukah/theme.css";
 @import "./cherry-blossom-lake/theme.css";
 @import "./chevron/theme.css";
 @import "./fig/theme.css";
+@import "./havdalah/theme.css";
 @import "./jerusalem/theme.css";
+@import "./kiddush/theme.css";
 @import "./lavender-hills/theme.css";
 @import "./matza/theme.css";
 @import "./orchard/theme.css";
 @import "./rose-garden/theme.css";
+@import "./shabbos-candles/theme.css";
 @import "./sukkos/theme.css";
 @import "./techelet/theme.css";
 @import "./tiberias/theme.css";

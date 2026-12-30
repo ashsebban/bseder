@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { tagQuote } from "@/features/quotes/actions/quote-actions";
 import { QuoteText } from "@/features/quotes/components/daily-quote";
 import { QUOTES, type Quote } from "@/features/quotes/content/quotes";
@@ -73,7 +74,7 @@ export function AdminQuotes({ saved }: { saved: SavedTag[] }) {
       {!single && tools}
       {single && <div>
         <p className="text-sm text-text-muted"><span className="font-semibold text-text">{looked} of {QUOTES.length}</span> read. {EXPLAIN.unreviewed}</p>
-        <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-full bg-track"><div className="h-full rounded-full bg-progress transition-[width]" style={{ width: `${looked / QUOTES.length * 100}%` }} /></div>
+        <ProgressBar className="mt-2 h-2" percent={looked / QUOTES.length * 100} />
       </div>}
       {last && <p role="status" className="flex min-h-11 items-center justify-between gap-3 rounded-lg bg-surfaceMuted px-3 text-sm text-text"><span className="min-w-0 truncate"><span className="font-semibold">{LABEL[last.status]}:</span> {last.quote.text}</span>
         <button type="button" onClick={() => void tag(last.quote, "unreviewed")} className="min-h-11 shrink-0 rounded-lg px-2 font-semibold text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Undo</button></p>}

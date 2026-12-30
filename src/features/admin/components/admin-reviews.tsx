@@ -1,3 +1,4 @@
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { REVIEWS } from "@/features/admin/content/reviews";
 
 const day = (iso: string) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
@@ -16,7 +17,7 @@ export function AdminReviews() {
             {review.scores.map(s => (
               <li key={s.area} className="py-3">
                 <div className="flex items-baseline justify-between gap-3 text-base"><span className="font-semibold text-text">{s.area}</span><span className="tabular-nums text-text">{s.score}</span></div>
-                <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-full bg-track"><div className="h-full rounded-full bg-progress" style={{ width: `${s.score * 10}%` }} /></div>
+                <ProgressBar className="mt-2 h-2" percent={s.score * 10} />
                 {s.since && <p className="mt-2 text-sm leading-relaxed text-text-muted"><span className="font-semibold">Since then: </span>{s.since}</p>}
               </li>
             ))}

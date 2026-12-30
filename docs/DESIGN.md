@@ -76,27 +76,55 @@ minyan time you tap to choose, it is something you do.
 | Telling things apart, decoration | `-soft` backgrounds with their words: `brand`, `accent`, `secondary` |
 | Done | `bg-success text-onSuccess` for ticks and bars, `bg-success-soft text-success` for labels |
 | Due soon; missed, errors, delete | the same with `warning`; the same with `destructive` |
-| A progress bar, and its empty part | `bg-progress`, `bg-track` |
+| A progress bar | `ProgressBar` |
 | Behind an open sheet | `bg-shade/40` |
 
 `warning` only means something needs attention. For decoration use `accent`.
 
+**A theme is three choices.** Nothing else is allowed, and tests check it.
+
+1. **Palette:** its colors for day and for night. Page, card, text, `main` and `second`.
+2. **Layout, 1 to 5:** where the colors go. One color, two colors, colored page, colored cards, or swapped.
+3. **Finishes:** how things are painted. `button`, `add` (the +), `fill`, `bar`, `tick`, `card` and `page`.
+
+The layouts and finishes are listed, with what each one does, in `src/themes/menu.ts`. This is all of Avatiach:
+
+```ts
+layout: 2, button: "rind", add: "ring", page: "glow",
+light: { page: "#FDF0EE", card: "#FFFCFB", text: "#4C1C2A", main: "#C93349", second: "#B5DDA8", glow: "#E2F0D9", bars: "#459A5B" },
+dark: { … },
+```
+
+- **Don't like how a theme looks?** Change its `layout` number, or one finish. Every palette can be read in every layout.
+- **Try it first:** Admin, then Theme lab, shows any theme in any layout and finish, on your own device only. "Copy this design"
+  gives the line for its form.
+- **Want something that isn't on the menu?** Add it to `menu.ts` and `finishes.css`, using the palette's colors, so every theme
+  can have it. A theme's own `theme.css` only draws its header picture. It can't style a button, bar, card or checkmark.
+- **Pictures are choices too:** `counter: true` shows `counter.svg`, ten little pictures that fill in over the week. `tip: true`
+  puts `tip.svg` at the end of progress bars. `bar: "picture"` repeats `bar-light.svg` and `bar-dark.svg` along them.
+- Progress bars are always `ProgressBar` from `src/components/ui`, so a theme's bar shows everywhere.
+
 **Adding a theme.** One folder, named after it, such as `day-night` for Day & Night:
 
-1. `src/themes/<name>/theme.ts` is the form. Copy `src/themes/fig/theme.ts` and fill in the page, card, text, `do` and `know`
-   for day and night. `src/themes/define.ts` explains each line, and the ones you can add: a gradient, the dvar Torah tile, missed.
+1. Copy `src/themes/fig/theme.ts` to `src/themes/<name>/theme.ts` and fill it in. `src/themes/define.ts` explains each line.
 2. Add it to the list in `src/features/settings/content/themes.ts`. That is also the order people see.
-3. Pictures go in `public/themes/<name>/`, because that is where the browser can reach them. `counter: true` shows
-   `counter.svg`, ten little pictures that fill in over the week.
-4. Only if it has art of its own: `theme.css` in its folder, added to `src/themes/themes.css`.
+3. Pictures go in `public/themes/<name>/`, because that is where the browser can reach them.
+4. Only if it has a header picture: `theme.css` in its folder, added to `src/themes/themes.css`.
 
-`src/features/settings/lib/theme-tokens.ts` is the template. It works out every color the app uses from the form and keeps words
-readable. Themes without a folder yet are written out in `content/themes.ts`, and their main color does both jobs.
+`src/features/settings/lib/theme-tokens.ts` works out every color the app uses from the palette and keeps words readable.
+
+The four plain themes (Default Blue, Green, Purple and Black) are layout 1 with no finishes and no art, on purpose. Dots and
+stripes on the page are there to use, but lightly: texture for no reason looked grainy.
+
+If "done" would look like "missed", as red does in Tola'at Shani, change one of them in the form.
 
 Themes that work the same way share one style file: `src/themes/bloom.css` for the flowers and `src/themes/horizon.css` for
 pictures with a sky, where the sun sets and the moon rises: the Four Holy Cities (each sky is its element, from
 `scripts/themes/city-skies.py`), and the Chagim (`scripts/themes/chagim.py`). The sun and moon are
 flat, one color and small, like the drawings they hang over.
+
+`src/themes/shabbos.css` is for the four Shabbos rooms. Their curtains and walls come from `scripts/themes/shabbos-curtains.py`, and
+their ten little pictures are copied out of their own drawings by `scripts/themes/shabbos-counters.py`. The shape of the candles stays as it is.
 
 **Switching between day and night.** The header fades from one to the other by itself (`src/themes/day-night.css`), so a new theme
 needs nothing. A theme whose header moves on its own, such as a setting sun, goes on the list in that file so it isn't faded twice.
@@ -107,25 +135,24 @@ fire: a color can come from what a theme means, even when the picture doesn't sh
 meeting: hot orange, brick red and strong yellow next to dark navy were tiring to look at. A theme should blend, so soften both sides. A test stops a second color that is too strong. Flowers have green leaves, so a flower theme can have a
 little green, but as a small accent, not as its second color. When a theme is about one color, use two shades of it.
 
-A second color can be a gradient, such as Jerusalem's candlelight. The menu, progress, done and holidays all follow.
+With `fill: "gradient"` the second color is a gradient, such as Jerusalem's candlelight. The menu, progress, done and holidays all follow.
 Dark words go on top, because the gradient gets light at one end. Gold and honey need one too: a flat block of either looks orange or
-brown. By day, thin lines and checkmarks next to them use the theme's dark main color, such as sapphire or garnet.
+brown. By day, say `words: "main", bars: "main"`, so times and thin lines use the main color.
 
 Dark mode is the same place at night. Dark gold is brown, so a gold theme needs another color behind it: Jerusalem at night is
 a deep blue sky with the city lit in gold, and every gold and orange on it is bright. The template does this by itself: behind a
 warm color at night it uses the card's color, a little lighter.
 
-**Changing one thing in one theme.** Add it to `change`, under `light` or `dark` in its form. The names are in `TOKENS`:
+**Last touches.** For a single color that is still not right, add it to `adjust`, under `light` or `dark` in its form. The names are in `TOKENS`:
 
 ```ts
-change: { "secondary-button": "primary", "missed-solid": "#A03A5C" }
+adjust: { "secondary-button": "primary", "missed-solid": "#A03A5C" }
 ```
 
 The first makes every secondary button look like the main one. The second gives missed its own red, and the words and
 background for missed follow from it.
 
-Add one only if someone would miss it, such as silver for done in Kiddush. The menu highlight, progress and done come from
-`know`, so they don't get their own. If many themes need the same change, fix the template.
+Add one only if someone would miss it. If two themes need the same one, it belongs in a layout or a finish.
 
 **What keeps its own colors:** pictures of real things, such as the notes paper, a candle flame and the sky in Zmanim, and
 the art in each theme's CSS.

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { cn } from "@/lib/cn";
 
 interface TriColorProgressBarProps {
@@ -21,31 +22,6 @@ export function TriColorProgressBar({ done, missed, total, className }: TriColor
     return () => clearTimeout(t);
   }, []);
 
-  if (total === 0) {
-    return (
-      <div className={cn("h-2 w-full overflow-hidden rounded-full bg-track", className)} />
-    );
-  }
-
-  const donePct = animated ? Math.min(100, (done / total) * 100) : 0;
-  const missedPct = animated ? Math.min(100 - donePct, (missed / total) * 100) : 0;
-  const remainingPct = 100 - donePct - missedPct;
-
-  return (
-    <div className={cn("flex h-2 w-full overflow-hidden rounded-full bg-track", className)}>
-      {/* Done — green */}
-      <div
-        className="h-full bg-success transition-[width] duration-700 ease-out"
-        style={{ width: `${donePct}%` }}
-      />
-      {/* Missed — red */}
-      {missedPct > 0 && (
-        <div
-          className="h-full bg-penalty transition-[width] duration-700 ease-out"
-          style={{ width: `${missedPct}%` }}
-        />
-      )}
-      {/* Remaining — faint (already shown by the background track) */}
-    </div>
-  );
+  const share = (count: number) => (animated && total > 0 ? Math.min(100, (count / total) * 100) : 0);
+  return <ProgressBar slow className={cn("h-2", className)} percent={share(done)} missed={share(missed)} />;
 }

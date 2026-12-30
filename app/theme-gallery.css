@@ -74,14 +74,14 @@
 .beseder-gallery-art[data-preview-theme="bigdei kehunah"] { background: var(--kehunah-art) center / auto 100% no-repeat, var(--kehunah-band); }
 
 /* Static endpoints from the current scene files, never the older illustrative icon. */
-.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="light"] { background: url("/themes/kiddush-day.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="dark"] { background: url("/themes/kiddush-night.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="challah"][data-preview-mode="light"] { background: url("/themes/challah-day.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="challah"][data-preview-mode="dark"] { background: url("/themes/challah-night.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="havdalah"][data-preview-mode="light"] { background: url("/themes/havdalah-day.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="havdalah"][data-preview-mode="dark"] { background: url("/themes/havdalah-night.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="shabbos candles"][data-preview-mode="light"] { background: url("/themes/shabbos/lichter/day.svg") center / cover no-repeat, var(--gallery-fallback); }
-.beseder-gallery-art[data-preview-theme="shabbos candles"][data-preview-mode="dark"] { background: url("/themes/shabbos/lichter/night.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="light"] { background: url("/themes/kiddush/day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="kiddush"][data-preview-mode="dark"] { background: url("/themes/kiddush/night.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="challah"][data-preview-mode="light"] { background: url("/themes/challah/day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="challah"][data-preview-mode="dark"] { background: url("/themes/challah/night.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="havdalah"][data-preview-mode="light"] { background: url("/themes/havdalah/day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="havdalah"][data-preview-mode="dark"] { background: url("/themes/havdalah/night.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="shabbos candles"][data-preview-mode="light"] { background: url("/themes/shabbos-candles/day.svg") center / cover no-repeat, var(--gallery-fallback); }
+.beseder-gallery-art[data-preview-theme="shabbos candles"][data-preview-mode="dark"] { background: url("/themes/shabbos-candles/night.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="day & night"][data-preview-mode="light"] { background: url("/themes/creation/shemesh.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="day & night"][data-preview-mode="dark"] { background: url("/themes/creation/yareach.svg") center / cover no-repeat, var(--gallery-fallback); }
 .beseder-gallery-art[data-preview-theme="earth & heaven"][data-preview-mode="light"] { background: url("/themes/creation/earth.svg") center / cover no-repeat, var(--gallery-fallback); }

@@ -10,10 +10,10 @@ Night: Shabbos. Stars over the rooftops, the oven off, and the challahs under
        their embroidered cover, as they are covered for Kiddush.
 
 The component (src/components/layout/challah-scene.tsx) cross-fades the two
-layers and app/challah-scene.css animates the pieces tagged with cs-* classes.
+layers and src/themes/challah/scene.css animates the pieces tagged with cs-* classes.
 
 Run:  python3 scripts/themes/challah-kitchen.py
-Writes public/themes/challah-day.svg and public/themes/challah-night.svg.
+Writes public/themes/challah/day.svg and public/themes/challah/night.svg.
 
 The art is drawn on a 720 x 150 canvas centred on x = 360. The header widens
 the viewBox on wide screens, so the wall, tiles and counter run far past both

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Check, ChevronDown, ChevronRight, Link2, Plus, Trash2, X } from "lucide-react";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { cn } from "@/lib/cn";
 import { todayIso } from "@/lib/date";
 import type { Goal, GoalCadence, Milestone } from "@/features/goals/types/goal";
@@ -18,11 +19,7 @@ function ProjectProgressBar({
 }) {
   const pct = target > 0 ? Math.min(100, (current / target) * 100) : 0;
   return (
-    <div className="relative h-2 w-full rounded-full bg-track">
-      <div
-        className="h-full rounded-full bg-progress transition-all duration-300"
-        style={{ width: `${pct}%` }}
-      />
+    <ProgressBar className="h-2" percent={pct}>
       {milestones?.map((m) => {
         if (!m.markerAmount || target <= 0) return null;
         const markerPct = Math.min(100, (m.markerAmount / target) * 100);
@@ -39,7 +36,7 @@ function ProjectProgressBar({
           />
         );
       })}
-    </div>
+    </ProgressBar>
   );
 }
 

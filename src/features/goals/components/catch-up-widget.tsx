@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, ArrowRight, CircleCheck, Clock3 } from "lucide-react";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { computeDayZmanim, type DayZmanim } from "@/features/calendar/lib/zmanim";
 import { getGoalTimeStateForNow, getGoalWindowInfo, computeGoalCountdown } from "@/features/calendar/lib/goal-time-window";
 import { getAssignmentOccurrenceDate, getGoalOccurrenceDateForPlannerDate } from "@/features/calendar/lib/goal-day";
@@ -340,9 +341,7 @@ function ClearState({
         <CircleCheck className="h-5 w-5 text-success" />
       </div>
 
-      <div className="h-2 overflow-hidden rounded-full bg-success-soft">
-        <div className="h-full w-full rounded-full bg-success" />
-      </div>
+      <ProgressBar className="h-2" percent={100} />
 
       <div className="flex min-w-0 items-center justify-between gap-3">
         <span className="inline-flex min-w-0 items-center rounded-full bg-success-soft px-2 py-0.5 text-[11px] font-bold text-success">
