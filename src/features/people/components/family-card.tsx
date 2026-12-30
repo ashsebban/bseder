@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { Lightbulb } from "lucide-react";
+import { Lightbulb, Pencil } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Button } from "@/components/ui/button";
@@ -20,7 +20,8 @@ const ORDER: readonly Kind[] = ["spouse", "parent", "stepparent", "sibling", "st
 
 type Who = Pick<Person, "id" | "name" | "gender">;
 type Open = { sheet: "you" | "add" | "choose" } | { sheet: "means"; ids: string[] } | { sheet: "word"; who: Who; now?: { kind: Kind | null; together: boolean } };
-const word = "min-h-11 rounded-lg px-1 text-sm text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
+/** Looks like something to tap, because it is how a wrong one is fixed. */
+const word = "inline-flex min-h-9 items-center gap-1 rounded-full border border-line px-3 text-sm font-semibold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 const Part = ({ title, children }: { title: string; children: ReactNode }) => <section aria-label={title}><h3 className="pt-3 text-xs font-semibold text-text-muted">{title}</h3><ul>{children}</ul></section>;
 
 /** Who someone is to you, who comes with them, and who else they are related to. */
@@ -40,11 +41,11 @@ export function FamilyCard({ person: p, directory, onOpen }: { person: Person; d
     return !!next;
   }
   const asking = (who: Person): Open => { const kind = kindOf(who), together = with_.includes(who); return { sheet: "word", who, ...(kind || together ? { now: { kind, together } } : {}) }; };
-  const row = (o: Person) => { const kind = kindOf(o), said = kind ? wordFor(kind, o.gender) : ""; return <PersonRow key={o.id} person={o} onClick={() => onOpen(o.id)} control={<button type="button" aria-label={`${o.name}: ${said || "how they’re related"}`} onClick={() => setOpen(asking(o))} className={said ? word : word + " font-semibold text-brand"}>{said || "Add"}</button>} />; };
+  const row = (o: Person) => { const kind = kindOf(o), said = kind ? wordFor(kind, o.gender) : ""; return <PersonRow key={o.id} person={o} onClick={() => onOpen(o.id)} control={<button type="button" aria-label={`${o.name}: ${said || "how they’re related"}`} onClick={() => setOpen(asking(o))} className={word}>{said || "Add"}<Pencil className="h-3.5 w-3.5 text-brand" aria-hidden="true" /></button>} />; };
   const close = () => setOpen(null), isMarried = (o?: Who) => [p, people.find(x => x.id === o?.id)].some(x => x?.relations.some(r => r.kind === "spouse"));
   return (
     <Card aria-label="Family" className="px-4 pb-1">
-      <button type="button" onClick={() => setOpen(toYou ? { sheet: "means", ids: [p.id] } : { sheet: "you" })} className="flex min-h-12 w-full items-center justify-between gap-4 border-b border-line/50 text-left text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"><span className="text-text-muted">To you</span><span className={kindToYou(p) ? "text-text" : "text-brand"}>{toYou ? `${wordFor(toYou.kind, p.gender)}?` : yourWord(p) || "Add"}</span></button>
+      <button type="button" onClick={() => setOpen(toYou ? { sheet: "means", ids: [p.id] } : { sheet: "you" })} className="flex min-h-12 w-full items-center justify-between gap-4 border-b border-line/50 text-left text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"><span className="text-text-muted">To you</span><span className={kindToYou(p) ? "text-text" : "text-brand"}>{toYou ? `${wordFor(toYou.kind, p.gender)}?` : yourWord(p) || "Add"}<Pencil className="ms-2 inline h-3.5 w-3.5 text-brand" aria-hidden="true" /></span></button>
       {home && <Part title="They come together">{with_.map(row)}{kids > 0 && <PersonRow person={{ name: kidsText(kids) }} face={<span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand">{kids}</span>} onClick={() => setOpen({ sheet: "add" })} />}</Part>}
       {apart.length > 0 && <Part title="Related, invited separately">{apart.map(row)}</Part>}
       {wider.length > 0 && <Part title="In-laws and wider family">{(isLong ? wider.slice(0, 4) : wider).map(row)}</Part>}
