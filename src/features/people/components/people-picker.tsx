@@ -4,19 +4,20 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import { aboutText, find, membersOf, unnamed, type Family, type Person } from "../lib/person";
+import { find, visitNote, membersOf, unnamed, whichOne, type Family, type Person } from "../lib/person";
 import { Duo } from "./face";
 import { AddCircle, PersonRow, Tick } from "./person-row";
 
-interface Several { isOn: (id: string) => boolean; /** Tapped: they are on it now, or off. `others` is how many of a family have no card. */ onSet: (people: Person[], on: boolean, others: number) => void; done: string }
-interface Props { title: string; people?: readonly Person[]; families?: readonly Family[]; failed?: boolean; onRetry?: () => void; onNew: (name: string) => void; onClose: () => void; /** One person: tapping them picks them. */ onPick?: (person: Person) => void; /** More than one: tapping puts them on or takes them off right away. */ several?: Several }
+interface Several { isOn: (id: string) => boolean; /** Tapped: they are on it now, or off. `others` is how many of a family have no card. */ onSet: (people: Person[], on: boolean, others: number) => void; done: string; /** Say what to know about having them over. */ isMeal?: boolean }
+interface Props { title: string; people?: readonly Person[]; families?: readonly Family[]; failed?: boolean; onRetry?: () => void; /** For whose house it is: the ones who had them over before come first. */ isHosts?: boolean; onNew: (name: string) => void; onClose: () => void; /** One person: tapping them picks them. */ onPick?: (person: Person) => void; /** More than one: tapping puts them on or takes them off right away. */ several?: Several }
 
 /** The one way to choose people, on every page. Typing a name nobody has offers to add them. */
-export function PeoplePicker({ title, people, families = [], failed, onRetry, onNew, onClose, onPick, several }: Props) {
+export function PeoplePicker({ title, people, families = [], failed, onRetry, isHosts, onNew, onClose, onPick, several }: Props) {
   const [words, setWords] = useState("");
   const typed = words.trim(), found = people ? find(people, families, words) : [];
   // Whoever came last is likely to come again.
-  const rows = typed ? found : [...found].sort((a, b) => (b.coming || b.last).localeCompare(a.coming || a.last) || a.name.localeCompare(b.name));
+  const lately = (p: Person) => isHosts ? p.going || p.lastHosted : p.coming || p.last;
+  const rows = typed ? found : [...found].sort((a, b) => lately(b).localeCompare(lately(a)) || a.name.localeCompare(b.name));
   const groups = several && people ? families.filter(f => f.size > 1 && (!typed || `${f.name} ${membersOf(people, f).map(m => m.name).join(" ")}`.toLowerCase().includes(typed.toLowerCase()))) : [];
   const isKnown = found.some(p => p.name.trim().toLowerCase() === typed.toLowerCase());
   function choose(p: Person) { if (several) several.onSet([p], !several.isOn(p.id), 0); else onPick?.(p); setWords(""); }
@@ -35,7 +36,7 @@ export function PeoplePicker({ title, people, families = [], failed, onRetry, on
           const members = membersOf(people!, f), on = members.every(m => several!.isOn(m.id)), more = unnamed(f, members.length);
           return <PersonRow key={f.id} person={{ name: f.name }} about={`All ${f.size}`} pressed={on} end={<Tick on={on} />} face={<Duo people={members} />} onClick={() => several!.onSet(members, !on, more)} />;
         })}
-        {rows.map(p => <PersonRow key={p.id} person={p} about={several && p.allergies ? "Allergies: " + p.allergies : aboutText({ ...p, coming: "" })} warn={!!several && !!p.allergies} pressed={several && several.isOn(p.id)} end={several && <Tick on={several.isOn(p.id)} />} onClick={() => choose(p)} />)}
+        {rows.map(p => <PersonRow key={p.id} person={p} about={several?.isMeal && visitNote(p) || whichOne(p, people!)} warn={!!several?.isMeal && !!p.allergies} pressed={several && several.isOn(p.id)} end={several && <Tick on={several.isOn(p.id)} />} onClick={() => choose(p)} />)}
       </ul>
     </ResponsiveDialog>
   );

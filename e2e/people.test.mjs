@@ -37,7 +37,7 @@ test("a chavrusa comes for Shabbos with his wife and three kids", { timeout: 120
   const { page, user } = await signedIn("Asher");
   assert.equal((await call(page, "/api/chavrusas", { action: "create", zone: "America/New_York", details })).status, 200);
   await page.goto(BASE + "/people");
-  await page.getByRole("button", { name: /^John Doe Learning Makkos/ }).click();
+  await page.getByRole("button", { name: /^John Doe Chavrusa/ }).click();
   await page.getByRole("button", { name: "Edit John Doe" }).click();
   await page.getByLabel("Allergies", { exact: true }).fill("Sesame");
   await page.getByRole("button", { name: "Neighbor", exact: true }).click();
@@ -50,7 +50,7 @@ test("a chavrusa comes for Shabbos with his wife and three kids", { timeout: 120
   await page.getByText("3 without a name here, such as children").waitFor();
   await page.getByRole("button", { name: "Save family" }).click();
   await page.getByRole("button", { name: /^Family Doe family/ }).waitFor();
-  await page.getByRole("button", { name: "Add to a meal" }).click();
+  await page.getByRole("button", { name: "Plan a Shabbos meal" }).click();
   await page.getByRole("button", { name: "Add 5 people" }).click();
   await page.getByText(/That makes 5 guests/).waitFor();
   await page.getByRole("link", { name: "See the meal" }).click();
@@ -66,7 +66,7 @@ test("a Shabbos guest becomes a chavrusa on the same card", { timeout: 120000 },
   const { page, user } = await signedIn("Asher");
   await db.shabbosPlan.create({ data: { userId: user.id, endsOn: "2026-12-05", data: { meals: [{ id: "night-0", guests: [{ id: "old", name: "Sam Gold" }], dishes: [] }], shopping: [] } } });
   await page.goto(BASE + "/people");
-  await page.getByRole("button", { name: /^Sam Gold Last came Dec 5/ }).click();
+  await page.getByRole("button", { name: /^Sam Gold/ }).click();
   await page.getByRole("button", { name: "Learn", exact: true }).click();
   await page.waitForURL(/\/chavrusas/);
   await page.getByRole("dialog").getByText("Sam Gold", { exact: true }).waitFor();
@@ -74,7 +74,7 @@ test("a Shabbos guest becomes a chavrusa on the same card", { timeout: 120000 },
   await page.getByRole("button", { name: "Set it up" }).click();
   await page.getByRole("button", { name: /^Sam Gold/ }).click();
   await page.getByRole("link", { name: "Open Sam Gold’s card" }).click();
-  await page.getByText("Chavrusa, Shabbos guest").waitFor();
+  await page.getByRole("button", { name: "Tags: Chavrusa, Guest" }).waitFor();
   assert.equal((await people(page)).length, 1);
   await call(page, "/api/people", { action: "save", card: card("old", "Sammy", { tags: ["Neighbor"] }) });
   const [c] = (await call(page, "/api/chavrusas")).body.chavrusas;
@@ -101,6 +101,70 @@ test("someone in People is picked while typing, and isn't added twice", { timeou
   for (let i = 0; i < 40 && !(await people(page))[0].coming; i += 1) await page.waitForTimeout(250);
   const all = await people(page);
   assert.deepEqual([all.length, all[0].learning.length, !!all[0].coming], [1, 1, true]);
+});
+
+test("a bochur eats out: whose house, how to get there, and what to bring", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn("Asher");
+  await db.shabbosPlan.create({ data: { userId: user.id, endsOn: "2026-12-05", data: { meals: [{ id: "night-0", host: { id: "old", name: "Rabbi Katz" }, guests: [], dishes: [] }], shopping: [] } } });
+  await page.goto(BASE + "/shabbos?show=meals");
+  await page.getByRole("button", { name: "Eating out" }).click();
+  await page.getByRole("button", { name: "Rabbi Katz" }).click();
+  await page.getByRole("button", { name: /^Friday night At Rabbi Katz’s/ }).waitFor();
+  await page.getByLabel("Something to bring").fill("Wine");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: /^Friday night At Rabbi Katz’s · 1 to bring/ }).waitFor();
+  await page.getByRole("button", { name: "Eating at Rabbi Katz’s" }).click();
+  await page.getByRole("button", { name: "Add their address" }).click();
+  await page.getByLabel("Address").fill("12 Main St");
+  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  await page.getByRole("button", { name: "Tags: Host" }).waitFor();
+  assert.ok((await page.getByRole("link", { name: /12 Main St/ }).getAttribute("href")).includes("travelmode=walking"));
+
+  // From his card, lunch is there too.
+  await page.getByRole("button", { name: "Plan a Shabbos meal" }).click();
+  await page.getByRole("button", { name: "You’re going" }).click();
+  await page.getByRole("button", { name: "Shabbos lunch" }).click();
+  await page.getByRole("button", { name: "Eat there" }).click();
+  await page.getByText("Shabbos lunch is at Rabbi Katz’s.").waitFor();
+  await page.getByRole("link", { name: "See the meal" }).click();
+  await page.getByRole("button", { name: /^Shabbos lunch At Rabbi Katz’s/ }).waitFor();
+  const { meals } = (await db.shabbosPlan.findFirstOrThrow({ where: { userId: user.id, endsOn: { gt: "2026-12-05", lt: "9" } } })).data;
+  assert.deepEqual(meals.map(m => [m.id, m.host.name, m.dishes.length]), [["night-0", "Rabbi Katz", 1], ["day-0", "Rabbi Katz", 0]]);
+  assert.equal(JSON.stringify(meals).includes("Main St"), false, "the address stays on the card");
+
+  await page.getByRole("button", { name: "Eating at Rabbi Katz’s" }).click();
+  await page.getByRole("button", { name: "Eating at home instead" }).click();
+  await page.getByRole("button", { name: "Add guests" }).waitFor();
+});
+
+test("tagging from a card and from the list, and taking everyone with a tag to a meal", { timeout: 120000 }, async () => {
+  const { page } = await signedIn("Asher");
+  for (const [id, name] of [["a", "Avi"], ["b", "Batya"], ["c", "Chaim"]]) await call(page, "/api/people", { action: "save", card: card(id, name) });
+  await page.goto(BASE + "/people?who=a");
+  await page.getByRole("button", { name: "Tags: none" }).click();
+  await page.getByRole("button", { name: "Vegetarian" }).click();
+  await page.getByLabel("Your own tag").fill("chavrusa");
+  await page.keyboard.press("Enter");
+  await page.getByText("Beseder adds “Chavrusa” by itself.").waitFor();
+  await page.getByLabel("Your own tag").fill("Poker night");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("button", { name: "Poker night", pressed: true }).waitFor();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Tags: Poker night, Vegetarian" }).waitFor();
+
+  await page.getByRole("button", { name: "Back to people" }).click();
+  await page.getByRole("button", { name: "Tag people" }).click();
+  await page.getByRole("button", { name: "Neighbor" }).click();
+  await page.getByRole("button", { name: "Batya" }).click();
+  await page.getByRole("button", { name: "Chaim" }).click();
+  await page.getByRole("button", { name: "Done, 2 people" }).click();
+  await page.getByRole("button", { name: "All to a meal" }).click();
+  await page.getByRole("button", { name: "Add 2 people" }).click();
+  await page.getByText(/That makes 2 guests/).waitFor();
+  assert.deepEqual((await people(page)).map(p => p.tags), [["Vegetarian", "Poker night"], ["Neighbor"], ["Neighbor"]]);
+  assert.equal((await call(page, "/api/people", { action: "tag", tag: "Super guest", ids: ["a"], on: true })).status, 400, "the app decides who is a super guest");
+  await call(page, "/api/people", { action: "tag", tag: "Neighbor", ids: ["b", "nobody"], on: false });
+  assert.deepEqual((await people(page)).map(p => p.tags.length), [2, 0, 1]);
 });
 
 test("removing someone clears what was written, old meals don't bring them back, and Undo does", { timeout: 90000 }, async () => {
