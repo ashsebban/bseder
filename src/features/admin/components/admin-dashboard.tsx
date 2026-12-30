@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Activity, Inbox, ListChecks, Quote, ScrollText, Star, Users } from "lucide-react";
+import { Activity, Inbox, ListChecks, Quote, RotateCw, ScrollText, Star, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-bar";
 import { SegmentedTabs } from "@/components/ui/tabs";
 import { QUOTES } from "@/features/quotes/content/quotes";
@@ -20,7 +20,7 @@ import { AdminOverview } from "./admin-overview";
 import { AdminPeople, type Person } from "./admin-people";
 import { AdminQuotes } from "./admin-quotes";
 import { AdminReviews } from "./admin-reviews";
-import { AdminUsage } from "./admin-usage";
+import { AdminUsage, VIEWS, type View } from "./admin-usage";
 
 const PAGES = {
   todo: { title: "To do", icon: ListChecks }, messages: { title: "Messages", icon: Inbox }, quotes: { title: "Quotes", icon: Quote },
@@ -34,8 +34,9 @@ interface Props { usage: UsageReport; people: Person[]; log: LogEntry[]; todos: 
 
 /** An overview, and a page for each part of it. On a phone one shows at a time, as in Settings; on a computer the list stays beside it. */
 export function AdminDashboard({ usage, people, log, todos, messages: loaded, quoteTags }: Props) {
-  const router = useRouter(), pathname = usePathname(), asked = useSearchParams().get("tab");
+  const router = useRouter(), pathname = usePathname(), params = useSearchParams(), asked = params.get("tab");
   const page = asked && Object.hasOwn(PAGES, asked) ? asked as Page : null;
+  const view: View = VIEWS.find(v => v.value === params.get("view"))?.value ?? "activity";
   const [deleted, setDeleted] = useState<string[]>([]);
   const [range, setRange] = useState("7");
   // A page stays once opened, so what was just ticked or tagged is still there on coming back.
@@ -43,9 +44,19 @@ export function AdminDashboard({ usage, people, log, todos, messages: loaded, qu
   if (page && !opened.includes(page)) setOpened([...opened, page]);
 
   // The address changes too, so the phone's own back button works. Moving around also brings the numbers up to date.
-  const go = (to: Page | null) => { window.history.pushState(null, "", to ? `${pathname}?tab=${to}` : pathname); window.scrollTo({ top: 0 }); };
+  const go = (to: Page | null, part?: View) => { window.history.pushState(null, "", to ? `${pathname}?tab=${to}${part ? `&view=${part}` : ""}` : pathname); window.scrollTo({ top: 0 }); };
+  const [refreshing, startRefresh] = useTransition();
+  const refresh = useRef(() => {});
+  refresh.current = () => startRefresh(() => router.refresh());
   const first = useRef(true);
-  useEffect(() => { if (first.current) first.current = false; else router.refresh(); }, [page, router]);
+  useEffect(() => { if (first.current) first.current = false; else refresh.current(); }, [page]);
+  // Coming back to the app after a while shows today as it is now, not as it was.
+  useEffect(() => {
+    let left = 0;
+    const seen = () => { if (document.hidden) left = Date.now(); else if (left && Date.now() - left > 60_000) refresh.current(); };
+    document.addEventListener("visibilitychange", seen);
+    return () => document.removeEventListener("visibilitychange", seen);
+  }, []);
 
   const messages = loaded.filter(m => !deleted.includes(m.id));
   const done = new Set(todos.filter(t => t.done).map(t => t.id)), tags = new Map(quoteTags.map(t => [t.quoteId, t]));
@@ -61,7 +72,11 @@ export function AdminDashboard({ usage, people, log, todos, messages: loaded, qu
   return (
     <>
       <PageHeader className="mb-1 md:mb-3" back={page ? { label: "Back to Admin", onClick: () => go(null) } : undefined} title={page ? PAGES[page].title : "Admin"}>
-        {page === "usage" && <SegmentedTabs size="sm" className="shrink-0 flex-nowrap p-0.5 [&>button]:px-2.5" value={range} onValueChange={setRange} options={RANGES} />}
+        {!page && <button type="button" onClick={() => refresh.current()} disabled={refreshing} aria-label="Refresh" className="-mr-2 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+          <span suppressHydrationWarning>{new Date(usage.asOf).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(/\s/g, "").toLowerCase()}</span>
+          <RotateCw className={cn("h-4 w-4 text-brand", refreshing && "animate-spin motion-reduce:animate-none")} aria-hidden="true" />
+        </button>}
+        {page === "usage" && view !== "storage" && <SegmentedTabs size="sm" className="shrink-0 flex-nowrap p-0.5 [&>button]:px-2.5" value={range} onValueChange={setRange} options={RANGES} />}
       </PageHeader>
       <div className="grid min-w-0 gap-4 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-8">
         <nav aria-label="Admin pages" className={cn("order-2 space-y-4 lg:order-1", page && "hidden lg:block")}>
@@ -75,11 +90,14 @@ export function AdminDashboard({ usage, people, log, todos, messages: loaded, qu
           ))}
         </nav>
         <main className="order-1 min-w-0 max-w-3xl lg:order-2">
-          {!page && <AdminOverview usage={usage} onOpen={() => go("usage")} />}
+          {!page && <AdminOverview usage={usage} onOpen={where => {
+            if (where === "services") setRange("1"); // the warning is about today
+            go(where === "log" ? "log" : "usage", where === "log" ? undefined : where);
+          }} />}
           {opened.includes("todo") && <div className={show("todo")}><AdminChecklist saved={todos} /></div>}
           {opened.includes("messages") && <div className={show("messages")}><AdminMessages messages={messages} onDeleted={id => setDeleted(was => [...was, id])} /></div>}
           {opened.includes("quotes") && <div className={show("quotes")}><AdminQuotes saved={quoteTags} /></div>}
-          {page === "usage" && <AdminUsage usage={usage} range={Number(range) as Range} />}
+          {page === "usage" && <AdminUsage usage={usage} range={Number(range) as Range} view={view} onView={v => window.history.replaceState(null, "", `${pathname}?tab=usage&view=${v}`)} />}
           {opened.includes("people") && <div className={show("people")}><AdminPeople people={people} total={usage.people.all} /></div>}
           {opened.includes("log") && <div className={show("log")}><AdminLog log={log} /></div>}
           {page === "reviews" && <AdminReviews />}
