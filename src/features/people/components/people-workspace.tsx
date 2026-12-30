@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { Flame, Plus, Search, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Chips } from "@/components/ui/chips";
@@ -12,12 +12,16 @@ import { useCalendarPreferences } from "@/features/settings/hooks/use-calendar-p
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { nextPlan } from "@/features/shabbos/lib/coming";
 import { useDirectory } from "../lib/api";
-import { aboutText, allTags, blank, cardOf, find, membersOf, named, tagsOf, type Card as Written, type Person } from "../lib/person";
+import { allTags, blank, cardOf, find, membersOf, named, rowTag, tagsOf, whichOne, type Card as Written, type Person } from "../lib/person";
+import { isGiven } from "../lib/tags";
 import { Face } from "./face";
 import { PersonForm } from "./person-form";
 import { PersonView } from "./person-view";
+import { MealSheet } from "./meal-sheet";
+import { PeoplePicker } from "./people-picker";
 import { PersonRow } from "./person-row";
-import { TagPicker } from "./tag-picker";
+import { Tag, tagIcon } from "./tag-icon";
+import { Tags } from "./tag-sheet";
 
 /** In the address, so Back and reloading work. A chavrusa or a meal can lead here too. */
 interface Place { who: string | null; chavrusa: string | null; edit: boolean; meal: string | null }
@@ -27,6 +31,9 @@ function placeNow(): Place {
   return { who: asked.get("who"), chavrusa: asked.get("chavrusa"), edit: asked.get("edit") === "1", meal: asked.get("meal") };
 }
 
+/** Until there are more than fit on a phone, looking is quicker than searching. */
+const MANY = 10;
+
 export function PeopleWorkspace({ storageScope, initialPreferences }: { storageScope: string; initialPreferences: Partial<CalendarPreferences> }) {
   const { preferences } = useCalendarPreferences(initialPreferences, storageScope);
   const directory = useDirectory(), { people, families, change } = directory;
@@ -34,6 +41,8 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
   const [words, setWords] = useState("");
   const [tag, setTag] = useState("");
   const [isAdding, setAdding] = useState(false);
+  /** What is open for a tag: choosing one, putting people on it, or taking them all to a meal. */
+  const [tagging, setTagging] = useState<"choose" | "people" | "meal" | null>(null);
   const offerUndo = useUndo();
   useEffect(() => {
     const read = () => setPlace(placeNow());
@@ -79,19 +88,36 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
         <div className="space-y-5 px-2 py-8 text-center">
           <div className="flex justify-center -space-x-3">{["Dovid Katz", "Miriam Levy", "Sam Gold"].map(name => <span key={name} className="rounded-full border-2 border-canvas"><Face person={{ name }} size="lg" /></span>)}</div>
           <div className="space-y-2"><h2 className="text-2xl font-bold text-text">Everyone in your life, in one place</h2>
-            <p className="mx-auto max-w-sm text-base text-text-muted">Chavrusas, Shabbos guests and whoever you share a plan with show up here by themselves. Add anyone else, and keep their allergies, family and notes. Only you see it.</p></div>
+            <p className="mx-auto max-w-sm text-base text-text-muted">Chavrusas, guests, hosts and whoever you share a plan with show up here by themselves. Add anyone else, and keep their allergies, family and notes. Only you see it.</p></div>
           <Button className="w-full max-w-xs" onClick={() => setAdding(true)}>Add someone</Button>
         </div>
       ) : <>
-        <label className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3 focus-within:ring-2 focus-within:ring-brand"><Search className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
-          <input data-line type="search" aria-label="Search people" placeholder="Name, tag or note" value={words} onChange={e => setWords(e.target.value)} className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-text placeholder:text-text-muted focus:outline-none" /></label>
-        {tags.length > 0 && <Chips label="Which people" value={tag} onChange={setTag} options={[{ value: "", label: "Everyone", count: people.length }, ...tags.map(t => ({ value: t.tag, label: t.tag, count: t.count }))]} />}
-        {shown.length ? <Card><ul className="px-4">{shown.map(p => <PersonRow key={p.id} person={p} about={aboutText(p, plan?.date)} onClick={() => go({ who: p.id })} end={p.allergies && <span className="shrink-0 rounded-full bg-destructive-soft px-2 py-0.5 text-xs font-semibold text-destructive">Allergies</span>} />)}</ul></Card>
-          : <p className="py-4 text-sm text-text-muted">Nobody matches that.</p>}
+        {people.length > MANY && <label className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3 focus-within:ring-2 focus-within:ring-brand"><Search className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
+          <input data-line type="search" aria-label="Search people" placeholder="Name, tag or note" value={words} onChange={e => setWords(e.target.value)} className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-text placeholder:text-text-muted focus:outline-none" /></label>}
+        <Chips label="Which people" value={tag} onChange={setTag} options={[{ value: "", label: "Everyone" }, ...(tag && !tags.some(t => t.tag === tag) ? [{ tag }] : []).concat(tags).map(t => ({ value: t.tag, label: t.tag, icon: tagIcon(t.tag) }))]}
+          after={<button type="button" onClick={() => setTagging("choose")} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full border border-dashed border-line-strong px-4 text-sm font-semibold text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"><Plus className="h-4 w-4" aria-hidden="true" />Tag people</button>} />
+        {tag && <div className="flex gap-2">
+          {!isGiven(tag) && <Button size="sm" variant="secondary" className="flex-1 gap-1.5" onClick={() => setTagging("people")}><UserPlus className="h-4 w-4 shrink-0" aria-hidden="true" />{shown.length ? "Add or remove" : "Add people"}</Button>}
+          {shown.length > 0 && <Button size="sm" variant="secondary" className="flex-1 gap-1.5" onClick={() => setTagging("meal")}><Flame className="h-4 w-4 shrink-0" aria-hidden="true" />{shown.length > 1 ? "All to a meal" : "Add to a meal"}</Button>}
+        </div>}
+        {shown.length ? <Card><ul className="px-4">{shown.map(p => { const t = tag ? undefined : rowTag(p); return <PersonRow key={p.id} person={p} about={whichOne(p, people)} onClick={() => go({ who: p.id })} end={t && <Tag>{t}</Tag>} />; })}</ul></Card>
+          : <p className="py-4 text-sm text-text-muted">{tag && !words ? `Nobody has ${tag} yet.` : "Nobody matches that."}</p>}
       </>}
+      {people && tagging === "choose" && <ResponsiveDialog open title="Which tag?" onClose={() => setTagging(null)}><Tags value={[]} used={ownTags} onSet={t => { setTag(t); setWords(""); setTagging("people"); }} /></ResponsiveDialog>}
+      {people && tagging === "people" && <TagPeople key={tag} tag={tag} people={people} onClose={() => setTagging(null)} onNew={name => change({ action: "save", card: { ...blank(crypto.randomUUID(), name), tags: [tag] } })} onSet={async (ids, on) => !!await change({ action: "tag", tag, ids, on })} />}
+      {plan && tagging === "meal" && <MealSheet people={shown} date={plan.date} meals={plan.meals} onClose={() => setTagging(null)} onDone={directory.load} />}
       {isAdding && <NewPerson people={people ?? []} usedTags={ownTags} onClose={() => setAdding(false)} onOpen={id => { setAdding(false); go({ who: id }); }} onSave={async card => !!await change({ action: "save", card })} />}
     </div>
   );
+}
+
+/** Puts one tag on as many people as you like. A tick shows at once, and goes back if it didn't save. */
+function TagPeople({ tag, people, onSet, onNew, onClose }: { tag: string; people: readonly Person[]; onSet: (ids: string[], on: boolean) => Promise<boolean>; onNew: (name: string) => void; onClose: () => void }) {
+  const [tapped, setTapped] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const isOn = (id: string) => tapped.get(id) ?? !!people.find(p => p.id === id)?.tags.includes(tag), count = people.filter(p => isOn(p.id)).length;
+  const mark = (ids: string[], on: boolean) => setTapped(now => new Map([...now, ...ids.map((id): [string, boolean] => [id, on])]));
+  return <PeoplePicker title={`Who gets “${tag}”?`} people={people} onClose={onClose} onNew={onNew}
+    several={{ isOn, done: count ? `Done, ${count} ${count === 1 ? "person" : "people"}` : "Done", onSet: async (picked, on) => { const ids = picked.map(p => p.id); mark(ids, on); if (!await onSet(ids, on)) mark(ids, !on); } }} />;
 }
 
 function NewPerson({ people, usedTags, onSave, onOpen, onClose }: { people: readonly Person[]; usedTags: string[]; onSave: (card: Written) => Promise<boolean>; onOpen: (id: string) => void; onClose: () => void }) {
@@ -113,7 +139,7 @@ function NewPerson({ people, usedTags, onSave, onOpen, onClose }: { people: read
       <div className="space-y-5">
         <form onSubmit={e => { e.preventDefault(); void save(); }}><label className="block text-sm font-semibold text-text">Name<input autoComplete="off" maxLength={120} enterKeyHint="done" value={name} onChange={e => setName(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base font-normal text-text focus:outline-none focus:ring-2 focus:ring-brand" /></label></form>
         {same && <button type="button" onClick={() => onOpen(same.id)} className="flex min-h-12 w-full items-center gap-3 rounded-lg border border-line px-3 text-left text-sm text-text"><Face person={same} size="sm" /><span className="min-w-0 flex-1">{same.name} is already here</span><span className="font-semibold text-brand">Open</span></button>}
-        <TagPicker value={tags} used={usedTags} onChange={setTags} />
+        <Tags value={tags} used={usedTags} onSet={(tag, on) => setTags(on ? [...tags, tag] : tags.filter(t => t !== tag))} />
       </div>
     </ResponsiveDialog>
   );

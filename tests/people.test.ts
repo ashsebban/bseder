@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { allTags, blank, cardSchema, comingText, directory, find, givenTags, invite, named, savedSchema, tagsOf, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
-import { headcount, mealsFor, planSchema } from "../src/features/shabbos/lib/plan";
+import { readFileSync } from "node:fs";
+import { allTags, blank, cardSchema, comingText, directory, find, givenTags, visitNote, invite, named, rowTag, savedSchema, tagsOf, whichOne, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
+import { GIVEN_TAGS, isGiven, ownTags, spelled, TAG_IDEAS } from "../src/features/people/lib/tags";
+import { addPlan, changedIds, mergePlans } from "../src/features/shabbos/lib/merge-plan";
+import { headcount, mealsFor, planSchema, theirs } from "../src/features/shabbos/lib/plan";
 import { COURSES } from "../src/features/cookbook/lib/recipe";
 
 const today = "2026-12-30";
@@ -28,8 +31,53 @@ test("guest details saved before People still open", () => {
 test("chavrusas and guests are in People without being added", () => {
   const people = list({ learning: [learning("c1", "John Doe")], plans: [plan("2026-12-26", ["g1", "Rivky"]), plan("2027-01-02", ["g1", "Rivky"], ["c1", "John Doe"])] });
   assert.deepEqual(names(people), ["John Doe", "Rivky"]);
-  assert.deepEqual(people.map(givenTags), [["Chavrusa", "Shabbos guest"], ["Shabbos guest"]]);
+  assert.deepEqual(people.map(givenTags), [["Chavrusa", "Guest"], ["Guest"]]);
   assert.deepEqual(people.map(p => [p.last, p.coming]), [["", "2027-01-02"], ["2026-12-26", "2027-01-02"]]);
+});
+
+test("coming three times makes a super guest, and two meals of one Shabbos are one time", () => {
+  const often = [plan("2026-12-26", ["g", "Sam"], ["g", "Sam"]), plan("2026-12-19", ["g", "Sam"])];
+  assert.equal(rowTag(list({ plans: often })[0]!), "Guest");
+  const [sam] = list({ plans: [...often, plan("2026-12-12", ["g", "Sam"]), plan("2027-01-02", ["g", "Sam"])] });
+  assert.deepEqual([sam!.times, givenTags(sam!)], [3, ["Super guest"]]);
+});
+
+test("eating at theirs makes a host, three times a super host, and someone can be both", () => {
+  const at = (endsOn: string) => ({ endsOn, guests: [], hosts: [{ id: "h", name: "Gold" }, { id: "h", name: "Gold" }] });
+  const [once] = list({ plans: [at("2027-01-02")] });
+  assert.deepEqual([once!.going, once!.coming, givenTags(once!)], ["2027-01-02", "", ["Host"]]);
+  const [often] = list({ plans: [at("2026-12-26"), at("2026-12-19"), at("2026-12-12"), plan("2026-12-05", ["g", "Gold"])] });
+  assert.deepEqual([often!.hosted, often!.lastHosted, tagsOf(often!), rowTag(often!)], [3, "2026-12-26", ["Super host", "Guest"], "Super host"]);
+});
+
+test("where a meal is survives two people changing the plan at once", () => {
+  const meal = (more: object) => planSchema.parse({ meals: [{ id: "night-0", guests: [], dishes: [], ...more }], shopping: [] });
+  const host = { id: "h", name: "Gold" }, wine = { id: "d", text: "Wine", done: false }, home = meal({}), out = meal({ host });
+  assert.deepEqual(mergePlans(home, out, meal({ dishes: [wine] })).meals[0], { id: "night-0", host, guests: [], dishes: [wine] });
+  assert.deepEqual(mergePlans(home, meal({ dishes: [wine] }), out).meals[0]!.host, host, "the other one chose it");
+  assert.equal(mergePlans(out, home, out).meals[0]!.host, undefined, "at home after all");
+  assert.equal(addPlan(meal({ guests: [{ id: "g", name: "Sam" }] }), out).meals[0]!.host, undefined, "a family with guests stays home");
+  assert.deepEqual(changedIds(home, out), ["h"]);
+  assert.deepEqual([theirs("Sam Gold"), theirs("Moss")], ["Sam Gold’s", "Moss’"]);
+});
+
+test("only people who share a name have a line under it", () => {
+  const people = list({ cards: [saved("a", "Dovid", { tags: ["Neighbor"] }), saved("b", "Sam", { tags: ["Friend"] })], learning: [learning("c1", "Dovid")] });
+  assert.deepEqual(people.map(p => whichOne(p, people)).sort(), ["", "Learning Makkos", "Neighbor"]);
+});
+
+test("there are few tags, none is one the app gives, and each has its own icon", () => {
+  const ideas = TAG_IDEAS.flatMap(g => g.tags) as string[], icons = readFileSync("src/features/people/components/tag-icon.tsx", "utf8");
+  assert.ok(ideas.length <= 10, "anything else, people type themselves");
+  assert.deepEqual(ideas.filter(isGiven), []);
+  for (const t of [...ideas, ...GIVEN_TAGS]) assert.ok(icons.includes(`${/^[A-Z][a-z]+$/.test(t) ? t : `"${t}"`}: `), `${t} has no icon`);
+  assert.deepEqual(ownTags(["Poker", "Friend", "Chavrusa", "Poker"]), ["Poker"]);
+  assert.deepEqual([spelled(" neighbor", []), spelled("poker", ["Poker"]), spelled("Chess ", [])], ["Neighbor", "Poker", "Chess"]);
+});
+
+test("what a host has to know is there for a meal, and not beside the name in People", () => {
+  const [sam] = list({ cards: [saved("a", "Sam", { tags: ["Vegetarian", "Neighbor"], allergies: "Nuts" })] });
+  assert.deepEqual([rowTag(sam!), visitNote(sam!)], ["Neighbor", "Allergies: Nuts, Vegetarian"]);
 });
 
 test("a name typed again on another meal is the same guest, and stays so after a new name", () => {
@@ -70,8 +118,8 @@ test("someone removed doesn't come back from an old meal, only from a new one", 
 
 test("tags are counted, the app's own first, and searching looks everywhere", () => {
   const people = list({ cards: [saved("a", "Sam", { tags: ["Neighbor"], notes: "Likes herring", family: "f" }), saved("b", "Avi", { tags: ["Friend"], visited: "2026-12-01" })] });
-  assert.deepEqual(allTags(people).map(t => t.tag), ["Shabbos guest", "Friend", "Neighbor"]);
-  assert.deepEqual(tagsOf(people[0]!), ["Shabbos guest", "Friend"]);
+  assert.deepEqual(allTags(people).map(t => t.tag), ["Guest", "Friend", "Neighbor"]);
+  assert.deepEqual(tagsOf(people[0]!), ["Friend", "Guest"], "how you know them says more than one visit");
   const families = [{ id: "f", name: "Gold family", size: 4 }];
   assert.deepEqual(["herring", "gold", "neigh sam", "nobody"].map(w => names(find(people, families, w))), [["Sam"], ["Sam"], ["Sam"], []]);
 });
