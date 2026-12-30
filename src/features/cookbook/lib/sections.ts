@@ -9,7 +9,7 @@ interface Rule { name: string; words: RegExp }
 interface SectionRule { id: string; name: string; courses: readonly Course[]; /** A course that is a group by itself. */ whole?: Partial<Record<Course, string>>; /** The first that fits. */ groups?: readonly Rule[] }
 const SECTIONS: readonly SectionRule[] = [
   { id: "mains", name: "Mains", courses: ["Main", "Cholent", "Fish"], whole: { Cholent: "Cholent", Fish: "Fish" }, groups: [
-    { name: "Duck and turkey", words: /\b(ducks?|turkey|goose)\b/i }, { name: "Meatballs and ground meat", words: /\b(meatballs?|meatloaf|burgers?|kebabs?|kofta|stuffed (?:cabbage|peppers?)|ground (?:beef|meat|chicken|turkey|veal))\b/i },
+    { name: "Duck and turkey", words: /\b(ducks?|turkey|goose)\b/i }, { name: "Ground meat", words: /\b(meatballs?|meatloaf|burgers?|kebabs?|kofta|stuffed (?:cabbage|peppers?)|ground (?:beef|meat|chicken|turkey|veal))\b/i },
     { name: "Chicken", words: /\b(chicken|schnitzel|pargiyot|cornish hens?|drumsticks?)\b/i }, { name: "Beef", words: /\b(beef|brisket|steaks?|ribs?|rib ?eye|roast|flanken|pastrami|corned|london broil)\b/i }, { name: "Lamb and veal", words: /\b(lamb|veal)\b/i },
     { name: "Pasta", words: /\b(pasta|lasagna|spaghetti|macaroni|mac|ziti|noodles?|gnocchi|ravioli|lo mein|penne|rigatoni|fettuccine|linguine)\b/i }, { name: "Pizza", words: /\b(pizza|calzones?|flatbread)\b/i }, { name: "Fish", words: /\b(fish|salmon|tuna|tilapia|cod|flounder|halibut)\b/i }, { name: "Meatless", words: /\b(tofu|lentils?|chickpeas?|beans?|eggplant|quiche|vegetarian|vegan)\b/i },
   ] },
@@ -32,8 +32,8 @@ export const sectionName = (id: string | null) => SECTIONS.find(s => s.id === id
 /** For the ones no rule fits. */
 export const MORE = "More";
 
-type Dish = Pick<Recipe, "title" | "course" | "ingredients">;
-const sectionFor = (course: Course) => SECTIONS.find(s => s.courses.includes(course))!;
+export type Dish = Pick<Recipe, "title" | "course" | "ingredients">;
+export const sectionFor = (course: Course) => SECTIONS.find(s => s.courses.includes(course))!;
 /** The name says it best. Without a clue there, the first ingredient that fits a group decides. */
 export function groupOf({ title, course, ingredients }: Dish): string | null {
   const { whole, groups } = sectionFor(course);

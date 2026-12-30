@@ -8,7 +8,8 @@ import { SegmentedTabs } from "@/components/ui/tabs";
 import { cn } from "@/lib/cn";
 import { CHOICES, COVERS, IDEAS, LETTERING_IDS, LETTERINGS, MAX_NAME, nextCover, type Cover, type Lettering } from "../content/covers";
 import { fits, privateIn, type BookAction, type Cookbook, type SeenBy } from "../lib/books";
-import { makerOf, search, type Recipe } from "../lib/recipe";
+import { search } from "../lib/find";
+import { makerOf, type Recipe } from "../lib/recipe";
 import { atNight, BookCover, CoverPattern, letteringStyle } from "./book-cover";
 
 const box = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand";
