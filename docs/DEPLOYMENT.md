@@ -64,6 +64,18 @@ Admin → **Logs** lists crashes, at most one an hour for each kind. The full me
   where the outside services and their limits are too.
 - Railway shows processor, memory, disk, cost and every request.
 
+## When shul times are missing
+
+Times come from ShulGo, and from GoDaven when ShulGo can't answer. Admin → Usage → Services shows both.
+
+- **ShulGo sends a web page instead of times.** In December 2026 this happened on 6 of the servers Railway gave us and
+  never on the others: a server either always got it or never did. Each deploy starts a new server, usually with another
+  outgoing address, so it seems to depend on the address. `ShulGo unavailable` in the logs says what the page was.
+  Redeploying usually helps. The real fix is ShulGo letting our key through from anywhere, or an outgoing address that
+  stays the same (Railway's Pro plan).
+- **GoDaven times out.** Go easy on it: four requests at once for the whole app, and the list of shuls is kept for a week
+  (`src/features/shuls/lib/godaven.ts`).
+
 ## Database backups
 
 The live database is the `MySQL-2EPr` service (schema `beseder_beta`).

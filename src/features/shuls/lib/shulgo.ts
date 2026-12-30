@@ -1,3 +1,4 @@
+import { milesBetween } from "../../../lib/distance";
 import type { Nusach } from "@/features/settings/types/calendar-preferences";
 import type { MinyanOccurrence, Prayer, ShulGroup } from "../types/minyan";
 
@@ -70,13 +71,6 @@ function listingUrl(raw: unknown): string | undefined {
   } catch { return undefined; }
 }
 
-function miles(aLat: number, aLng: number, bLat: number, bLng: number): number {
-  const r = Math.PI / 180;
-  const h = Math.sin((bLat - aLat) * r / 2) ** 2 +
-    Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin((bLng - aLng) * r / 2) ** 2;
-  return 7917.5 * Math.asin(Math.min(1, Math.sqrt(h)));
-}
-
 function parseShul(raw: unknown, lat: number, lng: number): ShulGroup | null {
   if (!isObject(raw) || !isObject(raw.location)) return null;
   const { lat: sLat, lng: sLng } = raw.location;
@@ -92,7 +86,7 @@ function parseShul(raw: unknown, lat: number, lng: number): ShulGroup | null {
     phone: text(raw.phone) || undefined,
     rabbi: text(raw.rabbis) || undefined,
     sourceUrl: listingUrl(raw.url),
-    distanceMiles: miles(lat, lng, sLat, sLng),
+    distanceMiles: milesBetween(lat, lng, sLat, sLng),
     occurrences: [],
   };
 }
