@@ -12,11 +12,11 @@ import type { Meal } from "@/features/shabbos/lib/plan";
 import { cn } from "@/lib/cn";
 import { dayText } from "@/lib/date";
 import type { DirectoryState } from "../lib/api";
-import { comingText, membersOf, tagsOf, unnamed, type Person } from "../lib/person";
+import { comingText, tagsOf, type Person } from "../lib/person";
 import { walkTo } from "../lib/walk";
 import { Face } from "./face";
 import { FamilyCard } from "./family-card";
-import { MealSheet } from "./meal-sheet";
+import { MealSheet, withHome } from "./meal-sheet";
 import { Tag } from "./tag-icon";
 import { TagSheet } from "./tag-sheet";
 
@@ -26,8 +26,7 @@ interface Props { person: Person; directory: DirectoryState; plan: { date: strin
 export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }: Props) {
   const router = useRouter();
   const [sheet, setSheet] = useState<"meal" | "tags" | null>(null);
-  const people = directory.people!, family = directory.families.find(f => f.id === p.family);
-  const members = family ? membersOf(people, family) : [], more = family ? unnamed(family, members.length) : 0;
+  const people = directory.people!;
   const tags = tagsOf(p), cap = (text: string) => text.replace(/^t/, "T");
   const came = [p.last, p.visited].sort().at(-1), number = p.phone.replace(/[^\d+]/g, "");
   const facts = ([["Phone", p.phone], ["Status", p.status], ["Connected", p.relationships], ["Notes", p.notes]] as const).filter(([, text]) => text);
@@ -66,7 +65,7 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
         <p className="mt-2 flex items-center gap-1.5 px-4 text-sm text-text-muted"><Lock className="h-3.5 w-3.5" aria-hidden="true" />Only you see what you write here.</p>
       </div>
       {sheet === "tags" && <TagSheet title={`Tags for ${p.name}`} value={p.tags} used={people.flatMap(x => x.tags)} onClose={() => setSheet(null)} onSet={async (tag, on) => !!await directory.change({ action: "tag", tag, ids: [p.id], on })} />}
-      {sheet === "meal" && <MealSheet host={p} people={[p, ...members.filter(m => m.id !== p.id)]} more={more} date={plan.date} meals={plan.meals} onClose={() => setSheet(null)} onDone={directory.load} />}
+      {sheet === "meal" && <MealSheet {...withHome(p, people, directory.families)} date={plan.date} meals={plan.meals} onClose={() => setSheet(null)} onDone={directory.load} />}
     </div>
   );
 }
