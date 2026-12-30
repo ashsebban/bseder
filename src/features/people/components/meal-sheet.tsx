@@ -9,7 +9,7 @@ import { SegmentedTabs } from "@/components/ui/tabs";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { changePlan } from "@/features/cookbook/lib/api";
 import { headcount, mealIn, theirs, withMeal, type Meal } from "@/features/shabbos/lib/plan";
-import { membersOf, setParty, unnamed, type Family, type Person } from "../lib/person";
+import { isHost, membersOf, setParty, unnamed, type Family, type Person } from "../lib/person";
 import { PersonRow, Tick } from "./person-row";
 import { Stepper } from "./stepper";
 
@@ -23,7 +23,7 @@ export function withHome(p: Person, people: readonly Person[], families: readonl
 
 /** Puts people on one of this week's meals, with whoever comes along. */
 export function MealSheet({ host, people: everyone, more = 0, date, meals, onClose, onDone }: Props) {
-  const [isOut, setOut] = useState(false);
+  const [isOut, setOut] = useState(() => !!host && isHost(host));
   const [mealId, setMealId] = useState(meals[0]?.id ?? "");
   const [coming, setComing] = useState<ReadonlySet<string>>(() => new Set(everyone.map(p => p.id)));
   const [others, setOthers] = useState(more);

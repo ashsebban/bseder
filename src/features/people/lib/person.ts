@@ -2,7 +2,7 @@ import { z } from "zod";
 import { dayText } from "../../../lib/date";
 import { kinOf, YOU } from "./guesses";
 import { genderSchema, kindSchema, relationSchema, wordFor, type Gender, type Kind, type Relation } from "./relations";
-import { GIVEN_TAGS, VISIT_TAGS, MAX_TAGS } from "./tags";
+import { TAG_ORDER, VISIT_TAGS, MAX_TAGS } from "./tags";
 
 // People is a private directory: one card for each person, whether or not they use Beseder. Nothing here is ever shown to anyone else.
 
@@ -159,15 +159,19 @@ export function givenTags(p: Pick<Person, "shares" | "learning" | "last" | "time
   return [p.shares ? "Shares your plan" : "", p.learning.some(l => !l.finished) ? "Chavrusa" : p.learning.length ? "Past chavrusa" : "",
     p.hosted >= OFTEN ? "Super host" : p.lastHosted || p.going ? "Host" : "", p.times >= OFTEN ? "Super guest" : p.last || p.coming || p.visited ? "Guest" : ""].filter(Boolean);
 }
+/** Added by hand, without Host for a Super host. */
+const theirTags = (p: Person) => { const given = givenTags(p); return p.tags.filter(t => !given.includes(`Super ${t.toLowerCase()}`)); };
+/** More of a host than a guest, so a meal with them starts at their house. */
+export const isHost = (p: Person) => { const all = groupsOf(p); return (all.includes("Host") || all.includes("Super host")) && !all.includes("Guest") && !all.includes("Super guest"); };
 /** What says most about someone comes first: what they are to you often, then how you know them, then what happened once. */
 const FIRST = ["Shares your plan", "Chavrusa", "Super host", "Super guest"], LAST = ["Host", "Guest", "Past chavrusa"];
-const rank = (t: string) => FIRST.includes(t) ? 0 : VISIT_TAGS.includes(t) ? 3 : LAST.includes(t) ? 2 : 1;
+const rank = (t: string) => t === "Rav" ? -1 : FIRST.includes(t) ? 0 : VISIT_TAGS.includes(t) ? 3 : LAST.includes(t) ? 2 : 1;
 /** What they are to you, such as "Brother". It says more than anything else. */
 export const kindToYou = (p: Pick<Person, "toYou" | "kinToYou">): Kind | "" => p.kinToYou && (!p.toYou || p.toYou === "inlaw") ? p.kinToYou : p.toYou;
 export const yourWord = (p: Pick<Person, "toYou" | "kinToYou" | "gender">) => { const kind = kindToYou(p); return kind && wordFor(kind, p.gender); };
-export const tagsOf = (p: Person) => [...new Set([yourWord(p), ...[...givenTags(p), ...p.tags.filter(t => !kindToYou(p) || t !== "Family")].sort((a, b) => rank(a) - rank(b))])].filter(Boolean);
+export const tagsOf = (p: Person) => [...new Set([yourWord(p), ...[...givenTags(p), ...theirTags(p).filter(t => !kindToYou(p) || t !== "Family")].sort((a, b) => rank(a) - rank(b))])].filter(Boolean);
 /** For narrowing the list down: every relative of yours is Family. */
-export const groupsOf = (p: Person) => [...new Set([...(kindToYou(p) ? ["Family"] : []), ...givenTags(p), ...p.tags])];
+export const groupsOf = (p: Person) => [...new Set([...(kindToYou(p) ? ["Family"] : []), ...givenTags(p), ...theirTags(p)])];
 /** Beside a name in a list, only the first. What to know for a visit is for planning a meal. */
 export const rowTag = (p: Person): string | undefined => tagsOf(p).find(t => !VISIT_TAGS.includes(t));
 /** What to know before cooking for them or making a bed. */
@@ -183,7 +187,7 @@ export function aboutText(p: Person, thisWeek?: string): string {
 export function allTags(people: readonly Person[]): { tag: string; count: number }[] {
   const counts = new Map<string, number>();
   for (const p of people) for (const t of groupsOf(p)) counts.set(t, (counts.get(t) ?? 0) + 1);
-  const place = (t: string) => GIVEN_TAGS.includes(t) ? GIVEN_TAGS.indexOf(t) : GIVEN_TAGS.length;
+  const place = (t: string) => TAG_ORDER.includes(t) ? TAG_ORDER.indexOf(t) : TAG_ORDER.length;
   return [...counts].map(([tag, count]) => ({ tag, count })).sort((a, b) => place(a.tag) - place(b.tag) || a.tag.localeCompare(b.tag));
 }
 /** Every word typed is somewhere in the name, the tags or what is written about them. */

@@ -20,7 +20,7 @@ export function PeoplePicker({ title, people, families = [], failed, onRetry, is
   const [words, setWords] = useState("");
   const typed = words.trim(), found = people ? find(people, words) : [], same = found.filter(p => p.name.trim().toLowerCase() === typed.toLowerCase());
   // Whoever came last is likely to come again.
-  const lately = (p: Person) => isHosts ? p.going || p.lastHosted : p.coming || p.last;
+  const lately = (p: Person) => isHosts ? p.going || p.lastHosted || (p.tags.includes("Host") ? "0" : "") : p.coming || p.last;
   const rows = typed ? found : [...found].sort((a, b) => lately(b).localeCompare(lately(a)) || a.name.localeCompare(b.name));
   const familyOf = (p: Person) => party ? families.find(f => f.id === p.family) : undefined;
   /** Each household once, where the first of them would be. */
