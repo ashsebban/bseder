@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { dayStart, daysBefore, usageDay } from "../lib/days";
 import type { CountRow, Range } from "../lib/summary";
+import { SERVICES } from "../lib/names";
 import { saveCounts } from "./counter";
 import { tableSizes, type TableSize } from "./daily";
 
@@ -11,6 +12,8 @@ export interface UsageReport {
   /** Null when the database wouldn't say. */
   tables: TableSize[] | null;
   server: { memory: number; since: string };
+  /** Services whose key isn't in Railway. */
+  off: string[];
 }
 
 /** Only for the admin page, which checks who is asking. */
@@ -29,5 +32,6 @@ export async function getUsage(): Promise<UsageReport> {
     today, rows: rows.map(r => ({ ...r, totalMs: Number(r.totalMs), bytes: Number(r.bytes) })),
     people: { all, active: { 1: a1, 7: a7, 30: a30 }, joined: { 1: j1, 7: j7, 30: j30 } },
     tables, server: { memory: process.memoryUsage().rss, since: new Date(Date.now() - process.uptime() * 1000).toISOString() },
+    off: SERVICES.filter(s => s.key && !process.env[s.key]?.trim()).map(s => s.name),
   };
 }

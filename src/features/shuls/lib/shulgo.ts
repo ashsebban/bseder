@@ -149,6 +149,14 @@ export function areaCenter(lat: number, lng: number): { lat: string; lng: string
 let pausedUntil = 0;
 const waiting = new Map<string, Promise<unknown[]>>();
 
+/** Enough about a web page to tell a robot check from an outage. Its address is left out past the path, since that has where someone searched. */
+export function describePage(res: Pick<Response, "status" | "url" | "redirected" | "headers">, page: string) {
+  const title = /<title[^>]*>([^<]*)/i.exec(page)?.[1]?.trim();
+  let path = ""; try { path = new URL(res.url).pathname; } catch { /* no address */ }
+  return [`a web page, HTTP ${res.status}`, res.redirected && `sent on to ${path}`, title && `titled "${title.slice(0, 80)}"`, `${page.length} letters`,
+    `server ${res.headers.get("server") ?? "unknown"}`, /captcha|challenge|robot|cf-chl/i.test(page) && "looks like a robot check"].filter(Boolean).join(", ");
+}
+
 /** Throws unless the answer is a proper list, so a failure or an error page is never saved. */
 async function request(path: string, params: Record<string, string>, key: string): Promise<unknown[]> {
   if (Date.now() < pausedUntil) throw new Error("paused");
@@ -164,12 +172,15 @@ async function request(path: string, params: Record<string, string>, key: string
       if (retryAfter > 0) pause = Math.min(Math.max(retryAfter, PAUSE_MS), MAX_PAUSE_MS);
       throw new Error(`HTTP ${res.status}`);
     }
-    const body: unknown = await res.json();
+    const answer = await res.text();
+    // Sometimes it sends a web page and says all went well. What the page is should say why.
+    if (answer.trimStart().startsWith("<")) throw new Error(describePage(res, answer));
+    const body: unknown = JSON.parse(answer);
     if (!isObject(body) || !Array.isArray(body.data)) throw new Error("unexpected response");
     return body.data;
   } catch (error) {
     pausedUntil = Date.now() + pause;
-    console.warn("ShulGo unavailable", path, error instanceof Error ? `${error.name} ${error.message}`.slice(0, 80) : "Unknown");
+    console.warn("ShulGo unavailable", path, error instanceof Error ? `${error.name} ${error.message}`.slice(0, 300) : "Unknown");
     throw error;
   }
 }

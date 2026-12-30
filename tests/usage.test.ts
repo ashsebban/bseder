@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dayStart, daysBefore, usageDay } from "../src/features/usage/lib/days";
 import { didFail, isOurselves, isPrivate, serviceAt } from "../src/features/usage/lib/names";
+import { channel } from "node:diagnostics_channel";
+import { watchServices } from "../src/features/usage/server/watch-services";
 import { sizeText, summarize, timeText, warnings, type CountRow } from "../src/features/usage/lib/summary";
 
 const row = (day: string, kind: string, name: string, calls: number, more: Partial<CountRow> = {}): CountRow => ({ day, kind, name, calls, failed: 0, totalMs: 0, bytes: 0, ...more });
@@ -37,7 +39,35 @@ test("a web page instead of data is a failure, even when it says it went well", 
   assert.equal(didFail(200, ["Content-Type", "application/json"]), false);
   assert.equal(didFail(200, ["date", "x", "content-type", "text/html; charset=utf-8"]), true);
   assert.equal(didFail(429, []), true);
+  // HTTP/2 gives an object instead of a list.
+  assert.equal(didFail(200, { "content-type": "application/json", "set-cookie": ["a", "b"] }), false);
+  assert.equal(didFail(200, { "content-type": "text/html" }), true);
+  assert.equal(didFail(200, null), false);
   assert.equal(didFail(204), false);
+});
+
+test("requests are counted over HTTP/1 and HTTP/2, and a surprise from Node never gets out", () => {
+  const seen: string[] = [], escaped: unknown[] = [], warn = console.warn;
+  console.warn = () => undefined;
+  const caught = (error: unknown) => escaped.push(error);
+  process.on("uncaughtException", caught); // where Node sends an error from a listener
+  try {
+    watchServices((_, name, { failed }) => seen.push(`${name} ${failed ? "failed" : "worked"}`));
+    const send = (origin: string, event: string, more: object) => {
+      const request = { origin };
+      channel("undici:request:create").publish({ request });
+      channel(`undici:request:${event}`).publish({ request, ...more });
+      channel("undici:request:error").publish({ request, error: new Error("late") }); // counts once
+    };
+    send("https://www.godaven.com", "headers", { response: { statusCode: 200, headers: [Buffer.from("Content-Type"), Buffer.from("application/json")] } });
+    send("https://shulgo.com", "headers", { response: { statusCode: 200, headers: { "content-type": "application/json" } } });
+    send("https://shulgo.com", "headers", { response: { statusCode: 200, headers: { "content-type": "text/html" } } });
+    send("https://api.open-meteo.com", "error", {});
+    channel("undici:request:headers").publish({ request: null, response: null });
+    channel("undici:request:create").publish(undefined);
+  } finally { console.warn = warn; }
+  assert.deepEqual(seen, ["GoDaven worked", "ShulGo worked", "ShulGo failed", "Open-Meteo failed"]);
+  return new Promise<void>(done => setImmediate(() => { process.off("uncaughtException", caught); assert.deepEqual(escaped, []); done(); }));
 });
 
 test("totals, averages and days cover just the days asked for", () => {
@@ -61,6 +91,9 @@ test("totals, averages and days cover just the days asked for", () => {
   assert.equal(month.calls.total, 120); assert.equal(month.startedOn, "2026-12-20");
   assert.equal(month.calls.list[0]!.name, "api/new GET");
   assert.equal(summarize([], "2026-12-31", 7).calls.ms, 0);
+  // On the first day, even "today" isn't the whole day.
+  assert.equal(summarize([row("2026-12-31", "call", "api/goals GET", 1)], "2026-12-31", 1).startedOn, "2026-12-31");
+  assert.equal(summarize(rows, "2026-12-31", 1).startedOn, null);
 });
 
 test("warnings: a service that keeps failing, one near its limit, and anything of ours that broke", () => {

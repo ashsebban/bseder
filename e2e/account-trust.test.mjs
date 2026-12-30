@@ -109,8 +109,10 @@ test("an admin's checklist saves, and nobody else can open it", { timeout: 90000
   await makeUser("other@example.test");
   const page = await signIn("admin@example.test");
   await page.goto(BASE + "/settings");
-  await page.getByRole("link", { name: "Admin checklist" }).click();
+  await page.getByRole("link", { name: "Admin", exact: true }).click();
   await page.waitForURL(/\/admin$/);
+  await page.getByRole("button", { name: /^To do/ }).click();
+  await page.waitForURL(/\/admin\?tab=todo$/);
   await page.getByLabel("Add a to-do").fill("Call Rafi");
   await page.keyboard.press("Enter");
   await page.getByText("Call Rafi").waitFor();
@@ -120,11 +122,18 @@ test("an admin's checklist saves, and nobody else can open it", { timeout: 90000
   await page.reload();
   await page.getByText("Call Rafi").waitFor();
   assert.equal(await page.getByRole("checkbox", { name: "GitHub: require tests to pass before code goes live" }).isChecked(), true);
+  // The browser's own back button goes to the overview, not out of Admin.
+  await page.goto(BASE + "/admin");
+  await page.getByRole("button", { name: /^To do/ }).click();
+  await page.getByText("Call Rafi").waitFor();
+  await page.goBack();
+  await page.waitForURL(/\/admin$/);
+  await page.getByRole("region", { name: "Today" }).waitFor();
 
   const other = await signIn("other@example.test");
   assert.equal((await other.goto(BASE + "/admin")).status(), 404);
   await other.goto(BASE + "/settings");
-  assert.equal(await other.getByRole("link", { name: "Admin checklist" }).count(), 0);
+  assert.equal(await other.getByRole("link", { name: "Admin", exact: true }).count(), 0);
   // Straight to the server, skipping the page. The admin's own call shows that this way in works.
   const send = (who, path, title) => who.request.post(BASE + path, { headers: { "Next-Action": serverActionId("addTodo"), "Content-Type": "text/plain;charset=UTF-8", Accept: "text/x-component" }, data: JSON.stringify([title]) });
   await send(page, "/admin", "from the admin");
@@ -150,11 +159,11 @@ test("a message from the contact page reaches the admin, who can delete it; too 
 
   const page = await signIn("admin@example.test");
   await page.goto(BASE + "/admin");
-  await page.getByRole("button", { name: "Messages (3)" }).click();
+  await page.getByRole("button", { name: "Messages 3 waiting" }).click();
   const item = page.getByRole("listitem").filter({ hasText: "<b>Shul times</b> are off" });
   await item.getByRole("button", { name: "Delete" }).click();
   await item.getByRole("button", { name: "Yes, delete" }).click();
-  await page.getByRole("button", { name: "Messages (2)" }).waitFor();
+  await page.getByRole("button", { name: "Messages 2 waiting" }).waitFor();
   assert.equal(await db.contactMessage.count(), 2);
 });
 
@@ -166,7 +175,7 @@ test("a daily quote shows only after an admin approves it, and only admins can",
   const today = () => page.evaluate(async () => (await (await fetch("/api/daily-quote?date=2026-12-27", { cache: "no-store" })).json()).quote);
   assert.equal(await today(), null);
   await page.goto(BASE + "/admin");
-  await page.getByRole("button", { name: "Quotes", exact: true }).click();
+  await page.getByRole("button", { name: /^Quotes/ }).click();
   const item = page.getByRole("listitem").filter({ hasText: "Buy yourself a friend" });
   await item.getByRole("button", { name: "A rabbi confirmed it" }).click();
   await item.getByLabel("Which rabbi?").fill("Rav Cohen");
