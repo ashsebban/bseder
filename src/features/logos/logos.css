@@ -6,7 +6,7 @@ html[data-logo-cover] body::before { content: ""; position: fixed; inset: 0; z-i
 @keyframes logo-cover-off { to { opacity: 0; } }
 
 /* Their own colors. In the colors of the theme, these same names come from lib/logo-colors.ts. */
-[data-logo] { --shade: #070F2C; --light-1: #FFD06A; --light-2: #FFB02E; }
+[data-logo] { --edge: #FFFFFF33; --shade: #070F2C; --light-1: #FFD06A; --light-2: #FFB02E; }
 [data-logo="rimon"] { --rimon-1: #FFD45E; --rimon-2: #FF9F2B; --shade: #8A2A00; }
 :is([data-logo="be-seder"], [data-logo="big-be"]) { --tile-1: #4468FF; --tile-2: #1A2BCB; --shade: #070F5C; --card-1: #FFFFFF; --card-2: #EEF2FF; --gap-1: #CFDAFF; --gap-2: #BCCAFF; --side-1: #C9D6FF; --side-2: #A6BAFF; }
 [data-logo="six-checks"] { --white-tile-1: #FFFFFF; --white-tile-2: #E3E9F5; --check-1: #2A3B63; --check-2: #0E1830; --last-1: #3BDB7E; --last-2: #0FA958; }
