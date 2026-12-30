@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { dayText } from "../../../lib/date";
-import { GIVEN_TAGS, MAX_TAGS } from "./tags";
+import { GIVEN_TAGS, HOST_TAGS, MAX_TAGS } from "./tags";
 
 // People is a private directory: one card for each person, whether or not they use Beseder. Nothing here is ever shown to anyone else.
 
@@ -111,16 +111,18 @@ export function comingText(day: string, thisWeek?: string): string {
   return day === thisWeek ? (what === "Shabbos" ? "this Shabbos" : "this Yom Tov") : `${what}, ${dayText(day, "brief")}`;
 }
 
-/** From how many times someone is a super guest. */
+/** From how many times someone is a regular guest. */
 const OFTEN = 3;
 /** Tags the app gives by itself, from what someone does together with them. */
 export function givenTags(p: Pick<Person, "shares" | "learning" | "last" | "times" | "coming" | "visited">): string[] {
-  return [p.shares ? "Shares your plan" : "", p.learning.some(l => !l.finished) ? "Chavrusa" : p.learning.length ? "Past chavrusa" : "", p.times >= OFTEN ? "Super guest" : "", p.last || p.coming || p.visited ? "Shabbos guest" : ""].filter(Boolean);
+  return [p.shares ? "Shares your plan" : "", p.learning.some(l => !l.finished) ? "Chavrusa" : p.learning.length ? "Past chavrusa" : "", p.times >= OFTEN ? "Regular guest" : "", p.last || p.coming || p.visited ? "Shabbos guest" : ""].filter(Boolean);
 }
 /** The tags to show: one that says nothing new is left out. */
-export const shownTags = (p: Person) => tagsOf(p).filter((t, _, all) => t !== "Shabbos guest" || !all.includes("Super guest"));
+export const shownTags = (p: Person) => tagsOf(p).filter((t, _, all) => t !== "Shabbos guest" || !all.includes("Regular guest"));
 /** Beside a name in a list, only the one that says most. Coming once is not worth a tag there. */
-export const rowTag = (p: Person): string | undefined => tagsOf(p).find(t => t !== "Shabbos guest" && t !== "Past chavrusa");
+export const rowTag = (p: Person): string | undefined => tagsOf(p).find(t => t !== "Shabbos guest" && t !== "Past chavrusa" && !HOST_TAGS.includes(t));
+/** What to know before cooking for them or making a bed. */
+export const hostNote = (p: Pick<Person, "allergies" | "tags">) => [p.allergies && `Allergies: ${p.allergies}`, ...HOST_TAGS.filter(t => p.tags.includes(t))].filter(Boolean).join(", ");
 /** Two people with one name need something to tell them apart. Nobody else has a line under their name. */
 export const whichOne = (p: Person, all: readonly Person[]) => all.some(o => o.id !== p.id && sameName(o.name, p.name)) ? aboutText(p) : "";
 /** What you do together now, and if nothing, how you know them. */

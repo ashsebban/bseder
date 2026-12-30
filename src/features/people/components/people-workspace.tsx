@@ -21,7 +21,7 @@ import { MealSheet } from "./meal-sheet";
 import { PeoplePicker } from "./people-picker";
 import { PersonRow } from "./person-row";
 import { Tag, tagIcon } from "./tag-icon";
-import { TagField, TagSheet } from "./tag-sheet";
+import { Tags } from "./tag-sheet";
 
 /** In the address, so Back and reloading work. A chavrusa or a meal can lead here too. */
 interface Place { who: string | null; chavrusa: string | null; edit: boolean; meal: string | null }
@@ -103,7 +103,7 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
         {shown.length ? <Card><ul className="px-4">{shown.map(p => { const t = tag ? undefined : rowTag(p); return <PersonRow key={p.id} person={p} about={whichOne(p, people)} onClick={() => go({ who: p.id })} end={t && <Tag>{t}</Tag>} />; })}</ul></Card>
           : <p className="py-4 text-sm text-text-muted">{tag && !words ? `Nobody has ${tag} yet.` : "Nobody matches that."}</p>}
       </>}
-      {people && tagging === "choose" && <TagSheet title="Which tag?" used={ownTags} isOne onClose={() => setTagging(null)} onSet={t => { setTag(t); setWords(""); setTagging("people"); }} />}
+      {people && tagging === "choose" && <ResponsiveDialog open title="Which tag?" onClose={() => setTagging(null)}><Tags value={[]} used={ownTags} onSet={t => { setTag(t); setWords(""); setTagging("people"); }} /></ResponsiveDialog>}
       {people && tagging === "people" && <TagPeople key={tag} tag={tag} people={people} onClose={() => setTagging(null)} onNew={name => change({ action: "save", card: { ...blank(crypto.randomUUID(), name), tags: [tag] } })} onSet={async (ids, on) => !!await change({ action: "tag", tag, ids, on })} />}
       {plan && tagging === "meal" && <MealSheet people={shown} date={plan.date} meals={plan.meals} onClose={() => setTagging(null)} onDone={directory.load} />}
       {isAdding && <NewPerson people={people ?? []} usedTags={ownTags} onClose={() => setAdding(false)} onOpen={id => { setAdding(false); go({ who: id }); }} onSave={async card => !!await change({ action: "save", card })} />}
@@ -139,7 +139,7 @@ function NewPerson({ people, usedTags, onSave, onOpen, onClose }: { people: read
       <div className="space-y-5">
         <form onSubmit={e => { e.preventDefault(); void save(); }}><label className="block text-sm font-semibold text-text">Name<input autoComplete="off" maxLength={120} enterKeyHint="done" value={name} onChange={e => setName(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base font-normal text-text focus:outline-none focus:ring-2 focus:ring-brand" /></label></form>
         {same && <button type="button" onClick={() => onOpen(same.id)} className="flex min-h-12 w-full items-center gap-3 rounded-lg border border-line px-3 text-left text-sm text-text"><Face person={same} size="sm" /><span className="min-w-0 flex-1">{same.name} is already here</span><span className="font-semibold text-brand">Open</span></button>}
-        <TagField value={tags} used={usedTags} onChange={setTags} />
+        <Tags value={tags} used={usedTags} onSet={(tag, on) => setTags(on ? [...tags, tag] : tags.filter(t => t !== tag))} />
       </div>
     </ResponsiveDialog>
   );

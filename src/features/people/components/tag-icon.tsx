@@ -1,13 +1,10 @@
-import { Baby, BedDouble, BookHeart, BookOpen, BookText, Briefcase, CakeSlice, CalendarHeart, Car, DoorOpen, Flame, GraduationCap, Hammer, Handshake, HeartHandshake, House, Landmark, Leaf, Music, ScrollText, Smile, Sofa, Sparkles, Star, Stethoscope, Tag as TagShape, TentTree, TreeDeciduous, Users, UtensilsCrossed, type LucideIcon } from "lucide-react";
+import { BedDouble, BookOpen, BookText, Briefcase, CalendarHeart, Flame, House, Landmark, Leaf, Repeat2, Smile, Tag as TagShape, Users, WheatOff, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const ICONS: Record<string, LucideIcon> = {
-  "Shares your plan": CalendarHeart, Chavrusa: BookOpen, "Super guest": Star, "Shabbos guest": Flame, "Past chavrusa": BookText,
-  "Close friend": HeartHandshake, Friend: Smile, Neighbor: House, Roommate: Sofa, Yeshiva: BookText, Seminary: BookHeart, Camp: TentTree, Work: Briefcase,
-  Parent: TreeDeciduous, Sibling: Users, Grandparent: TreeDeciduous, Cousin: Users, "In-law": Handshake, Relative: Users,
-  "From shul": Landmark, Rabbi: ScrollText, Rebbetzin: Sparkles, Teacher: GraduationCap, Shiur: BookOpen, Gabbai: Landmark,
-  "Always welcome": DoorOpen, "Hosts us": UtensilsCrossed, "Stays over": BedDouble, "Great singer": Music, "Dvar Torah": ScrollText, "Brings dessert": CakeSlice, Vegetarian: Leaf,
-  Babysitter: Baby, Carpool: Car, Doctor: Stethoscope, Handyman: Hammer, Shadchan: HeartHandshake,
+  "Shares your plan": CalendarHeart, Chavrusa: BookOpen, "Regular guest": Repeat2, "Shabbos guest": Flame, "Past chavrusa": BookText,
+  Family: Users, Friend: Smile, Neighbor: House, "From shul": Landmark, Work: Briefcase,
+  Vegetarian: Leaf, "Gluten free": WheatOff, "Stays over": BedDouble,
 };
 export const tagIcon = (tag: string): LucideIcon => ICONS[tag] ?? TagShape;
 /** Quiet, because the name beside it is what matters. */

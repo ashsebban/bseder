@@ -7,7 +7,7 @@ import { Face } from "@/features/people/components/face";
 import { PeoplePicker } from "@/features/people/components/people-picker";
 import { Stepper } from "@/features/people/components/stepper";
 import { useDirectory } from "@/features/people/lib/api";
-import { blank, invite, personFor } from "@/features/people/lib/person";
+import { blank, hostNote, invite, personFor } from "@/features/people/lib/person";
 import { headcount, type Invited } from "../lib/plan";
 
 interface Props { mealId: string; guests: Invited[]; fresh: ReadonlySet<string>; onChange: (guests: Invited[]) => void; onRemove: (id: string) => void }
@@ -56,8 +56,8 @@ export function MealGuests({ mealId, guests, fresh, onChange, onRemove }: Props)
         } }} />}
       {open && <ResponsiveDialog open title={open.name} onClose={close}>
         <div className="space-y-5">
-          {about && (about.allergies || about.notes) && <div className="space-y-1">
-            {about.allergies && <p className="whitespace-pre-line break-words text-base font-semibold text-destructive">Allergies: {about.allergies}</p>}
+          {about && (hostNote(about) || about.notes) && <div className="space-y-1">
+            {hostNote(about) && <p className={"whitespace-pre-line break-words text-base font-semibold " + (about.allergies ? "text-destructive" : "text-text")}>{hostNote(about)}</p>}
             {about.notes && <p className="whitespace-pre-line break-words text-base text-text">{about.notes}</p>}
           </div>}
           <Stepper label="More with them" hint="Such as children" value={open.others ?? 0} min={0} max={30} onChange={n => onChange(guests.map(g => g.id === open.id ? { id: g.id, name: g.name, ...(n ? { others: n } : {}) } : g))} />

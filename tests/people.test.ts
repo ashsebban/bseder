@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { allTags, blank, cardSchema, comingText, directory, find, givenTags, invite, named, rowTag, savedSchema, shownTags, tagSchema, tagsOf, whichOne, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
-import { GIVEN_TAGS, isGiven, QUICK_TAGS, spelled, TAG_IDEAS, tagGroups } from "../src/features/people/lib/tags";
+import { allTags, blank, cardSchema, comingText, directory, find, givenTags, hostNote, invite, named, rowTag, savedSchema, shownTags, tagsOf, whichOne, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
+import { GIVEN_TAGS, isGiven, ownTags, spelled, TAG_IDEAS } from "../src/features/people/lib/tags";
 import { headcount, mealsFor, planSchema } from "../src/features/shabbos/lib/plan";
 import { COURSES } from "../src/features/cookbook/lib/recipe";
 
@@ -34,11 +34,11 @@ test("chavrusas and guests are in People without being added", () => {
   assert.deepEqual(people.map(p => [p.last, p.coming]), [["", "2027-01-02"], ["2026-12-26", "2027-01-02"]]);
 });
 
-test("coming three times makes a super guest, and two meals of one Shabbos are one time", () => {
+test("coming three times makes a regular guest, and two meals of one Shabbos are one time", () => {
   const often = [plan("2026-12-26", ["g", "Sam"], ["g", "Sam"]), plan("2026-12-19", ["g", "Sam"])];
   assert.deepEqual(rowTag(list({ plans: often })[0]!), undefined, "coming twice says nothing in the list");
   const [sam] = list({ plans: [...often, plan("2026-12-12", ["g", "Sam"]), plan("2027-01-02", ["g", "Sam"])] });
-  assert.deepEqual([sam!.times, rowTag(sam!), shownTags(sam!), givenTags(sam!)], [3, "Super guest", ["Super guest"], ["Super guest", "Shabbos guest"]]);
+  assert.deepEqual([sam!.times, rowTag(sam!), shownTags(sam!), givenTags(sam!)], [3, "Regular guest", ["Regular guest"], ["Regular guest", "Shabbos guest"]]);
 });
 
 test("only people who share a name have a line under it", () => {
@@ -46,19 +46,18 @@ test("only people who share a name have a line under it", () => {
   assert.deepEqual(people.map(p => whichOne(p, people)).sort(), ["", "Learning Makkos", "Neighbor"]);
 });
 
-test("every tag to choose from is there once, isn't one the app gives, and has its own icon", () => {
+test("there are few tags, none is one the app gives, and each has its own icon", () => {
   const ideas = TAG_IDEAS.flatMap(g => g.tags) as string[], icons = readFileSync("src/features/people/components/tag-icon.tsx", "utf8");
-  assert.equal(new Set(ideas.map(t => t.toLowerCase())).size, ideas.length);
+  assert.ok(ideas.length <= 10, "anything else, people type themselves");
   assert.deepEqual(ideas.filter(isGiven), []);
-  for (const t of [...ideas, ...GIVEN_TAGS]) { assert.ok(icons.includes(`${/^[A-Z][a-z]+$/.test(t) ? t : `"${t}"`}: `), `${t} has no icon`); assert.equal(tagSchema.safeParse(t).success, true); }
-  assert.deepEqual(QUICK_TAGS.filter(t => !ideas.includes(t)), []);
+  for (const t of [...ideas, ...GIVEN_TAGS]) assert.ok(icons.includes(`${/^[A-Z][a-z]+$/.test(t) ? t : `"${t}"`}: `), `${t} has no icon`);
+  assert.deepEqual(ownTags(["Poker", "Friend", "Chavrusa", "Poker"]), ["Poker"]);
+  assert.deepEqual([spelled(" neighbor", []), spelled("poker", ["Poker"]), spelled("Chess ", [])], ["Neighbor", "Poker", "Chess"]);
 });
 
-test("their own tags come first, and typing finds a tag or its group", () => {
-  assert.deepEqual(tagGroups(["Poker", "Friend", "Chavrusa"], "")[0], { group: "Yours", tags: ["Poker"] });
-  assert.deepEqual(tagGroups([], "neigh"), [{ group: "Friends", tags: ["Neighbor"] }]);
-  assert.equal(tagGroups([], "family")[0]!.tags.length, 6);
-  assert.deepEqual([spelled(" neighbor", []), spelled("poker", ["Poker"]), spelled("Chess ", [])], ["Neighbor", "Poker", "Chess"]);
+test("what a host has to know is there for a meal, and not beside the name in People", () => {
+  const [sam] = list({ cards: [saved("a", "Sam", { tags: ["Vegetarian", "Neighbor"], allergies: "Nuts" })] });
+  assert.deepEqual([rowTag(sam!), hostNote(sam!)], ["Neighbor", "Allergies: Nuts, Vegetarian"]);
 });
 
 test("a name typed again on another meal is the same guest, and stays so after a new name", () => {

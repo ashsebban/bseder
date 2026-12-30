@@ -10,7 +10,7 @@ import { todayIso } from "@/lib/date";
 import { thumbnail } from "../lib/api";
 import { cardOf, STATUSES, type Card, type Person } from "../lib/person";
 import { Face } from "./face";
-import { TagField } from "./tag-sheet";
+import { Tags } from "./tag-sheet";
 
 const field = "mt-1 block min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-base font-normal text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand";
 const Label = ({ text, children }: { text: string; children: ReactNode }) => <label className="block text-sm font-semibold text-text">{text}{children}</label>;
@@ -53,7 +53,7 @@ export function PersonForm({ person, usedTags, onSave, onRemove, onClose }: Prop
         </div>
         <Label text="Name"><input className={field} maxLength={120} autoComplete="off" value={card.name} onChange={e => set({ name: e.target.value })} /></Label>
         <Label text="Phone number"><input className={field} type="tel" autoComplete="off" maxLength={40} value={card.phone} onChange={e => set({ phone: e.target.value })} /></Label>
-        <TagField value={card.tags} used={usedTags} onChange={tags => set({ tags })} />
+        <Tags value={card.tags} used={usedTags} onSet={(tag, on) => set({ tags: on ? [...card.tags, tag] : card.tags.filter(t => t !== tag) })} />
       </Box>
       <Box className="space-y-4 p-4">
         <Label text="Allergies"><textarea rows={2} className={field} maxLength={500} placeholder="Such as nuts or sesame" value={card.allergies} onChange={e => set({ allergies: e.target.value })} /></Label>

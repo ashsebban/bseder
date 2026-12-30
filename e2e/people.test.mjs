@@ -108,28 +108,28 @@ test("tagging from a card and from the list, and taking everyone with a tag to a
   for (const [id, name] of [["a", "Avi"], ["b", "Batya"], ["c", "Chaim"]]) await call(page, "/api/people", { action: "save", card: card(id, name) });
   await page.goto(BASE + "/people?who=a");
   await page.getByRole("button", { name: "Tags: none" }).click();
-  await page.getByRole("button", { name: "Great singer" }).click();
-  await page.getByLabel("Find or make a tag").fill("chavrusa");
+  await page.getByRole("button", { name: "Vegetarian" }).click();
+  await page.getByLabel("Your own tag").fill("chavrusa");
   await page.keyboard.press("Enter");
   await page.getByText("Beseder adds “Chavrusa” by itself.").waitFor();
-  await page.getByLabel("Find or make a tag").fill("Poker night");
-  await page.getByRole("button", { name: "Make “Poker night”" }).click();
+  await page.getByLabel("Your own tag").fill("Poker night");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByRole("button", { name: "Poker night", pressed: true }).waitFor();
   await page.getByRole("button", { name: "Done" }).click();
-  await page.getByRole("button", { name: "Tags: Great singer, Poker night" }).waitFor();
+  await page.getByRole("button", { name: "Tags: Vegetarian, Poker night" }).waitFor();
 
   await page.getByRole("button", { name: "Back to people" }).click();
   await page.getByRole("button", { name: "Tag people" }).click();
-  await page.getByRole("button", { name: "Always welcome" }).click();
+  await page.getByRole("button", { name: "Neighbor" }).click();
   await page.getByRole("button", { name: "Batya" }).click();
   await page.getByRole("button", { name: "Chaim" }).click();
   await page.getByRole("button", { name: "Done, 2 people" }).click();
   await page.getByRole("button", { name: "All to a meal" }).click();
   await page.getByRole("button", { name: "Add 2 people" }).click();
   await page.getByText(/That makes 2 guests/).waitFor();
-  assert.deepEqual((await people(page)).map(p => p.tags), [["Great singer", "Poker night"], ["Always welcome"], ["Always welcome"]]);
-  assert.equal((await call(page, "/api/people", { action: "tag", tag: "Super guest", ids: ["a"], on: true })).status, 400, "nobody makes themselves a super guest");
-  await call(page, "/api/people", { action: "tag", tag: "Always welcome", ids: ["b", "nobody"], on: false });
+  assert.deepEqual((await people(page)).map(p => p.tags), [["Vegetarian", "Poker night"], ["Neighbor"], ["Neighbor"]]);
+  assert.equal((await call(page, "/api/people", { action: "tag", tag: "Regular guest", ids: ["a"], on: true })).status, 400, "the app decides who is a regular guest");
+  await call(page, "/api/people", { action: "tag", tag: "Neighbor", ids: ["b", "nobody"], on: false });
   assert.deepEqual((await people(page)).map(p => p.tags.length), [2, 0, 1]);
 });
 
