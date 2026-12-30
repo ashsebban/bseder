@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { MoreSheet } from "@/components/layout/more-sheet";
-import { BesederLogo } from "@/components/ui/beseder-logo";
 import { UserMenu } from "@/components/layout/user-menu";
 import { useNavTabs, useWaitingPages } from "@/components/layout/use-nav-tabs";
 import { NAV_PAGES } from "@/lib/nav-tabs";
@@ -21,8 +20,8 @@ import { KiddushScene } from "@/components/layout/kiddush-scene";
 import { PendingInvite } from "@/components/layout/pending-invite";
 import { SeasonLandscape } from "@/components/layout/season-landscape";
 import { openBuilder, useBuilderOpen } from "@/features/admin/lib/builder-open";
+import { HeaderLogo } from "@/features/logos/components/header-logo";
 import { AppearanceModeToggle, AppearanceSheet, cycleAppearanceTheme } from "@/features/settings/components/appearance-editor";
-import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/cn";
 import { useHold } from "@/lib/use-hold";
 import {
@@ -83,10 +82,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
       <KiddushScene />
       <div className={cn("beseder-nav-row mx-auto flex flex-nowrap items-center gap-x-2 gap-y-1 px-4 py-1.5 md:flex-nowrap md:gap-6 md:px-8 md:py-3", maxWidthClassName)}>
         {/* Logo */}
-        <div className="beseder-nav-brand flex shrink-0 items-center gap-2">
-          <BesederLogo className="h-6 w-6" />
-          <span className="text-base font-bold tracking-tight text-text">{siteConfig.name}</span>
-        </div>
+        <HeaderLogo isAdmin={isAdmin} />
 
         {/* Nav links */}
         <div className="beseder-nav-links hidden min-w-0 items-center gap-1 md:flex">
