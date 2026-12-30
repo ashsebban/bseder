@@ -11,7 +11,7 @@ import { kindToYou, membersOf, unnamed, yourWord, type Person } from "../lib/per
 import { firstName, kidsText, wordFor, type Gender, type Kind } from "../lib/relations";
 import { GuessSheet } from "./guess-sheet";
 import { PeoplePicker } from "./people-picker";
-import { AddCircle, PersonRow } from "./person-row";
+import { AddCircle, KidsFace, PersonRow } from "./person-row";
 import { RelationSheet } from "./relation-sheet";
 import { Stepper } from "./stepper";
 
@@ -46,7 +46,7 @@ export function FamilyCard({ person: p, directory, onOpen }: { person: Person; d
   return (
     <Card aria-label="Family" className="px-4 pb-1">
       <button type="button" onClick={() => setOpen(toYou ? { sheet: "means", ids: [p.id] } : { sheet: "you" })} className="flex min-h-12 w-full items-center justify-between gap-4 border-b border-line/50 text-left text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"><span className="text-text-muted">To you</span><span className={kindToYou(p) ? "text-text" : "text-brand"}>{toYou ? `${wordFor(toYou.kind, p.gender)}?` : yourWord(p) || "Add"}</span></button>
-      {home && <Part title="They come together">{with_.map(row)}{kids > 0 && <PersonRow person={{ name: kidsText(kids) }} face={<span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-semibold text-brand">{kids}</span>} onClick={() => setOpen({ sheet: "add" })} />}</Part>}
+      {home && <Part title="They come together">{with_.map(row)}{kids > 0 && <PersonRow person={{ name: kidsText(kids) }} face={<KidsFace count={kids} />} onClick={() => setOpen({ sheet: "add" })} />}</Part>}
       {apart.length > 0 && <Part title="Related, invited separately">{apart.map(row)}</Part>}
       {wider.length > 0 && <Part title="In-laws and wider family">{(isLong ? wider.slice(0, 4) : wider).map(row)}</Part>}
       {isLong && <button type="button" onClick={() => setAll(true)} className="min-h-11 w-full rounded-lg text-sm font-semibold text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">Show all {wider.length}</button>}

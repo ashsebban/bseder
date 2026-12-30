@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { allergiesOf, allTags, blank, cardSchema, comingText, directory, find, givenTags, groupsOf, isHost, named, partyOf, rowTag, savedSchema, setParty, splitHome, tagsOf, toTell, visitNote, yourWord, whichOne, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
 import { backOf, choices, householdName, isRelative, isTogether, kindSchema, wordFor, type Gender, type Kind } from "../src/features/people/lib/relations";
 import { guesses, guessesFor, kindTo, YOU } from "../src/features/people/lib/guesses";
+import { offerFor, offerSchema } from "../src/features/people/lib/offer";
 import { inviteLink } from "../src/features/people/lib/invite";
 import { GIVEN_TAGS, isGiven, ownTags, spelled, TAG_IDEAS } from "../src/features/people/lib/tags";
 import { addPlan, changedIds, mergePlans } from "../src/features/shabbos/lib/merge-plan";
@@ -263,4 +264,22 @@ test("only what a guest can't eat is told, and the same allergy from both is sai
   assert.equal(toTell({ allergies: "", tags: ["Friend"] }, "Mali"), null);
   const told = [{ by: "Mali", allergies: "sesame", diet: ["Gluten free"] }, { by: "Avi", allergies: "Nuts", diet: [] }];
   assert.deepEqual([allergiesOf({ ...sam!, told }), visitNote({ ...sam!, told })], ["Sesame; Nuts", "Allergies: Sesame; Nuts, Vegetarian, Gluten free"]);
+});
+
+test("an invite offers names of their close family and how they're related, and nothing else from any card", () => {
+  const secret = { phone: "5551234", address: "12 Elm", city: "Lakewood", notes: "Private", allergies: "Nuts", tags: ["Stays over"] };
+  const cards = [saved("a", "Aaron", { ...secret, toYou: "sibling", gender: "m", family: "f", relations: [{ id: "k", kind: "child" }, { id: "j", kind: "parent" }, { id: "e", kind: "spouse" }, { id: "c", kind: "cousin" }] }),
+    saved("e", "Ella", { ...secret, gender: "f", family: "f", relations: [{ id: "a", kind: "spouse" }, { id: "k", kind: "child" }] }), saved("k", "Moshe", { ...secret, gender: "m", family: "f", relations: [{ id: "a", kind: "parent" }, { id: "e", kind: "parent" }] }),
+    saved("j", "Julia", { ...secret, gender: "f", relations: [{ id: "a", kind: "child" }] }), saved("c", "Cousin", { relations: [{ id: "a", kind: "cousin" }] }), saved("z", "Stranger", secret)];
+  const people = list({ cards }), all = offerFor(people.find(p => p.id === "a")!, people, [{ id: "f", name: "x", size: 5 }], { name: "Asher", gender: "m" });
+  assert.deepEqual(all.people.map(o => [o.name, o.kind, o.home, o.toSpouse, o.isGiver]), [["Ella", "spouse", true, null, false], ["Julia", "parent", false, null, false], ["Asher", "sibling", false, null, true], ["Moshe", "child", true, "child", false]]);
+  assert.equal(all.kids, 2);
+  const sent = JSON.stringify(offerSchema.parse(all));
+  for (const word of Object.values(secret).flat()) assert.equal(sent.includes(word), false, word);
+  assert.equal(sent.includes('"id"'), false);
+});
+
+test("someone you are only connected to is on Beseder, but doesn't share your plan", () => {
+  const [p] = list({ cards: [saved("a", "Aaron", { chavrusas: ["with-1"] })], sharing: [{ id: "with-1", name: "Aaron G", avatar: null, account: "u", plan: false, connected: true }] });
+  assert.deepEqual([p!.name, p!.joined, p!.connected, p!.shares, p!.link, givenTags(p!)], ["Aaron", true, true, "", "with-1", []]);
 });

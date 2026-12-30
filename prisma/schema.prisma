@@ -43,6 +43,10 @@ model User {
   shabbosPlans ShabbosPlan[]
   people Person[]
   families Family[]
+  connectionsA Connection[] @relation("ConnectionA")
+  connectionsB Connection[] @relation("ConnectionB")
+  invitesMade  PersonInvite[] @relation("PersonInviteOwner")
+  invitesTaken PersonInvite[] @relation("PersonInviteTaker")
   shabbosShare   ShabbosShare?  @relation("ShareMember")
   shabbosMembers ShabbosShare[] @relation("ShareOwner")
   shabbosInvite  ShabbosInvite?
@@ -841,4 +845,34 @@ model Family {
 
   @@id([userId, familyId])
   @@map("families")
+}
+
+/// Two people who said yes to each other. The smaller id is always `aId`, so there is one row for a pair.
+model Connection {
+  aId String @db.Char(36)
+  bId String @db.Char(36)
+  createdAt DateTime @default(now())
+  a User @relation("ConnectionA", fields: [aId], references: [id], onDelete: Cascade)
+  b User @relation("ConnectionB", fields: [bId], references: [id], onDelete: Cascade)
+
+  @@id([aId, bId])
+  @@index([bId])
+  @@map("connections")
+}
+
+/// An invite to connect, made from someone's card. `offer` is offerSchema in people/lib/offer.ts. After they join, it waits here for their answer.
+model PersonInvite {
+  id String @id @default(uuid()) @db.Char(36)
+  ownerId String @db.Char(36)
+  personId String @db.VarChar(64)
+  tokenHash String? @unique @db.Char(64)
+  takerId String? @db.Char(36)
+  offer Json
+  expiresAt DateTime
+  owner User @relation("PersonInviteOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  taker User? @relation("PersonInviteTaker", fields: [takerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, personId])
+  @@index([takerId])
+  @@map("person_invites")
 }

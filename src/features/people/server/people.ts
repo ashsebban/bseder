@@ -3,37 +3,47 @@ import type { Prisma } from "@prisma/client";
 import { ApiRouteError } from "@/lib/api-route";
 import { db } from "@/lib/db";
 import { planOwner, readPlan, shareState } from "@/features/shabbos/server/sharing";
+import { offerTo, waiting } from "./connect";
 import { MAX_TAGS } from "../lib/tags";
 import { backOf, type Gender, type Kind } from "../lib/relations";
 import { blank, cardOf, directory, MAX_RELATIONS, membersOf, savedSchema, toTell, unnamed, type Card, type Directory, type Family, type Person, type Saved } from "../lib/person";
 
-type Tx = Prisma.TransactionClient;
+export type Tx = Prisma.TransactionClient;
 const MAX_PEOPLE = 400;
-const slow = { maxWait: 10_000, timeout: 20_000 };
+export const slow = { maxWait: 10_000, timeout: 20_000 };
 /** One change at a time for each person. The same lock that chavrusas take. */
 const lock = (tx: Tx, userId: string) => tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
 
-async function pieces(tx: Tx, userId: string) {
-  const [rows, families, chavrusas, plans, shared] = await Promise.all([
+/** A name for a connection that never gives away whose account it is. */
+export const linkTo = (userId: string, otherId: string) => "with-" + createHash("sha256").update(`shares:${userId}:${otherId}`).digest("hex").slice(0, 24);
+
+export async function pieces(tx: Tx, userId: string) {
+  const account = { select: { id: true, displayName: true, avatarUrl: true, deletedAt: true } };
+  const [rows, families, chavrusas, plans, shared, connections] = await Promise.all([
     tx.person.findMany({ where: { userId } }),
     tx.family.findMany({ where: { userId }, orderBy: { name: "asc" } }),
     tx.chavrusa.findMany({ where: { OR: [{ ownerId: userId }, { partnerId: userId }] }, orderBy: { createdAt: "asc" }, select: { id: true, subject: true, status: true, ownerId: true, partnerId: true, partnerName: true, owner: { select: { displayName: true, avatarUrl: true } }, partner: { select: { displayName: true, avatarUrl: true } } } }),
     // Days sort before words, and the shopping list is saved beside the plans as "shopping".
     tx.shabbosPlan.findMany({ where: { userId: await planOwner(userId), endsOn: { lt: "9" } }, orderBy: { endsOn: "desc" }, take: 60, select: { data: true, endsOn: true } }),
     shareState(userId),
+    tx.connection.findMany({ where: { OR: [{ aId: userId }, { bId: userId }] }, select: { a: account, b: account } }),
   ]);
   const cards = rows.flatMap(r => { const read = savedSchema.safeParse(r.data); return read.success ? [read.data] : []; });
   const learning = chavrusas.map(c => {
     const isOwner = c.ownerId === userId, other = isOwner ? c.partner : c.owner;
     return { id: c.id, subject: c.subject, finished: c.status === "finished", account: isOwner ? c.partnerId : c.ownerId, avatar: other?.avatarUrl ?? null, name: other?.displayName?.trim() || (isOwner ? c.partnerName : "Your chavrusa") };
   });
-  // A name for this connection that never gives away whose account it is.
-  const sharing = shared.people.filter(p => !p.you).map(p => ({ id: "with-" + createHash("sha256").update(`shares:${userId}:${p.id}`).digest("hex").slice(0, 24), account: p.id, name: p.name, avatar: p.avatar }));
+  const friends = connections.map(c => c.a.id === userId ? c.b : c.a).filter(u => !u.deletedAt), isFriend = (id: string) => friends.some(f => f.id === id);
+  const partners = shared.people.filter(p => !p.you);
+  const sharing = [...partners.map(p => ({ id: linkTo(userId, p.id), account: p.id, name: p.name, avatar: p.avatar, plan: true, connected: isFriend(p.id) })),
+    ...friends.filter(f => !partners.some(p => p.id === f.id)).map(f => ({ id: linkTo(userId, f.id), account: f.id, name: f.displayName?.trim() || "Someone", avatar: f.avatarUrl, plan: false, connected: true }))];
   const onPlans = plans.map(p => ({ endsOn: p.endsOn, guests: readPlan(p.data).meals.flatMap(m => m.host ? [] : m.guests), hosts: readPlan(p.data).meals.flatMap(m => m.host ? [m.host] : []) }));
   return { cards, onPlans, families: families.map((f): Family => ({ id: f.familyId, name: f.name, size: f.size })), people: directory({ cards, learning, sharing, plans: onPlans, today: new Date().toISOString().slice(0, 10) }) };
 }
 export async function load(userId: string): Promise<Directory> {
   const [{ people, families, onPlans }, shared] = await Promise.all([pieces(db, userId), shareState(userId)]);
+  const [offer, invited] = await Promise.all([offerTo(userId), waiting(userId)]);
+  for (const p of people) p.invited = invited.has(p.id) && !p.joined;
   const guests = new Set(onPlans.flatMap(p => p.guests.map(g => g.id)));
   // A guest you both feed: what either of you wrote that they can't eat, and nothing else from the card.
   for (const other of guests.size ? shared.people.filter(p => !p.you) : []) for (const theirs of (await pieces(db, other.id)).people) {
@@ -41,14 +51,14 @@ export async function load(userId: string): Promise<Directory> {
     const mine = ids.length ? people.find(p => [p.id, ...p.also].some(id => ids.includes(id))) : undefined;
     if (told && mine) mine.told.push(told);
   }
-  return { people, families };
+  return { people, families, ...(offer ? { offer } : {}) };
 }
 
-const write = (tx: Tx, userId: string, data: Saved) => tx.person.upsert({ where: { userId_personId: { userId, personId: data.id } }, create: { userId, personId: data.id, data }, update: { data } });
+export const write = (tx: Tx, userId: string, data: Saved) => tx.person.upsert({ where: { userId_personId: { userId, personId: data.id } }, create: { userId, personId: data.id, data }, update: { data } });
 /** Everything saved about someone, with a change. Keeps what the app knows: their chavrusas, their family and their old ids. */
-const saved = (p: Person | undefined, card: Card, change: Partial<Pick<Saved, "family" | "relations" | "toYou" | "gender" | "apart">> = {}): Saved => ({ ...cardOf(card), family: p?.family ?? "", relations: p?.relations ?? [], toYou: p?.toYou ?? "", gender: p?.gender ?? "", apart: p?.apart ?? [], ...change, chavrusas: p ? [...p.learning.map(l => l.id), ...(p.shares ? [p.shares] : [])] : [], also: p?.also.slice(0, 200) ?? [], removed: "" });
+export const saved = (p: Person | undefined, card: Card, change: Partial<Pick<Saved, "family" | "relations" | "toYou" | "gender" | "apart">> = {}): Saved => ({ ...cardOf(card), family: p?.family ?? "", relations: p?.relations ?? [], toYou: p?.toYou ?? "", gender: p?.gender ?? "", apart: p?.apart ?? [], ...change, chavrusas: p ? [...p.learning.map(l => l.id), ...(p.link ? [p.link] : [])] : [], also: p?.also.slice(0, 200) ?? [], removed: "" });
 /** Nobody is a family by themselves: that household goes away, and so does one nobody is in. */
-async function tidy(tx: Tx, userId: string) {
+export async function tidy(tx: Tx, userId: string) {
   const { people, families } = await pieces(tx, userId);
   for (const f of families) {
     const members = membersOf(people, f);
@@ -88,7 +98,7 @@ export async function remove(userId: string, personId: string) {
     const family = (await tx.family.findMany({ where: { userId, familyId: p.family || "none" } }))[0], alone = { family: "", relations: [] as Saved["relations"], toYou: "", gender: "", apart: [] as string[] } as const;
     if (family) await tx.family.update({ where: { userId_familyId: { userId, familyId: family.familyId } }, data: { size: Math.max(1, family.size - 1) } });
     for (const o of people) if (o.id !== p.id && o.relations.some(r => r.id === p.id)) await write(tx, userId, saved(o, o, { relations: o.relations.filter(r => r.id !== p.id) }));
-    if (p.learning.length || p.shares) await write(tx, userId, saved(p, blank(p.id, p.name), alone));
+    if (p.learning.length || p.link) await write(tx, userId, saved(p, blank(p.id, p.name), alone));
     // Their name is still on old meals, so remember not to bring them back from there.
     else if (on) await write(tx, userId, { ...saved(p, blank(p.id, p.name), alone), removed: on });
     else await tx.person.deleteMany({ where: { userId, personId } });
@@ -105,7 +115,7 @@ export async function relate(userId: string, ties: readonly Relating[]) {
   await db.$transaction(async tx => { await lock(tx, userId); for (const tie of ties) await tieOne(tx, userId, tie); await tidy(tx, userId); }, slow);
 }
 /** Both cards change together, so it reads right from either one. */
-async function tieOne(tx: Tx, userId: string, { of, who, kind, gender, together, apart }: Relating) {
+export async function tieOne(tx: Tx, userId: string, { of, who, kind, gender, together, apart }: Relating) {
   const { cards, people, families } = await pieces(tx, userId), b = people.find(p => p.id === who.id), bCard = b ?? blank(who.id, who.name);
   if (cards.length + 2 > MAX_PEOPLE) throw new ApiRouteError("Too many people", 409);
   const known = (p: Person | undefined, id: string) => { const rest = (p?.apart ?? []).filter(x => x !== id); return apart && !kind ? [...rest, id].slice(-200) : rest; };
@@ -135,14 +145,13 @@ async function tieOne(tx: Tx, userId: string, { of, who, kind, gender, together,
 }
 /** How many kids they have who don't have a card. */
 export async function setKids(userId: string, personId: string, kids: number) {
-  await db.$transaction(async tx => {
-    await lock(tx, userId);
-    const { people, families } = await pieces(tx, userId), p = people.find(x => x.id === personId), family = families.find(f => f.id === p?.family);
-    if (!p) throw new ApiRouteError("Person not found", 404);
-    if (family) await setSize(tx, userId, family.id, membersOf(people, family).length + kids);
-    else if (kids) await write(tx, userId, saved(p, p, { family: (await newFamily(tx, userId, p.name, 1 + kids)).familyId }));
-    await tidy(tx, userId);
-  }, slow);
+  await db.$transaction(async tx => { await lock(tx, userId); await setKidsIn(tx, userId, personId, kids); await tidy(tx, userId); }, slow);
+}
+export async function setKidsIn(tx: Tx, userId: string, personId: string, kids: number) {
+  const { people, families } = await pieces(tx, userId), p = people.find(x => x.id === personId), family = families.find(f => f.id === p?.family);
+  if (!p) throw new ApiRouteError("Person not found", 404);
+  if (family) await setSize(tx, userId, family.id, membersOf(people, family).length + kids);
+  else if (kids) await write(tx, userId, saved(p, p, { family: (await newFamily(tx, userId, p.name, 1 + kids)).familyId }));
 }
 
 /** A chavrusa started from someone's card belongs to that card. */
