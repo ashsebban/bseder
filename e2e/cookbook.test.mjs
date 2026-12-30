@@ -69,7 +69,7 @@ test("a recipe goes on a meal, and what's missing goes on the shopping list", { 
 test("people write their own recipes, family can see them, and nobody else can", { timeout: 120000 }, async () => {
   const wife = await signedIn("Rivky"), husband = await signedIn("Dovid");
   await wife.page.goto(BASE + "/cookbook");
-  await wife.page.getByRole("button", { name: "New" }).click();
+  await wife.page.getByRole("button", { name: "New recipe" }).click();
   await wife.page.getByRole("button", { name: "Save recipe" }).click();
   await wife.page.getByText(/Give it a name/).waitFor();
   await wife.page.getByLabel("Name").fill("Potato kugel");
@@ -138,7 +138,7 @@ test("two dishes that need the same thing make one line on the shopping list", {
 test("a recipe is written on its own page, and leaving by mistake doesn't lose it", { timeout: 120000 }, async () => {
   const { page } = await signedIn("Rivky");
   await page.goto(BASE + "/cookbook");
-  await page.getByRole("button", { name: "New" }).click();
+  await page.getByRole("button", { name: "New recipe" }).click();
   const form = page.getByRole("region", { name: "New recipe" });
   await form.getByLabel("Amount").fill("6");
   await form.getByRole("button", { name: "Add", exact: true }).click();
@@ -148,7 +148,7 @@ test("a recipe is written on its own page, and leaving by mistake doesn't lose i
   await form.getByLabel("Name").fill("Salad");
   await page.goBack();
   await page.getByLabel("Search recipes").waitFor();
-  await page.getByRole("button", { name: "New" }).click();
+  await page.getByRole("button", { name: "New recipe" }).click();
   await form.getByText(/what you wrote before/).waitFor();
   assert.equal(await form.getByLabel("Name").inputValue(), "Salad");
   await form.getByRole("button", { name: "Change 6 carrots" }).waitFor();
@@ -159,14 +159,14 @@ test("a recipe is written on its own page, and leaving by mistake doesn't lose i
   // Back goes to the cookbook, not to the form, and the next recipe starts empty.
   await page.goBack();
   await page.getByLabel("Search recipes").waitFor();
-  await page.getByRole("button", { name: "New" }).click();
+  await page.getByRole("button", { name: "New recipe" }).click();
   assert.equal(await form.getByLabel("Name").inputValue(), "");
 });
 
 test("dishes that can't be are not offered, and what is written sets and checks the kind", { timeout: 120000 }, async () => {
   const { page, user } = await signedIn("Rivky");
   await page.goto(BASE + "/cookbook");
-  await page.getByRole("button", { name: "New" }).click();
+  await page.getByRole("button", { name: "New recipe" }).click();
   const form = page.getByRole("region", { name: "New recipe" }), kind = form.getByLabel("Kind");
   await form.getByLabel("Course", { exact: true }).selectOption("Challah");
   assert.deepEqual(await kind.locator("option").allInnerTexts(), ["Pareve"]);
@@ -189,4 +189,86 @@ test("dishes that can't be are not offered, and what is written sets and checks 
   const { data } = await db.recipe.findFirstOrThrow({ where: { userId: user.id } });
   assert.deepEqual([data.kind, data.ingredients], ["meat", ["flanken", "butter"]]);
   assert.equal((await post(page, { action: "add", recipe: { ...data, kind: "dairy" } })).status, 400, "no dairy cholent, whoever asks");
+});
+
+const book = (page, body) => page.evaluate(async (body) => { const r = await fetch("/api/cookbooks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json() }; }, body);
+const kitchen = (page) => page.evaluate(async () => (await fetch("/api/recipes")).json());
+const dish = (title) => ({ title, course: "Sides", kind: "pareve", serves: null, minutes: null, ingredients: ["6 carrots"], steps: ["Bake."], note: "" });
+
+test("a star keeps a dish, and shows how many people starred it", { timeout: 120000 }, async () => {
+  const wife = await signedIn("Rivky"), husband = await signedIn("Dovid");
+  await db.shabbosShare.create({ data: { memberId: husband.user.id, ownerId: wife.user.id } });
+  const { body: { id } } = await post(wife.page, { action: "add", recipe: dish("Tzimmes") });
+  assert.equal((await post(husband.page, { action: "star", id, on: true })).status, 200);
+  await wife.page.goto(BASE + "/cookbook");
+  await wife.page.getByRole("button", { name: "Star Tzimmes, 1 so far" }).click();
+  await wife.page.getByRole("button", { name: "Star Tzimmes, 2 so far", pressed: true }).waitFor();
+  await wife.page.getByRole("button", { name: /^Starred/ }).click();
+  await wife.page.getByRole("heading", { name: "Tzimmes" }).waitFor();
+  for (let i = 0; i < 20 && await db.recipeStar.count() < 2; i += 1) await wife.page.waitForTimeout(250);
+  await wife.page.reload();
+  await wife.page.getByRole("button", { name: "Star Tzimmes, 2 so far", pressed: true }).click();
+  await wife.page.getByText("Tap the star on any dish to keep it here.").waitFor();
+  // A dish they can't see can't be starred, and deleting a dish takes its stars along.
+  const { body: { id: hidden } } = await post(wife.page, { action: "add", recipe: dish("Secret kugel"), seenBy: "me" });
+  assert.equal((await post(husband.page, { action: "star", id: hidden, on: true })).status, 404);
+  await post(wife.page, { action: "remove", id });
+  assert.equal(await db.recipeStar.count(), 0);
+});
+
+test("mini cookbooks: a private dish is never in a shared one", { timeout: 120000 }, async () => {
+  const wife = await signedIn("Rivky"), husband = await signedIn("Dovid"), stranger = await signedIn("Shira");
+  await db.shabbosShare.create({ data: { memberId: husband.user.id, ownerId: wife.user.id } });
+  const { body: { id: secret } } = await post(wife.page, { action: "add", recipe: dish("Secret kugel"), seenBy: "me" });
+  assert.ok(!(await titles(husband.page)).some(t => t.startsWith("Secret kugel")), "private means private");
+
+  // Not through the back door either: making it, adding to it, or sharing it later.
+  assert.equal((await book(wife.page, { action: "add", name: "Moms Dishes", seenBy: "shared", recipeIds: [secret] })).status, 409);
+  const { body: { id: shared } } = await book(wife.page, { action: "add", name: "Moms Dishes", seenBy: "shared", recipeIds: [] });
+  assert.equal((await book(wife.page, { action: "dishes", id: shared, add: [secret], remove: [] })).status, 409);
+  const { body: { id: own } } = await book(wife.page, { action: "add", name: "Experiments", seenBy: "me", recipeIds: [secret] });
+  assert.equal((await book(wife.page, { action: "change", id: own, name: "Experiments", seenBy: "shared" })).status, 409);
+  assert.deepEqual((await kitchen(husband.page)).cookbooks.map(b => [b.name, b.from]), [["Moms Dishes", "Rivky"]]);
+  assert.deepEqual((await kitchen(stranger.page)).cookbooks, []);
+  assert.equal((await book(husband.page, { action: "change", id: shared, name: "Mine", seenBy: "shared" })).status, 404, "seeing isn't changing");
+  assert.equal((await kitchen(stranger.page)).recipes.some(r => r.id === secret), false);
+
+  // On the page it asks first, and sharing the dish puts it in.
+  await wife.page.goto(BASE + "/cookbook?recipe=" + secret);
+  await wife.page.getByRole("button", { name: "Add to a cookbook" }).click();
+  await wife.page.getByRole("checkbox", { name: "Moms Dishes" }).check({ force: true }).catch(() => {}); // it stays unticked, and asks
+  await wife.page.getByText(/is private, and “Moms Dishes” is shared/).waitFor();
+  assert.equal((await db.recipe.findUniqueOrThrow({ where: { id: secret } })).seenBy, "me");
+  await wife.page.getByRole("button", { name: "Share and add" }).click();
+  await wife.page.getByRole("checkbox", { name: "Moms Dishes", checked: true }).waitFor({ state: "attached" });
+  const seen = await kitchen(husband.page);
+  assert.deepEqual(seen.cookbooks[0].recipeIds, [secret]);
+  assert.ok(seen.recipes.some(r => r.id === secret));
+
+  // Private again: it leaves the shared cookbook, and stays in the private one.
+  await post(wife.page, { action: "change", id: secret, recipe: dish("Secret kugel"), seenBy: "me" });
+  assert.deepEqual((await kitchen(wife.page)).cookbooks.map(b => [b.name, b.recipeIds.length]), [["Moms Dishes", 0], ["Experiments", 1]]);
+  assert.deepEqual((await kitchen(husband.page)).cookbooks[0].recipeIds, []);
+});
+
+test("a new cookbook starts empty and is filled by choosing dishes", { timeout: 120000 }, async () => {
+  const { page } = await signedIn("Rivky");
+  await page.goto(BASE + "/cookbook");
+  await page.getByRole("button", { name: "New cookbook" }).click();
+  await page.getByRole("button", { name: "Things to try" }).click();
+  await page.getByRole("button", { name: "Make it" }).click();
+  await page.getByText("An empty cookbook. What goes in first?").waitFor();
+  await page.getByRole("button", { name: "Choose dishes" }).click();
+  await page.getByRole("checkbox", { name: /^Friday Night Chicken Soup/ }).check({ force: true });
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.getByText("1 dish", { exact: true }).waitFor();
+  await page.getByRole("button", { name: /^Friday Night Chicken Soup/ }).click();
+  await page.getByRole("heading", { name: "Steps" }).waitFor();
+  await page.getByRole("button", { name: "Back to the cookbook" }).click();
+  await page.getByRole("heading", { name: "Things to try" }).waitFor();
+  await page.getByRole("button", { name: "Edit cookbook" }).click();
+  await page.getByRole("button", { name: "Delete this cookbook" }).click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
+  await page.getByLabel("Search recipes").waitFor();
+  assert.equal(await db.cookbook.count(), 0);
 });

@@ -9,71 +9,101 @@ import { Select } from "@/components/ui/select";
 import { useCalendarPreferences } from "@/features/settings/hooks/use-calendar-preferences";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { nextPlan } from "@/features/shabbos/lib/coming";
-import { loadRecipes, saveRecipe } from "../lib/api";
-import { COURSES, KINDS, search, timeText, type Course, type Recipe } from "../lib/recipe";
+import { loadKitchen, saveBook, saveRecipe, type Changed, type Kitchen, type RecipeAction } from "../lib/api";
+import type { BookAction } from "../lib/books";
+import { COURSES, search, type Course, type Recipe } from "../lib/recipe";
 import { AddToMeal } from "./add-to-meal";
-import { CourseArt } from "./course-art";
+import { BookPage } from "./book-page";
+import { BookForm, ChooseDishes, PutInBooks } from "./book-sheets";
+import { BookShelf, STARRED } from "./book-shelf";
+import { DishGrid } from "./dish-card";
 import { RecipeForm } from "./recipe-form";
 import { RecipeView } from "./recipe-view";
 
 type Writing = "new" | "edit" | "copy";
-const asked = (name: string) => new URLSearchParams(window.location.search).get(name);
+/** Where they are, all of it in the address, so Back and reloading work. */
+interface Place { recipe: string | null; book: string | null; write: Writing | null; /** A meal they are picking something for. */ for: string | null }
+const NOWHERE: Place = { recipe: null, book: null, write: null, for: null };
+function placeNow(): Place {
+  const params = new URLSearchParams(window.location.search), write = params.get("write");
+  return { recipe: params.get("recipe"), book: params.get("book"), for: params.get("for"), write: write === "new" || write === "edit" || write === "copy" ? write : null };
+}
+type Sheet = { kind: "meal" | "books"; recipe: Recipe } | { kind: "new"; recipe?: Recipe } | { kind: "edit" | "choose" };
 
 export function CookbookWorkspace({ storageScope, initialPreferences }: { storageScope: string; initialPreferences: Partial<CalendarPreferences> }) {
   const { preferences } = useCalendarPreferences(initialPreferences, storageScope);
-  const [all, setAll] = useState<Recipe[] | null>(null);
+  const [kitchen, setKitchen] = useState<Kitchen | null>(null);
   const [failed, setFailed] = useState(false);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [forMeal, setForMeal] = useState<string | null>(null);
+  const [place, setPlace] = useState(NOWHERE);
   const [words, setWords] = useState("");
   const [course, setCourse] = useState<Course | null>(null);
-  const [writing, setWriting] = useState<Writing | null>(null);
-  const [adding, setAdding] = useState<Recipe | null>(null);
-  const load = () => { setFailed(false); loadRecipes().then(setAll, () => setFailed(true)); };
+  const [sheet, setSheet] = useState<Sheet | null>(null);
+  const load = () => { setFailed(false); loadKitchen().then(setKitchen, () => setFailed(true)); };
   useEffect(() => {
-    const read = () => { const write = asked("write"); setOpenId(asked("recipe")); setForMeal(asked("for")); setWriting(write === "new" || write === "edit" || write === "copy" ? write : null); };
+    const read = () => { setPlace(placeNow()); setSheet(null); };
     read();
     load();
     window.addEventListener("popstate", read);
     return () => window.removeEventListener("popstate", read);
   }, []);
   // Worked out after the page loads, so the server's clock never decides which Shabbos it is.
-  const plan = useMemo(() => all && nextPlan(new Date(), preferences), [all, preferences]);
+  const plan = useMemo(() => kitchen && nextPlan(new Date(), preferences), [kitchen, preferences]);
   /** Leaving the form takes its place in the history, so Back never opens it again. */
-  function show(id: string | null, write: Writing | null = null) {
-    const params = new URLSearchParams({ ...(id ? { recipe: id } : {}), ...(write ? { write } : {}), ...(forMeal ? { for: forMeal } : {}) }).toString();
-    window.history[writing ? "replaceState" : "pushState"](null, "", params ? "?" + params : window.location.pathname);
-    setOpenId(id);
-    setWriting(write);
+  function go(to: Partial<Place>) {
+    const next = { ...place, write: null, ...to };
+    const params = new URLSearchParams(Object.entries(next).flatMap(([k, v]) => v ? [[k, v]] : [])).toString();
+    window.history[place.write ? "replaceState" : "pushState"](null, "", params ? "?" + params : window.location.pathname);
+    setPlace(next);
+    setSheet(null);
     window.scrollTo(0, 0);
   }
-  async function save(body: Parameters<typeof saveRecipe>[0]) {
+  async function change(saving: Promise<Changed>, then?: (changed: Changed) => void) {
     try {
-      const { recipes, id } = await saveRecipe(body);
-      setAll(recipes);
-      show(body.action === "remove" ? null : id);
+      const changed = await saving;
+      setKitchen(changed);
+      then?.(changed);
       return true;
     } catch { return false; }
   }
-  const sheets = <>
-    {adding && plan && <AddToMeal recipe={adding} all={all!} date={plan.date} meals={plan.meals} start={forMeal} onClose={() => setAdding(null)} />}
+  const save = (body: RecipeAction) => change(saveRecipe(body), ({ id }) => go({ recipe: body.action === "remove" ? null : id }));
+  /** The star answers at once. If it didn't save, the page goes back to what the server has. */
+  function star(r: Recipe) {
+    const on = !r.starred;
+    setKitchen(now => now && { ...now, recipes: now.recipes.map(x => x.id === r.id ? { ...x, starred: on, stars: Math.max(0, x.stars + (on ? 1 : -1)) } : x) });
+    void change(saveRecipe({ action: "star", id: r.id, on })).then(ok => { if (!ok) load(); });
+  }
+  const all = kitchen?.recipes, books = kitchen?.cookbooks ?? [], isSharing = !!kitchen?.isSharing;
+  const mine = books.filter(b => b.from === "you"), book = books.find(b => b.id === place.book), open = all?.find(r => r.id === place.recipe);
+  const editBook = (body: BookAction) => change(saveBook(body), ({ id }) => { if (body.action === "add") go({ book: id, recipe: null }); else if (body.action === "remove") go({ book: null }); else setSheet(s => s?.kind === "edit" ? null : s); });
+  const close = () => setSheet(null);
+  const sheets = kitchen && sheet && <>
+    {sheet.kind === "meal" && plan && <AddToMeal recipe={sheet.recipe} all={kitchen.recipes} date={plan.date} meals={plan.meals} start={place.for} onClose={close} />}
+    {sheet.kind === "books" && open && <PutInBooks recipe={open} books={mine} onSave={editBook} onNew={() => setSheet({ kind: "new", recipe: open })} onClose={close} />}
+    {sheet.kind === "new" && <BookForm dish={sheet.recipe} recipes={kitchen.recipes} isSharing={isSharing} onSave={editBook} onClose={close} />}
+    {sheet.kind === "edit" && book && <BookForm book={book} recipes={kitchen.recipes} isSharing={isSharing} onSave={editBook} onClose={close} />}
+    {sheet.kind === "choose" && book && <ChooseDishes book={book} recipes={kitchen.recipes} onSave={editBook} onClose={close} />}
   </>;
 
-  const open = all?.find(r => r.id === openId);
-  if (writing === "new" || (open && (writing === "copy" || (writing === "edit" && open.from === "you")))) return (
-    <RecipeForm key={writing + open?.id} title={writing === "new" ? "New recipe" : writing === "edit" ? "Edit recipe" : "Your version"} start={open} draftKey={["beseder.recipe-draft.v2", storageScope, writing, open?.id].join(":")} onClose={() => show(open?.id ?? null)}
-      onSave={recipe => save(writing === "edit" && open ? { action: "change", id: open.id, recipe } : { action: "add", recipe })} />
+  const { write } = place;
+  if (write === "new" || (open && (write === "copy" || (write === "edit" && open.from === "you")))) return (
+    <RecipeForm key={write + open?.id} title={write === "new" ? "New recipe" : write === "edit" ? "Edit recipe" : "Your version"} start={open} draftKey={["beseder.recipe-draft.v2", storageScope, write, open?.id].join(":")} onClose={() => go({})}
+      isSharing={isSharing} sharedBooks={write === "edit" ? mine.filter(b => b.seenBy === "shared" && b.recipeIds.includes(open!.id)).map(b => b.name) : []}
+      onSave={(recipe, seenBy) => save(write === "edit" && open ? { action: "change", id: open.id, recipe, seenBy } : { action: "add", recipe, seenBy })} />
   );
-  if (open) return <><RecipeView key={open.id} recipe={open} onBack={() => show(null)} onAdd={() => setAdding(open)} onEdit={() => show(open.id, "edit")} onCopy={() => show(open.id, "copy")} onRemove={() => save({ action: "remove", id: open.id })} />{sheets}</>;
+  if (open) return <><RecipeView key={open.id} recipe={open} isSharing={isSharing} onBack={() => go({ recipe: null })} onAdd={() => setSheet({ kind: "meal", recipe: open })} onStar={() => star(open)} onBooks={() => setSheet(mine.length ? { kind: "books", recipe: open } : { kind: "new", recipe: open })} onEdit={() => go({ write: "edit" })} onCopy={() => go({ write: "copy" })} onRemove={() => save({ action: "remove", id: open.id })} />{sheets}</>;
+  if (all && (book || place.book === STARRED)) return (
+    <><BookPage book={book ?? null} recipes={book ? book.recipeIds.flatMap(id => all.filter(r => r.id === id)) : all.filter(r => r.starred)} isSharing={isSharing} onBack={() => go({ book: null })} onEdit={() => setSheet({ kind: "edit" })} onChoose={() => setSheet({ kind: "choose" })} onOpen={id => go({ recipe: id })} onStar={star} />{sheets}</>
+  );
   const found = all ? search(all, words, course) : [];
-  const meal = plan?.meals.find(m => m.id === forMeal);
+  const meal = plan?.meals.find(m => m.id === place.for);
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-3">
-      <PageHeader title="Cookbook"><Button size="sm" className="gap-1" onClick={() => show(null, "new")}><Plus className="h-4 w-4" aria-hidden="true" />New</Button></PageHeader>
+    <div className="mx-auto w-full max-w-2xl space-y-4">
+      <PageHeader title="Cookbook"><Button size="sm" className="gap-1" onClick={() => go({ recipe: null, write: "new" })}><Plus className="h-4 w-4" aria-hidden="true" />New recipe</Button></PageHeader>
       {failed ? <Card className="flex items-center justify-between gap-3 p-4 text-sm text-text"><p>The recipes didn’t load.</p><Button size="sm" variant="secondary" onClick={load}>Try again</Button></Card>
         : !all ? <p role="status" className="py-6 text-sm text-text-muted">Loading the recipes…</p> : <>
-        {openId && <p role="status" className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-text">That recipe isn’t here anymore.</p>}
+        {(place.recipe || place.book) && <p role="status" className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-text">That {place.recipe ? "recipe" : "cookbook"} isn’t here anymore.</p>}
         {meal && <p className="text-base font-semibold text-text">Pick something for {meal.label}</p>}
+        <BookShelf books={books} starred={all.filter(r => r.starred).length} isSharing={isSharing} onOpen={id => go({ book: id, recipe: null })} onNew={() => setSheet({ kind: "new" })} />
         <label className="flex min-h-12 items-center gap-2 rounded-lg border border-line bg-surface px-3 focus-within:ring-2 focus-within:ring-brand">
           <Search className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
           <input type="search" aria-label="Search recipes" placeholder="Search a dish or an ingredient" value={words} onChange={e => setWords(e.target.value)} className="min-w-0 flex-1 bg-transparent text-base text-text placeholder:text-text-muted focus:outline-none" />
@@ -85,18 +115,7 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
           </Select>
           <span className="shrink-0 text-sm text-text-muted" role="status">{found.length} {found.length === 1 ? "recipe" : "recipes"}</span>
         </div>
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {found.map(r => (
-            <li key={r.id}><Card className="h-full overflow-hidden">
-              <button type="button" onClick={() => show(r.id)} className="flex h-full w-full flex-col text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
-                <CourseArt course={r.course} className="h-24 w-full" />
-                <span className="block p-3"><span className="block break-words font-serif text-lg font-semibold leading-snug text-text">{r.title}</span>
-                  <span className="mt-1 block text-sm text-text-muted">{[KINDS[r.kind], r.minutes && timeText(r.minutes)].filter(Boolean).join(" · ")}</span>
-                  {r.from !== "you" && <span className="block break-words text-sm text-text-muted">{r.from === "sample" ? "Sample" : `From ${r.from}`}</span>}</span>
-              </button>
-            </Card></li>
-          ))}
-        </ul>
+        <DishGrid recipes={found} isSharing={isSharing} onOpen={id => go({ recipe: id })} onStar={star} />
         {!found.length && <p className="py-6 text-center text-base text-text-muted">{words ? "Nothing matches. Try another word." : "No recipes in this category yet."}</p>}
       </>}
       {sheets}

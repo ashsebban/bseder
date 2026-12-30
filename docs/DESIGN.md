@@ -57,7 +57,9 @@ Every page follows these, so that learning one teaches you the rest.
   in view. A form with more than a few boxes to type in is a page instead, such as New recipe: phones handle typing
   better there.
 - Writing a recipe looks like reading one: both are made of `cookbook/components/recipe-page.tsx`, and `write-on.tsx` has the dashed
-  lines to write on. No labels in boxes there. Recipe names and headings are the only `font-serif` in the cookbook.
+  lines to write on. No labels in boxes there. Recipe and cookbook names, and headings in a recipe, are the only
+  `font-serif` in the cookbook.
+- A private dish is never in a cookbook other people can see. `cookbook/server/kitchen.ts` enforces it, coming in and going out.
 - The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
 - Anything you tap is at least 44px tall on a phone (`min-h-11`).
 

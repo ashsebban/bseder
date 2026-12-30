@@ -46,6 +46,8 @@ model User {
   shabbosMembers ShabbosShare[] @relation("ShareOwner")
   shabbosInvite  ShabbosInvite?
   recipes        Recipe[]
+  recipeStars    RecipeStar[]
+  cookbooks      Cookbook[]
   chavrusas      Chavrusa[] @relation("ChavrusaOwner")
   chavrusasWith  Chavrusa[] @relation("ChavrusaPartner")
   googleCalendar GoogleCalendarLink?
@@ -120,12 +122,43 @@ model Recipe {
   id        String   @id @default(uuid()) @db.Char(36)
   userId    String   @db.Char(36)
   data      Json
+  // "me" or "shared": see cookbook/lib/books.ts.
+  seenBy    String   @default("shared") @db.VarChar(10)
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("recipes")
+}
+
+// The samples can be starred too, so recipeId isn't tied to the recipes table.
+model RecipeStar {
+  userId    String   @db.Char(36)
+  recipeId  String   @db.VarChar(64)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, recipeId])
+  @@index([recipeId])
+  @@map("recipe_stars")
+}
+
+// A mini cookbook, such as "Moms Dishes". A dish can be in several. A private dish is never in a shared one: cookbook/server/kitchen.ts.
+model Cookbook {
+  id        String   @id @default(uuid()) @db.Char(36)
+  userId    String   @db.Char(36)
+  name      String   @db.VarChar(40)
+  seenBy    String   @default("me") @db.VarChar(10)
+  // ["recipe id"], in the order they were added
+  recipeIds Json
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("cookbooks")
 }
 
 // Two people learning together. Each of them also gets an ordinary goal and calendar entries, written from this by

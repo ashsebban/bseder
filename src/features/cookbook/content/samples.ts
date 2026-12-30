@@ -2,7 +2,7 @@ import type { Recipe } from "../lib/recipe";
 
 // Made up to show how the cookbook works. Nobody has cooked these, and the page says so.
 // Replace them with real, tested ones that we have permission to use.
-export const SAMPLES: Recipe[] = [
+const made: Omit<Recipe, "seenBy" | "stars" | "starred">[] = [
   {
     id: "sample-chicken-soup", from: "sample", title: "Friday Night Chicken Soup", course: "Soup", kind: "meat", serves: 8, minutes: 150,
     ingredients: ["3 lb chicken pieces, bone in", "4 carrots", "3 celery stalks", "2 onions", "1 parsnip", "4 garlic cloves", "1 bunch dill", "1 tbsp kosher salt", "1/2 tsp black pepper", "12 cups water"],
@@ -40,3 +40,4 @@ export const SAMPLES: Recipe[] = [
     note: "Check that the oat milk is marked pareve.",
   },
 ];
+export const SAMPLES: Recipe[] = made.map(r => ({ ...r, seenBy: "shared", stars: 0, starred: false }));
