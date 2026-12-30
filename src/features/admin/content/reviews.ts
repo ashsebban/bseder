@@ -15,7 +15,7 @@ export const REVIEWS: Review[] = [
     id: "2026-12-24-outside-ai", date: "2026-12-24", by: "Outside AI review", overall: 6.8,
     caution: "It read an older version of the code, from December 21, and didn’t run the tests. Its reviewer called the scores provisional.",
     scores: [
-      { area: "Deployment safeguards", score: 5, since: "Code goes live by itself, and a failed build is stopped. The GitHub tests rule is still on your list." },
+      { area: "Deployment safeguards", score: 5, since: "Code goes live by itself, and a failed build is stopped. GitHub won’t let a change in until its tests pass." },
       { area: "Security", score: 6, since: "Sign-in limits are per person, password resets sign out other devices, logins check the account every time, and security headers are on." },
       { area: "Data integrity", score: 6, since: "When two devices disagree, you pick which copy to keep. Deleting an account now erases everything." },
       { area: "Maintainability", score: 6.5 },

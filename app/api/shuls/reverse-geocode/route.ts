@@ -1,5 +1,6 @@
 import { getCurrentActiveUser } from "@/lib/current-active-user";
 import { counted } from "@/features/usage/server/counter";
+import { USER_AGENT } from "@/lib/user-agent";
 interface NominatimReverseResponse {
   address?: {
     city?: string;
@@ -63,7 +64,7 @@ export const GET = counted("api/shuls/reverse-geocode GET", async (request: Requ
     url.searchParams.set("zoom", "14");
 
     const response = await fetch(url, {
-      headers: { "User-Agent": "Beseder/1.0" },
+      headers: { "User-Agent": USER_AGENT },
       signal: AbortSignal.timeout(3500),
       next: { revalidate: 60 * 60 * 24 },
     });

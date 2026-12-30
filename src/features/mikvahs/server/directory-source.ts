@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { readDetails, readSearch, roughly, type DirectoryDetails, type DirectoryMikvah } from "../lib/directory";
+import { USER_AGENT } from "@/lib/user-agent";
 
 // The addresses are private: mikvah.org asked us not to share them and this repo is public. They are
 // Railway variables, with {lat}, {lng} and {id} where those go. Never write them here, in a test or in a pull request.
@@ -10,7 +11,7 @@ export const hasDirectory = (isAdmin: boolean) => !!search() && !!details() && (
 
 const DAY = 86400;
 async function ask(url: string): Promise<unknown> {
-  const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": "Beseder/1.0" }, signal: AbortSignal.timeout(7000), cache: "no-store" })
+  const response = await fetch(url, { headers: { Accept: "application/json", "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(7000), cache: "no-store" })
     .catch(() => { throw new Error("mikvah.org didn't answer"); }); // the original error can name the address
   if (!response.ok) throw new Error(`mikvah.org answered ${response.status}`);
   return response.json();

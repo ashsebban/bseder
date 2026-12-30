@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import bcrypt from "bcryptjs";
 import { chromium } from "playwright";
 import { BASE, startApp, serverActionId } from "./harness.mjs";
+import { TODOS } from "../src/features/admin/content/todos.ts";
 
 const PASSWORD = "first-password-123";
 let app, db, browser;
@@ -116,13 +117,13 @@ test("an admin's checklist saves, and nobody else can open it", { timeout: 90000
   await page.getByLabel("Add a to-do").fill("Call Rafi");
   await page.keyboard.press("Enter");
   await page.getByText("Call Rafi").waitFor();
-  await page.getByText("GitHub: require tests to pass before code goes live").click();
-  const done = () => db.adminChecklistItem.count({ where: { id: "github-tests-rule", doneAt: { not: null } } });
+  await page.getByText(TODOS[0].title).click();
+  const done = () => db.adminChecklistItem.count({ where: { id: TODOS[0].id, doneAt: { not: null } } });
   for (let i = 0; i < 40 && !(await done()); i++) await new Promise((r) => setTimeout(r, 100));
   await page.reload();
   await page.getByText("Call Rafi").waitFor();
   await page.getByRole("button", { name: "Done (1)" }).click();
-  assert.equal(await page.getByRole("checkbox", { name: "GitHub: require tests to pass before code goes live" }).isChecked(), true);
+  assert.equal(await page.getByRole("checkbox", { name: TODOS[0].title }).isChecked(), true);
   // The browser's own back button goes to the overview, not out of Admin.
   await page.goto(BASE + "/admin");
   await page.getByRole("button", { name: /^To do/ }).click();
