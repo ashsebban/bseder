@@ -203,6 +203,10 @@ test("a star keeps a dish, and shows how many people starred it", { timeout: 120
   await wife.page.goto(BASE + "/cookbook");
   await wife.page.getByRole("button", { name: "Star Tzimmes, 1 so far" }).click();
   await wife.page.getByRole("button", { name: "Star Tzimmes, 2 so far", pressed: true }).waitFor();
+  // The shelf slides sideways only, even while a cover is lifted.
+  await wife.page.getByRole("button", { name: /^Starred/ }).hover();
+  await wife.page.waitForTimeout(400);
+  assert.equal(await wife.page.locator("section[aria-labelledby=cookbooks-title] ul").evaluate(row => row.scrollHeight - row.clientHeight), 0);
   await wife.page.getByRole("button", { name: /^Starred/ }).click();
   await wife.page.getByRole("heading", { name: "Tzimmes" }).waitFor();
   for (let i = 0; i < 20 && await db.recipeStar.count() < 2; i += 1) await wife.page.waitForTimeout(250);
