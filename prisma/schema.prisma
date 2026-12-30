@@ -41,6 +41,7 @@ model User {
   goals       Goal[]
   assignments Assignment[]
   shabbosPlans ShabbosPlan[]
+  guestProfiles GuestProfile[]
   shabbosShare   ShabbosShare?  @relation("ShareMember")
   shabbosMembers ShabbosShare[] @relation("ShareOwner")
   shabbosInvite  ShabbosInvite?
@@ -749,4 +750,15 @@ model UsageCount {
 
   @@id([day, kind, name])
   @@map("usage_counts")
+}
+
+// Private to the host, even when their meal plan is shared.
+model GuestProfile {
+  userId String @db.Char(36)
+  guestId String @db.VarChar(64)
+  data Json
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, guestId])
+  @@map("guest_profiles")
 }

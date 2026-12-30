@@ -4,7 +4,7 @@ import { mealIn, withMeal, type ShabbosPlan, type ShoppingItem } from "../../sha
 import { isSameItem, sameKey } from "./ingredient";
 
 /** What a recipe is for, in the order a menu goes. The same words the Shabbos menu uses. */
-export const COURSES = ["Challah", "Fish", "Soup", "Salads", "Main", "Cholent", "Sides", "Dessert", "Other"] as const;
+export const COURSES = ["Challah", "Fish", "Soup", "Salads", "Main", "Cholent", "Sides", "Dessert", "Cake", "Bagels", "Eggs", "Juice", "Other"] as const;
 export type Course = typeof COURSES[number];
 export const KINDS = { meat: "Meat", dairy: "Dairy", pareve: "Pareve" } as const;
 export type Kind = keyof typeof KINDS;
