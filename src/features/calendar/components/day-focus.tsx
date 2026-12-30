@@ -262,8 +262,9 @@ function EventBlock({
 
       {/* Title + time + optional location */}
       <div className="min-w-0 flex flex-1 flex-col justify-center overflow-hidden">
-        <div className="flex items-center gap-1.5">
-          {onOpenSchedule && !assignment.completed && !assignment.disabled && <button type="button" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onOpenSchedule(assignment.id);}} aria-label={"Edit schedule for " + goal.title} className="flex min-w-0 flex-1 items-center gap-1 text-left text-[11px] font-semibold text-text md:hidden"><span className="min-w-0 flex-1 truncate">{goal.title}</span><Pencil className="h-3 w-3 shrink-0 text-brand" aria-hidden="true"/></button>}
+        {/* Beside something else, one line has no room for both: the time goes under the name, or away. */}
+        <div className={cn("flex items-center gap-1.5", totalCols > 1 && "flex-col items-stretch gap-0.5")}>
+          {onOpenSchedule && !assignment.completed && !assignment.disabled && <button type="button" onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();onOpenSchedule(assignment.id);}} aria-label={"Edit schedule for " + goal.title} className="flex min-w-0 flex-1 shrink-0 items-center gap-1 text-left text-[11px] font-semibold text-text md:hidden"><span className="min-w-0 flex-1 truncate">{goal.title}</span><Pencil className="h-3 w-3 shrink-0 text-brand" aria-hidden="true"/></button>}
           <div className={cn("min-w-0 flex-1", onOpenSchedule && !assignment.completed && !assignment.disabled && "hidden md:block")}><EditableGoalTitle
             title={goal.title}
             onRename={isPrebuiltGoal(goal.id) ? undefined : (nextTitle) => onRenameGoal(goal.id, nextTitle)}
@@ -273,7 +274,7 @@ function EventBlock({
             )}
             inputClassName="text-[11px] font-semibold"
           /></div>
-          <span className="shrink-0 text-[11px] tabular-nums leading-none text-text-muted">
+          <span className={cn("shrink-0 text-[11px] tabular-nums leading-none text-text-muted", totalCols > 1 && (heightPx > 36 ? "truncate" : "hidden"))}>
             {timeRange}
           </span>
         </div>
