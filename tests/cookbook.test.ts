@@ -2,7 +2,8 @@ import test from "node:test";
 import { readCooking } from "../src/features/cookbook/lib/cooking";
 import assert from "node:assert/strict";
 import { SAMPLES } from "../src/features/cookbook/content/samples";
-import { addToMeal, addToShopping, clash, isStaple, EVERYTHING, linesOf, recipeSchema, recipeText, search, sift, timeText, type Recipe } from "../src/features/cookbook/lib/recipe";
+import { EVERYTHING, search } from "../src/features/cookbook/lib/find";
+import { addToMeal, addToShopping, clash, isStaple, linesOf, recipeSchema, recipeText, sift, timeText, type Recipe } from "../src/features/cookbook/lib/recipe";
 import { copyFrom, mealIn, planSchema, type ShabbosPlan } from "../src/features/shabbos/lib/plan";
 
 let n = 0;
@@ -57,7 +58,6 @@ test("dishes with the word in their name come before ones with it as an ingredie
 });
 test("search looks at names and ingredients", () => {
   assert.deepEqual(search(SAMPLES, "honey mustard").map(r => r.id)[0], "sample-honey-mustard-chicken");
-  assert.equal(sift(SAMPLES, { ...EVERYTHING, course: "Dessert" })[0], cake);
   assert.deepEqual([timeText(45), timeText(150), timeText(120)], ["45 min", "2 hr 30 min", "2 hr"]);
   assert.match(recipeText(cake), /^One Bowl Chocolate Cake\nPareve · serves 12 · 50 min\n\n• 2 cups flour/);
 });

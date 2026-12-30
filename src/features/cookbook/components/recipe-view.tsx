@@ -8,7 +8,7 @@ import { IconLinks } from "@/components/ui/icon-links";
 import { PageHeader } from "@/components/ui/page-bar";
 import { cn } from "@/lib/cn";
 import { aboutText, makerOf, recipeText, scaled, type Recipe } from "../lib/recipe";
-import { CourseArt } from "./course-art";
+import { DishArt } from "./dish-art";
 import { Maker, SEEN_WORDS, SeenIcon } from "./dish-card";
 import { IngredientText, ingredientRow, noteBox, PartTitle, StepRow, titleText } from "./recipe-page";
 import { Servings, writtenFor } from "./servings";
@@ -30,7 +30,7 @@ export function RecipeView({ recipe, isSharing, inBooks, onOpen, times, onTimes,
       <PageHeader className="print:hidden" title={r.title} back={{ label: "Back to the cookbook", onClick: onBack }}>{r.from === "you" && <Button size="sm" variant="ghost" aria-label="Edit recipe" onClick={onEdit}><Pencil className="h-5 w-5" aria-hidden="true" /></Button>}</PageHeader>
       {r.from === "sample" && <p role="note" className="print:hidden rounded-2xl border border-line bg-canvas px-4 py-3 text-sm text-text">From Beseder. Nobody has cooked it from these exact words yet, so taste as you go. Check greens and packages the way you always do.</p>}
       <Card className="overflow-hidden print:rounded-none print:border-0 print:shadow-none">
-        <CourseArt course={r.course} className="h-32 print:hidden" iconClassName="h-16 w-16" />
+        <DishArt dish={r} className="h-48 pb-3 pt-5 print:hidden" />
         <div className="space-y-8 p-4 pb-6 sm:p-6 print:space-y-5 print:p-0">
           <div>
             <h2 className={cn(titleText, "break-words")}>{r.title}</h2>

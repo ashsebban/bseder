@@ -6,7 +6,7 @@ import { Face } from "@/features/people/components/face";
 import { cn } from "@/lib/cn";
 import type { SeenBy } from "../lib/books";
 import { KINDS, makerOf, timeText, type Recipe } from "../lib/recipe";
-import { CourseArt } from "./course-art";
+import { DishArt } from "./dish-art";
 
 export const SEEN_WORDS: Record<SeenBy, string> = { me: "Private", shared: "Shared" };
 export function SeenIcon({ seenBy, className = "h-4 w-4" }: { seenBy: SeenBy; className?: string }) {
@@ -36,9 +36,8 @@ interface Props { recipe: Recipe; /** Then a lock says which of theirs only they
 export function DishCard({ recipe: r, isSharing, onOpen, onStar }: Props) {
   return (
     <Card className="relative flex h-full flex-col overflow-hidden">
-      {/* To the left, clear of the star. */}
-      <CourseArt course={r.course} className="h-[4.5rem] w-full justify-start pl-3" />
-      <StarButton recipe={r} onStar={onStar} className="absolute right-0.5 top-0.5 z-10" />
+      <DishArt dish={r} className="h-28 w-full pb-1 pt-2" />
+      <StarButton recipe={r} onStar={onStar} className="absolute right-0 top-0 z-10" />
       <div className="flex flex-1 flex-col p-3">
         {/* The button covers the whole card, so a tap anywhere but the star opens the dish. */}
         <h3 className="font-serif text-lg font-semibold leading-snug text-text"><button type="button" onClick={onOpen} className="line-clamp-4 w-full break-words text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand">{r.title}</button></h3>
