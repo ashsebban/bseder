@@ -37,7 +37,7 @@ test("a chavrusa comes for Shabbos with his wife and three kids", { timeout: 120
   const { page, user } = await signedIn("Asher");
   assert.equal((await call(page, "/api/chavrusas", { action: "create", zone: "America/New_York", details })).status, 200);
   await page.goto(BASE + "/people");
-  await page.getByRole("button", { name: /^John Doe Learning Makkos/ }).click();
+  await page.getByRole("button", { name: /^John Doe Chavrusa/ }).click();
   await page.getByRole("button", { name: "Edit John Doe" }).click();
   await page.getByLabel("Allergies", { exact: true }).fill("Sesame");
   await page.getByRole("button", { name: "Neighbor", exact: true }).click();
@@ -66,7 +66,7 @@ test("a Shabbos guest becomes a chavrusa on the same card", { timeout: 120000 },
   const { page, user } = await signedIn("Asher");
   await db.shabbosPlan.create({ data: { userId: user.id, endsOn: "2026-12-05", data: { meals: [{ id: "night-0", guests: [{ id: "old", name: "Sam Gold" }], dishes: [] }], shopping: [] } } });
   await page.goto(BASE + "/people");
-  await page.getByRole("button", { name: /^Sam Gold Last came Dec 5/ }).click();
+  await page.getByRole("button", { name: /^Sam Gold/ }).click();
   await page.getByRole("button", { name: "Learn", exact: true }).click();
   await page.waitForURL(/\/chavrusas/);
   await page.getByRole("dialog").getByText("Sam Gold", { exact: true }).waitFor();

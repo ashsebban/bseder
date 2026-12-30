@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import { aboutText, find, membersOf, unnamed, type Family, type Person } from "../lib/person";
+import { find, membersOf, unnamed, whichOne, type Family, type Person } from "../lib/person";
 import { Duo } from "./face";
 import { AddCircle, PersonRow, Tick } from "./person-row";
 
@@ -35,7 +35,7 @@ export function PeoplePicker({ title, people, families = [], failed, onRetry, on
           const members = membersOf(people!, f), on = members.every(m => several!.isOn(m.id)), more = unnamed(f, members.length);
           return <PersonRow key={f.id} person={{ name: f.name }} about={`All ${f.size}`} pressed={on} end={<Tick on={on} />} face={<Duo people={members} />} onClick={() => several!.onSet(members, !on, more)} />;
         })}
-        {rows.map(p => <PersonRow key={p.id} person={p} about={several && p.allergies ? "Allergies: " + p.allergies : aboutText({ ...p, coming: "" })} warn={!!several && !!p.allergies} pressed={several && several.isOn(p.id)} end={several && <Tick on={several.isOn(p.id)} />} onClick={() => choose(p)} />)}
+        {rows.map(p => <PersonRow key={p.id} person={p} about={several && p.allergies ? "Allergies: " + p.allergies : whichOne(p, people!)} warn={!!several && !!p.allergies} pressed={several && several.isOn(p.id)} end={several && <Tick on={several.isOn(p.id)} />} onClick={() => choose(p)} />)}
       </ul>
     </ResponsiveDialog>
   );

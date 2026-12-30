@@ -61,8 +61,9 @@ Every page follows these, so that learning one teaches you the rest.
   Everyone keeps one color, from their name. How many come with them is the small number on the face.
 - Choosing people is always `PeoplePicker`, the same sheet on every page, opened from a + in a dashed circle. Never a box on the page to type a name in.
   When it is for several, tapping puts someone on or takes them off right away, and Done only closes it.
-- A person in a list is one `PersonRow`: face, name, one fact, one control. If there are two facts, pick one (`aboutText`). The line under it starts at
-  the name.
+- A person in a list is one `PersonRow`: face and name, with nothing under the name. In People, one quiet `Tag` says who they are to you, such as
+  Chavrusa or Super guest. What they are doing this week is on their card. The exceptions are allergies when choosing guests, and two people with one name
+  (`whichOne`). The line under a row starts at the name.
 - What you can do with a person or a recipe is one row of up to four `IconLinks` with `tiles`, with at most one filled button above it.
 - Icons for people: `ContactRound` is People, `UserPlus` adds a person to something, `Share` sends an invite, `Users` is a group or something
   shared, and `BookOpen` is learning. An invite that was just made is `InviteLink`.

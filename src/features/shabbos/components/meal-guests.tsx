@@ -26,7 +26,7 @@ export function MealGuests({ mealId, guests, fresh, onChange, onRemove }: Props)
   const isComing = (id: string) => guests.some(g => g.id === id || personOf(g.id)?.id === id);
   const total = headcount(guests);
   // Someone typed a moment ago isn't in People until the plan is saved. They still belong in the list.
-  const everyone = people && [...people, ...guests.filter(g => !personOf(g.id)).map(g => ({ ...blank(g.id, g.name), family: "", also: [], learning: [], avatar: null, joined: false, shares: "", last: "", coming: "" }))];
+  const everyone = people && [...people, ...guests.filter(g => !personOf(g.id)).map(g => ({ ...blank(g.id, g.name), family: "", also: [], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "" }))];
   const close = () => { setOpenId(null); setProblem(""); };
   /** The first visit to a card for a name typed just now makes the card. */
   async function openCard() {

@@ -12,11 +12,11 @@ import { useCalendarPreferences } from "@/features/settings/hooks/use-calendar-p
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { nextPlan } from "@/features/shabbos/lib/coming";
 import { useDirectory } from "../lib/api";
-import { aboutText, allTags, blank, cardOf, find, membersOf, named, tagsOf, type Card as Written, type Person } from "../lib/person";
+import { allTags, blank, cardOf, find, membersOf, named, rowTag, tagsOf, whichOne, type Card as Written, type Person } from "../lib/person";
 import { Face } from "./face";
 import { PersonForm } from "./person-form";
 import { PersonView } from "./person-view";
-import { PersonRow } from "./person-row";
+import { PersonRow, Tag } from "./person-row";
 import { TagPicker } from "./tag-picker";
 
 /** In the address, so Back and reloading work. A chavrusa or a meal can lead here too. */
@@ -26,6 +26,9 @@ function placeNow(): Place {
   const asked = new URLSearchParams(window.location.search);
   return { who: asked.get("who"), chavrusa: asked.get("chavrusa"), edit: asked.get("edit") === "1", meal: asked.get("meal") };
 }
+
+/** Until there are more than fit on a phone, looking is quicker than searching. */
+const MANY = 10;
 
 export function PeopleWorkspace({ storageScope, initialPreferences }: { storageScope: string; initialPreferences: Partial<CalendarPreferences> }) {
   const { preferences } = useCalendarPreferences(initialPreferences, storageScope);
@@ -83,10 +86,10 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
           <Button className="w-full max-w-xs" onClick={() => setAdding(true)}>Add someone</Button>
         </div>
       ) : <>
-        <label className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3 focus-within:ring-2 focus-within:ring-brand"><Search className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
-          <input data-line type="search" aria-label="Search people" placeholder="Name, tag or note" value={words} onChange={e => setWords(e.target.value)} className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-text placeholder:text-text-muted focus:outline-none" /></label>
-        {tags.length > 0 && <Chips label="Which people" value={tag} onChange={setTag} options={[{ value: "", label: "Everyone", count: people.length }, ...tags.map(t => ({ value: t.tag, label: t.tag, count: t.count }))]} />}
-        {shown.length ? <Card><ul className="px-4">{shown.map(p => <PersonRow key={p.id} person={p} about={aboutText(p, plan?.date)} onClick={() => go({ who: p.id })} end={p.allergies && <span className="shrink-0 rounded-full bg-destructive-soft px-2 py-0.5 text-xs font-semibold text-destructive">Allergies</span>} />)}</ul></Card>
+        {people.length > MANY && <label className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3 focus-within:ring-2 focus-within:ring-brand"><Search className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
+          <input data-line type="search" aria-label="Search people" placeholder="Name, tag or note" value={words} onChange={e => setWords(e.target.value)} className="min-h-11 min-w-0 flex-1 bg-transparent text-base text-text placeholder:text-text-muted focus:outline-none" /></label>}
+        {tags.length > 1 && <Chips label="Which people" value={tag} onChange={setTag} options={[{ value: "", label: "Everyone" }, ...tags.map(t => ({ value: t.tag, label: t.tag }))]} />}
+        {shown.length ? <Card><ul className="px-4">{shown.map(p => { const t = rowTag(p); return <PersonRow key={p.id} person={p} about={whichOne(p, people)} onClick={() => go({ who: p.id })} end={t && <Tag>{t}</Tag>} />; })}</ul></Card>
           : <p className="py-4 text-sm text-text-muted">Nobody matches that.</p>}
       </>}
       {isAdding && <NewPerson people={people ?? []} usedTags={ownTags} onClose={() => setAdding(false)} onOpen={id => { setAdding(false); go({ who: id }); }} onSave={async card => !!await change({ action: "save", card })} />}

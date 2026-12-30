@@ -12,7 +12,7 @@ import type { Meal } from "@/features/shabbos/lib/plan";
 import { cn } from "@/lib/cn";
 import { dayText } from "@/lib/date";
 import type { DirectoryState } from "../lib/api";
-import { comingText, membersOf, tagsOf, unnamed, type Person } from "../lib/person";
+import { comingText, membersOf, shownTags, unnamed, type Person } from "../lib/person";
 import { Face, Faces } from "./face";
 import { FamilySheet } from "./family-sheet";
 import { MealSheet } from "./meal-sheet";
@@ -32,7 +32,7 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
       <PageHeader title={p.name} back={back}><Button size="sm" variant="ghost" aria-label={`Edit ${p.name}`} onClick={onEdit}><Pencil className="h-5 w-5" aria-hidden="true" /></Button></PageHeader>
       <div className="flex items-center gap-4">
         <Face person={p} size="xl" className="!h-20 !w-20 !text-2xl" />
-        <div className="min-w-0"><p className="break-words text-base font-semibold text-text">{tagsOf(p).join(", ") || "In your People"}</p><p className="text-sm text-text-muted">{p.joined ? "On Beseder with you" : "Only on your list"}</p></div>
+        <div className="min-w-0"><p className="break-words text-base font-semibold text-text">{shownTags(p).join(", ") || "In your People"}</p><p className="text-sm text-text-muted">{p.joined ? "On Beseder with you" : "Only on your list"}</p></div>
       </div>
       <IconLinks tiles links={[
         ...(number ? [{ label: "Call", icon: Phone, href: `tel:${number}` }, { label: "Text", icon: MessageCircle, href: `sms:${number}` }] : []),
@@ -50,7 +50,7 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
       <div>
         <Card aria-label="Only you see this"><ul className="px-4">
           {facts.map(([what, text]) => <Line key={what} label={what} long={text.length > 26}>{text}</Line>)}
-          {(!p.allergies || !facts.length) && <Line label={facts.length ? "Allergies" : "Allergies and notes"} onClick={onEdit}><span className="text-brand">Add</span></Line>}
+          {(!p.allergies || !p.notes) && <Line label={[!p.allergies && "Allergies", !p.notes && "Notes"].filter(Boolean).join(" and ").replace("and N", "and n")} onClick={onEdit}><span className="text-brand">Add</span></Line>}
         </ul></Card>
         <p className="mt-2 flex items-center gap-1.5 px-4 text-sm text-text-muted"><Lock className="h-3.5 w-3.5" aria-hidden="true" />Only you see what you write here.</p>
       </div>

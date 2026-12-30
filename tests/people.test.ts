@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { allTags, blank, cardSchema, comingText, directory, find, givenTags, invite, named, savedSchema, tagsOf, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
+import { allTags, blank, cardSchema, comingText, directory, find, givenTags, invite, named, rowTag, savedSchema, shownTags, tagsOf, whichOne, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
 import { headcount, mealsFor, planSchema } from "../src/features/shabbos/lib/plan";
 import { COURSES } from "../src/features/cookbook/lib/recipe";
 
@@ -30,6 +30,18 @@ test("chavrusas and guests are in People without being added", () => {
   assert.deepEqual(names(people), ["John Doe", "Rivky"]);
   assert.deepEqual(people.map(givenTags), [["Chavrusa", "Shabbos guest"], ["Shabbos guest"]]);
   assert.deepEqual(people.map(p => [p.last, p.coming]), [["", "2027-01-02"], ["2026-12-26", "2027-01-02"]]);
+});
+
+test("coming three times makes a super guest, and two meals of one Shabbos are one time", () => {
+  const often = [plan("2026-12-26", ["g", "Sam"], ["g", "Sam"]), plan("2026-12-19", ["g", "Sam"])];
+  assert.deepEqual(rowTag(list({ plans: often })[0]!), undefined, "coming twice says nothing in the list");
+  const [sam] = list({ plans: [...often, plan("2026-12-12", ["g", "Sam"]), plan("2027-01-02", ["g", "Sam"])] });
+  assert.deepEqual([sam!.times, rowTag(sam!), shownTags(sam!), givenTags(sam!)], [3, "Super guest", ["Super guest"], ["Super guest", "Shabbos guest"]]);
+});
+
+test("only people who share a name have a line under it", () => {
+  const people = list({ cards: [saved("a", "Dovid", { tags: ["Neighbor"] }), saved("b", "Sam", { tags: ["Friend"] })], learning: [learning("c1", "Dovid")] });
+  assert.deepEqual(people.map(p => whichOne(p, people)).sort(), ["", "Learning Makkos", "Neighbor"]);
 });
 
 test("a name typed again on another meal is the same guest, and stays so after a new name", () => {
