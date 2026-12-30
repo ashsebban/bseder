@@ -61,7 +61,7 @@ function takeFact(text: string, facts: Facts): boolean {
 }
 
 const COURSE_NAMES: readonly [Course, RegExp][] = [
-  ["Challah", /\bchall?ah?s?\b/i], ["Cholent", /\bcholent|\bchamin\b/i], ["Soup", /\bsoup|\bbroth\b|\bchowder\b|\bborscht\b/i], ["Salads", /\bsalads?\b|\bslaw\b|\bcoleslaw\b/i], ["Bagels", /\bbagels?\b/i],
+  ["Challah", /\bchall?ah?s?\b/i], ["Cholent", /\bcholent|\bchamin\b/i], ["Soup", /\bsoup|\bbroth\b|\bchowder\b|\bborscht\b/i], ["Dips", /\bdips?\b|\bhummus\b|\bguacamole\b|\bmatbucha\b|\bbaba ?gh?anoush\b|\bspread\b|\bappetizers?\b/i], ["Salads", /\bsalads?\b|\bslaw\b|\bcoleslaw\b/i], ["Bagels", /\bbagels?\b/i],
   ["Sides", /\bkugels?\b|\btzimmes\b|\bfarfel\b|\bmashed\b|\blatkes?\b|\brice\b/i], ["Cake", /\bcakes?\b|\bbabka\b|\bcupcakes?\b|\bmuffins?\b/i], ["Dessert", /\bcookies?\b|\bbrownies?\b|\bpies?\b|\bcrisp\b|\bcobbler\b|\bmousse\b|\bice cream\b|\bcompote\b|\brugelach\b|\bpudding\b|\bbars\b/i],
   ["Fish", /\bfish\b|\bsalmon\b|\btuna\b|\btilapia\b|\bcod\b|\bflounder\b|\bherring\b/i], ["Eggs", /\beggs?\b|\bshakshuka\b|\bomelett?e\b|\bfrittata\b/i], ["Juice", /\bjuice\b|\bsmoothies?\b|\blemonade\b|\biced tea\b/i],
   ["Main", /\bchicken\b|\bbrisket\b|\bbeef\b|\bmeatballs?\b|\bschnitzel\b|\bturkey\b|\blamb\b|\bribs?\b|\bsteaks?\b|\broast\b|\blasagna\b|\bpizza\b|\bpasta\b|\bstir[- ]fry\b/i],

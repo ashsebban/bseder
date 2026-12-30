@@ -30,3 +30,10 @@ test("what doesn't go together is pointed out", () => {
   for (const [course, kind, ingredients, want] of cases) assert.equal(concern(course, kind, ingredients), want);
   for (const r of SAMPLES) assert.equal(concern(r.course, r.kind, r.ingredients), null, r.title);
 });
+test("the name counts too, for things that don't go together", () => {
+  assert.equal(concern("Soup", "meat", ["6 carrots"], "Meat fish"), "Meat and fish aren’t cooked together.");
+  assert.equal(concern("Cholent", "meat", ["1 cup barley"], "Cheese and beef cholent"), "Beef and cheese can’t go in one dish.");
+  assert.equal(concern("Soup", "pareve", ["6 carrots"], "Mock chicken soup"), null);
+  assert.equal(concern("Main", "pareve", ["2 tuna steaks"], "Seared tuna steak"), null, "a tuna steak is fish");
+  assert.equal(concern("Main", "pareve", ["1 cauliflower"], "Cauliflower steaks"), null);
+});

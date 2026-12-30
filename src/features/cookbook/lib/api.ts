@@ -7,7 +7,7 @@ import type { Recipe, RecipeData } from "./recipe";
 export interface Kitchen { recipes: Recipe[]; cookbooks: Cookbook[]; isSharing: boolean }
 export type Changed = Kitchen & { id: string };
 export const loadKitchen = () => fetchApi<Kitchen>("/api/recipes");
-export type RecipeAction = { action: "add"; recipe: RecipeData; seenBy: SeenBy } | { action: "change"; id: string; recipe: RecipeData; seenBy: SeenBy } | { action: "remove"; id: string };
+export type RecipeAction = { action: "add"; recipe: RecipeData; seenBy: SeenBy; basedOn?: string } | { action: "change"; id: string; recipe: RecipeData; seenBy: SeenBy } | { action: "remove"; id: string };
 export const saveRecipe = (body: RecipeAction) => fetchApi<Changed>("/api/recipes", { method: "POST", body: JSON.stringify(body) });
 export const saveStar = (id: string, on: boolean) => fetchApi<{ id: string }>("/api/recipes", { method: "POST", body: JSON.stringify({ action: "star", id, on }) });
 export const saveBook = (body: BookAction) => fetchApi<Changed>("/api/cookbooks", { method: "POST", body: JSON.stringify(body) });
