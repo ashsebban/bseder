@@ -10,18 +10,21 @@ import { designOf } from "@/features/settings/lib/design";
 import { blendShades, contrast, themeTokens, tinted, unreadable } from "@/features/settings/lib/theme-tokens";
 import { cn } from "@/lib/cn";
 import { build, type Blend, type Color, type Form, type Theme } from "../../../themes/define";
-import { canUse, FINISHES, LAYOUTS, plain, type Layout, type Pair, type TryOut } from "../../../themes/menu";
+import { canUse, FINISHES, plain, type Layout, type Pair, type TryOut } from "../../../themes/menu";
 import { askClaude, describe, REQUESTS, type RequestName } from "../lib/ask-claude";
 import { closeBuilder } from "../lib/builder-open";
 import { pictureFiles, readPicture, setsFromPicture } from "../lib/picture-colors";
 
-const TABS = { theme: "Theme", colors: "Colors", layout: "Layout", button: "Buttons", add: "+ button", shape: "+ shape", bar: "Progress bars", size: "Bar size", tick: "Checkmarks", fill: "Second color", card: "Cards", corners: "Corners", page: "Page", blend: "Blend", ask: "Ask Claude" } as const;
+const TABS = { theme: "Theme", colors: "Colors", button: "Buttons", add: "+ button", shape: "+ shape", bar: "Progress bars", size: "Bar size", tick: "Checkmarks", fill: "Second color", card: "Cards", corners: "Corners", page: "Page", blend: "Blend", ask: "Ask Claude" } as const;
 type Tab = keyof typeof TABS;
 /** Every page has its own header, and the builder with it, so what was open is kept here. */
 let lastTab: Tab = "theme";
 const draft = { wants: [] as RequestName[], words: "" };
-const LAYOUT_KEYS = Object.keys(LAYOUTS).map(Number) as Layout[];
-const first = (words: string) => words.slice(0, words.indexOf("."));
+/** Where the two colors go, in a few words, and what that looks like. `LAYOUTS` in menu.ts says it for the people who draw themes. */
+const PLACES: Record<Layout, [name: string, looks: string]> = {
+  2: ["Normal", "One color on buttons, the other on the menu and times."], 5: ["Swapped", "The two colors trade places."],
+  3: ["Tinted page", "The page takes on the button color."], 4: ["Tinted cards", "The cards take on the menu color."], 1: ["One color", "The button color does everything."],
+};
 const round = "flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand";
 
 /** Sits over the app, so the page you are on is the preview. Changes are on this device only, until they are undone or another theme is chosen. */
@@ -73,7 +76,7 @@ export function ThemeBuilder() {
         <Row label="What to change" className="gap-1 border-b border-line px-3">
           {(Object.keys(TABS) as Tab[]).map(t => (
             <button key={t} type="button" aria-pressed={tab === t} onClick={() => { lastTab = t; setTab(t); }} className={cn("relative min-h-11 shrink-0 whitespace-nowrap border-b-2 px-2 text-sm font-semibold", tab === t ? "border-brand text-text" : "border-transparent text-text-muted")}>
-              {TABS[t]}{t in tryOut && <span className="absolute right-0 top-2 h-1.5 w-1.5 rounded-full bg-info"><span className="sr-only"> (changed)</span></span>}
+              {TABS[t]}{(t in tryOut || (t === "colors" && tryOut.layout)) && <span className="absolute right-0 top-2 h-1.5 w-1.5 rounded-full bg-info"><span className="sr-only"> (changed)</span></span>}
             </button>
           ))}
         </Row>
@@ -82,11 +85,7 @@ export function ThemeBuilder() {
             <Row key="theme" label="Themes" follow={theme} className="gap-2 px-3">
               {catalogThemes.map(t => <Choice key={t.name} on={t.name === theme} label={displayName(t.name)} onClick={() => choose(t.name)}><span className="block h-full w-full overflow-hidden rounded-lg"><ThemeArt theme={t} dark={dark} height={64} variant="tile" /></span></Choice>)}
             </Row>
-          ) : tab === "layout" ? (
-            <Row key="layout" label="Layouts" className="gap-2 px-3">
-              {LAYOUT_KEYS.map(l => <Choice key={l} on={(tryOut.layout ?? form.layout) === l} label={`${l}. ${first(LAYOUTS[l])}`} onClick={() => set("layout", l, form.layout)}><Sample form={form} tryOut={{ ...tryOut, layout: l }} dark={dark} part="layout" /></Choice>)}
-            </Row>
-          ) : tab === "colors" ? <ColorChoices key={theme + mode} theme={catalogThemes[at]!} tryOut={tryOut} dark={dark} onChange={setColors} />
+          ) : tab === "colors" ? <ColorChoices key={theme + mode} theme={catalogThemes[at]!} tryOut={tryOut} dark={dark} onChange={setColors} onPlace={l => set("layout", l, form.layout)} />
           : tab === "ask" ? <AskClaude theme={catalogThemes[at]!} tryOut={tryOut} dark={dark} />
           : tab === "blend" ? <BlendChoices key={mode} form={form} tryOut={tryOut} dark={dark} onChange={setBlend} /> : (
             <Row key={tab} label={TABS[tab]} className="gap-2 px-3">
@@ -134,11 +133,11 @@ function Sample({ form, tryOut, dark, part }: { form: Form; tryOut: TryOut; dark
     : part === "fill" ? <span className="h-7 w-16 rounded-lg bg-progress" />
     : part === "card" ? <span className="block h-11 w-16 rounded-xl border border-line bg-surface" />
     : part === "corners" ? <span className="flex h-12 w-16 items-end rounded-xl border border-line bg-surface p-1.5"><span className="theme-active h-5 w-full rounded-lg" /></span>
-    : part === "layout" || part === "blend" || part === "colors" ? <span className="flex w-full flex-col gap-1 px-1.5"><span className="theme-active h-3 w-8 rounded" /><span className="flex flex-col gap-1.5 rounded-lg border border-line bg-surface p-1.5"><span className="h-1 w-10 rounded bg-text/70" /><ProgressBar className="!h-1" percent={60} /></span></span>
+    : part === "blend" || part === "colors" ? <span className="flex w-full flex-col gap-1 px-1.5"><span className="theme-active h-3 w-8 rounded" /><span className="flex flex-col gap-1.5 rounded-lg border border-line bg-surface p-1.5"><span className="h-1 w-10 rounded bg-text/70" /><ProgressBar className="!h-1" percent={60} /></span></span>
     : null;
   return (
     <span aria-hidden="true" {...names} data-tip={undefined} style={style} className="theme-sample block h-full overflow-hidden rounded-lg">
-      <span className="theme-sample-blend block h-full"><span className={cn("flex h-full !min-h-0 items-center justify-center", part === "page" || part === "layout" || part === "blend" || part === "colors" || part === "card" || part === "corners" ? "min-h-screen bg-canvas" : "bg-surface")}>{scene}</span></span>
+      <span className="theme-sample-blend block h-full"><span className={cn("flex h-full !min-h-0 items-center justify-center", part === "page" || part === "blend" || part === "colors" || part === "card" || part === "corners" ? "min-h-screen bg-canvas" : "bg-surface")}>{scene}</span></span>
     </span>
   );
 }
@@ -147,9 +146,9 @@ function Swatch({ label, value, onChange }: { label: string; value: string; onCh
   return <input type="color" aria-label={label} value={value} onChange={e => onChange(e.target.value)} className="h-11 w-11 shrink-0 cursor-pointer appearance-none overflow-hidden rounded-full border-2 border-line bg-transparent p-0 [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0" />;
 }
 
-/** The main and second color, for day or for night, whichever is on: the theme's own, three sets from its header picture, or any two. */
-function ColorChoices({ theme, tryOut, dark, onChange }: { theme: Theme; tryOut: TryOut; dark: boolean; onChange: (pair: Pair | undefined) => void }) {
-  const { form } = theme, mode = dark ? "dark" as const : "light" as const, p = form[mode], picked = tryOut.colors?.[mode], now = picked ?? { main: p.main, second: p.second };
+/** The two colors, for day or for night, whichever is on: the theme's own, three sets from its header picture, or any two. Then where they go. */
+function ColorChoices({ theme, tryOut, dark, onChange, onPlace }: { theme: Theme; tryOut: TryOut; dark: boolean; onChange: (pair: Pair | undefined) => void; onPlace: (layout: Layout) => void }) {
+  const { form } = theme, mode = dark ? "dark" as const : "light" as const, p = form[mode], picked = tryOut.colors?.[mode], now = picked ?? { main: p.main, second: p.second }, place = tryOut.layout ?? form.layout;
   const art = useRef<HTMLSpanElement>(null), [sets, setSets] = useState<Pair[]>();
   useEffect(() => {
     let here = true;
@@ -157,7 +156,7 @@ function ColorChoices({ theme, tryOut, dark, onChange }: { theme: Theme; tryOut:
     if (tile) readPicture(tile).then(pixels => setsFromPicture(pixels, p.card, dark), () => []).then(found => { if (here) setSets(found); });
     return () => { here = false; };
   }, [p.card, dark]);
-  const t = build(form, tryOut), tokens = themeTokens(t[mode], dark, t.change?.[mode], t.know?.[mode], t.behind?.[mode]), faint = contrast(now.main, p.card) < 2.4 || unreadable(tokens).length > 0;
+  const t = build(form, tryOut), tokens = themeTokens(t[mode], dark, t.change?.[mode], t.know?.[mode], t.behind?.[mode]), faint = !!picked && (contrast(now.main, p.card) < 2.4 || unreadable(tokens).length > 0);
   const change = (part: keyof Pair, color: string) => onChange({ ...now, [part]: color.toUpperCase() });
   const sample = (pair: Pair | undefined) => <Sample form={form} tryOut={{ ...tryOut, colors: { ...tryOut.colors, [mode]: pair } }} dark={dark} part="colors" />;
   return (
@@ -167,13 +166,19 @@ function ColorChoices({ theme, tryOut, dark, onChange }: { theme: Theme; tryOut:
         {sets?.map((pair, i) => <Choice key={pair.main + pair.second} on={picked?.main === pair.main && picked.second === pair.second} label={`Picture ${i + 1}`} onClick={() => onChange(pair)}>{sample(pair)}</Choice>)}
         {theme.art && <span ref={art} className="block h-[72px] w-[92px] shrink-0 overflow-hidden rounded-xl"><ThemeArt theme={theme} dark={dark} height={72} variant="tile" /></span>}
       </Row>
-      <div className="mt-2 flex items-center gap-2 px-3">
-        <Swatch label="Main color" value={now.main} onChange={c => change("main", c)} /><span className="text-xs font-semibold text-text-muted">Main</span>
-        {now.second && <><Swatch label="Second color" value={now.second} onChange={c => change("second", c)} /><span className="text-xs font-semibold text-text-muted">Second</span></>}
-        <span className="ml-auto text-right text-xs text-text-muted">{dark ? "Night only" : "Day only"}</span>
+      <div className="mt-2 flex items-center gap-2 px-3 text-xs font-semibold leading-tight text-text-muted">
+        <Swatch label="Button color" value={now.main} onChange={c => change("main", c)} /><span>Buttons<br />and links</span>
+        {now.second && place !== 1 && <><span className="w-1" /><Swatch label="Menu color" value={now.second} onChange={c => change("second", c)} /><span>Menu<br />and times</span></>}
+        <span className="ml-auto text-right font-normal">{dark ? "Changes night only" : "Changes day only"}</span>
       </div>
+      {now.second && <>
+        <Row label="Where the colors go" className="mt-2 gap-2 px-3">
+          {([2, 5, 3, 4] as const).map(l => <button key={l} type="button" aria-pressed={place === l} onClick={() => onPlace(l)} className={cn("min-h-11 shrink-0 whitespace-nowrap rounded-lg border px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", place === l ? "border-brand bg-brand-soft text-text" : "border-line text-text-muted")}>{PLACES[l][0]}</button>)}
+        </Row>
+        <p className="mt-1 px-3 text-xs text-text-muted">{PLACES[place][1]}</p>
+      </>}
       {theme.art && sets?.length === 0 && <p className="mt-2 px-3 text-xs text-text-muted">There were no colors to take from this picture.</p>}
-      {faint && <p role="alert" className="mt-2 px-3 text-xs font-semibold text-warning">{dark ? "This main color is hard to see at night. Try a lighter one." : "This main color is hard to see on a card. Try a deeper one."}</p>}
+      {faint && <p role="alert" className="mt-2 px-3 text-xs font-semibold text-warning">{dark ? "This button color is hard to see at night. Try a lighter one." : "This button color is hard to see on a card. Try a deeper one."}</p>}
     </div>
   );
 }
