@@ -1,0 +1,55 @@
+// A test of seven new logos. Only an admin can turn it on, and only for the device in their hand: the choice is kept in
+// this browser, and everyone else keeps the logo they have. When one is chosen for good, delete src/features/logos and
+// make it BesederLogo.
+import { useSyncExternalStore } from "react";
+import { LOGO_KEY } from "./logo-paint";
+
+export const LOGOS = [
+  { id: "rimon", name: "Rimon" },
+  { id: "be-seder", name: "BE SEDER" },
+  { id: "six-checks", name: "Six checks" },
+  { id: "clean-up", name: "Clean it up" },
+  { id: "sunset", name: "Sunset ב" },
+  { id: "luchos", name: "Luchos" },
+  { id: "big-be", name: "Big BE" },
+] as const;
+export type LogoId = (typeof LOGOS)[number]["id"];
+/** How the app opens: the logo big on the whole screen, only in the header, or not at all. */
+export type Opening = "screen" | "header" | "off";
+export type LogoChoice = { logo: LogoId | null; opening: Opening };
+
+const START: LogoChoice = { logo: null, opening: "screen" };
+
+export function readLogoChoice(saved: string | null): LogoChoice {
+  try {
+    const value = JSON.parse(saved ?? "null") as Partial<LogoChoice> | null;
+    return {
+      logo: LOGOS.some(l => l.id === value?.logo) ? value!.logo! : null,
+      opening: value?.opening === "header" || value?.opening === "off" ? value.opening : "screen",
+    };
+  } catch { return START; }
+}
+
+// ── The one copy of the choice, shared by the header, the sheet and Settings ──
+let current: LogoChoice | undefined;
+const listeners = new Set<() => void>();
+export function logoChoice() {
+  if (!current) { try { current = readLogoChoice(localStorage.getItem(LOGO_KEY)); } catch { current = START; } }
+  return current;
+}
+function subscribe(listener: () => void) {
+  const storage = (e: StorageEvent) => { if (e.key === LOGO_KEY || e.key === null) { current = undefined; listener(); } };
+  listeners.add(listener); window.addEventListener("storage", storage);
+  return () => { listeners.delete(listener); window.removeEventListener("storage", storage); };
+}
+export const useLogoChoice = () => useSyncExternalStore(subscribe, logoChoice, () => START);
+export function saveLogoChoice(change: Partial<LogoChoice>) {
+  current = { ...logoChoice(), ...change };
+  try { localStorage.setItem(LOGO_KEY, JSON.stringify(current)); } catch { /* It still works until the page is reloaded. */ }
+  document.documentElement.toggleAttribute("data-logo-test", !!current.logo);
+  listeners.forEach(listener => listener());
+}
+
+const PLAY = "beseder:logo-opening";
+export const playOpening = () => window.dispatchEvent(new Event(PLAY));
+export function onPlayOpening(play: () => void) { window.addEventListener(PLAY, play); return () => window.removeEventListener(PLAY, play); }
