@@ -54,6 +54,14 @@ test("everything learned with the same person is on one card", () => {
   assert.equal(JSON.stringify(people).includes("account"), false, "whose account it is stays on the server");
 });
 
+test("whoever shares your plan is in People, on the card they already have", () => {
+  const wife = { id: "with-1", account: "w", name: "Rivky", avatar: null };
+  const [alone] = list({ sharing: [wife] });
+  assert.deepEqual([alone!.name, alone!.joined, givenTags(alone!)], ["Rivky", true, ["Shares your plan"]]);
+  assert.deepEqual(names(list({ sharing: [wife], cards: [saved("r", "Rivky Cohen", { chavrusas: ["with-1"] })], learning: [learning("c1", "Rivky", "w")] })), ["Rivky Cohen"]);
+  assert.equal(list({ sharing: [wife], learning: [learning("c1", "Rivky", "w")] }).length, 1, "a chavrusa with the same account is the same person");
+});
+
 test("someone removed doesn't come back from an old meal, only from a new one", () => {
   const cards = [saved("g1", "Rivky", { removed: "2026-12-26" })], old = plan("2026-12-26", ["g1", "Rivky"]);
   assert.deepEqual(list({ cards, plans: [old] }), []);

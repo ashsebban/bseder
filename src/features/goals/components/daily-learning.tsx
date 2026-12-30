@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, ExternalLink, Plus, Users } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, ExternalLink, Plus } from "lucide-react";
 import { addDays, dayText } from "@/lib/date";
 import { learningReading } from "../lib/goal-programs";
 import { learningId, PROGRAMS } from "../lib/learning-programs";
@@ -34,7 +34,7 @@ export function DailyLearningList({ today, goals, added, add }: {
   return (
     <>
       <Link href="/chavrusas?new=1" className="flex min-h-14 items-center gap-3 rounded-lg bg-brand-soft px-3 py-2 text-brand">
-        <Users className="h-5 w-5" aria-hidden />
+        <BookOpen className="h-5 w-5" aria-hidden />
         <span className="flex-1 text-sm font-semibold">Set up a chavrusa<span className="block font-normal text-text-muted">Your sefer, schedule and pace</span></span>
         <ChevronRight className="h-4 w-4" aria-hidden />
       </Link>

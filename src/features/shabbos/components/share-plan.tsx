@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Copy, Pencil, Send, UserPlus } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
+import { Pencil, Share } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InviteLink } from "@/components/ui/invite-link";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
+import { Face } from "@/features/people/components/face";
+import { PersonRow } from "@/features/people/components/person-row";
 import { fetchApi } from "@/lib/api-client";
 import { cn } from "@/lib/cn";
 import { dayText } from "@/lib/date";
@@ -21,10 +23,10 @@ export function SharePlan({ people, mealName, onChange, showName }: { people: Pl
       <button type="button" aria-haspopup="dialog" aria-label={people.length ? `Shared with ${people.map(p => p.name).join(", ")}` : "Share with your family"} onClick={() => setOpen(true)}
         className={cn("flex min-h-11 items-center justify-end text-sm font-semibold text-brand", !people.length && "gap-1.5 rounded-lg ps-2")}>
         {people.length ? <>
-          {people.slice(0, 3).map((p, i) => <PersonDot key={p.id} person={p} className={["z-[3]", "z-[2] -ms-2", "z-[1] -ms-2"][i]} />)}
+          {people.slice(0, 3).map((p, i) => <PersonDot key={p.id} person={p} className={people.length > 1 ? ["z-[3] ring-2 ring-canvas", "z-[2] -ms-2 ring-2 ring-canvas", "z-[1] -ms-2 ring-2 ring-canvas"][i] : undefined} />)}
           {showName && people.length === 1 && <span className="max-w-24 truncate ps-1.5">{people[0]!.name.split(/\s+/)[0]}</span>}
           {people.length > 3 && <span className="ps-1 text-text-muted">+{people.length - 3}</span>}
-        </> : <><UserPlus className="h-5 w-5" aria-hidden="true" />Share</>}
+        </> : <><Share className="h-5 w-5" aria-hidden="true" />Share</>}
       </button>
       {/* Over the page, so nothing moves under a finger when someone starts typing. */}
       <p role="status" className="pointer-events-none absolute end-0 top-full z-10 -mt-1 whitespace-nowrap">
@@ -38,8 +40,8 @@ export function SharePlan({ people, mealName, onChange, showName }: { people: Pl
 /** A person's picture or initial, with a dot while they have the plan open. */
 export function PersonDot({ person, className }: { person: PlanPerson; className?: string }) {
   return (
-    <span className={cn("relative rounded-full bg-canvas", className)}>
-      <Avatar name={person.name} imageUrl={person.avatar} size="sm" className={person.here?.editing ? "ring-info" : ""} />
+    <span className={cn("relative rounded-full", className)}>
+      <Face person={person} size="sm" className={person.here?.editing ? "ring-2 ring-info" : ""} />
       {person.here && <span className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-canvas bg-success"><span className="sr-only">Here now</span></span>}
     </span>
   );
@@ -64,7 +66,6 @@ function Sharing({ people, mealName, onChange }: { people: PlanPerson[]; mealNam
     } catch { setNote("That didn’t work. Try again."); }
     setBusy(false);
   }
-  const copy = () => navigator.clipboard.writeText(link).then(() => setNote("Copied. Paste it into a message."), () => setNote("Couldn’t copy. Press and hold the link instead."));
   if (!state) return <p role="status" className="py-4 text-sm text-text-muted">{note || "Loading…"}</p>;
   const others = state.people.filter(p => !p.you);
   const me = state.people.find(p => p.you)!;
@@ -72,32 +73,19 @@ function Sharing({ people, mealName, onChange }: { people: PlanPerson[]; mealNam
 
   return (
     <div className="space-y-4">
-      <p className="text-sm leading-relaxed text-text">{others.length
-        ? "Everyone here sees and changes the same guests, menus, to-do and shopping lists, and can see each other’s recipes, except private ones."
-        : "Share the guests, menus, to-do and shopping lists with your husband, wife or roommate. You both change the same ones, and you’ll see each other’s changes as they happen. You’ll also see each other’s recipes, except private ones."} Goals, calendar and notes stay private.</p>
       {others.length > 0 && (
-        <ul className="divide-y divide-line/60">
+        <ul>
           {state.people.map(p => (
-            <li key={p.id} className="flex min-h-12 flex-wrap items-center gap-2 py-1 text-base text-text">
-              <PersonDot person={{ ...p, here: people.find(x => x.id === p.id)?.here ?? null }} />
-              <span className="min-w-0 flex-1 break-words ps-1">{p.you ? "You" : p.name}{p.owner && <span className="text-sm text-text-muted"> · started it</span>}
-                {doingNow(p.id) && <span className="block text-sm text-text-muted">{doingNow(p.id)}</span>}</span>
-              {state.isOwner && !p.owner && (asking === p.id
+            <PersonRow key={p.id} person={{ name: p.you ? "You" : p.name }} face={<PersonDot person={{ ...p, here: people.find(x => x.id === p.id)?.here ?? null }} />} about={doingNow(p.id) || (p.owner ? "Started it" : undefined)}
+              control={state.isOwner && !p.owner && (asking === p.id
                 ? <Button size="sm" variant="destructive" disabled={busy} onClick={() => run(() => changeShare({ action: "end", memberId: p.id }))}>Yes, remove</Button>
-                : <Button size="sm" variant="ghost" onClick={() => setAsking(p.id)}>Remove</Button>)}
-            </li>
+                : <Button size="sm" variant="ghost" className="-mr-3" onClick={() => setAsking(p.id)}>Remove</Button>)} />
           ))}
         </ul>
       )}
+      <p className="text-base leading-relaxed text-text-muted">{others.length ? "You all change the same guests, menus and lists, and see each other’s recipes." : "Plan with your husband, wife or roommate. You’ll change the same guests, menus and lists, and see each other’s recipes."} Private recipes, goals, calendar and notes stay yours.</p>
       {state.isOwner && (link ? (
-        <div className="space-y-2">
-          <p className="select-all break-all rounded-lg border border-line px-3 py-2 text-sm text-text">{link}</p>
-          <div className="flex gap-2">
-            {typeof navigator.share === "function" && <Button className="flex-1 gap-2" onClick={() => navigator.share({ text: "Let’s plan Shabbos together on Beseder", url: link }).catch(() => {})}><Send className="h-4 w-4" aria-hidden="true" />Send</Button>}
-            <Button variant="secondary" className="flex-1 gap-2" onClick={copy}><Copy className="h-4 w-4" aria-hidden="true" />Copy</Button>
-          </div>
-          <p className="text-sm text-text-muted">It works for one person, for a week. Send it only to them.</p>
-        </div>
+        <InviteLink link={link} text="Let’s plan Shabbos together on Beseder" note="Send it only to the person it’s for." />
       ) : (
         <div className="space-y-2">
           <Button className="w-full" variant={others.length ? "secondary" : "primary"} disabled={busy} onClick={() => run(() => changeShare({ action: "invite" }))}>{state.inviteUntil ? "Make a new link" : others.length ? "Invite someone else" : "Make an invite link"}</Button>

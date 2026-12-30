@@ -9,7 +9,7 @@ export function Chips<T extends string>({ label, value, options, onChange, after
     <div role="group" aria-label={label} className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
       {options.map(o => (
         <button key={o.value} type="button" aria-pressed={value === o.value} onClick={() => onChange(o.value)}
-          className={cn("min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand", value === o.value ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface text-text-muted")}>{o.label}{o.count !== undefined && <span className="ms-1.5 font-normal tabular-nums opacity-80">({o.count})</span>}</button>
+          className={cn("min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand", value === o.value ? "border-brand bg-brand-soft text-text" : "border-line bg-surface text-text-muted")}>{o.label}{o.count !== undefined && <span className="ms-1.5 font-normal tabular-nums opacity-80">({o.count})</span>}</button>
       ))}
       {after}
     </div>
