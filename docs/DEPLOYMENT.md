@@ -71,10 +71,10 @@ Times come from ShulGo, and from GoDaven when ShulGo can't answer. Admin → Usa
 - **ShulGo sends a web page instead of times.** In December 2026 this happened on 6 of the servers Railway gave us and
   never on the others: a server either always got it or never did. Each deploy starts a new server, usually with another
   outgoing address, so it seems to depend on the address. `ShulGo unavailable` in the logs says what the page was.
-  Redeploying usually helps. The real fix is ShulGo letting our key through from anywhere, or an outgoing address that
+  Never redeploy to get around it. The fix is asking ShulGo to let our key through, or an outgoing address that
   stays the same (Railway's Pro plan).
-- **GoDaven times out.** Go easy on it: four requests at once for the whole app, and the list of shuls is kept for a week
-  (`src/features/shuls/lib/godaven.ts`).
+- **GoDaven times out.** It isn't an official API, so asking for their OK is in Admin → To do. Go easy on it: four requests
+  at once for the whole app, and the list of shuls is kept for a week (`src/features/shuls/lib/godaven.ts`).
 
 ## Database backups
 

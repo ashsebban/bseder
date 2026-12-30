@@ -1,6 +1,7 @@
 import { milesBetween } from "../../../lib/distance";
 import type { Nusach } from "@/features/settings/types/calendar-preferences";
 import type { MinyanOccurrence, Prayer, ShulGroup } from "../types/minyan";
+import { USER_AGENT } from "../../../lib/user-agent";
 
 // ShulGo's public API (https://shulgo.com/developers). Server only: the key must never reach
 // the browser. Limits are 30 requests a minute and 2,000 a day for the whole app, so requests
@@ -157,7 +158,7 @@ async function request(path: string, params: Record<string, string>, key: string
   let pause = PAUSE_MS;
   try {
     const res = await fetch(`${BASE}${path}?${new URLSearchParams(params)}`, {
-      headers: { "X-Api-Key": key, Accept: "application/json" },
+      headers: { "X-Api-Key": key, "User-Agent": USER_AGENT, Accept: "application/json" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: "no-store", // saved by SaveAnswer, only once checked
     });

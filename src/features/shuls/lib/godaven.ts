@@ -2,6 +2,7 @@ import type { Prayer, ShulGroup } from "../types/minyan";
 import { mapGoDavenNusach, type GoDavenV2Shul } from "./godaven-v2-parser";
 import { milesBetween } from "../../../lib/distance";
 import { areaCenter, type SaveAnswer } from "./shulgo";
+import { USER_AGENT } from "../../../lib/user-agent";
 
 // GoDaven's own site uses these two addresses. Neither needs a key. It is the backup for ShulGo, so go easy:
 // when every search asked for everything at once (up to 15 pages of shuls and the times, over and over), it
@@ -69,7 +70,7 @@ function ask<T>(kind: keyof typeof line, path: string, params: Record<string, st
 async function request<T>(path: string, params: Record<string, string>): Promise<Page<T>> {
   for (let left = TRIES - 1; ; left -= 1) {
     const res = await fetch(`${BASE}${path}?${new URLSearchParams(params)}`, {
-      headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store", // saved by SaveAnswer
+      headers: { "User-Agent": USER_AGENT, Accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store", // saved by SaveAnswer
     });
     if (res.ok) {
       const page = await res.json() as Page<T>;
