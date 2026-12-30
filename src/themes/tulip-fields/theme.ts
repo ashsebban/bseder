@@ -3,7 +3,7 @@ import { defineTheme } from "../define";
 // Rows of pink tulips next to rows of apricot ones. Apricot turns brown as a thin line by day, so those are deep orchid.
 export default defineTheme({
   name: "Tulip Fields", description: "Pink and apricot tulips in spring; a moonlit Dutch blue hour", art: true, counter: true, pair: true, // tulips
-  layout: 2, fill: "gradient",
+  layout: 2, fill: "gradient", tick: "both",
   light: {
     page: "#FFF4F1", card: "#FFFFFF", text: "#4A2246", main: "#D12C78", second: "#FFB877", extra: "#4E9A57",
     secondShades: ["#FF9A62", "#FFBC80", "#FFE5B5"],

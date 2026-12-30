@@ -1,16 +1,18 @@
 import { defineTheme } from "../define";
 
-// The lake in Cheshvan: the maple is what you do, the golden leaves are what you know.
+// The lake in Cheshvan: the maple is what you do, the golden leaves are what you know. The checkmarks are maple leaves and acorns, taking
+// turns, and a progress bar fills with fallen leaves.
 export default defineTheme({
-  name: "Autumn", description: "Maple and golden leaves", art: true,
-  layout: 2, fill: "gradient", page: "glow",
+  name: "Autumn", description: "Maple, gold and falling leaves", art: true, counter: true, pair: true, // maple leaves and acorns
+  layout: 2, bar: "picture", size: "thick", tick: "both",
   light: {
-    page: "#FCF0E6", card: "#FFFDFA", text: "#54241C", main: "#B53D29", second: "#F6D190", glow: "#F8DEC4",
-    words: "main", bars: "main",
-    secondShades: ["#EFB863", "#F6D190", "#FCE7C0"],
+    page: "#FCEFDC", card: "#FFFCF6", text: "#54281C", main: "#BE4322", second: "#F8C468", blend: ["#F8D3B4", "#FCEFDC", "#FCE0A4"],
+    words: "main", bars: "#F2AE4C",
+    adjust: { "highlight-1-soft": "#FBDDC6", "highlight-2-soft": "#FCE8BE", border: "#F2DCBE" },
   },
   dark: {
-    page: "#291527", card: "#43253B", text: "#FFEFE6", main: "#F28E70", second: "#FFD48E", glow: "#5E2C3C",
-    secondShades: ["#F4B95F", "#FFD48E", "#FFE9BE"],
+    page: "#2C1328", card: "#48223C", text: "#FFF0E2", main: "#FA9460", second: "#FFCF7C",
+    bars: "#EFA648",
+    adjust: { "highlight-1-soft": "#6A2F4E", "highlight-2-soft": "#5C2B4C", border: "#673A55" },
   },
 });

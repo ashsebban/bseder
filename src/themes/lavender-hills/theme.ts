@@ -4,7 +4,7 @@ import { defineTheme } from "../define";
 // turned into a forest.
 export default defineTheme({
   name: "Lavender Hills", description: "Valensole, Provence · Blush skies and violet fields", art: true, counter: true, // lavender
-  layout: 2, fill: "gradient",
+  layout: 2, fill: "gradient", tick: "picture",
   light: {
     page: "#F1EAFD", card: "#FFFFFF", text: "#38285F", main: "#6D48C8", second: "#D3AAF2", extra: "#5E9270",
     secondShades: ["#B98CEB", "#D3AAF2", "#F6DDF5"],

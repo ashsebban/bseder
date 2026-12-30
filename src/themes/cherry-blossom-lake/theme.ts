@@ -3,7 +3,7 @@ import { defineTheme } from "../define";
 // Sakura pink over still blue water.
 export default defineTheme({
   name: "Cherry Blossom Lake", description: "Lake Kawaguchi, Japan · Sakura, Fuji and still blue water", art: true, counter: true, // blossoms
-  layout: 2, fill: "gradient",
+  layout: 2, shape: "flower", fill: "gradient", tick: "picture",
   light: {
     page: "#FFF1F6", card: "#FFFFFF", text: "#2E3158", main: "#FF9CC0", second: "#A3CCF7",
     secondShades: ["#7DB3EF", "#A3CCF7", "#DCEDFE"],
