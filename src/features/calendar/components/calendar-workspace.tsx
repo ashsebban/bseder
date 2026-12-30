@@ -10,7 +10,8 @@ import { getRelativeDayLabel, startOfDay } from "@/lib/date";
 import { getHebrewYearLabel } from "@/features/calendar/lib/jewish-times";
 import { resolveAssignmentsForAction, suggestedAssignmentAmount } from "@/features/calendar/lib/assignment-actions";
 import { computeDayZmanim } from "@/features/calendar/lib/zmanim";
-import { startOfMonth, endOfMonth, toIsoDate } from "@/lib/date";
+import { getUpcomingDays } from "@/features/shabbos/lib/shabbos-times";
+import { dayText, startOfMonth, endOfMonth, toIsoDate } from "@/lib/date";
 import { resolveLocation, getCalendarLocationByKey } from "@/features/calendar/lib/locations";
 import { buildMonthView, buildWeekView, getViewTitle } from "@/features/calendar/lib/view-models";
 import { CalendarHeader } from "@/features/calendar/components/calendar-header";
@@ -774,6 +775,7 @@ export function CalendarWorkspace({
               calendar.view === "day" ? "md:p-4" : calendar.view === "week" ? "md:p-4" : "overflow-hidden rounded-2xl border border-line bg-surface md:p-0",
             )}>
               {calendar.view === "month" ? (
+                <>
                 <MonthGrid
                   month={month}
                   onSelectDate={(d) => { calendar.setSelectedDate(d); setSidePanelDate(d); }}
@@ -786,6 +788,8 @@ export function CalendarWorkspace({
                   showProgress={devicePrefs.monthGoalProgress}
                   weekStartsOn={preferences.weekStartsOn}
                 />
+                {devicePrefs.monthHolidayLabels && <UpcomingHolidays today={today} preferences={preferences} onSelect={date => calendar.setDateAndView(date, "day")} />}
+                </>
               ) : null}
               {calendar.view === "week" ? (
                 <WeekGrid
@@ -1090,5 +1094,31 @@ export function CalendarWorkspace({
         onClose={() => finishLog()}
       />}
     </PlanOccurrenceContext.Provider>
+  );
+}
+
+function UpcomingHolidays({ today, preferences, onSelect }: {
+  today: Date;
+  preferences: CalendarPreferences;
+  onSelect: (date: Date) => void;
+}) {
+  const timestamp = today.getTime();
+  const upcoming = useMemo(() => getUpcomingDays(new Date(timestamp), preferences), [timestamp, preferences]);
+  if (!upcoming.length) return null;
+  return (
+    <details className="border-t border-line/60 px-4 text-sm">
+      <summary className="min-h-11 cursor-pointer py-3 font-bold text-text">Upcoming holidays</summary>
+      <ul className="divide-y divide-line/60">
+        {upcoming.map(d => (
+          <li key={d.name}>
+            <button type="button" onClick={() => onSelect(d.date)} className="flex min-h-11 w-full items-center justify-between gap-3 text-left">
+              <span className="font-semibold text-brand">{d.name}{d.kind === "Fast" ? " · Fast" : ""}</span>
+              <span className="shrink-0 text-text-muted">{dayText(d.date)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {upcoming.some(d => d.kind === "Yom Tov") && <p className="pb-3 text-xs text-text-muted">Yom Tov begins the evening before.</p>}
+    </details>
   );
 }

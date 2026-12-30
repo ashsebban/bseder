@@ -16,10 +16,10 @@ import { deviceChecklist } from "../lib/checklist";
 import { comingPlan } from "../lib/coming";
 import type { Meal } from "../lib/plan";
 import { useShabbosPlan } from "../lib/use-shabbos-plan";
-import { getNextShabbos, getUpcomingDays, havdalahTimes } from "../lib/shabbos-times";
+import { getNextShabbos, havdalahTimes } from "../lib/shabbos-times";
 import { ShabbosPlanner } from "./shabbos-planner";
 import { SharePlan } from "./share-plan";
-import { ShulMincha } from "./shul-mincha";
+import { ShulDavening } from "./shul-davening";
 
 // The table of Torah readings is only loaded when someone opens this part.
 const ParshaWeek = dynamic(() => import("./parsha-week"), { loading: () => <p role="status" className="py-6 text-sm text-text-muted">Loading the parsha…</p> });
@@ -38,7 +38,6 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
     return () => window.clearInterval(timer);
   }, []);
   const block = useMemo(() => now && getNextShabbos(now, preferences), [now, preferences]);
-  const upcoming = useMemo(() => now ? getUpcomingDays(now, preferences) : [], [now, preferences]);
   const location = resolveLocation(preferences);
   const endings = useMemo(() => block ? havdalahTimes(block.ends.date, preferences) : [], [block, preferences]);
   const parsha = parshaForCalendar(block?.parsha);
@@ -90,28 +89,13 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
               <Link href="/settings?tab=zmanim" className="inline-flex min-h-11 items-center font-semibold text-brand">Change yours</Link>
             </details>
           )}
-          {location && <ShulMincha key={toIsoDate(block.ends.date)} lat={location.getLatitude()} lng={location.getLongitude()} eve={block.candles[0]!.date} last={block.ends.date} today={today} timeFormat={preferences.timeFormat} />}
+          {location && <ShulDavening key={toIsoDate(block.ends.date)} lat={location.getLatitude()} lng={location.getLongitude()} eve={block.candles[0]!.date} last={block.ends.date} today={today} timeFormat={preferences.timeFormat} />}
           <p className="mt-3 border-t border-line/60 pt-3 text-xs leading-relaxed text-text-muted">Times are calculated. Follow your rav or local luach.</p>
         </Card>
       ) : (
         <Card className="space-y-1 p-4">
           <p className="text-sm text-text">{location ? "Times can’t be calculated for this place right now. Check your local luach." : "Choose a location to see candle lighting and Havdalah."}</p>
           {place}
-        </Card>
-      )}
-      {upcoming.length > 0 && (
-        <Card aria-label="Coming up" className="p-4">
-          <h2 className="text-base font-bold text-text">Coming up</h2>
-          <ul className="mt-1 divide-y divide-line/60">
-            {upcoming.map(d => (
-              <li key={d.name} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                <span className="min-w-0"><span className="block font-semibold text-text">{d.name}</span>
-                  <span className="text-text-muted">{dayText(d.date)}{d.kind !== "Rosh Chodesh" && d.kind !== "Holiday" ? ` · ${d.kind}` : ""}</span></span>
-                <span className="shrink-0 text-text-muted">{countdown(d.date, today)}</span>
-              </li>
-            ))}
-          </ul>
-          {upcoming.some(d => d.kind === "Yom Tov") && <p className="border-t border-line/60 pt-3 text-xs text-text-muted">Yom Tov begins the evening before.</p>}
         </Card>
       )}
   </>;
