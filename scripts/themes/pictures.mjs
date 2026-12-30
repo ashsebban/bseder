@@ -1,4 +1,5 @@
-// tick.svg and page.svg for every theme that has a counter.svg, made from the first of its ten little pictures.
+// tick.svg and page.svg for every theme that has a counter.svg, made from the first of its ten little pictures. When two drawings take
+// turns in it, as grapes and olives do, tick-2.svg and page-2.svg are the second one, and page-both.svg has both.
 //
 //   node scripts/themes/pictures.mjs
 //
@@ -8,6 +9,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const DRAWN = []; // such as "fig/tick"
+/** The themes whose form says `pair: true`. */
+const PAIRS = readdirSync("src/themes").filter(t => existsSync(`src/themes/${t}/theme.ts`) && /\bpair: true/.test(readFileSync(`src/themes/${t}/theme.ts`, "utf8")));
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), page = await browser.newPage();
 /** Where the drawing is, in its own 32 by 54 box. */
 const edges = svg => page.evaluate(async svg => {
@@ -18,17 +21,27 @@ const edges = svg => page.evaluate(async svg => {
   return [left, top, right, bottom].map(n => n / scale);
 }, svg);
 
+/** What each of the ten is made of. */
+const drawings = svg => page.evaluate(svg => {
+  document.body.innerHTML = svg;
+  const root = document.body.firstElementChild, ten = Array.from({ length: 10 }, () => "");
+  for (const part of root.children) if (part.tagName !== "defs") { const box = part.getBBox(), at = part.getCTM(), whole = root.getCTM().inverse().multiply(at), middle = whole.a * (box.x + box.width / 2) + whole.c * (box.y + box.height / 2) + whole.e; ten[Math.min(9, Math.max(0, Math.floor(middle / 32)))] += part.outerHTML; }
+  return ten;
+}, svg);
+
 for (const theme of readdirSync("public/themes").filter(t => existsSync(`public/themes/${t}/counter.svg`))) {
   const svg = readFileSync(`public/themes/${theme}/counter.svg`, "utf8"), defs = (svg.match(/<defs>.*?<\/defs>/gs) ?? []).join("");
-  const all = svg.slice(svg.indexOf(">") + 1, svg.lastIndexOf("</svg>")).replace(/<defs>.*?<\/defs>/gs, "").trim(), first = all.match(/^<use[^>]*\/>/)?.[0] ?? all;
-  const one = (x, y, width, height) => `<svg x="${x}" y="${y}" width="${width}" height="${height}" viewBox="0 0 32 54">${first}</svg>`;
-  const [left, top, right, bottom] = await edges(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="540" viewBox="0 0 32 54">${defs}${first}</svg>`);
-  const size = Math.max(right - left, bottom - top) + 0.6, box = [(left + right - size) / 2, (top + bottom - size) / 2, size, size].map(n => +n.toFixed(1)).join(" ");
-  const files = {
-    tick: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${defs}${one(0, 0, 32, 54)}</svg>\n`,
-    page: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">${defs}<g opacity=".13"><g transform="rotate(-10 24 26)">${one(13, 8, 22, 37)}</g><g transform="rotate(12 72 74)">${one(61, 56, 22, 37)}</g></g></svg>\n`,
+  const parts = await drawings(svg), pair = PAIRS.includes(theme);
+  /** One of the ten, by its place. */
+  const one = (n, x, y, width, height) => `<svg x="${x}" y="${y}" width="${width}" height="${height}" viewBox="${n * 32} 0 32 54">${parts[n]}</svg>`;
+  const tick = async n => {
+    const [left, top, right, bottom] = await edges(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="540" viewBox="${n * 32} 0 32 54">${defs}${parts[n]}</svg>`);
+    const size = Math.max(right - left, bottom - top) + 0.6, box = [(left + right - size) / 2, (top + bottom - size) / 2, size, size].map(n => +n.toFixed(1)).join(" ");
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${defs}${one(n, 0, 0, 32, 54)}</svg>\n`;
   };
+  const tile = (a, b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">${defs}<g opacity=".13"><g transform="rotate(-10 24 26)">${one(a, 13, 8, 22, 37)}</g><g transform="rotate(12 72 74)">${one(b, 61, 56, 22, 37)}</g></g></svg>\n`;
+  const files = { tick: await tick(0), page: tile(0, 0), ...(pair && { "tick-2": await tick(1), "page-2": tile(1, 1), "page-both": tile(0, 1) }) };
   for (const [name, text] of Object.entries(files)) if (!DRAWN.includes(`${theme}/${name}`)) writeFileSync(`public/themes/${theme}/${name}.svg`, text);
-  console.log(theme, box);
+  console.log(theme, Object.keys(files).join(" "));
 }
 await browser.close();

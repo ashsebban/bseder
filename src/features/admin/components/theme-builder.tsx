@@ -10,7 +10,7 @@ import { designOf } from "@/features/settings/lib/design";
 import { blendShades, contrast, themeTokens, tinted, unreadable } from "@/features/settings/lib/theme-tokens";
 import { cn } from "@/lib/cn";
 import { build, type Blend, type Color, type Form, type Theme } from "../../../themes/define";
-import { FINISHES, hasPicture, LAYOUTS, plain, type Layout, type Pair, type TryOut } from "../../../themes/menu";
+import { canUse, FINISHES, LAYOUTS, plain, type Layout, type Pair, type TryOut } from "../../../themes/menu";
 import { askClaude, describe, REQUESTS, type RequestName } from "../lib/ask-claude";
 import { closeBuilder } from "../lib/builder-open";
 import { pictureFiles, readPicture, setsFromPicture } from "../lib/picture-colors";
@@ -91,8 +91,8 @@ export function ThemeBuilder() {
           : tab === "blend" ? <BlendChoices key={mode} form={form} tryOut={tryOut} dark={dark} onChange={setBlend} /> : (
             <Row key={tab} label={TABS[tab]} className="gap-2 px-3">
               {/* These two need drawings or a color that only some themes have. */}
-              {Object.keys(FINISHES[tab]).filter(c => c !== "picture" || hasPicture(form, tab)).filter(c => c !== "glow" || form.light.glow).map(c => (
-                <Choice key={c} on={(tryOut[tab] ?? form[tab] ?? plain(tab)) === c} label={c[0]!.toUpperCase() + c.slice(1)} onClick={() => set(tab, c, form[tab] ?? plain(tab))}><Sample form={form} tryOut={{ ...tryOut, [tab]: c }} dark={dark} part={tab} /></Choice>
+              {Object.keys(FINISHES[tab]).filter(c => canUse(form, tab, c)).filter(c => c !== "glow" || form.light.glow).map(c => (
+                <Choice key={c} on={(tryOut[tab] ?? form[tab] ?? plain(tab)) === c} label={c === "picture" && form.pair && tab !== "bar" ? "Picture 1" : c === "picture2" ? "Picture 2" : c[0]!.toUpperCase() + c.slice(1)} onClick={() => set(tab, c, form[tab] ?? plain(tab))}><Sample form={form} tryOut={{ ...tryOut, [tab]: c }} dark={dark} part={tab} /></Choice>
               ))}
             </Row>
           )}
@@ -130,7 +130,7 @@ function Sample({ form, tryOut, dark, part }: { form: Form; tryOut: TryOut; dark
   const scene = part === "button" ? <span className="theme-active flex h-9 w-16 items-center justify-center rounded-lg text-xs font-bold">Save</span>
     : part === "add" || part === "shape" ? <span className={cn("beseder-add flex h-11 w-11 items-center justify-center rounded-2xl", "theme-active")}><Plus className="h-6 w-6" /></span>
     : part === "bar" || part === "size" ? <span className="w-full px-2"><ProgressBar className="h-2" percent={65} /></span>
-    : part === "tick" ? <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-success bg-success text-onSuccess"><Check className="h-4 w-4" strokeWidth={3} /></span>
+    : part === "tick" ? <>{(tryOut.tick === "both" ? [0, 1] : [0]).map(i => <span key={i} data-row className={tryOut.tick === "both" ? "mx-1.5" : undefined}><span className={cn("flex items-center justify-center rounded-full border-2 border-success bg-success text-onSuccess", tryOut.tick === "both" ? "h-6 w-6" : "h-8 w-8")}><Check className="h-4 w-4" strokeWidth={3} /></span></span>)}</>
     : part === "fill" ? <span className="h-7 w-16 rounded-lg bg-progress" />
     : part === "card" ? <span className="block h-11 w-16 rounded-xl border border-line bg-surface" />
     : part === "corners" ? <span className="flex h-12 w-16 items-end rounded-xl border border-line bg-surface p-1.5"><span className="theme-active h-5 w-full rounded-lg" /></span>
