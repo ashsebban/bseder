@@ -6,6 +6,7 @@ import bcrypt from "bcryptjs";
 import { chromium } from "playwright";
 import { BASE, startApp, serverActionId } from "./harness.mjs";
 import { TODOS } from "../src/features/admin/content/todos.ts";
+import { REVIEW_AREAS } from "../src/features/admin/content/review-areas.ts";
 
 const PASSWORD = "first-password-123";
 let app, db, browser;
@@ -142,6 +143,41 @@ test("an admin's checklist saves, and nobody else can open it", { timeout: 90000
   for (const path of ["/admin", "/settings", "/planner"]) await send(other, path, "sneaky");
   assert.equal(await db.adminChecklistItem.count({ where: { title: "from the admin" } }), 1);
   assert.equal(await db.adminChecklistItem.count({ where: { title: "sneaky" } }), 0);
+});
+
+test("an admin saves a pasted code review and deletes it, and nobody else can add one", { timeout: 90000 }, async () => {
+  await db.codeReview.deleteMany({ where: { reviewer: { not: "Outside AI review" } } });
+  await makeUser("admin@example.test", { isAdmin: true });
+  await makeUser("other@example.test");
+  const page = await signIn("admin@example.test");
+  await page.goto(BASE + "/admin?tab=reviews");
+  await page.getByRole("button", { name: /Outside AI review.*6\.8/ }).waitFor(); // the first one came with the migration
+  const box = page.getByLabel(/Paste its answer here/);
+  await box.fill("I can’t open that repository.");
+  await page.getByText("The scores aren’t in there.").waitFor();
+  const scores = Object.fromEntries(REVIEW_AREAS.map((a) => [a.id, { score: 7.5, why: "Because.", evidence: ["src/lib/auth.ts:42"] }]));
+  const answer = "My review.\n```json\n" + JSON.stringify({ besederReview: 1, reviewer: "Some AI", commit: "5f5e318", filesRead: 40, couldNotCheck: "", summary: "Good so far.", scores, problems: [{ title: "Fix this", severity: "high", fix: "", evidence: [] }] }) + "\n```";
+  await box.fill(answer);
+  await page.getByLabel("Which AI was it?").fill("Some AI 5");
+  await page.getByRole("button", { name: "Save this review" }).click();
+  await page.getByRole("button", { name: /Some AI 5.*7\.5/ }).waitFor();
+  await page.reload();
+  await page.getByRole("button", { name: /Some AI 5.*7\.5/ }).waitFor();
+  await page.getByText("Fix this").waitFor();
+
+  const other = await signIn("other@example.test");
+  const send = (who, action, args) => who.request.post(BASE + "/settings", { headers: { "Next-Action": serverActionId(action), "Content-Type": "text/plain;charset=UTF-8", Accept: "text/x-component" }, data: JSON.stringify(args) });
+  await send(other, "saveReview", [answer, "sneaky"]);
+  assert.equal(await db.codeReview.count({ where: { reviewer: "sneaky" } }), 0);
+  const { id } = await db.codeReview.findFirst({ where: { reviewer: "Some AI 5" } });
+  await send(other, "deleteReview", [id]);
+  assert.equal(await db.codeReview.count({ where: { id } }), 1);
+
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: "Yes, delete" }).click();
+  await page.getByRole("button", { name: /Some AI 5/ }).waitFor({ state: "detached" });
+  assert.equal(await db.codeReview.count({ where: { id } }), 0);
+  assert.equal(await db.adminEvent.count({ where: { type: "admin-action", details: { contains: "Some AI 5" } } }), 1);
 });
 
 test("a message from the contact page reaches the admin, who can delete it; too many are refused", { timeout: 90000 }, async () => {

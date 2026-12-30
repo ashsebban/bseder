@@ -55,6 +55,8 @@ calendars Beseder made. Copying is one way: nothing in that calendar is read bac
 ## Watching how it's doing
 
 Admin → **Usage** shows people, app calls, outside services against their free limits, the database's size and the server.
+Admin → **Reviews** has one prompt for having any AI review the code, and every score so far. What it asks is in
+`src/features/admin/content/review-areas.ts` and `src/features/admin/lib/review-prompt.ts`.
 Admin → **Logs** lists crashes, at most one an hour for each kind. The full message is in Railway's logs.
 
 - The counts are ours, in the `usage_counts` table: one row for each day and thing counted, kept 400 days.
