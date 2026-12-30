@@ -1,34 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BAR_SIZE, defaultTabs, dropTab, NAV_PAGES, pagesNotIn, placeTab, readTabs } from "../src/lib/nav-tabs";
+import { BAR_SIZE, defaultOrder, movePage, NAV_PAGES, readOrder, switchPages } from "../src/lib/nav-tabs";
 
-test("everyone starts with five pages: Mikvahs for women, Shuls for men", () => {
-  assert.deepEqual(defaultTabs("female"), ["calendar", "goals", "mikvahs", "shabbos", "shopping"]);
-  assert.deepEqual(defaultTabs("male"), ["calendar", "goals", "shuls", "shabbos", "shopping"]);
-  assert.deepEqual(defaultTabs("unspecified"), defaultTabs("male"));
+const usual = defaultOrder("male");
+test("everyone starts with four pages and More: Mikvahs for women, Shuls for men", () => {
+  assert.equal(BAR_SIZE, 4);
+  assert.deepEqual(defaultOrder("female").slice(0, 4), ["calendar", "goals", "mikvahs", "shabbos"]);
+  assert.deepEqual(usual.slice(0, 4), ["calendar", "goals", "shuls", "shabbos"]);
+  assert.deepEqual(defaultOrder("unspecified"), usual);
 });
-test("picking a page that is already there swaps the two", () => {
-  const tabs = defaultTabs("male");
-  assert.deepEqual(placeTab(tabs, 0, "shabbos"), ["shabbos", "goals", "shuls", "calendar", "shopping"]);
-  assert.deepEqual(placeTab(tabs, 2, "mikvahs"), ["calendar", "goals", "mikvahs", "shabbos", "shopping"]);
-  assert.deepEqual(placeTab(tabs, 1, "goals"), tabs);
+test("every page is in the menu or under More", () => {
+  for (const gender of ["female", "male"]) assert.deepEqual([...defaultOrder(gender)].sort(), Object.keys(NAV_PAGES).sort());
 });
-test("a page left out of the bar is always somewhere else", () => {
-  for (const gender of ["female", "male"]) {
-    const tabs = defaultTabs(gender);
-    assert.deepEqual([...tabs, ...pagesNotIn(tabs)].sort(), Object.keys(NAV_PAGES).sort());
-    assert.equal(tabs.length, BAR_SIZE);
-  }
+test("a menu saved before More keeps its order, and loses no page", () => {
+  assert.deepEqual(readOrder('["shabbos","goals","mikvahs","shuls"]', usual), ["shabbos", "goals", "mikvahs", "shuls", "calendar", "shopping", "chavrusas", "cookbook"]);
+  assert.deepEqual(readOrder('["goals","calendar","shuls","shabbos","cookbook"]', usual), ["goals", "calendar", "shuls", "shabbos", "cookbook", "shopping", "chavrusas", "mikvahs"], "the fifth is first under More");
+  assert.deepEqual(readOrder('["goals","calendar","gone","shabbos","shuls"]', usual)!.slice(0, 4), ["goals", "calendar", "shabbos", "shuls"], "a page that no longer exists is left out");
 });
 test("a saved menu that makes no sense is ignored", () => {
-  for (const bad of [null, "", "{", "[]", '["calendar","calendar","goals","shuls"]', '["calendar","goals","shuls","gone"]', '["calendar"]']) assert.equal(readTabs(bad), null);
-  assert.deepEqual(readTabs('["shabbos","goals","mikvahs","shuls"]'), ["shabbos", "goals", "mikvahs", "shuls", "shopping"], "a menu chosen before Shopping keeps its order");
+  for (const bad of [null, "", "{", "[]", "{}", '["calendar","calendar","goals","shuls"]', '["calendar"]']) assert.equal(readOrder(bad, usual), null);
 });
-test("dropping a page moves it in the bar, or trades with one outside", () => {
-  const tabs = defaultTabs("male");
-  assert.deepEqual(dropTab(tabs, "calendar", "shuls"), ["goals", "shuls", "calendar", "shabbos", "shopping"]);
-  assert.deepEqual(dropTab(tabs, "shopping", "calendar"), ["shopping", "calendar", "goals", "shuls", "shabbos"]);
-  assert.deepEqual(dropTab(tabs, "mikvahs", "goals"), ["calendar", "mikvahs", "shuls", "shabbos", "shopping"]);
-  assert.deepEqual(dropTab(tabs, "goals", "mikvahs"), ["calendar", "mikvahs", "shuls", "shabbos", "shopping"]);
-  assert.deepEqual(dropTab(tabs, "goals", "goals"), tabs);
+test("dragging slides the others over, and tapping two switches them", () => {
+  assert.deepEqual(movePage(usual, "shopping", "calendar").slice(0, 5), ["shopping", "calendar", "goals", "shuls", "shabbos"], "the fourth goes to More");
+  assert.deepEqual(movePage(usual, "calendar", "shuls").slice(0, 4), ["goals", "shuls", "calendar", "shabbos"]);
+  assert.deepEqual(switchPages(usual, "shopping", "goals").slice(0, 5), ["calendar", "shopping", "shuls", "shabbos", "goals"]);
+  assert.deepEqual(movePage(usual, "goals", "goals"), usual);
 });
