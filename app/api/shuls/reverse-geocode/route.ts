@@ -1,4 +1,5 @@
 import { getCurrentActiveUser } from "@/lib/current-active-user";
+import { counted } from "@/features/usage/server/counter";
 interface NominatimReverseResponse {
   address?: {
     city?: string;
@@ -41,7 +42,7 @@ function buildLocationLabel(data: NominatimReverseResponse): string | null {
   return parts.length > 0 ? parts.join(", ") : data.display_name?.split(",").slice(0, 3).join(",").trim() ?? null;
 }
 
-export async function GET(request: Request) {
+export const GET = counted("api/shuls/reverse-geocode GET", async (request: Request) => {
   // Signed-in users only: this calls outside services on our behalf.
   if (!(await getCurrentActiveUser())) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -73,4 +74,4 @@ export async function GET(request: Request) {
   } catch {
     return Response.json({ label: null });
   }
-}
+});
