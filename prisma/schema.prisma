@@ -125,6 +125,8 @@ model Recipe {
   data      Json
   // "me" or "shared": see cookbook/lib/books.ts.
   seenBy    String   @default("shared") @db.VarChar(10)
+  // The recipe this is someone's own version of. Not tied to this table: it can be a sample, and it can be deleted.
+  basedOn   String?  @db.VarChar(64)
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

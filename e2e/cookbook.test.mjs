@@ -376,3 +376,24 @@ test("a pasted recipe fills in the page", { timeout: 120000 }, async () => {
   const { data } = await db.recipe.findFirstOrThrow({ where: { userId: user.id } });
   assert.deepEqual([data.ingredients, data.steps], [["5 lb brisket", "3 onions", "1 1/2 cups red wine"], ["Lay the onions in a pan and put the brisket on top.", "Cover and bake 3 hours."]]);
 });
+
+test("your own version remembers the recipe it came from, and never changes it", { timeout: 120000 }, async () => {
+  const wife = await signedIn("Rivky"), husband = await signedIn("Dovid"), stranger = await signedIn("Shira");
+  await db.shabbosShare.create({ data: { memberId: husband.user.id, ownerId: wife.user.id } });
+  const { body: { id } } = await post(wife.page, { action: "add", recipe: dish("Tzimmes") });
+  await husband.page.goto(BASE + "/cookbook?recipe=" + id);
+  await husband.page.getByRole("button", { name: "Make my own version" }).click();
+  await husband.page.getByLabel("Name").fill("Tzimmes with raisins");
+  await husband.page.getByRole("button", { name: "Save recipe" }).click();
+  await husband.page.getByRole("button", { name: "Your version of Tzimmes from Rivky" }).click();
+  await husband.page.getByRole("button", { name: "Make my own version" }).waitFor(); // only someone else's recipe has it
+  const [mine] = await db.recipe.findMany({ where: { userId: husband.user.id } });
+  assert.equal(mine.basedOn, id);
+  assert.equal((await db.recipe.findUniqueOrThrow({ where: { id } })).data.title, "Tzimmes");
+  // Once the original is private, the version stays and doesn't give away its name.
+  await post(wife.page, { action: "change", id, recipe: dish("Secret tzimmes"), seenBy: "me" });
+  assert.equal((await kitchen(husband.page)).recipes.find(r => r.id === mine.id).basedOn, undefined);
+  // Nobody can point at a recipe they can't see.
+  const { body: { id: sneaky } } = await post(stranger.page, { action: "add", recipe: dish("Mine"), basedOn: id });
+  assert.equal((await db.recipe.findUniqueOrThrow({ where: { id: sneaky } })).basedOn, null);
+});

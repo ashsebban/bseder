@@ -13,9 +13,9 @@ import { Maker, SEEN_WORDS, SeenIcon } from "./dish-card";
 import { IngredientText, ingredientRow, noteBox, PartTitle, StepRow, titleText } from "./recipe-page";
 import { Servings, writtenFor } from "./servings";
 
-interface Props { recipe: Recipe; isSharing: boolean; /** Their cookbooks it is in. */ inBooks: readonly string[]; times: number; onTimes: (times: number) => void; onCook: () => void; onStar: () => void; onBooks: () => void; onBack: () => void; onAdd: () => void; onEdit: () => void; onCopy: () => void; onRemove: () => Promise<boolean> }
+interface Props { recipe: Recipe; isSharing: boolean; /** Their cookbooks it is in. */ inBooks: readonly string[]; onOpen: (id: string) => void; times: number; onTimes: (times: number) => void; onCook: () => void; onStar: () => void; onBooks: () => void; onBack: () => void; onAdd: () => void; onEdit: () => void; onCopy: () => void; onRemove: () => Promise<boolean> }
 
-export function RecipeView({ recipe, isSharing, inBooks, times, onTimes, onCook, onStar, onBooks, onBack, onAdd, onEdit, onCopy, onRemove }: Props) {
+export function RecipeView({ recipe, isSharing, inBooks, onOpen, times, onTimes, onCook, onStar, onBooks, onBack, onAdd, onEdit, onCopy, onRemove }: Props) {
   /** For as many people as they picked. What they send or print is for that many too. */
   const r = scaled(recipe, times);
   const [note, setNote] = useState("");
@@ -36,6 +36,11 @@ export function RecipeView({ recipe, isSharing, inBooks, times, onTimes, onCook,
             <h2 className={cn(titleText, "break-words")}>{r.title}</h2>
             <p className="mt-2 text-base text-text">{aboutText(r)}</p>
             <div className="mt-3 flex print:hidden items-center gap-4"><Maker from={r.from} />{r.from === "you" && isSharing && <span className="flex items-center gap-1 text-sm text-text-muted"><SeenIcon seenBy={r.seenBy} /><span aria-hidden="true">{SEEN_WORDS[r.seenBy]}</span></span>}</div>
+            {r.basedOn && (
+              <button type="button" onClick={() => onOpen(r.basedOn!.id)} className="mt-1 min-h-11 text-left text-sm text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand print:hidden">
+                {r.from === "you" ? "Your version of " : "Based on "}<span className="font-semibold text-brand">{r.basedOn.title}</span>{["you", "sample"].includes(r.basedOn.from) ? "" : ` from ${r.basedOn.from}`}
+              </button>
+            )}
             <div className="mt-4 space-y-2 print:hidden">
               <Button className="w-full gap-2" onClick={onCook}><CookingPot className="h-5 w-5" aria-hidden="true" />Start cooking</Button>
               <IconLinks tiles links={[

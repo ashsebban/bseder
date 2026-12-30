@@ -15,7 +15,9 @@ const seen = (value: string): SeenBy => seenBySchema.catch("me").parse(value);
 const idsIn = (value: unknown) => z.array(z.string()).catch([]).parse(value);
 
 const visible = (userId: string, people: readonly { id: string; you?: boolean }[]) => ({ OR: [{ userId }, { userId: { in: people.filter(p => !p.you).map(p => p.id) }, seenBy: "shared" }] });
-const visibleTo = async (userId: string) => visible(userId, (await shareState(userId)).people);
+/** Their own, shared with them, or a sample. */
+export const canSee = async (userId: string, recipeId: string) => SAMPLES.some(s => s.id === recipeId)
+  || await db.recipe.count({ where: { id: recipeId, ...visible(userId, (await shareState(userId)).people) } }) > 0;
 
 /** Everything this person can see: theirs, what is shared by the people on their Shabbos plan, and the samples. */
 export async function kitchen(userId: string): Promise<Kitchen> {
@@ -28,15 +30,17 @@ export async function kitchen(userId: string): Promise<Kitchen> {
   ]);
   const saved = rows.flatMap(row => {
     const parsed = recipeSchema.safeParse(row.data);
-    return parsed.success ? [{ ...parsed.data, id: row.id, from: names.get(row.userId)!, seenBy: seen(row.seenBy) }] : [];
+    return parsed.success ? [{ ...parsed.data, id: row.id, from: names.get(row.userId)!, seenBy: seen(row.seenBy), origin: row.basedOn }] : [];
   });
-  const dishes = [...saved.filter(r => r.from === "you"), ...saved.filter(r => r.from !== "you"), ...SAMPLES], ids = dishes.map(d => d.id);
+  const dishes = [...saved.filter(r => r.from === "you"), ...saved.filter(r => r.from !== "you"), ...SAMPLES.map(s => ({ ...s, origin: null }))], ids = dishes.map(d => d.id);
   const [counts, mine] = await Promise.all([
     db.recipeStar.groupBy({ by: ["recipeId"], where: { recipeId: { in: ids } }, _count: { recipeId: true } }),
     db.recipeStar.findMany({ where: { userId, recipeId: { in: ids } }, select: { recipeId: true } }),
   ]);
   const stars = new Map(counts.map(c => [c.recipeId, c._count.recipeId])), starred = new Set(mine.map(s => s.recipeId));
-  const recipes: Recipe[] = dishes.map(d => ({ ...d, stars: stars.get(d.id) ?? 0, starred: starred.has(d.id) }));
+  const titles = new Map(dishes.map(({ id, title, from }) => [id, { id, title, from }]));
+  // Only what they can see: a recipe that turned private doesn't give away its name.
+  const recipes: Recipe[] = dishes.map(({ origin, ...d }) => ({ ...d, ...(origin && titles.has(origin) ? { basedOn: titles.get(origin)! } : {}), stars: stars.get(d.id) ?? 0, starred: starred.has(d.id) }));
   const byId = new Map(recipes.map(r => [r.id, r]));
   const cookbooks: Cookbook[] = books.map(b => {
     const book = { id: b.id, name: b.name, cover: isCover(b.cover) ? b.cover : "gingham" as const, lettering: isLettering(b.lettering) ? b.lettering : "classic" as const, seenBy: seen(b.seenBy), from: names.get(b.userId)! };
@@ -75,7 +79,7 @@ export async function removeRecipe(userId: string, id: string) {
 }
 export async function star(userId: string, recipeId: string, on: boolean) {
   if (!on) { await db.recipeStar.deleteMany({ where: { userId, recipeId } }); return; }
-  if (!SAMPLES.some(s => s.id === recipeId) && !await db.recipe.count({ where: { id: recipeId, ...await visibleTo(userId) } })) throw new ApiRouteError("Recipe not found", 404);
+  if (!await canSee(userId, recipeId)) throw new ApiRouteError("Recipe not found", 404);
   await db.recipeStar.upsert({ where: { userId_recipeId: { userId, recipeId } }, create: { userId, recipeId }, update: {} });
 }
 
