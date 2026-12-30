@@ -15,11 +15,11 @@ const seen = (value: string): SeenBy => seenBySchema.catch("me").parse(value);
 const idsIn = (value: unknown) => z.array(z.string()).catch([]).parse(value);
 
 const visible = (userId: string, people: readonly { id: string; you?: boolean }[]) => ({ OR: [{ userId }, { userId: { in: people.filter(p => !p.you).map(p => p.id) }, seenBy: "shared" }] });
-/** Their own, shared with them, or a sample. */
+/** Their own, shared with them, or Beseder's. */
 export const canSee = async (userId: string, recipeId: string) => SAMPLES.some(s => s.id === recipeId)
   || await db.recipe.count({ where: { id: recipeId, ...visible(userId, (await shareState(userId)).people) } }) > 0;
 
-/** Everything this person can see: theirs, what is shared by the people on their Shabbos plan, and the samples. */
+/** Everything this person can see: theirs, what is shared by the people on their Shabbos plan, and Beseder's. Their own come first. */
 export async function kitchen(userId: string): Promise<Kitchen> {
   const { people } = await shareState(userId);
   const names = new Map(people.map(p => [p.id, p.you ? "you" : p.name]));

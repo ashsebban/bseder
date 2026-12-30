@@ -8,7 +8,7 @@ import { isSameItem, sameKey, scale } from "./ingredient";
 export const COURSES = ["Challah", "Fish", "Soup", "Dips", "Salads", "Main", "Cholent", "Sides", "Dessert", "Cake", "Bagels", "Eggs", "Juice", "Other"] as const;
 export type Course = typeof COURSES[number];
 /** In a sentence: "Meat soup for 8". */
-export const COURSE_WORDS: Record<Course, string> = { Challah: "challah", Fish: "fish", Soup: "soup", Dips: "dip or appetizer", Salads: "salad", Main: "main dish", Cholent: "cholent", Sides: "side dish", Dessert: "dessert", Cake: "cake", Bagels: "bagels", Eggs: "egg dish", Juice: "drink", Other: "dish" };
+export const COURSE_WORDS: Record<Course, string> = { Challah: "challah", Fish: "fish", Soup: "soup", Dips: "dip or appetizer", Salads: "salad", Main: "main dish", Cholent: "cholent", Sides: "side dish", Dessert: "dessert", Cake: "cake", Bagels: "bagels", Eggs: "breakfast", Juice: "drink", Other: "dish" };
 export const KINDS = { meat: "Meat", dairy: "Dairy", pareve: "Pareve" } as const;
 export type Kind = keyof typeof KINDS;
 
@@ -24,9 +24,9 @@ export const recipeSchema = z.object({
   note: z.string().trim().max(1000),
 });
 export type RecipeData = z.infer<typeof recipeSchema>;
-/** `from`: "you", "sample", or the name of someone sharing the Shabbos plan. */
+/** `from`: "you", "sample" for one of Beseder's, or the name of someone sharing the Shabbos plan. */
 export interface Recipe extends RecipeData { id: string; from: string; seenBy: SeenBy; /** How many people starred it. */ stars: number; /** This person did. */ starred: boolean; /** The recipe theirs started from, while they can still see it. */ basedOn?: { id: string; title: string; from: string } }
-export const makerOf = (r: Pick<Recipe, "from">) => r.from === "you" ? "You" : r.from === "sample" ? "Sample" : r.from;
+export const makerOf = (r: Pick<Recipe, "from">) => r.from === "you" ? "You" : r.from === "sample" ? "Beseder" : r.from;
 
 /** One per line, however it was pasted: blank lines, bullets, tick boxes and step numbers go, amounts like "2 eggs" stay. */
 export const linesOf = (text: string, isSteps = false) => text.split(/\r?\n/)
