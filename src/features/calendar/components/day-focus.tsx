@@ -15,8 +15,8 @@ import {
   type GoalOccurrence,
 } from "@/features/calendar/lib/goal-occurrences";
 import { EditableGoalTitle } from "@/features/calendar/components/goal-list-row";
-import { ProgressBar } from "@/components/ui/progress-bar";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { isPrebuiltGoal } from "@/features/goals/lib/prebuilt-goals";
 import type { DayZmanim } from "@/features/calendar/lib/zmanim";
 import { getZmanDisplayPeriods, zmanDisplayLabel, formatZmanTime } from "@/features/calendar/lib/zmanim";
@@ -918,6 +918,57 @@ function ThemedDailyProgress({ completed, total }: { completed: number; total: n
         <p className="text-xs font-semibold text-text">Daily completion</p>
         <p className="my-1 text-xl font-semibold tabular-nums text-text">{percent}%</p>
         <ProgressBar className="h-2" percent={rate * 100} label="Daily completion" />
+        <p className="mt-1 text-xs text-text-muted">{completed}/{total} goals and tasks complete</p>
+      </div>
+      <div className="beseder-kiddush-cup" aria-hidden="true">
+        <div className="beseder-kiddush-cup-bowl">
+          <div className="beseder-kiddush-cup-liquid" data-empty={rate === 0 ? "true" : "false"} style={{ height: `${rate * 100}%` }} />
+          <span className="beseder-kiddush-cup-reflection" />
+        </div>
+        <span className="beseder-kiddush-cup-rim" />
+        <span className="beseder-kiddush-cup-engraving" />
+        <span className="beseder-kiddush-cup-foot" />
+      </div>
+      <svg className="beseder-shabbos-flame" viewBox="0 0 64 84" aria-hidden="true">
+        <circle className="beseder-shabbos-flame-light" cx="32" cy="22" r="20" fill="#F6C66D" style={{ opacity: rate * .22 }} />
+        <rect x="22" y="40" width="20" height="30" rx="4" fill="#E9D5AD" stroke="#B8A27E" />
+        <path d="M26 43v22" stroke="#FFF3D6" strokeWidth="3" strokeLinecap="round" />
+        <path d="M32 40v-5" stroke="#77513A" strokeWidth="2" />
+        <g className="beseder-shabbos-flame-light" style={{ opacity: rate > 0 ? .5 + rate * .5 : 0, transform: `scale(${.65 + rate * .35})` }}>
+          <path d="M32 5Q49 25 38 34Q25 42 22 28Q21 20 32 5Z" fill="#EBA64D" />
+          <path d="M32 18Q41 28 35 33Q28 37 28 28Z" fill="#FFF2C8" />
+        </g>
+        <ellipse cx="32" cy="74" rx="17" ry="5" fill="#AAB6C6" stroke="#8190A3" />
+      </svg>
+      <svg className="beseder-challah-progress" viewBox="0 0 88 64" aria-hidden="true">
+        <ellipse cx="44" cy="52" rx="40" ry="6" fill="#A67448" opacity=".35" />
+        {Array.from({ length: 5 }, (_, i) => (
+          <ellipse key={i} className="beseder-challah-segment" cx={15 + i * 14} cy={32} rx="12" ry="19" transform={`rotate(26 ${15 + i * 14} 32)`} fill={i < Math.floor(rate * 5) ? "#DCA15D" : "#B4A18A"} stroke="#A97749" strokeWidth="1" />
+        ))}
+      </svg>
+      <svg className="beseder-chanukah-progress" viewBox="0 0 120 100" aria-hidden="true">
+        <path d="M60 23V83M42 91H78M60 83L42 91M60 83L78 91" fill="none" stroke="#B68A44" strokeWidth="4" strokeLinecap="round" />
+        {[12,24,36,48,72,84,96,108].map((x, i) => {
+          const y = 75 - Math.min(i, 7 - i) * 9;
+          return (
+            <g key={x}>
+              <path d={`M60 ${y}C${x} ${y} ${x} 51 ${x} 38`} fill="none" stroke="#B68A44" strokeWidth="3" strokeLinecap="round" />
+              <path d={`M${x-3} 37h6v-12h-6Z`} fill="#F4DCAD" stroke="#BDA477" strokeWidth=".6" />
+              <g className="beseder-chanukah-progress-flame" style={{ opacity: i >= 8 - Math.floor(rate * 8) ? 1 : 0 }}>
+                <path d={`M${x} 10Q${x+7} 19 ${x} 23Q${x-7} 21 ${x} 10Z`} fill="#F3B856" />
+              </g>
+            </g>
+          );
+        })}
+        <rect x="57" y="13" width="6" height="13" rx="1" fill="#F4DCAD" stroke="#BDA477" strokeWidth=".6" />
+        <path className="beseder-chanukah-progress-flame" d="M60 0Q68 8 60 12Q52 10 60 0Z" fill="#F3B856" style={{ opacity: rate > 0 ? 1 : 0 }} />
+      </svg>
+      <div className="beseder-choshen-gems" aria-hidden="true">
+        {Array.from({ length: 12 }, (_, i) => (
+          <span key={i} className="beseder-choshen-gem" data-lit={i < illuminated ? "true" : "false"} />
+        ))}
+      </div>
+    </div>
   );
 }
 
