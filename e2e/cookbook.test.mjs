@@ -202,7 +202,8 @@ test("dishes that can't be are not offered, and what is written sets and checks 
 });
 
 const book = (page, body) => page.evaluate(async (body) => { const r = await fetch("/api/cookbooks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json() }; }, body);
-const kitchen = (page) => page.evaluate(async () => (await fetch("/api/recipes")).json());
+/** Beseder's own cookbooks are left out: everybody sees those. */
+const kitchen = async (page) => { const all = await page.evaluate(async () => (await fetch("/api/recipes")).json()); return { ...all, cookbooks: all.cookbooks.filter(b => b.from !== "sample") }; };
 const dish = (title) => ({ title, course: "Sides", kind: "pareve", serves: null, minutes: null, ingredients: ["6 carrots"], steps: ["Bake."], note: "" });
 
 test("a star keeps a dish, and shows how many people starred it", { timeout: 120000 }, async () => {
