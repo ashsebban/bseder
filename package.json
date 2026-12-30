@@ -21,7 +21,7 @@
     "@hebcal/learning": "6.13.0",
     "@hebcal/leyning": "^9.6.0",
     "@prisma/client": "^5.22.0",
-    "@types/leaflet": "^1.9.21",
+    "@types/leaflet": "^1.9.23",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
     "leaflet": "^1.9.4",
