@@ -20,6 +20,7 @@ Every page follows these, so that learning one teaches you the rest.
 | Shuls | The day and the tefillah |
 | Shabbos | Candle lighting |
 | Chavrusas | New, or the person's name and a pencil |
+| People | New, or the person's name and a pencil |
 | Cookbook | New, or the recipe's name |
 | Mikvahs | The page's name and the place |
 | Settings | The page's name, and back |
@@ -53,6 +54,10 @@ Every page follows these, so that learning one teaches you the rest.
 - Chavrusas are about two people and a sefer, not attendance. `Pair` is the two of them, `OpenSefer` is where they're holding and what they
   learned last, `SeferCover` and `Shelf` are for what they finished (`src/features/chavrusas/components/sefer.tsx`). Places and titles of
   sefarim are in `font-serif`. Say the place ("9b to 10b"), not only how much. Changing one session is behind a tap, never a row of buttons.
+- People (`src/features/people`) is the one place for anybody someone knows: a chavrusa, a guest, a neighbor. Another page that needs people picks
+  from it with `useDirectory`, and never keeps a list of its own. A dashed edge (`Face`) is someone Beseder doesn't know. What is written on a card is
+  only ever shown to the one who wrote it, and says so. Families are the people with cards and one number for everyone, so children need no card.
+- How many of something: `Stepper`.
 - Which ones to show, such as one store: `Chips`.
 - The shopping list is one line for each thing: the amount quiet, the thing bold, and what it's for at the end. Its store, its recipe and
   taking it off are in the sheet that opens from its words, never as buttons on every line.

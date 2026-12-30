@@ -1,173 +1,104 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ContactRound, UserPlus } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
-import { Select } from "@/components/ui/select";
 import { AddLine } from "@/components/ui/tick-list";
-import { toIsoDate } from "@/lib/date";
-import { guestProfile, type Guest, type GuestProfile } from "../lib/guest";
-import type { PlanMeal, ShabbosPlan } from "../lib/plan";
+import { Face, More } from "@/features/people/components/face";
+import { Stepper } from "@/features/people/components/stepper";
+import { useDirectory } from "@/features/people/lib/api";
+import { blank, find, invite, membersOf, named, personFor, tagsOf, unnamed } from "@/features/people/lib/person";
+import type { Invited } from "../lib/plan";
 
-const field = "mt-1 block min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-base font-normal text-text";
 const action = "inline-flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-brand";
-type Invite = PlanMeal["guests"][number];
+interface Props { mealId: string; guests: Invited[]; fresh: ReadonlySet<string>; onChange: (guests: Invited[]) => void; onRemove: (id: string) => void }
 
-interface Props {
-  guests: Invite[];
-  plan: ShabbosPlan;
-  fresh: ReadonlySet<string>;
-  onAdd: (guest: Invite) => void;
-  onRemove: (id: string) => void;
-}
-
-export function MealGuests({ guests, plan, fresh, onAdd, onRemove }: Props) {
-  const [book, setBook] = useState<Guest[]>();
-  const [failed, setFailed] = useState(false);
-  const [attempt, retry] = useState(0);
-  const [directory, showDirectory] = useState(false);
-  const [selected, select] = useState<string>();
-  const [query, search] = useState("");
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/guests", { signal: controller.signal }).then(response => {
-      if (!response.ok) throw Error();
-      return response.json();
-    }).then(setBook).catch(() => { if (!controller.signal.aborted) setFailed(true); });
-    return () => controller.abort();
-  }, [attempt]);
-
-  const byId = new Map<string, Guest>();
-  for (const meal of plan.meals) for (const guest of meal.guests) byId.set(guest.id, guest);
-  for (const guest of book ?? []) byId.set(guest.id, guest);
-  const coming = new Set(guests.map(g => g.id));
-  const rows = [...byId.values()].filter(g => g.name.toLowerCase().includes(query.trim().toLowerCase()))
-    .sort((a, b) => Number(coming.has(b.id)) - Number(coming.has(a.id)) || a.name.localeCompare(b.name));
-  const current = selected ? byId.get(selected) : undefined;
-  const close = () => { select(undefined); showDirectory(false); search(""); };
-  const full = guests.length >= 60;
-  const more = guests.length > 5;
-  const visible = more ? guests.slice(0, 4) : guests;
-  const loading = failed
-    ? <button className={action} type="button" onClick={() => { setFailed(false); retry(attempt + 1); }}>Guest details unavailable. Try again</button>
-    : !book && <p role="status">Loading guest details…</p>;
+/** Who's coming to a meal. They are picked from People, and what is written about them stays there: the plan has only a name and how many. */
+export function MealGuests({ mealId, guests, fresh, onChange, onRemove }: Props) {
+  const router = useRouter();
+  const { people = [], families, failed, load, change } = useDirectory();
+  const [isPicking, setPicking] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [words, setWords] = useState("");
+  const [problem, setProblem] = useState("");
+  const close = () => { setOpenId(null); setPicking(false); setWords(""); setProblem(""); };
+  const open = guests.find(g => g.id === openId), about = open && personFor(people, open.id);
+  const full = guests.length >= 60, visible = guests.length > 5 ? guests.slice(0, 4) : guests;
+  const isComing = (id: string) => guests.some(g => g.id === id || personFor(people, g.id)?.id === id);
+  const asked = words.trim().toLowerCase();
+  const rows = find(people, families, words).filter(p => asked || !isComing(p.id)), groups = families.filter(f => f.size > 1 && (!asked || f.name.toLowerCase().includes(asked) || membersOf(people, f).some(m => m.name.toLowerCase().includes(asked))));
+  function add(name: string) {
+    const known = named(people, name);
+    if (known && isComing(known.id)) return;
+    onChange([...guests, known ? { id: known.id, name: known.name } : { id: crypto.randomUUID(), name }]);
+  }
+  /** The first visit to a card for a name typed just now makes the card. */
+  async function openCard() {
+    if (!open) return;
+    if (!about && !await change({ action: "save", card: blank(open.id, open.name) })) return setProblem("Their card didn’t open. Try again.");
+    router.push(`/people?who=${encodeURIComponent(about?.id ?? open.id)}&meal=${mealId}`);
+  }
   return (
     <section aria-label="Who’s coming">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-text-muted">Who’s coming</h3>
-        <button type="button" className={action} onClick={() => showDirectory(true)}>
-          <ContactRound aria-hidden="true" className="h-5 w-5" />Guests
-        </button>
+        <button type="button" className={action} onClick={() => setPicking(true)}><ContactRound aria-hidden="true" className="h-5 w-5" />People</button>
       </div>
       {!!guests.length && <div className="grid grid-cols-5 gap-1">
         {visible.map(g => {
-          const profile = byId.get(g.id);
-          return <button type="button" key={g.id} aria-label={profile?.allergies ? g.name + ", has allergies" : g.name} onClick={() => select(g.id)}
-            className="relative flex min-h-11 min-w-0 flex-col items-center gap-1 py-1">
-            <Avatar name={g.name} imageUrl={profile?.photo} className={fresh.has(g.id) ? "ring-info" : ""} />
-            {profile?.allergies && <span aria-hidden="true" className="absolute left-1/2 top-1 ml-2 h-4 w-4 rounded-full bg-destructive-soft text-xs font-bold text-destructive">!</span>}
-            <span className="w-full truncate text-xs font-medium text-text">{g.name.split(" ")[0]}</span>
+          const p = personFor(people, g.id);
+          return <button type="button" key={g.id} aria-label={g.name + (g.others ? ` and ${g.others} more` : "") + (p?.allergies ? ", has allergies" : "")} onClick={() => setOpenId(g.id)} className="relative flex min-h-11 min-w-0 flex-col items-center gap-1 rounded-lg py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+            <Avatar name={g.name} imageUrl={p?.photo || p?.avatar} className={fresh.has(g.id) ? "ring-info" : ""} />
+            {p?.allergies && <span aria-hidden="true" className="absolute left-1/2 top-1 ml-2 h-4 w-4 rounded-full bg-destructive-soft text-xs font-bold text-destructive">!</span>}
+            <span aria-hidden="true" className="w-full truncate text-center text-xs font-medium text-text">{g.name.split(" ")[0]}{g.others ? ` +${g.others}` : ""}</span>
           </button>;
         })}
-        {more && <button type="button" aria-label="Show all guests" onClick={() => showDirectory(true)} className="flex min-h-11 flex-col items-center gap-1 py-1 text-xs text-brand">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-soft text-sm font-semibold">+{guests.length - visible.length}</span>More
-        </button>}
+        {guests.length > visible.length && <button type="button" aria-label="Show all guests" onClick={() => setPicking(true)} className="flex min-h-11 flex-col items-center gap-1 py-1 text-xs text-brand"><More count={guests.length - visible.length} />More</button>}
       </div>}
-      {!full && <AddLine label="Add a guest" placeholder="Add a guest" icon={<UserPlus className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />}
-        onAdd={name => onAdd({ id: crypto.randomUUID(), name })} />}
-      <ResponsiveDialog open={directory || !!current} title={current?.name ?? "Guests"} onClose={close}>
-        {current ? loading || <Profile key={current.id} guest={current} onDone={profile => {
-          setBook(old => {
-            const others = old?.filter(g => g.id !== current.id) ?? [];
-            if (profile) return [...others, { ...current, ...profile }];
-            if (current.invited) return [...others, { id: current.id, name: current.name, invited: current.invited }];
-            return others;
-          });
-          select(undefined);
-        }} /> : directory && <>
-          <input className={field} type="search" aria-label="Search guests" placeholder="Search guests" value={query} onChange={e => search(e.target.value)} />
-          {loading}
-          <ul className="divide-y divide-line">
-            {rows.map(g => <li key={g.id} className="flex items-center gap-3 py-2">
-              <button type="button" className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left" onClick={() => select(g.id)}>
-                <Avatar name={g.name} imageUrl={g.photo} />
-                <span className="min-w-0 break-words text-sm font-semibold text-text">{g.name}
-                  {g.visited && <span className="block font-normal text-text-muted">Last visit · {g.visited}</span>}
-                  {g.allergies && <span className="block text-destructive">Allergies</span>}
-                </span>
-              </button>
-              {coming.has(g.id) ? <span className="text-sm text-info">Coming</span> : !full &&
-                <button type="button" className={action} aria-label={`Invite ${g.name}`} onClick={() => onAdd({ id: g.id, name: g.name })}>Invite</button>}
+      {!full && <AddLine label="Add a guest" placeholder="Add a guest" icon={<UserPlus className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />} onAdd={add} />}
+      {open ? (
+        <ResponsiveDialog open title={open.name} onClose={close}>
+          <div className="space-y-5">
+            {about && (about.allergies || about.notes) && <div className="space-y-2">
+              {about.allergies && <p className="whitespace-pre-line break-words text-base font-semibold text-destructive">Allergies: {about.allergies}</p>}
+              {about.notes && <p className="whitespace-pre-line break-words text-base text-text">{about.notes}</p>}
+              <p className="text-sm text-text-muted">Only you see this.</p>
+            </div>}
+            <Stepper label="More with them" hint="Such as children" value={open.others ?? 0} min={0} max={30} onChange={n => onChange(guests.map(g => g.id === open.id ? { id: g.id, name: g.name, ...(n ? { others: n } : {}) } : g))} />
+            {problem && <p role="alert" className="text-sm font-semibold text-destructive">{problem}</p>}
+            <Button variant="secondary" className="w-full" onClick={openCard}>Open their card</Button>
+            <button type="button" className="min-h-11 text-sm font-semibold text-destructive" onClick={() => { onRemove(open.id); close(); }}>Remove from this meal</button>
+          </div>
+        </ResponsiveDialog>
+      ) : isPicking && (
+        <ResponsiveDialog open title="Who’s coming?" onClose={close}>
+          <input type="search" aria-label="Search people" placeholder="Name, tag or note" value={words} onChange={e => setWords(e.target.value)} className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand" />
+          {failed && <button type="button" className={action} onClick={load}>Your people didn’t load. Try again</button>}
+          <ul className="divide-y divide-line/60">
+            {!asked && guests.map(g => {
+              const p = personFor(people, g.id);
+              return <li key={g.id}><button type="button" onClick={() => setOpenId(g.id)} className="flex min-h-14 w-full items-center gap-3 rounded-lg py-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
+                <Avatar name={g.name} imageUrl={p?.photo || p?.avatar} /><span className="min-w-0 flex-1 break-words text-base font-semibold text-text">{g.name}{g.others ? ` +${g.others}` : ""}{p?.allergies && <span className="block text-sm font-normal text-destructive">Allergies</span>}</span><span className="text-sm text-info">Coming</span>
+              </button></li>;
+            })}
+            {groups.map(f => {
+              const members = membersOf(people, f), isAll = members.every(m => isComing(m.id));
+              return (asked || !isAll) && <li key={f.id} className="flex items-center gap-3 py-2">
+                <More count={f.size} />
+                <span className="min-w-0 flex-1 break-words text-base font-semibold text-text">{f.name}<span className="block truncate text-sm font-normal text-text-muted">{members.map(m => m.name.split(" ")[0]).join(", ")}{unnamed(f, members.length) ? ` and ${unnamed(f, members.length)} more` : ""}</span></span>
+                {isAll ? <span className="text-sm text-info">Coming</span> : guests.length + members.length <= 60 && <button type="button" className={action} aria-label={`Add the ${f.name}`} onClick={() => onChange(invite(guests, members, unnamed(f, members.length)))}>Add all</button>}
+              </li>;
+            })}
+            {rows.map(p => <li key={p.id} className="flex items-center gap-3 py-2">
+              <Face person={p} />
+              <span className="min-w-0 flex-1 break-words text-base font-semibold text-text">{p.name}<span className="block truncate text-sm font-normal text-text-muted">{tagsOf(p).join(" · ")}</span>{p.allergies && <span className="block text-sm font-normal text-destructive">Allergies</span>}</span>
+              {isComing(p.id) ? <span className="text-sm text-info">Coming</span> : !full && <button type="button" className={action} aria-label={`Add ${p.name}`} onClick={() => onChange(invite(guests, [p], 0))}>Add</button>}
             </li>)}
           </ul>
-          {!rows.length && book && <p className="py-4 text-sm text-text-muted">{query ? "No guests found." : "Add a name to a meal to start your guest list."}</p>}
-        </>}
-        {current && coming.has(current.id) && <button type="button" className="min-h-11 text-sm font-semibold text-destructive"
-          onClick={() => { onRemove(current.id); close(); }}>Remove from this meal</button>}
-      </ResponsiveDialog>
+          {!rows.length && !groups.length && (asked || !guests.length) && !failed && <p className="py-4 text-sm text-text-muted">{asked ? "Nobody matches that." : "Add a name to a meal, and they’ll be here next time."}</p>}
+        </ResponsiveDialog>
+      )}
     </section>
-  );
-}
-
-async function thumbnail(file: File) {
-  const image = await createImageBitmap(file);
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 160;
-  const side = Math.min(image.width, image.height);
-  const context = canvas.getContext("2d");
-  if (!context) throw Error();
-  context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 160, 160);
-  image.close();
-  return canvas.toDataURL("image/jpeg", 0.82);
-}
-
-function Profile({ guest, onDone }: { guest: Guest; onDone: (profile: GuestProfile | null) => void }) {
-  const [photo, setPhoto] = useState(guest.photo ?? "");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  async function save(e?: FormEvent<HTMLFormElement>) {
-    e?.preventDefault();
-    const body = e && { ...Object.fromEntries(new FormData(e.currentTarget)), id: guest.id, name: guest.name, photo };
-    setBusy(true);
-    try {
-      const response = await fetch(body ? "/api/guests" : "/api/guests?id=" + encodeURIComponent(guest.id), {
-        method: body ? "PUT" : "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-      });
-      if (!response.ok) throw Error();
-      onDone(body ? await response.json() : null);
-    } catch { setError("Couldn’t save guest details. Please try again."); }
-    finally { setBusy(false); }
-  }
-  return (
-    <form onSubmit={save} className="space-y-3 text-sm font-semibold text-text">
-      <p className="font-normal text-text-muted">Only you can see these details. The meal plan shares the guest’s name.</p>
-      <div className="flex items-center gap-3">
-        <Avatar name={guest.name} imageUrl={photo} size="lg" />
-        <label className={action + " cursor-pointer focus-within:ring-2 focus-within:ring-brand"}>
-          {photo ? "Change photo" : "Add photo"}
-          <input type="file" className="sr-only" accept="image/*" disabled={busy} onChange={async e => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            setBusy(true); setError("");
-            try { setPhoto(await thumbnail(file)); } catch { setError("Choose another photo."); }
-            finally { setBusy(false); }
-          }} />
-        </label>
-        {photo && <button type="button" className={action} onClick={() => setPhoto("")}>Clear photo</button>}
-      </div>
-      <label className="block">Phone number<input className={field} name="phone" type="tel" autoComplete="off" maxLength={40} defaultValue={guest.phone} /></label>
-      <label className="block">Allergies<textarea aria-label="Allergies" className={field} name="allergies" maxLength={500} defaultValue={guest.allergies} /></label>
-      <label className="block">Relationship status<Select wrapperClassName="mt-1" name="status" defaultValue={guest.status ?? ""}>
-        {guestProfile.shape.status.options.map(status => <option key={status} value={status}>{status || "Not specified"}</option>)}
-      </Select></label>
-      <label className="block">Spouse, family or other connections<input className={field} name="relationships" maxLength={300} defaultValue={guest.relationships} /></label>
-      <label className="block">Last visit<input type="date" className={field} name="visited" max={toIsoDate(new Date())} defaultValue={guest.visited} /></label>
-      {guest.invited && <p className="font-normal text-text-muted">Last invitation · Week ending {guest.invited}</p>}
-      <label className="block">Notes<textarea aria-label="Notes" className={field} name="notes" maxLength={2000} defaultValue={guest.notes} /></label>
-      {error && <p role="alert" className="text-destructive">{error}</p>}
-      <Button type="submit" className="w-full" disabled={busy}>Save guest</Button>
-      {guest.notes !== undefined && <button type="button" className="block min-h-11 text-destructive" disabled={busy}
-        onClick={() => { if (window.confirm("Delete private details? Meal invitations will stay.")) void save(); }}>Delete private details</button>}
-    </form>
   );
 }

@@ -9,7 +9,7 @@ import { requireAuth } from "@/lib/require-auth";
 
 const id = z.string().uuid(), sessionId = id, token = z.string().regex(/^[\w-]{20,64}$/), zone = z.string().refine(isZone), minutes = z.number().int().min(5).max(600);
 const bodySchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("create"), zone, details: detailsSchema }),
+  z.object({ action: z.literal("create"), zone, details: detailsSchema, /** Whose card in People it was started from. */ person: z.string().min(1).max(64).optional() }),
   z.object({ action: z.literal("edit"), id, details: detailsSchema }),
   z.object({ action: z.literal("log"), id, sessionId, amount: amountSchema, minutes: minutes.optional() }),
   z.object({ action: z.literal("skip"), id, sessionId }),
@@ -36,7 +36,7 @@ export const GET = withApiHandler(async (request) => {
 
 function run(userId: string, b: ChavrusaAction): Promise<string[]> {
   switch (b.action) {
-    case "create": return chavrusas.create(userId, b.zone, b.details);
+    case "create": return chavrusas.create(userId, b.zone, b.details, b.person);
     case "edit": return chavrusas.edit(userId, b.id, b.details);
     case "log": return chavrusas.settle(userId, b.id, b.sessionId, { status: "done", amount: b.amount, minutes: b.minutes });
     case "skip": return chavrusas.settle(userId, b.id, b.sessionId, { status: "skipped", amount: null });

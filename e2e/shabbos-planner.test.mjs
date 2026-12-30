@@ -49,10 +49,15 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   await page.getByLabel("Add a guest").fill("Rivky");
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Rivky", exact: true }).click();
+  await page.getByRole("button", { name: "One more" }).click();
+  await page.getByRole("button", { name: "Open their card" }).click();
+  await page.getByRole("button", { name: "Edit Rivky" }).click();
   await page.getByLabel("Allergies", { exact: true }).fill("Peanuts");
   await page.getByLabel("Relationship status").selectOption("Married");
-  await page.getByRole("button", { name: "Save guest" }).click();
-  await page.getByRole("dialog").waitFor({ state: "detached" });
+  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  await page.getByText("Peanuts").waitFor();
+  await page.getByRole("link", { name: "Back to the meal" }).click();
+  await page.getByRole("button", { name: "Rivky and 1 more, has allergies" }).waitFor();
   await page.getByLabel("Add to Soup").fill("Chicken soup");
   await page.keyboard.press("Enter");
   await until(async () => (await saved(user.id)).meals[0].dishes.some(d => d.text === "Chicken soup" && d.course === "Soup"));
@@ -61,7 +66,7 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   await page.getByRole("button", { name: /^Shabbos lunch/ }).click();
   await page.getByLabel("Add to Cholent").fill("Bubby’s cholent");
   await page.getByLabel("Add to Main").focus();
-  await page.getByRole("button", { name: /^Friday night 1 guest · Potato kugel, Chicken soup/ }).waitFor();
+  await page.getByRole("button", { name: /^Friday night 2 guests · Potato kugel, Chicken soup/ }).waitFor();
   await until(async () => JSON.stringify(await saved(user.id)).includes("Bubby"));
   await page.getByRole("link", { name: "Shopping list" }).click();
   await page.waitForURL(/\/shopping$/);
@@ -95,10 +100,9 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   await page.getByRole("button", { name: "Add Grape juice" }).click();
   await page.getByRole("checkbox", { name: "Grape juice" }).waitFor({ state: "attached" });
   await page.goto(BASE + "/shabbos?show=meals");
-  for (const text of ["Rivky", "Chicken soup", "Potato kugel"]) await page.getByText(text, { exact: true }).waitFor();
-  await page.getByRole("button", { name: "Rivky, has allergies" }).click();
-  assert.equal(await page.getByLabel("Allergies", { exact: true }).inputValue(), "Peanuts");
-  assert.equal(await page.getByLabel("Relationship status").inputValue(), "Married");
+  for (const text of ["Rivky +1", "Chicken soup", "Potato kugel"]) await page.getByText(text, { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Rivky and 1 more, has allergies" }).click();
+  await page.getByText("Allergies: Peanuts").waitFor();
 });
 
 test("leaving the page right after typing still saves", { timeout: 60000 }, async () => {

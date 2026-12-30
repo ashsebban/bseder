@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { CalendarDays, ChefHat, Flame, MapPin, ShoppingBasket, Target, Users, Waves, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChefHat, ContactRound, Flame, MapPin, ShoppingBasket, Target, Users, Waves, type LucideIcon } from "lucide-react";
 import { fetchApi } from "@/lib/api-client";
 import { loadCalendarPreferencesFromStorage } from "@/features/settings/lib/calendar-preferences";
 import { NAV_CHANGED_EVENT } from "@/lib/nav-changed";
 import { BAR_SIZE, defaultOrder, lastUser, loadOrder, rememberUser, type NavPage } from "@/lib/nav-tabs";
 
-export const NAV_ICONS: Record<NavPage, LucideIcon> = { calendar: CalendarDays, goals: Target, shuls: MapPin, mikvahs: Waves, shabbos: Flame, shopping: ShoppingBasket, chavrusas: Users, cookbook: ChefHat };
+export const NAV_ICONS: Record<NavPage, LucideIcon> = { calendar: CalendarDays, goals: Target, shuls: MapPin, mikvahs: Waves, shabbos: Flame, people: ContactRound, shopping: ShoppingBasket, chavrusas: Users, cookbook: ChefHat };
 
 function subscribe(sync: () => void) {
   window.addEventListener(NAV_CHANGED_EVENT, sync);

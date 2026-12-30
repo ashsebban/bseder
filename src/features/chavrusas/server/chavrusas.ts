@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { Prisma, type ChavrusaSession } from "@prisma/client";
 import { ApiRouteError } from "@/lib/api-route";
 import { db } from "@/lib/db";
+import { linkChavrusa } from "@/features/people/server/people";
 import { TOGETHER, type Chavrusa as Shown, type Details } from "../lib/learning";
 import { addDaysIso, clockIn, convert, plannedDays, slotsIn, type Slot, type When } from "../lib/when";
 import { addEntries, GOAL, membersOf, otherName, removeEntries, SESSION, slotsOf, writeEntry, writeGoal, writeSiyum, type Row, type Tx } from "./tracker";
@@ -84,11 +85,12 @@ export async function list(userId: string): Promise<Shown[]> {
 }
 export const waitingFor = (userId: string) => db.chavrusaSession.count({ where: { status: "planned", askBy: { not: null }, NOT: { askBy: userId }, chavrusa: { status: "active", ...mine(userId) } } });
 
-export async function create(userId: string, zone: string, details: Details): Promise<string[]> {
+export async function create(userId: string, zone: string, details: Details, person?: string): Promise<string[]> {
   if (await db.chavrusa.count({ where: mine(userId) }) >= MAX_CHAVRUSAS) throw new ApiRouteError("Too many chavrusas", 409);
   return db.$transaction(async tx => {
     await lock(tx, [userId]);
     const { id } = await tx.chavrusa.create({ data: { ...details, slots: details.slots, ownerId: userId, ownerZone: zone, timeZone: zone, startsOn: clockIn(zone, Date.now()).date } });
+    if (person) await linkChavrusa(tx, userId, person, details.partnerName, id);
     const c = await fresh(tx, id);
     await writeGoal(tx, c, { userId, zone });
     await plan(tx, c);

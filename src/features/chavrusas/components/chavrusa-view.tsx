@@ -150,6 +150,7 @@ export function ChavrusaView({ c, now, timeFormat, change, onBack }: Props) {
       )}
 
       <div className="flex flex-col items-start pt-2">
+        <Link href={`/people?chavrusa=${id}`} className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-text-muted">{c.name} in People</Link>
         {isActive && <Link href="/goals" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-text-muted">See it in Goals</Link>}
         {isActive && !isTogether && !isAllLearned && p.times > 0 && (asking === "finish"
           ? <Confirm text={`Finish ${c.subject} and make a siyum? Sessions still ahead come off the calendar.`} yes="Yes, finish" busy={busy} onYes={() => run({ action: "finish", id })} onNo={() => setAsking(null)} />

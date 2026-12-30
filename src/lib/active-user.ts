@@ -71,6 +71,8 @@ async function tombstoneDeletedUser(userId: string) {
     await tx.session.deleteMany({ where: { userId: user.id } });
     await tx.userPreferences.deleteMany({ where: { userId: user.id } });
     await tx.shabbosPlan.deleteMany({ where: { userId: user.id } }); // has guests' names
+    await tx.person.deleteMany({ where: { userId: user.id } });
+    await tx.family.deleteMany({ where: { userId: user.id } });
     await leaveAll(tx, user.id);
     const recipes = await tx.recipe.findMany({ where: { userId: user.id }, select: { id: true } });
     await tx.recipeStar.deleteMany({ where: { OR: [{ userId: user.id }, { recipeId: { in: recipes.map(r => r.id) } }] } });

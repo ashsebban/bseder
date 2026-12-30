@@ -21,6 +21,8 @@ const makeUser = async (email, data = {}) => db.user.create({ data: { email, dis
 async function fill(user) {
   await db.userPreferences.create({ data: { userId: user.id, gender: "female" } });
   await db.shabbosPlan.create({ data: { userId: user.id, endsOn: "2026-12-26", data: { meals: [], shopping: [] } } });
+  await db.person.create({ data: { userId: user.id, personId: "p", data: { id: "p", name: "Private person" } } });
+  await db.family.create({ data: { userId: user.id, familyId: "f", name: "Private family", size: 2 } });
   const goal = await db.goal.create({ data: { userId: user.id, clientId: "g", title: "Private goal", cadence: "daily", measure: "binary", source: "custom" } });
   await db.goal.create({ data: { userId: user.id, clientId: "old", title: "Removed goal", cadence: "daily", measure: "binary", source: "custom", deletedAt: new Date() } });
   await db.goalMilestone.create({ data: { goalId: goal.id, label: "Private step" } });
@@ -32,7 +34,7 @@ const left = async (user) => {
   const where = { userId: user.id };
   return Promise.all([
     db.user.count({ where: { id: user.id } }), db.userPreferences.count({ where }), db.shabbosPlan.count({ where }), db.goal.count({ where }),
-    db.goalMilestone.count({ where: { goal: where } }), db.assignment.count({ where }), db.userGoalOrder.count({ where }), db.adminEvent.count({ where: { OR: [where, { userEmail: user.email }] } }),
+    db.goalMilestone.count({ where: { goal: where } }), db.assignment.count({ where }), db.userGoalOrder.count({ where }), db.adminEvent.count({ where: { OR: [where, { userEmail: user.email }] } }), db.person.count({ where }), db.family.count({ where }),
   ]);
 };
 async function signIn(email, to = /\/planner/) {
@@ -53,8 +55,8 @@ test("deleting an account leaves nothing of it, and nobody else's is touched", {
   await page.getByRole("button", { name: "Delete my account" }).click();
   await page.getByRole("button", { name: "Yes, delete everything" }).click();
   await page.waitForURL(/\/auth\/sign-in/, { timeout: 15000 });
-  assert.deepEqual(await left(sam), [0, 0, 0, 0, 0, 0, 0, 0]);
-  assert.deepEqual(await left(other), [1, 1, 1, 2, 1, 1, 1, 1]);
+  assert.deepEqual(await left(sam), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(await left(other), [1, 1, 1, 2, 1, 1, 1, 1, 1, 1]);
 });
 
 test("a browser can't mark itself finished with onboarding or make itself an admin", { timeout: 60000 }, async () => {
