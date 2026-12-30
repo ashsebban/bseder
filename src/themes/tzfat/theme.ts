@@ -3,7 +3,7 @@ import { defineTheme } from "../define";
 // Air: the blue of Tzfat's doors, and the lilac mist that sits on the mountain at dawn.
 export default defineTheme({
   name: "Tzfat", description: "Blue doors in the mountain air", art: true, counter: true, // blue doors
-  layout: 2, fill: "gradient",
+  layout: 2, shape: "arch", fill: "gradient", tick: "picture",
   light: {
     page: "#E9F0FC", card: "#FFFFFF", text: "#24355F", main: "#2D68C4", second: "#C6C4F7",
     secondShades: ["#A9ACF2", "#C6C4F7", "#E9E4FD"],

@@ -1,16 +1,18 @@
 import { defineTheme } from "../define";
 
-// The lake in Tammuz: the water is what you do, the sun is what you know.
+// The lake in Tammuz: a cold ice pop is what you do, the sun is what you know, and the water is only behind them. The checkmarks are suns
+// and ice pops, taking turns, and a progress bar has the stripes of a deck chair.
 export default defineTheme({
-  name: "Summer", description: "Bright water, golden meadow", art: true,
-  layout: 2, fill: "gradient", page: "glow",
+  name: "Summer", description: "Sunshine, ice pops and cool water", art: true, counter: true, pair: true, // suns and ice pops
+  layout: 2, shape: "circle", bar: "stripes", size: "thick", tick: "both", corners: "round",
   light: {
-    page: "#FFF8E6", card: "#FFFFFC", text: "#1C3F4C", main: "#0D7890", second: "#F9DD8E", glow: "#FDE9B4",
-    words: "main", bars: "main",
-    secondShades: ["#F3C75F", "#F9DD8E", "#FEF0C2"],
+    page: "#FFF9E8", card: "#FFFFFC", text: "#21485A", main: "#CC4530", second: "#FFD772", blend: ["#CDEFF3", "#FFF9E8", "#FFEBB4"],
+    words: "main", bars: "#FF9A4D",
+    adjust: { "highlight-1-soft": "#FFE4D2", "highlight-2-soft": "#FFF0C2", border: "#F5E6C4" },
   },
   dark: {
-    page: "#0C2138", card: "#183A5A", text: "#F2FAFF", main: "#6DD0E4", second: "#FFDD90", glow: "#2A4A60",
-    secondShades: ["#F6C566", "#FFDD90", "#FFEFC4"],
+    page: "#0C2843", card: "#18425F", text: "#FFF8EA", main: "#FF9E78", second: "#FFDC82",
+    bars: "#FFB05E",
+    adjust: { "highlight-1-soft": "#2B5A78", "highlight-2-soft": "#235070", border: "#33597A" },
   },
 });

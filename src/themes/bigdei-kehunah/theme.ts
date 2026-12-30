@@ -1,16 +1,13 @@
 import { defineTheme } from "../define";
 
-// White linen with techelet and gold: the techelet is what you do, the gold is what you know.
+// White linen and techelet, like the hem of the me'il. Gold is only in the bells: next to this much blue, more of it looked like a sports team.
 export default defineTheme({
-  name: "Bigdei Kehunah", description: "White linen, techelet and gold", art: true,
-  layout: 2, fill: "gradient", page: "glow",
+  name: "Bigdei Kehunah", description: "White linen, techelet and golden bells", art: true, counter: true, pair: true, tip: true, // bells and pomegranates
+  layout: 2, tick: "both",
   light: {
-    page: "#F8F5EC", card: "#FFFFFF", text: "#17325A", main: "#23599F", second: "#F6D88F", glow: "#F0E8D2",
+    page: "#FAF7F0", card: "#FFFFFF", text: "#17325A", main: "#2358A8", second: "#C9DCF5",
     words: "main", bars: "main",
-    secondShades: ["#EFC06B", "#F6D894", "#FCEBC4"],
+    adjust: { border: "#E4E3E0" },
   },
-  dark: {
-    page: "#0F2347", card: "#1D3866", text: "#F2F7FF", main: "#8FBAF2", second: "#F8D88F", glow: "#244880",
-    secondShades: ["#F0BE68", "#F8D88F", "#FFECC2"],
-  },
+  dark: { page: "#0F2347", card: "#1D3866", text: "#F2F7FF", main: "#8FBAF2", second: "#D6E6FC" },
 });
