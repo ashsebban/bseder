@@ -2,15 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChefHat, ChevronDown, ChevronRight, CopyPlus, Moon, Plus, ShoppingBasket, Sun, Sunset, UserPlus, Utensils, type LucideIcon } from "lucide-react";
+import { ChefHat, ChevronDown, ChevronRight, CopyPlus, Moon, Plus, ShoppingBasket, Sun, Sunset, Utensils, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { AddBox, AddLine, RemoveButton, TickList } from "@/components/ui/tick-list";
+import { AddBox, AddLine, TickList } from "@/components/ui/tick-list";
 import { useUndo } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { editingProps } from "../lib/people";
 import { byCourse, copyFrom, hasFood, mealIn, putBack, withMeal, type Dish, type Meal, type PlanItem, type PlanMeal, type ShabbosPlan } from "../lib/plan";
 import type { useShabbosPlan } from "../lib/use-shabbos-plan";
+import { MealGuests } from "./meal-guests";
 import { PersonDot } from "./share-plan";
 
 const newItem = (text: string): PlanItem => ({ id: crypto.randomUUID(), text, done: false });
@@ -88,7 +89,7 @@ function Meals({ plan, meals, update, people, fresh, setHere }: PartProps & Pick
                 <ChevronDown className={cn("h-5 w-5 shrink-0 text-text-muted transition-transform motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden="true" />
               </button>
             </h2>
-            {isOpen && <OpenMeal meal={meal} now={now} fresh={fresh} onChange={next => update(withMeal(plan, next))} onRemove={(part, id) => remove(meal.id, part, id)} />}
+            {isOpen && <OpenMeal plan={plan} meal={meal} now={now} fresh={fresh} onChange={next => update(withMeal(plan, next))} onRemove={(part, id) => remove(meal.id, part, id)} />}
           </section>
         );
       })}
@@ -96,28 +97,16 @@ function Meals({ plan, meals, update, people, fresh, setHere }: PartProps & Pick
   );
 }
 
-function OpenMeal({ meal, now, fresh, onChange, onRemove }: { onRemove: (part: "guests" | "dishes", id: string) => void; meal: Meal; now: PlanMeal; fresh: ReadonlySet<string>; onChange: (next: PlanMeal) => void }) {
+function OpenMeal({ plan, meal, now, fresh, onChange, onRemove }: { plan: ShabbosPlan; onRemove: (part: "guests" | "dishes", id: string) => void; meal: Meal; now: PlanMeal; fresh: ReadonlySet<string>; onChange: (next: PlanMeal) => void }) {
   /** The course getting another dish. An empty one always has its line open. */
   const [adding, setAdding] = useState<string | null>(null);
   const setDishes = (dishes: Dish[]) => onChange({ ...now, dishes });
   const isFull = now.dishes.length >= 40;
   return (
     <div className="space-y-4 px-4 pb-4">
-      <div>
-        <h3 className="text-sm font-semibold text-text-muted">Who’s coming</h3>
-        {now.guests.length > 0 && (
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {now.guests.map(g => (
-              <li key={g.id} className={cn("flex max-w-full items-center rounded-full ps-4 text-base text-text", fresh.has(g.id) ? "bg-info/20" : "bg-brand-soft")}>
-                <span className="min-w-0 break-words py-1.5">{g.name}</span>
-                <RemoveButton what={g.name} onClick={() => onRemove("guests", g.id)} />
-              </li>
-            ))}
-          </ul>
-        )}
-        {now.guests.length < 60 && <AddLine label="Add a guest" placeholder="Name, and any allergies" icon={<UserPlus className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />}
-          onAdd={name => onChange({ ...now, guests: [...now.guests, { id: crypto.randomUUID(), name }] })} />}
-      </div>
+      <MealGuests plan={plan} guests={now.guests} fresh={fresh}
+        onAdd={guest => onChange({ ...now, guests: [...now.guests, guest] })}
+        onRemove={id => onRemove("guests", id)} />
       <div>
         <h3 className="text-sm font-semibold text-text-muted">Menu</h3>
         <ul className="divide-y divide-line/60">

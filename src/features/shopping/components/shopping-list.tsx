@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ChefHat, ChevronDown, Plus, Send, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { AddBox, TickList } from "@/components/ui/tick-list";
 import { useUndo } from "@/components/ui/toast";
@@ -59,10 +60,16 @@ export function ShoppingList({ plan, saved, update }: Props) {
 
   return (
     <Card aria-label="Shopping list" className="overflow-hidden">
-      <div role="group" aria-label="Store" className="flex flex-wrap gap-2 border-b border-line p-3">
-        <Chip on={!store} onClick={() => setChosen(null)}>All{left() > 0 && ` ${left()}`}</Chip>
-        {stores.map(s => <Chip key={s} on={store === s} onClick={() => setChosen(s)}>{s}{left(s) > 0 && ` ${left(s)}`}</Chip>)}
-        {stores.length < 20 && <Chip dashed onClick={() => setNaming(true)}><Plus className="h-4 w-4" aria-hidden="true" />Store</Chip>}
+      <div className="flex items-center gap-3 border-b border-line px-4 py-2">
+        <Store aria-hidden="true" className="h-5 w-5 shrink-0 text-text-muted" />
+        <Select aria-label="Filter by store" wrapperClassName="flex-1" className="truncate border-0 pl-0 font-semibold"
+          value={store ?? ""} onChange={e => { setChosen(e.target.value || null); setNaming(false); }}>
+          <option value="">All stores ({left()})</option>
+          {stores.map(s => <option key={s} value={s}>{s} ({left(s)})</option>)}
+        </Select>
+        {stores.length < 20 && <button type="button" className="flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-brand" onClick={() => setNaming(!naming)}>
+          {naming ? "Cancel" : <><Plus className="h-4 w-4" aria-hidden="true" />Store</>}
+        </button>}
       </div>
       <div className="px-4 pb-4 pt-2">
         {naming ? (
@@ -109,11 +116,6 @@ export function ShoppingList({ plan, saved, update }: Props) {
       </div>
     </Card>
   );
-}
-
-function Chip({ on, dashed, onClick, children }: { on?: boolean; dashed?: boolean; onClick: () => void; children: ReactNode }) {
-  return <button type="button" aria-pressed={dashed ? undefined : !!on} onClick={onClick} className={cn("inline-flex min-h-11 max-w-[14rem] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-4 text-sm font-semibold",
-    on ? "border-transparent bg-brand text-onBrand" : dashed ? "border-dashed border-line text-text-muted hover:border-brand/40 hover:text-brand" : "border-line text-text")}><span className="contents">{children}</span></button>;
 }
 
 /** What a line is for. One dish is a link to its recipe. More are a chef's hat each, and open to show how much each one needs. */
