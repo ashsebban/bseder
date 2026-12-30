@@ -9,9 +9,10 @@
  * Bundles group several prebuilt goals into curated multi-goal packs.
  */
 
+import { PROGRAMS, learningId } from "./learning-programs";
 import { FAST_GOAL_ID } from "./goal-applicability";
 import { HDate, months } from "@hebcal/core";
-import { parseIsoDate, toIsoDate } from "@/lib/date";
+import { parseIsoDate, startOfWeek, toIsoDate } from "@/lib/date";
 import type { Goal } from "@/features/goals/types/goal";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 
@@ -425,26 +426,21 @@ export const PREBUILT_GOALS: PrebuiltGoalDef[] = [
 
   // ── Learning ───────────────────────────────────────────────────────────────
 
-  {
-    id: "__pack_daf_yomi__",
+  ...PROGRAMS.map(([key, name, group, description]): PrebuiltGoalDef => ({
+    id: learningId(key),
     category: "Learning",
-    name: "Daf Yomi",
-    tagline: "Daily · all 7 days · current daf auto-detected",
+    name,
+    tagline: group + " · " + description,
     emoji: "📖",
-    buildGoal: (today) => ({
-      id: "__pack_daf_yomi__",
-      title: "Daf Yomi",
-      cadence: "daily",
-      status: "ongoing",
-      type: "binary",
-      activeDays: ALL_DAYS,
-      lockInDays: true,
-      ifUnfinished: "backlog",
-      programKey: "daf-yomi",
-      startDate: toIsoDate(today),
-      completedDates: [],
+    buildGoal: today => ({
+      id: learningId(key), title: name, programKey: key,
+      cadence: key === "dafWeekly" ? "weekly" : "daily",
+      status: "ongoing", type: "binary",
+      activeDays: key === "dafWeekly" ? ["Sun"] : key === "929" ? ALL_DAYS.slice(0, 5) : ALL_DAYS,
+      lockInDays: true, ifUnfinished: key === "dafWeekly" ? "forgive" : "backlog",
+      startDate: toIsoDate(key === "dafWeekly" ? startOfWeek(today) : today), completedDates: [],
     }),
-  },
+  })),
 
   {
     id: "__pre_shnayim_mikrah__",

@@ -14,6 +14,8 @@ import {
   Pause,
   Play,
 } from "lucide-react";
+import { hasScheduledReading } from "../lib/goal-programs";
+import { Reading } from "./daily-learning";
 import { Button } from "@/components/ui/button";
 import { Drawer } from "@/components/ui/drawer";
 import { trackerStreaks } from "../lib/tracker-streaks";
@@ -145,6 +147,7 @@ export function GoalDetails({
       (!g.endDate || d <= g.endDate) &&
       (!g.activeDays?.length ||
         g.activeDays.includes(DAY_KEYS[asDay(d).getDay()])) &&
+      hasScheduledReading(g.programKey, asDay(d)) &&
       !excluded.has(d) &&
       !exempt(g, d),
     [g, excluded],
@@ -285,6 +288,7 @@ export function GoalDetails({
         }
       >
         <div className="space-y-4">
+          <Reading program={g.programKey} date={asDay(selected)} />
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-1">
               <h3 className="text-sm font-semibold">Status</h3>
@@ -467,6 +471,7 @@ export function GoalDetails({
       }
     >
       <div className="space-y-4">
+        <Reading program={g.programKey} date={today} />
         {g.description && <p className="text-sm">{g.description}</p>}
         <section className="rounded-2xl border border-line px-3 pb-3 pt-1">
           <div className="flex items-center justify-between gap-1 text-sm font-semibold">

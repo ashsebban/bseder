@@ -124,7 +124,7 @@ export function DailyBacklogBadge({
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-text">
-                    {entry.label ?? formatEntryDate(entry.date)}
+                    {entry.parts ? entry.parts.map(part => <a key={part.label} className="flex min-h-11 items-center break-words text-brand" href={part.url} target="_blank" rel="noreferrer">{part.label}</a>) : entry.label ?? formatEntryDate(entry.date)}
                   </p>
                   {entry.label && (
                     <p className="mt-0.5 text-[11px] text-text-muted">{formatEntryDate(entry.date)}</p>

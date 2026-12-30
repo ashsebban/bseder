@@ -5,7 +5,7 @@ import { computePeriodKey } from "@/features/planner/lib/period-key";
 import type { DayAssignment } from "@/features/planner/lib/day-assignment-store";
 import { fastYearProgress } from "./fast-days";
 import { FAST_GOAL_ID, DAY_KEYS, type DayKey, getApplicableGoalsForDate } from "@/features/goals/lib/goal-applicability";
-import { getGoalProgramLabel } from "@/features/goals/lib/goal-programs";
+import { getGoalProgramLabel, hasScheduledReading } from "@/features/goals/lib/goal-programs";
 import { getAssignmentOccurrenceDate, getGoalDayModel, getGoalOccurrenceDateForPlannerDate, todayJewishIso } from "@/features/calendar/lib/goal-day";
 
 export { DAY_KEYS, getApplicableGoalsForDate };
@@ -161,7 +161,7 @@ export function computeRollupProgress(
     const dayKey = DAY_KEYS[cursor.getDay()];
     const dateStr = toIsoDate(cursor);
 
-    if (activeDays.includes(dayKey) && !excludedDates.has(dateStr)) {
+    if (activeDays.includes(dayKey) && !excludedDates.has(dateStr) && hasScheduledReading(goal.programKey, cursor)) {
       total++;
       if (dateStr < toIsoDate(today)) elapsed++;
     }
@@ -321,7 +321,7 @@ export function computeDayProgress(
   for (const goal of dailyGoals) {
     if (goal.startDate && dateIso < goal.startDate) continue;
     const activeDays: string[] = goal.activeDays ?? [...DAY_KEYS];
-    if (!activeDays.includes(dayKey)) continue;
+    if (!activeDays.includes(dayKey) || !hasScheduledReading(goal.programKey, date)) continue;
 
     // Apply pre-computed holiday exclusions
     if (excludedByGoal?.get(goal.id)?.has(dateIso)) continue;
@@ -596,7 +596,7 @@ export function computeCurrentStreak(goal: Goal, today: Date): number {
     const dayKey = DAY_KEYS[cursor.getDay()];
     const dateStr = toIsoDate(cursor);
     if (goal.startDate && dateStr < goal.startDate) break;
-    if (!activeDayKeys.includes(dayKey) || excluded.has(dateStr)) {
+    if (!activeDayKeys.includes(dayKey) || excluded.has(dateStr) || !hasScheduledReading(goal.programKey, cursor)) {
       cursor.setDate(cursor.getDate() - 1);
       continue;
     }
