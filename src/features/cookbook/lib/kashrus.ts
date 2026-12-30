@@ -28,7 +28,7 @@ const NOT: Record<Food, RegExp> = {
 export function foodsIn(ingredients: readonly string[]): Partial<Record<Food, string>> {
   const found: Partial<Record<Food, string>> = {};
   for (const text of ingredients) {
-    const { item } = readIngredient(text);
+    const item = readIngredient(text).item.replace(NOT_STEAK, words => words.split(/\s+/)[0]!);
     for (const food of ["meat", "dairy", "fish"] as const) {
       const word = NOT[food].test(item) ? undefined : WORDS[food].exec(item)?.[1];
       if (word) found[food] ??= word.toLowerCase();
@@ -36,6 +36,8 @@ export function foodsIn(ingredients: readonly string[]): Partial<Record<Food, st
   }
   return found;
 }
+/** "Tuna steak" and "cauliflower steak" aren't meat. */
+const NOT_STEAK = /\b(?:tuna|salmon|cod|halibut|swordfish|fish|cauliflower|cabbage|mushroom|portobello|eggplant)\s+(?:steaks?|meatballs?)\b/gi;
 const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 
 /** Someone just wrote the first meat or dairy thing in a pareve dish, so it isn't pareve anymore. */
@@ -49,12 +51,12 @@ export function turnedInto(course: Course, kind: Kind, before: readonly string[]
 }
 
 const IN: Partial<Record<Course, string>> = { Challah: "challah", Fish: "a fish dish", Cholent: "cholent", Dessert: "a dessert", Cake: "a cake", Bagels: "bagels", Juice: "a drink" };
-/** What looks wrong, if anything does. One thing at a time, the worst first. */
-export function concern(course: Course, kind: Kind, ingredients: readonly string[]): string | null {
-  const { meat, dairy, fish } = foodsIn(ingredients);
-  if (meat && dairy) return `${capital(meat)} and ${dairy} can’t go in one dish.`;
-  if (meat && (fish || course === "Fish")) return `${capital(meat)} and fish aren’t cooked together.`;
-  if (fish && kind === "meat") return `${capital(fish)} can’t go in a meat dish.`;
+/** What looks wrong, if anything does. One thing at a time, the worst first. The name counts for things that don't go together: "Meat fish". */
+export function concern(course: Course, kind: Kind, ingredients: readonly string[], title = ""): string | null {
+  const { meat, dairy } = foodsIn(ingredients), all = foodsIn([...ingredients, title]);
+  if (all.meat && all.dairy) return `${capital(all.meat)} and ${all.dairy} can’t go in one dish.`;
+  if (all.meat && (all.fish || course === "Fish")) return `${capital(all.meat)} and fish aren’t cooked together.`;
+  if (all.fish && kind === "meat") return `${capital(all.fish)} can’t go in a meat dish.`;
   for (const [food, word] of [["meat", meat], ["dairy", dairy]] as const) {
     if (!word || kind === food) continue;
     if (!kindsFor(course).includes(food)) return `${capital(word)} is ${food}, so it doesn’t go in ${IN[course]}.`;
