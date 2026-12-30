@@ -1,5 +1,5 @@
 import { subscribe } from "node:diagnostics_channel";
-import { didFail, serviceAt } from "../lib/names";
+import { didFail, isOurselves, serviceAt } from "../lib/names";
 import { count } from "./counter";
 
 interface Sent { origin?: string | URL }
@@ -17,9 +17,10 @@ export function watchServices() {
     const at = started.get(request);
     if (at === undefined) return;
     started.delete(request);
-    let host: string;
-    try { host = new URL(String(request.origin)).hostname; } catch { return; }
-    const service = secret.includes(host) ? null : serviceAt(host);
+    let url: URL;
+    try { url = new URL(String(request.origin)); } catch { return; }
+    if (secret.includes(url.hostname) || isOurselves(url, process.env.PORT, process.env.AUTH_URL ?? process.env.NEXTAUTH_URL)) return;
+    const service = serviceAt(url.hostname);
     if (service) count("service", service, { failed, ms: performance.now() - at });
   };
   subscribe("undici:request:create", message => { started.set((message as { request: Sent }).request, performance.now()); });

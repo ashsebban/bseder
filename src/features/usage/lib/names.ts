@@ -37,6 +37,11 @@ export function serviceAt(host: string): string | null {
   if (isPrivate(host)) return null;
   return SERVICES.find(s => s.hosts.some(h => host === h || host.endsWith("." + h)))?.name ?? "Other";
 }
+/** Next.js fetches the next page from its own address after some actions, such as signing in. That isn't an outside service. */
+export function isOurselves(url: URL, port: string | undefined, site: string | undefined) {
+  if (["localhost", "127.0.0.1", "0.0.0.0", "[::1]"].includes(url.hostname)) return (url.port || "80") === port;
+  try { return !!site && new URL(site).hostname === url.hostname; } catch { return false; }
+}
 /**
  * All these services answer with data. A web page instead means something is wrong, even when it says 200:
  * ShulGo did that in December 2026. Headers come as name, value, name, value.

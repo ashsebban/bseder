@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { dayStart, daysBefore, usageDay } from "../src/features/usage/lib/days";
-import { didFail, isPrivate, serviceAt } from "../src/features/usage/lib/names";
+import { didFail, isOurselves, isPrivate, serviceAt } from "../src/features/usage/lib/names";
 import { sizeText, summarize, timeText, warnings, type CountRow } from "../src/features/usage/lib/summary";
 
 const row = (day: string, kind: string, name: string, calls: number, more: Partial<CountRow> = {}): CountRow => ({ day, kind, name, calls, failed: 0, totalMs: 0, bytes: 0, ...more });
@@ -21,6 +21,16 @@ test("nothing about mikvahs is ever counted, and services are known by their add
   assert.equal(serviceAt("www.godaven.com"), "GoDaven");
   assert.equal(serviceAt("api.mapbox.com"), "Mapbox");
   assert.equal(serviceAt("notshulgo.com"), "Other");
+});
+
+test("the app's requests to itself aren't an outside service", () => {
+  const ours = (url: string, site?: string) => isOurselves(new URL(url), "3000", site);
+  assert.equal(ours("http://localhost:3000"), true);
+  assert.equal(ours("http://[::1]:3000"), true);
+  assert.equal(ours("http://127.0.0.1:4000"), false);
+  assert.equal(ours("https://beseder.example", "https://beseder.example"), true);
+  assert.equal(ours("https://shulgo.com", "https://beseder.example"), false);
+  assert.equal(ours("https://shulgo.com"), false);
 });
 
 test("a web page instead of data is a failure, even when it says it went well", () => {
