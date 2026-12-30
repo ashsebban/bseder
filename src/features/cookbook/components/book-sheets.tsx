@@ -6,10 +6,11 @@ import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { SegmentedTabs } from "@/components/ui/tabs";
 import { cn } from "@/lib/cn";
+import { CHOICES, COVERS, IDEAS, nextCover, type Cover } from "../content/covers";
 import { fits, privateIn, type BookAction, type Cookbook, type SeenBy } from "../lib/books";
 import { makerOf, search, type Recipe } from "../lib/recipe";
+import { BookCover, CoverPattern } from "./book-cover";
 
-const IDEAS = ["Favorites", "Mom’s dishes", "Things to try", "Experiments"];
 const box = "min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand";
 type Save = (body: BookAction) => Promise<boolean>;
 const FAILED = "That didn’t save. Try again.";
@@ -25,9 +26,10 @@ function AskToShare({ dishes, book, yes, busy, onYes, onNo }: { dishes: readonly
   );
 }
 
-/** Names a cookbook and says who sees it. `dish` goes in a new one right away. */
-export function BookForm({ book, dish, recipes, isSharing, onSave, onClose }: { book?: Cookbook; dish?: Recipe; recipes: readonly Recipe[]; isSharing: boolean; onSave: Save; onClose: () => void }) {
+/** Names a cookbook, dresses it, and says who sees it. The book at the top is the one they are making. `dish` goes in a new one right away. */
+export function BookForm({ book, dish, used, recipes, isSharing, onSave, onClose }: { book?: Cookbook; dish?: Recipe; /** Covers on the shelf already. */ used: readonly Cover[]; recipes: readonly Recipe[]; isSharing: boolean; onSave: Save; onClose: () => void }) {
   const [name, setName] = useState(book?.name ?? "");
+  const [cover, setCover] = useState<Cover>(() => book?.cover ?? nextCover(used));
   const [seenBy, setSeenBy] = useState<SeenBy>(book?.seenBy ?? "me");
   const [ask, setAsk] = useState<Recipe[]>([]);
   const [removing, setRemoving] = useState(false);
@@ -43,7 +45,7 @@ export function BookForm({ book, dish, recipes, isSharing, onSave, onClose }: { 
     if (!name.trim()) return setProblem("Give it a name first.");
     const hidden = seenBy === "shared" ? privateIn(recipes, recipeIds) : [];
     if (hidden.length && !share) return setAsk(hidden);
-    void send(book ? { action: "change", id: book.id, name, seenBy, share } : { action: "add", name, seenBy, recipeIds, share });
+    void send(book ? { action: "change", id: book.id, name, cover, seenBy, share } : { action: "add", name, cover, seenBy, recipeIds, share });
   }
   return (
     <ResponsiveDialog open onClose={onClose} title={book ? "Edit cookbook" : "New cookbook"} footer={!ask.length && !removing && <>
@@ -55,8 +57,15 @@ export function BookForm({ book, dish, recipes, isSharing, onSave, onClose }: { 
           {problem && <p role="alert" className="text-sm font-semibold text-destructive">{problem}</p>}
           <div className="flex gap-2"><Button size="sm" variant="secondary" className="flex-1" onClick={() => setRemoving(false)}>Keep it</Button><Button size="sm" variant="destructive" className="flex-1" disabled={busy} onClick={() => void send({ action: "remove", id: book.id })}>Yes, delete</Button></div></div>
         : <div className="space-y-4">
+          <div className="flex justify-center py-1"><BookCover name={name.trim() || "Your cookbook"} cover={cover} /></div>
           <label className="block space-y-1 text-sm font-semibold text-text"><span>Name</span><input className={cn(box, "font-normal")} maxLength={40} enterKeyHint="done" value={name} onChange={e => { setProblem(""); setName(e.target.value); }} onKeyDown={e => { if (e.key === "Enter") save(); }} /></label>
-          {!book && !name && <div role="group" aria-label="Ideas" className="flex flex-wrap gap-2">{IDEAS.map(i => <button key={i} type="button" onClick={() => setName(i)} className="min-h-11 rounded-full border border-dashed border-line-strong px-4 text-sm font-semibold text-brand">{i}</button>)}</div>}
+          {!book && !name && <div role="group" aria-label="Ideas" className="flex flex-wrap gap-2">{IDEAS.map(i => <button key={i.name} type="button" onClick={() => { setName(i.name); setCover(i.cover); }} className="min-h-11 rounded-full border border-dashed border-line-strong px-4 text-sm font-semibold text-brand">{i.name}</button>)}</div>}
+          <fieldset><legend className="text-sm font-semibold text-text">Cover</legend>
+            <div className="mt-2 grid grid-cols-6 gap-2">{CHOICES.map(c => (
+              <button key={c} type="button" aria-label={COVERS[c].name} aria-pressed={c === cover} onClick={() => setCover(c)} className={cn("aspect-square min-h-11 w-full rounded-full p-0.5 ring-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand", c === cover ? "ring-brand" : "ring-transparent")}>
+                <CoverPattern cover={c} scale={0.72} className="h-full w-full rounded-full border border-line" />
+              </button>
+            ))}</div></fieldset>
           {isSharing && <div className="space-y-1"><p className="text-sm font-semibold text-text">Who can see it</p>
             <SegmentedTabs className="w-full [&>button]:flex-1" value={seenBy} onValueChange={setSeenBy} options={[{ value: "me", label: "Private" }, { value: "shared", label: "Shared" }]} />
             <p className="text-sm text-text-muted">{seenBy === "me" ? "Only you." : "Everyone on your Shabbos plan. Private dishes can’t go in it."}</p></div>}

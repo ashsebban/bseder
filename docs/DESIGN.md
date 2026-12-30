@@ -59,6 +59,8 @@ Every page follows these, so that learning one teaches you the rest.
 - Writing a recipe looks like reading one: both are made of `cookbook/components/recipe-page.tsx`, and `write-on.tsx` has the dashed
   lines to write on. No labels in boxes there. Recipe and cookbook names, and headings in a recipe, are the only
   `font-serif` in the cookbook.
+- The covers of the mini cookbooks are pictures, so they keep their colors in every theme. A new one is a tile in `public/cookbooks` and a line
+  in `cookbook/content/covers.ts`. Keep them charming, and keep some that anyone would pick, such as the stripes.
 - A private dish is never in a cookbook other people can see. `cookbook/server/kitchen.ts` enforces it, coming in and going out.
 - The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
 - Anything you tap is at least 44px tall on a phone (`min-h-11`).

@@ -150,6 +150,8 @@ model Cookbook {
   id        String   @id @default(uuid()) @db.Char(36)
   userId    String   @db.Char(36)
   name      String   @db.VarChar(40)
+  // One of COVERS in cookbook/content/covers.ts
+  cover     String   @db.VarChar(20)
   seenBy    String   @default("me") @db.VarChar(10)
   // ["recipe id"], in the order they were added
   recipeIds Json
