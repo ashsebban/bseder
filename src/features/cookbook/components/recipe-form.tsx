@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { Select } from "@/components/ui/select";
 import { COURSES, KINDS, linesOf, recipeSchema, type Course, type Kind, type RecipeData } from "../lib/recipe";
+import { finishEntry, IngredientFields, startEntry } from "./ingredient-fields";
 
 const box = "w-full min-w-0 rounded-lg border border-line bg-surface px-3 text-base text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-brand";
 const label = "block space-y-1 text-sm font-semibold text-text";
@@ -16,17 +17,19 @@ export function RecipeForm({ title: heading, start, onSave, onClose }: { title: 
   const [kind, setKind] = useState<Kind>(start?.kind ?? "pareve");
   const [serves, setServes] = useState(start?.serves ? String(start.serves) : "");
   const [minutes, setMinutes] = useState(start?.minutes ? String(start.minutes) : "");
-  const [ingredients, setIngredients] = useState(start?.ingredients.join("\n") ?? "");
+  const [entry, setEntry] = useState(() => startEntry(start?.ingredients));
   const [steps, setSteps] = useState(start?.steps.join("\n") ?? "");
   const [note, setNote] = useState(start?.note ?? "");
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   async function save() {
-    const made = recipeSchema.safeParse({ title, course, kind, serves: number(serves), minutes: number(minutes), ingredients: linesOf(ingredients), steps: linesOf(steps, true), note });
+    const ingredients = finishEntry(entry);
+    if (!ingredients) return setProblem(`What is the ${entry.draft.amount.trim()} for? Add the ingredient, or clear the amount.`);
+    const made = recipeSchema.safeParse({ title, course, kind, serves: number(serves), minutes: number(minutes), ingredients, steps: linesOf(steps, true), note });
     if (!made.success) {
       const field = String(made.error.issues[0]?.path[0]);
       return setProblem(({ title: "Give it a name, up to 80 letters.", serves: "Serves should be a number from 1 to 100.", minutes: "Minutes should be a whole number.",
-        ingredients: "Add the ingredients, one on each line and up to 120 letters each.", steps: "Add the steps, one on each line.", note: "The note is too long." } as Record<string, string>)[field] ?? "Check what you typed.");
+        ingredients: "Add between 1 and 60 ingredients, up to 120 letters each.", steps: "Add the steps, one on each line.", note: "The note is too long." } as Record<string, string>)[field] ?? "Check what you typed.");
     }
     setProblem("");
     setBusy(true);
@@ -45,7 +48,7 @@ export function RecipeForm({ title: heading, start, onSave, onClose }: { title: 
           <label className={label}><span>Serves</span><input className={`${box} min-h-11`} inputMode="numeric" value={serves} onChange={e => setServes(e.target.value)} /></label>
           <label className={label}><span>Minutes in all</span><input className={`${box} min-h-11`} inputMode="numeric" value={minutes} onChange={e => setMinutes(e.target.value)} /></label>
         </div>
-        <label className={label}><span>Ingredients, one on each line</span><textarea className={`${box} py-2 font-normal`} rows={7} value={ingredients} onChange={e => setIngredients(e.target.value)} placeholder={"6 potatoes\n2 onions\n4 eggs"} /></label>
+        <IngredientFields entry={entry} onChange={setEntry} onProblem={setProblem} />
         <label className={label}><span>Steps, one on each line</span><textarea className={`${box} py-2 font-normal`} rows={7} value={steps} onChange={e => setSteps(e.target.value)} placeholder={"Heat the oven to 375°F.\nGrate the potatoes and onions."} /></label>
         <label className={label}><span>Note</span><textarea className={`${box} py-2 font-normal`} rows={2} maxLength={1000} value={note} onChange={e => setNote(e.target.value)} placeholder="Freezes well" /></label>
       </div>
