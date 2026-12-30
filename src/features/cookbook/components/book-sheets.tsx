@@ -104,11 +104,10 @@ export function PutInBooks({ recipe, books, onSave, onNew, onClose }: { recipe: 
     setAsk(null);
   }
   return (
-    <ResponsiveDialog open onClose={onClose} title="Add to a cookbook" description={recipe.title}>
+    <ResponsiveDialog open onClose={onClose} title="Add to a cookbook" description={recipe.title} footer={!ask && <Button variant="secondary" className="w-full gap-1" onClick={onNew}><Plus className="h-4 w-4" aria-hidden="true" />New cookbook</Button>}>
       {ask ? <AskToShare dishes={[recipe]} book={ask.name} yes="Share and add" busy={busy} onYes={() => void put(ask, true, true)} onNo={() => setAsk(null)} /> : <>
         <ul className="divide-y divide-line/60">{books.map(b => { const on = b.recipeIds.includes(recipe.id); return <Tick key={b.id} on={on} disabled={busy} onChange={() => void put(b, !on)}>{b.name}</Tick>; })}</ul>
         {problem && <p role="alert" className="mt-2 text-sm font-semibold text-destructive">{problem}</p>}
-        <Button size="sm" variant="secondary" className="mt-3 gap-1" onClick={onNew}><Plus className="h-4 w-4" aria-hidden="true" />New cookbook</Button>
       </>}
     </ResponsiveDialog>
   );
@@ -138,7 +137,7 @@ export function ChooseDishes({ book, recipes, onSave, onClose }: { book: Cookboo
     </>}>
       {ask.length ? <AskToShare dishes={ask} book={book.name} yes={ask.length === 1 ? "Share and add" : "Share and add them"} busy={busy} onYes={() => void save(true)} onNo={() => { setChosen(new Set([...chosen].filter(i => !ask.some(d => d.id === i)))); setAsk([]); }} /> : <>
         {recipes.length > 8 && <input type="search" aria-label="Search dishes" placeholder="Search a dish or an ingredient" className={box} value={words} onChange={e => setWords(e.target.value)} />}
-        <ul className="divide-y divide-line/60">{search(recipes, words, null).map(r => <Tick key={r.id} on={chosen.has(r.id)} onChange={() => toggle(r.id)}>{r.title}{r.from !== "you" && <span className="block text-sm text-text-muted">{makerOf(r)}</span>}</Tick>)}</ul>
+        <ul className="divide-y divide-line/60">{search(recipes, words).map(r => <Tick key={r.id} on={chosen.has(r.id)} onChange={() => toggle(r.id)}>{r.title}{r.from !== "you" && <span className="block text-sm text-text-muted">{makerOf(r)}</span>}</Tick>)}</ul>
       </>}
     </ResponsiveDialog>
   );

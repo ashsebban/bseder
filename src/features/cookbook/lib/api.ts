@@ -3,12 +3,13 @@ import type { ShabbosPlan } from "@/features/shabbos/lib/plan";
 import type { BookAction, Cookbook, SeenBy } from "./books";
 import type { Recipe, RecipeData } from "./recipe";
 
-/** Everything on the cookbook page. Every change answers with all of it. */
+/** Everything on the cookbook page. Every change but a star answers with all of it. */
 export interface Kitchen { recipes: Recipe[]; cookbooks: Cookbook[]; isSharing: boolean }
 export type Changed = Kitchen & { id: string };
 export const loadKitchen = () => fetchApi<Kitchen>("/api/recipes");
-export type RecipeAction = { action: "add"; recipe: RecipeData; seenBy: SeenBy } | { action: "change"; id: string; recipe: RecipeData; seenBy: SeenBy } | { action: "remove"; id: string } | { action: "star"; id: string; on: boolean };
+export type RecipeAction = { action: "add"; recipe: RecipeData; seenBy: SeenBy } | { action: "change"; id: string; recipe: RecipeData; seenBy: SeenBy } | { action: "remove"; id: string };
 export const saveRecipe = (body: RecipeAction) => fetchApi<Changed>("/api/recipes", { method: "POST", body: JSON.stringify(body) });
+export const saveStar = (id: string, on: boolean) => fetchApi<{ id: string }>("/api/recipes", { method: "POST", body: JSON.stringify({ action: "star", id, on }) });
 export const saveBook = (body: BookAction) => fetchApi<Changed>("/api/cookbooks", { method: "POST", body: JSON.stringify(body) });
 
 interface Loaded { plan: ShabbosPlan; revision: number; list: string }

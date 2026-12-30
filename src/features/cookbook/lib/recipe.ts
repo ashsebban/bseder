@@ -42,10 +42,29 @@ export function recipeText(r: RecipeData): string {
   const facts = [KINDS[r.kind], r.serves && `serves ${r.serves}`, r.minutes && timeText(r.minutes)].filter(Boolean).join(" · ");
   return [r.title, facts, "", ...r.ingredients.map(i => "• " + i), "", ...r.steps.map((s, i) => `${i + 1}. ${s}`), ...(r.note ? ["", r.note] : [])].join("\n");
 }
-export function search(recipes: readonly Recipe[], words: string, course: Course | null): Recipe[] {
+/** Dishes with the words in their name come first: "egg" means egg salad before every cake with two eggs. */
+export function search(recipes: readonly Recipe[], words: string): Recipe[] {
   const wanted = words.toLowerCase().split(/\s+/).filter(Boolean);
-  return recipes.filter(r => (!course || r.course === course) && wanted.every(w => [r.title, r.course, KINDS[r.kind], ...r.ingredients].some(t => t.toLowerCase().includes(w))));
+  if (!wanted.length) return [...recipes];
+  const has = (texts: readonly string[]) => wanted.every(w => texts.some(t => t.toLowerCase().includes(w)));
+  const found = recipes.filter(r => has([r.title, r.course, KINDS[r.kind], ...(r.from === "you" ? [] : [makerOf(r)]), ...r.ingredients]));
+  return [...found.filter(r => has([r.title])), ...found.filter(r => !has([r.title]))];
 }
+/** What is showing in a list of dishes. */
+export interface Filters { course: Course | null; kind: Kind | null; sort: Sort }
+export const SORTS = { newest: "Newest", name: "A to Z", stars: "Most stars", quick: "Quickest" } as const;
+export type Sort = keyof typeof SORTS;
+export const EVERYTHING: Filters = { course: null, kind: null, sort: "newest" };
+/** "newest" is the order they come in. Ones that don't say how long they take aren't the quickest. */
+export function sift(recipes: readonly Recipe[], { course, kind, sort }: Filters): Recipe[] {
+  const kept = recipes.filter(r => (!course || r.course === course) && (!kind || r.kind === kind));
+  if (sort === "name") return kept.sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }));
+  if (sort === "stars") return kept.sort((a, b) => b.stars - a.stars);
+  if (sort === "quick") return kept.sort((a, b) => (a.minutes ?? Infinity) - (b.minutes ?? Infinity) || 0);
+  return kept;
+}
+/** How many recipes one person can keep. The page loads all of them at once. */
+export const MAX_RECIPES = 500;
 
 /** Things most kitchens have, so they start as not needed. */
 export const isStaple = (ingredient: string) => /^[^,(]*\b(salt|pepper|water|oil|sugar|flour|baking (powder|soda)|cinnamon|paprika|vanilla( extract)?)\b/i.test(ingredient) && !/\b(bell|red|green|yellow|chili|sweet) peppers?\b|\bpeppers\b/i.test(ingredient);
