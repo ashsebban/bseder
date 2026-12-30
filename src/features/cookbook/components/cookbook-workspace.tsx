@@ -16,6 +16,7 @@ import { CourseArt } from "./course-art";
 import { RecipeForm } from "./recipe-form";
 import { RecipeView } from "./recipe-view";
 
+type Writing = "new" | "edit" | "copy";
 const asked = (name: string) => new URLSearchParams(window.location.search).get(name);
 
 export function CookbookWorkspace({ storageScope, initialPreferences }: { storageScope: string; initialPreferences: Partial<CalendarPreferences> }) {
@@ -26,11 +27,11 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
   const [forMeal, setForMeal] = useState<string | null>(null);
   const [words, setWords] = useState("");
   const [course, setCourse] = useState<Course | null>(null);
-  const [form, setForm] = useState<{ kind: "new" } | { kind: "edit" | "copy"; recipe: Recipe } | null>(null);
+  const [writing, setWriting] = useState<Writing | null>(null);
   const [adding, setAdding] = useState<Recipe | null>(null);
   const load = () => { setFailed(false); loadRecipes().then(setAll, () => setFailed(true)); };
   useEffect(() => {
-    const read = () => { setOpenId(asked("recipe")); setForMeal(asked("for")); };
+    const read = () => { const write = asked("write"); setOpenId(asked("recipe")); setForMeal(asked("for")); setWriting(write === "new" || write === "edit" || write === "copy" ? write : null); };
     read();
     load();
     window.addEventListener("popstate", read);
@@ -38,10 +39,12 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
   }, []);
   // Worked out after the page loads, so the server's clock never decides which Shabbos it is.
   const plan = useMemo(() => all && nextPlan(new Date(), preferences), [all, preferences]);
-  function show(id: string | null) {
-    const params = new URLSearchParams({ ...(id ? { recipe: id } : {}), ...(forMeal ? { for: forMeal } : {}) }).toString();
-    window.history.pushState(null, "", params ? "?" + params : window.location.pathname);
+  /** Leaving the form takes its place in the history, so Back never opens it again. */
+  function show(id: string | null, write: Writing | null = null) {
+    const params = new URLSearchParams({ ...(id ? { recipe: id } : {}), ...(write ? { write } : {}), ...(forMeal ? { for: forMeal } : {}) }).toString();
+    window.history[writing ? "replaceState" : "pushState"](null, "", params ? "?" + params : window.location.pathname);
     setOpenId(id);
+    setWriting(write);
     window.scrollTo(0, 0);
   }
   async function save(body: Parameters<typeof saveRecipe>[0]) {
@@ -53,19 +56,21 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
     } catch { return false; }
   }
   const sheets = <>
-    {form && <RecipeForm title={form.kind === "new" ? "New recipe" : form.kind === "edit" ? "Edit recipe" : "Your version"} start={form.kind === "new" ? undefined : form.recipe} onClose={() => setForm(null)}
-      onSave={recipe => save(form.kind === "edit" ? { action: "change", id: form.recipe.id, recipe } : { action: "add", recipe })} />}
     {adding && plan && <AddToMeal recipe={adding} all={all!} date={plan.date} meals={plan.meals} start={forMeal} onClose={() => setAdding(null)} />}
   </>;
 
   const open = all?.find(r => r.id === openId);
-  if (open) return <><RecipeView key={open.id} recipe={open} onBack={() => show(null)} onAdd={() => setAdding(open)} onEdit={() => setForm({ kind: "edit", recipe: open })} onCopy={() => setForm({ kind: "copy", recipe: open })} onRemove={() => save({ action: "remove", id: open.id })} />{sheets}</>;
+  if (writing === "new" || (open && (writing === "copy" || (writing === "edit" && open.from === "you")))) return (
+    <RecipeForm key={writing + open?.id} title={writing === "new" ? "New recipe" : writing === "edit" ? "Edit recipe" : "Your version"} start={open} draftKey={["beseder.recipe-draft", storageScope, writing, open?.id].join(":")} onClose={() => show(open?.id ?? null)}
+      onSave={recipe => save(writing === "edit" && open ? { action: "change", id: open.id, recipe } : { action: "add", recipe })} />
+  );
+  if (open) return <><RecipeView key={open.id} recipe={open} onBack={() => show(null)} onAdd={() => setAdding(open)} onEdit={() => show(open.id, "edit")} onCopy={() => show(open.id, "copy")} onRemove={() => save({ action: "remove", id: open.id })} />{sheets}</>;
   const courses = COURSES.filter(c => all?.some(r => r.course === c));
   const found = all ? search(all, words, course && courses.includes(course) ? course : null) : [];
   const meal = plan?.meals.find(m => m.id === forMeal);
   return (
     <div className="mx-auto w-full max-w-2xl space-y-3">
-      <PageHeader title="Cookbook"><Button size="sm" className="gap-1" onClick={() => setForm({ kind: "new" })}><Plus className="h-4 w-4" aria-hidden="true" />New</Button></PageHeader>
+      <PageHeader title="Cookbook"><Button size="sm" className="gap-1" onClick={() => show(null, "new")}><Plus className="h-4 w-4" aria-hidden="true" />New</Button></PageHeader>
       {failed ? <Card className="flex items-center justify-between gap-3 p-4 text-sm text-text"><p>The recipes didn’t load.</p><Button size="sm" variant="secondary" onClick={load}>Try again</Button></Card>
         : !all ? <p role="status" className="py-6 text-sm text-text-muted">Loading the recipes…</p> : <>
         {openId && <p role="status" className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-text">That recipe isn’t here anymore.</p>}
