@@ -56,7 +56,7 @@ export function BookForm({ book, dish, used, recipes, isSharing, onSave, onClose
       <Button className="w-full" disabled={busy} onClick={() => save()}>{busy ? "Saving…" : book ? "Save" : "Make it"}</Button>
     </>}>
       {ask.length > 0 ? <AskToShare dishes={ask} book={name.trim()} yes={ask.length === 1 ? "Share it too" : "Share them too"} busy={busy} onYes={() => save(true)} onNo={() => { setAsk([]); setSeenBy("me"); }} />
-        : removing && book ? <div className="space-y-3 text-base text-text"><p>Delete “{book.name}”? The dishes in it stay in your cookbook.</p>
+        : removing && book ? <div className="space-y-3 text-base text-text"><p>Delete “{book.name}”? The dishes in it stay in your cookbook.{book.adds > 0 && " It also goes away for everyone who added it."}</p>
           {problem && <p role="alert" className="text-sm font-semibold text-destructive">{problem}</p>}
           <div className="flex gap-2"><Button size="sm" variant="secondary" className="flex-1" onClick={() => setRemoving(false)}>Keep it</Button><Button size="sm" variant="destructive" className="flex-1" disabled={busy} onClick={() => void send({ action: "remove", id: book.id })}>Yes, delete</Button></div></div>
         : <div className="space-y-4">
@@ -73,9 +73,9 @@ export function BookForm({ book, dish, used, recipes, isSharing, onSave, onClose
             <div className="mt-2 grid grid-cols-2 gap-2">{LETTERING_IDS.map(l => (
               <button key={l} type="button" aria-pressed={l === lettering} onClick={() => setLettering(l)} style={letteringStyle(l, LETTERINGS[l].sizes[0] * 1.1)} className={cn("min-h-11 rounded-lg border px-2 text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", l === lettering ? "border-brand bg-brand-soft" : "border-line")}>{LETTERINGS[l].name}</button>
             ))}</div></fieldset>
-          {isSharing && <div className="space-y-1"><p className="text-sm font-semibold text-text">Who can see it</p>
-            <SegmentedTabs className="w-full [&>button]:flex-1" value={seenBy} onValueChange={setSeenBy} options={[{ value: "me", label: "Private" }, { value: "shared", label: "Shared" }]} />
-            <p className="text-sm text-text-muted">{seenBy === "me" ? "Only you." : "Everyone on your Shabbos plan. Private dishes can’t go in it."}</p></div>}
+          {(isSharing || book?.isPublished) && <div className="space-y-1"><p className="text-sm font-semibold text-text">Who can see it</p>
+            <SegmentedTabs className="w-full [&>button]:flex-1" value={seenBy} onValueChange={setSeenBy} options={[{ value: "me", label: "Private" }, { value: "shared", label: book?.isPublished ? "Everyone" : "Shared" }]} />
+            <p className="text-sm text-text-muted">{seenBy === "me" ? book?.isPublished ? "Only you. It leaves Browse, and the kitchens of people who added it." : "Only you." : book?.isPublished ? "Anyone can find it in Browse." : "Everyone on your Shabbos plan. Private dishes can’t go in it."}</p></div>}
           {book && <Button size="sm" variant="ghost" className="-ml-3" onClick={() => setRemoving(true)}>Delete this cookbook</Button>}
         </div>}
     </ResponsiveDialog>

@@ -22,9 +22,9 @@ import { WriteSteps } from "./write-steps";
 const NAME_LENGTH = 60;
 const number = (text: string) => text.trim() ? Number(text) : null;
 
-interface Fields { title: string; course: Course; kind: Kind; serves: string; minutes: string; entry: Entry; steps: string[]; note: string; seenBy: SeenBy }
+interface Fields { title: string; course: Course; kind: Kind; serves: string; minutes: string; entry: Entry; steps: string[]; note: string; /** Drafts from before this was asked don't have it. */ credit?: string; seenBy: SeenBy }
 type Start = RecipeData & { seenBy: SeenBy };
-const fieldsOf = (r?: Start): Fields => ({ seenBy: r?.seenBy ?? "shared", title: r?.title ?? "", course: r?.course ?? "Main", kind: r?.kind ?? "pareve", serves: r?.serves ? String(r.serves) : "", minutes: r?.minutes ? String(r.minutes) : "", entry: startEntry(r?.ingredients), steps: openSteps(r?.steps ?? []), note: r?.note ?? "" });
+const fieldsOf = (r?: Start): Fields => ({ seenBy: r?.seenBy ?? "shared", title: r?.title ?? "", course: r?.course ?? "Main", kind: r?.kind ?? "pareve", serves: r?.serves ? String(r.serves) : "", minutes: r?.minutes ? String(r.minutes) : "", entry: startEntry(r?.ingredients), steps: openSteps(r?.steps ?? []), note: r?.note ?? "", credit: r?.credit ?? "" });
 // What was typed and not saved, kept in this tab: swiping back by mistake shouldn't lose a whole recipe.
 function readDraft(key: string): Fields | null {
   try { return JSON.parse(window.sessionStorage.getItem(key) ?? "null") as Fields | null; } catch { return null; }
@@ -57,7 +57,7 @@ export function RecipeForm({ title: heading, start, draftKey, isFull, isSharing,
   /** The words they pasted, while they are on that page. Null: they aren't. */
   const [pasting, setPasting] = useState<string | null>(null), [pasted, setPasted] = useState<{ found: Pasted; text: string } | null>(null);
   const page = useRef<HTMLElement>(null);
-  const { title, course, kind, serves, minutes, entry, steps, note, seenBy } = fields;
+  const { title, course, kind, serves, minutes, entry, steps, note, credit = "", seenBy } = fields;
   useEffect(() => {
     if (!problem) return;
     if (problem.part === "top") window.scrollTo({ top: 0 });
@@ -91,7 +91,7 @@ export function RecipeForm({ title: heading, start, draftKey, isFull, isSharing,
     if (!ingredients) return setProblem({ part: "ingredients", text: `What is the ${entry.draft.amount.trim()} for?` });
     // The last ingredient can still be on the line, so look at the kind and what goes together once more.
     const finalKind = turnedInto(course, kind, writtenIn(entry), ingredients)?.kind ?? kind, wrong = concern(course, finalKind, ingredients, title);
-    const made = recipeSchema.safeParse({ title, course, kind: finalKind, serves: number(serves), minutes: number(minutes), ingredients, steps: linesOf(steps.join("\n"), true), note });
+    const made = recipeSchema.safeParse({ title, course, kind: finalKind, serves: number(serves), minutes: number(minutes), ingredients, steps: linesOf(steps.join("\n"), true), note, ...(credit.trim() && { credit }) });
     if (!made.success) {
       const { path, code } = made.error.issues[0]!, [part, text] = PROBLEMS[String(path[0])] ?? ["top", "Check what you wrote."];
       return setProblem({ part, text: code === "too_big" && part === "ingredients" ? "One of these is too long, or there are more than 60." : code === "too_big" && part === "steps" ? "One of these is too long, or there are more than 40." : text } as { part: Part; text: string });
@@ -140,7 +140,8 @@ export function RecipeForm({ title: heading, start, draftKey, isFull, isSharing,
           </div>
           <div data-part="ingredients"><PartTitle>Ingredients</PartTitle><WriteIngredients entry={entry} onChange={next => set({ entry: next })} remark={<p role="status" className={cn("text-sm", worry ? "mt-2 font-semibold text-warning" : turned && "mt-2 text-text-muted")}>{worry ? worry + (told === worry ? " If it’s right, tap Save recipe again." : "") : turned}</p>} />{says("ingredients")}</div>
           <div data-part="steps"><PartTitle>Steps</PartTitle><WriteSteps steps={steps} onChange={next => set({ steps: next })} />{says("steps")}</div>
-          <div data-part="note"><Grow label="Note" className={noteBox} maxLength={1000} value={note} onChange={text => set({ note: text })} placeholder="A note for next time: who it came from, what to change, whether it freezes." />{says("note")}</div>
+          <div data-part="note"><Grow label="Note" className={noteBox} maxLength={1000} value={note} onChange={text => set({ note: text })} placeholder="A note for next time: what to change, whether it freezes." />{says("note")}
+            <label className="mt-3 flex items-end gap-2 text-base leading-6 text-text"><span className="shrink-0 pb-1">From</span><input data-line aria-label="Whose recipe it is" className={cn(blankLine, "min-w-0 flex-1")} maxLength={60} value={credit} onChange={e => set({ credit: e.target.value })} placeholder="my mother, a friend…" /></label></div>
           {isSharing && <div>
             <div className="flex flex-wrap items-end gap-x-2 text-base leading-6 text-text"><span className="pb-1">Seen by</span><PickWord label="Who can see it" value={seenBy} shown={seenBy === "me" ? "only me" : "me and the people I share with"} onPick={v => set({ seenBy: v as SeenBy })}><option value="shared">Me and the people I share with</option><option value="me">Only me</option></PickWord></div>
             {seenBy === "me" && sharedBooks.length > 0 && <p role="status" className="mt-2 text-sm text-text-muted">It comes out of {sharedBooks.map(b => `“${b}”`).join(" and ")}, because other people can see {sharedBooks.length === 1 ? "that cookbook" : "those"}.</p>}

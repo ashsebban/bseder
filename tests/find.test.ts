@@ -36,10 +36,10 @@ test("search knows other names, a missed letter, and what sort of dish it is", (
   assert.equal(search(SAMPLES, "  ").length, SAMPLES.length);
 });
 test("a kitchen has what they wrote, starred, or put in a cookbook of theirs", () => {
-  const dish = (id: string, from: string, starred = false) => ({ id, from, starred });
+  const dish = (id: string, from: string, starred = false) => ({ id, from, starred, far: from === "sample" });
   const all = [dish("own", "you"), dish("added", "sample"), dish("wife", "Rivky"), dish("starred", "sample", true), dish("inBook", "sample"), dish("inHers", "sample"), dish("other", "sample")];
   assert.deepEqual(inKitchen(all, [{ from: "you", recipeIds: ["inBook"], kept: false }, { from: "Rivky", recipeIds: ["inHers"], kept: false }, { from: "sample", recipeIds: ["added"], kept: true }, { from: "sample", recipeIds: ["other"], kept: false }]).map(r => r.id), ["own", "added", "wife", "starred", "inBook"]);
-  assert.deepEqual([onShelf({ from: "you", kept: false }), onShelf({ from: "sample", kept: false }), onShelf({ from: "sample", kept: true })], [true, false, true]);
+  assert.deepEqual([onShelf({ kept: false }), onShelf({ far: true, kept: false }), onShelf({ far: true, kept: true })], [true, false, true]);
 });
 const beseders: Cookbook[] = BESEDER_BOOKS.map(b => ({ ...b, from: "sample", seenBy: "shared", kept: false, adds: 0 }));
 test("every one of Beseder's dishes comes from a cookbook, and every dish in one is there", () => {

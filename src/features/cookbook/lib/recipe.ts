@@ -22,10 +22,12 @@ export const recipeSchema = z.object({
   ingredients: z.array(line(120)).min(1).max(60),
   steps: z.array(line(1000)).min(1).max(40),
   note: z.string().trim().max(1000),
+  /** Whose recipe it is, such as "my mother". Shown with it wherever it goes. */
+  credit: z.string().trim().max(60).optional(),
 });
 export type RecipeData = z.infer<typeof recipeSchema>;
 /** `from`: "you", "sample" for one of Beseder's, or the name of someone sharing the Shabbos plan. */
-export interface Recipe extends RecipeData { id: string; from: string; seenBy: SeenBy; /** How many people starred it. */ stars: number; /** This person did. */ starred: boolean; /** The recipe theirs started from, while they can still see it. */ basedOn?: { id: string; title: string; from: string } }
+export interface Recipe extends RecipeData { id: string; from: string; seenBy: SeenBy; /** How many people starred it. */ stars: number; /** This person did. */ starred: boolean; /** The recipe theirs started from, while they can still see it. */ basedOn?: { id: string; title: string; from: string }; /** From Browse: by Beseder, or by someone they don't share a plan with. */ far?: boolean }
 export const makerOf = (r: Pick<Recipe, "from">) => r.from === "you" ? "You" : r.from === "sample" ? "Beseder" : r.from;
 
 /** One per line, however it was pasted: blank lines, bullets, tick boxes and step numbers go, amounts like "2 eggs" stay. */

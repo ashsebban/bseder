@@ -161,10 +161,18 @@ model Cookbook {
   // ["recipe id"], in the order they were added
   recipeIds Json
   createdAt DateTime @default(now())
+  // For Browse: a line about it, and the name they chose to put on it. Both stay after it is taken down, for whoever added it.
+  about       String    @default("") @db.VarChar(200)
+  byline      String?   @db.VarChar(40)
+  // Anyone can find it while this is set. Then seenBy is "shared" too.
+  publishedAt DateTime?
+  // An admin took it down.
+  hiddenAt    DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([publishedAt])
   @@map("cookbooks")
 }
 

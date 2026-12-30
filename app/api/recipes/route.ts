@@ -19,9 +19,9 @@ const bodySchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("star"), id: z.string().min(1).max(64), on: z.boolean() }),
 ]);
 
-export const GET = withApiHandler(async () => {
-  const { user } = await requireAuth();
-  return NextResponse.json(await kitchen(user.id));
+export const GET = withApiHandler(async (request) => {
+  const { user } = await requireAuth(), book = z.string().uuid().safeParse(new URL(request.url).searchParams.get("book"));
+  return NextResponse.json(await kitchen(user, book.data));
 }, { label: "api/recipes GET" });
 
 export const POST = withApiHandler(async (request) => {
@@ -43,5 +43,5 @@ export const POST = withApiHandler(async (request) => {
     if (body.action === "remove") await removeRecipe(userId, body.id);
     else await changeRecipe(userId, body.id, body.recipe as Prisma.InputJsonValue, body.seenBy);
   }
-  return NextResponse.json({ ...await kitchen(userId), id: changed });
+  return NextResponse.json({ ...await kitchen(user), id: changed });
 }, { label: "api/recipes POST", maxBodyBytes: 100_000 });

@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
-import type { Cookbook } from "../lib/books";
+import { countText, type Cookbook } from "../lib/books";
 import { makerOf } from "../lib/recipe";
 import { atNight, BookCover, CoverPattern } from "./book-cover";
 
@@ -28,7 +28,7 @@ export function BookGrid({ books, onOpen }: { books: readonly Cookbook[]; onOpen
       <li key={b.id}><button type="button" onClick={() => onOpen(b.id)} className="group/book mx-auto block w-[7.75rem] rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-4 focus-visible:ring-offset-canvas">
         <BookCover name={b.name} cover={b.cover} lettering={b.lettering} />
         <span className="mt-2 block truncate text-sm text-text-muted">{makerOf(b)}</span>
-        <span className="block text-sm font-semibold text-text">{b.kept ? "In your kitchen" : `${b.recipeIds.length} dishes`}</span>
+        <span className="block text-sm font-semibold text-text">{b.kept ? "In your kitchen" : countText(b.recipeIds.length)}</span>
       </button></li>
     ))}</ul>
   );

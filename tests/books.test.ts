@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { COVER_IDS, IDEAS, labelSize, LETTERING_IDS, LETTERINGS, MAX_NAME, nextCover } from "../src/features/cookbook/content/covers";
-import { bookAction, fits, privateIn, withDishes } from "../src/features/cookbook/lib/books";
+import { bookAction, bylineSchema, fits, privateIn, withDishes } from "../src/features/cookbook/lib/books";
 
 test("a private dish fits only in a private cookbook", () => {
   assert.deepEqual([["me", "me"], ["shared", "me"], ["me", "shared"], ["shared", "shared"]].map(([dish, book]) => fits({ seenBy: dish as "me" }, { seenBy: book as "me" })), [true, true, false, true]);
@@ -31,4 +31,12 @@ test("longer names are written smaller, and every idea fits", () => {
 test("the lettering files are there, with their licenses", () => {
   for (const f of ["caveat", "playpen-hebrew", "fredoka", "fredoka-hebrew", "special-elite"]) assert.ok(existsSync(`public/cookbooks/fonts/${f}.woff2`), f);
   for (const f of ["caveat", "playpen-sans-hebrew", "fredoka", "special-elite"]) assert.ok(existsSync(`public/cookbooks/fonts/LICENSE-${f}.txt`), f);
+});
+test("the name on a published cookbook can't be Beseder's, or a word the app uses", () => {
+  for (const name of ["Chana", "R. Cohen", "Yael’s kitchen", "Your bubby", "חנה"]) assert.equal(bylineSchema.safeParse(name).success, true, name);
+  for (const name of ["", "  ", "Beseder", "BESEDER team", "Bese-der", "you", " You ", "sample", "x".repeat(41)]) assert.equal(bylineSchema.safeParse(name).success, false, name);
+  const publish = { action: "publish", id: "3db0d549-02cf-4e3b-b72f-851c3610c7d0", byline: "Chana", about: "", credits: [] };
+  assert.equal(bookAction.safeParse(publish).success, true);
+  assert.equal(bookAction.safeParse({ ...publish, about: "x".repeat(201) }).success, false);
+  assert.equal(bookAction.safeParse({ action: "report", id: publish.id, why: " " }).success, false);
 });

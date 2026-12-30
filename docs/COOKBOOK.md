@@ -1,6 +1,6 @@
 # The cookbook
 
-Two places: **My kitchen**, with what someone wrote, starred or put in a cookbook of theirs, and **Browse**, with what others made. For now that is Beseder's own recipes, and later what people publish. Built in small
+Two places: **My kitchen**, with what someone wrote, starred or put in a cookbook of theirs, and **Browse**, with what others made: Beseder's own cookbooks, and the ones people publish. Built in small
 steps. Each one works by itself, and nothing is built before a page needs it.
 
 ## What is saved
@@ -15,6 +15,11 @@ steps. Each one works by itself, and nothing is built before a page needs it.
 ## Rules
 
 - Everything someone can see comes from `kitchen()` in `cookbook/server/kitchen.ts`. A new way to see a recipe goes in `visible`, and nowhere else.
+- Publishing is about a cookbook, never a single recipe. A published one is `shared` too, has only its writer's own recipes in it, and shows the name they
+  chose (`byline`), never their account's. Taking it down (`publishedAt`) leaves it with whoever added it. Private, deleted, or hidden by an admin
+  (`hiddenAt`): gone for everyone. All of that is `open` in `kitchen.ts`.
+- `far` marks what comes from Browse, on a recipe and on a cookbook. Someone they share a plan with is never far.
+- Reports go to the messages on the admin page. An admin hides a cookbook from its own page.
 - Nobody changes someone else's recipe. "Make my own version" makes a new one with `basedOn`, and the original stays as it is.
 - An original that was deleted or turned private isn't named anymore. The version made from it stays.
 - A private dish is never in a cookbook other people can see.
@@ -36,6 +41,6 @@ steps. Each one works by itself, and nothing is built before a page needs it.
 
 1. **Done:** groups, `basedOn`, and a kashrus check that reads the name.
 2. **Done:** My kitchen has a row for each section, a page for a section with its groups, and search on a page of its own. Browse is there too, with only Beseder's own recipes in it so far.
-3. **Started:** Browse has cookbooks to add, by Beseder. Next, anyone can publish theirs, free only. It needs: a third `seenBy` for everyone, pages of results from the database instead of all at once (so title, course and
-   kind become columns), Report, and hiding for admins.
+3. **Done:** Browse, free only. Anyone can publish a cookbook. It shows the newest 60 at once (`MAX_BROWSE`). Before there are more than that, it needs
+   pages of results from the database, so title, course and kind become columns.
 4. Selling. It needs: prices, purchases, payouts to chefs, refunds and terms. Someone who bought a cookbook sees its recipes through `visible`.
