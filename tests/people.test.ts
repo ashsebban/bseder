@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { allTags, blank, cardSchema, comingText, directory, find, givenTags, groupsOf, named, partyOf, rowTag, savedSchema, setParty, splitHome, tagsOf, visitNote, whichOne, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
-import { backOf, choices, householdName, isRelative, isTogether, wordFor, type Kind } from "../src/features/people/lib/relations";
+import { backOf, choices, householdName, isRelative, isTogether, kindSchema, wordFor, type Gender, type Kind } from "../src/features/people/lib/relations";
+import { about, guesses, YOU } from "../src/features/people/lib/guesses";
 import { GIVEN_TAGS, isGiven, ownTags, spelled, TAG_IDEAS } from "../src/features/people/lib/tags";
 import { addPlan, changedIds, mergePlans } from "../src/features/shabbos/lib/merge-plan";
 import { headcount, mealsFor, planSchema, theirs } from "../src/features/shabbos/lib/plan";
@@ -26,7 +27,7 @@ test("what is written about someone cannot enter a shared plan, only their name 
 
 test("guest details saved before People still open", () => {
   const { tags: _tags, ...old } = blank("g", "Rivky");
-  assert.deepEqual(savedSchema.parse(old), { ...old, tags: [], family: "", relations: [], toYou: "", gender: "", chavrusas: [], also: [], removed: "" });
+  assert.deepEqual(savedSchema.parse(old), { ...old, tags: [], family: "", relations: [], toYou: "", gender: "", apart: [], chavrusas: [], also: [], removed: "" });
 });
 
 test("chavrusas and guests are in People without being added", () => {
@@ -144,7 +145,7 @@ test("inviting a family brings who lives with them, and never a brother", () => 
 
 test("a relation reads right from both sides", () => {
   assert.deepEqual([backOf("child"), backOf("sibling"), backOf("uncle"), backOf("grandchild")], ["parent", "sibling", "nephew", "grandparent"]);
-  for (const kind of ["spouse", "child", "parent", "sibling", "grandparent", "grandchild", "uncle", "nephew", "cousin", "inlaw"] as Kind[]) assert.equal(backOf(backOf(kind)), kind);
+  for (const kind of kindSchema.options) assert.equal(backOf(backOf(kind)), kind);
   assert.deepEqual([wordFor("sibling", "m"), wordFor("sibling", "f"), wordFor("sibling", "")], ["Brother", "Sister", "Sibling"]);
   assert.deepEqual((["spouse", "child", "sibling", "parent"] as Kind[]).map(isTogether), [true, true, false, false]);
   const words = (of: Parameters<typeof choices>[0]) => choices(of).first.map(c => c.word);
@@ -160,6 +161,41 @@ test("a household is called what people call it", () => {
 test("my brother is tagged Brother, and is found under Family", () => {
   const [aaron] = list({ cards: [saved("b", "Aaron", { toYou: "sibling", gender: "m", tags: ["Family", "Neighbor"] })] });
   assert.deepEqual([rowTag(aaron!), tagsOf(aaron!), groupsOf(aaron!), isRelative("Brother"), isRelative("Friend")], ["Brother", ["Brother", "Neighbor"], ["Family", "Neighbor"], true, false]);
+});
+
+/** People from who is what to whom: [of, who, kind], with "" for you. */
+function family(genders: Record<string, Gender>, ...ties: [string, string, Kind][]) {
+  const cards = Object.entries(genders).map(([id, gender]) => saved(id, id, { gender, toYou: ties.find(t => !t[0] && t[1] === id)?.[2] ?? "",
+    relations: ties.flatMap(([of, who, kind]) => of === id ? [{ id: who, kind }] : of && who === id ? [{ id: of, kind: backOf(kind) }] : []) }));
+  return list({ cards });
+}
+const said = (people: Person[], ids?: string[]) => (ids ? about(guesses(people), ids) : guesses(people)).map(g => `${g.who} is ${g.of || "my"} ${g.kind}${g.or ? ` or ${g.or}` : ""}`).sort();
+
+test("my brother's mother is my mother, and his wife my sister-in-law", () => {
+  assert.deepEqual(said(family({ Aaron: "m", Julia: "f", Ella: "f" }, ["", "Aaron", "sibling"], ["Aaron", "Julia", "parent"], ["Aaron", "Ella", "spouse"])), ["Ella is my siblinginlaw", "Julia is my parent"]);
+});
+
+test("with two fathers nothing is guessed: it asks, and once one is known the other is a stepfather", () => {
+  const known: [string, string, Kind][] = [["", "Aaron", "sibling"], ["Aaron", "Cyril", "parent"], ["Aaron", "Brad", "parent"]], who = { Aaron: "m", Cyril: "m", Brad: "m" } as const;
+  assert.deepEqual(said(family(who, ...known)), ["Brad is my parent or stepparent", "Cyril is my parent or stepparent"]);
+  assert.deepEqual(said(family(who, ...known, ["", "Cyril", "parent"])), ["Brad is my stepparent"]);
+});
+
+test("a second husband is a stepfather, and grandparents don't make anyone one", () => {
+  assert.deepEqual(said(family({ Julia: "f", Cyril: "m", Brad: "m" }, ["", "Julia", "parent"], ["", "Cyril", "parent"], ["Julia", "Brad", "spouse"])), ["Brad is my stepparent"]);
+  assert.ok(said(family({ Dad: "m", Mom: "f", Bubby: "f" }, ["", "Dad", "parent"], ["Dad", "Bubby", "parent"], ["Dad", "Mom", "spouse"])).includes("Mom is my parent"));
+});
+
+test("between others only close family is suggested, once, from the side of whose card it is", () => {
+  const people = family({ Aaron: "m", Ella: "f", Moshe: "m", Zev: "m", Benny: "m" }, ["Aaron", "Ella", "spouse"], ["Aaron", "Moshe", "child"], ["Aaron", "Benny", "sibling"], ["Moshe", "Zev", "sibling"]);
+  assert.deepEqual(said(people), ["Moshe is Ella child", "Zev is Aaron child"]);
+  assert.deepEqual(said(people, ["Moshe"]), ["Ella is Moshe parent", "Zev is Aaron child"]);
+});
+
+test("a suggestion turned down isn't made again, and strangers are nothing to each other", () => {
+  const people = family({ Aaron: "m", Julia: "f" }, ["", "Aaron", "sibling"], ["Aaron", "Julia", "parent"]);
+  assert.deepEqual(said(people.map(p => p.id === "Julia" ? { ...p, apart: ["you"] } : p)), []);
+  assert.deepEqual(guesses(family({ Sam: "m", Avi: "m" }, ["", "Sam", "cousin"])).filter(g => g.of === YOU), []);
 });
 
 test("a later Shabbos says which", () => {

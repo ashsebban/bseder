@@ -173,7 +173,7 @@ test("removing someone clears what was written, old meals don't bring them back,
   const { page, user } = await signedIn("Asher");
   await db.shabbosPlan.create({ data: { userId: user.id, endsOn: "2026-12-05", data: { meals: [{ id: "night-0", guests: [{ id: "old", name: "Sam Gold" }], dishes: [] }], shopping: [] } } });
   await call(page, "/api/people", { action: "save", card: card("old", "Sam Gold", { notes: "Private words" }) });
-  await call(page, "/api/people", { action: "relate", of: "old", who: { id: "w", name: "Shira Gold" }, kind: "spouse", gender: "f", together: true });
+  await call(page, "/api/people", { action: "relate", ties: [{ of: "old", who: { id: "w", name: "Shira Gold" }, kind: "spouse", gender: "f", together: true }] });
   await call(page, "/api/people", { action: "kids", id: "old", count: 2 });
   await page.goto(BASE + "/people?who=old&edit=1");
   await page.getByRole("button", { name: "Remove from People" }).click();
@@ -203,8 +203,11 @@ test("a brother with a wife and three kids: inviting his family isn't inviting h
   await page.getByRole("button", { name: "Brother", exact: true }).click();
   await page.getByText("Benny is only invited by name").waitFor();
   await page.getByRole("button", { name: "Save", exact: true }).click();
+  // Aaron is my brother and Benny is his, so Benny is mine.
+  await page.getByRole("dialog").getByRole("button", { name: "Benny Gold Your brother", pressed: true }).waitFor();
+  await page.getByRole("button", { name: "Yes, add" }).click();
   await page.getByRole("region", { name: "Related, invited separately" }).getByText("Benny Gold").waitFor();
-  const relate = (of, id, name, kind, gender, together) => call(page, "/api/people", { action: "relate", of, who: { id, name }, kind, gender, together });
+  const relate = (of, id, name, kind, gender, together) => call(page, "/api/people", { action: "relate", ties: [{ of, who: { id, name }, kind, gender, together }] });
   assert.equal((await call(page, "/api/people", { action: "kids", id: "a", count: 3 })).body.families[0].size, 4);
   assert.equal((await relate("a", "s", "Sarah Gold", "spouse", "f", true)).body.families[0].size, 5);
   const { body } = await relate("a", "m", "Moshe Gold", "child", "m", true);
@@ -256,4 +259,30 @@ test("what you write is yours alone, even from the person it's about and from wh
   const stranger = await (await browser.newContext({ ignoreHTTPSErrors: true })).newPage();
   await stranger.goto(BASE + "/auth/sign-in");
   assert.equal(await stranger.evaluate(async () => (await fetch("/api/people")).status), 401);
+});
+
+test("my brother's parents are mine, and with two fathers it asks which is which", { timeout: 120000 }, async () => {
+  const { page } = await signedIn("Asher");
+  for (const [id, name] of [["a", "Aaron"], ["j", "Julia"], ["c", "Cyril"], ["b", "Brad"], ["e", "Ella"]]) await call(page, "/api/people", { action: "save", card: card(id, name) });
+  const tie = (id, name, kind, gender, together = false, of = "a") => ({ ...(of ? { of } : {}), who: { id, name }, kind, gender, together });
+  const all = [tie("a", "Aaron", "sibling", "m", false, ""), tie("j", "Julia", "parent", "f"), tie("c", "Cyril", "parent", "m"), tie("b", "Brad", "parent", "m"), tie("e", "Ella", "spouse", "f", true)];
+  assert.equal((await call(page, "/api/people", { action: "relate", ties: [...all, tie("x", "Someone", "spouse", "f")] })).status, 409);
+  assert.equal((await people(page)).some(p => p.relations.length || p.toYou), false, "all of it or none of it");
+  assert.equal((await call(page, "/api/people", { action: "relate", ties: all })).status, 200);
+
+  await page.goto(BASE + "/people?who=j");
+  await page.getByRole("button", { name: "To you Mother?" }).waitFor();
+  await page.goto(BASE + "/people?who=a");
+  await page.getByRole("button", { name: /^Fill in the rest/ }).click();
+  const sheet = page.getByRole("dialog");
+  await sheet.getByRole("button", { name: "Julia Your mother", pressed: true }).waitFor();
+  await sheet.getByRole("button", { name: "Ella Your sister-in-law", pressed: true }).click();
+  await sheet.getByRole("group", { name: "What is Cyril?" }).getByRole("button", { name: "Father", exact: true }).click();
+  await sheet.getByRole("group", { name: "What is Brad?" }).getByRole("button", { name: "Stepfather" }).click();
+  await sheet.getByRole("button", { name: "Yes, add 3" }).click();
+  await sheet.waitFor({ state: "hidden" });
+  assert.equal(await page.getByRole("button", { name: /^Fill in the rest/ }).count(), 0, "unticked isn't suggested again");
+  const found = await people(page);
+  assert.deepEqual(found.map(p => [p.name, p.toYou, p.gender]), [["Aaron", "sibling", "m"], ["Brad", "stepparent", "m"], ["Cyril", "parent", "m"], ["Ella", "", "f"], ["Julia", "parent", "f"]]);
+  assert.ok(found.find(p => p.name === "Ella").family, "and she still comes with Aaron");
 });

@@ -59,7 +59,8 @@ Every page follows these, so that learning one teaches you the rest.
   only ever shown to the one who wrote it, and says so.
 - Family is two things, kept apart. A household (`Family`) comes together: the people with cards and one number for everyone, so children need no card.
   A relation (`people/lib/relations.ts`) says who someone is, to you or to someone else, and reads right from both cards. A brother is a relation and never
-  comes along because of it. Guests are chosen by household: one row brings everyone, and under it is who of them is coming.
+  comes along because of it. What follows from it (my brother's mother is my mother) comes from `people/lib/guesses.ts`, and is offered in `GuessSheet`,
+  ticked and never saved without a tap. Where it could be a stepparent, it asks. Guests are chosen by household: one row brings everyone, and under it is who of them is coming.
 - A person looks the same on every page: `Face`, with the picture and name from their card. Only your own picture, and accounts in Admin, use `Avatar`.
   Everyone keeps one color, from their name. How many come with them is the small number on the face.
 - Choosing people is always `PeoplePicker`, the same sheet on every page, opened from a + in a dashed circle. Never a box on the page to type a name in.

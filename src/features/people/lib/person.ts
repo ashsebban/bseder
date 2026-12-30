@@ -32,6 +32,8 @@ export const savedSchema = cardSchema.extend({
   relations: z.array(relationSchema).max(MAX_RELATIONS).default([]),
   /** What they are to the one whose list this is: "sibling" for my brother. */
   toYou: z.union([z.literal(""), kindSchema]).default(""),
+  /** Who they are not related to after all, so it isn't suggested again. "you" is the one whose list this is. */
+  apart: z.array(z.string().max(64)).max(200).default([]),
   /** Known from a word like "brother", and used only to choose such words. */
   gender: genderSchema.default(""),
   /** What connects the app to this person: their chavrusas, and sharing a plan. */
@@ -52,6 +54,7 @@ export interface Person extends Card {
   relations: Relation[];
   toYou: Kind | "";
   gender: Gender;
+  apart: string[];
   also: string[];
   learning: Learning[];
   /** Their picture in the app, for someone who joined a chavrusa. */
@@ -74,7 +77,7 @@ export interface Directory { people: Person[]; families: Family[] }
 
 export const blank = (id: string, name: string): Card => ({ id, name, phone: "", address: "", allergies: "", status: "", relationships: "", notes: "", visited: "", photo: "", tags: [] });
 /** Someone with nothing known about them but a name. */
-export const stranger = (id: string, name: string): Person => ({ ...blank(id, name), family: "", relations: [], toYou: "", gender: "", also: [], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" });
+export const stranger = (id: string, name: string): Person => ({ ...blank(id, name), family: "", relations: [], toYou: "", gender: "", apart: [], also: [], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" });
 /** Only the parts someone writes, for sending. */
 export const cardOf = (p: Card): Card => ({ id: p.id, name: p.name, phone: p.phone, address: p.address, allergies: p.allergies, status: p.status, relationships: p.relationships, notes: p.notes, visited: p.visited, photo: p.photo, tags: p.tags });
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
@@ -93,7 +96,7 @@ interface Pieces {
  * the name, so it goes with the one person who has it.
  */
 export function directory({ cards, learning, sharing = [], plans, today }: Pieces): Person[] {
-  const all = cards.map(c => ({ person: { ...cardOf(c), family: c.family, relations: c.relations, toYou: c.toYou, gender: c.gender, also: [...c.also], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" } as Person, links: new Set(c.chavrusas), account: null as string | null, removed: c.removed }));
+  const all = cards.map(c => ({ person: { ...cardOf(c), family: c.family, relations: c.relations, toYou: c.toYou, gender: c.gender, apart: c.apart, also: [...c.also], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" } as Person, links: new Set(c.chavrusas), account: null as string | null, removed: c.removed }));
   type Entry = typeof all[number];
   const start = (id: string, name: string) => { const e: Entry = { person: stranger(id, name), links: new Set(), account: null, removed: "" }; all.push(e); return e; };
   const linked = (id: string) => all.find(e => e.links.has(id));
@@ -191,7 +194,7 @@ export function named(people: readonly Person[], name: string): Person | undefin
 }
 export const membersOf = (people: readonly Person[], family: Family) => people.filter(p => p.family === family.id);
 /** Whose child is in the same household is one of the kids, whatever their age. */
-export const splitHome = (members: readonly Person[]) => { const isKid = (p: Person) => p.relations.some(r => r.kind === "parent" && members.some(m => m.id === r.id)); return { adults: members.filter(m => !isKid(m)), named: members.filter(isKid) }; };
+export const splitHome = (members: readonly Person[]) => { const isKid = (p: Person) => p.relations.some(r => (r.kind === "parent" || r.kind === "stepparent") && members.some(m => m.id === r.id)); return { adults: members.filter(m => !isKid(m)), named: members.filter(isKid) }; };
 /** The ones in a family who don't have a card, such as children. Giving someone a card takes one of these places. */
 export const unnamed = (family: Family, members: number) => Math.max(0, family.size - members);
 
