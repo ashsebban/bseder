@@ -24,7 +24,7 @@ export function Swipe({ actions, children }: { actions: readonly SwipeAction[]; 
     // As wide as the card, so it slides away under the card's own edge.
     <div ref={box} onScroll={onScroll} className="no-scrollbar -mx-4 flex min-w-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain">
       <div className="flex w-full shrink-0 snap-start px-4" onClickCapture={e => { if (isOpen) { e.preventDefault(); e.stopPropagation(); close(); } }}>{children}</div>
-      <div inert={!isOpen} className="flex shrink-0 snap-end">
+      <div inert={!isOpen} aria-hidden={!isOpen} className="flex shrink-0 snap-end">
         {actions.map(({ label, icon: Icon, onClick, href, isDanger }) => {
           const look = cn("flex w-[76px] flex-col items-center justify-center gap-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand active:opacity-70", isDanger ? "bg-destructive text-onDestructive" : "border-s border-line/50 bg-brand-soft text-text"), inside = <><Icon className="h-5 w-5" aria-hidden="true" />{label}</>;
           return href ? <a key={label} href={href} onClick={close} className={look}>{inside}</a> : <button key={label} type="button" onClick={() => { close(); onClick?.(); }} className={look}>{inside}</button>;
