@@ -288,7 +288,7 @@ test("a new cookbook starts empty and is filled by choosing dishes", { timeout: 
   await page.getByRole("button", { name: "In Things to try" }).waitFor();
   await page.goto(BASE + "/cookbook");
   await page.getByRole("button", { name: /^Beseder Basics \d+ dishes/ }).waitFor();
-  assert.equal(await page.getByRole("region", { name: "Sides" }).locator("h3").first().textContent(), "Lemon rice");
+  assert.equal(await page.getByRole("region", { name: "Mains" }).locator("h3").first().textContent(), "Lemon rice", "a new recipe starts as a main");
   await find(page, "parsnip");
   await page.getByRole("button", { name: /^Friday Night Chicken Soup/ }).waitFor();
   await page.getByRole("button", { name: "Back to the cookbook" }).click();
