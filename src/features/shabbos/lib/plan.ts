@@ -13,7 +13,7 @@ export const planSchema = z.object({
   meals: z.array(z.object({
     /** From mealsFor below, e.g. "night-0". */
     id: z.string().regex(/^[a-z]+-\d{1,2}$/),
-    guests: z.array(z.object({ id, name: text })).max(60),
+    guests: z.array(z.object({ id, name: text, /** How many more come with them, such as children. */ others: z.number().int().min(1).max(30).optional() })).max(60),
     dishes: z.array(dish).max(40),
   })).max(20),
   shopping: z.array(shoppingItem).max(150),
@@ -34,6 +34,10 @@ export type PlanMeal = ShabbosPlan["meals"][number];
 
 export const EMPTY_PLAN: ShabbosPlan = { meals: [], shopping: [] };
 export const isPlanKey = (value: unknown): value is string => value === SHOPPING || typeof value === "string" && /^20\d\d-[01]\d-[0-3]\d$/.test(value);
+
+export type Invited = PlanMeal["guests"][number];
+/** Everyone coming, with the ones who have no name on the list. */
+export const headcount = (guests: readonly Pick<Invited, "others">[]) => guests.reduce((sum, g) => sum + 1 + (g.others ?? 0), 0);
 
 export interface Meal { id: string; label: string; /** What is served, in order. */ courses: string[] }
 const NIGHT = ["Challah", "Fish", "Soup", "Main", "Sides", "Dessert"];

@@ -1,0 +1,118 @@
+// Browser test: the directory of people. Chavrusas and guests are in it by themselves, families are counted, and nobody else sees it.
+// Setup steps are at the top of auth.test.mjs.
+import { test, before, after, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import bcrypt from "bcryptjs";
+import { chromium } from "playwright";
+import { BASE, startApp } from "./harness.mjs";
+
+const PASSWORD = "first-password-123";
+let app, db, browser;
+before(async () => { app = await startApp(); db = app.db; browser = await chromium.launch(); });
+after(async () => { await browser?.close(); await app?.stop(); });
+beforeEach(async () => {
+  await db.authRateBucket.deleteMany({});
+  await db.assignment.deleteMany({});
+  await db.goal.deleteMany({});
+  await db.user.deleteMany({});
+});
+async function signedIn(name) {
+  const user = await db.user.create({ data: { email: name.toLowerCase() + "@example.test", displayName: name, passwordHash: await bcrypt.hash(PASSWORD, 12), onboardingComplete: true } });
+  await db.userPreferences.create({ data: { userId: user.id, gender: "male", locationKey: "new-york" } });
+  const page = await (await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 }, timezoneId: "America/New_York" })).newPage();
+  await page.goto(BASE + "/auth/sign-in");
+  await page.fill('input[type="email"]', user.email);
+  await page.fill('input[type="password"]', PASSWORD);
+  await page.click('button[type="submit"]');
+  await page.waitForURL(/\/planner/, { timeout: 15000 });
+  return { user, page };
+}
+const call = (page, path, body) => page.evaluate(async ([path, body]) => { const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}); return { status: r.status, body: await r.json() }; }, [path, body]);
+const people = async page => (await call(page, "/api/people")).body.people;
+const slots = [0, 1, 2, 3, 4, 5, 6].map(day => ({ day, time: "20:00" }));
+const details = { partnerName: "John Doe", subject: "Makkos", unit: "amud", perSession: 2, total: 46, already: 0, slots, minutes: 45 };
+const card = (id, name, more = {}) => ({ id, name, phone: "", allergies: "", status: "", relationships: "", notes: "", visited: "", photo: "", tags: [], ...more });
+
+test("a chavrusa comes for Shabbos with his wife and three kids", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn("Asher");
+  assert.equal((await call(page, "/api/chavrusas", { action: "create", zone: "America/New_York", details })).status, 200);
+  await page.goto(BASE + "/people");
+  await page.getByRole("button", { name: /^John Doe Learning Makkos/ }).click();
+  await page.getByRole("button", { name: "Edit John Doe" }).click();
+  await page.getByLabel("Allergies", { exact: true }).fill("Sesame");
+  await page.getByRole("button", { name: "Neighbor", exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  await page.getByRole("button", { name: "Add their family" }).click();
+  for (let i = 0; i < 3; i += 1) await page.getByRole("button", { name: "One more" }).click();
+  await page.getByLabel("Add someone to the family").fill("Jane Doe");
+  await page.getByRole("button", { name: "Add Jane Doe as someone new" }).click();
+  await page.getByText("2 by name, and 3 more such as children").waitFor();
+  await page.getByRole("button", { name: "Save family" }).click();
+  await page.getByText("5 people").waitFor();
+  await page.getByRole("button", { name: "Add to meal" }).click();
+  await page.getByRole("button", { name: "Add 5 people" }).click();
+  await page.getByText(/That makes 5 guests/).waitFor();
+  await page.getByRole("link", { name: "See the meal" }).click();
+  await page.getByRole("button", { name: /^Friday night 5 guests/ }).waitFor();
+  await page.getByRole("button", { name: "John Doe and 3 more, has allergies" }).waitFor();
+
+  const plan = JSON.stringify((await db.shabbosPlan.findFirstOrThrow({ where: { userId: user.id, endsOn: { lt: "9" } } })).data);
+  assert.ok(plan.includes("John Doe") && !plan.includes("Sesame") && !plan.includes("Neighbor"), "the plan has names and a number, nothing private");
+  assert.deepEqual((await people(page)).map(p => [p.name, p.learning.length, !!p.coming]), [["Jane Doe", 0, true], ["John Doe", 1, true]]);
+});
+
+test("a Shabbos guest becomes a chavrusa on the same card", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn("Asher");
+  await db.shabbosPlan.create({ data: { userId: user.id, endsOn: "2026-12-05", data: { meals: [{ id: "night-0", guests: [{ id: "old", name: "Sam Gold" }], dishes: [] }], shopping: [] } } });
+  await page.goto(BASE + "/people");
+  await page.getByRole("button", { name: /^Sam Gold Last came Dec 5/ }).click();
+  await page.getByRole("button", { name: "Learn", exact: true }).click();
+  await page.waitForURL(/\/chavrusas/);
+  await page.getByLabel("Learning with").waitFor();
+  assert.equal(await page.getByLabel("Learning with").inputValue(), "Sam Gold");
+  await page.getByRole("button", { name: "Sun", exact: true }).click();
+  await page.getByRole("button", { name: "Set it up" }).click();
+  await page.getByRole("button", { name: /^Sam Gold/ }).click();
+  await page.getByRole("link", { name: "Sam Gold in People" }).click();
+  await page.getByText("Chavrusa", { exact: true }).waitFor();
+  await page.getByText("Shabbos guest", { exact: true }).waitFor();
+  assert.equal((await people(page)).length, 1);
+});
+
+test("removing someone clears what was written, old meals don't bring them back, and Undo does", { timeout: 90000 }, async () => {
+  const { page, user } = await signedIn("Asher");
+  await db.shabbosPlan.create({ data: { userId: user.id, endsOn: "2026-12-05", data: { meals: [{ id: "night-0", guests: [{ id: "old", name: "Sam Gold" }], dishes: [] }], shopping: [] } } });
+  await call(page, "/api/people", { action: "save", card: card("old", "Sam Gold", { notes: "Private words" }) });
+  await call(page, "/api/people", { action: "family", family: { id: "f", name: "Gold family", size: 4 }, members: [{ id: "old", name: "Sam Gold" }] });
+  await page.goto(BASE + "/people?who=old&edit=1");
+  await page.getByRole("button", { name: "Remove from People" }).click();
+  await page.getByRole("button", { name: "Yes, remove" }).click();
+  await page.getByText("Everyone in your life, in one place").waitFor();
+  assert.equal(JSON.stringify(await db.person.findMany({ where: { userId: user.id } })).includes("Private words"), false);
+  assert.equal(await db.family.count({ where: { userId: user.id } }), 0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByRole("button", { name: /^Sam Gold Gold family, 4/ }).waitFor();
+  assert.equal((await people(page))[0].notes, "Private words");
+});
+
+test("what you write is yours alone, even from the person it's about and from whoever shares your plan", { timeout: 120000 }, async () => {
+  const asher = await signedIn("Asher"), rivky = await signedIn("Rivky"), dovid = await signedIn("Dovid");
+  await db.shabbosShare.create({ data: { ownerId: asher.user.id, memberId: rivky.user.id } });
+  await call(asher.page, "/api/chavrusas", { action: "create", zone: "America/New_York", details: { ...details, partnerName: "Dovid" } });
+  const { id } = await db.chavrusa.findFirstOrThrow({});
+  await db.chavrusa.update({ where: { id }, data: { partnerId: dovid.user.id, partnerZone: "America/New_York" } });
+  const [him] = await people(asher.page);
+  assert.deepEqual([him.name, him.joined], ["Dovid", true]);
+  assert.equal((await call(asher.page, "/api/people", { action: "save", card: card(him.id, "Dovid", { notes: "Private words" }) })).status, 200);
+  for (const other of [rivky, dovid]) assert.equal(JSON.stringify(await people(other.page)).includes("Private words"), false);
+  assert.equal((await people(dovid.page))[0].name, "Asher");
+  // The same id in someone else's hands is only ever their own card.
+  await call(dovid.page, "/api/people", { action: "remove", id: him.id });
+  await call(dovid.page, "/api/people", { action: "save", card: card(him.id, "Mine") });
+  assert.equal((await people(asher.page))[0].notes, "Private words");
+  assert.equal(JSON.stringify(await people(asher.page)).includes(dovid.user.id), false, "account ids stay on the server");
+  assert.equal((await call(asher.page, "/api/people", { action: "save", card: { ...card("x", "X"), photo: "https://example.com/a.jpg" } })).status, 400);
+  const stranger = await (await browser.newContext({ ignoreHTTPSErrors: true })).newPage();
+  await stranger.goto(BASE + "/auth/sign-in");
+  assert.equal(await stranger.evaluate(async () => (await fetch("/api/people")).status), 401);
+});

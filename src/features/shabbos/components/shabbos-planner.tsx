@@ -9,7 +9,7 @@ import { AddBox, AddLine, TickList } from "@/components/ui/tick-list";
 import { useUndo } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { editingProps } from "../lib/people";
-import { byCourse, copyFrom, hasFood, mealIn, putBack, withMeal, type Dish, type Meal, type PlanItem, type PlanMeal, type ShabbosPlan } from "../lib/plan";
+import { byCourse, copyFrom, hasFood, headcount, mealIn, putBack, withMeal, type Dish, type Meal, type PlanItem, type PlanMeal, type ShabbosPlan } from "../lib/plan";
 import type { useShabbosPlan } from "../lib/use-shabbos-plan";
 import { MealGuests } from "./meal-guests";
 import { PersonDot } from "./share-plan";
@@ -84,7 +84,7 @@ function Meals({ plan, meals, update, people, fresh, setHere }: PartProps & Pick
               <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : meal.id)} className={cn("flex min-h-16 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition-colors duration-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none", isFresh && "bg-info/15")}>
                 <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand"><Icon className="h-5 w-5" /></span>
                 <span className="min-w-0 flex-1"><span className="block text-base font-bold text-text">{meal.label}</span>
-                  <span className="block truncate text-sm font-normal text-text-muted">{[now.guests.length > 0 && count(now.guests.length, "guest"), now.dishes.length > 0 && (isOpen ? count(now.dishes.length, "dish", "dishes") : names)].filter(Boolean).join(" · ") || "Nothing planned yet"}</span></span>
+                  <span className="block truncate text-sm font-normal text-text-muted">{[now.guests.length > 0 && count(headcount(now.guests), "guest"), now.dishes.length > 0 && (isOpen ? count(now.dishes.length, "dish", "dishes") : names)].filter(Boolean).join(" · ") || "Nothing planned yet"}</span></span>
                 {others.map(p => <PersonDot key={p.id} person={p} />)}
                 <ChevronDown className={cn("h-5 w-5 shrink-0 text-text-muted transition-transform motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden="true" />
               </button>
@@ -104,8 +104,7 @@ function OpenMeal({ plan, meal, now, fresh, onChange, onRemove }: { plan: Shabbo
   const isFull = now.dishes.length >= 40;
   return (
     <div className="space-y-4 px-4 pb-4">
-      <MealGuests plan={plan} guests={now.guests} fresh={fresh}
-        onAdd={guest => onChange({ ...now, guests: [...now.guests, guest] })}
+      <MealGuests mealId={meal.id} guests={now.guests} fresh={fresh} onChange={guests => onChange({ ...now, guests })}
         onRemove={id => onRemove("guests", id)} />
       <div>
         <h3 className="text-sm font-semibold text-text-muted">Menu</h3>

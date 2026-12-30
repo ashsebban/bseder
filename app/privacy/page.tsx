@@ -5,7 +5,7 @@ import { PublicPage } from "@/components/layout/public-page";
 
 // Keep this true. When the app starts keeping something new, or sending it somewhere new, change
 // this page and its date in the same pull request.
-const UPDATED = "December 29, 2026";
+const UPDATED = "December 30, 2026";
 
 export const metadata: Metadata = { title: "Privacy · Beseder", description: "What Beseder keeps, who it is shared with, and how to delete it." };
 
@@ -25,9 +25,10 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Your account:</strong> name, email, and profile picture if you sign in with Google. Passwords are scrambled so that we can’t read them.</li>
           <li><strong>Your planner:</strong> goals, history, schedule and settings, including whether you chose man or woman, your minhagim, and your calendar location if you save one.</li>
-          <li><strong>Shabbos plans and shopping:</strong> menus, things to do, your shopping list and what you bought before, and any guests’ names and notes you type. If you share your plan, the people you invite see and change it, and see your name and picture. While you have it open they also see that you’re there and which part you’re changing; that isn’t saved. Your goals, calendar and notes aren’t shared.</li>
+          <li><strong>Shabbos plans and shopping:</strong> menus, things to do, your shopping list and what you bought before, and your guests’ names and how many are coming. If you share your plan, the people you invite see and change it, and see your name and picture. While you have it open they also see that you’re there and which part you’re changing; that isn’t saved. Your goals, calendar and notes aren’t shared.</li>
           <li><strong>Recipes:</strong> the ones you write. The people you share your Shabbos plan with can see them and your mini cookbooks, except the ones you mark private. Only you can change them. Stars show how many people starred a dish, not who.</li>
           <li><strong>Chavrusas:</strong> the name you give your chavrusa, what you learn, when you meet and how much you learned. If they join, you both see and change that, and see each other’s name and picture. Nothing else is shared. If one of you leaves, the other keeps the record.</li>
+          <li><strong>People:</strong> the cards you keep about people you know, such as a phone number, a photo, allergies, family, tags and notes. Only you can see them. The person isn’t told, and the people you share a plan with don’t see them. They go when you remove them or delete your account.</li>
           <li><strong>Basic records:</strong> when you signed up, signed in and last used Beseder, how you heard about us if you told us, and scrambled codes that limit repeated sign-in attempts.</li>
           <li><strong>Counts:</strong> how many people used Beseder each day, how often each part of it was asked for, how big the answers were, and what broke. These are totals, without who. We keep them ourselves, and the Mikvahs page isn’t in them.</li>
           <li><strong>Messages you send us:</strong> what you write and the email you give, until we’ve dealt with it and delete it.</li>
