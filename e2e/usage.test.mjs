@@ -44,7 +44,7 @@ test("an admin sees calls, people and sizes; each person counts once a day", { t
   await part("App calls").getByText("Daily quote").waitFor();
   // No keys in this test, so nothing may look as if it's working.
   await part("Outside services").getByText("Nobody can reset a forgotten password.").waitFor();
-  assert.equal(await part("Outside services").getByText("free today").count(), 0);
+  assert.equal(await part("Outside services").getByText(/of (2,000|10,000|100) free/).count(), 1); // the weather, which needs no key
   const people = part("Database").getByRole("listitem").filter({ hasText: /^People/ });
   if (!(await people.count())) await part("Database").getByRole("button", { name: /^Show all/ }).click();
   await people.getByText("2 rows").waitFor();
