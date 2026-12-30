@@ -88,7 +88,7 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
         <div className="space-y-5 px-2 py-8 text-center">
           <div className="flex justify-center -space-x-3">{["Dovid Katz", "Miriam Levy", "Sam Gold"].map(name => <span key={name} className="rounded-full border-2 border-canvas"><Face person={{ name }} size="lg" /></span>)}</div>
           <div className="space-y-2"><h2 className="text-2xl font-bold text-text">Everyone in your life, in one place</h2>
-            <p className="mx-auto max-w-sm text-base text-text-muted">Chavrusas, Shabbos guests and whoever you share a plan with show up here by themselves. Add anyone else, and keep their allergies, family and notes. Only you see it.</p></div>
+            <p className="mx-auto max-w-sm text-base text-text-muted">Chavrusas, guests, hosts and whoever you share a plan with show up here by themselves. Add anyone else, and keep their allergies, family and notes. Only you see it.</p></div>
           <Button className="w-full max-w-xs" onClick={() => setAdding(true)}>Add someone</Button>
         </div>
       ) : <>

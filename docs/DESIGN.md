@@ -62,11 +62,13 @@ Every page follows these, so that learning one teaches you the rest.
 - Choosing people is always `PeoplePicker`, the same sheet on every page, opened from a + in a dashed circle. Never a box on the page to type a name in.
   When it is for several, tapping puts someone on or takes them off right away, and Done only closes it.
 - A person in a list is one `PersonRow`: face and name, with nothing under the name. In People, one quiet `Tag` says who they are to you, such as
-  Chavrusa or Regular guest. What they are doing this week is on their card. The exceptions are allergies when choosing guests, and two people with one name
+  Chavrusa, Super guest or Super host (three times or more). What they are doing this week is on their card. The exceptions are allergies when choosing guests, and two people with one name
   (`whichOne`). The line under a row starts at the name.
+- A meal is at home or at someone's house (`host` on the meal). At home it has guests and a menu by course. Out, it has whose house, how to walk there, and
+  what to bring. The dishes are the same list either way, so changing where never loses them.
 - What you can do with a person or a recipe is one row of up to four `IconLinks` with `tiles`, with at most one filled button above it.
 - Tags are in `people/lib/tags.ts`, each with an icon in `tag-icon.tsx`. Show one with `Tag`, and choose them with `Tags`. There are few on
-  purpose: how someone knows them, and what a host has to know (`HOST_TAGS`, shown when planning a meal). Add one only if most people would use it. Some are given by the app
+  purpose: how someone knows them, and what a host has to know (`VISIT_TAGS`, shown when planning a meal). Add one only if most people would use it. Some are given by the app
   (`GIVEN_TAGS`), such as Chavrusa, and nobody can add or remove those by hand.
 - Icons for people: `ContactRound` is People, `UserPlus` adds a person to something, `Share` sends an invite, `Users` is a group or something
   shared, and `BookOpen` is learning. An invite that was just made is `InviteLink`.

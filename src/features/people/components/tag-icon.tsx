@@ -1,8 +1,8 @@
-import { BedDouble, BookOpen, BookText, Briefcase, CalendarHeart, Flame, House, Landmark, Leaf, Repeat2, Smile, Tag as TagShape, Users, WheatOff, type LucideIcon } from "lucide-react";
+import { BedDouble, BookOpen, BookText, Briefcase, CalendarHeart, DoorOpen, Flame, House, Landmark, Leaf, Smile, Star, Tag as TagShape, Users, WheatOff, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const ICONS: Record<string, LucideIcon> = {
-  "Shares your plan": CalendarHeart, Chavrusa: BookOpen, "Regular guest": Repeat2, "Shabbos guest": Flame, "Past chavrusa": BookText,
+  "Shares your plan": CalendarHeart, Chavrusa: BookOpen, "Super host": DoorOpen, "Super guest": Star, Host: DoorOpen, Guest: Flame, "Past chavrusa": BookText,
   Family: Users, Friend: Smile, Neighbor: House, "From shul": Landmark, Work: Briefcase,
   Vegetarian: Leaf, "Gluten free": WheatOff, "Stays over": BedDouble,
 };

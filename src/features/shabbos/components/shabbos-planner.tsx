@@ -9,9 +9,10 @@ import { AddBox, AddLine, TickList } from "@/components/ui/tick-list";
 import { useUndo } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { editingProps } from "../lib/people";
-import { byCourse, copyFrom, hasFood, headcount, mealIn, putBack, withMeal, type Dish, type Meal, type PlanItem, type PlanMeal, type ShabbosPlan } from "../lib/plan";
+import { byCourse, copyFrom, hasFood, headcount, mealIn, putBack, theirs, withMeal, type Dish, type Meal, type PlanItem, type PlanMeal, type ShabbosPlan } from "../lib/plan";
 import type { useShabbosPlan } from "../lib/use-shabbos-plan";
 import { MealGuests } from "./meal-guests";
+import { MealHost } from "./meal-host";
 import { PersonDot } from "./share-plan";
 
 const newItem = (text: string): PlanItem => ({ id: crypto.randomUUID(), text, done: false });
@@ -77,14 +78,14 @@ function Meals({ plan, meals, update, people, fresh, setHere }: PartProps & Pick
         const now = mealIn(plan, meal.id), isOpen = open === meal.id, Icon = ICONS[meal.id.split("-")[0]!] ?? Utensils;
         const names = now.dishes.map(d => d.text).join(", ");
         const others = people.filter(p => p.here?.place === meal.id);
-        const isFresh = !isOpen && [...now.guests, ...now.dishes].some(i => fresh.has(i.id));
+        const isFresh = !isOpen && [...now.guests, ...now.dishes, ...(now.host ? [now.host] : [])].some(i => fresh.has(i.id));
         return (
           <section key={meal.id} aria-label={meal.label} data-place={meal.id}>
             <h2>
               <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : meal.id)} className={cn("flex min-h-16 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition-colors duration-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none", isFresh && "bg-info/15")}>
                 <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand"><Icon className="h-5 w-5" /></span>
                 <span className="min-w-0 flex-1"><span className="block text-base font-bold text-text">{meal.label}</span>
-                  <span className="block truncate text-sm font-normal text-text-muted">{[now.guests.length > 0 && count(headcount(now.guests), "guest"), now.dishes.length > 0 && (isOpen ? count(now.dishes.length, "dish", "dishes") : names)].filter(Boolean).join(" · ") || "Nothing planned yet"}</span></span>
+                  <span className="block truncate text-sm font-normal text-text-muted">{[now.host ? `At ${theirs(now.host.name)}` : now.guests.length > 0 && count(headcount(now.guests), "guest"), now.dishes.length > 0 && (isOpen && now.host ? `${now.dishes.length} to bring` : isOpen ? count(now.dishes.length, "dish", "dishes") : names)].filter(Boolean).join(" · ") || "Nothing planned yet"}</span></span>
                 {others.map(p => <PersonDot key={p.id} person={p} />)}
                 <ChevronDown className={cn("h-5 w-5 shrink-0 text-text-muted transition-transform motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden="true" />
               </button>
@@ -104,23 +105,23 @@ function OpenMeal({ plan, meal, now, fresh, onChange, onRemove }: { plan: Shabbo
   const isFull = now.dishes.length >= 40;
   return (
     <div className="space-y-4 px-4 pb-4">
-      <MealGuests mealId={meal.id} guests={now.guests} fresh={fresh} onChange={guests => onChange({ ...now, guests })}
-        onRemove={id => onRemove("guests", id)} />
+      {now.host ? <MealHost mealId={meal.id} host={now.host} onChange={host => onChange({ ...now, host })} />
+        : <MealGuests mealId={meal.id} guests={now.guests} fresh={fresh} onChange={guests => onChange({ ...now, guests })} onHost={host => onChange({ ...now, host })} onRemove={id => onRemove("guests", id)} />}
       <div>
-        <h3 className="text-sm font-semibold text-text-muted">Menu</h3>
+        <h3 className="text-sm font-semibold text-text-muted">{now.host ? "What you’re bringing" : "Menu"}</h3>
         <ul className="divide-y divide-line/60">
-          {byCourse(now.dishes, meal.courses).map(({ course, dishes }) => {
-            const name = course ?? "Also", isAdding = !dishes.length || adding === name;
+          {(now.host ? [{ course: undefined, dishes: now.dishes }] : byCourse(now.dishes, meal.courses)).map(({ course, dishes }) => {
+            const name = now.host ? "Bringing" : course ?? "Also", isAdding = !dishes.length || adding === name;
             return (
-              <li key={name} aria-label={name} className="grid grid-cols-[92px_minmax(0,1fr)] gap-x-2">
-                {dishes.length > 0 && !isFull && !isAdding
+              <li key={name} aria-label={name} className={now.host ? undefined : "grid grid-cols-[92px_minmax(0,1fr)] gap-x-2"}>
+                {now.host ? null : dishes.length > 0 && !isFull && !isAdding
                   ? <button type="button" aria-label={`Another for ${name}`} onClick={() => setAdding(name)} className="flex min-h-12 items-center gap-1 self-start rounded-lg text-left text-base font-semibold leading-6 text-text">{name}<Plus className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" /></button>
                   : <div className="py-3 text-base font-semibold leading-6 text-text">{name}</div>}
                 <div>
                   <TickList items={dishes.map(d => ({ ...d, fresh: fresh.has(d.id), action: d.recipe && (
                     <Link href={`/cookbook?recipe=${d.recipe}`} aria-label={`Recipe for ${d.text}`} className="flex h-12 w-11 shrink-0 items-center justify-center rounded-lg text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><ChefHat className="h-5 w-5" aria-hidden="true" /></Link>
                   ) }))} onToggle={id => setDishes(flip(now.dishes, id))} onRename={(id, text) => setDishes(now.dishes.map(d => d.id === id ? { ...d, text, ...(course ? { course } : {}) } : d))} onRemove={id => onRemove("dishes", id)} />
-                  {!isFull && isAdding && <AddLine key={name} label={course ? `Add to ${course}` : "Add another dish"} placeholder={course ? "Add" : "Anything else"} autoFocus={dishes.length > 0} onLeave={() => setAdding(null)}
+                  {!isFull && (isAdding || now.host) && <AddLine key={name} label={now.host ? "Something to bring" : course ? `Add to ${course}` : "Add another dish"} placeholder={now.host ? "Add wine, flowers, a dessert" : course ? "Add" : "Anything else"} autoFocus={!now.host && dishes.length > 0} onLeave={() => setAdding(null)}
                         onAdd={text => setDishes([...now.dishes, { ...newItem(text), ...(course ? { course } : {}) }])} />}
                 </div>
               </li>

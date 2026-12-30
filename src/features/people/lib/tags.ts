@@ -5,9 +5,9 @@ export const TAG_IDEAS = [
 ] as const;
 const IDEAS: readonly string[] = TAG_IDEAS.flatMap(g => g.tags);
 /** For planning a meal, so they are shown there and not in the list of people. */
-export const HOST_TAGS: readonly string[] = TAG_IDEAS[1].tags;
+export const VISIT_TAGS: readonly string[] = TAG_IDEAS[1].tags;
 /** The app gives these by itself, from what people do together, so nobody has to keep them right. */
-export const GIVEN_TAGS = ["Shares your plan", "Chavrusa", "Regular guest", "Shabbos guest", "Past chavrusa"];
+export const GIVEN_TAGS = ["Shares your plan", "Chavrusa", "Super host", "Super guest", "Host", "Guest", "Past chavrusa"];
 export const isGiven = (tag: string) => GIVEN_TAGS.some(t => t.toLowerCase() === tag.trim().toLowerCase());
 export const MAX_TAGS = 12;
 

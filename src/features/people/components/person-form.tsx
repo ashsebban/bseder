@@ -53,6 +53,7 @@ export function PersonForm({ person, usedTags, onSave, onRemove, onClose }: Prop
         </div>
         <Label text="Name"><input className={field} maxLength={120} autoComplete="off" value={card.name} onChange={e => set({ name: e.target.value })} /></Label>
         <Label text="Phone number"><input className={field} type="tel" autoComplete="off" maxLength={40} value={card.phone} onChange={e => set({ phone: e.target.value })} /></Label>
+        <Label text="Address"><input className={field} autoComplete="off" maxLength={200} placeholder="For finding their house" value={card.address} onChange={e => set({ address: e.target.value })} /></Label>
         <Tags value={card.tags} used={usedTags} onSet={(tag, on) => set({ tags: on ? [...card.tags, tag] : card.tags.filter(t => t !== tag) })} />
       </Box>
       <Box className="space-y-4 p-4">
