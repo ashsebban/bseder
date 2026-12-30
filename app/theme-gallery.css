@@ -101,7 +101,7 @@
 
 /* The compact picture of a theme with a horizon contains its scene, sky and celestial body.
    Keep its proportions instead of stretching it into a narrow rectangle. */
-.beseder-gallery-art:is([data-preview-theme="jerusalem"],[data-preview-theme="tzfat"],[data-preview-theme="chevron"],[data-preview-theme="tiberias"],[data-preview-theme="matza"],[data-preview-theme="sukkos"],[data-preview-theme="chanukah"],[data-preview-theme="apple & honey"]) {
+.beseder-gallery-art:is([data-preview-theme="jerusalem"],[data-preview-theme="tzfat"],[data-preview-theme="chevron"],[data-preview-theme="tiberias"],[data-preview-theme="matza"],[data-preview-theme="arba minim"],[data-preview-theme="chanukah"],[data-preview-theme="apple & honey"]) {
   background: var(--beseder-custom-art) center / cover no-repeat, var(--beseder-custom-header);
 }
 

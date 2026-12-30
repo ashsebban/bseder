@@ -1,10 +1,10 @@
 import { defineTheme } from "../define";
 
-// The lake in Cheshvan: the maple is what you do, the golden leaves are what you know. The checkmarks are maple leaves and acorns, taking
-// turns, and a progress bar fills with fallen leaves.
+// The lake in Cheshvan: the maple is what you do, the golden leaves are what you know. Everything in it is a
+// leaf: the checkmarks, and the fallen ones that fill a progress bar.
 export default defineTheme({
-  name: "Autumn", description: "Maple, gold and falling leaves", art: true, counter: true, pair: true, // maple leaves and acorns
-  layout: 2, bar: "picture", size: "thick", tick: "both",
+  name: "Autumn", description: "Maple, gold and falling leaves", art: "moves", counter: true, // maple leaves
+  layout: 2, bar: "picture", size: "thick", tick: "picture",
   light: {
     page: "#FCEFDC", card: "#FFFCF6", text: "#54281C", main: "#BE4322", second: "#F8C468", blend: ["#F8D3B4", "#FCEFDC", "#FCE0A4"],
     words: "main", bars: "#F2AE4C",

@@ -1,12 +1,11 @@
 /* What the four flower themes share: a full picture in the header that melts into the page below it.
-   Each theme gives --bloom-page-top (the color it melts into) and --bloom-strip-day/night (its pictures). */
+   Each theme gives --bloom-strip-day/night (its pictures). Under the picture the page is one plain color. */
 html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] {
   --bloom-extension-height: 16px;
-  --bloom-fade-end: calc(var(--beseder-nav-height) + var(--bloom-extension-height));
+  --bloom-page-top: rgb(var(--color-canvas));
 }
 html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] :is(body, .min-h-screen.bg-canvas), html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] body {
-  background: var(--bloom-canvas, linear-gradient(180deg, var(--bloom-page-top) 0 var(--bloom-fade-end), rgb(var(--color-canvas)) calc(var(--beseder-nav-height) + 260px)));
-  background-attachment: scroll;
+  background: rgb(var(--color-canvas));
 }
 html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-appearance] .beseder-nav-brand {
   background: rgb(var(--color-surface) / .93); border-radius: 12px; padding: 4px 8px 4px 5px;

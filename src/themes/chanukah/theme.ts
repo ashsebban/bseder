@@ -1,9 +1,9 @@
 import { defineTheme } from "../define";
 
 export default defineTheme({
-  name: "Chanukah", description: "Royal sapphire and miraculous golden light", art: true, plus: true, counter: true, pair: true, // candles
+  name: "Chanukah", description: "Royal sapphire and miraculous golden light", art: "moves", plus: true, counter: true, // candles
   // Gold dark enough to show as a thin line on white turns orange, so by day thin things and checkmarks are sapphire.
-  layout: 2, add: "picture", fill: "gradient", bar: "picture", size: "thick", tick: "both",
+  layout: 2, add: "picture", fill: "gradient", bar: "picture", size: "thick", tick: "picture",
   light: {
     page: "#DCE8FF", card: "#FFFFFF", text: "#142A66", main: "#1F4FD0", second: "#EFD59B",
     secondShades: ["#DFC081", "#F0DBAA", "#FCF4DE"],

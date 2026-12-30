@@ -156,9 +156,9 @@ test("a design tried in the theme builder only keeps what is still on the menu",
   assert.deepEqual(onMenu({ blend: { light: ["#A8E8E9", "#E6D9FA"], dark: ["red", "blue"] } }), { blend: { light: ["#A8E8E9", "#E6D9FA"] } });
   for (const bad of [null, "x", {}, { layout: 9 }, { button: "toString" }, { layout: "constructor" }]) assert.equal(onMenu(bad), undefined);
 });
-test("a blend is off unless a theme asks for it, and only Galaxy, Wheat & Barley and three seasons do, by day", () => {
+test("a blend is off unless a theme asks for it, and only Galaxy, Tzfat, Wheat & Barley and three seasons do, by day", () => {
   const on = catalogThemes.flatMap(t => (["light", "dark"] as const).filter(m => t.touches![m]["--page-blend"]).map(m => `${t.name} ${m}`));
-  assert.deepEqual(on.sort(), ["Autumn light", "Galaxy light", "Spring light", "Summer light", "Wheat & Barley light"]);
+  assert.deepEqual(on.sort(), ["Autumn light", "Galaxy light", "Spring light", "Summer light", "Tzfat light", "Wheat & Barley light"]);
   const galaxy = catalogThemes.find(t => t.name === "Galaxy")!;
   assert.deepEqual(galaxy.form.light.blend, ["#A8E8E9", "#E6D9FA", "#F5D6EB"], "the aqua, lavender and pink it had before");
 });
@@ -184,24 +184,24 @@ test("the theme builder's samples use the app's own styles", () => {
 // reason is written here. See "Decide on purpose" in docs/DESIGN.md.
 /** The + has another shape only when the thing itself does. */
 const SHAPED: Record<string, string> = {
-  "Orchard": "a pomegranate is round", "Vineyard": "a grape is round", "Fig": "a fig is round", "Apple & Honey": "an apple is round", "Avatiach": "a watermelon cut in half, with its rind around it",
+  "Orchard": "a pomegranate is round", "Vineyard": "a grape is round", "Fig": "a fig is round", "Apple & Honey": "an apple is round",
   "Wheat & Barley": "a kernel is round, and so are its cards", "Choco B'Sakit": "round chocolate in its biscuit", "Winter": "a snowball",
-  "Summer": "the sun", "Day & Night": "the sun and the moon", "Galaxy": "a planet", "Precious Metals": "a coin",
+  "Summer": "the sun", "Day & Night": "the sun and the moon", "Galaxy": "a planet", "Precious Metals": "a coin", "Matza": "a round matza",
   "Spring": "a new leaf", "Cherry Blossom Lake": "a blossom", "Tzfat": "an arched door",
 };
 /** The + is a drawing only when the thing, seen from above, has a middle for it. `add.svg`. */
 const DRAWN_PLUS: Record<string, string> = {
   "Kiddush": "a cup, with the + in the wine", "Sababa": "a beach umbrella, with the + at its pole", "Atzei Shittim": "a cut log, with the + in its heart", "Chanukah": "a sufganiyah, with the + in the jelly",
-  "Malchus": "a crown, with the + on the velvet", "Limonana": "a glass, with the + between the mint leaves", "Winter": "a snowball, which needs no +",
+  "Malchus": "a crown, with the + on the velvet", "Avatiach": "a watermelon cut in half, seeds and all", "Chevron": "a clay bowl of olives", "Tiberias": "a ripple, where a drop fell in", "Limonana": "a glass, with the + between the mint leaves", "Winter": "a snowball, which needs no +",
 };
 /** A color fades, shines or glows only when there is light in it. Paint, cloth, stone, bread and leaves are flat. */
 const LIT: Record<string, string> = {
   "Jerusalem": "gold and fire", "Kiddush": "polished silver", "Malchus": "gold thread", "Precious Metals": "polished metal", "Choshen": "light in the stones",
-  "Shabbos Candles": "silver and candlelight", "Havdalah": "a flame", "Chanukah": "candlelight", "Challah": "light from the kitchen window and the oven, on the page only",
-  "Sunrise & Sunset": "the sky", "Day & Night": "the sun and the moon", "Galaxy": "starlight", "Earth & Heaven": "the sky, on the page only", "Tzfat": "mist at dawn",
+  "Shabbos Candles": "silver by day and candlelight by night", "Havdalah": "a flame", "Chanukah": "candlelight", "Challah": "light from the kitchen window and the oven, on the page only",
+  "Sunrise & Sunset": "the sky", "Day & Night": "the sun and the moon", "Galaxy": "starlight", "Earth & Heaven": "the sky, on the page only", "Tzfat": "mist and high air",
   "Spring": "spring air, on the page only", "Summer": "sun on water, on the page only", "Autumn": "low sun, on the page only", "Winter": "ice", "Wheat & Barley": "sun on a field, and polished grain",
-  "Sababa": "sun on sand, on the page only", "Avatiach": "a garden in the sun and under lights, on the page only", "Limonana": "sun through the café, on the page only", "Tiberias": "water", "Cherry Blossom Lake": "still water",
-  "Rose Garden": "petals", "Tulip Fields": "petals", "Lavender Hills": "a violet evening sky", "Fig": "the skin of a ripe fig", "Apple & Honey": "light through honey", "Tola'at Shani": "silk",
+  "Sababa": "sun on sand, on the page only", "Avatiach": "a garden in the sun and under lights, on the page only", "Limonana": "sun through the café, on the page only", "Tiberias": "water",
+  "Fig": "the skin of a ripe fig", "Apple & Honey": "light through honey", "Tola'at Shani": "silk",
 };
 test("a + with its own shape, and a color with light in it, each have a reason", () => {
   const names = (has: (f: (typeof catalogThemes)[number]["form"]) => unknown) => catalogThemes.filter(t => has(t.form)).map(t => t.name).sort();
@@ -209,6 +209,20 @@ test("a + with its own shape, and a color with light in it, each have a reason",
   assert.deepEqual(names(f => f.add === "picture"), Object.keys(DRAWN_PLUS).sort());
   assert.deepEqual(names(f => f.button === "gradient" || f.button === "shine" || f.fill === "gradient" || ["blend", "shine", "glow"].includes(f.bar ?? "") || f.page === "glow" || f.light.blend || f.dark.blend), Object.keys(LIT).sort());
 });
+/** Two drawings take turns only when the theme is about more than one thing. One is almost always enough. */
+const PAIRS: Record<string, string> = {
+  "Apple & Honey": "it is in the name", "Wheat & Barley": "it is in the name", "Day & Night": "the sun by day and the moon by night", "Orchard": "pomegranates and dates", "Vineyard": "grapes and olives",
+  "Winter": "snowflakes and snowmen, as Asher chose", "Choshen": "every stone is a different color", "Tulip Fields": "one flower, in the two colors of its rows", "Arba Minim": "a theme about more than one thing: esrog and lulav",
+};
+test("two drawings take turns only when the theme is about more than one thing", () => {
+  assert.deepEqual(catalogThemes.filter(t => t.form.tick === "both" || t.form.tick === "daynight").map(t => t.name).sort(), Object.keys(PAIRS).sort());
+});
+test("a theme that got a new name is still found by its old one", () => {
+  const list = readFileSync("src/features/settings/components/appearance-editor.tsx", "utf8").match(/const legacy[^{]*\{([^}]*)\}/)![1]!, now = new Set(catalogThemes.map(t => t.name));
+  const names = [...list.matchAll(/(?:"([^"]+)"|([\w]+))\s*:\s*"([^"]+)"/g)].map(m => [m[1] ?? m[2]!, m[3]!.replace("\\", "")] as const);
+  assert.ok(names.some(([was]) => was === "Sukkos"));
+  for (const [was, is] of names) assert.ok(now.has(is) && !now.has(was), `${was} leads to ${is}, which ${now.has(is) ? "is fine, but it is a theme itself" : "is not a theme"}`);
+});
 test("metal is the only thing that shines on a button, and Sunrise & Sunset, whose buttons are the sky", () => {
-  assert.deepEqual(catalogThemes.filter(t => t.form.button === "shine").map(t => t.name).sort(), ["Jerusalem", "Kiddush", "Precious Metals", "Shabbos Candles", "Sunrise & Sunset"]);
+  assert.deepEqual(catalogThemes.filter(t => t.form.button === "shine").map(t => t.name).sort(), ["Kiddush", "Precious Metals", "Shabbos Candles", "Sunrise & Sunset"]);
 });

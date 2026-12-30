@@ -98,21 +98,13 @@ html[data-theme="rose garden"][data-theme-art="custom"] nav[aria-label="Main nav
    Rose: blush path, rose petals, leaves and amber lanterns.
    Sakura: powder-blue lake reflections, translucent petals and indigo shadows. */
 html[data-theme="rose garden"][data-appearance="light"] {
-  --bloom-page-top: #F8D8DC;
   --beseder-custom-ink: #541B33;
 }
 html[data-theme="rose garden"][data-appearance="dark"] {
-  --bloom-page-top: #321932;
   --beseder-custom-ink: #FFF0F4;
 }
 html[data-theme="rose garden"][data-appearance] nav[aria-label="Main navigation"]::after {
   clip-path: inset(0 0 20% 0);
-}
-html[data-theme="rose garden"][data-appearance="light"] {
-  --bloom-canvas: linear-gradient(180deg, #F8D8DC 0 var(--bloom-fade-end), #FCEEF0 calc(var(--beseder-nav-height) + 180px), #FFF8F6 calc(var(--beseder-nav-height) + 620px));
-}
-html[data-theme="rose garden"][data-appearance="dark"] {
-  --bloom-canvas: linear-gradient(180deg, #321932 0 var(--bloom-fade-end), #2A0E2A calc(var(--beseder-nav-height) + 180px), #210A24 calc(var(--beseder-nav-height) + 620px));
 }
 html[data-theme="rose garden"][data-appearance] {
   --bloom-strip-day: var(--rose-day-field);

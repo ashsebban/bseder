@@ -11,6 +11,7 @@
 :is(html,.theme-sample)[data-button="gradient"] { --button-image: linear-gradient(125deg, var(--main-stops)); }
 :is(html,.theme-sample)[data-button="shine"] { --button-image: linear-gradient(117deg, var(--main-stops)); }
 :is(html,.theme-sample)[data-button="grain"] { --button-image: url("/themes/shapes/grain.svg"); }
+:is(html,.theme-sample)[data-button="texture"] { --button-image: var(--texture); }
 :is(html,.theme-sample)[data-button="rind"] { --button-lines: inset 0 -4px 0 var(--rind), inset 0 -6px 0 var(--rind-pale); }
 :is(html,.theme-sample)[data-button="frame"] { --button-lines: inset 0 0 0 2px var(--rind), inset 0 0 0 3.5px var(--rind-pale); }
 :is(html,.theme-sample)[data-button="outline"] { --button-lines: inset 0 0 0 1.5px rgb(var(--color-brand-text)); }
@@ -72,6 +73,8 @@
 
 :where(:is(html,.theme-sample)[data-fill="grain"]) :where(.bg-progress,.bg-success):where(:not(.theme-sample:not([data-fill="grain"]) *)) { background-image: url("/themes/shapes/grain.svg"); }
 :is(html,.theme-sample)[data-fill="grain"][data-appearance] :is(.calendar-festival-ribbon,:is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"]) { background-image: url("/themes/shapes/grain.svg"); }
+:where(:is(html,.theme-sample)[data-fill="texture"]) :where(.bg-progress,.bg-success):where(:not(.theme-sample:not([data-fill="texture"]) *)) { background-image: var(--texture); }
+:is(html,.theme-sample)[data-fill="texture"][data-appearance] :is(.calendar-festival-ribbon,:is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"]) { background-image: var(--texture); }
 
 /* ---------- Progress bars ---------- `--bar` lies down, `--bar-up` stands up, for the days on the Progress page. */
 :is(html,.theme-sample)[data-bar="blend"] { --bar: linear-gradient(90deg, var(--rind-pale), rgb(var(--color-nav-solid)) 40%, rgb(var(--color-brand))); --bar-up: linear-gradient(180deg, var(--rind-pale), rgb(var(--color-nav-solid)) 35%, rgb(var(--color-brand))); }
@@ -105,7 +108,7 @@
 
 /* Bigger than the empty circle, because a picture needs more room than a check. A wide button that is green when all is done, such as
    Plan Tomorrow, keeps its words. */
-:is(html,.theme-sample):is([data-tick="picture"],[data-tick="picture2"],[data-tick="both"])[data-appearance] .bg-success:is(.border-success,.rounded-full.text-onSuccess):not(.theme-sample:not([data-tick="picture"],[data-tick="picture2"],[data-tick="both"]) *) { background: var(--tick-picture) center / contain no-repeat border-box; border-color: transparent; border-radius: 0; scale: 1.35; > svg { opacity: 0; } }
+:is(html,.theme-sample):is([data-tick="picture"],[data-tick="picture2"],[data-tick="both"],[data-tick="daynight"])[data-appearance] .bg-success:is(.border-success,.rounded-full.text-onSuccess):not(.theme-sample:not([data-tick="picture"],[data-tick="picture2"],[data-tick="both"],[data-tick="daynight"]) *) { background: var(--tick-picture) center / contain no-repeat border-box; border-color: transparent; border-radius: 0; scale: 1.35; > svg { opacity: 0; } }
 /* Two drawings take turns down a list. Its rows say data-row. */
 :is(html,.theme-sample)[data-tick="both"][data-appearance] [data-row]:nth-child(even) { --tick-picture: var(--tick-picture-2); }
 

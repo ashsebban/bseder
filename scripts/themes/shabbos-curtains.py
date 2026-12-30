@@ -1,6 +1,6 @@
 """Hangs the curtains in the four Shabbos rooms, and paints the walls of two of them.
 
-The rooms (Kiddush, Havdalah, Shabbos Candles, Challah) share one window, so they share one pair of curtains: full length, on a rod,
+The rooms (Kiddush, Havdalah, Challah) share one window, so they share one pair of curtains: full length, on a rod,
 swept to the side and tied. Each room has them in its own color. This edits the finished drawings in place, and running it again
 changes nothing. Run from any directory: python3 scripts/themes/shabbos-curtains.py
 """
@@ -16,8 +16,6 @@ ROOMS = {
     "kiddush/night": (-58, "#8A3A62", "#6B2A4D", "#A9527C", "#E4C483", ""),
     "havdalah/day": (-8, "#C3ACE3", "#A98FD0", "#DDCDF2", "#79549D", ""),
     "havdalah/night": (-8, "#5A3F94", "#432C76", "#7558B4", "#F6D28C", ""),
-    "shabbos-candles/day": (-58, "#FFFFFF", "#F1E7D4", "#FFFFFF", "#D9B25F", ""),
-    "shabbos-candles/night": (-58, "#9E8358", "#836A43", "#C9AE7E", "#FFD28B", ""),
     "challah/day": (-12, "#FFFFFF", "#DCE6F0", "#FFFFFF", "#5F8DB8", "#5F8DB8"),
     "challah/night": (-12, "#4A6A95", "#38557D", "#6685AF", "#E3B26E", "#9DBBDA"),
 }
@@ -63,13 +61,6 @@ ROSE = {
     "#FFF8DF": "#FFFFFF", "#FFE5B3": "#FFE3EC", "#FFFDF0": "#FFFFFF", "#FFE4AD": "#FFE3EC", "#FFF3CA": "#FFFFFF", "#FFF5D6": "#FFFFFF",  # the light from the window
 }
 
-# The candlelit room at night: plum walls and a lilac cloth, like the page under them, instead of gray. The candles use none of these colors.
-PLUM = {
-    "#342D3C": "#462B5C", "#2A2434": "#38224B", "#211F2C": "#2A1938",  # the wall
-    "#A59B92": "#B79CC0", "#786E72": "#87689A", "#524A57": "#573C6E", "#49424F": "#46305A",  # the tablecloth
-    "#534953": "#5A3D70", "#81737A": "#8E6EA3",  # moldings and trim
-}
-
 # Small repairs, in whichever drawing has them.
 FIXES = {
     "translate(206 71) scale(.54)": "translate(228 70) scale(.54)",  # Kiddush: the sign on the wall was behind the app's name
@@ -82,7 +73,7 @@ def main():
     for name in ROOMS:
         path = THEMES / f"{name}.svg"
         svg = hang(name, path.read_text())
-        for old, new in {"kiddush/day": ROSE, "shabbos-candles/night": PLUM}.get(name, {}).items(): svg = svg.replace(old, new)
+        for old, new in {"kiddush/day": ROSE}.get(name, {}).items(): svg = svg.replace(old, new)
         for old, new in FIXES.items(): svg = svg.replace(old, new)
         path.write_text(svg)
 

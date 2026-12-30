@@ -11,7 +11,7 @@ import { LogoSetting } from "@/features/logos/components/logo-setting";
 import { useHold } from "@/lib/use-hold";
 import { SettingsChoice, SettingsGroup, SettingsLink } from "./settings-fields";
 
-const legacy: Record<string,string> = {"Ohr & Choshech":"Day & Night",Daisy:"Cherry Blossom Lake",Rose:"Rose Garden",Lavender:"Lavender Hills","Grape & Olive":"Vineyard","Pomegranate & Date":"Orchard",Shoham:"Atzei Shittim","Heaven & Earth":"Earth & Heaven",Blue:"Default Blue",Green:"Default Green",Purple:"Default Purple",Onyx:"Default Black","Beseder Default":"Default Blue",Blossom:"Rose Garden",Evergreen:"Default Green",Eden:"Default Green",Bareket:"Default Green",Shesh:"Malchus",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush",Champagne:"Matza","Shabbos Queen":"Shabbos Candles",Midnight:"Day & Night",Moonlight:"Day & Night","Sunrise, Sunset":"Sunrise & Sunset",Bougainvillea:"Choco B\'Sakit",Shuk:"Choco B\'Sakit","Cherry Blossom":"Cherry Blossom Lake",Opal:"Tulip Fields",Peony:"Tulip Fields",Wheat:"Wheat & Barley",Barley:"Wheat & Barley",Grape:"Vineyard",Olive:"Vineyard",Date:"Orchard","Grape & Pomegranate":"Vineyard","Olive & Date":"Orchard"};
+const legacy: Record<string,string> = {Sukkos:"Arba Minim","Ohr & Choshech":"Day & Night",Daisy:"Cherry Blossom Lake",Rose:"Rose Garden",Lavender:"Lavender Hills","Grape & Olive":"Vineyard","Pomegranate & Date":"Orchard",Shoham:"Atzei Shittim","Heaven & Earth":"Earth & Heaven",Blue:"Default Blue",Green:"Default Green",Purple:"Default Purple",Onyx:"Default Black","Beseder Default":"Default Blue",Blossom:"Rose Garden",Evergreen:"Default Green",Eden:"Default Green",Bareket:"Default Green",Shesh:"Malchus",Ocean:"Techelet",Pomegranate:"Apple & Honey",Sefarim:"Kiddush",Champagne:"Matza","Shabbos Queen":"Shabbos Candles",Midnight:"Day & Night",Moonlight:"Day & Night","Sunrise, Sunset":"Sunrise & Sunset",Bougainvillea:"Choco B\'Sakit",Shuk:"Choco B\'Sakit","Cherry Blossom":"Cherry Blossom Lake",Opal:"Tulip Fields",Peony:"Tulip Fields",Wheat:"Wheat & Barley",Barley:"Wheat & Barley",Grape:"Vineyard",Olive:"Vineyard",Date:"Orchard","Grape & Pomegranate":"Vineyard","Olive & Date":"Orchard"};
 type Mode = "light" | "dark" | "system";
 /** `tryOut` is a design being tried in the theme builder, on this device only. Choosing another theme ends it. */
 type Preference = { theme: string; mode: Mode; tryOut?: TryOut };
@@ -25,13 +25,13 @@ function read(): Preference {
 export const themes=catalogThemes.map(t=>[t.name,t.light[2],t.dark[2],t.light[0],t.dark[0]] as const);
 const eventName="beseder:appearance";
 const resolvedDark=(p:Preference)=>p.mode==="dark"||(p.mode==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
-// Switching the same theme between day and night fades slowly (src/themes/day-night.css). Everything else changes at once, and so does
+// Switching the same theme between day and night fades slowly (src/themes/day-night.css), unless its header moves by itself. Everything else changes at once, and so does
 // a browser that can't fade, someone who asked for less motion, or a switch made with a sheet open on top of the header.
 let fading:Preference|undefined;
 function apply(p:Preference){
  if(fading){fading=p;return;}
  const root=document.documentElement;
- if(!document.startViewTransition||document.hidden||!root.dataset.appearance||root.dataset.theme!==p.theme.toLowerCase()||root.dataset.appearance===(resolvedDark(p)?"dark":"light")
+ if(!document.startViewTransition||catalogThemes.find(t=>t.name===p.theme)?.moves||document.hidden||!root.dataset.appearance||root.dataset.theme!==p.theme.toLowerCase()||root.dataset.appearance===(resolvedDark(p)?"dark":"light")
   ||window.matchMedia("(prefers-reduced-motion: reduce)").matches||document.querySelector(':is([role="dialog"],[role="menu"]):not([inert],[aria-hidden="true"])')){paint(p);return;}
  fading=p;
  const fade=document.startViewTransition(()=>{const latest=fading??p;fading=undefined;paint(latest);});

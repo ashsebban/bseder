@@ -1,0 +1,16 @@
+html[data-theme="arba minim"] {
+  --horizon-day: url("/themes/arba-minim/day.svg");
+  --horizon-night: url("/themes/arba-minim/night.svg");
+  --horizon-sky: url("/themes/arba-minim/sky-day.svg");
+  --horizon-sky-night: url("/themes/arba-minim/sky-night.svg");
+  --horizon-sun: url("/themes/arba-minim/sun.svg");
+  --horizon-moon: url("/themes/arba-minim/moon.svg");
+  /* The pictures are very wide and centered, so the sun's place is measured from the middle. */
+  --horizon-fit: cover;
+  --horizon-body-x: calc(50% + var(--beseder-nav-height) * 86 / 82);
+  --horizon-sun-y: 0.244;
+  --horizon-moon-y: 0.244;
+  --horizon-body-size: 0.634;
+}
+[data-preview-theme="arba minim"][data-preview-mode="light"] { --beseder-custom-art: url("/themes/arba-minim/preview-light.svg"); --beseder-custom-header: #FFFFFF; }
+[data-preview-theme="arba minim"][data-preview-mode="dark"] { --beseder-custom-art: url("/themes/arba-minim/preview-dark.svg"); --beseder-custom-header: #1B1F4A; }

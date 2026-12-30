@@ -175,9 +175,13 @@ dark: { … },
     It is a drawing when the thing, **seen from above**, has a middle for the sign: the wine in a cup, the pole of an umbrella, the jelly in a
     sufganiyah. Use one only if people know what it is in a second. Never four arms of one color, which is a cross.
   - **A gradient** is light. Metal, flame, water, sky, petals, silk and honey have it. Paint, cloth, stone, bread, leaves and the skin of a
-    lemon don't. Only metal shines on a button.
+    lemon don't. Only metal shines on a button. Flowers are flat too: their pictures already have all the shades.
+  - **One drawing** is enough for checkmarks. Two take turns only when the theme is about two things.
   - **Plain** is right when the header picture or the checkmarks already say it. Each place has one idea: a bar has a pattern or a picture
     at its end, and both only when together they are one thing, such as a braided candle and its flame. The four defaults stay plain.
+  - **A theme is about one thing**, and its picture, colors and drawings all come from that: Matza is only matza, Arba Minim is only the four, and
+    each holy city is the city and its element (`scripts/themes/elements.py`). The candles are `candles.py`, and the Mishkan's metals `metals.py`.
+  - **Safari is the phone most people have.** Check anything that moves in WebKit too: a sun that slides in Chrome can jump there.
 - **Drawings:** `scripts/themes/drawings.py` draws the checkmarks, counters, tips and picture bars of the seasons and most others, and says which
   theme uses what. They have to be clear at the size of a fingernail: a long thin one, such as a whole stalk, disappears. Look at a repeating
   bar in the app, not only up close. Red and white slants are a candy cane, black and yellow ones are warning tape, and even rows of dots

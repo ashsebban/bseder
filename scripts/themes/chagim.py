@@ -1,4 +1,4 @@
-"""Draws the Matza, Sukkos, Apple & Honey and Chanukah headers into public/themes/<name>/: the skies (sky-*.svg), the sun and moon that trade places,
+"""Draws the Matza, Arba Minim, Apple & Honey and Chanukah headers into public/themes/<name>/: the skies (sky-*.svg), the sun and moon that trade places,
 the scene in front of them (day.svg, night.svg), the picker tiles (preview-*.svg) and the ten little pictures (counter.svg).
 The page puts them together in src/themes/horizon.css. The menorah and the apple and honey are finished drawings, kept in pieces/.
 
@@ -79,109 +79,72 @@ class Scene:
 
 # ─── Matza ────────────────────────────────────────────────────────────────────
 
-def matza(s, cx, cy, r, turn, seed, night):
-    """A round hand-made matza: golden, blistered, with rows of little holes."""
+def matza(s, cx, cy, r, turn, seed, night, broken=False):
+    """A round hand-made matza: thin, flat and pale, with rows of little holes, bubbles charred on top and an edge that caught the fire. If it
+    looks puffy or evenly golden it is a cookie."""
     q = random.Random(seed)
-    pts = [(cx + math.cos(a) * r * k, cy + math.sin(a) * r * k) for a, k in ((2 * math.pi * i / 17, .925 + q.random() * .125) for i in range(17))]
-    mid = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(pts, pts[1:] + pts[:1])]
-    d = f"M{n(mid[-1][0])} {n(mid[-1][1])}" + "".join(f"Q{n(p[0])} {n(p[1])} {n(m[0])} {n(m[1])}" for p, m in zip(pts, mid)) + "Z"
-    fill = s.grad([(0, "#FFF6DE"), (.6, "#FCE6B4"), (.88, "#F4CD86"), (1, "#E3A95A")] if not night else [(0, "#FFF0CF"), (.6, "#F7D99C"), (.88, "#E8B76F"), (1, "#CF8F4C")], "r")
+    flat, warm, edge, brown, char = ("#FBEFD2", "#F3DDAE", "#D9B071", "#B9783A", "#6E4021") if not night else ("#F7E6C4", "#EACF9C", "#C99F66", "#A9693A", "#5C3524")
+    out = [(math.cos(a) * r * k, math.sin(a) * r * k) for a, k in ((2 * math.pi * i / 26 + turn, .955 + q.random() * .06) for i in range(26))]
+    if broken:  # torn straight across, as jagged as it breaks
+        out = [p for p in out if p[0] > -r * .12]
+        out.sort(key=lambda p: math.atan2(p[1], p[0]))
+        low, high = out[-1], out[0]
+        out += [(-r * (.12 + (.13 if i % 2 else -.02) + q.random() * .05), low[1] + (high[1] - low[1]) * i / 9) for i in range(1, 9)]
+        d = "M" + "L".join(f"{n(cx + x)} {n(cy + y)}" for x, y in out) + "Z"
+    else:
+        mid = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for a, b in zip(out, out[1:] + out[:1])]
+        d = f"M{n(cx + mid[-1][0])} {n(cy + mid[-1][1])}" + "".join(f"Q{n(cx + p[0])} {n(cy + p[1])} {n(cx + m[0])} {n(cy + m[1])}" for p, m in zip(out, mid)) + "Z"
     s.count += 1
     clip = f"c{s.count}"
     s.defs.append(f'<clipPath id="{clip}"><path d="{d}"/></clipPath>')
-    s.add(f'<path d="{d}" fill="{fill}" stroke="#D2924A" stroke-width=".6"/>', f'<g clip-path="url(#{clip})"><g transform="rotate({turn} {cx} {cy})">')
-    holes = "".join(f"M{n(cx + x + q.random() * .5)} {n(cy + y + math.sin(x * .16 + y) * 1.1 + q.random() * .7)}h.01" for y in [i * 4.6 - r for i in range(int(r / 2.2) + 2)] for x in [i * 3 - r for i in range(int(r * .7) + 1)] if q.random() > .12)
-    s.add(f'<path d="{holes}" stroke="#C98D47" stroke-width=".8" stroke-linecap="round" opacity=".62"/></g>')
-    for i in range(26):  # blisters: toasted on the high side, light underneath
-        a, k = q.random() * 6.28, math.sqrt(q.random()) * .92
-        x, y, w, h, t = cx + math.cos(a) * r * k, cy + math.sin(a) * r * k, 1 + q.random() ** 2 * 3.6, .8 + q.random() ** 2 * 2, q.random() * 90 - 45
-        s.add(f'<g transform="rotate({n(t)} {n(x)} {n(y)})"><ellipse cx="{n(x)}" cy="{n(y + .5)}" rx="{n(w)}" ry="{n(h)}" fill="#FFF7E0" opacity=".8"/><ellipse cx="{n(x)}" cy="{n(y)}" rx="{n(w * .86)}" ry="{n(h * .8)}" fill="{("#E2A558", "#C9793A", "#DD9A4C", "#9C5527")[i % 4]}" opacity="{n((.6, .72, .62, .7)[i % 4])}"/></g>')
+    s.add(f'<path d="{d}" transform="translate(.7 .9)" fill="{edge}"/>', f'<path d="{d}" fill="{s.grad([(0, flat), (1, warm)])}" stroke="{edge}" stroke-width=".7"/>', f'<g clip-path="url(#{clip})">')
+    for i in range(9):  # where the fire reached the edge
+        a = q.random() * 6.28
+        s.add(f'<ellipse cx="{n(cx + math.cos(a) * r * .98)}" cy="{n(cy + math.sin(a) * r * .98)}" rx="{n(r * (.1 + q.random() * .16))}" ry="{n(r * .055)}" transform="rotate({n(math.degrees(a) + 90)} {n(cx + math.cos(a) * r * .98)} {n(cy + math.sin(a) * r * .98)})" fill="{brown if i % 3 else char}" opacity="{n(.42 + q.random() * .25)}"/>')
+    gap = r / 8.5
+    holes = "".join(f"M{n(cx + x)} {n(cy + y)}h.01" for y in [i * gap - r for i in range(18)] for x in [i * gap * .8 - r + (gap * .4 if round(y / gap) % 2 else 0) for i in range(23)])
+    s.add(f'<path transform="rotate({n(math.degrees(turn))} {cx} {cy})" d="{holes}" stroke="{brown}" stroke-width="{n(r * .022)}" stroke-linecap="round" opacity=".55"/>')
+    spots, tries = [], 0
+    while len(spots) < 24 and tries < 600:  # bubbles, apart from each other: pale and raised, and charred on top
+        tries += 1
+        a, k, w = q.random() * 6.28, math.sqrt(q.random()) * .84, r * (.028 + q.random() ** 1.9 * .085)
+        x, y = cx + math.cos(a) * r * k, cy + math.sin(a) * r * k
+        if all(math.hypot(x - u, y - v) > (w + z) * 1.35 for u, v, z in spots): spots.append((x, y, w))
+    for x, y, w in spots:
+        h, t = w * (.62 + q.random() * .3), q.random() * 80 - 40
+        s.add(f'<g transform="translate({n(x)} {n(y)}) rotate({n(t)})"><ellipse cx="{n(-w * .2)}" cy="{n(h * .3)}" rx="{n(w)}" ry="{n(h)}" fill="{flat}"/><ellipse rx="{n(w * .95)}" ry="{n(h * .86)}" fill="{brown}" opacity=".4"/>'
+              f'<path d="M{n(-w * .8)} {n(-h * .1)}Q{n(-w * .3)} {n(-h * 1.1)} {n(w * .5)} {n(-h * .7)}Q{n(w * 1.02)} {n(-h * .3)} {n(w * .8)} {n(h * .2)}Q{n(w * .2)} {n(-h * .4)} {n(-w * .8)} {n(-h * .1)}Z" fill="{char if w > r * .06 else brown}" opacity=".5"/></g>')
     s.add("</g>")
-
-
-def becher(s, x, y, h, night):
-    """A silver kiddush cup, full of red wine. y is where it stands."""
-    w = h * .36
-    silver = s.grad([(0, "#8F9BB8"), (.2, "#F7F9FF"), (.42, "#C2CBDF"), (.62, "#FFFFFF"), (.82, "#A9B4CD"), (1, "#7C88A8")] if not night else [(0, "#6F78A4"), (.2, "#F3F1FF"), (.42, "#A6AED2"), (.62, "#FFF4DC"), (.82, "#8D96C0"), (1, "#5F6896")], "h")
-    top, bowl = y - h, y - h * .38
-    s.shadow(x + 2, y, w * 1.9, 3.2, night)
-    s.add(f'<path d="M{n(x - w * .74)} {n(y)}Q{n(x - w * .7)} {n(y - 2.4)} {n(x - w * .16)} {n(y - 3.4)}V{n(bowl + 3)}H{n(x + w * .16)}V{n(y - 3.4)}Q{n(x + w * .7)} {n(y - 2.4)} {n(x + w * .74)} {n(y)}Q{n(x)} {n(y + 2.4)} {n(x - w * .74)} {n(y)}Z" fill="{silver}" stroke="#7D89A8" stroke-width=".4"/>',
-          f'<ellipse cx="{n(x)}" cy="{n(bowl + 5.4)}" rx="{n(w * .27)}" ry="1.5" fill="{silver}" stroke="#7D89A8" stroke-width=".35"/>',
-          f'<path d="M{n(x - w)} {n(top)}C{n(x - w * .98)} {n(top + h * .34)} {n(x - w * .72)} {n(bowl + 3.4)} {n(x)} {n(bowl + 4)}C{n(x + w * .72)} {n(bowl + 3.4)} {n(x + w * .98)} {n(top + h * .34)} {n(x + w)} {n(top)}Z" fill="{silver}" stroke="#7D89A8" stroke-width=".45"/>')
-    for k in (.2, .245): s.add(f'<path d="M{n(x - w * .985)} {n(top + h * k)}Q{n(x)} {n(top + h * k + 3.4)} {n(x + w * .985)} {n(top + h * k)}" fill="none" stroke="#7D89A8" stroke-width=".45" opacity=".8"/>')
-    vine = "".join(f"M{n(x + t * w)} {n(top + h * .33 + 3 * (1 - t * t))}m-1.3 0a1.3 1.1 0 1 0 2.6 0a1.3 1.1 0 1 0 -2.6 0" for t in (-.62, -.31, 0, .31, .62))
-    s.add(f'<path d="{vine}" fill="none" stroke="#7D89A8" stroke-width=".5" opacity=".75"/>',
-          f'<ellipse cx="{n(x)}" cy="{n(top)}" rx="{n(w)}" ry="{n(w * .27)}" fill="{silver}" stroke="#7D89A8" stroke-width=".45"/>',
-          f'<ellipse cx="{n(x)}" cy="{n(top + .5)}" rx="{n(w * .87)}" ry="{n(w * .2)}" fill="{s.grad([(0, "#6E1230"), (1, "#C22F55")])}"/>',
-          f'<ellipse cx="{n(x - w * .3)}" cy="{n(top + .3)}" rx="{n(w * .3)}" ry=".5" fill="#F58CA5" opacity=".7"/>')
-
-
-def seder_plate(s, x, y, w, night):
-    silver = s.grad([(0, "#FFFFFF"), (.5, "#D5DCEB"), (1, "#A8B3CC")] if not night else [(0, "#F4F0FF"), (.5, "#B4BADB"), (1, "#7F88B6")])
-    s.shadow(x, y + 3.5, w * 1.15, 4, night)
-    s.add(f'<ellipse cx="{x}" cy="{y + 1.3}" rx="{w}" ry="{n(w * .31)}" fill="#8C98B8"/>', f'<ellipse cx="{x}" cy="{y}" rx="{w}" ry="{n(w * .31)}" fill="{silver}" stroke="#8C98B8" stroke-width=".4"/>',
-          f'<ellipse cx="{x}" cy="{y}" rx="{n(w * .8)}" ry="{n(w * .235)}" fill="none" stroke="#8C98B8" stroke-width=".4" opacity=".7"/>')
-    k = w / 22
-    s.add(f'<g transform="translate({x} {y}) scale({n(k)})">'
-          '<path d="M-15.5 -.6C-17 -5 -13 -8.4 -10 -5.6C-9 -8.8 -4.6 -7.6 -5.4 -3.6C-4.4 -1.6 -7 .8 -10 .2C-12.6 1 -15 .6 -15.5 -.6Z" fill="#6FB04E"/><path d="M-14 -1C-12.6 -3 -11 -4 -9.6 -4.6M-9.8 -.6C-9.4 -2.6 -8.4 -4 -7 -5" stroke="#CDE8A4" stroke-width=".7" fill="none" stroke-linecap="round"/>'
-          '<ellipse cx="0" cy="-3.4" rx="3.3" ry="4.2" fill="#FFF3E0" stroke="#E0C7A2" stroke-width=".4"/><ellipse cx="-1" cy="-4.8" rx="1" ry="1.4" fill="#FFFFFF"/>'
-          '<path d="M6 -2.2C8 -5.6 12.6 -6.6 15 -4.4C17 -5.4 18.2 -3.4 16.8 -2.4C17 -.8 15 -.2 14.2 -1.4C11.6 .4 8 .6 6 -2.2Z" fill="#E2A062" stroke="#B9713C" stroke-width=".4"/>'
-          '<ellipse cx="-3.8" cy="2.6" rx="4.2" ry="1.9" fill="#A84B52"/><circle cx="-5.2" cy="1.8" r=".7" fill="#D98880"/><circle cx="-3" cy="2.6" r=".7" fill="#D98880"/>'
-          '<path d="M4 3.4C3.6 .4 6 -.6 7.4 .8C8.6 -.8 11.4 .4 10.6 2.6C10 4.6 5 5 4 3.4Z" fill="#8CC65E"/></g>')
-
-
-def blossom(s, x, y, r, turn, night):
-    if not any('id="blossom"' in d for d in s.defs):
-        petal, edge = ("#FFFFFF", "#F3C3D3") if not night else ("#E6E3FA", "#B9AEE0")
-        s.defs.append('<g id="blossom">' + "".join(f'<ellipse cy="-.62" rx=".42" ry=".56" fill="{petal}" stroke="{edge}" stroke-width=".09" transform="rotate({72 * i})"/>' for i in range(5))
-                      + f'<circle r=".3" fill="{"#F08FAE" if not night else "#C48BC0"}"/><circle r=".13" fill="#FFD76B"/></g>')
-    s.add(f'<use href="#blossom" transform="translate({n(x)} {n(y)}) rotate({turn}) scale({n(r)})"/>')
-
-
-def branch(s, x, y, length, dip, flip, night, seed):
-    """An almond branch in flower, coming down from the top edge."""
-    q, k = random.Random(seed), -1 if flip else 1
-    at = lambda t: (x + k * length * t, y + dip * math.sin(t * 2.2) * .9)
-    a, b, c, e = at(0), at(.33), at(.66), at(1)
-    s.add(f'<path d="M{n(a[0])} {n(a[1])}C{n(b[0])} {n(b[1])} {n(c[0])} {n(c[1])} {n(e[0])} {n(e[1])}" fill="none" stroke="{"#A9785C" if not night else "#6B5C93"}" stroke-width="1.5" stroke-linecap="round"/>')
-    for i in range(int(length / 4.6)):
-        t = (i + .4) / (length / 4.6)
-        px, py = at(t)
-        px, py = px + q.random() * 3 - 1.5, py + q.random() * 7 - 3.2
-        if i % 3 == 1: s.add(f'<ellipse cx="{n(px)}" cy="{n(py)}" rx="2.6" ry="1" fill="{"#9CCB74" if not night else "#6D8F94"}" transform="rotate({n(q.random() * 120 - 60)} {n(px)} {n(py)})"/>')
-        blossom(s, px + q.random() * 2, py, 2.2 + q.random() * 1.4, int(q.random() * 72), night)
 
 
 def matza_sky(night):
     s = Scene("matza sky")
     if night:  # the night of the Seder is always a full moon
-        s.band(0, 82, s.grad([(0, "#1B1F55"), (.38, "#3B3A80"), (.64, "#7D6AA8"), (1, "#7D6AA8")]))
-        s.stars(190, 36)
-        for x, y, r in ((120, 9, 2.4), (228, 8, 2), (-60, 12, 2.4), (470, 9, 2.4), (690, 14, 2.2), (-320, 10, 2.4)): s.twinkle(x, y, r)
+        s.band(0, 82, s.grad([(0, "#221733"), (.42, "#46305A"), (.7, "#8A6076"), (1, "#8A6076")]))
+        s.stars(190, 40)
+        for x, y, r in ((120, 9, 2.4), (-60, 12, 2.4), (470, 9, 2.4), (690, 14, 2.2), (-320, 10, 2.4)): s.twinkle(x, y, r)
     else:
-        s.band(0, 82, s.grad([(0, "#86C6F2"), (.36, "#C3E4FA"), (.62, "#F1F8FB"), (1, "#F1F8FB")]))
-        s.glow(262, 10, 100, "#FFF3C4", .75, 44)
-        for x, y, r in ((222, 19, 7), (128, 14, 5.6), (-90, 17, 7), (-330, 14, 8), (-560, 19, 6), (400, 17, 6), (600, 13, 8), (830, 18, 7), (1060, 14, 6)): s.cloud(x, y, r)
+        s.band(0, 82, s.grad([(0, "#FFF1D6"), (.45, "#FFF8E8"), (.75, "#FFFCF4"), (1, "#FFFCF4")]))
+        s.glow(279, 19, 110, "#FFE2A0", .8, 52)
     return s
 
 
 def matza_front(night):
+    """A stack of round matzos on white linen, one of them broken in two, and more stacks along the table on wide screens."""
     s = Scene("matza")
-    s.hills(48, 13, 170, "#B4DCB0" if not night else "#4F4C93", 3); s.hills(54, 9, 120, "#93CB8E" if not night else "#3F3F82", 8)
-    for x, length, dip, flip, seed in ((106, 58, 9, False, 1), (330, 52, 12, True, 2), (-250, 110, 14, False, 5), (-420, 90, 12, True, 6), (560, 110, 14, False, 7), (520, 90, 12, True, 8), (900, 100, 12, False, 9), (-640, 90, 12, False, 10)): branch(s, x, -1, length, dip, flip, night, seed)
-    s.cloth(56, night, "#C58F3C" if not night else "#F3D699")
-    if night: s.glow(196, 50, 105, "#FFDFA0", .5, 42)
-    s.shadow(192, 70, 52, 6, night)
-    tray = s.grad([(0, "#FFFFFF"), (.5, "#CFD7E8"), (1, "#98A4C0")] if not night else [(0, "#F6EFFF"), (.5, "#A9B0D6"), (1, "#7079AA")])
-    matza(s, 173, 42, 25, -14, 4, night); matza(s, 209, 43, 24, 20, 9, night); matza(s, 191, 41, 26.5, 6, 2, night)
-    s.add(f'<path d="M147 66.4Q191 78 235 66.4L230 71.4Q191 81 152 71.4Z" fill="{tray}" stroke="#8C98B8" stroke-width=".5"/>', '<path d="M151 68.6Q191 78.4 231 68.6" fill="none" stroke="#FFFFFF" stroke-width=".6" opacity=".8"/>')
-    seder_plate(s, 129, 69, 21, night); becher(s, 263, 75, 41, night)
-    for x in (-90, -330, -600, 520, 800, 1050):  # the rest of the table, on wide screens
-        becher(s, x, 74, 32, night)
+    s.hills(52, 12, 190, "#F6E4BE" if not night else "#5D4263", 3); s.hills(58, 8, 130, "#EFD6A2" if not night else "#4C3557", 8)
+    s.cloth(60, night, "#D9A860" if not night else "#EBCB93")
+    if night: s.glow(196, 44, 120, "#FFE0A8", .5, 46)
+    for x, k, seed in ((-560, .82, 31), (-300, .9, 32), (-60, .8, 33), (470, .86, 34), (720, .92, 35), (980, .84, 36)):
+        s.shadow(x, 74, 40 * k, 5, night); matza(s, x - 15 * k, 74 - 29 * k, 27 * k, 1, seed, night); matza(s, x + 15 * k, 74 - 26 * k, 25 * k, 2, seed + 40, night)
+    s.shadow(196, 76, 78, 6, night)
+    matza(s, 152, 45, 30, .4, 4, night); matza(s, 236, 46, 29, 1.2, 9, night); matza(s, 193, 40, 36, .15, 2, night)
+    s.shadow(272, 77, 24, 4, night); matza(s, 262, 60, 17, .3, 21, night, broken=True)
+    s.add('<g fill="%s"><path d="M250 74l3 -1.4l1.4 2l-3 1.4zM244.6 77l2 -.8l.8 1.4l-2 .6z"/><circle cx="255.6" cy="77.6" r=".8"/></g>' % ("#E6C080" if not night else "#EBC68A"))
     return s
 
 
-# ─── Sukkos ───────────────────────────────────────────────────────────────────
+# ─── Arba Minim ───────────────────────────────────────────────────────────────────
 
 def leaf(x, y, length, width, turn, fill, vein=None):
     return (f'<g transform="translate({n(x)} {n(y)}) rotate({n(turn)})"><path d="M0 0C{n(width)} {n(-length * .3)} {n(width * .8)} {n(-length * .72)} 0 {n(-length)}C{n(-width * .8)} {n(-length * .72)} {n(-width)} {n(-length * .3)} 0 0Z" fill="{fill}"/>'
@@ -224,78 +187,30 @@ def esrog(s, x, y, k, turn, night):
     s.add('<ellipse cx="-5.4" cy="-1" rx="1.8" ry="5.4" fill="#FFFFFF" opacity=".4" transform="rotate(16 -5.4 -1)"/></g>')
 
 
-def lantern(s, x, y, night):
-    """A brass lantern on a chain. Lit at night."""
-    brass = s.grad([(0, "#B9842F"), (.4, "#FFE49A"), (.7, "#D9A443"), (1, "#8F6424")], "h")
-    if night: s.glow(x, y + 10, 34, "#FFD98A", .85)
-    s.add(f'<path d="M{x} 11V{y - 3.4}" stroke="#D9B25A" stroke-width=".8" stroke-dasharray="1.6 .8"/><circle cx="{x}" cy="{y - 2.2}" r="1.5" fill="none" stroke="#D9A443" stroke-width=".8"/>',
-          f'<path d="M{x - 6.6} {y + 4}Q{x - 4} {y + .4} {x} {y - .8}Q{x + 4} {y + .4} {x + 6.6} {y + 4}Z" fill="{brass}"/><path d="M{x - 5.4} {y + 4}H{x + 5.4}L{x + 4.2} {y + 17}H{x - 4.2}Z" fill="{"#FFF3C8" if night else "#E9F4FB"}" opacity="{".97" if night else ".85"}"/>')
-    if night: s.add(f'<path d="M{x} {y + 6.4}C{x + 2.6} {y + 10} {x + 2} {y + 13} {x} {y + 13.4}C{x - 2} {y + 13} {x - 2.6} {y + 10} {x} {y + 6.4}Z" fill="#FFB347"/><path d="M{x} {y + 9.4}C{x + 1.2} {y + 11.2} {x + 1} {y + 12.8} {x} {y + 13}C{x - 1} {y + 12.8} {x - 1.2} {y + 11.2} {x} {y + 9.4}Z" fill="#FFF7DC"/>')
-    s.add(f'<path d="M{x} {y + 13.2}V{y + 17}" stroke="#F4ECD8" stroke-width="2"/><path d="M{x - 5.4} {y + 4}L{x - 4.2} {y + 17}M{x + 5.4} {y + 4}L{x + 4.2} {y + 17}M{x - 1.9} {y + 4}L{x - 1.5} {y + 17}M{x + 1.9} {y + 4}L{x + 1.5} {y + 17}" stroke="#A97A2E" stroke-width=".8" fill="none"/>',
-          f'<path d="M{x - 6.4} {y + 3.4}H{x + 6.4}V{y + 5}H{x - 6.4}ZM{x - 5} {y + 16.6}H{x + 5}V{y + 18.6}H{x - 5}Z" fill="{brass}"/><path d="M{x - 2.4} {y + 18.6}H{x + 2.4}L{x} {y + 21}Z" fill="{brass}"/>')
+def willow(s, x, length, night, seed):
+    """Aravos hanging down from the top edge."""
+    q, green, vein, stem = random.Random(seed), *(("#93C46B", "#DDF0B4", "#B8614A") if not night else ("#5F9A8C", "#B5DCC4", "#8A5F80"))
+    s.add(f'<path d="M{x} -2Q{x + 3} {length * .5:.1f} {x + 1} {length}" fill="none" stroke="{stem}" stroke-width=".8"/>'
+          + "".join(leaf(x + 2.2 * math.sin(i / 3), 1 + i * 3.6, 9 + q.random() * 2.4, 1.5, 180 + (-34 if i % 2 else 30) + q.random() * 8, green, vein) for i in range(int(length / 3.6))))
 
 
-def schach(s, night):
-    """Bamboo poles and palm branches, with the sky (and at night the stars) showing between them."""
-    P, P2 = ("#D9B36A", "#B98C46") if not night else ("#9C8462", "#77654F")
-    greens = ("#5E9F4A", "#7BB85C", "#4A8A41", "#94C76E") if not night else ("#3E7D5C", "#55936C", "#2F6A4F", "#6CA87C")
-    q, wide, parts = random.Random(11), 325, []
-    for x in range(0, wide, 65): parts.append(f'<path d="M{x} 1.5L{x + 62} 3.4" stroke="{P2}" stroke-width="3"/><path d="M{x} 1L{x + 62} 2.9" stroke="{P}" stroke-width="1.8"/>')
-    x = 4.0
-    while x < wide:
-        length, droop, k, c = 30 + q.random() * 20, 4 + q.random() * 7, q.choice((-1, 1)), q.choice(greens)
-        y0 = q.random() * 3 - 1
-        parts.append(f'<path d="M{n(x)} {n(y0)}Q{n(x + k * length * .5)} {n(y0 + droop * .3)} {n(x + k * length)} {n(y0 + droop)}" fill="none" stroke="{c}" stroke-width=".9"/>')
-        for i in range(1, 12):
-            t = i / 11
-            px, py = x + k * length * t, y0 + droop * (.6 * t * (1 - t) + t * t)
-            size = 9 * math.sin(math.pi * (.16 + t * .74))
-            for side in (1, -1): parts.append(f'<path d="M{n(px)} {n(py)}q{n(k * size * .55)} {n(side * size * .28 + .5)} {n(k * size)} {n(side * size * .62 + 1)}q{n(-k * size * .62)} {n(-side * size * .1)} {n(-k * size)} {n(-side * size * .62 - 1)}Z" fill="{c}"/>')
-        x += 17 + q.random() * 9
-    s.defs.append(f'<g id="schach">{"".join(parts)}</g>')
-    s.add(*(f'<use href="#schach" x="{x}"/>' for x in range(LEFT, RIGHT, wide)))
-    s.add(f'<path d="M{LEFT} 11.6H{RIGHT}" stroke="{P2}" stroke-width="2.6"/><path d="M{LEFT} 11H{RIGHT}" stroke="{P}" stroke-width="1.5"/>')
+def esrog_tree(s, x, y, k, night, seed):
+    """The tree the esrog grows on, round and full, with its fruit among the leaves."""
+    q, dark, mid, light = random.Random(seed), *(("#4F9A5B", "#66B06B", "#8CCB83") if not night else ("#1F5A68", "#2A6C75", "#3C8486"))
+    s.add(f'<g transform="translate({x} {y}) scale({k})"><path d="M-1.6 2V-14H1.6V2Z" fill="{"#A87D55" if not night else "#5A5470"}"/><circle cy="-24" r="14" fill="{dark}"/><circle cx="-9" cy="-20" r="9" fill="{dark}"/><circle cx="9" cy="-20" r="9" fill="{dark}"/><circle cx="-4" cy="-28" r="9.6" fill="{mid}"/><circle cx="6" cy="-25" r="8" fill="{mid}"/><circle cx="-5" cy="-31" r="4.6" fill="{light}"/>'
+          + "".join(f'<ellipse cx="{a}" cy="{b}" rx="2" ry="2.7" fill="{"#FFD84A" if not night else "#F6D873"}" stroke="{"#D7A326" if not night else "#B9924A"}" stroke-width=".4"/>' for a, b in ((-11, -17), (-3, -16), (5, -20), (11, -16), (-7, -26), (3, -30))) + "</g>")
 
 
-def fruit(s, x, y, kind, night):
-    s.add(f'<path d="M{x} 11V{n(y - 4)}" stroke="{"#FFFFFF" if not night else "#C9C2E6"}" stroke-width=".5" opacity=".8"/>')
-    if kind == "pomegranate":
-        s.add(f'<circle cx="{x}" cy="{y}" r="4.8" fill="{s.grad([(0, "#FF8C86"), (.5, "#DE3F4F"), (1, "#A8213D")], "r", chr(99) + "x=" + chr(34) + ".36" + chr(34) + " cy=" + chr(34) + ".34" + chr(34))}"/><path d="M{x - 1.8} {y + 4.2}L{x - 2.4} {y + 7}L{x - .8} {y + 5.8}L{x} {y + 7.4}L{x + .8} {y + 5.8}L{x + 2.4} {y + 7}L{x + 1.8} {y + 4.2}Z" fill="#B92C43"/>')
-    elif kind == "grapes":
-        for i, (dx, dy) in enumerate(((-3, 0), (0, 0), (3, 0), (-1.6, 2.7), (1.6, 2.7), (0, 5.3))): s.add(f'<circle cx="{x + dx}" cy="{n(y - 2 + dy)}" r="1.9" fill="{("#8E5CC2", "#A274D4", "#7A48B0")[i % 3]}"/>')
-        s.add(leaf(x, y - 3, 5, 1.8, 60, "#6FB04E"))
-    else:
-        s.add(f'<circle cx="{x}" cy="{y}" r="4.4" fill="{s.grad([(0, "#FFD59A"), (.6, "#F99A45"), (1, "#E27426")], "r", chr(99) + "x=" + chr(34) + ".36" + chr(34) + " cy=" + chr(34) + ".34" + chr(34))}"/>', leaf(x, y - 4, 4.4, 1.5, 65, "#6FB04E"))
+def palm(s, x, y, k, night):
+    """The date palm the lulav comes from."""
+    dark, light, trunk = ("#3E8F4B", "#74B96B", "#B58C5E") if not night else ("#1F5F63", "#36807D", "#5C5674")
+    s.add(f'<g transform="translate({x} {y}) scale({k})"><path d="M-1.8 2Q-.4 -18 .4 -36H2.6Q2.6 -18 3 2Z" fill="{trunk}"/><path d="{"".join(f"M-1.4 {-3 - i * 4.6:.1f}h4" for i in range(7))}" stroke="#00000022" stroke-width=".7"/>'
+          + "".join(f'<path d="M1.4 -36Q{1.4 + 11 * math.sin(math.radians(a)):.1f} {-36 - 13 * math.cos(math.radians(a * .72)):.1f} {1.4 + 19 * math.sin(math.radians(a)):.1f} {-36 - 15 * math.cos(math.radians(a)) + 4:.1f}Q{1.4 + 10 * math.sin(math.radians(a)):.1f} {-36 - 7.6 * math.cos(math.radians(a * .72)):.1f} 1.4 -36Z" fill="{dark if i % 2 else light}"/>' for i, a in enumerate((-118, 118, -88, 88, -58, 58, -28, 28, 0))) + "</g>")
 
 
-def chain(s, x1, x2, sag, night):
-    """A paper chain, the kind children make."""
-    colors, count = ("#EF6A7A", "#FFC94F", "#5DB8E8", "#8ACB6A", "#B78BE0"), round((x2 - x1) / 5)
-    for i in range(count):
-        t = (i + .5) / count
-        s.add(f'<ellipse cx="{n(x1 + (x2 - x1) * t)}" cy="{n(12.5 + sag * 4 * t * (1 - t))}" rx="3" ry="1.9" fill="none" stroke="{colors[i % 5]}" stroke-width="1.15" transform="rotate({n((1 - 2 * t) * sag * 1.6 + (12 if i % 2 else -12))} {n(x1 + (x2 - x1) * t)} {n(12.5 + sag * 4 * t * (1 - t))})"' + (' opacity=".85"' if night else "") + "/>")
-
-
-def bulbs(s, x1, x2, sag):
-    s.add(f'<path d="M{x1} 12Q{n((x1 + x2) / 2)} {n(12 + sag * 2)} {x2} 12" fill="none" stroke="#2A2F5E" stroke-width=".6"/>')
-    count = round((x2 - x1) / 13)
-    for i in range(count):
-        t = (i + .5) / count
-        x, y = x1 + (x2 - x1) * t, 13.6 + sag * 4 * t * (1 - t)
-        s.glow(x, y, 7, "#FFDF92", .75)
-        s.add(f'<circle cx="{n(x)}" cy="{n(y)}" r="1.45" fill="#FFF4CF"/>')
-
-
-def curtain(s, x, night):
-    g = s.grad([(0, "#E9E3D2"), (.25, "#FFFFFF"), (.45, "#EDE8DA"), (.7, "#FFFFFF"), (1, "#E2DAC6")] if not night else [(0, "#7F83B8"), (.25, "#C3C5E8"), (.45, "#9397C8"), (.7, "#BDBFE4"), (1, "#7478AE")], "h")
-    s.add(f'<path d="M{x} 11.5H{x + 34}C{x + 32} 30 {x + 20} 36 {x + 12} 43C{x + 17} 50 {x + 19} 60 {x + 19} 66H{x}Z" fill="{g}"/>',
-          f'<path d="M{x + 9} 12C{x + 9} 28 {x + 7} 36 {x + 5} 43C{x + 7} 52 {x + 7} 60 {x + 7} 66M{x + 22} 12C{x + 20} 28 {x + 14} 36 {x + 9} 43" fill="none" stroke="{"#CFC6AF" if not night else "#686CA4"}" stroke-width=".5"/>',
-          f'<path d="M{x - 1} 41.4Q{x + 6} 45.6 {x + 13} 42.4" fill="none" stroke="#EDBB4A" stroke-width="2" stroke-linecap="round"/>')
-
-
-def sukkos_sky(night):
-    s = Scene("sukkos sky")
-    if night:  # the first night of Sukkos is a full moon too
+def minim_sky(night):
+    s = Scene("arba minim sky")
+    if night:  # the first night of Sukkos is a full moon
         s.band(0, 82, s.grad([(0, "#0F2450"), (.4, "#214A7C"), (.7, "#5B86A8"), (1, "#5B86A8")]))
         s.stars(260, 46)
         for x, y, r in ((128, 30, 2.4), (230, 22, 2), (-120, 28, 2.4), (480, 26, 2.4), (760, 32, 2.2), (-420, 26, 2.4)): s.twinkle(x, y, r)
@@ -306,26 +221,23 @@ def sukkos_sky(night):
     return s
 
 
-def sukkos_front(night):
-    s = Scene("sukkos")
-    s.hills(54, 12, 180, "#A6D6A6" if not night else "#2F5F7E", 21); s.hills(60, 8, 110, "#86C38A" if not night else "#274F6C", 22)
-    for x in (-700, -470, -240, -36, 420, 650, 880, 1110): curtain(s, x, night)
-    schach(s, night)
-    if night:
-        for a, b in ((-700, -470), (-470, -240), (-240, -36), (104, 232), (232, 306), (420, 650), (650, 880), (880, 1110)): bulbs(s, a, b, 7)
-    else:
-        for a, b in ((-660, -470), (-430, -240), (-200, -36), (214, 306), (454, 650), (684, 880), (914, 1110)): chain(s, a, b, 7, night)
-    for x, y, kind in ((122, 25, "pomegranate"), (296, 24, "grapes"), (142, 20, "orange"), (-80, 27, "pomegranate"), (-140, 24, "grapes"), (-330, 26, "orange"), (-560, 25, "pomegranate"), (500, 25, "orange"), (560, 27, "pomegranate"), (760, 25, "grapes"), (1000, 26, "orange")): fruit(s, x, y, kind, night)
-    lantern(s, 232, 17, night)
-    s.cloth(64, night, "#5E9F4A" if not night else "#BFE0A8")
-    if night: s.glow(196, 52, 95, "#FFE3A0", .4, 38)
-    s.shadow(172, 78, 34, 4, night); s.shadow(246, 77, 26, 4, night)
-    lulav(s, 146, 80, 38, night)
+def minim_front(night):
+    """The four species on a white cloth, and behind them where they grow: palms, esrog trees and willows."""
+    s = Scene("arba minim")
+    s.hills(50, 13, 200, "#BCE0AE" if not night else "#2F6480", 21); s.hills(60, 8, 120, "#9BD092" if not night else "#27536F", 22)
+    for x, y, k in ((-690, 63, .9), (-455, 64, 1.05), (-205, 63, .95), (12, 64, .9), (404, 64, 1.05), (640, 63, .9), (905, 64, 1), (1120, 63, .9)): palm(s, x, y, k, night)
+    for i, (x, y, k) in enumerate(((-575, 64, .95), (-330, 65, 1.05), (-95, 64, .95), (92, 65, .86), (326, 65, .95), (520, 65, 1.05), (775, 64, .95), (1015, 65, 1))): esrog_tree(s, x, y, k, night, i)
+    for i in range(62):
+        x = LEFT + i * 32 + (i * 7) % 11
+        if not 118 < x < 300: willow(s, x, 10 + (i * 13) % 12, night, i)
+    s.cloth(63, night, "#6FAE55" if not night else "#C4E3B0")
+    if night: s.glow(204, 48, 110, "#FFE9A8", .42, 44)
+    s.shadow(180, 78, 46, 4, night); s.shadow(268, 78, 26, 4, night)
+    lulav(s, 134, 78, 52, night)
     silver = s.grad([(0, "#8F9BB8"), (.22, "#FFFFFF"), (.5, "#C2CBDF"), (.74, "#FFFFFF"), (1, "#7C88A8")] if not night else [(0, "#6F78A4"), (.22, "#F3F1FF"), (.5, "#A6AED2"), (.74, "#FFF4DC"), (1, "#5F6896")], "h")
-    s.add('<path d="M228 68Q234 62.6 246 63.4Q258 62.6 264 68Z" fill="#FFF3CF" stroke="#E6CF92" stroke-width=".4"/>')
-    esrog(s, 246, 53, .86, 8, night)
-    s.add(f'<path d="M225 66.6Q246 71.6 267 66.6L262 76Q246 80 230 76Z" fill="{silver}" stroke="#7D89A8" stroke-width=".5"/>', '<path d="M230.5 70Q246 74 261.5 70M232.5 74Q246 77.4 259.5 74" fill="none" stroke="#7D89A8" stroke-width=".45" opacity=".7"/>',
-          '<path d="M228 67.4Q232 63 238 66.4Q244 69.6 249 66.8Q256 63.4 264 67.4" fill="none" stroke="#FFF3CF" stroke-width="2.2" stroke-linecap="round"/>')
+    esrog(s, 266, 48, 1.08, 10, night)
+    s.add(f'<path d="M243 64.6Q266 70 289 64.6L283.6 75Q266 79.4 248.4 75Z" fill="{silver}" stroke="#7D89A8" stroke-width=".5"/>', '<path d="M249 68.6Q266 73 283 68.6M251 73Q266 76.6 281 73" fill="none" stroke="#7D89A8" stroke-width=".45" opacity=".7"/>',
+          '<path d="M246 65.6Q251 60.4 258 64.4Q265 68 271 64.6Q279 60.8 286 65.6" fill="none" stroke="#FFF3CF" stroke-width="2.4" stroke-linecap="round"/>')
     return s
 
 
@@ -427,7 +339,7 @@ def apple(s, x, y, k):
 
 
 def main():
-    for name, k, draw in (("matza", 1.02, lambda c: matza(c, 0, 0, 14.2, 20, 11, False)), ("sukkos", .96, lambda c: esrog(c, 0, 1.4, 1, 8, False)), ("apple-honey", 1, lambda c: apple(c, 0, 0, 1.06))):
+    for name, k, draw in (("matza", 1.02, lambda c: matza(c, 0, 0, 14.2, .3, 11, False)), ("arba-minim", .96, lambda c: esrog(c, 0, 1.4, 1, 8, False)), ("apple-honey", 1, lambda c: apple(c, 0, 0, 1.06))):
         # The page draws the row lower than it is here, so each picture is stretched taller to come out right.
         c = Scene(name + " counter")
         draw(c)
@@ -439,7 +351,7 @@ def main():
     pale, sliver, cool = skies.sun("#FFE9AE", "#FFFFFF", 11), skies.moon("#FFE9C4", "#FFEBC0", 11, "new"), skies.moon("#EEF2FF", "#DDE6FF", 10, "new")
     inside = lambda text: re.sub(r"^<svg[^>]*>|</svg>\s*$", "", text.strip())
     # name: (sky, front, sun, moon, where they sit and how big their pictures are)
-    scenes = {"matza": (matza_sky, matza_front, gold, full, 279, 19, 58), "sukkos": (sukkos_sky, sukkos_front, gold, full, 281, 28, 52),
+    scenes = {"matza": (matza_sky, matza_front, gold, full, 279, 19, 58), "arba-minim": (minim_sky, minim_front, gold, full, 281, 20, 52),
               "apple-honey": (apple_sky, apple_front, gold, sliver, 278, 24, 58), "chanukah": (chanukah_sky, chanukah_front, pale, cool, 268, 24, 58)}
     for name, (sky, front, day_sun, night_moon, x, y, size) in scenes.items():
         folder = THEMES / name
