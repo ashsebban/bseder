@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { convert, isZone, plannedDays, slotsIn } from "../src/features/chavrusas/lib/when";
-import { beforeBookmark, bookmark, paceBy, detailsSchema, lengthText, MASECHTOS, masechtaTotal, progress, upTo, type Session } from "../src/features/chavrusas/lib/learning";
+import { beforeBookmark, bookmark, paceBy, detailsSchema, lengthText, MASECHTOS, masechtaTotal, progress, spanText, startedAt, upTo, type Session } from "../src/features/chavrusas/lib/learning";
 
 const NY = "America/New_York", JLM = "Asia/Jerusalem";
 test("each person sees the time on their own clock, also when the clocks change", () => {
@@ -76,4 +76,13 @@ test("a missed amount can be made up later, and unpaced meetings have no debt", 
   assert.equal(detailsSchema.safeParse({ ...c, perSession: 0 }).success, true);
   const result = progress({ ...c, perSession: 0, sessions: [...c.sessions, extra] }, "2027-01-02");
   assert.deepEqual([result.learned, result.catchUp, result.finishesOn], [4, 0, null]);
+});
+
+test("what was covered is named by its place, in order of day", () => {
+  assert.equal(spanText("Makkos", "amud", 0, 1), "2a"); assert.equal(spanText("Makkos", "amud", 15, 3), "9b to 10b");
+  assert.equal(spanText("Makkos", "daf", 3, 1), "daf 5"); assert.equal(spanText("Makkos", "daf", 3, 3), "daf 5 to 7");
+  assert.equal(spanText("Tanya", "perek", 2, 1), "perek 3"); assert.equal(spanText("Tanya", "perek", 2, 3), "perakim 3 to 5");
+  const at = (id: string, date: string, amount: number | null, status: Session["status"] = "done"): Session => ({ id, date, time: "20:00", minutes: 45, status, amount, theirs: null, ask: null });
+  const began = startedAt({ already: 4, sessions: [at("later", "2026-12-20", 2), at("first", "2026-12-10", 3), at("chazarah", "2026-12-15", 0), at("skipped", "2026-12-16", null, "skipped")] });
+  assert.deepEqual([...began], [["first", 4], ["later", 7]]);
 });

@@ -79,6 +79,11 @@ test("setting up a chavrusa puts it on the calendar and in goals, and it can be 
   await page.getByRole("button", { name: "Save" }).click();
   await page.getByText("2 times · 1 hour 15 min").waitFor();
   await page.getByText("2 of 46 amudim").waitFor();
+  await page.getByRole("button", { name: /: 2a to 2b$/ }).waitFor();
+
+  await page.getByRole("button", { name: "Can’t make it?" }).click();
+  await page.getByRole("button", { name: /^Skip / }).click();
+  await until(async () => await db.chavrusaSession.count({ where: { status: "skipped" } }) === 1, "it was skipped");
 
   // The browser and server can be on different days. Check a scheduled session.
   const sessionDate = planned.map(a => a.date.toISOString().slice(0, 10)).sort()[1];
@@ -100,7 +105,7 @@ test("just learning together has nothing to finish, and can become something to 
   await page.getByRole("button", { name: "Add a time we learned" }).click();
   await page.getByLabel("Minutes").fill("60");
   await page.getByRole("button", { name: "Save" }).click();
-  await page.getByText("Learned 1 time · 1 hour").waitFor();
+  await page.getByText("1 time · 1 hour").waitFor();
   assert.equal(await page.getByRole("button", { name: "We finished it" }).count(), 0);
   const goal = await db.goal.findFirstOrThrow({ where: { userId: user.id } });
   assert.deepEqual([goal.title, goal.target, goal.targetUnit], ["Learning with Dovid", 1, "sessions"]);
@@ -198,7 +203,7 @@ test("Discover opens custom learning and weekly attendance stays separate from s
   await page.getByRole("button", { name: "Add a time we learned" }).click();
   await page.getByLabel("Learned through").fill("18");
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await page.getByText(/up to siman 19/).waitFor();
+  await page.getByRole("region", { name: "Where you’re holding" }).getByText("siman 19").waitFor();
   const goal = await db.goal.findFirstOrThrow({ where: { userId: user.id, title: "My sefer with Levi" } });
   assert.deepEqual([goal.target, goal.targetUnit], [1, "sessions"]);
   const logged = await db.assignment.findFirstOrThrow({ where: { goalId: goal.id, completed: true } });
@@ -208,7 +213,7 @@ test("Discover opens custom learning and weekly attendance stays separate from s
   await page.goto(BASE + "/goals");
   await page.locator('a[href^="https://www.sefaria.org/Mishnah_"], a[href^="https://www.sefaria.org/Pirkei_Avot."]').first().waitFor();
   await page.getByRole("link", { name: "View learning progress" }).click();
-  await page.getByText(/up to siman 19/).waitFor();
+  await page.getByRole("region", { name: "Where you’re holding" }).getByText("siman 19").waitFor();
 });
 
 // Browsers under test have no on-screen keyboard, so this stands in for an iPhone's: it leaves a smaller part of the screen,

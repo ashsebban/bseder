@@ -50,6 +50,9 @@ Every page follows these, so that learning one teaches you the rest.
 - A place, such as a shul or a mikvah: `IconLinks` for directions, call and website, `PlaceButton` for where we're looking, and
   `milesText` for how far.
 - The bar at the top: `PageHeader`, with the name, back, and one thing on the right.
+- Chavrusas are about two people and a sefer, not attendance. `Pair` is the two of them, `OpenSefer` is where they're holding and what they
+  learned last, `SeferCover` and `Shelf` are for what they finished (`src/features/chavrusas/components/sefer.tsx`). Places and titles of
+  sefarim are in `font-serif`. Say the place ("9b to 10b"), not only how much. Changing one session is behind a tap, never a row of buttons.
 - Things to tick off: `TickList` and `AddBox`. A card: `Card`.
 - Days: `dayText`. Times: `formatClockTime`, or `formatTimeInZone` for a zman. Always "4:19pm".
 - One filled `bg-brand` button for each thing being asked. Others are `secondary` or plain.

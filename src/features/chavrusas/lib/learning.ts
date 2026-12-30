@@ -33,6 +33,20 @@ export function upTo(subject: string, unit: string, learned: number): string | n
   return unit === "daf" ? `daf ${learned + 2}` : `${Math.floor(learned / 2) + 2}${learned % 2 ? "b" : "a"}`;
 }
 
+/** What was covered, by its place: "10a to 11b", "perek 3" or "perakim 3 to 5". `from` is how much was covered before it. */
+export function spanText(subject: string, unit: Unit, from: number, amount: number): string {
+  const first = bookmark(subject, unit, from), last = bookmark(subject, unit, from + amount - 1);
+  const talmud = masechtaTotal(subject, unit) !== null, what = talmud && unit === "amud" ? "" : (talmud ? "daf" : UNITS[unit][amount === 1 ? 0 : 1]) + " ";
+  return what + (amount === 1 ? first : `${first} to ${last}`);
+}
+/** Where each time they moved ahead began, by session. The order is by day, however they were entered. */
+export function startedAt(c: Pick<Chavrusa, "already" | "sessions">): Map<string, number> {
+  const all = new Map<string, number>();
+  let covered = c.already;
+  for (const s of c.sessions.filter(s => s.status === "done" && s.amount).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))) { all.set(s.id, covered); covered += s.amount!; }
+  return all;
+}
+
 /** A bookmark names the next unit, while storage counts units already covered. */
 export function bookmark(subject: string, unit: Unit, covered: number) {
   if (masechtaTotal(subject, unit) === null) return String(covered + 1);
