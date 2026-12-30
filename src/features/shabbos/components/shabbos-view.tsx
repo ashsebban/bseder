@@ -8,12 +8,13 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
 import { ToolButton, ToolRow } from "@/components/ui/tool-row";
 import { PlaceButton } from "@/features/shuls/components/place-button";
-import { addDays, dayText, getRelativeDayLabel, startOfDay, toIsoDate } from "@/lib/date";
+import { dayText, getRelativeDayLabel, startOfDay, toIsoDate } from "@/lib/date";
 import { resolveLocation } from "@/features/calendar/lib/locations";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { parshaForCalendar } from "../content/parshiyos";
 import { deviceChecklist } from "../lib/checklist";
-import { mealsFor, type Meal } from "../lib/plan";
+import { comingPlan } from "../lib/coming";
+import type { Meal } from "../lib/plan";
 import { useShabbosPlan } from "../lib/use-shabbos-plan";
 import { getNextShabbos, getUpcomingDays, havdalahTimes } from "../lib/shabbos-times";
 import { ShabbosPlanner } from "./shabbos-planner";
@@ -46,7 +47,7 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
   if (!now) return <p role="status" className="py-8 text-sm text-text-muted">Loading times…</p>;
   const today = startOfDay(now);
   // Without a place there are no times, but there is still a Shabbos to plan.
-  const lastDay = block?.ends.date ?? addDays(today, 6 - today.getDay());
+  const { lastDay, date, meals } = comingPlan(block, now);
 
   const place = <PlaceButton href="/settings?tab=location" label={location?.getName() || "Choose a location"} />;
   const lines = block ? [
@@ -119,7 +120,7 @@ export function ShabbosView({ preferences, storageScope }: { preferences: Calend
     <div className="mx-auto w-full max-w-2xl space-y-3">
       <ShabbosParts key={storageScope + (block?.key ?? toIsoDate(lastDay))} blockKey={block?.key ?? ""} storageScope={storageScope} times={times} parsha={week}
         next={next && <p className="flex shrink-0 items-center gap-1.5 text-sm font-semibold tabular-nums text-info"><next.icon className="h-4 w-4" aria-hidden="true" /><span className="sr-only">{next.what} </span><span className="max-[379px]:sr-only">{dayText(next.date, "weekday")} </span>{next.time}</p>}
-        date={toIsoDate(lastDay)} meals={mealsFor(block ? addDays(block.candles[0]!.date, 1) : lastDay, lastDay, !!block?.title.includes("Yom Kippur"))} />
+        date={date} meals={meals} />
     </div>
   );
 }

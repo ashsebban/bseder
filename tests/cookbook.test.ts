@@ -1,0 +1,47 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { SAMPLES } from "../src/features/cookbook/content/samples";
+import { addToMeal, addToShopping, clash, isStaple, linesOf, recipeSchema, recipeText, search, timeText, type Recipe } from "../src/features/cookbook/lib/recipe";
+import { copyFrom, mealIn, planSchema, type ShabbosPlan } from "../src/features/shabbos/lib/plan";
+
+let n = 0;
+const newId = () => "id" + n++;
+const empty: ShabbosPlan = { meals: [], shopping: [] };
+const [soup, , cake] = SAMPLES as [Recipe, Recipe, Recipe];
+test("the samples are real recipes and say they are samples", () => {
+  for (const r of SAMPLES) { assert.equal(recipeSchema.safeParse(r).success, true, r.title); assert.equal(r.from, "sample"); assert.match(r.id, /^sample-/); }
+});
+test("pasted lines lose their bullets and numbers but keep their amounts", () => {
+  assert.deepEqual(linesOf("• 2 eggs\n\n- 1 1/2 cups flour\n  ▢ 3 carrots\r\n1. something"), ["2 eggs", "1 1/2 cups flour", "3 carrots", "1. something"]);
+  assert.deepEqual(linesOf("1. Mix.\nStep 2: Bake.\n3) Eat.\n350 degrees is best.", true), ["Mix.", "Bake.", "Eat.", "350 degrees is best."]);
+});
+test("a recipe goes on a meal once, under its course, and is still linked when the menu is copied", () => {
+  const plan = addToMeal(empty, "night-0", soup, newId);
+  assert.deepEqual(mealIn(plan, "night-0").dishes.map(d => [d.text, d.course, d.recipe]), [[soup.title, "Soup", soup.id]]);
+  assert.equal(addToMeal(plan, "night-0", soup, newId), plan);
+  assert.equal(planSchema.safeParse(plan).success, true);
+  const copied = copyFrom(plan, empty, [{ id: "night-0", label: "", courses: [] }], newId);
+  assert.equal(mealIn(copied, "night-0").dishes[0]!.recipe, soup.id);
+  assert.equal(mealIn(addToMeal(empty, "night-0", { ...soup, course: "Other" }, newId), "night-0").dishes[0]!.course, undefined);
+});
+test("only what isn't on the shopping list yet is added", () => {
+  const list: ShabbosPlan = { meals: [], shopping: [{ id: "a", text: "4 Carrots", done: false }, { id: "b", text: "2 onions", done: true }] };
+  assert.deepEqual(addToShopping(list, soup, ["4 carrots", "2 onions", "1 parsnip"], newId).shopping.map(i => [i.text, i.recipe?.id]), [["4 Carrots", soup.id], ["2 onions", undefined], ["2 onions", soup.id], ["1 parsnip", soup.id]]);
+  assert.equal(planSchema.safeParse(addToShopping(list, soup, soup.ingredients, newId)).success, true);
+});
+test("things most kitchens have start as not needed", () => {
+  for (const have of ["1 tbsp kosher salt", "1/2 tsp black pepper", "2 cups flour", "1/2 cup vegetable oil", "12 cups water", "2 tsp vanilla"]) assert.equal(isStaple(have), true, have);
+  for (const buy of ["2 red peppers", "3 lb chicken pieces, bone in", "1 cup oat milk", "2 eggs", "1/4 cup honey", "tuna (in oil)"]) assert.equal(isStaple(buy), false, buy);
+});
+test("meat and dairy on one meal is pointed out", () => {
+  const plan = addToMeal(empty, "night-0", soup, newId), cheesecake: Recipe = { ...cake, id: "c", kind: "dairy" };
+  assert.equal(clash(plan, "night-0", cheesecake, [...SAMPLES, cheesecake])?.id, soup.id);
+  assert.equal(clash(plan, "night-0", cake, SAMPLES), undefined);
+  assert.equal(clash(plan, "day-0", cheesecake, SAMPLES), undefined);
+});
+test("search looks at names and ingredients", () => {
+  assert.deepEqual(search(SAMPLES, "chicken honey", null).map(r => r.course), ["Main"]);
+  assert.deepEqual(search(SAMPLES, "", "Dessert"), [cake]);
+  assert.deepEqual([timeText(45), timeText(150), timeText(120)], ["45 min", "2 hr 30 min", "2 hr"]);
+  assert.match(recipeText(cake), /^One Bowl Chocolate Cake\nPareve · serves 12 · 50 min\n\n• 2 cups flour/);
+});

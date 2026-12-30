@@ -72,8 +72,8 @@ function Sharing({ people, mealName, onChange }: { people: PlanPerson[]; mealNam
   return (
     <div className="space-y-4">
       <p className="text-sm leading-relaxed text-text">{others.length
-        ? "Everyone here sees and changes the same guests, menus, to-do and shopping lists."
-        : "Share the guests, menus, to-do and shopping lists with your husband, wife or roommate. You both change the same ones, and you’ll see each other’s changes as they happen."} Goals, calendar and notes stay private.</p>
+        ? "Everyone here sees and changes the same guests, menus, to-do and shopping lists, and can see each other’s recipes."
+        : "Share the guests, menus, to-do and shopping lists with your husband, wife or roommate. You both change the same ones, and you’ll see each other’s changes as they happen. You’ll also see each other’s recipes."} Goals, calendar and notes stay private.</p>
       {others.length > 0 && (
         <ul className="divide-y divide-line/60">
           {state.people.map(p => (

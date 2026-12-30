@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronRight, CopyPlus, Moon, Plus, ShoppingBasket, Sun, Sunset, UserPlus, Utensils, type LucideIcon } from "lucide-react";
+import { ChefHat, ChevronDown, ChevronRight, CopyPlus, Moon, Plus, ShoppingBasket, Sun, Sunset, UserPlus, Utensils, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AddBox, AddLine, RemoveButton, TickList } from "@/components/ui/tick-list";
+import { useUndo } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
 import { editingProps } from "../lib/people";
-import { byCourse, copyFrom, hasFood, mealIn, withMeal, type Dish, type Meal, type PlanItem, type PlanMeal, type ShabbosPlan } from "../lib/plan";
+import { byCourse, copyFrom, hasFood, mealIn, putBack, withMeal, type Dish, type Meal, type PlanItem, type PlanMeal, type ShabbosPlan } from "../lib/plan";
 import type { useShabbosPlan } from "../lib/use-shabbos-plan";
 import { PersonDot } from "./share-plan";
 
@@ -56,8 +57,19 @@ const ICONS: Record<string, LucideIcon> = { night: Moon, day: Sun, third: Sunset
 
 /** Every meal in one list, so the whole Shabbos can be seen at once. One is open to change at a time. */
 function Meals({ plan, meals, update, people, fresh, setHere }: PartProps & Pick<Saved, "people" | "fresh" | "setHere">) {
-  const [open, setOpen] = useState<string | null>(meals[0]?.id ?? null);
+  const [open, setOpen] = useState<string | null>(() => { const asked = new URLSearchParams(window.location.search).get("meal"); return meals.find(m => m.id === asked)?.id ?? meals[0]?.id ?? null; });
   useEffect(() => setHere(open ?? "meals", false), [open, setHere]);
+  const offerUndo = useUndo(), latest = useRef({ plan, update });
+  latest.current = { plan, update };
+  function remove(mealId: string, part: "guests" | "dishes", id: string) {
+    const now = mealIn(plan, mealId), list: { id: string }[] = now[part], at = list.findIndex(i => i.id === id), item = now[part][at];
+    if (!item) return;
+    update(withMeal(plan, { ...now, [part]: list.filter(i => i.id !== id) }));
+    offerUndo("name" in item ? item.name : item.text, () => {
+      const { plan: then, update: save } = latest.current, meal = mealIn(then, mealId);
+      save(withMeal(then, { ...meal, [part]: putBack(meal[part] as { id: string }[], item, at) }));
+    });
+  }
   return (
     <Card aria-label="Meals" className="divide-y divide-line/60">
       {meals.map(meal => {
@@ -76,7 +88,7 @@ function Meals({ plan, meals, update, people, fresh, setHere }: PartProps & Pick
                 <ChevronDown className={cn("h-5 w-5 shrink-0 text-text-muted transition-transform motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden="true" />
               </button>
             </h2>
-            {isOpen && <OpenMeal meal={meal} now={now} fresh={fresh} onChange={next => update(withMeal(plan, next))} />}
+            {isOpen && <OpenMeal meal={meal} now={now} fresh={fresh} onChange={next => update(withMeal(plan, next))} onRemove={(part, id) => remove(meal.id, part, id)} />}
           </section>
         );
       })}
@@ -84,7 +96,7 @@ function Meals({ plan, meals, update, people, fresh, setHere }: PartProps & Pick
   );
 }
 
-function OpenMeal({ meal, now, fresh, onChange }: { meal: Meal; now: PlanMeal; fresh: ReadonlySet<string>; onChange: (next: PlanMeal) => void }) {
+function OpenMeal({ meal, now, fresh, onChange, onRemove }: { onRemove: (part: "guests" | "dishes", id: string) => void; meal: Meal; now: PlanMeal; fresh: ReadonlySet<string>; onChange: (next: PlanMeal) => void }) {
   /** The course getting another dish. An empty one always has its line open. */
   const [adding, setAdding] = useState<string | null>(null);
   const setDishes = (dishes: Dish[]) => onChange({ ...now, dishes });
@@ -98,7 +110,7 @@ function OpenMeal({ meal, now, fresh, onChange }: { meal: Meal; now: PlanMeal; f
             {now.guests.map(g => (
               <li key={g.id} className={cn("flex max-w-full items-center rounded-full ps-4 text-base text-text", fresh.has(g.id) ? "bg-info/20" : "bg-brand-soft")}>
                 <span className="min-w-0 break-words py-1.5">{g.name}</span>
-                <RemoveButton what={g.name} onClick={() => onChange({ ...now, guests: now.guests.filter(x => x.id !== g.id) })} />
+                <RemoveButton what={g.name} onClick={() => onRemove("guests", g.id)} />
               </li>
             ))}
           </ul>
@@ -117,7 +129,9 @@ function OpenMeal({ meal, now, fresh, onChange }: { meal: Meal; now: PlanMeal; f
                   ? <button type="button" aria-label={`Another for ${name}`} onClick={() => setAdding(name)} className="flex min-h-12 items-center gap-1 self-start rounded-lg text-left text-base font-semibold leading-6 text-text">{name}<Plus className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" /></button>
                   : <div className="py-3 text-base font-semibold leading-6 text-text">{name}</div>}
                 <div>
-                  <TickList items={dishes.map(d => ({ ...d, fresh: fresh.has(d.id) }))} onToggle={id => setDishes(flip(now.dishes, id))} onRename={(id, text) => setDishes(now.dishes.map(d => d.id === id ? { ...d, text, ...(course ? { course } : {}) } : d))} onRemove={id => setDishes(now.dishes.filter(d => d.id !== id))} />
+                  <TickList items={dishes.map(d => ({ ...d, fresh: fresh.has(d.id), action: d.recipe && (
+                    <Link href={`/cookbook?recipe=${d.recipe}`} aria-label={`Recipe for ${d.text}`} className="flex h-12 w-11 shrink-0 items-center justify-center rounded-lg text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><ChefHat className="h-5 w-5" aria-hidden="true" /></Link>
+                  ) }))} onToggle={id => setDishes(flip(now.dishes, id))} onRename={(id, text) => setDishes(now.dishes.map(d => d.id === id ? { ...d, text, ...(course ? { course } : {}) } : d))} onRemove={id => onRemove("dishes", id)} />
                   {!isFull && isAdding && <AddLine key={name} label={course ? `Add to ${course}` : "Add another dish"} placeholder={course ? "Add" : "Anything else"} autoFocus={dishes.length > 0} onLeave={() => setAdding(null)}
                         onAdd={text => setDishes([...now.dishes, { ...newItem(text), ...(course ? { course } : {}) }])} />}
                 </div>
@@ -125,7 +139,8 @@ function OpenMeal({ meal, now, fresh, onChange }: { meal: Meal; now: PlanMeal; f
             );
           })}
         </ul>
-        {isFull && <p className="text-sm text-text-muted">This menu is full.</p>}
+        {isFull ? <p className="text-sm text-text-muted">This menu is full.</p>
+          : <Link href={`/cookbook?for=${meal.id}`} className="mt-1 flex min-h-11 items-center gap-2 text-sm font-semibold text-brand"><ChefHat className="h-5 w-5" aria-hidden="true" />Add from the cookbook</Link>}
       </div>
     </div>
   );
@@ -135,13 +150,21 @@ function PrepList({ plan, update, fresh, setHere }: Omit<PartProps, "meals"> & P
   useEffect(() => setHere("todo", false), [setHere]);
   const items = plan.todo ?? [];
   const set = (todo: PlanItem[]) => update({ ...plan, todo });
+  const offerUndo = useUndo(), latest = useRef({ plan, update });
+  latest.current = { plan, update };
+  function remove(id: string) {
+    const at = items.findIndex(i => i.id === id), item = items[at];
+    if (!item) return;
+    set(items.filter(i => i.id !== id));
+    offerUndo(item.text, () => { const { plan: now, update: save } = latest.current; save({ ...now, todo: putBack(now.todo ?? [], item, at) }); });
+  }
   return (
     <Card aria-label="Getting ready" className="p-4">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-base font-bold text-text">Getting ready</h2>
         {items.length > 0 && <p className="text-sm tabular-nums text-text-muted">{items.filter(i => i.done).length} of {items.length}</p>}
       </div>
-      <TickList items={items.map(i => ({ ...i, fresh: fresh.has(i.id) }))} onToggle={id => set(flip(items, id))} onRename={(id, text) => set(items.map(i => i.id === id ? { ...i, text } : i))} onRemove={id => set(items.filter(i => i.id !== id))} />
+      <TickList items={items.map(i => ({ ...i, fresh: fresh.has(i.id) }))} onToggle={id => set(flip(items, id))} onRename={(id, text) => set(items.map(i => i.id === id ? { ...i, text } : i))} onRemove={remove} />
       <AddBox label="Add something to do" placeholder="Add something" full={items.length >= 60} onAdd={text => set([...items, newItem(text)])} />
       <p className="mt-3 text-xs leading-relaxed text-text-muted">The list stays from week to week. The ticks clear after each Shabbos or Yom Tov.</p>
     </Card>

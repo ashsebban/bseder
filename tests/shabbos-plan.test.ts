@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { byCourse, addStore, buyAgain, byStore, clearCart, copyFrom, firstList, mealIn, mealsFor, planSchema, removeStore, shoppingText, storesFor, type ShabbosPlan } from "../src/features/shabbos/lib/plan";
+import { putBack, byCourse, addStore, buyAgain, byStore, clearCart, copyFrom, firstList, mealIn, mealsFor, planSchema, removeStore, shoppingText, storesFor, type ShabbosPlan } from "../src/features/shabbos/lib/plan";
 
 const labels = (from: string, to: string, yk = false) => mealsFor(new Date(from + "T12:00:00"), new Date(to + "T12:00:00"), yk).map(m => m.label);
 test("the meals follow the days", () => {
@@ -55,4 +55,11 @@ test("dishes sit under their course, also the ones from before there were course
   const d = (id: string, text: string, course?: string) => ({ id, text, done: false, ...(course ? { course } : {}) });
   const menu = byCourse([d("a", "Brisket", "Main"), d("b", "Soup"), d("c", "Kugel"), d("d", "Chicken", "Main")], ["Soup", "Main"]);
   assert.deepEqual(menu.map(m => [m.course, m.dishes.map(x => x.text)]), [["Soup", ["Soup"]], ["Main", ["Brisket", "Chicken"]], [undefined, ["Kugel"]]]);
+});
+
+test("something removed goes back where it was, once", () => {
+  const [a, b, c] = ["a", "b", "c"].map(id => ({ id }));
+  assert.deepEqual(putBack([a, c], b, 1), [a, b, c]);
+  assert.deepEqual(putBack([a], c, 5), [a, c]);
+  assert.deepEqual(putBack([a, b], b, 0), [a, b]);
 });

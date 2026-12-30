@@ -20,6 +20,7 @@ now, and so do Mikvahs, Settings, Shuls and Shabbos. Admin is next.
 | Shuls | The day and the tefillah |
 | Shabbos | Candle lighting |
 | Chavrusas | New, or the person's name and a pencil |
+| Cookbook | New, or the recipe's name |
 | Mikvahs | The page's name and the place |
 | Settings | The page's name, and back |
 | Others | The page's name |

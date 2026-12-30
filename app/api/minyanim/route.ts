@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { getCurrentActiveUser } from "@/lib/current-active-user";
+import { counted } from "@/features/usage/server/counter";
 import { parseGoDavenV2Response, mapGoDavenNusach, type GoDavenV2Response, type GoDavenV2Shul } from "@/features/shuls/lib/godaven-v2-parser";
 import { consolidateShuls } from "@/features/shuls/lib/consolidate-shuls";
 import { searchShulGo, SHULGO_MAX_DAYS_AHEAD, type SaveAnswer } from "@/features/shuls/lib/shulgo";
@@ -254,7 +255,7 @@ function getSearchWindowForPrayer(
   return { start: "04:00", end: "13:00" };
 }
 
-export async function GET(request: Request) {
+export const GET = counted("api/minyanim GET", async (request: Request) => {
   // Signed-in users only: this calls outside services on our behalf.
   if (!(await getCurrentActiveUser())) return Response.json({ error: "Unauthorized" }, { status: 401 });
 
@@ -446,4 +447,4 @@ export async function GET(request: Request) {
       failedMinyanPages,
     },
   });
-}
+});

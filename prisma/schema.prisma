@@ -44,6 +44,7 @@ model User {
   shabbosShare   ShabbosShare?  @relation("ShareMember")
   shabbosMembers ShabbosShare[] @relation("ShareOwner")
   shabbosInvite  ShabbosInvite?
+  recipes        Recipe[]
   chavrusas      Chavrusa[] @relation("ChavrusaOwner")
   chavrusasWith  Chavrusa[] @relation("ChavrusaPartner")
   googleCalendar GoogleCalendarLink?
@@ -111,6 +112,19 @@ model ShabbosInvite {
   owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
 
   @@map("shabbos_invites")
+}
+
+// Someone's own recipe. `data` is recipeSchema in cookbook/lib/recipe.ts. The samples are in the code, not here.
+model Recipe {
+  id        String   @id @default(uuid()) @db.Char(36)
+  userId    String   @db.Char(36)
+  data      Json
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("recipes")
 }
 
 // Two people learning together. Each of them also gets an ordinary goal and calendar entries, written from this by
@@ -717,4 +731,22 @@ model QuoteTag {
   updatedAt   DateTime @updatedAt
 
   @@map("quote_tags")
+}
+
+// How much the app is used each day, for the Usage tab in Admin. Totals only: never add who, or what
+// they looked at. The privacy page promises that. See usage/server/counter.ts.
+model UsageCount {
+  // YYYY-MM-DD in New York.
+  day     String @db.Char(10)
+  // "call" (to our own API), "service" (from our server to an outside one), "people" or "size"
+  kind    String @db.VarChar(10)
+  name    String @db.VarChar(60)
+  calls   Int    @default(0)
+  failed  Int    @default(0)
+  // All the calls added up, so the average is this divided by calls.
+  totalMs BigInt @default(0)
+  bytes   BigInt @default(0)
+
+  @@id([day, kind, name])
+  @@map("usage_counts")
 }

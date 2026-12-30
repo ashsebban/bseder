@@ -9,8 +9,14 @@ export const MASECHTOS: Record<string, string> = {
   Zevachim: "120b", Menachos: "110a", Chullin: "142a", Bechoros: "61a", Arachin: "34a", Temurah: "34a", Kerisus: "28b", Meilah: "22a", Niddah: "73a",
 };
 /** How learning is counted, as one and as many. */
-export const UNITS = { amud: ["amud", "amudim"], daf: ["daf", "dapim"], perek: ["perek", "perakim"], mishna: ["mishna", "mishnayos"], siman: ["siman", "simanim"], page: ["page", "pages"], chapter: ["chapter", "chapters"], shiur: ["shiur", "shiurim"] } as const;
+export const UNITS = { amud: ["amud", "amudim"], daf: ["daf", "dapim"], perek: ["perek", "perakim"], mishna: ["mishna", "mishnayos"], siman: ["siman", "simanim"], page: ["page", "pages"], chapter: ["chapter", "chapters"], shiur: ["shiur", "shiurim"], session: ["session", "sessions"] } as const;
 export type Unit = keyof typeof UNITS;
+/** Learning together with nothing to finish: only how often and how long is kept. Each time counts as one. */
+export const TOGETHER = "session" satisfies Unit;
+/** What someone finishing something can count in. */
+export const AMOUNTS = (Object.keys(UNITS) as Unit[]).filter(u => u !== TOGETHER);
+/** "Learning with Dovid", or "Makkos with Dovid". */
+export const NO_SUBJECT = "Learning";
 export const amountText = (n: number, unit: string) => `${n} ${(UNITS[unit as Unit] ?? [unit, unit])[n === 1 ? 0 : 1]}`;
 
 export function masechtaTotal(name: string, unit: string): number | null {
@@ -29,18 +35,20 @@ export function upTo(subject: string, unit: string, learned: number): string | n
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const daySchema = z.string().regex(/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/).refine(d => { const at = new Date(d + "T00:00:00Z"); return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === d; });
 export const whenSchema = z.object({ date: daySchema, time });
-export const amountSchema = z.number().int().min(1).max(500);
+const each = z.number().int().min(1).max(500);
+/** What was covered one time. 0 is learning without moving ahead, such as chazarah. */
+export const amountSchema = z.number().int().min(0).max(500);
 /** What someone fills in. */
 export const detailsSchema = z.object({
   partnerName: z.string().trim().min(1).max(60),
   subject: z.string().trim().min(1).max(80),
   unit: z.enum(Object.keys(UNITS) as [Unit, ...Unit[]]),
-  perSession: amountSchema,
+  perSession: each,
   total: z.number().int().min(1).max(20_000).nullable(),
   already: z.number().int().min(0).max(20_000),
   slots: z.array(z.object({ day: z.number().int().min(0).max(6), time })).min(1).max(7).refine(all => new Set(all.map(s => s.day)).size === all.length),
   minutes: z.number().int().min(5).max(600),
-}).refine(d => d.total === null || d.already < d.total);
+}).refine(d => d.total === null || d.already < d.total).refine(d => d.unit !== TOGETHER || (d.perSession === 1 && d.total === null && d.already === 0));
 export type Details = z.infer<typeof detailsSchema>;
 
 export interface Session { id: string; date: string; time: string; minutes: number; status: "planned" | "done" | "skipped"; amount: number | null; /** The other person's clock, when it differs. */ theirs: string | null; ask: { date: string; time: string; mine: boolean } | null }

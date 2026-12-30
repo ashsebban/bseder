@@ -1,0 +1,64 @@
+import { z } from "zod";
+import { mealIn, withMeal, type ShabbosPlan } from "../../shabbos/lib/plan";
+
+/** What a recipe is for, in the order a menu goes. The same words the Shabbos menu uses. */
+export const COURSES = ["Challah", "Fish", "Soup", "Salads", "Main", "Cholent", "Sides", "Dessert", "Other"] as const;
+export type Course = typeof COURSES[number];
+export const KINDS = { meat: "Meat", dairy: "Dairy", pareve: "Pareve" } as const;
+export type Kind = keyof typeof KINDS;
+
+const line = (max: number) => z.string().trim().min(1).max(max);
+export const recipeSchema = z.object({
+  title: line(80),
+  course: z.enum(COURSES),
+  kind: z.enum(["meat", "dairy", "pareve"]),
+  serves: z.number().int().min(1).max(100).nullable(),
+  minutes: z.number().int().min(1).max(2880).nullable(),
+  ingredients: z.array(line(120)).min(1).max(60),
+  steps: z.array(line(1000)).min(1).max(40),
+  note: z.string().trim().max(1000),
+});
+export type RecipeData = z.infer<typeof recipeSchema>;
+/** `from`: "you", "sample", or the name of someone sharing the Shabbos plan. */
+export interface Recipe extends RecipeData { id: string; from: string }
+
+/** One per line, however it was pasted: blank lines, bullets, tick boxes and step numbers go, amounts like "2 eggs" stay. */
+export const linesOf = (text: string, isSteps = false) => text.split(/\r?\n/)
+  .map(l => l.replace(/^\s*(?:[-•*▢☐]\s*)+/, "").replace(isSteps ? /^\s*(?:step\s*)?\d{1,2}\s*[.):]\s+/i : /^\s+/, "").trim()).filter(Boolean);
+
+export function timeText(minutes: number): string {
+  const h = Math.floor(minutes / 60), m = minutes % 60;
+  return [h && `${h} hr`, m && `${m} min`].filter(Boolean).join(" ");
+}
+export function recipeText(r: RecipeData): string {
+  const facts = [KINDS[r.kind], r.serves && `serves ${r.serves}`, r.minutes && timeText(r.minutes)].filter(Boolean).join(" · ");
+  return [r.title, facts, "", ...r.ingredients.map(i => "• " + i), "", ...r.steps.map((s, i) => `${i + 1}. ${s}`), ...(r.note ? ["", r.note] : [])].join("\n");
+}
+export function search(recipes: readonly Recipe[], words: string, course: Course | null): Recipe[] {
+  const wanted = words.toLowerCase().split(/\s+/).filter(Boolean);
+  return recipes.filter(r => (!course || r.course === course) && wanted.every(w => [r.title, r.course, KINDS[r.kind], ...r.ingredients].some(t => t.toLowerCase().includes(w))));
+}
+
+/** Things most kitchens have, so they start as not needed. */
+export const isStaple = (ingredient: string) => /^[^,(]*\b(salt|pepper|water|oil|sugar|flour|baking (powder|soda)|cinnamon|paprika|vanilla( extract)?)\b/i.test(ingredient) && !/\b(bell|red|green|yellow|chili|sweet) peppers?\b|\bpeppers\b/i.test(ingredient);
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+export const isOnList = (list: ShabbosPlan, ingredient: string) => list.shopping.some(i => !i.done && same(i.text, ingredient));
+/** Each one says which recipe it's for. The recipe's things that were already on the list say so from now on too. */
+export function addToShopping(list: ShabbosPlan, { id, title, ingredients }: Pick<Recipe, "id" | "title" | "ingredients">, toBuy: readonly string[], newId: () => string): ShabbosPlan {
+  const recipe = { id, title };
+  const kept = list.shopping.map(i => !i.done && !i.recipe && ingredients.some(x => same(x, i.text)) ? { ...i, recipe } : i);
+  const missing = toBuy.filter(i => !isOnList(list, i));
+  return { ...list, shopping: [...kept, ...missing.map(text => ({ id: newId(), text, done: false, recipe }))].slice(0, 150) };
+}
+/** Puts it on a meal's menu, under its course. A meal has it once. */
+export function addToMeal(plan: ShabbosPlan, mealId: string, recipe: Pick<Recipe, "id" | "title" | "course">, newId: () => string): ShabbosPlan {
+  const meal = mealIn(plan, mealId);
+  if (meal.dishes.some(d => d.recipe === recipe.id) || meal.dishes.length >= 40) return plan;
+  return withMeal(plan, { ...meal, dishes: [...meal.dishes, { id: newId(), text: recipe.title, done: false, recipe: recipe.id, ...(recipe.course === "Other" ? {} : { course: recipe.course }) }] });
+}
+/** The first recipe already on the meal that this one can't be eaten with. Only knows about dishes that came from recipes. */
+export function clash(plan: ShabbosPlan, mealId: string, recipe: Recipe, all: readonly Recipe[]): Recipe | undefined {
+  if (recipe.kind === "pareve") return undefined;
+  const other = recipe.kind === "meat" ? "dairy" : "meat";
+  return mealIn(plan, mealId).dishes.flatMap(d => all.filter(r => r.id === d.recipe)).find(r => r.kind === other);
+}
