@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { planOwner, readPlan, shareState } from "@/features/shabbos/server/sharing";
 import { MAX_TAGS } from "../lib/tags";
 import { backOf, type Gender, type Kind } from "../lib/relations";
-import { blank, cardOf, directory, MAX_RELATIONS, membersOf, savedSchema, unnamed, type Card, type Directory, type Family, type Person, type Saved } from "../lib/person";
+import { blank, cardOf, directory, MAX_RELATIONS, membersOf, savedSchema, toTell, unnamed, type Card, type Directory, type Family, type Person, type Saved } from "../lib/person";
 
 type Tx = Prisma.TransactionClient;
 const MAX_PEOPLE = 400;
@@ -33,7 +33,14 @@ async function pieces(tx: Tx, userId: string) {
   return { cards, onPlans, families: families.map((f): Family => ({ id: f.familyId, name: f.name, size: f.size })), people: directory({ cards, learning, sharing, plans: onPlans, today: new Date().toISOString().slice(0, 10) }) };
 }
 export async function load(userId: string): Promise<Directory> {
-  const { people, families } = await pieces(db, userId);
+  const [{ people, families, onPlans }, shared] = await Promise.all([pieces(db, userId), shareState(userId)]);
+  const guests = new Set(onPlans.flatMap(p => p.guests.map(g => g.id)));
+  // A guest you both feed: what either of you wrote that they can't eat, and nothing else from the card.
+  for (const other of guests.size ? shared.people.filter(p => !p.you) : []) for (const theirs of (await pieces(db, other.id)).people) {
+    const told = toTell(theirs, other.name), ids = told ? [theirs.id, ...theirs.also].filter(id => guests.has(id)) : [];
+    const mine = ids.length ? people.find(p => [p.id, ...p.also].some(id => ids.includes(id))) : undefined;
+    if (told && mine) mine.told.push(told);
+  }
   return { people, families };
 }
 
