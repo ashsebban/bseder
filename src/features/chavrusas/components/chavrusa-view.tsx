@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import mishnah from "@hebcal/learning/mishnayot.json";
+import tanach from "@hebcal/learning/tanakhNumChap.json";
 import { useSession } from "next-auth/react";
 import { Award, CalendarClock, Copy, Pencil, Plus, Send, UserPlus } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
@@ -17,6 +19,7 @@ import { dayText } from "@/lib/date";
 import type { ChavrusaAction } from "../../../../app/api/chavrusas/route";
 import { inviteLink } from "../lib/api";
 import { amountText, lengthText, NO_SUBJECT, progress, spanText, startedAt, TOGETHER, upTo, type Chavrusa, type Session } from "../lib/learning";
+import { sefariaUrl } from "../lib/sefaria";
 import { addDaysIso, type When } from "../lib/when";
 import { ChavrusaForm } from "./chavrusa-form";
 import { LogSheet, WhenSheet } from "./session-sheets";
@@ -71,7 +74,7 @@ export function ChavrusaView({ c, now, timeFormat, change, onBack }: Props) {
           </div>
           {isTogether
             ? <OpenSefer holding={<PageWords main label="You’ve learned" big={`${p.times} ${p.times === 1 ? "time" : "times"}`} />} last={p.times ? <PageWords label="Together for" big={lengthText(p.minutes)} /> : <span className="text-base text-text-muted">Your first time is coming up.</span>} />
-            : <OpenSefer holding={place ? <PageWords main label="You’re holding at" big={place} /> : <PageWords main label={c.subject} big="Finished" />}
+            : <OpenSefer href={place && sefariaUrl(c.subject, c.unit, p.learned, { mishnah, tanach })} holding={place ? <PageWords main label="You’re holding at" big={place} /> : <PageWords main label={c.subject} big="Finished" />}
                 last={moved ? <PageWords label="Last time" big={covered(moved)} small={dayText(moved.date)} /> : <span className="text-base text-text-muted">{p.learned ? "Your place is saved." : "Your first page together."}</span>} />}
           {!isTogether && <div>
             {c.total && <TriColorProgressBar className="mb-2 h-2.5" done={p.learned} missed={0} total={c.total} />}
