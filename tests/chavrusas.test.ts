@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { convert, isZone, plannedDays, slotsIn } from "../src/features/chavrusas/lib/when";
-import { detailsSchema, lengthText, MASECHTOS, masechtaTotal, progress, upTo, type Session } from "../src/features/chavrusas/lib/learning";
+import { beforeBookmark, bookmark, paceBy, detailsSchema, lengthText, MASECHTOS, masechtaTotal, progress, upTo, type Session } from "../src/features/chavrusas/lib/learning";
 
 const NY = "America/New_York", JLM = "Asia/Jerusalem";
 test("each person sees the time on their own clock, also when the clocks change", () => {
@@ -44,5 +44,36 @@ test("learning counts without moving ahead, and doesn't need anything to finish"
 test("a setup that makes no sense is refused", () => {
   const good = { partnerName: "David", subject: "Makkos", unit: "amud", perSession: 1, total: 46, already: 0, slots: [{ day: 0, time: "20:00" }], minutes: 45 };
   assert.equal(detailsSchema.safeParse(good).success, true);
-  for (const bad of [{ partnerName: " " }, { unit: "constructor" }, { perSession: 0 }, { already: 46 }, { slots: [] }, { slots: [{ day: 0, time: "24:00" }] }, { slots: [{ day: 0, time: "20:00" }, { day: 0, time: "21:00" }] }, { minutes: 0 }, { unit: "session" }]) assert.equal(detailsSchema.safeParse({ ...good, ...bad }).success, false, JSON.stringify(bad));
+  for (const bad of [{ partnerName: " " }, { unit: "constructor" }, { perSession: -1 }, { already: 46 }, { slots: [] }, { slots: [{ day: 0, time: "24:00" }] }, { slots: [{ day: 0, time: "20:00" }, { day: 0, time: "21:00" }] }, { minutes: 0 }, { unit: "session" }]) assert.equal(detailsSchema.safeParse({ ...good, ...bad }).success, false, JSON.stringify(bad));
+});
+
+test("bookmarks count only what has already been learned", () => {
+  for (const [name, unit, place, n] of [
+    ["Makkos", "amud", "2a", 0], ["Makkos", "amud", "24b", 45], ["Makkos", "daf", "9", 7],
+    ["My sefer", "page", "38", 37], ["Kitzur", "siman", "15", 14],
+  ] as const) {
+    assert.equal(beforeBookmark(name, unit, place), n);
+    assert.equal(bookmark(name, unit, n), place);
+  }
+  assert.equal(beforeBookmark("Makkos", "amud", "1b"), null);
+  assert.equal(beforeBookmark("Custom", "page", "7b"), null);
+});
+
+test("finish date includes the last meeting and excludes times that have passed", () => {
+  const slots = [{ day: 2, time: "20:00" }, { day: 4, time: "12:00" }];
+  const now = { date: "2026-12-29", time: "21:00" };
+  assert.equal(paceBy(slots, now, now.date, 35), null);
+  assert.equal(paceBy(slots, now, "2027-01-05", 35), 18);
+  assert.equal(paceBy(slots, { ...now, time: "19:00" }, "2027-01-05", 35), 12);
+});
+
+test("a missed amount can be made up later, and unpaced meetings have no debt", () => {
+  const c = { partnerName: "David", subject: "Custom", unit: "siman", already: 2, total: 12, minutes: 45, perSession: 3,
+    slots: [{ day: 2, time: "12:00" }], startsOn: "2026-12-29", sessions: [session("2026-12-29", null)] };
+  assert.equal(progress(c, "2027-01-02").catchUp, 3);
+  const extra = { ...session("2026-12-30", 2), extra: true };
+  assert.equal(progress({ ...c, sessions: [...c.sessions, extra] }, "2027-01-02").catchUp, 1);
+  assert.equal(detailsSchema.safeParse({ ...c, perSession: 0 }).success, true);
+  const result = progress({ ...c, perSession: 0, sessions: [...c.sessions, extra] }, "2027-01-02");
+  assert.deepEqual([result.learned, result.catchUp, result.finishesOn], [4, 0, null]);
 });

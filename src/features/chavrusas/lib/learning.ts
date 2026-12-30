@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { addDaysIso, daysBetween, type Slot } from "./when";
+import { addDaysIso, daysBetween, weekday, type When, type Slot } from "./when";
 
 /** The masechtos and where each ends. The first page is always 2a. */
 export const MASECHTOS: Record<string, string> = {
@@ -20,7 +20,7 @@ export const NO_SUBJECT = "Learning";
 export const amountText = (n: number, unit: string) => `${n} ${(UNITS[unit as Unit] ?? [unit, unit])[n === 1 ? 0 : 1]}`;
 
 export function masechtaTotal(name: string, unit: string): number | null {
-  const end = MASECHTOS[name];
+  const end = Object.hasOwn(MASECHTOS, name) ? MASECHTOS[name] : undefined;
   if (!end || (unit !== "daf" && unit !== "amud")) return null;
   const daf = Number.parseInt(end, 10);
   return unit === "daf" ? daf - 1 : (daf - 2) * 2 + (end.endsWith("b") ? 2 : 1);
@@ -28,14 +28,45 @@ export function masechtaTotal(name: string, unit: string): number | null {
 /** The page they are up to, for a masechta. */
 export function upTo(subject: string, unit: string, learned: number): string | null {
   const total = masechtaTotal(subject, unit);
-  if (total === null || learned >= total) return null;
+  if (total === null) return unit === TOGETHER ? null : `${UNITS[unit as Unit]?.[0] ?? unit} ${learned + 1}`;
+  if (learned >= total) return null;
   return unit === "daf" ? `daf ${learned + 2}` : `${Math.floor(learned / 2) + 2}${learned % 2 ? "b" : "a"}`;
+}
+
+/** A bookmark names the next unit, while storage counts units already covered. */
+export function bookmark(subject: string, unit: Unit, covered: number) {
+  if (masechtaTotal(subject, unit) === null) return String(covered + 1);
+  return unit === "daf" ? String(covered + 2) : `${Math.floor(covered / 2) + 2}${covered % 2 ? "b" : "a"}`;
+}
+
+export function beforeBookmark(subject: string, unit: Unit, text: string): number | null {
+  const match = /^(\d{1,5})([ab]?)$/i.exec(text.trim());
+  if (!match) return null;
+  const number = Number(match[1]);
+  const talmud = masechtaTotal(subject, unit) !== null;
+  if (talmud && unit === "amud") return number < 2 ? null : (number - 2) * 2 + Number(match[2]?.toLowerCase() === "b");
+  const first = talmud ? 2 : 1;
+  return match[2] || number < first ? null : number - first;
+}
+
+/** Number of whole units to cover per meeting to finish by the end of a date. */
+export function paceBy(slots: Slot[], now: When, end: string, remaining: number) {
+  const span = daysBetween(now.date, end);
+  if (!Number.isFinite(span) || span < 0 || remaining <= 0) return null;
+  let meetings = 0;
+  for (const slot of slots) {
+    let first = (slot.day - weekday(now.date) + 7) % 7;
+    if (!first && slot.time < now.time) first = 7;
+    if (first <= span) meetings += 1 + Math.floor((span - first) / 7);
+  }
+  return meetings ? Math.ceil(remaining / meetings) : null;
 }
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const daySchema = z.string().regex(/^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/).refine(d => { const at = new Date(d + "T00:00:00Z"); return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === d; });
 export const whenSchema = z.object({ date: daySchema, time });
-const each = z.number().int().min(1).max(500);
+// Zero means no pace. The goal counts meetings and only explicit amounts advance the bookmark.
+const each = z.number().int().min(0).max(500);
 /** What was covered one time. 0 is learning without moving ahead, such as chazarah. */
 export const amountSchema = z.number().int().min(0).max(500);
 /** What someone fills in. */
@@ -51,7 +82,7 @@ export const detailsSchema = z.object({
 }).refine(d => d.total === null || d.already < d.total).refine(d => d.unit !== TOGETHER || (d.perSession === 1 && d.total === null && d.already === 0));
 export type Details = z.infer<typeof detailsSchema>;
 
-export interface Session { id: string; date: string; time: string; minutes: number; status: "planned" | "done" | "skipped"; amount: number | null; /** The other person's clock, when it differs. */ theirs: string | null; ask: { date: string; time: string; mine: boolean } | null }
+export interface Session { id: string; extra?: boolean; date: string; time: string; minutes: number; status: "planned" | "done" | "skipped"; amount: number | null; /** The other person's clock, when it differs. */ theirs: string | null; ask: { date: string; time: string; mine: boolean } | null }
 export interface Chavrusa extends Omit<Details, "slots"> {
   id: string; name: string; avatar: string | null; joined: boolean; slots: Slot[]; startsOn: string;
   status: "active" | "finished"; finishedOn: string | null; siyum: { date: string; time: string } | null; inviteUntil: string | null; sessions: Session[];
@@ -64,10 +95,13 @@ export function progress(c: Pick<Chavrusa, "already" | "total" | "perSession" | 
   const left = c.total === null ? null : Math.max(0, c.total - learned);
   // How fast it really goes, once there is a month to go by. Until then, how fast it's planned to.
   const month = done.filter(s => s.date > addDaysIso(today, -28) && s.date <= today);
-  const isKnown = daysBetween(c.startsOn, today) >= 28 && month.length > 0;
+  const isKnown = c.perSession > 0 && daysBetween(c.startsOn, today) >= 28 && month.length > 0;
   const perWeek = isKnown ? month.reduce((sum, s) => sum + (s.amount ?? 0), 0) / 4 : c.perSession * c.slots.length;
   const finishesOn = left && perWeek > 0 && left / perWeek < 520 ? addDaysIso(today, Math.ceil(left / perWeek * 7)) : null;
-  return { times: done.length, minutes: done.reduce((sum, s) => sum + s.minutes, 0), together, learned, left, finishesOn, first: done[0]?.date ?? null, last: done.at(-1)?.date ?? null };
+  const scheduled = c.sessions.filter(s => !s.extra && s.date < today && !s.ask).length;
+  const behind = Math.max(0, scheduled * c.perSession - together);
+  const catchUp = Math.min(behind, left ?? behind);
+  return { catchUp, times: done.length, minutes: done.reduce((sum, s) => sum + s.minutes, 0), together, learned, left, finishesOn, first: done[0]?.date ?? null, last: done.at(-1)?.date ?? null };
 }
 /** "1 hour 30 min" */
 export function lengthText(minutes: number): string {

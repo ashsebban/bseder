@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { GoalListRow, EditableGoalTitle } from "@/features/calendar/components/goal-list-row";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ReorderGrip } from "@/features/planner/components/reorder-grip";
+import { Reading } from "@/features/goals/components/daily-learning";
 import { DailyBacklogBadge } from "@/features/planner/components/daily-backlog-badge";
 import {
   getGoalItemStatus,
@@ -152,7 +153,8 @@ export function OccurrenceItem({
     recorded?.completedAt ? "Finished " + formatClockTime(recorded.completedAt, timeFormat) : null,
     recorded?.durationMins ? recorded.durationMins + " min" : null,
   ].filter(Boolean).join(" · ") : null;
-  const subtitle = [completionLabel, locationLabel, item.programLabel, cadenceHint, amountLabel, stateLabel]
+  const showReading = goal.programKey && goal.programKey !== "omer" && density !== "compact";
+  const subtitle = [completionLabel, locationLabel, !showReading && item.programLabel, cadenceHint, amountLabel, stateLabel]
     .filter(Boolean)
     .join(" · ");
 
@@ -247,6 +249,7 @@ export function OccurrenceItem({
               />
             )}
           </div>
+          {showReading && <Reading program={goal.programKey} date={new Date(item.occurrenceDate + "T12:00:00")} />}
           {subtitle ? (
             <p className={cn(
               "checklist-meta mt-0.5 break-words leading-tight md:truncate",
