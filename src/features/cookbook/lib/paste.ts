@@ -13,7 +13,7 @@ const HEADINGS: readonly [Exclude<Part, "top">, RegExp][] = [
   ["skip", /^(?:equipment|tools|nutrition(?:al)?(?:\s+(?:facts|info(?:rmation)?))?|did\s+you\s+make\s+this(?:\s+recipe)?|reviews?|comments?|related(?:\s+recipes)?|you\s+may\s+also\s+like)\s*(?::|\?|-|–|$)\s*/i],
 ];
 const JUNK = /^(?:print(?:\s+recipe)?|pin(?:\s+(?:it|recipe))?|save(?:\s+recipe)?|share|jump\s+to.*|rate\s+this.*|[★☆⭐\s]+|[\d.]+\s+(?:from|stars?)\b.*|(?:cook\s+mode|prevent\s+your\s+screen).*|(?:1|2|3)x(?:\s*(?:1|2|3)x)*|us\s+customary.*|metric|advertisement|https?:\S+)$/i;
-const VERBS = new Set("add arrange bake beat blend boil bring brush chill chop combine cook cool cover cut dice drain fill fold form fry garnish grate grease grill heat in knead layer let line lower make marinate mash melt mince mix peel place pour preheat put reduce refrigerate remove rinse roast roll sauté saute sear season serve set shape simmer slice soak spoon spread sprinkle stir strain take toss transfer turn use using wash when whisk while".split(" "));
+const VERBS = new Set("add arrange bake beat blend boil bring brush chill chop combine cook cool cover cut dice dip divide drain drizzle drop dust fill fold form fry garnish grate grease grill heat in knead lay layer leave let lift line lower make marinate mash measure melt mince mix moisten open peel pierce place pour prepare preheat press process puree push put reduce refrigerate remove repeat return rinse roast roll sauté saute sear scoop scrape scrub season separate serve set shape simmer slice skim soak spoon spray spread sprinkle squeeze start steam stir store strain stuff take taste thaw then thicken toast top toss transfer trim turn use using warm wash wait when whisk while wrap".split(" "));
 const NUMBERED = /^(?:step\s*)?(\d{1,2})\s*[.):]\s+(?=\S)|^step\s*\d{1,2}\s*[-–:.]?\s*/i;
 const ALONE = /^(?:step\s*)?\d{1,2}\s*[.):]?$/i;
 
@@ -28,10 +28,15 @@ function tidy(line: string): string {
 const wordsIn = (text: string) => text.split(/\s+/).filter(Boolean).length;
 const hasAmount = (line: string) => !NUMBERED.test(line) && readIngredient(line).amount !== "" && readIngredient(line).item !== "";
 const isIngredient = (line: string) => hasAmount(line) && wordsIn(line) <= 16 && !(wordsIn(line) > 8 && /[.!]$/.test(line)) && !DURATION_ONLY.test(line);
+/** "POTATO KUGEL" is "Potato Kugel". */
+const calm = (name: string) => name === name.toLowerCase() || name !== name.toUpperCase() ? name : name.toLowerCase().replace(/(^|[\s(-])\p{L}/gu, c => c.toUpperCase());
 /** "1 cup" with nothing after it: the text reader put what it is on the next line. */
 const isAmountOnly = (line: string) => !/[a-z]/i.test(line) || (readIngredient(line + " x").item === "x" && readIngredient(line + " x").unit !== "");
-/** "Mix the flour and the sugar." Long enough, or with a full stop, so "Cut carrots" on a list of ingredients isn't one. */
-const isStep = (line: string) => VERBS.has(line.toLowerCase().match(/^[a-zé]+/)?.[0] ?? "") && (wordsIn(line) >= 5 || (wordsIn(line) >= 2 && /[.!]$/.test(line)));
+/**
+ * "Mix the flour and the sugar." Long enough, or with a full stop, so "Cut carrots" on a list of ingredients isn't one.
+ * Nobody can list every verb, so a sentence about "the onions" without an amount is one too: a list says "onions".
+ */
+const isStep = (line: string) => (!hasAmount(line) && wordsIn(line) >= 5 && /\S\s+(?:the|it|them)\s|[a-z)]\.\s+[A-Z]/.test(line) && !/^for\b/i.test(line)) || VERBS.has(line.toLowerCase().match(/^[a-zé]+/)?.[0] ?? "") && (wordsIn(line) >= 5 || (wordsIn(line) >= 2 && /[.!]$/.test(line)));
 
 const TIME = String.raw`(?:(\d+(?:\.\d+)?|\d+\s+\d\/\d|\d\/\d)\s*(?:hours?|hrs?|h)\b)?\s*(?:and\s*|,\s*)?(?:(\d+)(?:\s*(?:-|–|to)\s*(\d+))?\s*(?:minutes?|mins?|m)\b)?`;
 const DURATION_ONLY = new RegExp(`^(?=\\S)${TIME}$`, "i");
@@ -105,7 +110,7 @@ export function readPasted(text: string): Pasted {
     }
     if (part === "steps" && /^(?:serves|servings|yields?|feeds|(?:prep|cook|total)\w*\s+time)\b/i.test(line) && takeFact(line, facts)) return;
     if (part === "note") { note.push(line); return; }
-    if (!title && part === "top" && !isIngredient(line) && !NUMBERED.test(line)) { title = line.replace(/\s*[:.]$/, ""); return; }
+    if (!title && part === "top" && !isIngredient(line) && !NUMBERED.test(line)) { title = calm(line.replace(/\s*[:.]$/, "")); return; }
     if (part === "steps") {
       if (ALONE.test(line)) { isNewStep = isNumbered = true; return; }
       const number = NUMBERED.exec(line);
@@ -122,7 +127,12 @@ export function readPasted(text: string): Pasted {
       if (part === "ingredients" || ingredients.length || NUMBERED.test(line)) { part = "steps"; afterGap = false; read(line); return; }
     }
     const heading = /^(?:for\s+(?:the\s+)?)?([\p{L} ]{3,24}):$/iu.exec(line) ?? /^for\s+the\s+([\p{L} ]{3,24})$/iu.exec(line);
-    if (heading && (part === "ingredients" || ingredients.length)) { group = heading[1]!.trim().toLowerCase(); return; }
+    if (heading && (part === "ingredients" || ingredients.length)) {
+      const name = heading[1]!.trim().toLowerCase();
+      // "Then add:" on an old card is something to do, not a part of the dish like "Sauce:".
+      if (name.split(" ").some(w => VERBS.has(w) || w === "cream" && / together$/.test(name)) && !/^for\b/i.test(line)) { group = ""; left.push(line); } else group = name;
+      return;
+    }
     if (isIngredient(line) || /^[\d\s./¼½¾⅓⅔⅛-]+$/.test(line)) { part = "ingredients"; addIngredient(line); return; }
     if (part === "ingredients") {
       if (wordsIn(line) > 9 && /[.!]$/.test(line)) { part = "steps"; addStep(line, true); } else addIngredient(line);

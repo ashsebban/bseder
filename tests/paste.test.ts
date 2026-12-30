@@ -24,6 +24,19 @@ test("an old card: no headings, short measurements, and lines that end where the
   assert.deepEqual(found.steps, ["Preheat oven to 400.", "Grate potatoes and onions.", "Mix with eggs, oil, salt and pepper.", "Bake 1 hour until brown on top."]);
   assert.equal(found.serves, 8);
 });
+test("a step is known by its words, not only by its verb", () => {
+  const found = readPasted("Brisket\nServes 10\n5 lb brisket\n1% cups red wine\nsalt and pepper, to taste\na handful of fresh parsley, chopped\nLay the onions in a pan and\nput the brisket on top.\nCover and bake 3 hours.");
+  assert.deepEqual(found.ingredients, ["5 lb brisket", "1% cups red wine", "salt and pepper, to taste", "a handful of fresh parsley, chopped"]);
+  assert.deepEqual(found.steps, ["Lay the onions in a pan and put the brisket on top.", "Cover and bake 3 hours."]);
+  // A verb that isn't on the list.
+  assert.deepEqual(readPasted("Kugel\n6 potatoes\nShred all of the potatoes by hand\nBake for an hour.").steps[0], "Shred all of the potatoes by hand Bake for an hour.");
+});
+test("an old card with things to do between the ingredients", () => {
+  const found = readPasted("CHOCOLATE CHIP COOKIES\n\nCream together:\n1 c. margarine\n1 c. brown sugar\nThen add:\n2 eggs\nGlaze:\n1 cup powdered sugar\nDrop on cookie sheet. Bake 350 for 10 min.");
+  assert.deepEqual([found.title, found.course], ["Chocolate Chip Cookies", "Dessert"]);
+  assert.deepEqual(found.ingredients, ["1 cup margarine", "1 cup brown sugar", "2 eggs", "1 cup powdered sugar (for the glaze)"]);
+  assert.deepEqual([found.steps, found.left], [["Drop on cookie sheet. Bake 350 for 10 min."], ["Cream together:", "Then add:"]]);
+});
 test("a website: its buttons and stories are left out", () => {
   const found = readPasted("Jump to Recipe\nBest Ever Brisket\nMy grandmother made this every yom tov and the whole house smelled amazing.\n★★★★★\n4.9 from 120 votes\nPrep Time: 20 minutes | Cook Time: 3 hours 30 minutes | Servings: 10\nPrint Recipe\nIngredients\nUS Customary Metric 1x 2x 3x\n▢ 1 (5 lb) brisket\n▢ 3 onions, sliced\n▢ 1½ cups red wine\nFor the sauce:\n▢ ¼ cup honey\nInstructions\nHeat the oven to 325°F.\nLay the onions in a pan and put the brisket on top.\nNotes\nSlice it cold, against the grain.\nNutrition\nCalories: 450");
   assert.deepEqual([found.title, found.course, found.serves, found.minutes, found.note], ["Best Ever Brisket", "Main", 10, 230, "Slice it cold, against the grain."]);
