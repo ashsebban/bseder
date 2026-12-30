@@ -162,3 +162,31 @@ test("a recipe is written on its own page, and leaving by mistake doesn't lose i
   await page.getByRole("button", { name: "New" }).click();
   assert.equal(await form.getByLabel("Name").inputValue(), "");
 });
+
+test("dishes that can't be are not offered, and what is written sets and checks the kind", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn("Rivky");
+  await page.goto(BASE + "/cookbook");
+  await page.getByRole("button", { name: "New" }).click();
+  const form = page.getByRole("region", { name: "New recipe" }), kind = form.getByLabel("Kind");
+  await form.getByLabel("Course", { exact: true }).selectOption("Challah");
+  assert.deepEqual(await kind.locator("option").allInnerTexts(), ["Pareve"]);
+  await form.getByLabel("Course", { exact: true }).selectOption("Cholent");
+  assert.deepEqual(await kind.locator("option").allInnerTexts(), ["Meat", "Pareve"]);
+  const item = form.getByLabel("Ingredient", { exact: true });
+  await item.fill("flanken");
+  await item.press("Enter");
+  await form.getByText("Flanken makes this a meat dish.").waitFor();
+  assert.equal(await kind.inputValue(), "meat");
+  await form.getByLabel("Name").fill("Cholent");
+  await form.getByLabel("Step 1").fill("Cook it overnight.");
+  // Still on the line when it's saved: it asks once, and saves the second time.
+  await item.fill("butter");
+  await form.getByRole("button", { name: "Save recipe" }).click();
+  await form.getByText("Flanken and butter can’t go in one dish. If it’s right, tap Save recipe again.").waitFor();
+  assert.equal(await db.recipe.count(), 0);
+  await form.getByRole("button", { name: "Save recipe" }).click();
+  await page.getByRole("button", { name: "Edit recipe" }).waitFor();
+  const { data } = await db.recipe.findFirstOrThrow({ where: { userId: user.id } });
+  assert.deepEqual([data.kind, data.ingredients], ["meat", ["flanken", "butter"]]);
+  assert.equal((await post(page, { action: "add", recipe: { ...data, kind: "dairy" } })).status, 400, "no dairy cholent, whoever asks");
+});

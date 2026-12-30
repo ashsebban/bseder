@@ -23,6 +23,7 @@ export const TODOS: Todo[] = [
   { id: "check-divrei-torah", group: "Check", title: "Have someone who learns check the divrei Torah", why: "Vayechi, Shemos, Va’era, Bo and Beshalach each say Draft until someone has. Tell Claude who checked which.", url: "/shabbos/parsha/shemos?part=dvar-torah", urlLabel: "Shemos" },
   { id: "review-quotes", group: "Check", title: "Read the daily quotes and tag them", why: "Nobody sees one until you or a rabbi approves it. They’re under Quotes, in Admin." },
   { id: "rav-goal-lists", group: "Check", title: "Ask a rav about the men’s and women’s goal lists", why: "Which mitzvos we suggest to whom is partly a halachic question." },
+  { id: "rav-kashrus-basics", group: "Check", title: "Ask a rav about the cookbook’s kashrus rules", why: "No dairy or meat challah, no meat fish, no dairy cholent, and a remark when meat, dairy or fish are written together." },
   { id: "ask-women", group: "Check", title: "Ask three or four women what they keep track of every week", why: "Some single, some married. If the same answer keeps coming up, that’s the fourth tab." },
   { id: "read-privacy", group: "Check", title: "Read the privacy page and make sure you agree with it", why: "It makes promises in your name." },
 

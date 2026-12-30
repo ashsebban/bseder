@@ -6,10 +6,11 @@ import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
 import { cn } from "@/lib/cn";
 import { COURSES, COURSE_WORDS, KINDS, linesOf, recipeSchema, type Course, type Kind, type RecipeData } from "../lib/recipe";
+import { concern, fitKind, kindsFor, turnedInto } from "../lib/kashrus";
 import { openSteps } from "../lib/steps";
 import { CourseArt } from "./course-art";
 import { noteBox, PartTitle, titleText } from "./recipe-page";
-import { finishEntry, startEntry, WriteIngredients, type Entry } from "./write-ingredients";
+import { finishEntry, startEntry, WriteIngredients, writtenIn, type Entry } from "./write-ingredients";
 import { blankLine, Grow, PickWord } from "./write-on";
 import { WriteSteps } from "./write-steps";
 
@@ -42,6 +43,10 @@ export function RecipeForm({ title: heading, start, draftKey, onSave, onClose }:
   /** Said next to the part it is about, or at the top when it's about saving. */
   const [problem, setProblem] = useState<{ part: Part | "top"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Why the kind changed by itself. */
+  const [turned, setTurned] = useState("");
+  /** What they were told about and are saving anyway. */
+  const [told, setTold] = useState("");
   const page = useRef<HTMLElement>(null);
   const { title, course, kind, serves, minutes, entry, steps, note } = fields;
   useEffect(() => {
@@ -49,25 +54,38 @@ export function RecipeForm({ title: heading, start, draftKey, onSave, onClose }:
     if (problem.part === "top") window.scrollTo({ top: 0 });
     else page.current?.querySelector<HTMLElement>(`[data-part=${problem.part}] :is(input, textarea)`)?.focus();
   }, [problem]);
+  useEffect(() => { if (told) page.current?.querySelector<HTMLElement>("[data-part=ingredients] input")?.focus(); }, [told]);
   function set(next: Partial<Fields>) {
     const now = { ...fields, ...next };
+    now.kind = fitKind(now.course, now.kind);
+    const before = writtenIn(fields.entry), after = writtenIn(now.entry), turn = next.kind ? null : turnedInto(now.course, now.kind, before, after);
+    if (turn) now.kind = turn.kind;
+    if (turn || now.kind !== fields.kind || before.join() !== after.join()) setTurned(turn?.why ?? "");
     setFields(now);
     setProblem(null);
     keepDraft(draftKey, now);
   }
-  function startOver() { keepDraft(draftKey, null); setFields(fieldsOf(start)); setProblem(null); setResumed(false); }
+  function startOver() { setTurned(""); keepDraft(draftKey, null); setFields(fieldsOf(start)); setProblem(null); setResumed(false); }
   async function save() {
     const ingredients = finishEntry(entry);
     if (!ingredients) return setProblem({ part: "ingredients", text: `What is the ${entry.draft.amount.trim()} for?` });
-    const made = recipeSchema.safeParse({ title, course, kind, serves: number(serves), minutes: number(minutes), ingredients, steps: linesOf(steps.join("\n"), true), note });
+    // The last ingredient can still be on the line, so look at the kind and what goes together once more.
+    const finalKind = turnedInto(course, kind, writtenIn(entry), ingredients)?.kind ?? kind, wrong = concern(course, finalKind, ingredients);
+    const made = recipeSchema.safeParse({ title, course, kind: finalKind, serves: number(serves), minutes: number(minutes), ingredients, steps: linesOf(steps.join("\n"), true), note });
     if (!made.success) {
       const { path, code } = made.error.issues[0]!, [part, text] = PROBLEMS[String(path[0])] ?? ["top", "Check what you wrote."];
       return setProblem({ part, text: code === "too_big" && part === "ingredients" ? "One of these is too long, or there are more than 60." : code === "too_big" && part === "steps" ? "One of these is too long, or there are more than 40." : text } as { part: Part; text: string });
+    }
+    if (wrong && told !== wrong) {
+      setTold(wrong);
+      set({ kind: finalKind, entry: startEntry(ingredients) });
+      return;
     }
     setProblem(null);
     setBusy(true);
     if (await onSave(made.data)) keepDraft(draftKey, null); else { setProblem({ part: "top", text: "That didn’t save. Try again." }); setBusy(false); }
   }
+  const worry = concern(course, kind, writtenIn(entry));
   const says = (part: Part | "top") => problem?.part === part && <p role="alert" className="mt-2 text-sm font-semibold text-destructive">{problem.text}</p>;
   const count = cn(blankLine, "w-11 text-center font-semibold tabular-nums");
   return (
@@ -82,7 +100,7 @@ export function RecipeForm({ title: heading, start, draftKey, onSave, onClose }:
             <div data-part="title"><Grow label="Name" className={titleText} maxLength={80} value={title} onChange={text => set({ title: text.replace(/[\r\n]+/g, " ") })} placeholder="What are you making?" />{says("title")}</div>
             <div data-part="facts">
               <div className="mt-1 flex flex-wrap items-end gap-x-2 text-base leading-6 text-text">
-                <PickWord label="Kind" value={kind} shown={KINDS[kind]} onPick={v => set({ kind: v as Kind })}>{Object.entries(KINDS).map(([k, name]) => <option key={k} value={k}>{name}</option>)}</PickWord>
+                <PickWord label="Kind" value={kind} shown={KINDS[kind]} onPick={v => set({ kind: v as Kind })}>{kindsFor(course).map(k => <option key={k} value={k}>{KINDS[k]}</option>)}</PickWord>
                 <PickWord label="Course" value={course} shown={COURSE_WORDS[course]} onPick={v => set({ course: v as Course })}>{COURSES.map(c => <option key={c}>{c}</option>)}</PickWord>
                 <span className="inline-flex items-end"><span className="pb-1 pr-2">for</span><input data-line aria-label="Serves" className={count} inputMode="numeric" maxLength={3} value={serves} onChange={e => set({ serves: e.target.value })} /><span className="pb-1">,</span></span>
                 <span className="inline-flex items-end gap-2"><span className="pb-1">ready in</span><input data-line aria-label="Minutes in all" className={count} inputMode="numeric" maxLength={4} value={minutes} onChange={e => set({ minutes: e.target.value })} /><span className="pb-1">minutes</span></span>
@@ -90,7 +108,7 @@ export function RecipeForm({ title: heading, start, draftKey, onSave, onClose }:
               {says("facts")}
             </div>
           </div>
-          <div data-part="ingredients"><PartTitle>Ingredients</PartTitle><WriteIngredients entry={entry} onChange={next => set({ entry: next })} />{says("ingredients")}</div>
+          <div data-part="ingredients"><PartTitle>Ingredients</PartTitle><WriteIngredients entry={entry} onChange={next => set({ entry: next })} remark={<p role="status" className={cn("text-sm", worry ? "mt-2 font-semibold text-warning" : turned && "mt-2 text-text-muted")}>{worry ? worry + (told === worry ? " If it’s right, tap Save recipe again." : "") : turned}</p>} />{says("ingredients")}</div>
           <div data-part="steps"><PartTitle>Steps</PartTitle><WriteSteps steps={steps} onChange={next => set({ steps: next })} />{says("steps")}</div>
           <div data-part="note"><Grow label="Note" className={noteBox} maxLength={1000} value={note} onChange={text => set({ note: text })} placeholder="A note for next time: who it came from, what to change, whether it freezes." />{says("note")}</div>
         </div>

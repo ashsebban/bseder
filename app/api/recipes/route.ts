@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { SAMPLES } from "@/features/cookbook/content/samples";
+import { kindsFor } from "@/features/cookbook/lib/kashrus";
 import { recipeSchema, type Recipe } from "@/features/cookbook/lib/recipe";
 import { shareState } from "@/features/shabbos/server/sharing";
 import { ApiRouteError, readJsonBody, withApiHandler } from "@/lib/api-route";
@@ -38,6 +39,8 @@ export const POST = withApiHandler(async (request) => {
   const parsed = bodySchema.safeParse(await readJsonBody(request, { maxBodyBytes: 100_000 }));
   if (!parsed.success) throw new ApiRouteError("Invalid recipe", 400);
   const body = parsed.data, userId = user.id;
+  // Not in recipeSchema: recipes saved before this rule have to keep loading.
+  if (body.action !== "remove" && !kindsFor(body.recipe.course).includes(body.recipe.kind)) throw new ApiRouteError("That dish can’t be " + body.recipe.kind, 400);
   let changed: string | undefined;
   if (body.action === "add") {
     if (await db.recipe.count({ where: { userId } }) >= MAX_RECIPES) throw new ApiRouteError("Your cookbook is full", 409);
