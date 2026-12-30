@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -13,6 +13,8 @@ const NOTHING: Ingredient = { amount: "", unit: "", item: "" };
 /** `at` is the one being changed; null writes a new one at the end. `list` is all of them as text, while they are typed or pasted that way. */
 export interface Entry { lines: string[]; draft: Ingredient; at: number | null; list: string | null }
 export const startEntry = (lines: string[] = []): Entry => ({ lines, draft: NOTHING, at: null, list: null });
+/** The ones already on the page. */
+export const writtenIn = ({ lines, list }: Entry) => list === null ? lines : linesOf(list);
 /** Puts in what is still being written, so nobody loses the last one by tapping Save. Null: there is an amount, but not of what. */
 export function finishEntry({ lines, draft, at, list }: Entry): string[] | null {
   if (list !== null) return linesOf(list);
@@ -27,7 +29,7 @@ const GROUPS = [...new Set(UNIT_IDS.map(id => UNITS[id].group))];
 const stay = (e: MouseEvent) => e.preventDefault();
 
 /** Each ingredient is written where it will be printed: how much, the measurement, and what it is. */
-export function WriteIngredients({ entry, onChange }: { entry: Entry; onChange: (next: Entry) => void }) {
+export function WriteIngredients({ entry, onChange, remark }: { entry: Entry; onChange: (next: Entry) => void; /** About all of them, right under the line being written, where a phone's keyboard doesn't cover it. */ remark?: ReactNode }) {
   const { lines, draft, at, list } = entry;
   const amount = useRef<HTMLInputElement>(null), item = useRef<HTMLInputElement>(null);
   const goTo = useRef(false);
@@ -55,6 +57,7 @@ export function WriteIngredients({ entry, onChange }: { entry: Entry; onChange: 
   if (list !== null) return (
     <div className="mt-2">
       <Grow isLined label="All the ingredients, one on each line" className="min-h-40 text-base leading-8" maxLength={8000} value={list} onChange={text => onChange({ ...entry, list: text })} placeholder={"6 potatoes\n2 onions\n4 eggs"} />
+      {remark}
       <Button size="sm" variant="secondary" className="mt-3" onClick={() => onChange(startEntry(linesOf(list)))}>Done with the list</Button>
     </div>
   );
@@ -94,6 +97,7 @@ export function WriteIngredients({ entry, onChange }: { entry: Entry; onChange: 
         )}</li>)}
       </ul>
       {at === null && writing}
+      {remark}
       <button type="button" className="mt-2 min-h-11 text-sm font-semibold text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" onMouseDown={stay} onClick={() => { const all = finishEntry(entry); if (all) { setProblem(""); onChange({ ...startEntry(), list: all.join("\n") }); } else put(null); }}>Paste a whole list</button>
     </div>
   );
