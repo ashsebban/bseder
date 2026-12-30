@@ -100,11 +100,10 @@ html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main na
 /* The colors the header melts into. */
 html[data-theme="tulip fields"] {
   --beseder-custom-ink: #4A2246;
-  --bloom-page-top: #FFDDE8;
   --bloom-strip-day: var(--tulip-day);
   --bloom-strip-night: var(--tulip-night);
 }
-html[data-theme="tulip fields"][data-appearance="dark"] { --beseder-custom-ink: #FFF4F8; --bloom-page-top: #2C2E6E; }
+html[data-theme="tulip fields"][data-appearance="dark"] { --beseder-custom-ink: #FFF4F8; }
 html[data-theme="tulip fields"][data-appearance] { --bloom-extension-height: 8px; }
 html[data-theme="tulip fields"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
   background-color: var(--bloom-page-top) !important;

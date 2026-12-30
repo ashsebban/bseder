@@ -24,6 +24,7 @@ export const FINISHES = {
     frame: "The second color all the way around, with a pale line inside.",
     outline: "Pale inside, with a line of the main color around it.",
     grain: "Wood grain over the color.",
+    texture: "The theme's own pattern over the color: texture.svg.",
   },
   /** The round + on Calendar and Goals. */
   add: {
@@ -50,6 +51,7 @@ export const FINISHES = {
     flat: "One color.",
     gradient: "Deep to light.",
     grain: "Wood grain over the color.",
+    texture: "The theme's own pattern over the color: texture.svg.",
   },
   /** Progress bars. */
   bar: {
@@ -77,6 +79,7 @@ export const FINISHES = {
     picture: "A drawing instead of a checkmark: tick.svg in the theme's pictures.",
     picture2: "The theme's other drawing, such as olives next to grapes: tick-2.svg.",
     both: "The two drawings, taking turns down a list.",
+    daynight: "One drawing by day and the other by night.",
   },
   card: {
     plain: "One color.",
@@ -112,7 +115,8 @@ export const plain = (part: keyof typeof FINISHES) => Object.keys(FINISHES[part]
 /** Whether the theme has the drawing this choice needs. Checkmarks and pages use its counter's drawings when it has them. */
 export const canUse = (form: Form, part: keyof typeof FINISHES, choice: string) =>
   choice === "picture" ? form[part] === "picture" || (part === "add" ? !!form.plus : part === "bar" ? !!form.ownBar : (part === "tick" || part === "page") && !!form.counter)
-  : choice === "picture2" || choice === "both" ? !!form.pair : true;
+  : choice === "texture" ? !!form.texture
+  : choice === "picture2" || choice === "both" || choice === "daynight" ? !!form.pair : true;
 
 /** A main color and a second one, in place of the theme's. */
 export type Pair = { main: string; second?: string };

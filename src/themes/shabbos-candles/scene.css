@@ -13,14 +13,14 @@ html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance] bod
 .beseder-lichter-scene > div { position: absolute; inset: 0; }
 .beseder-lichter-scene > div > svg { display: block; width: 100%; height: 100%; }
 /* The wall behind the art, one color per layer. */
-.beseder-lichter-scene .lichter-day { background: #F4E9D7; }
-.beseder-lichter-scene .lichter-night { background: #2E1D3C; opacity: 0; }
+.beseder-lichter-scene .lichter-day { background: #EDF1F6; }
+.beseder-lichter-scene .lichter-night { background: #241A5C; opacity: 0; }
 html[data-appearance="dark"] .beseder-lichter-scene .lichter-night { opacity: 1; }
 
 /* Sun and moon: one sets behind the hills while the other rises. */
 .beseder-lichter-scene .lichter-sun { transform: translateY(0); }
-.beseder-lichter-scene .lichter-moon { transform: translateY(80px); }
-html[data-appearance="dark"] .beseder-lichter-scene .lichter-sun { transform: translateY(66px); }
+.beseder-lichter-scene .lichter-moon { transform: translateY(150px); }
+html[data-appearance="dark"] .beseder-lichter-scene .lichter-sun { transform: translateY(150px); }
 html[data-appearance="dark"] .beseder-lichter-scene .lichter-moon { transform: translateY(0); }
 
 /* Candles: once the room has darkened, light one after the other, as if someone

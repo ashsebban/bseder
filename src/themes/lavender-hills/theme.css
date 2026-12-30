@@ -73,14 +73,13 @@ html[data-theme="lavender hills"][data-theme-art="custom"] nav[aria-label="Main 
 /* The colors the header melts into. */
 html[data-theme="lavender hills"] {
   --beseder-custom-ink: #38285F;
-  --bloom-page-top: #CFC2F2;
   --bloom-strip-day: var(--lavender-day);
   --bloom-strip-night: var(--lavender-night);
   --bloom-strip-day-base: #C8BDE7;
   --bloom-strip-night-base: #24213F;
   --bloom-strip-repeat: repeat-x;
 }
-html[data-theme="lavender hills"][data-appearance="dark"] { --beseder-custom-ink: #F7F1FF; --bloom-page-top: #231B52; }
+html[data-theme="lavender hills"][data-appearance="dark"] { --beseder-custom-ink: #F7F1FF; }
 
 .beseder-gallery-art[data-preview-theme="lavender hills"][data-preview-mode="light"] {
   background: var(--lavender-sun) center / auto 100% no-repeat, var(--lavender-day) center / auto 100% repeat-x, #c8bde7;

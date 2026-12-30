@@ -1,10 +1,10 @@
 import { defineTheme } from "../define";
 
-// The lake in Nissan: new leaves are what you do, blossoms are what you know. The checkmarks are blossoms and bluebirds, taking turns, and
-// a progress bar is a branch coming into bloom. Every other flower theme is pink with a little green, so this one is green with a little pink.
+// The lake in Nissan: new leaves are what you do, blossoms are what you know. The checkmarks are blossoms, and a progress
+// bar is a branch coming into bloom. Every other flower theme is pink with a little green, so this one is green with a little pink.
 export default defineTheme({
-  name: "Spring", description: "New leaves and first blossoms", art: true, counter: true, pair: true, // blossoms and bluebirds
-  layout: 2, shape: "leaf", bar: "picture", size: "thick", tick: "both", corners: "round",
+  name: "Spring", description: "New leaves and first blossoms", art: "moves", counter: true, // blossoms
+  layout: 2, shape: "leaf", bar: "picture", size: "thick", tick: "picture", corners: "round",
   light: {
     page: "#F8FBF1", card: "#FFFFFD", text: "#2C4636", main: "#A8DB88", second: "#FFCADB", blend: ["#D8F0E4", "#F8FBF1", "#FFE1EA"],
     words: "#35733F", bars: "#7DBD73",

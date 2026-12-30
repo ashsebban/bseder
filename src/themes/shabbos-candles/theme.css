@@ -1,4 +1,4 @@
 @import "./scene.css";
 /* Until the animation is ready, the header shows the same picture, holding still. */
-html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance="light"] body nav[aria-label="Main navigation"] { isolation: isolate; background: url("/themes/shabbos-candles/day.svg") center / cover no-repeat, #F4E9D7; }
-html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance="dark"] body nav[aria-label="Main navigation"] { isolation: isolate; background: url("/themes/shabbos-candles/night.svg") center / cover no-repeat, #2E1D3C; }
+html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance="light"] body nav[aria-label="Main navigation"] { isolation: isolate; background: url("/themes/shabbos-candles/day.svg") center / cover no-repeat, #EDF1F6; }
+html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance="dark"] body nav[aria-label="Main navigation"] { isolation: isolate; background: url("/themes/shabbos-candles/night.svg") center / cover no-repeat, #241A5C; }

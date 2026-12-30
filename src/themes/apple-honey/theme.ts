@@ -4,7 +4,7 @@ import { defineTheme } from "../define";
 // By day thin things are apple red, because thin honey turns brown.
 // At night the buttons stay real apple red, and only links are lighter, so they can be read.
 export default defineTheme({
-  name: "Apple & Honey", description: "Apple red and golden honey", art: true, counter: true, pair: true, // apples
+  name: "Apple & Honey", description: "Apple red and golden honey", art: "moves", counter: true, pair: true, // apples
   layout: 2, shape: "circle", fill: "gradient", tick: "both",
   light: {
     page: "#FDEBC0", card: "#FFF9E9", text: "#5E1A26", main: "#B5333F", second: "#F9D27A",
