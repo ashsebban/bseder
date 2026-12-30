@@ -150,7 +150,7 @@ test("tagging from a card and from the list, and taking everyone with a tag to a
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByRole("button", { name: "Poker night", pressed: true }).waitFor();
   await page.getByRole("button", { name: "Done" }).click();
-  await page.getByRole("button", { name: "Tags: Vegetarian, Poker night" }).waitFor();
+  await page.getByRole("button", { name: "Tags: Poker night, Vegetarian" }).waitFor();
 
   await page.getByRole("button", { name: "Back to people" }).click();
   await page.getByRole("button", { name: "Tag people" }).click();
