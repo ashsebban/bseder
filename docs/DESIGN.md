@@ -63,7 +63,14 @@ Every page follows these, so that learning one teaches you the rest.
   in view. A form with more than a few boxes to type in is a page instead, such as New recipe: phones handle typing
   better there.
 - Writing a recipe looks like reading one: both are made of `cookbook/components/recipe-page.tsx`, and `write-on.tsx` has the dashed
-  lines to write on. No labels in boxes there. Recipe names and headings are the only `font-serif` in the cookbook.
+  lines to write on. No labels in boxes there. Recipe and cookbook names, and headings in a recipe, are the only
+  `font-serif` in the cookbook.
+- The covers of the mini cookbooks are pictures, so they keep their colors in every theme, dimmed a little at night. "Matches my theme" is
+  painted in the theme's own colors. A new one is a tile in `public/cookbooks` and a line in `cookbook/content/covers.ts`. Keep them charming,
+  and keep some that anyone would pick, such as the stripes.
+- The lettering on a cookbook's label is one of the four in `covers.ts`, and is used only there. A cookbook's name is at most 32 letters, so
+  all of it fits on the label in any of them.
+- A private dish is never in a cookbook other people can see. `cookbook/server/kitchen.ts` enforces it, coming in and going out.
 - The grey background is `bg-surfaceMuted`; `bg-surface-muted` does nothing.
 - Anything you tap is at least 44px tall on a phone (`min-h-11`).
 

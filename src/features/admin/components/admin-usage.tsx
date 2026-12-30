@@ -13,7 +13,7 @@ import { DayBars, dayName, Figures } from "./usage-parts";
 const RAILWAY = "https://railway.com/project/0d5b4373-f250-48f6-bbe2-61f06b7b395e";
 const TABLES: Record<string, string> = {
   users: "People", user_preferences: "Settings", goals: "Goals", assignments: "Calendar items", chavrusas: "Chavrusas", chavrusa_sessions: "Chavrusa sessions",
-  shabbos_plans: "Shabbos plans", recipes: "Recipes", admin_events: "Admin log", usage_counts: "These counts", contact_messages: "Messages", quote_tags: "Quote reviews",
+  shabbos_plans: "Shabbos plans", recipes: "Recipes", recipe_stars: "Recipe stars", cookbooks: "Mini cookbooks", admin_events: "Admin log", usage_counts: "These counts", contact_messages: "Messages", quote_tags: "Quote reviews",
   accounts: "Google sign-ins", google_calendar_links: "Google Calendar connections", goal_active_days: "Goal days", goal_milestones: "Goal steps", goal_status_history: "Goal history",
 };
 const SHOW = 5;

@@ -1,0 +1,7 @@
+/* The lettering on a mini cookbook's label (content/covers.ts). A browser downloads one only when a book on the page uses it, and the
+   Hebrew parts only for Hebrew names. All of them are free to use (Open Font License or Apache; licenses are beside them). */
+@font-face { font-family: "Beseder Hand"; src: url("/cookbooks/fonts/caveat.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20AC; }
+@font-face { font-family: "Beseder Hand"; src: url("/cookbooks/fonts/playpen-hebrew.woff2") format("woff2"); size-adjust: 82%; font-weight: 700; font-display: swap; unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+@font-face { font-family: "Beseder Round"; src: url("/cookbooks/fonts/fredoka.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20AC; }
+@font-face { font-family: "Beseder Round"; src: url("/cookbooks/fonts/fredoka-hebrew.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0590-05FF, U+FB1D-FB4F; }
+@font-face { font-family: "Beseder Type"; src: url("/cookbooks/fonts/special-elite.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20AC; }
