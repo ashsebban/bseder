@@ -1,20 +1,20 @@
 import { defineTheme } from "../define";
 
-// A golden field under an open sky. Dark gold is brown, so gold is only ever bright, and words are the blue of the sky.
+// Wheat is what you do, and barley is what you know. Barley is green because in spring it is: that is what "aviv" means.
+// No sky blue: next to gold it looked like a sports team.
 export default defineTheme({
-  name: "Wheat & Barley", description: "Golden fields under an open sky", art: true, counter: true, pair: true, // wheat and barley
-  layout: 2, fill: "gradient",
+  name: "Wheat & Barley", description: "Golden wheat and spring barley", art: true, counter: true, pair: true, // wheat and barley
+  layout: 2, shape: "circle", fill: "gradient", bar: "rind", size: "thick", tick: "both", card: "edge", corners: "round", page: "both",
   light: {
-    page: "#FFF5D6", card: "#FFFEF9", text: "#1D3B5E", main: "#FFC83D", second: "#6CC0F0",
-    secondShades: ["#56B1EA", "#86CDF5", "#CDEBFC"],
-    tile: { background: "linear-gradient(165deg, #BFE5FB, #E2F3FD 60%, #FFF0BF)", picture: "#1F78B8" },
-    words: "#1A6AA6",
-    adjust: { link: "#1A6AA6", progress: "#2F93D6", "success-solid": "#2380C0", "highlight-1-soft": "#FFEAA6", border: "#F1E4B8" },
+    page: "#FAF2D8", card: "#FFFEF8", text: "#3C4421", main: "#F2B637", second: "#FEF2D4",
+    secondShades: ["#F8E0A2", "#FBEBC0", "#FEF6E2"],
+    tile: { background: "linear-gradient(165deg, #E3EBC2, #F1F4DA 60%, #FBEBC0)", picture: "#54681D" },
+    words: "#54681D", bars: "#8FA548",
+    adjust: { link: "#54681D", "highlight-1-soft": "#FBE7B4", "highlight-2-soft": "#EAF0CD", border: "#EDE3C2" },
   },
   dark: {
-    page: "#0A2338", card: "#123A58", text: "#F6FBFF", main: "#FFD35C", second: "#8FD6FF",
-    secondShades: ["#5DBBF2", "#8FD6FF", "#D6F1FF"],
-    tile: { background: "linear-gradient(165deg, #2B7DB5, #1D5B89 60%, #174A72)", picture: "#FFD35C" },
-    adjust: { border: "#2A5C80", "highlight-1-soft": "#1F5479", "highlight-2-soft": "#1B4E73" },
+    page: "#161F14", card: "#26321F", text: "#F8F4E2", main: "#EBBE64", second: "#BFD08E",
+    secondShades: ["#A5B872", "#BFD08E", "#DDE7BA"],
+    adjust: { "highlight-1-soft": "#3D4A2B", "highlight-2-soft": "#35452A", border: "#46543A" },
   },
 });
