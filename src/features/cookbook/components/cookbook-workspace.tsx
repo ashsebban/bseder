@@ -15,7 +15,7 @@ import { sectionName } from "../lib/sections";
 import { AddToMeal } from "./add-to-meal";
 import { BookPage } from "./book-page";
 import { BookForm, ChooseDishes, PutInBooks } from "./book-sheets";
-import { AllBooks, BookShelf, SAMPLE_BOOK, STARRED } from "./book-shelf";
+import { AllBooks, BookShelf, BESEDER_BOOK, BESEDER_NAME, STARRED } from "./book-shelf";
 import { CookingView } from "./cooking-view";
 import type { RowSpots } from "./dish-row";
 import { KitchenHome } from "./kitchen-home";
@@ -117,16 +117,14 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
   if (open) return <><RecipeView key={open.id} recipe={open} onOpen={id => go({ recipe: id })} times={timesOf(open)} onTimes={setTimes(open)} onCook={() => go({ cook: "1" })} isSharing={isSharing} inBooks={mine.filter(b => b.recipeIds.includes(open.id)).map(b => b.name)} onBack={() => go({ recipe: null }, true)} onAdd={() => setSheet({ kind: "meal", recipe: open })} onStar={() => star(open)} onBooks={() => setSheet(mine.length ? { kind: "books", recipe: open } : { kind: "new", recipe: open })} onEdit={() => go({ write: "edit" })} onCopy={() => go({ write: "copy" })} onRemove={() => save({ action: "remove", id: open.id })} />{sheets}</>;
   const opened = !all ? null : book ? { book, name: book.name, cover: book.cover, lettering: book.lettering, empty: book.from === "you" ? "A brand new cookbook. What goes in first?" : "Nothing in it yet.", recipes: book.recipeIds.flatMap(id => all.filter(r => r.id === id)) }
     : place.book === STARRED ? { name: "Starred", cover: "stars" as const, lettering: "classic" as const, empty: "Tap the star on any dish to keep it here.", recipes: all.filter(r => r.starred) }
-    : place.book === SAMPLE_BOOK ? { name: "Samples", cover: "stripes" as const, lettering: "classic" as const, empty: "", recipes: all.filter(r => r.from === "sample") } : null;
+    : place.book === BESEDER_BOOK ? { name: BESEDER_NAME, cover: "theme" as const, lettering: "classic" as const, empty: "", recipes: all.filter(r => r.from === "sample") } : null;
   if (opened) return (
     <><BookPage {...opened} onWrite={() => go({ write: "new" })} isSharing={isSharing} filters={bookFilters} onFilters={setBookFilters} onBack={() => go({ book: null }, true)} onEdit={() => setSheet({ kind: "edit" })} onChoose={() => setSheet({ kind: "choose" })} onOpen={id => go({ recipe: id })} onStar={star} />{sheets}</>
   );
-  // The made-up samples have a book of their own once there are real dishes. Searching still finds them.
-  const hasReal = !!all?.some(r => r.from !== "sample"), dishes = all?.filter(r => !hasReal || r.from !== "sample") ?? [];
   const list = { isSharing, onOpen: (id: string) => go({ recipe: id }), onStar: star }, section = sectionName(place.section);
-  const shelf = { books, starred: all?.filter(r => r.starred).length ?? 0, samples: hasReal ? all!.length - dishes.length : 0, isSharing, onOpen: (id: string) => go({ book: id, recipe: null }), onNew: () => setSheet({ kind: "new" }) };
+  const shelf = { books, starred: all?.filter(r => r.starred).length ?? 0, basics: all?.filter(r => r.from === "sample").length ?? 0, isSharing, onOpen: (id: string) => go({ book: id, recipe: null }), onNew: () => setSheet({ kind: "new" }) };
   if (all && place.all && !place.recipe && !place.book) return <><AllBooks {...shelf} onBack={() => go({ all: null }, true)} />{sheets}</>;
-  if (all && section && !place.recipe) return <><SectionPage key={place.section} id={place.section!} name={section} group={place.group} kind={kind} sort={sort} recipes={dishes} spots={rowSpots.current} onGroup={group => go({ group })} onKind={setKind} onSort={setSort} onBack={() => go(place.group ? { group: null } : { section: null }, true)} {...list} />{sheets}</>;
+  if (all && section && !place.recipe) return <><SectionPage key={place.section} id={place.section!} name={section} group={place.group} kind={kind} sort={sort} recipes={all} spots={rowSpots.current} onGroup={group => go({ group })} onKind={setKind} onSort={setSort} onBack={() => go(place.group ? { group: null } : { section: null }, true)} {...list} />{sheets}</>;
   if (all && place.find && !place.recipe) return <><SearchPage recipes={all} books={books} words={words} onWords={setWords} filters={filters} onFilters={setFilters} onBook={shelf.onOpen} onSection={id => go({ section: id, group: null })} onBack={() => go({ find: null }, true)} {...list} />{sheets}</>;
   const meal = plan?.meals.find(m => m.id === place.for);
   return (
@@ -136,7 +134,7 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
         : !all ? <p role="status" className="py-6 text-sm text-text-muted">Loading the recipes…</p> : <>
         {(place.recipe || place.book) && <p role="status" className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-text">That {place.recipe ? "recipe" : "cookbook"} isn’t here anymore.</p>}
         {meal && <p className="text-base font-semibold text-text">Pick something for {meal.label}</p>}
-        <KitchenHome recipes={dishes} kind={kind} spots={rowSpots.current} onKind={setKind} onSearch={() => { setWords(""); setFilters(EVERYTHING); go({ find: "1" }); }} onSection={id => go({ section: id, group: null })}
+        <KitchenHome recipes={all} kind={kind} spots={rowSpots.current} onKind={setKind} onSearch={() => { setWords(""); setFilters(EVERYTHING); go({ find: "1" }); }} onSection={id => go({ section: id, group: null })}
           shelf={<BookShelf {...shelf} onAll={() => go({ all: "1" })} />} {...list} />
       </>}
       {sheets}

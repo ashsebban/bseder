@@ -8,7 +8,7 @@ steps. Each one works by itself, and nothing is built before a page needs it.
 | Table | What it is |
 | --- | --- |
 | `recipes` | One recipe, as JSON (`recipeSchema`). `seenBy` says who can see it, and `basedOn` which recipe it is someone's own version of |
-| `recipe_stars` | Who starred what. Samples can be starred too |
+| `recipe_stars` | Who starred what. Beseder's own recipes can be starred too |
 | `cookbooks` | A name, a look, `seenBy`, and the ids of its recipes in order. A recipe can be in several |
 
 ## Rules
@@ -19,6 +19,9 @@ steps. Each one works by itself, and nothing is built before a page needs it.
 - A private dish is never in a cookbook other people can see.
 - Sections and groups, such as Mains and Chicken, aren't saved. `lib/sections.ts` works them out from the course, the name and the
   ingredients, so a better rule fixes every recipe at once.
+
+- Beseder's own recipes are in `content/starter.ts`, in our own words, and everybody has them. They come after a person's own in every row. Change
+  the words of one freely, but keep its id: stars and people's cookbooks point to it.
 
 ## Steps
 

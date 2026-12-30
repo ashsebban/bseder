@@ -9,7 +9,9 @@ let n = 0;
 const newId = () => "id" + n++;
 const empty: ShabbosPlan = { meals: [], shopping: [] };
 const [soup, , cake] = SAMPLES as [Recipe, Recipe, Recipe];
-test("the samples are real recipes and say they are samples", () => {
+test("Beseder's recipes are whole, and say who they are from", () => {
+  assert.equal(new Set(SAMPLES.map(r => r.id)).size, SAMPLES.length);
+  assert.equal(new Set(SAMPLES.map(r => r.title)).size, SAMPLES.length);
   for (const r of SAMPLES) { assert.equal(recipeSchema.safeParse(r).success, true, r.title); assert.equal(r.from, "sample"); assert.match(r.id, /^sample-/); }
 });
 test("pasted lines lose their bullets and numbers but keep their amounts", () => {
@@ -54,8 +56,8 @@ test("dishes with the word in their name come before ones with it as an ingredie
   assert.equal(sift(list, { ...EVERYTHING, kind: "meat" }).length, 0);
 });
 test("search looks at names and ingredients", () => {
-  assert.deepEqual(search(SAMPLES, "chicken honey").map(r => r.course), ["Main"]);
-  assert.deepEqual(sift(SAMPLES, { ...EVERYTHING, course: "Dessert" }), [cake]);
+  assert.deepEqual(search(SAMPLES, "honey mustard").map(r => r.id)[0], "sample-honey-mustard-chicken");
+  assert.equal(sift(SAMPLES, { ...EVERYTHING, course: "Dessert" })[0], cake);
   assert.deepEqual([timeText(45), timeText(150), timeText(120)], ["45 min", "2 hr 30 min", "2 hr"]);
   assert.match(recipeText(cake), /^One Bowl Chocolate Cake\nPareve · serves 12 · 50 min\n\n• 2 cups flour/);
 });
