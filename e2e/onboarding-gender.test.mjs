@@ -101,8 +101,10 @@ test("a woman signing up is not offered Tefillin, there or on another device", {
   assert.match(page.url(), /settings/, "holding a page doesn't open it");
   await page.mouse.move(...await middle(editor.getByRole("button", { name: "Calendar", exact: true })));
   await page.mouse.down();
-  await page.mouse.move(...await middle(editor.getByRole("button", { name: "Goals", exact: true })), { steps: 12 });
-  await page.waitForTimeout(300); // it notices where the page is a moment after the mouse gets there
+  // Let go only once Goals has stepped aside, which shows that the menu noticed. On a slow computer that can take a while.
+  const goals = editor.getByRole("button", { name: "Goals", exact: true }), [x, y] = await middle(goals);
+  await page.mouse.move(x, y, { steps: 12 });
+  for (let i = 0; i < 100 && Math.abs((await middle(goals))[0] - x) < 20; i++) { await page.mouse.move(x + (i % 2), y); await page.waitForTimeout(50); }
   await page.mouse.up();
   await page.waitForTimeout(400); // a tap right on the heels of a drag is ignored
   await editor.getByRole("button", { name: "Shuls", exact: true }).click();

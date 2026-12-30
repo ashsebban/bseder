@@ -6,6 +6,8 @@ import { saveCounts } from "./counter";
 import { tableSizes, type TableSize } from "./daily";
 
 export interface UsageReport {
+  /** When these numbers were read. */
+  asOf: string;
   today: string;
   rows: CountRow[];
   people: { all: number; active: Record<Range, number>; joined: Record<Range, number> };
@@ -29,7 +31,7 @@ export async function getUsage(): Promise<UsageReport> {
     tableSizes().catch(error => { console.warn("[usage] sizes", error instanceof Error ? error.name : ""); return null; }),
   ]);
   return {
-    today, rows: rows.map(r => ({ ...r, totalMs: Number(r.totalMs), bytes: Number(r.bytes) })),
+    asOf: new Date().toISOString(), today, rows: rows.map(r => ({ ...r, totalMs: Number(r.totalMs), bytes: Number(r.bytes) })),
     people: { all, active: { 1: a1, 7: a7, 30: a30 }, joined: { 1: j1, 7: j7, 30: j30 } },
     tables, server: { memory: process.memoryUsage().rss, since: new Date(Date.now() - process.uptime() * 1000).toISOString() },
     off: SERVICES.filter(s => s.key && !process.env[s.key]?.trim()).map(s => s.name),

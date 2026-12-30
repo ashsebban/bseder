@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ExternalLink } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { AddBox, TickList } from "@/components/ui/tick-list";
 import { addTodo, removeTodo, setTodoDone } from "@/features/admin/actions/checklist-actions";
+import { cn } from "@/lib/cn";
 import { TODO_GROUPS, TODOS, type Todo } from "@/features/admin/content/todos";
 
 /** What is saved: ticks for the built-in to-dos, and the ones an admin wrote. */
@@ -16,6 +18,8 @@ const FAILED = "That wasn’t saved. Check your connection and try again.";
 export function AdminChecklist({ saved: initial }: { saved: SavedTodo[] }) {
   const [saved, setSaved] = useState(initial);
   const [error, setError] = useState("");
+  const [open, setOpen] = useState<string[]>([]);
+  const [showDone, setShowDone] = useState(false);
   const isDone = (id: string) => saved.some(s => s.id === id && s.done);
   const builtIn: Row[] = TODOS.map(todo => ({ id: todo.id, title: todo.title, done: isDone(todo.id), todo }));
   const own: Row[] = saved.flatMap(s => s.title ? [{ id: s.id, title: s.title, done: s.done }] : []);
@@ -39,11 +43,18 @@ export function AdminChecklist({ saved: initial }: { saved: SavedTodo[] }) {
     return !!id;
   }
   const list = (items: Row[]) => <Card className="px-4"><TickList onToggle={id => toggle(rows.find(r => r.id === id)!)} onRemove={id => remove(rows.find(r => r.id === id)!)}
-    items={items.map(r => ({ id: r.id, text: r.title, done: r.done, fixed: !!r.todo, more: r.todo && !r.done && <Why todo={r.todo} /> }))} /></Card>;
+    items={items.map(r => ({ id: r.id, text: r.title, done: r.done, fixed: !!r.todo, ...(r.todo && !r.done && {
+      more: open.includes(r.id) && <Why todo={r.todo} />,
+      action: <button type="button" aria-label={`About: ${r.title}`} aria-expanded={open.includes(r.id)} onClick={() => setOpen(was => was.includes(r.id) ? was.filter(id => id !== r.id) : [...was, r.id])}
+        className="-mr-3 flex h-12 w-11 shrink-0 items-center justify-center rounded-lg text-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"><ChevronDown className={cn("h-4 w-4 transition-transform", open.includes(r.id) && "rotate-180")} aria-hidden="true" /></button>,
+    }) }))} /></Card>;
 
   return (
     <div className="max-w-2xl space-y-6">
-      <p className="text-base text-text">{rows.length - finished.length} to do, {finished.length} done</p>
+      <div>
+        <p className="text-sm text-text-muted"><span className="font-semibold text-text">{finished.length} of {rows.length}</span> done</p>
+        <ProgressBar className="mt-2 h-2" percent={finished.length / rows.length * 100} />
+      </div>
       <section aria-labelledby="own-todos" className="space-y-2">
         <h2 id="own-todos" className="text-lg font-bold text-text">Your own</h2>
         {own.some(r => !r.done) && list(own.filter(r => !r.done))}
@@ -54,7 +65,10 @@ export function AdminChecklist({ saved: initial }: { saved: SavedTodo[] }) {
         const items = builtIn.filter(r => r.todo?.group === group && !r.done);
         return items.length > 0 && <section key={group} aria-label={group} className="space-y-2"><h2 className="text-lg font-bold text-text">{group}</h2>{list(items)}</section>;
       })}
-      {finished.length > 0 && <section aria-label="Done" className="space-y-2"><h2 className="text-lg font-bold text-text">Done</h2>{list(finished)}</section>}
+      {finished.length > 0 && <section aria-label="Done" className="space-y-2">
+        <button type="button" aria-expanded={showDone} onClick={() => setShowDone(was => !was)} className="flex min-h-11 items-center gap-2 rounded-lg text-lg font-bold text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">Done ({finished.length})<ChevronDown className={cn("h-5 w-5 text-text-muted transition-transform", showDone && "rotate-180")} aria-hidden="true" /></button>
+        {showDone && list(finished)}
+      </section>}
     </div>
   );
 }
