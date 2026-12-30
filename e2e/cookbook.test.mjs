@@ -92,7 +92,7 @@ test("people write their own recipes, family can see them, and nobody else can",
   await wife.page.getByLabel("Step 1").fill("1. Grate.\n2. Bake."); // pasted
   await wife.page.getByLabel("Step 2").waitFor();
   await wife.page.getByRole("button", { name: "Save recipe" }).click();
-  await wife.page.getByRole("heading", { name: "Ingredients" }).waitFor();
+  await wife.page.getByRole("button", { name: "Edit recipe" }).waitFor(); // only a saved recipe has it
   const saved = await db.recipe.findFirstOrThrow({ where: { userId: wife.user.id } });
   assert.deepEqual([saved.data.ingredients, saved.data.steps], [["6 potatoes", "4 eggs", "2 onions"], ["Grate.", "Bake."]]);
 
@@ -155,7 +155,7 @@ test("a recipe is written on its own page, and leaving by mistake doesn't lose i
   await form.getByLabel("Step 1").pressSequentially("Chop.\nMix.");
   assert.equal(await form.getByLabel("Step 2").inputValue(), "Mix.");
   await form.getByRole("button", { name: "Save recipe" }).click();
-  await page.getByRole("heading", { name: "Steps" }).waitFor();
+  await page.getByRole("button", { name: "Edit recipe" }).waitFor();
   // Back goes to the cookbook, not to the form, and the next recipe starts empty.
   await page.goBack();
   await page.getByLabel("Search recipes").waitFor();

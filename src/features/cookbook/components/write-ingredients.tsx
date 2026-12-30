@@ -23,7 +23,7 @@ export function finishEntry({ lines, draft, at, list }: Entry): string[] | null 
 
 const FRACTIONS = [["1/4", "¼"], ["1/3", "⅓"], ["1/2", "½"], ["2/3", "⅔"], ["3/4", "¾"]] as const;
 const GROUPS = [...new Set(UNIT_IDS.map(id => UNITS[id].group))];
-/** Tapping one of these keeps the place in the line, and the keyboard open. */
+/** Tapping one of these keeps the place in the line, and the keyboard open. It also keeps the tools there, so nothing moves out from under a click. */
 const stay = (e: MouseEvent) => e.preventDefault();
 
 /** Each ingredient is written where it will be printed: how much, the measurement, and what it is. */
@@ -94,7 +94,7 @@ export function WriteIngredients({ entry, onChange }: { entry: Entry; onChange: 
         )}</li>)}
       </ul>
       {at === null && writing}
-      <button type="button" className="mt-2 min-h-11 text-sm font-semibold text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" onClick={() => { const all = finishEntry(entry); if (all) { setProblem(""); onChange({ ...startEntry(), list: all.join("\n") }); } else put(null); }}>Paste a whole list</button>
+      <button type="button" className="mt-2 min-h-11 text-sm font-semibold text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand" onMouseDown={stay} onClick={() => { const all = finishEntry(entry); if (all) { setProblem(""); onChange({ ...startEntry(), list: all.join("\n") }); } else put(null); }}>Paste a whole list</button>
     </div>
   );
 }
