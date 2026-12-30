@@ -90,7 +90,7 @@ export function RecipeForm({ title: heading, start, draftKey, isFull, isSharing,
     const ingredients = finishEntry(entry);
     if (!ingredients) return setProblem({ part: "ingredients", text: `What is the ${entry.draft.amount.trim()} for?` });
     // The last ingredient can still be on the line, so look at the kind and what goes together once more.
-    const finalKind = turnedInto(course, kind, writtenIn(entry), ingredients)?.kind ?? kind, wrong = concern(course, finalKind, ingredients);
+    const finalKind = turnedInto(course, kind, writtenIn(entry), ingredients)?.kind ?? kind, wrong = concern(course, finalKind, ingredients, title);
     const made = recipeSchema.safeParse({ title, course, kind: finalKind, serves: number(serves), minutes: number(minutes), ingredients, steps: linesOf(steps.join("\n"), true), note });
     if (!made.success) {
       const { path, code } = made.error.issues[0]!, [part, text] = PROBLEMS[String(path[0])] ?? ["top", "Check what you wrote."];
@@ -107,7 +107,7 @@ export function RecipeForm({ title: heading, start, draftKey, isFull, isSharing,
   }
   if (pasting !== null) return <PasteRecipe start={pasting} onDone={fill} onClose={() => setPasting(null)} />;
   const isEmpty = !title && !note && !finishEntry(entry)?.length && !entry.draft.amount && !steps.some(Boolean);
-  const worry = concern(course, kind, writtenIn(entry));
+  const worry = concern(course, kind, writtenIn(entry), title);
   const says = (part: Part | "top") => problem?.part === part && <p role="alert" className="mt-2 text-sm font-semibold text-destructive">{problem.text}</p>;
   const count = cn(blankLine, "w-11 text-center font-semibold tabular-nums");
   return (
