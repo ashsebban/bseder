@@ -2,8 +2,8 @@ import { defineTheme } from "../define";
 
 // The boards of the Mishkan: acacia, oiled. Dark boards are what you do, light ones are what you know, and both have a grain.
 export default defineTheme({
-  name: "Atzei Shittim", description: "Warm, carved acacia wood", art: true,
-  layout: 2, button: "grain", fill: "grain", size: "thick", card: "edge", page: "grain",
+  name: "Atzei Shittim", description: "Warm, carved acacia wood", art: true, plus: true,
+  layout: 2, button: "grain", add: "picture", fill: "grain", size: "thick", card: "edge", page: "grain",
   light: {
     page: "#EBD3AE", card: "#FFF9EF", text: "#472A13", main: "#95572A", second: "#DDAE74",
     words: "#8A4E22", bars: "#C08347",

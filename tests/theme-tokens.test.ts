@@ -186,8 +186,13 @@ test("the theme builder's samples use the app's own styles", () => {
 const SHAPED: Record<string, string> = {
   "Orchard": "a pomegranate is round", "Vineyard": "a grape is round", "Fig": "a fig is round", "Apple & Honey": "an apple is round", "Avatiach": "a watermelon cut in half, with its rind around it",
   "Wheat & Barley": "a kernel is round, and so are its cards", "Choco B'Sakit": "round chocolate in its biscuit", "Winter": "a snowball",
-  "Summer": "the sun", "Day & Night": "the sun and the moon", "Galaxy": "a planet", "Precious Metals": "a coin", "Malchus": "a king's signet ring",
-  "Spring": "a new leaf", "Limonana": "a mint leaf", "Cherry Blossom Lake": "a blossom", "Tzfat": "an arched door",
+  "Summer": "the sun", "Day & Night": "the sun and the moon", "Galaxy": "a planet", "Precious Metals": "a coin",
+  "Spring": "a new leaf", "Cherry Blossom Lake": "a blossom", "Tzfat": "an arched door",
+};
+/** The + is a drawing only when the thing, seen from above, has a middle for it. `add.svg`. */
+const DRAWN_PLUS: Record<string, string> = {
+  "Kiddush": "a cup, with the + in the wine", "Sababa": "a beach umbrella, with the + at its pole", "Atzei Shittim": "a cut log, with the + in its heart", "Chanukah": "a sufganiyah, with the + in the jelly",
+  "Malchus": "a crown, with the + on the velvet", "Limonana": "a glass, with the + between the mint leaves", "Winter": "a snowball, which needs no +",
 };
 /** A color fades, shines or glows only when there is light in it. Paint, cloth, stone, bread and leaves are flat. */
 const LIT: Record<string, string> = {
@@ -201,6 +206,7 @@ const LIT: Record<string, string> = {
 test("a + with its own shape, and a color with light in it, each have a reason", () => {
   const names = (has: (f: (typeof catalogThemes)[number]["form"]) => unknown) => catalogThemes.filter(t => has(t.form)).map(t => t.name).sort();
   assert.deepEqual(names(f => (f.shape ?? "soft") !== "soft"), Object.keys(SHAPED).sort());
+  assert.deepEqual(names(f => f.add === "picture"), Object.keys(DRAWN_PLUS).sort());
   assert.deepEqual(names(f => f.button === "gradient" || f.button === "shine" || f.fill === "gradient" || ["blend", "shine", "glow"].includes(f.bar ?? "") || f.page === "glow" || f.light.blend || f.dark.blend), Object.keys(LIT).sort());
 });
 test("metal is the only thing that shines on a button, and Sunrise & Sunset, whose buttons are the sky", () => {
