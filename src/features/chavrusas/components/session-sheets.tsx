@@ -10,7 +10,6 @@ import { clockIn, type When } from "../lib/when";
 import { myZone } from "../lib/api";
 import { box, Field } from "./chavrusa-form";
 
-const clean = (text: string) => { const n = Number(text); return /^\d{1,3}$/.test(text.trim()) && n >= 1 && n <= 500 ? n : null; };
 interface Sheet { onClose: () => void; busy: boolean }
 
 /** What came of a session. Learning and moving ahead are two things: only the second counts toward finishing. */
@@ -20,11 +19,9 @@ export function LogSheet({ c, session, learned, makeup, onSave, onClose, busy }:
   const base = learned - (session?.amount ?? 0);
   const limit = Math.min(500, c.total === null ? 500 : c.total - base);
   const initial = Math.min(limit, session?.amount || makeup || c.perSession || 1);
-  const [amount, setAmount] = useState(String(initial));
-  const [byPlace, setByPlace] = useState(!c.perSession && !makeup);
   const [through, setThrough] = useState(bookmark(c.subject, c.unit, base + initial - 1));
-  const last = beforeBookmark(c.subject, c.unit, through);
-  const moved = byPlace ? last === null ? null : last + 1 - base : clean(amount);
+  const last = beforeBookmark(c.subject, c.unit, through), moved = last === null ? null : last + 1 - base;
+  const step = (n: number) => setThrough(bookmark(c.subject, c.unit, base + n - 1));
   const [when, setWhen] = useState<When>(() => session ?? clockIn(myZone(), Date.now() - c.minutes * 60_000));
   const [minutes, setMinutes] = useState(String(session?.minutes ?? c.minutes));
   const n = isTogether ? 1 : ahead ? moved : 0, length = Number(minutes);
@@ -38,27 +35,16 @@ export function LogSheet({ c, session, learned, makeup, onSave, onClose, busy }:
           {([[true, "Moved ahead"], [false, "Just learned"]] as const).map(([value, label]) => <button key={label} type="button" aria-pressed={ahead === value} onClick={() => setAhead(value)} className={cn("min-h-11 rounded-lg text-base font-semibold", ahead === value ? "bg-surface text-text shadow-soft" : "text-text-muted")}>{label}</button>)}
         </div>}
         {ahead ? <div>
-          <button type="button" className="mb-1 min-h-11 text-sm font-semibold text-brand" onClick={() => {
-            if (valid && n) {
-              setAmount(String(n));
-              setThrough(bookmark(c.subject, c.unit, base + n - 1));
-            }
-            setByPlace(!byPlace);
-          }}>{byPlace ? "Enter an amount instead" : "Mark where you stopped"}</button>
-          {byPlace ? <Field label={"Last " + UNITS[c.unit][0] + " completed"} hint={"Starting at " + bookmark(c.subject, c.unit, base)}>
-            <input aria-label="Learned through" className={box} inputMode={c.unit === "amud" && masechtaTotal(c.subject, c.unit) ? "text" : "numeric"} value={through} onChange={e => setThrough(e.target.value)} />
-          </Field> : <>
-          <p className="text-sm font-semibold text-text" id="amount-label">How many {UNITS[c.unit][1]}?</p>
-          <div className="mt-2 flex items-center justify-center gap-3">
-            <Button variant="secondary" aria-label="One less" className="w-14" disabled={!n || n < 2} onClick={() => setAmount(String(n! - 1))}><Minus className="h-5 w-5" aria-hidden="true" /></Button>
-            <input aria-labelledby="amount-label" inputMode="numeric" value={amount} onChange={e => setAmount(e.target.value)} className="h-16 w-24 rounded-lg border border-line bg-surface text-center text-3xl font-bold tabular-nums text-text focus:outline-none focus:ring-2 focus:ring-brand" />
-            <Button variant="secondary" aria-label="One more" className="w-14" disabled={!n || n >= limit} onClick={() => setAmount(String(n! + 1))}><Plus className="h-5 w-5" aria-hidden="true" /></Button>
+          <p className="text-center text-base text-text" id="through-label">You started at {bookmark(c.subject, c.unit, base)}. What’s the last {UNITS[c.unit][0]} you finished?</p>
+          <div className="my-3 flex items-center justify-center gap-3">
+            <Button variant="secondary" aria-label="One less" className="w-14" disabled={!valid || n === 1} onClick={() => step(n! - 1)}><Minus className="h-5 w-5" aria-hidden="true" /></Button>
+            <input aria-label="Learned through" aria-describedby="through-label" inputMode={c.unit === "amud" && masechtaTotal(c.subject, c.unit) ? "text" : "numeric"} value={through} onChange={e => setThrough(e.target.value)} className="h-20 w-28 rounded-lg border border-line-strong bg-canvas text-center font-serif font-bold text-info focus:outline-none focus:ring-2 focus:ring-brand" style={{ fontSize: 34 }} />
+            <Button variant="secondary" aria-label="One more" className="w-14" disabled={!valid || n! >= limit} onClick={() => step(n! + 1)}><Plus className="h-5 w-5" aria-hidden="true" /></Button>
           </div>
-          </>}
           {!valid && <p role="alert" className="text-sm text-destructive">Enter up to {amountText(Math.max(0, limit), c.unit)} from your current place.</p>}
-          {valid && n && base + n === c.total ? <p className="mt-2 text-center text-sm text-info">This completes {c.subject}.</p> : null}
-          {place && <p className="mt-2 text-center text-sm text-text-muted">That brings you to {place}.</p>}
-        </div> : !isTogether && <p className="text-base text-text">Chazarah, or a good conversation. It counts as a time you learned, and your place stays the same.</p>}
+          {valid && n && base + n === c.total ? <p className="mt-2 text-center text-sm text-info">{amountText(n, c.unit)}. This completes {c.subject}!</p> : null}
+          {place && n && <p className="text-center text-sm text-text-muted">{amountText(n, c.unit)}. That brings you to {place}.</p>}
+        </div> : !isTogether && <p className="text-center text-base leading-relaxed text-text">Chazarah, or a good conversation. It counts as a time you learned, and your place stays the same.</p>}
         {!session && <div className="grid grid-cols-2 gap-3">
           <Field label="Day"><input type="date" className={box} value={when.date} onChange={e => setWhen({ ...when, date: e.target.value })} /></Field>
           <Field label="Started"><input type="time" className={box} value={when.time} onChange={e => setWhen({ ...when, time: e.target.value })} /></Field>

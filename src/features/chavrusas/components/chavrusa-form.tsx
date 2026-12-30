@@ -33,11 +33,7 @@ const books: Book[] = [
 ];
 const groups = [...new Set(books.map(b => b.group))];
 
-function Question({ step, children }: { step: number; children: ReactNode }) {
-  return <h3 className="flex items-center gap-2 text-base font-bold text-text">
-    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-soft text-sm text-brand">{step}</span>{children}
-  </h3>;
-}
+const Question = ({ children }: { children: ReactNode }) => <h3 className="text-lg font-bold text-text">{children}</h3>;
 
 export function ChavrusaForm({ now, onSave, onClose }: { now?: Chavrusa; onSave: (details: Details) => Promise<boolean>; onClose: () => void }) {
   const [name, setName] = useState(now?.name ?? "");
@@ -110,17 +106,17 @@ export function ChavrusaForm({ now, onSave, onClose }: { now?: Chavrusa; onSave:
     </>}>
       <div className="divide-y divide-line">
         <section className="space-y-3 pb-4">
-          <Question step={1}>Who are you learning with?</Question>
+          <Question>Who are you learning with?</Question>
           {now?.joined ? <p>{name}</p> : <input aria-label="Learning with" className={box} maxLength={60} value={name} onChange={e => setName(e.target.value)} placeholder="Their name" />}
         </section>
         <section className="space-y-3 py-4">
-          <Question step={2}>What are you learning?</Question>
+          <Question>What are you learning?</Question>
           <Select aria-label="Type of learning" disabled={completed > 0} value={group} onChange={e => {
             const next = e.target.value;
             setGroup(next);
             pick(next === "custom" ? next : "");
           }}>
-            <option value="">Open learning · track meetings</option>
+            <option value="">Just learning together</option>
             <option value="custom">My own sefer or topic</option>
             {groups.map(category => <option key={category}>{category}</option>)}
           </Select>
@@ -144,7 +140,7 @@ export function ChavrusaForm({ now, onSave, onClose }: { now?: Chavrusa; onSave:
           </>}
         </section>
         <section className="space-y-3 py-4">
-          <Question step={3}>What’s your schedule?</Question>
+          <Question>When do you learn?</Question>
           <fieldset>
             <legend className="text-sm font-semibold text-text">Days</legend>
             <div className="mt-1 grid grid-cols-7 gap-1">
@@ -165,7 +161,7 @@ export function ChavrusaForm({ now, onSave, onClose }: { now?: Chavrusa; onSave:
           </Field>
         </section>
         {!!book && <section className="space-y-3 pt-4">
-          <Question step={4}>Set a pace <span className="text-sm font-normal text-text-muted">Optional</span></Question>
+          <Question>Set a pace <span className="text-sm font-normal text-text-muted">Optional</span></Question>
           <Select aria-label="Pace" value={pace} onChange={e => setPace(e.target.value)}>
             <option value="">Learn at our own pace</option>
             <option value="amount">Set an amount per meeting</option>
