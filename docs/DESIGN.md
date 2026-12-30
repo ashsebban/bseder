@@ -179,6 +179,9 @@ dark: { … },
   - **Colors come before the picture.** Ask what colors the thing itself has (matza is flour, char and pale dough), check that no other theme
     has that pair already, and only then draw a place that is made of those colors. Many nights are navy or purple, so a new one needs a
     reason to be.
+  - **A header has one subject.** One large thing in the middle, finely shaded and with thin outlines, on a table or a runner, and a quiet
+    background behind it: hills, or a wall. It is there once, also on a wide screen. A row of small things is busy, and on a phone it is only
+    dots. A home can be full, but only the subject is bright.
   - **One drawing** is enough for checkmarks. Two take turns only when the theme is about two things.
   - **Plain** is right when the header picture or the checkmarks already say it. Each place has one idea: a bar has a pattern or a picture
     at its end, and both only when together they are one thing, such as a braided candle and its flame. The four defaults stay plain.

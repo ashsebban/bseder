@@ -14,7 +14,7 @@ html[data-theme="shabbos candles"][data-theme-art="custom"][data-appearance] bod
 .beseder-lichter-scene > div > svg { display: block; width: 100%; height: 100%; }
 /* The wall behind the art, one color per layer. */
 .beseder-lichter-scene .lichter-day { background: #FAF4E6; }
-.beseder-lichter-scene .lichter-night { background: #12131D; opacity: 0; }
+.beseder-lichter-scene .lichter-night { background: #10163A; opacity: 0; }
 html[data-appearance="dark"] .beseder-lichter-scene .lichter-night { opacity: 1; }
 
 /* Sun and moon: one sets behind the houses while the other rises. */
