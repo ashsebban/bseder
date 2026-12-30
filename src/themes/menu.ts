@@ -73,6 +73,8 @@ export const FINISHES = {
     same: "The second color, plain or gradient, as chosen for it.",
     shine: "Polished metal.",
     picture: "A drawing instead of a checkmark: tick.svg in the theme's pictures.",
+    picture2: "The theme's other drawing, such as olives next to grapes: tick-2.svg.",
+    both: "The two drawings, taking turns down a list.",
   },
   card: {
     plain: "One color.",
@@ -93,6 +95,8 @@ export const FINISHES = {
     dots: "Small, faint dots.",
     stripes: "Wide, faint stripes.",
     picture: "A faint drawing that repeats: page.svg in the theme's pictures.",
+    picture2: "The theme's other drawing: page-2.svg.",
+    both: "The two drawings, taking turns: page-both.svg.",
   },
 } as const;
 
@@ -102,8 +106,10 @@ export const PARTS = Object.keys(FINISHES) as (keyof typeof FINISHES)[];
 /** The plain choice, which needs no styles. */
 export const plain = (part: keyof typeof FINISHES) => Object.keys(FINISHES[part])[0]!;
 
-/** Whether the theme has the drawing this needs. Checkmarks and pages use its counter's drawing when it has one. */
-export const hasPicture = (form: Form, part: keyof typeof FINISHES) => form[part] === "picture" || (part === "add" ? !!form.plus : (part === "tick" || part === "page") && !!form.counter);
+/** Whether the theme has the drawing this choice needs. Checkmarks and pages use its counter's drawings when it has them. */
+export const canUse = (form: Form, part: keyof typeof FINISHES, choice: string) =>
+  choice === "picture" ? form[part] === "picture" || (part === "add" ? !!form.plus : (part === "tick" || part === "page") && !!form.counter)
+  : choice === "picture2" || choice === "both" ? !!form.pair : true;
 
 /** A main color and a second one, in place of the theme's. */
 export type Pair = { main: string; second?: string };

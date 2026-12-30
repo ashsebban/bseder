@@ -2,7 +2,7 @@ import { defineTheme } from "../define";
 
 // A golden field under an open sky. Dark gold is brown, so gold is only ever bright, and words are the blue of the sky.
 export default defineTheme({
-  name: "Wheat & Barley", description: "Golden fields under an open sky", art: true, counter: true, // wheat and barley
+  name: "Wheat & Barley", description: "Golden fields under an open sky", art: true, counter: true, pair: true, // wheat and barley
   layout: 2, fill: "gradient",
   light: {
     page: "#FFF5D6", card: "#FFFEF9", text: "#1D3B5E", main: "#FFC83D", second: "#6CC0F0",

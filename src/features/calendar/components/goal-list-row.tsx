@@ -92,7 +92,7 @@ export function GoalListRow({
   const alignClass = align === "start" ? "items-center md:items-start" : "items-center";
 
   return (
-    <div ref={rowRef} style={style} className={cn(classes.root, alignClass, className)} {...rootProps}>
+    <div data-row ref={rowRef} style={style} className={cn(classes.root, alignClass, className)} {...rootProps}>
       <div className={cn(classes.leading, align === "start" && "md:pt-[3px]")}>{leading}</div>
       <div className={cn(classes.checkbox, align === "start" && "md:pt-[2px]")}>{checkbox}</div>
       <div className={classes.content}>{content}</div>
