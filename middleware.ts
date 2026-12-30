@@ -39,7 +39,7 @@ export default async function middleware(req: NextRequest) {
   // All other non-auth routes require a session
   if (!session) {
     return NextResponse.redirect(
-      new URL(`/auth/sign-in?callbackUrl=${encodeURIComponent(path)}`, nextUrl),
+      new URL(`/auth/sign-in?callbackUrl=${encodeURIComponent(path + nextUrl.search)}`, nextUrl),
     );
   }
 

@@ -482,3 +482,89 @@ test("your own version remembers the recipe it came from, and never changes it",
   const { body: { id: sneaky } } = await post(stranger.page, { action: "add", recipe: dish("Mine"), basedOn: id });
   assert.equal((await db.recipe.findUniqueOrThrow({ where: { id: sneaky } })).basedOn, null);
 });
+
+test("a published cookbook: strangers can add it, and only its writer can take it back", { timeout: 180000 }, async () => {
+  await db.contactMessage.deleteMany({});
+  const writer = await signedIn("Rivky"), family = await signedIn("Dovid"), stranger = await signedIn("Shira"), late = await signedIn("Miri");
+  await db.shabbosShare.create({ data: { memberId: family.user.id, ownerId: writer.user.id } });
+  const { body: { id: kugel } } = await post(writer.page, { action: "add", recipe: dish("Secret kugel"), seenBy: "me" });
+  const { body: { id: salad } } = await post(writer.page, { action: "add", recipe: dish("Bean salad"), seenBy: "shared" });
+  const look = { name: "Our Table", cover: "wheat", lettering: "classic" };
+  const { body: { id } } = await book(writer.page, { action: "add", ...look, seenBy: "me", recipeIds: [kugel, salad, "sample-hummus"] });
+  const publish = { action: "publish", id, byline: "Rivky", about: "", credits: [] };
+  assert.equal((await book(writer.page, publish)).status, 409, "a private dish doesn't go out without asking");
+  assert.equal((await book(writer.page, { ...publish, byline: "Beseder" })).status, 400);
+  assert.equal((await book(stranger.page, { ...publish, share: true })).status, 404, "only their own");
+  assert.equal((await book(stranger.page, { action: "keep", id, on: true })).status, 404, "not before it's published");
+
+  await writer.page.goto(BASE + "/cookbook?book=" + id);
+  await writer.page.getByRole("button", { name: "Publish this cookbook" }).click();
+  await writer.page.getByText(/1 dish by other people will come out/).waitFor();
+  await writer.page.getByText(/is private now/).waitFor();
+  await writer.page.getByLabel("Name on the cookbook").fill("Rivky from Lakewood");
+  await writer.page.getByLabel("Who Secret kugel is from").fill("my mother");
+  await writer.page.getByRole("button", { name: "Publish it" }).click();
+  await writer.page.getByText("Check the box above first.").waitFor();
+  await writer.page.getByRole("checkbox", { name: /^These are mine to share/ }).check({ force: true });
+  await writer.page.getByRole("button", { name: "Publish it" }).click();
+  await writer.page.getByText("It’s in Browse").waitFor();
+  assert.deepEqual((await db.cookbook.findUniqueOrThrow({ where: { id } })).recipeIds, [kugel, salad]);
+
+  // A stranger finds it, and sees the name on it, not the account's.
+  await stranger.page.goto(BASE + "/cookbook?tab=browse");
+  await stranger.page.getByRole("button", { name: /^Our Table/ }).click();
+  await stranger.page.getByRole("button", { name: "Add to my kitchen" }).click();
+  await stranger.page.getByRole("button", { name: "Go to my kitchen" }).click();
+  await stranger.page.getByRole("button", { name: "Secret kugel", exact: true }).click();
+  await stranger.page.getByText("From my mother").waitFor();
+  await stranger.page.getByRole("button", { name: "From the cookbook Our Table" }).waitFor();
+  const seenBy = await kitchen(stranger.page);
+  assert.deepEqual(seenBy.cookbooks.map(b => [b.name, b.from, b.kept, b.adds]), [["Our Table", "Rivky from Lakewood", true, 1]]);
+  assert.ok(!JSON.stringify(seenBy).includes("rivky@example.test") && !JSON.stringify(seenBy).includes(writer.user.id));
+  assert.equal((await post(stranger.page, { action: "change", id: kugel, recipe: dish("Mine now") })).status, 404);
+  assert.equal((await post(stranger.page, { action: "star", id: kugel, on: true })).status, 200);
+  assert.deepEqual((await kitchen(family.page)).cookbooks.map(b => [b.name, b.from, !!b.far]), [["Our Table", "Rivky", false]], "family isn't a stranger");
+  // Someone else's dish can't be slipped in later.
+  await book(writer.page, { action: "dishes", id, add: ["sample-hummus"], remove: [] });
+  assert.deepEqual((await db.cookbook.findUniqueOrThrow({ where: { id } })).recipeIds, [kugel, salad]);
+
+  // Reported, and hidden by an admin only.
+  await stranger.page.goto(BASE + "/cookbook?tab=browse&book=" + id);
+  await stranger.page.getByRole("button", { name: "Report a problem" }).click();
+  await stranger.page.getByLabel("What’s wrong with it?").fill("Copied from a book");
+  await stranger.page.getByRole("button", { name: "Send", exact: true }).click();
+  await stranger.page.getByText("Thank you. We’ll look at it.").waitFor();
+  assert.match((await db.contactMessage.findFirstOrThrow({})).message, /Our Table[^]*Copied from a book/);
+  assert.equal((await book(stranger.page, { action: "hide", id, on: true })).status, 404);
+  await db.user.update({ where: { id: late.user.id }, data: { isAdmin: true } });
+  assert.equal((await book(late.page, { action: "hide", id, on: true })).status, 200);
+  assert.deepEqual((await kitchen(stranger.page)).cookbooks, []);
+  assert.equal((await book(writer.page, { ...publish, share: true })).status, 403);
+  await book(late.page, { action: "hide", id, on: false });
+  await db.user.update({ where: { id: late.user.id }, data: { isAdmin: false } });
+
+  // Taken down: whoever added it keeps it, and nobody new finds it, link or no link.
+  await book(writer.page, { action: "unpublish", id });
+  assert.equal((await kitchen(stranger.page)).cookbooks.length, 1);
+  assert.deepEqual((await kitchen(late.page)).cookbooks, []);
+  assert.equal((await late.page.evaluate(async (id) => (await (await fetch("/api/recipes?book=" + id)).json()).cookbooks.some(b => b.id === id), id)), false);
+  assert.equal((await book(late.page, { action: "keep", id, on: true })).status, 404);
+  assert.equal((await post(late.page, { action: "star", id: kugel, on: true })).status, 404);
+  // A dish that turns private leaves everyone, and so does the cookbook.
+  await post(writer.page, { action: "change", id: kugel, recipe: dish("Secret kugel"), seenBy: "me" });
+  assert.ok(!(await titles(stranger.page)).some(t => t.startsWith("Secret kugel")));
+  await book(writer.page, { action: "change", id, ...look, seenBy: "me" });
+  assert.deepEqual((await kitchen(stranger.page)).cookbooks, []);
+});
+
+test("a link to a cookbook still works after signing in", { timeout: 120000 }, async () => {
+  const user = await db.user.create({ data: { email: "guest@example.test", displayName: "Guest", passwordHash: await bcrypt.hash(PASSWORD, 12), onboardingComplete: true } });
+  await db.userPreferences.create({ data: { userId: user.id, gender: "female", locationKey: "new-york" } });
+  const page = await (await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 390, height: 844 } })).newPage();
+  await page.goto(BASE + "/cookbook?tab=browse&book=beseder-soup-pot");
+  await page.fill('input[type="email"]', "guest@example.test");
+  await page.fill('input[type="password"]', PASSWORD);
+  await page.click('button[type="submit"]');
+  await page.getByRole("button", { name: "Add to my kitchen" }).waitFor();
+  assert.match(page.url(), /book=beseder-soup-pot/);
+});

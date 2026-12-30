@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-bar";
 import { countText, type Cookbook } from "../lib/books";
 import { choices, EVERYTHING, narrow, picksIn, search, type By } from "../lib/find";
-import { KINDS } from "../lib/recipe";
+import { KINDS, makerOf } from "../lib/recipe";
 import { sectionName, sectionsOf } from "../lib/sections";
 import { FoundBooks } from "./book-shelf";
 import { DishGrid, type Dishes } from "./dish-card";
@@ -34,7 +34,7 @@ export function Finder({ recipes, others: elsewhere, books, from, hasOwn, words,
   const others = asked.whose ? [] : elsewhere;
   useLayoutEffect(() => { if (isSearch && !box.current?.value) box.current?.focus(); }, [isSearch]);
   const here = search(recipes, words), there = search(others, words), both = [...here, ...there], { by } = choices(both, asked, from);
-  const found = narrow(here, by, from), more = narrow(there, by), foundBooks = wanted ? books.filter(b => b.name.toLowerCase().includes(wanted)) : [];
+  const found = narrow(here, by, from), more = narrow(there, by), foundBooks = wanted ? books.filter(b => `${b.name} ${makerOf(b)}`.toLowerCase().includes(wanted)) : [];
   const name = by.group ?? sectionName(by.section) ?? (by.kind ? `${KINDS[by.kind]} dishes` : isSearch ? "Search" : "Dishes");
   const rows = wanted || by.group || found.length <= FEW ? [] : by.section ? sectionsOf(found)[0]?.groups.map(g => ({ ...g, change: { group: g.name } })) ?? [] : sectionsOf(found).map(s => ({ ...s, change: { section: s.id } }));
   const isStart = !wanted && isSearch;

@@ -49,4 +49,4 @@ function mixed<T extends Pick<Recipe, "title" | "course" | "ingredients">>(dishe
   return Array.from({ length: Math.max(...piles.map(p => p.length)) }, (_, turn) => piles.flatMap(p => p[turn] ?? [])).flat();
 }
 /** Everything by Beseder, which everybody has. */
-export const SAMPLES: Recipe[] = [...made, ...mixed(STARTER)].map(r => ({ ...r, seenBy: "shared", stars: 0, starred: false }));
+export const SAMPLES: Recipe[] = [...made, ...mixed(STARTER)].map(r => ({ ...r, seenBy: "shared", stars: 0, starred: false, far: true }));
