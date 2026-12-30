@@ -107,13 +107,13 @@ export const onto = (fill: string, ink: string) => contrast(ink, fill) >= READAB
  * `know` is the theme's second color: things you know, such as the page you are on, times, progress and done. The main color is
  * for things you do. Each theme picks it by hand. The four plain themes leave it out: they are one color, and done is that color too.
  */
-export function themeTokens([page, card, primary, first, ink, second]: BaseColors, dark: boolean, changes: Overrides = {}, know?: string): ThemeTokens {
+export function themeTokens([page, card, primary, first, ink, second]: BaseColors, dark: boolean, changes: Overrides = {}, know?: string, behind: readonly string[] = []): ThemeTokens {
   // These three soft backgrounds go together, so changing the first changes the others.
   const overrides = { ...changes };
   if (know) for (const [from, to] of [["highlight-2-soft", "info-soft"], ["info-soft", "success-soft"], ["highlight-2-soft", "holiday"]] as const)
     if (overrides[from] && !overrides[to]) overrides[to] = overrides[from];
   const soft = mix(card, ink, dark ? 0.07 : 0.04);
-  const back = [page, card, soft];
+  const back = [page, card, soft, ...behind];
   const meaning = (color: string) => { const under = tint(card, color, dark, 0, Boolean(know)); return [readable(color, [...back, under]), under] as const; };
   // The second highlight is whichever color is further from the main one, so two things side by side look different.
   // In a theme of all one color, such as Techelet, it is a deeper shade instead.
@@ -160,10 +160,14 @@ export function themeTokens([page, card, primary, first, ink, second]: BaseColor
   // A theme can point words at another color, such as `info: "primary"`. They still have to read on their own soft background.
   for (const name of ["info", "success", "warning", "missed", "highlight-1", "highlight-2"] as const) if (overrides[name] && !overrides[name].startsWith("#"))
     result[name] = readable(result[name], [page, card, result[`${name}-soft`]]);
+  // Words that sit right on a blended page have to read on all of it, also the ones a theme picked by hand.
+  if (behind.length) for (const [name, own] of WORDS) result[name] = readable(result[name], [page, card, ...(own ? [result[own]] : []), ...behind]);
   // A new background may need new text on it, unless the theme chose that too.
   for (const [fill, text] of ON) if (overrides[fill] && !overrides[text]) result[text] = onto(result[fill], ink);
   return result;
 }
+/** Words, and the soft background each can also sit on. */
+const WORDS: [Token, Token?][] = [["text"], ["text-quiet"], ["link"], ["on-secondary-button"], ["info", "info-soft"], ["highlight-1", "highlight-1-soft"], ["highlight-2", "highlight-2-soft"], ["success", "success-soft"], ["warning", "warning-soft"], ["missed", "missed-soft"]];
 const ON: [Token, Token][] = [["primary", "on-primary"], ["secondary-button", "on-secondary-button"], ["selected", "on-selected"], ["nav", "on-nav"], ["label-1", "on-label-1"], ["label-2", "on-label-2"], ["holiday", "on-holiday"]];
 
 /** The CSS names the pages use, as "r g b". A few in-between shades are worked out from the list here. */
@@ -198,8 +202,14 @@ export function cssColors(t: ThemeTokens, dark: boolean) {
   return Object.fromEntries(Object.entries(colors).map(([name, color]) => [name, rgb(color).join(" ")]));
 }
 
+/** Every color a blend of these can show. Two pastels can mix into something darker than both, so the ends aren't enough. */
+export function blendShades(colors: readonly string[]): string[] {
+  const [a, b, c] = [colors[0]!, colors[1]!, colors[2] ?? colors[1]!], steps = 8, all = new Set<string>();
+  for (let i = 0; i <= steps; i += 1) for (let j = 0; i + j <= steps; j += 1) all.add(i + j === 0 ? c : mix(mix(a, b, j / (i + j)), c, 1 - (i + j) / steps));
+  return [...all];
+}
 /** Every place text sits on a background. Empty when a theme can be read everywhere. */
-export function unreadable(t: ThemeTokens) {
+export function unreadable(t: ThemeTokens, behind: readonly string[] = []) {
   const pairs: [Token, Token][] = [
     ...(["text", "text-quiet"] as const).flatMap(x => (["page", "card", "card-soft", "highlight-1-soft", "highlight-2-soft"] as const).map((y): [Token, Token] => [x, y])),
     ...ON.map(([fill, text]): [Token, Token] => [text, fill]),
@@ -209,5 +219,6 @@ export function unreadable(t: ThemeTokens) {
     ...(t["info-solid"] !== t.primary ? [["info", "info-soft"] as [Token, Token]] : []),
     ...(["highlight-1", "highlight-2", "success", "warning", "missed"] as const).flatMap((x): [Token, Token][] => [[x, "card"], [x, `${x}-soft`]]),
   ];
-  return pairs.filter(([text, fill]) => contrast(t[text], t[fill]) < READABLE).map(([text, fill]) => `${text} on ${fill}`);
+  return [...pairs.filter(([text, fill]) => contrast(t[text], t[fill]) < READABLE).map(([text, fill]) => `${text} on ${fill}`),
+    ...WORDS.filter(([text]) => behind.some(shade => contrast(t[text], shade) < READABLE)).map(([text]) => `${text} on the blend`)];
 }

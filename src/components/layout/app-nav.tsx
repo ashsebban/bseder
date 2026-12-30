@@ -1,13 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { MobileNav } from "@/components/layout/mobile-nav";
+import { MoreSheet } from "@/components/layout/more-sheet";
 import { BesederLogo } from "@/components/ui/beseder-logo";
 import { UserMenu } from "@/components/layout/user-menu";
-import { useNavTabs } from "@/components/layout/use-nav-tabs";
+import { useNavTabs, useWaitingPages } from "@/components/layout/use-nav-tabs";
 import { NAV_PAGES } from "@/lib/nav-tabs";
 import { HeavyThemeScene } from "@/components/layout/heavy-theme-scene";
 import { LimonanaScene } from "@/components/layout/limonana-scene";
@@ -18,19 +20,28 @@ import { HavdalahScene } from "@/components/layout/havdalah-scene";
 import { KiddushScene } from "@/components/layout/kiddush-scene";
 import { PendingInvite } from "@/components/layout/pending-invite";
 import { SeasonLandscape } from "@/components/layout/season-landscape";
-import { AppearanceModeToggle, cycleAppearanceTheme } from "@/features/settings/components/appearance-editor";
+import { openBuilder, useBuilderOpen } from "@/features/admin/lib/builder-open";
+import { AppearanceModeToggle, AppearanceSheet, cycleAppearanceTheme } from "@/features/settings/components/appearance-editor";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/cn";
+import { useHold } from "@/lib/use-hold";
 import {
   loadCalendarPreferencesFromStorage,
 } from "@/features/settings/lib/calendar-preferences";
+
+// Only admins ever load it.
+const ThemeBuilder = dynamic(() => import("@/features/admin/components/theme-builder").then(m => m.ThemeBuilder), { ssr: false });
 
 /** pageBar: the page has a PageBar, so on phones this one scrolls away and leaves the top to it. */
 export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }: { maxWidthClassName?: string; pageBar?: boolean } = {}) {
   const swipe=useRef<{x:number;y:number;id:number}|null>(null);
   const pathname = usePathname();
   const { data: session } = useSession();
-  const { tabs } = useNavTabs(session?.user?.id);
+  const userId = session?.user?.id, isAdmin = !!session?.user?.isAdmin;
+  const { tabs, rest } = useNavTabs(userId), waiting = useWaitingPages(userId), building = useBuilderOpen();
+  const [sheet, setSheet] = useState<"more" | "edit" | "appearance" | null>(null);
+  // Holding the picture is a quick way to another theme. Its buttons keep their own.
+  const holdPicture = useHold(() => { if (userId) setSheet("appearance"); }, { ignore: "a, button, input, select, textarea, .beseder-nav-actions" });
 
   // Start with SSR-safe href, hydrate from localStorage after mount
   const [calendarHref, setCalendarHref] = useState("/planner");
@@ -51,12 +62,14 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
     setCalendarHref("/planner");
   }, [session?.user?.id]);
 
-  const links = tabs.map(page => ({ page, base: NAV_PAGES[page].path, href: page === "calendar" ? calendarHref : NAV_PAGES[page].path, label: NAV_PAGES[page].label }));
+  const here = (path: string) => pathname === path || pathname.startsWith(path + "/");
+  const links = tabs.map(page => ({ page, href: page === "calendar" ? calendarHref : NAV_PAGES[page].path, label: NAV_PAGES[page].label, active: here(NAV_PAGES[page].path) }));
+  const inMore = rest.some(page => here(NAV_PAGES[page].path));
 
   return (
     <>
     <PendingInvite />
-    <nav aria-label="Main navigation" className={cn("top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm touch-pan-y", pageBar ? "relative md:sticky" : "sticky")}
+    <nav aria-label="Main navigation" className={cn("top-0 z-40 border-b border-line/60 bg-surface/90 backdrop-blur-sm touch-pan-y", pageBar ? "relative md:sticky" : "sticky")} {...holdPicture}
       onTouchStart={e=>{if(e.touches.length!==1||(e.target instanceof Element&&e.target.closest("button,a,input,select,textarea,[role=button],[role=menuitem]"))){swipe.current=null;return;}const p=e.touches[0];swipe.current={x:p.clientX,y:p.clientY,id:p.identifier};}}
       onTouchCancel={()=>{swipe.current=null;}}
       onTouchEnd={e=>{const start=swipe.current;swipe.current=null;if(!start)return;const p=Array.from(e.changedTouches).find(t=>t.identifier===start.id);if(!p)return;const dx=p.clientX-start.x,dy=p.clientY-start.y;if(Math.abs(dx)>=36&&Math.abs(dx)>Math.abs(dy)*1.5)cycleAppearanceTheme(dx<0?1:-1);}}>
@@ -77,11 +90,9 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
 
         {/* Nav links */}
         <div className="beseder-nav-links hidden min-w-0 items-center gap-1 md:flex">
-          {links.map(({ href, base, label }) => {
-            const active = pathname === base || pathname.startsWith(base + "/");
-            return (
+          {links.map(({ page, href, label, active }) => (
               <Link
-                key={base}
+                key={page}
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
@@ -93,8 +104,8 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
               >
                 {label}
               </Link>
-            );
-          })}
+          ))}
+          <button type="button" aria-haspopup="dialog" aria-current={inMore ? "page" : undefined} onClick={() => setSheet("more")} className={cn("min-h-11 rounded-lg px-2 py-2 text-sm font-medium transition-colors md:min-h-0 md:px-3 md:py-1.5", inMore ? "bg-brand/10 text-brand" : "text-text-muted hover:bg-surfaceMuted hover:text-text")}>More</button>
         </div>
 
         <div className="beseder-header-art min-w-0 flex-1 self-stretch touch-pan-y" aria-hidden="true">
@@ -103,7 +114,7 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
 
         {/* User avatar + dropdown */}
         <div className="beseder-nav-actions flex shrink-0 items-center gap-2">
-          <AppearanceModeToggle />
+          <AppearanceModeToggle onHold={() => isAdmin ? openBuilder() : setSheet("appearance")} holdHint={isAdmin ? "the theme builder" : "themes"} />
           <UserMenu />
         </div>
       </div>
@@ -112,7 +123,10 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
       <span className="beseder-bloom-continuation-day" />
       <span className="beseder-bloom-continuation-night" />
     </div>
-    <MobileNav links={links} userId={session?.user?.id} />
+    <MobileNav links={links} waiting={waiting} inMore={inMore} onMore={() => setSheet("more")} onEdit={() => setSheet("edit")} />
+    {userId && <MoreSheet userId={userId} open={sheet === "more" || sheet === "edit"} edit={sheet === "edit"} onClose={() => setSheet(null)} />}
+    <AppearanceSheet open={sheet === "appearance"} onClose={() => setSheet(null)} />
+    {isAdmin && building && <ThemeBuilder />}
     </>
   );
 }

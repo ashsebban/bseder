@@ -4,14 +4,15 @@ import { Check, Moon, Sun, Monitor } from "lucide-react";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { catalog, catalogThemes, type Collection, type Theme } from "../content/themes";
 import { rememberAppearancePaint } from "../lib/appearance-paint";
-import { cssColors, themeTokens } from "../lib/theme-tokens";
-import { build, FINISH_ATTRIBUTES, TOUCHES } from "../../../themes/define";
+import { designOf } from "../lib/design";
+import { build } from "../../../themes/define";
 import { onMenu, type TryOut } from "../../../themes/menu";
+import { useHold } from "@/lib/use-hold";
 import { SettingsChoice, SettingsGroup, SettingsLink } from "./settings-fields";
 
 const legacy: Record<string,string> = {"Ohr & Choshech":"Day & Night",Daisy:"Cherry Blossom Lake",Rose:"Rose Garden",Lavender:"Lavender Hills","Grape & Olive":"Vineyard","Pomegranate & Date":"Orchard",Shoham:"Atzei Shittim","Heaven & Earth":"Earth & Heaven",Blue:"Default Blue",Green:"Default Green",Purple:"Default Purple",Onyx:"Default Black","Beseder Default":"Default Blue",Blossom:"Rose Garden",Evergreen:"Default Green",Eden:"Default Green",Bareket:"Default Green",Shesh:"Malchus",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush",Champagne:"Matza","Shabbos Queen":"Shabbos Candles",Midnight:"Day & Night",Moonlight:"Day & Night","Sunrise, Sunset":"Sunrise & Sunset",Bougainvillea:"Choco B\'Sakit",Shuk:"Choco B\'Sakit","Cherry Blossom":"Cherry Blossom Lake",Opal:"Tulip Fields",Peony:"Tulip Fields",Wheat:"Wheat & Barley",Barley:"Wheat & Barley",Grape:"Vineyard",Olive:"Vineyard",Date:"Orchard","Grape & Pomegranate":"Vineyard","Olive & Date":"Orchard"};
 type Mode = "light" | "dark" | "system";
-/** `tryOut` is a design being tried in the theme lab, on this device only. Choosing another theme ends it. */
+/** `tryOut` is a design being tried in the theme builder, on this device only. Choosing another theme ends it. */
 type Preference = { theme: string; mode: Mode; tryOut?: TryOut };
 const key = "beseder.appearance.v1";
 const defaults: Preference = {theme:"Default Blue",mode:"light"};
@@ -42,12 +43,10 @@ function paint(p:Preference){
  // The sun and moon only slide when the same theme changes between light and dark.
  if(root.dataset.theme!==name||!root.dataset.appearance)delete root.dataset.celestialMotion;
  else if(root.dataset.appearance!==mode)root.dataset.celestialMotion="on";
- if(theme.art)root.dataset.themeArt="custom";else delete root.dataset.themeArt;
- root.dataset.colorRoles="balanced";root.dataset.appearance=mode;root.dataset.theme=name;
- for(const [css,value] of Object.entries(cssColors(themeTokens(theme[mode],dark,theme.change?.[mode],theme.know?.[mode]),dark)))root.style.setProperty("--color-"+css,value);
- // The last theme's gradient or counter must not stay behind, so a missing one is cleared.
- for(const name of TOUCHES){const value=theme.touches?.[mode][name];if(value)root.style.setProperty(name,value);else root.style.removeProperty(name);}
- for(const part of FINISH_ATTRIBUTES){const value=theme.finishes[part];if(value)root.setAttribute("data-"+part,value);else root.removeAttribute("data-"+part);}
+ // The last theme's gradient or counter must not stay behind, so an empty one is taken off.
+ const {names,values}=designOf(theme,dark);
+ for(const [name,value] of Object.entries(names))if(value)root.setAttribute(name,value);else root.removeAttribute(name);
+ for(const [name,value] of Object.entries(values))if(value)root.style.setProperty(name,value);else root.style.removeProperty(name);
  rememberAppearancePaint(p.mode,dark);
 }
 function save(change:Preference){
@@ -78,24 +77,21 @@ export function AppearanceInitializer(){
  useLayoutEffect(()=>{const sync=()=>apply(read());sync();return subscribe(sync);},[]);
  return null;
 }
-export function AppearanceModeToggle(){
- const [dark,setDark]=useState(false);
+/** Tap for day or night. Holding it is a shortcut the header chooses. */
+export function AppearanceModeToggle({onHold,holdHint}:{onHold:()=>void;holdHint:string}){
+ const [dark,setDark]=useState(false),hold=useHold(onHold);
  useEffect(()=>{const sync=()=>setDark(resolvedDark(read()));sync();return subscribe(sync);},[]);
- const [choosing,setChoosing]=useState(false);
- const timer=useRef<ReturnType<typeof setTimeout>|null>(null),held=useRef(false);
- const stop=()=>{if(timer.current)clearTimeout(timer.current);timer.current=null;};
- useEffect(()=>stop,[]);
  const label=dark?"Switch to light mode":"Switch to dark mode";
- return <><button type="button" aria-label={label} title={label+" (hold for themes)"} aria-haspopup="dialog"
-  onPointerDown={e=>{if(e.button!==0)return;held.current=false;stop();timer.current=setTimeout(()=>{held.current=true;setChoosing(true);},500);}}
-  onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={e=>e.preventDefault()}
-  onClick={()=>{if(held.current){held.current=false;return;}const p=read();save({...p,mode:resolvedDark(p)?"light":"dark"});}} className="inline-flex h-11 w-11 shrink-0 touch-manipulation select-none items-center justify-center rounded-full border border-line bg-surface text-text transition-colors [-webkit-touch-callout:none] hover:bg-surfaceMuted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+ return <button type="button" aria-label={label} title={`${label} (hold for ${holdHint})`} {...hold}
+  onClick={()=>{const p=read();save({...p,mode:resolvedDark(p)?"light":"dark"});}} className="inline-flex h-11 w-11 shrink-0 touch-manipulation select-none items-center justify-center rounded-full border border-line bg-surface text-text transition-colors [-webkit-touch-callout:none] hover:bg-surfaceMuted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
  {dark?<Sun className="h-5 w-5" aria-hidden="true"/>:<Moon className="h-5 w-5" aria-hidden="true"/>}
- </button>
- <ResponsiveDialog open={choosing} onClose={()=>{held.current=false;setChoosing(false);}} title="Appearance" panelClassName="sm:max-w-[640px]"><AppearanceEditor/></ResponsiveDialog></>;
+ </button>;
 }
-/** For the theme lab: what is on now, and how to change it. */
-export function useThemeLab(){
+export function AppearanceSheet({open,onClose}:{open:boolean;onClose:()=>void}){
+ return <ResponsiveDialog open={open} onClose={onClose} title="Appearance" panelClassName="sm:max-w-[640px]"><AppearanceEditor/></ResponsiveDialog>;
+}
+/** For the theme builder: what is on now, and how to change it. */
+export function useDesign(){
  const {p,previewDark}=useAppearance();
  return {theme:p.theme,tryOut:p.tryOut,dark:previewDark,
   choose:(theme:string)=>{save({...read(),theme});},setDark:(dark:boolean)=>{save({...read(),mode:dark?"dark":"light"});},
@@ -104,7 +100,7 @@ export function useThemeLab(){
 export const displayName=(name:string)=>name==="Day & Night"?"Sun & Moon":name==="Vineyard"?"Grapes & Olives":name==="Orchard"?"Pomegranates & Dates":name;
 /* Gallery art is static and uses the theme's actual scene assets. Its own
    selector class keeps legacy miniature-header sizing from distorting cards. */
-function ThemeArt({theme,dark,height,variant="current"}:{theme:Theme;dark:boolean;height:number;variant?:"tile"|"current"}){
+export function ThemeArt({theme,dark,height,variant="current"}:{theme:Theme;dark:boolean;height:number;variant?:"tile"|"current"}){
  const [bg,surface,primary,accent]=dark?theme.dark:theme.light;
  const fallback=!theme.art?`linear-gradient(135deg, ${bg} 0 52%, ${surface} 52% 70%, ${primary} 70% 100%)`:`radial-gradient(120% 90% at 85% 10%, ${accent}cc, transparent 60%), radial-gradient(90% 80% at 10% 100%, ${bg}, transparent 70%), linear-gradient(135deg, ${primary}, ${accent})`;
  return <span data-preview-theme={theme.name.toLowerCase()} data-preview-mode={dark?"dark":"light"} data-gallery-variant={variant} className="beseder-gallery-art" style={{["--gallery-fallback" as string]:fallback,["--gallery-art-height" as string]:height+"px"}} aria-hidden="true"/>;
