@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readCooking } from "../src/features/cookbook/lib/cooking";
 import assert from "node:assert/strict";
 import { SAMPLES } from "../src/features/cookbook/content/samples";
 import { addToMeal, addToShopping, clash, isStaple, EVERYTHING, linesOf, recipeSchema, recipeText, search, sift, timeText, type Recipe } from "../src/features/cookbook/lib/recipe";
@@ -57,4 +58,9 @@ test("search looks at names and ingredients", () => {
   assert.deepEqual(sift(SAMPLES, { ...EVERYTHING, course: "Dessert" }), [cake]);
   assert.deepEqual([timeText(45), timeText(150), timeText(120)], ["45 min", "2 hr 30 min", "2 hr"]);
   assert.match(recipeText(cake), /^One Bowl Chocolate Cake\nPareve · serves 12 · 50 min\n\n• 2 cups flour/);
+});
+test("cooking picks up where it was, unless the recipe changed or a day went by", () => {
+  const was = { times: 2, out: [0, 3], step: 2, isStep: true, recipe: "abc", at: 1000 }, saved = JSON.stringify(was);
+  assert.deepEqual(readCooking(saved, "abc", 5000), was);
+  assert.deepEqual([readCooking(saved, "changed", 5000), readCooking(saved, "abc", 1000 + 86_400_000), readCooking(null, "abc", 0), readCooking("{", "abc", 0), readCooking("{}", "abc", 0)], [null, null, null, null, null]);
 });

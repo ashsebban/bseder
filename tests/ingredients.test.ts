@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SAMPLES } from "../src/features/cookbook/content/samples";
-import { addUp, amountOf, readIngredient, sameKey, writeIngredient } from "../src/features/cookbook/lib/ingredient";
-import { addToShopping, isOnList } from "../src/features/cookbook/lib/recipe";
+import { addUp, amountOf, readIngredient, sameKey, scale, usedIn, writeIngredient } from "../src/features/cookbook/lib/ingredient";
+import { addToShopping, onList, scaled } from "../src/features/cookbook/lib/recipe";
 import { combine, rewrite } from "../src/features/shopping/lib/combine";
 import { mergePlans } from "../src/features/shabbos/lib/merge-plan";
 import { buyAgain, clearCart, planSchema, shoppingText, type ShabbosPlan, type ShoppingItem } from "../src/features/shabbos/lib/plan";
@@ -60,11 +60,46 @@ test("a rewritten line is one item for the same dishes, and adding a dish again 
   const plan = both(), shopping = rewrite(plan.shopping, combine(plan.shopping)[0]!, "2 bags carrots"), next = { ...plan, shopping };
   assert.equal(planSchema.safeParse(next).success, true);
   assert.deepEqual(combine(planSchema.parse(next).shopping).map(l => [l.text, l.dishes.length]), [["2 bags carrots", 2], ["1 parsnip", 1]]);
-  assert.equal(isOnList(next, "kugel", "6 carrots"), true);
-  assert.equal(isOnList(next, "other", "6 carrots"), false);
+  assert.ok(onList(next, "kugel", "6 carrots", kugel.ingredients));
+  assert.equal(onList(next, "other", "6 carrots", ["6 carrots"]), undefined);
 });
 test("clearing the cart remembers one line, and doesn't offer what is on the list", () => {
   const plan = both(), done = plan.shopping.map(i => ({ ...i, done: true })), cleared = clearCart({ ...plan, shopping: done }, done);
   assert.deepEqual(cleared.bought?.map(b => b.text), ["10 carrots", "1 parsnip"]);
   assert.deepEqual(buyAgain(addToShopping(cleared, kugel, kugel.ingredients, newId)).map(b => b.text), ["1 parsnip"]);
+});
+test("amounts for more or fewer people can be measured", () => {
+  const cases: [string, number, string][] = [
+    ["4 carrots", 2, "8 carrots"], ["1 onion", 2, "2 onions"], ["2 onions, diced", 0.5, "1 onion, diced"], ["1 large egg", 3, "3 large eggs"], ["2 eggs", 14 / 8, "4 eggs"], ["3 eggs", 0.5, "2 eggs"], ["1 egg", 0.25, "1 egg"],
+    ["1/4 cup honey", 0.5, "2 tbsp honey"], ["1/4 cup honey", 14 / 8, "7 tbsp honey"], ["1/3 cup oil", 2, "2/3 cup oil"], ["1 3/4 cups sugar", 2, "3 1/2 cups sugar"], ["2 cups flour", 1.5, "3 cups flour"], ["12 cups water", 14 / 8, "21 cups water"],
+    ["1 tbsp salt", 0.5, "1 1/2 tsp salt"], ["1 tsp salt", 3, "1 tbsp salt"], ["2 tbsp oil", 2, "1/4 cup oil"], ["1/2 tsp pepper", 0.5, "1/4 tsp pepper"], ["1/8 tsp nutmeg", 0.25, "1/8 tsp nutmeg"], ["1/2 tsp pepper", 14 / 8, "1 tsp pepper"],
+    ["3 lb chicken pieces, bone in", 14 / 8, "5 1/4 lb chicken pieces, bone in"], ["1/2 lb beef", 0.5, "4 oz beef"], ["500 g flour", 3, "1 1/2 kg flour"], ["1 can (14 oz) chickpeas", 2, "2 cans (14 oz) chickpeas"], ["1 bunch dill", 2, "2 bunches dill"],
+    ["4 garlic cloves", 14 / 8, "7 garlic cloves"], ["2-3 carrots", 2, "4-6 carrots"], ["1-2 tbsp honey", 0.5, "1/2-1 tbsp honey"], ["salt, to taste", 5, "salt, to taste"], ["2% milk", 2, "2% milk"], ["2 cookies", 0.5, "1 cookie"], ["2 cherries", 0.5, "1 cherry"], ["2 potatoes", 0.5, "1 potato"],
+  ];
+  for (const [text, times, want] of cases) assert.equal(scale(text, times), want, `${text} x ${times}`);
+  for (const text of SAMPLES.flatMap(r => r.ingredients)) {
+    assert.equal(scale(text, 1), text);
+    // Rounding never turns a recipe into a different one.
+    for (const times of [0.5, 0.75, 1.25, 1.5, 14 / 8, 2, 3, 5]) {
+      const size: Record<string, number> = { tbsp: 3, cup: 48, lb: 16 }, sum = (t: string) => { const r = readIngredient(t); return amountOf(r.amount)! * (size[r.unit] ?? 1); };
+      const got = sum(scale(text, times)) / (sum(text) * times);
+      assert.ok(got > 0.74 && got < 1.35, `${text} x ${times} is ${scale(text, times)}`);
+    }
+  }
+});
+test("a step shows the amounts of what it talks about", () => {
+  const [chicken, , cake] = SAMPLES;
+  assert.deepEqual(usedIn(chicken!.steps[0]!, chicken!.ingredients), ["3 lb chicken pieces, bone in", "12 cups water"]);
+  assert.deepEqual(usedIn(chicken!.steps[1]!, chicken!.ingredients), ["4 carrots", "2 onions", "1 parsnip", "4 garlic cloves", "1 tbsp kosher salt", "1/2 tsp black pepper"]);
+  assert.deepEqual(usedIn(cake!.steps[2]!, cake!.ingredients), ["2 eggs", "1 cup oat milk", "1/2 cup vegetable oil", "2 tsp vanilla"]);
+  assert.deepEqual(usedIn("Line a baking sheet.", ["2 tsp baking powder", "1 tsp baking soda"]), []);
+  assert.deepEqual(usedIn("Whisk in the baking powder.", ["2 tsp baking powder"]), ["2 tsp baking powder"]);
+});
+test("a dish made for more people isn't put on the shopping list twice", () => {
+  const big = { ...kugel, ...scaled({ serves: 8, ingredients: kugel.ingredients }, 2) }, list = addToShopping(empty, big, big.ingredients, newId);
+  assert.deepEqual(list.shopping.map(i => i.text), ["12 carrots"]);
+  assert.equal(addToShopping(list, kugel, kugel.ingredients, newId).shopping.length, 1);
+  // Sugar for the cake and sugar for the top are two lines, and one doesn't stand for the other.
+  const cake = { id: "cake", title: "Cake", ingredients: ["1 cup sugar", "1/4 cup sugar"] }, first = addToShopping(empty, cake, ["1 cup sugar"], newId);
+  assert.equal(addToShopping(first, cake, ["1/4 cup sugar"], newId).shopping.length, 2);
 });

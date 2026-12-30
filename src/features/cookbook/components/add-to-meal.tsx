@@ -8,7 +8,7 @@ import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { cn } from "@/lib/cn";
 import { SHOPPING, type Meal, type ShabbosPlan } from "@/features/shabbos/lib/plan";
 import { changePlan, loadPlan } from "../lib/api";
-import { addToMeal, addToShopping, clash, isOnList, isStaple, KINDS, type Recipe } from "../lib/recipe";
+import { addToMeal, addToShopping, clash, isStaple, KINDS, onList, type Recipe } from "../lib/recipe";
 
 interface Props { recipe: Recipe; all: readonly Recipe[]; date: string; meals: Meal[]; /** Chosen before coming to the cookbook. */ start: string | null; onClose: () => void }
 
@@ -23,7 +23,7 @@ export function AddToMeal({ recipe, all, date, meals, start, onClose }: Props) {
   useEffect(() => {
     Promise.all([loadPlan(date), loadPlan(SHOPPING)]).then(([a, b]) => {
       setPlans({ plan: a.plan, list: b.plan });
-      setNeed(new Set(recipe.ingredients.filter(i => !isStaple(i) && !isOnList(b.plan, recipe.id, i))));
+      setNeed(new Set(recipe.ingredients.filter(i => !isStaple(i) && !onList(b.plan, recipe.id, i, recipe.ingredients))));
     }, () => setState("failed"));
   }, [date, recipe]);
   const meal = meals.find(m => m.id === mealId), other = plans && clash(plans.plan, mealId, recipe, all);
@@ -51,7 +51,7 @@ export function AddToMeal({ recipe, all, date, meals, start, onClose }: Props) {
     </ResponsiveDialog>
   );
   return (
-    <ResponsiveDialog open onClose={onClose} title="Add to a meal" footer={<>
+    <ResponsiveDialog open onClose={onClose} title="Add to a meal" description={recipe.serves ? `${recipe.title}, for ${recipe.serves}` : recipe.title} footer={<>
       {state === "failed" && <p role="alert" className="mb-2 text-sm font-semibold text-destructive">{plans ? "That didn’t save. Try again." : "Your plan didn’t load. Close this and try again."}</p>}
       <Button className="w-full" disabled={!plans || !meal || state === "saving"} onClick={add}>{state === "saving" ? "Adding…" : toBuy.length ? `Add, with ${toBuy.length} to buy` : "Add"}</Button>
     </>}>
@@ -68,13 +68,13 @@ export function AddToMeal({ recipe, all, date, meals, start, onClose }: Props) {
         <legend className="text-sm font-semibold text-text">What do you need to buy?</legend>
         <ul className="mt-1 divide-y divide-line/60">
           {items.map(i => {
-            const already = !!plans && isOnList(plans.list, recipe.id, i), on = need.has(i);
+            const listed = plans && onList(plans.list, recipe.id, i, recipe.ingredients), already = !!listed, on = need.has(i);
             return (
               <li key={i}><label className={cn("flex min-h-12 items-start gap-3 py-3 text-base leading-6", !already && "cursor-pointer")}>
                 <input type="checkbox" className="peer sr-only" disabled={!plans || already} checked={on || already} onChange={() => { const next = new Set(need); if (on) next.delete(i); else next.add(i); setNeed(next); }} />
                 <span aria-hidden="true" className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-md border peer-focus-visible:ring-2 peer-focus-visible:ring-brand", on ? "border-brand bg-brand text-onBrand" : "border-line-strong text-text-muted")}>{(on || already) && <Check className="h-4 w-4" />}</span>
                 <span className={cn("min-w-0 flex-1 break-words", on ? "text-text" : "text-text-muted")}>{i}</span>
-                {already && <span className="shrink-0 text-sm text-text-muted">On your list</span>}
+                {listed && <span className="max-w-[45%] shrink-0 break-words text-right text-sm text-text-muted">{listed.text === i ? "On your list" : `List has ${listed.text}`}</span>}
               </label></li>
             );
           })}

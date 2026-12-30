@@ -134,3 +134,54 @@ export function addUp(texts: readonly string[]): string {
   const { count } = total(plainCount), name = names.find(n => plainCount.some(p => bare(p.name) === n))!;
   return [`${numberText(count)} ${count > 1 ? plural(name) : name}`, measured].filter(Boolean).join(" + ");
 }
+
+const near = (n: number, step: number) => Math.round(n / step) * step;
+const isNear = (n: number, step: number) => Math.abs(n - near(n, step)) < 0.02 * n;
+/** Things nobody measures a part of. */
+const WHOLE: readonly string[] = ["clove", "pinch", "slice", "stalk"] satisfies UnitId[];
+/** An amount someone can measure: 7 tablespoons, not 0.4375 of a cup. */
+function measurable(count: number, id: UnitId | "", isWhole: boolean): { count: number; unit: UnitId | "" } {
+  const family = id && unit(id).family, size = id && unit(id).size || 1, small = count * size;
+  if (family === "spoons") {
+    const cups = small / 48, tbsp = small / 3;
+    if (cups >= 0.24 && (isNear(cups, 1 / 4) || isNear(cups, 1 / 3))) return { count: isNear(cups, 1 / 4) ? near(cups, 1 / 4) : near(cups, 1 / 3), unit: "cup" };
+    if (cups >= 1) return { count: near(cups, 1 / 8), unit: "cup" };
+    if (tbsp >= 4 || (tbsp >= 0.99 && isNear(tbsp, 1 / 2))) return { count: near(tbsp, 1 / 2), unit: "tbsp" };
+    return { count: small >= 3 ? near(small, 1 / 2) : small >= 0.2 ? near(small, 1 / 4) : 1 / 8, unit: "tsp" };
+  }
+  if (id === "lb") return count >= 0.5 ? { count: near(count, 1 / 4), unit: "lb" } : { count: Math.max(1, near(small, 1)), unit: "oz" };
+  if (id === "oz") return { count: count >= 8 ? near(count, 1) : Math.max(1 / 2, near(count, 1 / 2)), unit: "oz" };
+  if (family) {
+    const [little, big] = family === "grams" ? ["g", "kg"] as const : ["ml", "liter"] as const;
+    return small >= 1000 ? { count: near(small, 50) / 1000, unit: big } : { count: small >= 50 ? near(small, 5) : Math.max(1, near(small, 1)), unit: little };
+  }
+  return { count: isWhole ? Math.max(1, near(count, 1)) : count >= 5 ? near(count, 1) : Math.max(1 / 2, near(count, 1 / 2)), unit: id };
+}
+/** One of them: "2 onions, diced" is "onion, diced". */
+function singular(item: string): string {
+  const [, name = "", rest = ""] = /^([^,(]*[^,(\s])(.*)$/.exec(item) ?? [];
+  return name.replace(/\S+$/, word => /(?:cook|brown|smooth|p)ies$/i.test(word) ? word.slice(0, -1) : single(word)) + rest;
+}
+/** The same ingredient for more or fewer people, rounded to something you can measure. One without an amount stays as it is. */
+export function scale(text: string, times: number): string {
+  const { amount, unit: id, item } = readIngredient(text), most = amountOf(amount);
+  if (most === null || times === 1) return text;
+  const part = partOf(text), isWhole = WHOLE.includes(part.unit) || part.key.split(" ").includes("egg");
+  const to = measurable(most * times, id, isWhole), ends = amount.split(/-|–|to/i);
+  const sizeOf = (u: UnitId | "") => u && unit(u).size || 1;
+  const least = ends.length > 1 ? near(numberOf(ends[0]!) * times * sizeOf(id) / sizeOf(to.unit), isWhole || to.count >= 5 ? 1 : 1 / 2) : 0;
+  const words = id ? item : to.count > 1 ? most > 1 ? item : plural(item) : most > 1 ? singular(item) : item;
+  return writeIngredient({ amount: (least > 0 && least < to.count ? numberText(least) + "-" : "") + numberText(to.count), unit: to.unit, item: words });
+}
+
+// Words that don't say which ingredient it is. "Baby potatoes" are called potatoes in a step, and "chicken legs" chicken.
+const VAGUE = new Set("piece leg thigh breast wing drumstick fillet powder extract yolk bone cube floret".split(" "));
+/** The ingredients a step talks about, so their amounts can be shown beside it. */
+export function usedIn(step: string, ingredients: readonly string[]): string[] {
+  const wordsOf = (text: string) => (text.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? []).map(single), said = wordsOf(step);
+  return ingredients.filter(i => {
+    const name = wordsOf(bare(partOf(i).name).replace(/[,(].*$/, "")), told = name.filter(w => !VAGUE.has(w));
+    // Baking powder is only itself, not every "baking".
+    return told.at(-1) === "baking" ? said.join(" ").includes(name.join(" ")) : told.length > 0 && said.includes(told.at(-1)!);
+  });
+}
