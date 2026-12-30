@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { SAMPLES } from "../src/features/cookbook/content/samples";
-import { inKitchen } from "../src/features/cookbook/lib/books";
-import { choices, EVERYTHING, narrow, search, type By } from "../src/features/cookbook/lib/find";
+import { BESEDER_BOOKS } from "../src/features/cookbook/content/beseder-books";
+import { MAX_NAME } from "../src/features/cookbook/content/covers";
+import { bookAction, homesOf, inKitchen, onShelf, type Cookbook } from "../src/features/cookbook/lib/books";
+import { choices, EVERYTHING, narrow, picksIn, search, type By } from "../src/features/cookbook/lib/find";
 
 const by = (picked: Partial<By>): By => ({ ...EVERYTHING, ...picked }), first = (words: string) => search(SAMPLES, words)[0]?.title;
 test("narrowing down: meat, then mains, then chicken, in any order", () => {
@@ -35,6 +37,31 @@ test("search knows other names, a missed letter, and what sort of dish it is", (
 });
 test("a kitchen has what they wrote, starred, or put in a cookbook of theirs", () => {
   const dish = (id: string, from: string, starred = false) => ({ id, from, starred });
-  const all = [dish("own", "you"), dish("wife", "Rivky"), dish("starred", "sample", true), dish("inBook", "sample"), dish("inHers", "sample"), dish("other", "sample")];
-  assert.deepEqual(inKitchen(all, [{ from: "you", recipeIds: ["inBook"] }, { from: "Rivky", recipeIds: ["inHers"] }]).map(r => r.id), ["own", "wife", "starred", "inBook"]);
+  const all = [dish("own", "you"), dish("added", "sample"), dish("wife", "Rivky"), dish("starred", "sample", true), dish("inBook", "sample"), dish("inHers", "sample"), dish("other", "sample")];
+  assert.deepEqual(inKitchen(all, [{ from: "you", recipeIds: ["inBook"], kept: false }, { from: "Rivky", recipeIds: ["inHers"], kept: false }, { from: "sample", recipeIds: ["added"], kept: true }, { from: "sample", recipeIds: ["other"], kept: false }]).map(r => r.id), ["own", "added", "wife", "starred", "inBook"]);
+  assert.deepEqual([onShelf({ from: "you", kept: false }), onShelf({ from: "sample", kept: false }), onShelf({ from: "sample", kept: true })], [true, false, true]);
+});
+const beseders: Cookbook[] = BESEDER_BOOKS.map(b => ({ ...b, from: "sample", seenBy: "shared", kept: false, adds: 0 }));
+test("every one of Beseder's dishes comes from a cookbook, and every dish in one is there", () => {
+  const homes = homesOf(beseders, SAMPLES), ids = new Set(SAMPLES.map(r => r.id));
+  assert.deepEqual(SAMPLES.filter(r => !homes.has(r.id)).map(r => r.title), []);
+  assert.deepEqual(beseders.flatMap(b => b.recipeIds).filter(id => !ids.has(id)), []);
+  for (const b of beseders) { assert.equal(new Set(b.recipeIds).size, b.recipeIds.length, b.name); assert.ok(b.name.length <= MAX_NAME); assert.equal(bookAction.safeParse({ action: "keep", id: b.id, on: true }).success, true); }
+  assert.equal(new Set(beseders.map(b => b.cover)).size, beseders.length);
+  // Milchig night has no meat in it.
+  assert.deepEqual(narrow(SAMPLES, by({ kind: "meat", whose: "beseder-milchig-night" }), beseders), []);
+  // Someone's own dish isn't from the cookbook of someone else who put it in theirs.
+  const own: Cookbook = { ...beseders[0]!, id: "x", from: "you", recipeIds: ["sample-hummus", "mine"] };
+  assert.deepEqual([...homesOf([own], [{ id: "sample-hummus", from: "sample" }, { id: "mine", from: "you" }]).keys()], ["mine"]);
+});
+test("by time, by cookbook, and only their own", () => {
+  assert.ok(narrow(SAMPLES, by({ time: 30 })).every(r => r.minutes! <= 30));
+  const soups = narrow(SAMPLES, by({ whose: "beseder-soup-pot" }), beseders);
+  assert.equal(soups.length, beseders.find(b => b.id === "beseder-soup-pot")!.recipeIds.length);
+  assert.deepEqual(narrow(SAMPLES, by({ whose: "gone" }), beseders), [], "a cookbook that isn't there has nothing in it");
+  assert.equal(choices(SAMPLES, by({ whose: "gone" }), beseders).by.whose, null, "and counts as not picked");
+  const all = [{ ...SAMPLES[0]!, id: "a", from: "you" }, { ...SAMPLES[1]!, starred: true }];
+  assert.deepEqual([narrow(all, by({ whose: "mine" })).map(r => r.id), narrow(all, by({ whose: "starred" })).length], [["a"], 1]);
+  assert.deepEqual(choices(SAMPLES, by({ section: "challah" })).kinds, ["pareve"]);
+  assert.equal(picksIn(by({ kind: "meat", time: 30, sort: "name" })), 2);
 });

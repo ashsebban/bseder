@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-bar";
 import type { Cover, Lettering } from "../content/covers";
 import { countText, type Cookbook } from "../lib/books";
+import { makerOf } from "../lib/recipe";
 import { BookCover } from "./book-cover";
 import { SeenIcon } from "./dish-card";
 
@@ -24,7 +25,7 @@ function Covers({ books, starred, isSharing, onOpen }: Omit<Books, "onNew">) {
   const stars = <OnShelf name="Starred" cover="stars" below={countText(starred)} onOpen={() => onOpen(STARRED)} />;
   return <>
     {starred > 0 && stars}
-    {books.map(b => <OnShelf key={b.id} name={b.name} cover={b.cover} lettering={b.lettering} onOpen={() => onOpen(b.id)} below={<>{b.from === "you" ? countText(b.recipeIds.length) : <span className="truncate">{b.from}</span>}{isSharing && b.from === "you" && <SeenIcon seenBy={b.seenBy} className="h-3 w-3" />}</>} />)}
+    {books.map(b => <OnShelf key={b.id} name={b.name} cover={b.cover} lettering={b.lettering} onOpen={() => onOpen(b.id)} below={<>{b.from === "you" ? countText(b.recipeIds.length) : <span className="truncate">{makerOf(b)}</span>}{isSharing && b.from === "you" && <SeenIcon seenBy={b.seenBy} className="h-3 w-3" />}</>} />)}
     {!starred && stars}
   </>;
 }
@@ -56,7 +57,7 @@ export function BookShelf({ books, starred, isSharing, onOpen, onNew, onAll }: B
 
 /** The cookbooks whose names were searched for. */
 export function FoundBooks({ books, isSharing, onOpen }: Pick<Books, "books" | "isSharing" | "onOpen">) {
-  return <section aria-label="Cookbooks found" className="-mx-4 md:mx-0"><ul className="flex gap-3 overflow-x-auto overflow-y-hidden px-4 py-2 [scrollbar-width:none] md:px-2 [&::-webkit-scrollbar]:hidden">{books.map(b => <OnShelf key={b.id} name={b.name} cover={b.cover} lettering={b.lettering} onOpen={() => onOpen(b.id)} below={b.from === "you" ? <>{countText(b.recipeIds.length)}{isSharing && <SeenIcon seenBy={b.seenBy} className="h-3 w-3" />}</> : <span className="truncate">{b.from}</span>} />)}</ul></section>;
+  return <section aria-label="Cookbooks found" className="-mx-4 md:mx-0"><ul className="flex gap-3 overflow-x-auto overflow-y-hidden px-4 py-2 [scrollbar-width:none] md:px-2 [&::-webkit-scrollbar]:hidden">{books.map(b => <OnShelf key={b.id} name={b.name} cover={b.cover} lettering={b.lettering} onOpen={() => onOpen(b.id)} below={b.from === "you" ? <>{countText(b.recipeIds.length)}{isSharing && <SeenIcon seenBy={b.seenBy} className="h-3 w-3" />}</> : <span className="truncate">{makerOf(b)}</span>} />)}</ul></section>;
 }
 
 /** Every cookbook at once. */

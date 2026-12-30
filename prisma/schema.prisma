@@ -49,6 +49,7 @@ model User {
   recipes        Recipe[]
   recipeStars    RecipeStar[]
   cookbooks      Cookbook[]
+  cookbookAdds   CookbookAdd[]
   chavrusas      Chavrusa[] @relation("ChavrusaOwner")
   chavrusasWith  Chavrusa[] @relation("ChavrusaPartner")
   googleCalendar GoogleCalendarLink?
@@ -165,6 +166,19 @@ model Cookbook {
 
   @@index([userId])
   @@map("cookbooks")
+}
+
+// A cookbook by someone else that this person put in their kitchen. Beseder's own aren't in the cookbooks table, so this isn't tied to it.
+model CookbookAdd {
+  userId     String   @db.Char(36)
+  cookbookId String   @db.VarChar(64)
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, cookbookId])
+  @@index([cookbookId])
+  @@map("cookbook_adds")
 }
 
 // Two people learning together. Each of them also gets an ordinary goal and calendar entries, written from this by
