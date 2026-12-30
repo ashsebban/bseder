@@ -1,18 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarPlus, Copy, Pencil, Send } from "lucide-react";
+import { BookOpen, BookPlus, CalendarPlus, Copy, Pencil, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
 import { cn } from "@/lib/cn";
 import { aboutText, recipeText, type Recipe } from "../lib/recipe";
 import { CourseArt } from "./course-art";
+import { Maker, SEEN_WORDS, SeenIcon, StarButton } from "./dish-card";
 import { IngredientText, ingredientRow, noteBox, PartTitle, StepRow, titleText } from "./recipe-page";
 
-interface Props { recipe: Recipe; onBack: () => void; onAdd: () => void; onEdit: () => void; onCopy: () => void; onRemove: () => Promise<boolean> }
+interface Props { recipe: Recipe; isSharing: boolean; /** Their cookbooks it is in. */ inBooks: readonly string[]; onStar: () => void; onBooks: () => void; onBack: () => void; onAdd: () => void; onEdit: () => void; onCopy: () => void; onRemove: () => Promise<boolean> }
 
-export function RecipeView({ recipe: r, onBack, onAdd, onEdit, onCopy, onRemove }: Props) {
+export function RecipeView({ recipe: r, isSharing, inBooks, onStar, onBooks, onBack, onAdd, onEdit, onCopy, onRemove }: Props) {
   const [note, setNote] = useState("");
   const [removing, setRemoving] = useState(false);
   async function send() {
@@ -30,8 +31,9 @@ export function RecipeView({ recipe: r, onBack, onAdd, onEdit, onCopy, onRemove 
           <div>
             <h2 className={cn(titleText, "break-words")}>{r.title}</h2>
             <p className="mt-2 text-base text-text">{aboutText(r)}</p>
-            {r.from !== "you" && r.from !== "sample" && <p className="text-base text-text-muted">From {r.from}</p>}
-            <Button className="mt-4 w-full gap-2" onClick={onAdd}><CalendarPlus className="h-5 w-5" aria-hidden="true" />Add to a Shabbos meal</Button>
+            <div className="mt-3 flex items-center gap-4"><Maker from={r.from} />{r.from === "you" && isSharing && <span className="flex items-center gap-1 text-sm text-text-muted"><SeenIcon seenBy={r.seenBy} /><span aria-hidden="true">{SEEN_WORDS[r.seenBy]}</span></span>}</div>
+            <div className="mt-4 flex gap-2"><StarButton recipe={r} onStar={onStar} /><Button size="sm" variant="secondary" className="min-w-0 flex-1 gap-2" onClick={onBooks}>{inBooks.length ? <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" /> : <BookPlus className="h-4 w-4 shrink-0" aria-hidden="true" />}<span className="truncate">{!inBooks.length ? "Add to a cookbook" : inBooks.length === 1 ? `In ${inBooks[0]}` : `In ${inBooks.length} cookbooks`}</span></Button></div>
+            <Button className="mt-2 w-full gap-2" onClick={onAdd}><CalendarPlus className="h-5 w-5" aria-hidden="true" />Add to a Shabbos meal</Button>
           </div>
           <div>
             <PartTitle>Ingredients</PartTitle>

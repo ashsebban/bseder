@@ -1,10 +1,15 @@
 import { fetchApi } from "@/lib/api-client";
 import type { ShabbosPlan } from "@/features/shabbos/lib/plan";
+import type { BookAction, Cookbook, SeenBy } from "./books";
 import type { Recipe, RecipeData } from "./recipe";
 
-export const loadRecipes = () => fetchApi<{ recipes: Recipe[] }>("/api/recipes").then(r => r.recipes);
-type Action = { action: "add"; recipe: RecipeData } | { action: "change"; id: string; recipe: RecipeData } | { action: "remove"; id: string };
-export const saveRecipe = (body: Action) => fetchApi<{ recipes: Recipe[]; id: string }>("/api/recipes", { method: "POST", body: JSON.stringify(body) });
+/** Everything on the cookbook page. Every change answers with all of it. */
+export interface Kitchen { recipes: Recipe[]; cookbooks: Cookbook[]; isSharing: boolean }
+export type Changed = Kitchen & { id: string };
+export const loadKitchen = () => fetchApi<Kitchen>("/api/recipes");
+export type RecipeAction = { action: "add"; recipe: RecipeData; seenBy: SeenBy } | { action: "change"; id: string; recipe: RecipeData; seenBy: SeenBy } | { action: "remove"; id: string } | { action: "star"; id: string; on: boolean };
+export const saveRecipe = (body: RecipeAction) => fetchApi<Changed>("/api/recipes", { method: "POST", body: JSON.stringify(body) });
+export const saveBook = (body: BookAction) => fetchApi<Changed>("/api/cookbooks", { method: "POST", body: JSON.stringify(body) });
 
 interface Loaded { plan: ShabbosPlan; revision: number; list: string }
 export const loadPlan = (date: string) => fetchApi<Loaded>(`/api/shabbos-plan?date=${date}`);

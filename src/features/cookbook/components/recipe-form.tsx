@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
 import { cn } from "@/lib/cn";
+import type { SeenBy } from "../lib/books";
 import { COURSES, COURSE_WORDS, KINDS, linesOf, recipeSchema, type Course, type Kind, type RecipeData } from "../lib/recipe";
 import { concern, fitKind, kindsFor, turnedInto } from "../lib/kashrus";
 import { openSteps } from "../lib/steps";
@@ -14,10 +15,13 @@ import { finishEntry, startEntry, WriteIngredients, writtenIn, type Entry } from
 import { blankLine, Grow, PickWord } from "./write-on";
 import { WriteSteps } from "./write-steps";
 
+/** Shorter than recipeSchema allows, so a name fits on its card. Longer ones saved before still load. */
+const NAME_LENGTH = 60;
 const number = (text: string) => text.trim() ? Number(text) : null;
 
-interface Fields { title: string; course: Course; kind: Kind; serves: string; minutes: string; entry: Entry; steps: string[]; note: string }
-const fieldsOf = (r?: RecipeData): Fields => ({ title: r?.title ?? "", course: r?.course ?? "Main", kind: r?.kind ?? "pareve", serves: r?.serves ? String(r.serves) : "", minutes: r?.minutes ? String(r.minutes) : "", entry: startEntry(r?.ingredients), steps: openSteps(r?.steps ?? []), note: r?.note ?? "" });
+interface Fields { title: string; course: Course; kind: Kind; serves: string; minutes: string; entry: Entry; steps: string[]; note: string; seenBy: SeenBy }
+type Start = RecipeData & { seenBy: SeenBy };
+const fieldsOf = (r?: Start): Fields => ({ seenBy: r?.seenBy ?? "shared", title: r?.title ?? "", course: r?.course ?? "Main", kind: r?.kind ?? "pareve", serves: r?.serves ? String(r.serves) : "", minutes: r?.minutes ? String(r.minutes) : "", entry: startEntry(r?.ingredients), steps: openSteps(r?.steps ?? []), note: r?.note ?? "" });
 // What was typed and not saved, kept in this tab: swiping back by mistake shouldn't lose a whole recipe.
 function readDraft(key: string): Fields | null {
   try { return JSON.parse(window.sessionStorage.getItem(key) ?? "null") as Fields | null; } catch { return null; }
@@ -36,10 +40,10 @@ const PROBLEMS: Record<string, [Part, string]> = {
  * Writing a recipe looks like reading one (recipe-view.tsx), and both are made of recipe-page.tsx. It is a page and not a
  * sheet: a phone keeps the line being typed on above its keyboard by itself on a page, and doesn't in a sheet.
  */
-export function RecipeForm({ title: heading, start, draftKey, onSave, onClose }: { title: string; start?: RecipeData; draftKey: string; onSave: (recipe: RecipeData) => Promise<boolean>; onClose: () => void }) {
+export function RecipeForm({ title: heading, start, draftKey, isSharing, sharedBooks, onSave, onClose }: { title: string; start?: Start; draftKey: string; isSharing: boolean; /** Shared cookbooks it is in, which it leaves if it turns private. */ sharedBooks: string[]; onSave: (recipe: RecipeData, seenBy: SeenBy) => Promise<boolean>; onClose: () => void }) {
   const [draft] = useState(() => readDraft(draftKey));
   const [resumed, setResumed] = useState(!!draft);
-  const [fields, setFields] = useState(() => draft ?? fieldsOf(start));
+  const [fields, setFields] = useState<Fields>(() => ({ ...fieldsOf(start), ...draft }));
   /** Said next to the part it is about, or at the top when it's about saving. */
   const [problem, setProblem] = useState<{ part: Part | "top"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -48,7 +52,7 @@ export function RecipeForm({ title: heading, start, draftKey, onSave, onClose }:
   /** What they were told about and are saving anyway. */
   const [told, setTold] = useState("");
   const page = useRef<HTMLElement>(null);
-  const { title, course, kind, serves, minutes, entry, steps, note } = fields;
+  const { title, course, kind, serves, minutes, entry, steps, note, seenBy } = fields;
   useEffect(() => {
     if (!problem) return;
     if (problem.part === "top") window.scrollTo({ top: 0 });
@@ -83,7 +87,7 @@ export function RecipeForm({ title: heading, start, draftKey, onSave, onClose }:
     }
     setProblem(null);
     setBusy(true);
-    if (await onSave(made.data)) keepDraft(draftKey, null); else { setProblem({ part: "top", text: "That didn’t save. Try again." }); setBusy(false); }
+    if (await onSave(made.data, seenBy)) keepDraft(draftKey, null); else { setProblem({ part: "top", text: "That didn’t save. Try again." }); setBusy(false); }
   }
   const worry = concern(course, kind, writtenIn(entry));
   const says = (part: Part | "top") => problem?.part === part && <p role="alert" className="mt-2 text-sm font-semibold text-destructive">{problem.text}</p>;
@@ -97,7 +101,7 @@ export function RecipeForm({ title: heading, start, draftKey, onSave, onClose }:
         <CourseArt course={course} className="h-32" iconClassName="h-16 w-16" />
         <div className="space-y-8 p-4 pb-6 sm:p-6">
           <div>
-            <div data-part="title"><Grow label="Name" className={titleText} maxLength={80} value={title} onChange={text => set({ title: text.replace(/[\r\n]+/g, " ") })} placeholder="What are you making?" />{says("title")}</div>
+            <div data-part="title"><Grow label="Name" className={titleText} maxLength={NAME_LENGTH} value={title} onChange={text => set({ title: text.replace(/[\r\n]+/g, " ") })} placeholder="What are you making?" />{title.length > NAME_LENGTH - 15 && <p role="status" className="mt-1 text-sm text-text-muted">{title.length < NAME_LENGTH ? `${NAME_LENGTH - title.length} letters left` : "That’s as long as a name can be."}</p>}{says("title")}</div>
             <div data-part="facts">
               <div className="mt-1 flex flex-wrap items-end gap-x-2 text-base leading-6 text-text">
                 <PickWord label="Kind" value={kind} shown={KINDS[kind]} onPick={v => set({ kind: v as Kind })}>{kindsFor(course).map(k => <option key={k} value={k}>{KINDS[k]}</option>)}</PickWord>
@@ -111,6 +115,10 @@ export function RecipeForm({ title: heading, start, draftKey, onSave, onClose }:
           <div data-part="ingredients"><PartTitle>Ingredients</PartTitle><WriteIngredients entry={entry} onChange={next => set({ entry: next })} remark={<p role="status" className={cn("text-sm", worry ? "mt-2 font-semibold text-warning" : turned && "mt-2 text-text-muted")}>{worry ? worry + (told === worry ? " If it’s right, tap Save recipe again." : "") : turned}</p>} />{says("ingredients")}</div>
           <div data-part="steps"><PartTitle>Steps</PartTitle><WriteSteps steps={steps} onChange={next => set({ steps: next })} />{says("steps")}</div>
           <div data-part="note"><Grow label="Note" className={noteBox} maxLength={1000} value={note} onChange={text => set({ note: text })} placeholder="A note for next time: who it came from, what to change, whether it freezes." />{says("note")}</div>
+          {isSharing && <div>
+            <div className="flex flex-wrap items-end gap-x-2 text-base leading-6 text-text"><span className="pb-1">Seen by</span><PickWord label="Who can see it" value={seenBy} shown={seenBy === "me" ? "only me" : "me and the people I share with"} onPick={v => set({ seenBy: v as SeenBy })}><option value="shared">Me and the people I share with</option><option value="me">Only me</option></PickWord></div>
+            {seenBy === "me" && sharedBooks.length > 0 && <p role="status" className="mt-2 text-sm text-text-muted">It comes out of {sharedBooks.map(b => `“${b}”`).join(" and ")}, because other people can see {sharedBooks.length === 1 ? "that cookbook" : "those"}.</p>}
+          </div>}
         </div>
       </Card>
     </section>
