@@ -24,7 +24,7 @@ test("month observances and progress all use calendar theme roles", () => {
 test("theme CSS protects selected days and distinguishes missed progress without a fixed palette", () => {
   const css = source("app/calendar-colors.css");
   assert.match(css, /\.calendar-shabbos:not\(\[aria-pressed="true"\]\)/);
-  assert.match(css, /\.calendar-progress-missed\s*\{\s*background:\s*repeating-linear-gradient/);
+  assert.match(css, /\.calendar-progress-missed\s*\{\s*background:[^}]*--color-destructive-solid/);
   assert.match(css, /--color-holiday\)/);
   assert.match(css, /--color-progress-small/);
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b/i);

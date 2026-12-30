@@ -5,7 +5,7 @@
    windmills and cottages, and the moon rises once the sun is down.
    Night is a blue hour: indigo sky, pink afterglow, pearl moon, rose-gold windows and a
    canal that mirrors the sky.
-   Colours of the interface live in theme-atmosphere.css. */
+ Colors of the interface are in the form, theme.ts. */
 @property --tulip-time {
   syntax: "<number>";
   initial-value: 0;

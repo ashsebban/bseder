@@ -1,0 +1,79 @@
+// Everything a theme can choose from. A theme is a palette, one layout and a few finishes, so to try another look you change one
+// word in its form. If two themes would want something, it belongs here. Nothing here names a theme.
+
+/** Where the palette's colors go. Any palette works in any layout: a test tries all of them. */
+export const LAYOUTS = {
+  1: "One color. The main color does everything.",
+  2: "Two colors. Main for what you do (buttons, tabs, links). Second for what you know (times, progress, done, the menu).",
+  3: "Colored page. Like 2, but the page and the cards take on the main color.",
+  4: "Colored cards. Like 2, but the page is nearly white and the cards take on the second color.",
+  5: "Swapped. The second color is on the buttons, and the main one is for times and progress.",
+} as const;
+
+/** How things are painted. The first in each list is the plain one, and what a theme gets when it doesn't say. Colors always come
+ *  from the palette. The styles are in finishes.css, and nowhere else. */
+export const FINISHES = {
+  /** Main buttons and the chosen tab. */
+  button: {
+    flat: "One color.",
+    gradient: "Light to deep.",
+    shine: "Polished metal: a light band across the middle.",
+    rind: "A stripe of the second color under it, with a pale line between, like watermelon.",
+    frame: "The second color all the way around, with a pale line inside.",
+    outline: "Pale inside, with a line of the main color around it.",
+  },
+  /** The round + on Calendar and Goals. */
+  add: {
+    same: "Like the other buttons.",
+    second: "The second color.",
+    ring: "A ring of the second color around it.",
+  },
+  /** The second color wherever it fills something: the menu, progress, done and holidays. */
+  fill: {
+    flat: "One color.",
+    gradient: "Deep to light.",
+  },
+  /** Progress bars. */
+  bar: {
+    same: "The second color, plain or gradient, as chosen for it.",
+    blend: "From the second color into the main one.",
+    stripes: "Slanted stripes in two shades.",
+    rind: "The main color, with a stripe of the second under it.",
+    picture: "A drawing that repeats: bar-light.svg and bar-dark.svg in the theme's pictures.",
+  },
+  /** The checkmark on something done. */
+  tick: {
+    same: "The second color, plain or gradient, as chosen for it.",
+    shine: "Polished metal.",
+  },
+  card: {
+    plain: "One color.",
+    fade: "A little of the main color toward one corner.",
+    edge: "A thin line of the second color around it.",
+  },
+  /** Behind the cards. */
+  page: {
+    plain: "One color.",
+    glow: "Light from the header picture on the top of the page. Uses the palette's `glow`.",
+    fade: "A little of the main color at the top, fading down.",
+    dots: "Small, faint dots.",
+    stripes: "Wide, faint stripes.",
+  },
+} as const;
+
+export type Layout = keyof typeof LAYOUTS;
+export type Finishes = { [Part in keyof typeof FINISHES]?: keyof (typeof FINISHES)[Part] };
+export const PARTS = Object.keys(FINISHES) as (keyof typeof FINISHES)[];
+/** The plain choice, which needs no styles. */
+export const plain = (part: keyof typeof FINISHES) => Object.keys(FINISHES[part])[0]!;
+
+/** A design somebody is trying out: a layout and finishes that differ from the theme's own. */
+export type TryOut = Finishes & { layout?: Layout };
+/** Only what is still on the menu. What was saved on a phone can be older than the menu. */
+export function onMenu(saved: unknown): TryOut | undefined {
+  if (!saved || typeof saved !== "object") return undefined;
+  const from = saved as Record<string, unknown>, out: Record<string, unknown> = {};
+  if (Object.hasOwn(LAYOUTS, String(from.layout))) out.layout = Number(from.layout);
+  for (const part of PARTS) if (typeof from[part] === "string" && Object.hasOwn(FINISHES[part], from[part])) out[part] = from[part];
+  return Object.keys(out).length ? (out as TryOut) : undefined;
+}

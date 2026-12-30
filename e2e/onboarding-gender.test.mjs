@@ -109,7 +109,8 @@ test("a woman signing up is not offered Tefillin, there or on another device", {
   await editor.getByRole("button", { name: "Mikvahs", exact: true }).click();
   await editor.getByRole("button", { name: "Done" }).click();
   await page.reload();
-  await bar.getByRole("link", { name: "Shuls" }).waitFor();
+  // The usual menu shows for a moment, and it has Shuls too. Wait for the saved one, which starts with Goals.
+  await bar.getByRole("link").first().and(bar.getByRole("link", { name: "Goals" })).waitFor();
   assert.deepEqual(await bar.getByRole("link").allInnerTexts(), ["Goals", "Calendar", "Shuls", "Shabbos", "Shopping"]);
   await page.getByRole("button", { name: "Reset menu" }).click();
   await bar.getByRole("link", { name: "Mikvahs" }).waitFor();

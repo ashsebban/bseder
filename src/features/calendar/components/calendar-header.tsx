@@ -63,31 +63,23 @@ function getAmbientContext(hour: number) {
     return {
       label: "Morning",
       Icon: Sunrise,
-      chipClass: "theme-tertiary",
-      iconClass: "theme-tertiary-icon",
     };
   }
   if (hour >= 11 && hour < 17) {
     return {
       label: "Daylight",
       Icon: Sun,
-      chipClass: "theme-secondary",
-      iconClass: "theme-secondary-icon",
     };
   }
   if (hour >= 17 && hour < 21) {
     return {
       label: "Evening",
       Icon: Sunset,
-      chipClass: "theme-tertiary",
-      iconClass: "theme-tertiary-icon",
     };
   }
   return {
     label: "Night",
     Icon: Moon,
-    chipClass: "theme-primary",
-    iconClass: "theme-primary-icon",
   };
 }
 
@@ -246,8 +238,8 @@ export function CalendarHeader({
         </div>
 
         <div className={cn("order-4 min-w-0 flex-wrap items-center gap-1 md:order-none md:flex lg:row-start-2 lg:justify-end lg:self-center", onlyWide)}>
-          <div className={cn("calendar-zman-countdown inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-lg px-2 text-xs font-medium", view==="month"?"text-text-muted":ambient.chipClass, !zmanContext?.nextLabel && "hidden md:inline-flex")}>
-            <AmbientIcon className={cn("h-4 w-4", ambient.iconClass)} />
+          <div className={cn("calendar-zman-countdown inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-lg bg-info-soft px-2 text-xs font-medium text-info", !zmanContext?.nextLabel && "hidden md:inline-flex")}>
+            <AmbientIcon className="h-4 w-4" />
             {zmanContext?.nextLabel ? (
               <span className="min-w-0 whitespace-normal">{zmanContext.nextLabel}</span>
             ) : (

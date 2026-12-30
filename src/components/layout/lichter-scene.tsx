@@ -9,9 +9,9 @@ import { useEffect, useRef, useState } from "react";
  * behind the rooftops while the moon rises, the candles light and flicker, and
  * the stars twinkle. The art files are left untouched; the pieces are found by
  * their ids and wrapped in marker groups here. If anything fails to load, the
- * static background from lichter.css stays in place.
+ * static background from its theme.css stays in place.
  */
-const sources = ["/themes/shabbos/lichter/day.svg", "/themes/shabbos/lichter/night.svg"] as const;
+const sources = ["/themes/shabbos-candles/day.svg", "/themes/shabbos-candles/night.svg"] as const;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 // Pieces of the art, by id: the sun (glow + disk) and the moon (glow, disk, crescent shadow).
@@ -143,7 +143,7 @@ export function LichterScene() {
       el.dataset.inlineReady = "true";
       // Turn transitions on only after the first paint, so a page load doesn't animate.
       requestAnimationFrame(() => requestAnimationFrame(() => { if (!cancelled) el.dataset.ready = "true"; }));
-    }).catch(() => { /* Keep the static background from lichter.css. */ });
+    }).catch(() => { /* Keep the static background from its theme.css. */ });
     return () => { cancelled = true; };
   }, [active]);
   if (!active) return null;

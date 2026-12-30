@@ -1,0 +1,58 @@
+/* How the finishes in menu.ts look. Every color comes from the theme's palette, so any theme can use any of them, and nothing
+   here names a theme. The parts of the app they apply to:
+     buttons  main buttons and the chosen tab or day        bars   progress, done, and the days on the Progress page
+     cards    white boxes with a border                     page   what is behind the cards */
+
+/* ---------- Buttons ---------- */
+html[data-button="gradient"] { --button-image: linear-gradient(125deg, var(--main-stops)); }
+html[data-button="shine"] { --button-image: linear-gradient(117deg, var(--main-stops)); }
+html[data-button="rind"] { --button-lines: inset 0 -4px 0 var(--rind), inset 0 -6px 0 var(--rind-pale); }
+html[data-button="frame"] { --button-lines: inset 0 0 0 2px var(--rind), inset 0 0 0 3.5px var(--rind-pale); }
+html[data-button="outline"] { --button-lines: inset 0 0 0 1.5px rgb(var(--color-brand-text)); }
+html[data-button][data-appearance][data-theme] :is(.theme-active,.theme-date-selected,button.bg-brand,a.bg-brand,.aria-pressed\:bg-brand[aria-pressed="true"],.shuls-primary[aria-pressed="true"],.shuls-prayer[aria-pressed="true"]):not([aria-current="page"],[data-add] .beseder-add) {
+  background-image: var(--button-image, none);
+  /* The lines are shadows, so they follow round corners. With the keyboard's focus on it, a button shows its focus ring instead. */
+  &:not(:focus-visible) { box-shadow: var(--button-lines, var(--tw-shadow, none)); }
+  html[data-button="outline"] & { background-color: rgb(var(--color-brand-soft)); &, .text-onBrand { color: rgb(var(--color-text)); } }
+}
+
+/* ---------- The + ---------- */
+html[data-add="second"][data-appearance][data-theme] button.beseder-add { background-color: rgb(var(--color-nav-solid)); background-image: linear-gradient(135deg, var(--second-stops)); color: rgb(var(--color-nav-foreground)); }
+html[data-add="ring"][data-appearance][data-theme] button.beseder-add:not(:focus-visible) { box-shadow: inset 0 0 0 3px var(--rind), inset 0 0 0 5px var(--rind-pale), 0 6px 16px rgb(var(--color-shadow) / .22); }
+
+/* ---------- The second color where it fills something ---------- */
+:where(html[data-fill="gradient"]) :where(.bg-progress,.bg-success) { background-image: linear-gradient(90deg, var(--second-stops)); }
+:where(html[data-fill="gradient"]) :where(.bg-success:is(.border-success,.text-onSuccess)) { background-image: var(--check-image, linear-gradient(90deg, var(--second-stops))); }
+:where(html[data-fill="gradient"]) :where(.theme-week-day-column .bg-success) { background-image: linear-gradient(0deg, var(--second-stops)); }
+html[data-fill="gradient"] .calendar-festival-ribbon { background-image: linear-gradient(90deg, var(--second-stops)); }
+html[data-fill="gradient"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] { background-image: linear-gradient(135deg, var(--second-stops)); }
+
+/* ---------- Progress bars ---------- `--bar` lies down, `--bar-up` stands up, for the days on the Progress page. */
+html[data-bar="blend"] { --bar: linear-gradient(90deg, var(--rind-pale), rgb(var(--color-nav-solid)) 40%, rgb(var(--color-brand))); --bar-up: linear-gradient(180deg, var(--rind-pale), rgb(var(--color-nav-solid)) 35%, rgb(var(--color-brand))); }
+html[data-bar="stripes"] { --bar: repeating-linear-gradient(125deg, transparent 0 6px, rgb(var(--color-surface) / .38) 6px 12px); --bar-up: var(--bar); }
+html[data-bar="rind"] { --bar: linear-gradient(0deg, var(--rind) 0 30%, var(--rind-pale) 30% 42%, rgb(var(--color-brand)) 42%); --bar-up: linear-gradient(0deg, var(--rind) 0 5px, var(--rind-pale) 5px 7.5px, rgb(var(--color-brand)) 7.5px); }
+html[data-bar="picture"] { --bar: var(--bar-picture) left center / auto 100% repeat-x; }
+html[data-bar][data-appearance][data-color-roles] .theme-bar-fill { background: var(--bar) rgb(var(--color-progress-solid)); }
+html:is([data-bar="blend"],[data-bar="stripes"],[data-bar="rind"])[data-appearance] .theme-week-day-column .bg-success { background: var(--bar-up) rgb(var(--color-progress-solid)); }
+
+/* Thin bars get a little thicker when there is something to see on them. */
+html:is([data-bar],[data-tip])[data-appearance] .theme-bar { height: 8px; }
+/* A picture at the end of the bar: tip.svg. */
+html[data-tip][data-appearance] .theme-bar-fill:not(.theme-bar-empty) { position: relative; }
+html[data-tip][data-appearance] .theme-bar-fill:not(.theme-bar-empty)::after {
+  content: ""; position: absolute; inset-block-start: 50%; inset-inline-end: -6px; width: 16px; height: 18px; transform: translateY(-50%);
+  background: var(--tip) center / contain no-repeat; pointer-events: none;
+}
+
+/* ---------- Checkmarks ---------- */
+html[data-tick="shine"][data-appearance] .bg-success:is(.border-success,.text-onSuccess) { background-image: linear-gradient(120deg, var(--second-stops)); border-color: rgb(var(--color-text) / .35); }
+
+/* ---------- Cards ---------- */
+html[data-card="fade"][data-appearance] :is(.rounded-xl,.rounded-2xl).border:is(.bg-white,.bg-surface) { background-image: linear-gradient(155deg, rgb(var(--color-surface)) 25%, rgb(var(--color-brand-soft) / .6)); .theme-progress-hero { background: transparent; } }
+html[data-card="edge"][data-appearance] :is(.rounded-xl,.rounded-2xl).border:is(.bg-white,.bg-surface) { border-color: color-mix(in srgb, var(--rind) 65%, rgb(var(--color-surface))); border-width: 1.5px; }
+
+/* ---------- The page ---------- */
+html[data-page="glow"][data-appearance] .min-h-screen.bg-canvas { background-image: radial-gradient(ellipse 100% 440px at 50% 0, var(--page-glow, transparent), transparent); }
+html[data-page="fade"][data-appearance] .min-h-screen.bg-canvas { background-image: linear-gradient(180deg, rgb(var(--color-brand-soft)), transparent 520px); }
+html[data-page="dots"][data-appearance] .min-h-screen.bg-canvas { background-image: radial-gradient(circle, rgb(var(--color-brand) / .14) 1.6px, transparent 2px); background-size: 22px 22px; }
+html[data-page="stripes"][data-appearance] .min-h-screen.bg-canvas { background-image: repeating-linear-gradient(125deg, rgb(var(--color-brand) / .05) 0 26px, transparent 26px 52px); }

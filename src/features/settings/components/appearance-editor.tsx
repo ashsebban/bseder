@@ -5,18 +5,20 @@ import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { catalog, catalogThemes, type Collection, type Theme } from "../content/themes";
 import { rememberAppearancePaint } from "../lib/appearance-paint";
 import { cssColors, themeTokens } from "../lib/theme-tokens";
-import { TOUCHES } from "../../../themes/define";
+import { build, FINISH_ATTRIBUTES, TOUCHES } from "../../../themes/define";
+import { onMenu, type TryOut } from "../../../themes/menu";
 import { SettingsChoice, SettingsGroup, SettingsLink } from "./settings-fields";
 
 const legacy: Record<string,string> = {"Ohr & Choshech":"Day & Night",Daisy:"Cherry Blossom Lake",Rose:"Rose Garden",Lavender:"Lavender Hills","Grape & Olive":"Vineyard","Pomegranate & Date":"Orchard",Shoham:"Atzei Shittim","Heaven & Earth":"Earth & Heaven",Blue:"Default Blue",Green:"Default Green",Purple:"Default Purple",Onyx:"Default Black","Beseder Default":"Default Blue",Blossom:"Rose Garden",Evergreen:"Default Green",Eden:"Default Green",Bareket:"Default Green",Shesh:"Malchus",Ocean:"Techelet","Arba Minim":"Sukkos",Pomegranate:"Apple & Honey",Sefarim:"Kiddush",Champagne:"Matza","Shabbos Queen":"Shabbos Candles",Midnight:"Day & Night",Moonlight:"Day & Night","Sunrise, Sunset":"Sunrise & Sunset",Bougainvillea:"Choco B\'Sakit",Shuk:"Choco B\'Sakit","Cherry Blossom":"Cherry Blossom Lake",Opal:"Tulip Fields",Peony:"Tulip Fields",Wheat:"Wheat & Barley",Barley:"Wheat & Barley",Grape:"Vineyard",Olive:"Vineyard",Date:"Orchard","Grape & Pomegranate":"Vineyard","Olive & Date":"Orchard"};
 type Mode = "light" | "dark" | "system";
-type Preference = { theme: string; mode: Mode };
+/** `tryOut` is a design being tried in the theme lab, on this device only. Choosing another theme ends it. */
+type Preference = { theme: string; mode: Mode; tryOut?: TryOut };
 const key = "beseder.appearance.v1";
 const defaults: Preference = {theme:"Default Blue",mode:"light"};
 let sessionPreference: Preference | undefined;
 function read(): Preference {
  if(sessionPreference) return sessionPreference;
- try { const p=JSON.parse(localStorage.getItem(key)||"null"); const theme=typeof p?.theme==="string"?(Object.prototype.hasOwnProperty.call(legacy,p.theme)?legacy[p.theme]:p.theme):""; return {theme:catalogThemes.some(t=>t.name===theme)?theme:"Default Blue",mode:["light","dark","system"].includes(p?.mode)?p.mode:"light"}; } catch {return defaults;}
+ try { const p=JSON.parse(localStorage.getItem(key)||"null"); const theme=typeof p?.theme==="string"?(Object.prototype.hasOwnProperty.call(legacy,p.theme)?legacy[p.theme]:p.theme):""; const known=catalogThemes.some(t=>t.name===theme),tryOut=known?onMenu(p?.tryOut):undefined; return {theme:known?theme:"Default Blue",mode:["light","dark","system"].includes(p?.mode)?p.mode:"light",...(tryOut&&{tryOut})}; } catch {return defaults;}
 }
 export const themes=catalogThemes.map(t=>[t.name,t.light[2],t.dark[2],t.light[0],t.dark[0]] as const);
 const eventName="beseder:appearance";
@@ -35,7 +37,7 @@ function apply(p:Preference){
 }
 // Works out the theme's colors, then saves the result so the next visit can paint it before any JavaScript loads.
 function paint(p:Preference){
- const theme=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0]!,dark=resolvedDark(p),mode=dark?"dark":"light";
+ const chosen=catalogThemes.find(t=>t.name===p.theme)??catalogThemes[0]!,theme=p.tryOut?build(chosen.form,p.tryOut):chosen,dark=resolvedDark(p),mode=dark?"dark":"light";
  const root=document.documentElement,name=theme.name.toLowerCase();
  // The sun and moon only slide when the same theme changes between light and dark.
  if(root.dataset.theme!==name||!root.dataset.appearance)delete root.dataset.celestialMotion;
@@ -45,10 +47,11 @@ function paint(p:Preference){
  for(const [css,value] of Object.entries(cssColors(themeTokens(theme[mode],dark,theme.change?.[mode],theme.know?.[mode]),dark)))root.style.setProperty("--color-"+css,value);
  // The last theme's gradient or counter must not stay behind, so a missing one is cleared.
  for(const name of TOUCHES){const value=theme.touches?.[mode][name];if(value)root.style.setProperty(name,value);else root.style.removeProperty(name);}
- root.toggleAttribute("data-counter",Boolean(theme.touches?.[mode]["--counter"]));
+ for(const part of FINISH_ATTRIBUTES){const value=theme.finishes[part];if(value)root.setAttribute("data-"+part,value);else root.removeAttribute("data-"+part);}
  rememberAppearancePaint(p.mode,dark);
 }
-function save(next:Preference){
+function save(change:Preference){
+ const {tryOut,...rest}=change,next:Preference=tryOut&&read().theme===change.theme?change:rest;
  sessionPreference=next;
  apply(next);
  let persisted=true;
@@ -91,7 +94,14 @@ export function AppearanceModeToggle(){
  </button>
  <ResponsiveDialog open={choosing} onClose={()=>{held.current=false;setChoosing(false);}} title="Appearance" panelClassName="sm:max-w-[640px]"><AppearanceEditor/></ResponsiveDialog></>;
 }
-const displayName=(name:string)=>name==="Day & Night"?"Sun & Moon":name==="Vineyard"?"Grapes & Olives":name==="Orchard"?"Pomegranates & Dates":name;
+/** For the theme lab: what is on now, and how to change it. */
+export function useThemeLab(){
+ const {p,previewDark}=useAppearance();
+ return {theme:p.theme,tryOut:p.tryOut,dark:previewDark,
+  choose:(theme:string)=>{save({...read(),theme});},setDark:(dark:boolean)=>{save({...read(),mode:dark?"dark":"light"});},
+  tryDesign:(tryOut?:TryOut)=>{save({...read(),tryOut});}};
+}
+export const displayName=(name:string)=>name==="Day & Night"?"Sun & Moon":name==="Vineyard"?"Grapes & Olives":name==="Orchard"?"Pomegranates & Dates":name;
 /* Gallery art is static and uses the theme's actual scene assets. Its own
    selector class keeps legacy miniature-header sizing from distorting cards. */
 function ThemeArt({theme,dark,height,variant="current"}:{theme:Theme;dark:boolean;height:number;variant?:"tile"|"current"}){

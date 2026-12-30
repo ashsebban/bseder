@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { ProgressBar } from "@/components/ui/progress-bar";
 import { AddBox, TickList } from "@/components/ui/tick-list";
 import { addTodo, removeTodo, setTodoDone } from "@/features/admin/actions/checklist-actions";
 import { cn } from "@/lib/cn";
@@ -52,7 +53,7 @@ export function AdminChecklist({ saved: initial }: { saved: SavedTodo[] }) {
     <div className="max-w-2xl space-y-6">
       <div>
         <p className="text-sm text-text-muted"><span className="font-semibold text-text">{finished.length} of {rows.length}</span> done</p>
-        <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-full bg-track"><div className="h-full rounded-full bg-progress transition-[width]" style={{ width: `${finished.length / rows.length * 100}%` }} /></div>
+        <ProgressBar className="mt-2 h-2" percent={finished.length / rows.length * 100} />
       </div>
       <section aria-labelledby="own-todos" className="space-y-2">
         <h2 id="own-todos" className="text-lg font-bold text-text">Your own</h2>

@@ -85,7 +85,7 @@ test("setting up a chavrusa puts it on the calendar and in goals, and it can be 
   await page.goto(BASE + "/planner?view=day&date=" + sessionDate);
   await page.getByText("Makkos with Dovid").filter({ visible: true }).first().waitFor({ timeout: 20000 });
   await page.goto(BASE + "/goals");
-  await page.getByText("Makkos with Dovid").first().waitFor({ timeout: 20000 });
+  await page.getByText("Makkos with Dovid").filter({ visible: true }).first().waitFor({ timeout: 20000 });
   assert.equal(await db.assignment.count({ where: { userId: user.id, deletedAt: null } }), planned.length + 2, "opening the calendar and goals changes nothing");
 });
 
@@ -209,4 +209,30 @@ test("Discover opens custom learning and weekly attendance stays separate from s
   await page.locator('a[href^="https://www.sefaria.org/Mishnah_"], a[href^="https://www.sefaria.org/Pirkei_Avot."]').first().waitFor();
   await page.getByRole("link", { name: "View learning progress" }).click();
   await page.getByText(/up to siman 19/).waitFor();
+});
+
+// Browsers under test have no on-screen keyboard, so this stands in for an iPhone's: it leaves a smaller part of the screen,
+// and slides the screen to the tapped box and back without saying when it's done.
+test("in a sheet, the box being typed in stays above a phone's keyboard", { timeout: 60000 }, async () => {
+  const { page } = await signedIn("Asher", zone);
+  await page.addInitScript(() => {
+    const view = new EventTarget();
+    let up = false, slid = 0;
+    Object.defineProperties(view, { height: { get: () => up ? 353 : window.innerHeight }, width: { get: () => window.innerWidth }, offsetTop: { get: () => slid }, offsetLeft: { value: 0 }, scale: { value: 1 } });
+    Object.defineProperty(window, "visualViewport", { value: view });
+    window.keyboard = (next) => { up = next; slid = next ? 146 : 0; view.dispatchEvent(new Event("resize")); setTimeout(() => { slid = 0; }, 600); };
+  });
+  await page.goto(BASE + "/chavrusas");
+  await page.getByRole("button", { name: "Set up a chavrusa" }).click();
+  const sheet = page.getByRole("dialog"), title = sheet.getByRole("heading", { name: "New chavrusa" });
+  await sheet.getByLabel("Sefer or topic").focus();
+  await page.evaluate(() => window.keyboard(true));
+  await page.waitForTimeout(1500);
+  const box = await sheet.getByLabel("Sefer or topic").boundingBox(), bar = await title.boundingBox();
+  assert.ok(box.y >= bar.y + bar.height && box.y + box.height <= 353, JSON.stringify([bar, box]));
+  // The button scrolls with the rest while typing, and is pinned at the bottom after.
+  await page.evaluate(() => window.keyboard(false));
+  await page.waitForTimeout(1500);
+  const save = await sheet.getByRole("button", { name: "Set it up" }).boundingBox();
+  assert.ok(save.y > 700 && save.y + save.height <= 844, JSON.stringify(save));
 });

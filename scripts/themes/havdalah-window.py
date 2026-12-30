@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate the animated Havdalah header artwork.
 
-Writes public/themes/havdalah-day.svg and public/themes/havdalah-night.svg.
+Writes public/themes/havdalah/day.svg and public/themes/havdalah/night.svg.
 src/components/layout/havdalah-scene.tsx inlines both and
-app/havdalah-scene.css animates them.
+src/themes/havdalah/scene.css animates them.
 
 The story, left to right in time:
   day   - Shabbos afternoon. Sun through sheer curtains falls on an open sefer and

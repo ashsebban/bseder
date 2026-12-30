@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate the animated Kiddush header artwork.
 
-Writes public/themes/kiddush-day.svg and public/themes/kiddush-night.svg.
+Writes public/themes/kiddush/day.svg and public/themes/kiddush/night.svg.
 src/components/layout/kiddush-scene.tsx inlines both and
-app/kiddush-scene.css animates them.
+src/themes/kiddush/scene.css animates them.
 
 The story: the Shabbos table, with one idea at its centre. An engraved
 silver Kiddush cup stands on its tray beside a small card with the word that

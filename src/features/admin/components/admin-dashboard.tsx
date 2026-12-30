@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Activity, Inbox, ListChecks, Quote, RotateCw, ScrollText, Star, Users } from "lucide-react";
+import { Activity, Inbox, ListChecks, Palette, Quote, RotateCw, ScrollText, Star, Users } from "lucide-react";
 import { PageHeader } from "@/components/ui/page-bar";
 import { SegmentedTabs } from "@/components/ui/tabs";
 import { QUOTES } from "@/features/quotes/content/quotes";
@@ -94,6 +94,10 @@ export function AdminDashboard({ usage, people, log, todos, messages: loaded, qu
               </div>
             </section>
           ))}
+          <section aria-label="Design">
+            <h2 className="mb-1.5 px-1 text-sm font-semibold text-text-muted">Design</h2>
+            <div className="rounded-2xl border border-line bg-surface px-4"><SettingsLink label="Theme lab" icon={Palette} href="/admin/themes" /></div>
+          </section>
         </nav>
         <main className="order-1 min-w-0 max-w-3xl lg:order-2">
           {!page && <AdminOverview usage={usage} onOpen={where => {

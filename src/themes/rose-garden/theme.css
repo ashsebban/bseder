@@ -99,88 +99,21 @@ html[data-theme="rose garden"][data-theme-art="custom"] nav[aria-label="Main nav
    Sakura: powder-blue lake reflections, translucent petals and indigo shadows. */
 html[data-theme="rose garden"][data-appearance="light"] {
   --bloom-page-top: #F8D8DC;
-  --atmo-card: linear-gradient(155deg, #FFFFFF, #FFF9FA);
-  --atmo-card-line: #F2CBD6;
-  --atmo-hero: linear-gradient(125deg, #FFE1E9, #FFFFFF);
-  --atmo-primary: linear-gradient(125deg, #D93562, #BE1D47);
-  --atmo-primary-ink: #FFFFFF;
-  --atmo-active: linear-gradient(120deg, #F78FAA, #FCC3D0);
-  --atmo-active-ink: #541B33;
-  --atmo-progress: linear-gradient(90deg, #FBA9BC, #E8476F 55%, #BE1D47);
-  --atmo-progress-v: linear-gradient(0deg, #BE1D47, #E8476F 50%, #FBA9BC);
-  --atmo-track: #F6DCE3;
-  --atmo-ring: #BE1D47;
-  --atmo-complete: var(--atmo-progress);
-  --bloom-success-ink: rgb(var(--color-success));
-  --bloom-check-ink: #FFFFFF;
-  --bloom-nav: #FFFFFF;
-  --bloom-pin-ink: #805565;
   --beseder-custom-ink: #541B33;
 }
 html[data-theme="rose garden"][data-appearance="dark"] {
   --bloom-page-top: #321932;
-  --atmo-card: linear-gradient(155deg, #48193F, #3C1537);
-  --atmo-card-line: #7C3965;
-  --atmo-hero: linear-gradient(125deg, #6A1F4C, #3C1537);
-  --atmo-primary: linear-gradient(120deg, #FF8FA8, #FA5F84);
-  --atmo-primary-ink: #2B0A1E;
-  --atmo-active: linear-gradient(120deg, #FFA9BC, #FFD5DE);
-  --atmo-active-ink: #2B0A1E;
-  --atmo-progress: linear-gradient(90deg, #E5305E, #FF7A97 55%, #FFC9D5);
-  --atmo-progress-v: linear-gradient(0deg, #E5305E, #FF7A97 55%, #FFC9D5);
-  --atmo-track: #5C284F;
-  --atmo-ring: #FFC3D0;
-  --atmo-complete: var(--atmo-progress);
-  --bloom-success-ink: rgb(var(--color-success));
-  --bloom-check-ink: #2B0A1E;
-  --bloom-nav: #33122F;
-  --bloom-pin-ink: #FFC3D0;
   --beseder-custom-ink: #FFF0F4;
 }
-html[data-theme="rose garden"][data-appearance] { --atmo-tip: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M12%2015C8%2010%202%2013%204%2018c5%200%207-1%208-3Zm0%200c4-5%2010-3%208%203-5%200-7-1-8-3Z%22%20fill%3D%22%23365840%22%2F%3E%3Cpath%20d%3D%22M12%204c4-5%2010%200%208%205%205%204%200%2010-5%208-5%205-12%200-11-5C-1%207%205%202%209%205z%22%20fill%3D%22%23A81A3C%22%2F%3E%3Cpath%20d%3D%22M12%205c6-3%2010%205%204%209-5%203-11-1-9-5%201-3%206-4%207-1%201%202-3%203-4%201%22%20fill%3D%22none%22%20stroke%3D%22%23F9AAA0%22%20stroke-width%3D%221.4%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E"); }
 html[data-theme="rose garden"][data-appearance] nav[aria-label="Main navigation"]::after {
   clip-path: inset(0 0 20% 0);
 }
 html[data-theme="rose garden"][data-appearance="light"] {
-  --atmo-canvas: linear-gradient(180deg, #F8D8DC 0 var(--bloom-fade-end), #FCEEF0 calc(var(--beseder-nav-height) + 180px), #FFF8F6 calc(var(--beseder-nav-height) + 620px));
+  --bloom-canvas: linear-gradient(180deg, #F8D8DC 0 var(--bloom-fade-end), #FCEEF0 calc(var(--beseder-nav-height) + 180px), #FFF8F6 calc(var(--beseder-nav-height) + 620px));
 }
 html[data-theme="rose garden"][data-appearance="dark"] {
-  --atmo-canvas: linear-gradient(180deg, #321932 0 var(--bloom-fade-end), #2A0E2A calc(var(--beseder-nav-height) + 180px), #210A24 calc(var(--beseder-nav-height) + 620px));
+  --bloom-canvas: linear-gradient(180deg, #321932 0 var(--bloom-fade-end), #2A0E2A calc(var(--beseder-nav-height) + 180px), #210A24 calc(var(--beseder-nav-height) + 620px));
 }
-html[data-theme="rose garden"][data-appearance="light"] {
-  --bloom-chip-ink: #A31B42;
-  --bloom-chip-surface: #FFDCE4;
-}
-html[data-theme="rose garden"][data-appearance="dark"] {
-  --bloom-chip-ink: #FFF0F4;
-  --bloom-chip-surface: #7A1F49;
-}
-/* Zmanim use their original semantic phase mapping, repainted with scene colors.
-   Their labels, times, hit targets and dialog correspondence are unchanged. */
-html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#1e2d5e"] { background-color: #805565 !important; }
-html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#5b21b6"] { background-color: #A45A76 !important; }
-html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#7c3aed"] { background-color: #B96B83 !important; }
-html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#f59e0b"] { background-color: #AD7755 !important; }
-html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#ef4444"] { background-color: #B62D4E !important; }
-html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#f97316"] { background-color: #B96B83 !important; }
-html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#eab308"] { background-color: #A88A59 !important; }
-html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#22c55e"] { background-color: #638166 !important; }
-html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#16a34a"] { background-color: #506E55 !important; }
-html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#fb923c"] { background-color: #B87C68 !important; }
-html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#dc2626"] { background-color: #A81A3C !important; }
-html[data-theme="rose garden"][data-appearance="light"] .calendar-zman-color[data-zman-color="#b91c1c"] { background-color: #805565 !important; }
-html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#1e2d5e"] { background-color: #C1878D !important; }
-html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#5b21b6"] { background-color: #D78592 !important; }
-html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#7c3aed"] { background-color: #E4A0AE !important; }
-html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#f59e0b"] { background-color: #D7BC91 !important; }
-html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#ef4444"] { background-color: #DE6883 !important; }
-html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#f97316"] { background-color: #F9AAA0 !important; }
-html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#eab308"] { background-color: #D7BC91 !important; }
-html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#22c55e"] { background-color: #AACBAF !important; }
-html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#16a34a"] { background-color: #89A990 !important; }
-html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#fb923c"] { background-color: #D7BC91 !important; }
-html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#dc2626"] { background-color: #E4A0AE !important; }
-html[data-theme="rose garden"][data-appearance="dark"] .calendar-zman-color[data-zman-color="#b91c1c"] { background-color: #C1878D !important; }
 html[data-theme="rose garden"][data-appearance] {
   --bloom-strip-day: var(--rose-day-field);
   --bloom-strip-night: var(--rose-night-field);
@@ -196,51 +129,6 @@ html[data-theme="rose garden"][data-celestial-motion="on"][data-appearance="dark
     transition-delay: .95s;
   }
 }
-
-html[data-theme="rose garden"][data-appearance] :is(.rounded-xl.border.bg-white,.rounded-2xl.border.bg-white,.rounded-xl.border.bg-surface,.rounded-2xl.border.bg-surface) {
-  background: var(--atmo-card); border-color: var(--atmo-card-line);
-}
-html[data-theme="rose garden"][data-appearance] :is(.theme-week-card.border,.theme-progress-hero) { background: var(--atmo-hero); }
-html[data-theme="rose garden"][data-appearance] .theme-progress-hero svg { color: var(--atmo-ring); }
-html[data-theme="rose garden"][data-appearance] :is(.theme-active,.theme-date-selected,button.bg-brand,a.bg-brand):not([aria-current="page"]) {
-  background: var(--atmo-primary); color: var(--atmo-primary-ink);
-}
-html[data-theme="rose garden"][data-appearance] .beseder-mobile-nav { background: var(--bloom-nav); }
-html[data-theme="rose garden"][data-appearance] :is(nav[aria-label="Main navigation"],.beseder-mobile-nav) a[aria-current="page"] {
-  background: var(--atmo-active); color: var(--atmo-active-ink);
-}
-html[data-theme="rose garden"][data-appearance] :is(.theme-progress-fill,.beseder-goal-progress-fill,.flex.h-2.w-full.overflow-hidden > .bg-success) { background: var(--atmo-progress); }
-html[data-theme="rose garden"][data-appearance] :not(.beseder-goal-progress-track) > .beseder-goal-progress-fill,
-html[data-theme="rose garden"][data-appearance] .theme-week-day-column > .bg-success { background: var(--atmo-progress-v); }
-html[data-theme="rose garden"][data-appearance] .theme-week-day-column:not(.border-brand) { background: var(--atmo-track); }
-html[data-theme="rose garden"][data-appearance] .beseder-goal-progress-completed { background: var(--atmo-complete); }
-html[data-theme="rose garden"][data-appearance] .text-success { color: var(--bloom-success-ink); }
-html[data-theme="rose garden"][data-appearance] .bg-success:is(.text-white,.text-onSuccess) { color: var(--bloom-check-ink); }
-html[data-theme="rose garden"][data-appearance] .h-2.beseder-goal-progress-track { overflow: visible; }
-html[data-theme="rose garden"][data-appearance] .h-2.beseder-goal-progress-track > :is(.beseder-goal-progress-fill,.beseder-goal-progress-completed) { position: relative; }
-html[data-theme="rose garden"][data-appearance] .h-2.beseder-goal-progress-track > :is(.beseder-goal-progress-fill,.beseder-goal-progress-completed)::after {
-  content: ""; position: absolute; inset-block-start: 50%; inset-inline-end: -6px; width: 15px; height: 15px;
-  transform: translateY(-50%); background: var(--atmo-tip) center / contain no-repeat; pointer-events: none;
-}
-html[data-theme="rose garden"][data-appearance] .beseder-shul-pin {
-  background: rgb(var(--color-surface)) !important; color: var(--bloom-pin-ink) !important; border-color: var(--bloom-pin-ink) !important;
-}
-html[data-theme="rose garden"][data-appearance] .beseder-shul-pin--selected {
-  background: var(--atmo-primary) !important; color: var(--atmo-primary-ink) !important; border-color: var(--bloom-pin-ink) !important;
-}
-html[data-theme="rose garden"][data-appearance] .theme-progress-hero svg text {
-  fill: rgb(var(--color-text));
-}
-html[data-theme="rose garden"][data-appearance] .calendar-zman-countdown:is(.theme-primary,.theme-secondary,.theme-tertiary) {
-  color: var(--bloom-chip-ink);
-  background: var(--bloom-chip-surface);
-}
-html[data-theme="rose garden"][data-appearance] :is(.theme-primary,.theme-primary-icon) {
-  color: rgb(var(--color-brand-text, var(--color-text)));
-}
-html[data-theme="rose garden"][data-appearance] .theme-primary .theme-primary-icon { color: inherit; }
-html[data-theme="rose garden"][data-appearance] .calendar-zman-countdown:is(.theme-primary,.theme-secondary,.theme-tertiary),
-html[data-theme="rose garden"][data-appearance] .calendar-zman-countdown:is(.theme-primary,.theme-secondary,.theme-tertiary) > svg { color: var(--bloom-chip-ink); }
 
 .beseder-gallery-art[data-preview-theme="rose garden"][data-preview-mode="light"] {
   background: url("/themes/rose-garden/day.webp") center / auto 100% repeat-x,

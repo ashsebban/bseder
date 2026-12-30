@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { catalogThemes } from "../src/features/settings/content/themes";
 import { contrast, cssColors, strength, themeTokens, unreadable, type BaseColors } from "../src/features/settings/lib/theme-tokens";
-import { slug } from "../src/themes/define";
+import { build, slug } from "../src/themes/define";
+import { FINISHES, LAYOUTS, onMenu, plain, type Finishes, type Layout } from "../src/themes/menu";
 
 const cherry: BaseColors = ["#E7EAF2", "#FFF8F9", "#EDC3D4", "#DEDCEA", "#3A3650", "#A2B0CB"];
 const cherryDark: BaseColors = ["#1A2448", "#2B385A", "#E4B5D0", "#BDA9D0", "#F5EBF1", "#ABC4E4"];
@@ -82,7 +83,7 @@ test("a theme's second color is calm enough to look at all day", () => {
   for (const theme of catalogThemes) for (const mode of ["light", "dark"] as const) {
     if (!theme.know || LOUD.includes(theme.name)) continue;
     const touches = theme.touches?.[mode];
-    for (const color of [theme.know[mode], ...(`${touches?.["--know-stops"] ?? ""}${touches?.["--missed-fill"] ?? ""}`.match(/#[0-9a-f]{6}/gi) ?? [])])
+    for (const color of [theme.know[mode], ...(`${touches?.["--second-stops"] ?? ""}${touches?.["--missed-fill"] ?? ""}`.match(/#[0-9a-f]{6}/gi) ?? [])])
       assert.ok(strength(color) <= CALM, `${theme.name}, ${mode}: ${color} is too strong (${strength(color).toFixed(2)}). Soften it, or add the theme to LOUD`);
   }
 });
@@ -91,7 +92,10 @@ test("every theme folder is complete and in the list", () => {
   for (const folder of FOLDERS) {
     const theme = catalogThemes.find(t => slug(t.name) === folder);
     assert.ok(theme, `Add src/themes/${folder} to content/themes.ts, and name the folder after the theme`);
-    assert.ok(theme.know, `${folder} needs a second color`);
+    // The four plain themes are one color on purpose: nothing extra, and no art.
+    const plain = theme.name.startsWith("Default ");
+    assert.equal(Boolean(theme.know), !plain, plain ? `${folder} should stay one color` : `${folder} needs a second color`);
+    if (plain) assert.ok(!theme.art && !theme.touches?.light["--page-glow"], `${folder} should stay plain`);
     const css = `src/themes/${folder}/theme.css`;
     assert.equal(styles.includes(`./${folder}/theme.css`), existsSync(css), `src/themes/themes.css should list ${folder}/theme.css only if that file exists`);
     for (const [, picture] of `${theme.touches?.light["--counter"] ?? ""}${existsSync(css) ? readFileSync(css, "utf8") : ""}`.matchAll(/url\("(\/themes\/[^"?]+)/g))
@@ -109,4 +113,45 @@ test("gold doesn't turn mustard when it is darkened to be read by day", () => {
   const t = themeTokens(["#E3ECFF", "#FFFFFF", "#2350CC", "#FFCB47", "#152C6B", "#FFCB47"], false, {}, "#FFCB47");
   const [r, g] = [1, 3].map(i => parseInt(t.progress.slice(i, i + 2), 16)) as [number, number];
   assert.ok(g < r * 0.65, `the progress bar is ${t.progress}, which should be amber`);
+});
+
+const TRY = Object.keys(LAYOUTS).map(Number) as Layout[];
+test("every palette can be read in every layout, so a theme can switch with one word", () => {
+  const bad: string[] = [];
+  for (const { form } of catalogThemes) for (const layout of TRY) for (const fill of ["flat", "gradient"] as const) for (const mode of ["light", "dark"] as const) {
+    const t = build(form, { layout, fill }), wrong = unreadable(themeTokens(t[mode], mode === "dark", t.change?.[mode], t.know?.[mode]));
+    if (wrong.length) bad.push(`${form.name}, layout ${layout}, ${mode}: ${wrong.join("; ")}`);
+  }
+  assert.deepEqual(bad, []);
+});
+test("words on a gradient or shiny button can be read at both ends", () => {
+  for (const { form } of catalogThemes) for (const layout of TRY) for (const mode of ["light", "dark"] as const) {
+    const t = build(form, { layout, button: "gradient" }), ink = themeTokens(t[mode], mode === "dark", t.change?.[mode], t.know?.[mode])["on-primary"];
+    for (const [shade] of t.touches![mode]["--main-stops"]!.matchAll(/#\w{6}/g)) assert.ok(contrast(ink, shade) >= 4.4, `${form.name}, layout ${layout}, ${mode}: ${ink} on ${shade}`);
+  }
+});
+test("every finish on the menu has a style, and every style is on the menu", () => {
+  const css = readFileSync("src/themes/finishes.css", "utf8"), styled = new Set([...css.matchAll(/\[data-(\w+)="(\w+)"\]/g)].map(m => `${m[1]} ${m[2]}`));
+  const menu = Object.entries(FINISHES).flatMap(([part, choices]) => Object.keys(choices).filter(c => c !== plain(part as keyof Finishes)).map(c => `${part} ${c}`));
+  assert.deepEqual(menu.filter(m => !styled.has(m)), [], "add these to finishes.css");
+  assert.deepEqual([...styled].filter(m => !menu.includes(m)), [], "add these to menu.ts");
+  assert.doesNotMatch(css, /data-theme="|#[0-9a-f]{6}/i, "finishes work for any theme, so they name no theme and no color");
+});
+test("a theme's own style file only draws its picture. Buttons, bars, cards and checkmarks come from the menu", () => {
+  const files = [...readdirSync("app").map(f => `app/${f}`), ...readdirSync("src/themes").map(f => `src/themes/${f}`), ...FOLDERS.flatMap(f => readdirSync(`src/themes/${f}`).map(x => `src/themes/${f}/${x}`))].filter(f => f.endsWith(".css") && !f.endsWith("finishes.css"));
+  const parts = /\.(theme-active|theme-date-selected|bg-brand|bg-success|bg-progress|bg-surface|theme-bar|theme-progress|theme-week|beseder-add|rounded-)/;
+  for (const file of files) for (const [, selector] of readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g))
+    if (/data-theme="/.test(selector!)) assert.doesNotMatch(selector!, parts, `${file}: choose a finish in the theme's form instead. If the one you want isn't on the menu, add it to menu.ts and finishes.css`);
+});
+test("a theme that asks for a picture has it", () => {
+  for (const { name, touches } of catalogThemes) for (const mode of ["light", "dark"] as const) for (const [, picture] of JSON.stringify(touches![mode]).matchAll(/\/themes\/([^"\\]+)/g))
+    assert.ok(existsSync(`public/themes/${picture}`), `${name} needs public/themes/${picture}`);
+});
+test("there is one progress bar, so a theme's bar style shows everywhere", () => {
+  for (const file of (readdirSync("src", { recursive: true }) as string[]).filter(f => f.endsWith(".tsx") && !f.endsWith("ui/progress-bar.tsx")))
+    assert.doesNotMatch(readFileSync(`src/${file}`, "utf8"), /h-full[^"`]*bg-(progress|success)\b[^"`]*"[^>]*width/, `src/${file}: use ProgressBar from components/ui/progress-bar`);
+});
+test("a design tried in the theme lab only keeps what is still on the menu", () => {
+  assert.deepEqual(onMenu({ layout: 4, button: "rind", card: "gone", other: "x" }), { layout: 4, button: "rind" });
+  for (const bad of [null, "x", {}, { layout: 9 }, { button: "toString" }, { layout: "constructor" }]) assert.equal(onMenu(bad), undefined);
 });
