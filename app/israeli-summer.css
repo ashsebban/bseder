@@ -5,8 +5,8 @@ html[data-theme="sababa"][data-appearance="light"] { --summer-ground: #DDBA88; }
 html[data-theme="sababa"][data-appearance="dark"] { --summer-ground: #5E6170; }
 html[data-theme="limonana"][data-appearance="light"] { --summer-ground: #E6E6CF; }
 html[data-theme="limonana"][data-appearance="dark"] { --summer-ground: #2A4A3B; }
-html[data-theme="choco b'sakit"][data-appearance="light"] { --summer-ground: #DCD0BC; }
-html[data-theme="choco b'sakit"][data-appearance="dark"] { --summer-ground: #76665A; }
+html[data-theme="choco b'sakit"][data-appearance="light"] { --summer-ground: #DCCFC5; }
+html[data-theme="choco b'sakit"][data-appearance="dark"] { --summer-ground: #78655D; }
 html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-theme-art="custom"] nav[aria-label="Main navigation"] { border-bottom: 0 !important; box-shadow: none !important; }
 html:is([data-theme="avatiach"],[data-theme="sababa"],[data-theme="limonana"],[data-theme="choco b'sakit"])[data-theme-art="custom"] .beseder-bloom-continuation {
   display: block; height: 14px; margin: 0; pointer-events: none;
