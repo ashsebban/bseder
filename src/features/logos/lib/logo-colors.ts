@@ -6,7 +6,7 @@ import { fromLch, isWarm, lch, mix } from "../../settings/lib/theme-tokens";
 export type ThemeColors = { main: string; second: string; text: string; card: string; dark: boolean };
 export type LogoPalette = Record<`--${string}`, string>;
 
-const GOLD = "#FFC24A", GREEN = "#17B863", FRUIT = "#E62F50", RED = 0.35;
+const GOLD = "#FFC24A", GREEN = "#17B863", FRUIT = "#D81E4A", RED = 0.35;
 const between = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 /** How far apart two hues are, in radians. */
 const apart = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
