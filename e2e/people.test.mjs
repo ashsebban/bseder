@@ -74,7 +74,7 @@ test("a Shabbos guest becomes a chavrusa on the same card", { timeout: 120000 },
   await page.getByRole("button", { name: "Set it up" }).click();
   await page.getByRole("button", { name: /^Sam Gold/ }).click();
   await page.getByRole("link", { name: "Open Sam Gold’s card" }).click();
-  await page.getByText("Chavrusa, Shabbos guest").waitFor();
+  await page.getByRole("button", { name: "Tags: Chavrusa, Shabbos guest" }).waitFor();
   assert.equal((await people(page)).length, 1);
   await call(page, "/api/people", { action: "save", card: card("old", "Sammy", { tags: ["Neighbor"] }) });
   const [c] = (await call(page, "/api/chavrusas")).body.chavrusas;
