@@ -55,7 +55,7 @@
   background: var(--add-picture) center / contain no-repeat; color: rgb(255 255 255); border-radius: 50%; rotate: none; scale: none; width: 4.25rem; height: 4.25rem;
   &:not(:focus-visible) { box-shadow: none; filter: drop-shadow(0 4px 6px rgb(var(--color-shadow) / .3)); }
   &::before, &::after { content: none; }
-  > svg { rotate: none; scale: none; }
+  > svg { rotate: none; scale: none; opacity: var(--add-sign, 1); }
 }
 .theme-sample[data-add="picture"][data-add][data-appearance][data-theme] .beseder-add { width: 3.5rem; height: 3.5rem; }
 

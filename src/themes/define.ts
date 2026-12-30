@@ -41,8 +41,9 @@ export type Form = Finishes & {
   counter?: true;
   /** Two drawings take turns in `counter.svg`, such as grapes and olives. */
   pair?: true;
-  /** `add.svg`: a drawing for the +, for `add: "picture"`. Keep its middle dark enough for a white +. */
-  plus?: true;
+  /** `add.svg`: a drawing for the +, for `add: "picture"`. Keep its middle dark enough for a white +. `"bare"`: the drawing says it by itself, so
+   *  no + goes on it. Never draw a + with flared ends: it looks like a cross. */
+  plus?: true | "bare";
   /** `bar-light.svg` and `bar-dark.svg`, for `bar: "picture"`, in a theme that draws them but uses another bar. */
   ownBar?: true;
   /** `tip.svg`: a little picture at the end of a progress bar. */
@@ -60,7 +61,7 @@ export type Theme = {
   form: Form;
 };
 export type Touches = Partial<Record<(typeof TOUCHES)[number], string>>;
-export const TOUCHES = ["--main-stops", "--second-stops", "--rind", "--rind-pale", "--check-image", "--know-tile", "--know-tile-ink", "--missed-fill", "--page-glow", "--page-blend", "--counter", "--tip", "--bar-picture", "--tick-picture", "--tick-picture-2", "--add-picture", "--page-picture"] as const;
+export const TOUCHES = ["--main-stops", "--second-stops", "--rind", "--rind-pale", "--check-image", "--know-tile", "--know-tile-ink", "--missed-fill", "--page-glow", "--page-blend", "--counter", "--tip", "--bar-picture", "--tick-picture", "--tick-picture-2", "--add-picture", "--add-sign", "--page-picture"] as const;
 export const FINISH_ATTRIBUTES = [...PARTS, "tip", "counter"] as const;
 
 /** `day & night` becomes `day-night`, the name of its folders. */
@@ -132,7 +133,7 @@ export function build(form: Form, tryOut: TryOut = {}): Theme {
       ...(f.page === "glow" && p.glow && { "--page-glow": p.glow }), ...(blend && { "--page-blend": blendImage(blend) }),
       ...(form.counter && { "--counter": picture("counter") }), ...(form.tip && { "--tip": picture("tip") }),
       ...((f.tick === "picture" || f.tick === "both") && { "--tick-picture": picture("tick") }), ...(f.tick === "picture2" && { "--tick-picture": picture("tick-2") }), ...(f.tick === "both" && { "--tick-picture-2": picture("tick-2") }),
-      ...((f.page === "picture" || f.page === "picture2" || f.page === "both") && { "--page-picture": picture({ picture: "page", picture2: "page-2", both: "page-both" }[f.page]) }), ...(f.add === "picture" && { "--add-picture": picture("add") }),
+      ...((f.page === "picture" || f.page === "picture2" || f.page === "both") && { "--page-picture": picture({ picture: "page", picture2: "page-2", both: "page-both" }[f.page]) }), ...(f.add === "picture" && { "--add-picture": picture("add"), ...(form.plus === "bare" && { "--add-sign": "0" }) }),
       ...(f.bar === "picture" && { "--bar-picture": picture(dark ? "bar-dark" : "bar-light") }),
     };
     return { base, second: l.second, change, touches, behind };
