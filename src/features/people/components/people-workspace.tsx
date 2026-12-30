@@ -12,7 +12,7 @@ import { useCalendarPreferences } from "@/features/settings/hooks/use-calendar-p
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { nextPlan } from "@/features/shabbos/lib/coming";
 import { useDirectory } from "../lib/api";
-import { allTags, blank, cardOf, find, membersOf, named, rowTag, tagsOf, whichOne, type Card as Written, type Person } from "../lib/person";
+import { allTags, blank, cardOf, find, membersOf, groupsOf, named, rowTag, unnamed, whichOne, type Card as Written, type Person } from "../lib/person";
 import { isGiven } from "../lib/tags";
 import { Face } from "./face";
 import { PersonForm } from "./person-form";
@@ -65,11 +65,16 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
   const tags = people ? allTags(people) : [], ownTags = [...new Set(people?.flatMap(p => p.tags))].sort();
 
   async function remove(p: Person) {
-    const family = families.find(f => f.id === p.family), members = family ? membersOf(people!, family).map(({ id, name }) => ({ id, name })) : [];
+    const family = families.find(f => f.id === p.family), kids = family ? unnamed(family, membersOf(people!, family).length) : 0;
+    // Everyone who is something to them, or lives with them.
+    const ties = people!.filter(o => o.id !== p.id && (p.relations.some(r => r.id === o.id) || (family && o.family === p.family))).map(o => ({ who: { id: o.id, name: o.name }, gender: o.gender, kind: p.relations.find(r => r.id === o.id)?.kind ?? null, together: !!family && o.family === p.family }));
     if (!await change({ action: "remove", id: p.id })) return false;
     go({}, true);
     if (!p.learning.length && !p.shares) offerUndo(p.name, async () => {
-      if (await change({ action: "save", card: cardOf(p) }) && family) await change({ action: "family", family, members });
+      if (!await change({ action: "save", card: cardOf(p) })) return;
+      if (p.toYou) await change({ action: "relate", who: { id: p.id, name: p.name }, kind: p.toYou, gender: p.gender, together: false });
+      for (const tie of ties) await change({ action: "relate", of: p.id, ...tie });
+      if (kids) await change({ action: "kids", id: p.id, count: kids });
     });
     return true;
   }
@@ -78,7 +83,7 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
   if (person && plan) return <PersonView key={person.id} person={person} directory={directory} plan={plan} onEdit={() => go({ who: person.id, meal: place.meal, edit: true })} onOpen={id => go({ who: id })}
     back={place.meal ? { label: "Back to the meal", href: `/shabbos?show=meals&meal=${place.meal}` } : { label: "Back to people", onClick: () => go({}) }} />;
 
-  const shown = people ? find(people, families, words).filter(p => !tag || tagsOf(p).includes(tag)) : [];
+  const shown = people ? find(people, words).filter(p => !tag || groupsOf(p).includes(tag)) : [];
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
       <PageHeader title="People">{!!people?.length && <Button size="sm" variant="secondary" className="gap-1" onClick={() => setAdding(true)}><Plus className="h-4 w-4" aria-hidden="true" />New</Button>}</PageHeader>
@@ -115,9 +120,9 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
 function TagPeople({ tag, people, onSet, onNew, onClose }: { tag: string; people: readonly Person[]; onSet: (ids: string[], on: boolean) => Promise<boolean>; onNew: (name: string) => void; onClose: () => void }) {
   const [tapped, setTapped] = useState<ReadonlyMap<string, boolean>>(new Map());
   const isOn = (id: string) => tapped.get(id) ?? !!people.find(p => p.id === id)?.tags.includes(tag), count = people.filter(p => isOn(p.id)).length;
-  const mark = (ids: string[], on: boolean) => setTapped(now => new Map([...now, ...ids.map((id): [string, boolean] => [id, on])]));
+  const mark = (id: string, on: boolean) => setTapped(now => new Map([...now, [id, on]]));
   return <PeoplePicker title={`Who gets “${tag}”?`} people={people} onClose={onClose} onNew={onNew}
-    several={{ isOn, done: count ? `Done, ${count} ${count === 1 ? "person" : "people"}` : "Done", onSet: async (picked, on) => { const ids = picked.map(p => p.id); mark(ids, on); if (!await onSet(ids, on)) mark(ids, !on); } }} />;
+    several={{ isOn, done: count ? `Done, ${count} ${count === 1 ? "person" : "people"}` : "Done", onSet: async (p, on) => { mark(p.id, on); if (!await onSet([p.id], on)) mark(p.id, !on); } }} />;
 }
 
 function NewPerson({ people, usedTags, onSave, onOpen, onClose }: { people: readonly Person[]; usedTags: string[]; onSave: (card: Written) => Promise<boolean>; onOpen: (id: string) => void; onClose: () => void }) {

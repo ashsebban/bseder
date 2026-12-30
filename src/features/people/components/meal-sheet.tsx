@@ -9,7 +9,7 @@ import { SegmentedTabs } from "@/components/ui/tabs";
 import { ResponsiveDialog } from "@/components/ui/responsive-dialog";
 import { changePlan } from "@/features/cookbook/lib/api";
 import { headcount, mealIn, theirs, withMeal, type Meal } from "@/features/shabbos/lib/plan";
-import { invite, type Person } from "../lib/person";
+import { setParty, type Person } from "../lib/person";
 import { PersonRow, Tick } from "./person-row";
 import { Stepper } from "./stepper";
 
@@ -31,7 +31,7 @@ export function MealSheet({ host, people: everyone, more = 0, date, meals, onClo
       await changePlan(date, plan => {
         const now = mealIn(plan, mealId);
         if (isOut && host) { total = 1; return withMeal(plan, { ...now, host: { id: host.id, name: host.name } }); }
-        const guests = invite(now.guests, picked, others);
+        const guests = setParty(now.guests, host ? everyone : picked, coming, host ? others : others || null);
         total = guests.length > 60 ? 0 : headcount(guests);
         return total ? withMeal(plan, { ...now, host: undefined, guests }) : plan;
       });

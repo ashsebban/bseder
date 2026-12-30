@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { allTags, blank, cardSchema, comingText, directory, find, givenTags, visitNote, invite, named, rowTag, savedSchema, tagsOf, whichOne, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
+import { allTags, blank, cardSchema, comingText, directory, find, givenTags, groupsOf, named, partyOf, rowTag, savedSchema, setParty, splitHome, tagsOf, visitNote, whichOne, unnamed, type Person, type Saved } from "../src/features/people/lib/person";
+import { backOf, choices, householdName, isRelative, isTogether, wordFor, type Kind } from "../src/features/people/lib/relations";
 import { GIVEN_TAGS, isGiven, ownTags, spelled, TAG_IDEAS } from "../src/features/people/lib/tags";
 import { addPlan, changedIds, mergePlans } from "../src/features/shabbos/lib/merge-plan";
 import { headcount, mealsFor, planSchema, theirs } from "../src/features/shabbos/lib/plan";
@@ -25,7 +26,7 @@ test("what is written about someone cannot enter a shared plan, only their name 
 
 test("guest details saved before People still open", () => {
   const { tags: _tags, ...old } = blank("g", "Rivky");
-  assert.deepEqual(savedSchema.parse(old), { ...old, tags: [], family: "", chavrusas: [], also: [], removed: "" });
+  assert.deepEqual(savedSchema.parse(old), { ...old, tags: [], family: "", relations: [], toYou: "", gender: "", chavrusas: [], also: [], removed: "" });
 });
 
 test("chavrusas and guests are in People without being added", () => {
@@ -120,17 +121,45 @@ test("tags are counted, the app's own first, and searching looks everywhere", ()
   const people = list({ cards: [saved("a", "Sam", { tags: ["Neighbor"], notes: "Likes herring", family: "f" }), saved("b", "Avi", { tags: ["Friend"], visited: "2026-12-01" })] });
   assert.deepEqual(allTags(people).map(t => t.tag), ["Guest", "Friend", "Neighbor"]);
   assert.deepEqual(tagsOf(people[0]!), ["Friend", "Guest"], "how you know them says more than one visit");
-  const families = [{ id: "f", name: "Gold family", size: 4 }];
-  assert.deepEqual(["herring", "gold", "neigh sam", "nobody"].map(w => names(find(people, families, w))), [["Sam"], ["Sam"], ["Sam"], []]);
+  assert.deepEqual(["herring", "neigh sam", "nobody"].map(w => names(find(people, w))), [["Sam"], ["Sam"], []]);
 });
 
-test("a family of five is five, and a new card takes a place already counted", () => {
-  const family = { id: "f", name: "Doe family", size: 5 };
+test("inviting a family brings who lives with them, and never a brother", () => {
+  const family = { id: "f", name: "Asher Gold", size: 5 };
   assert.deepEqual([unnamed(family, 1), unnamed(family, 2), unnamed(family, 6)], [4, 3, 0]);
-  const [jane, john] = list({ cards: [saved("j", "John", { family: "f" }), saved("w", "Jane", { family: "f" })] });
-  const guests = invite([{ id: "x", name: "Sam" }], [john!, jane!], unnamed(family, 2));
-  assert.deepEqual([guests.length, headcount(guests)], [3, 6]);
-  assert.equal(headcount(invite(guests, [john!, jane!], 3)), 6, "adding them again changes nothing");
+  const cards = [saved("a", "Asher Gold", { family: "f", gender: "m", relations: [{ id: "s", kind: "spouse" }, { id: "b", kind: "sibling" }, { id: "gone", kind: "cousin" }] }),
+    saved("s", "Sarah Gold", { family: "f", gender: "f", relations: [{ id: "a", kind: "spouse" }] }), saved("b", "Aaron Gold", { gender: "m", relations: [{ id: "a", kind: "sibling" }] })];
+  const people = list({ cards }), home = people.filter(p => p.family), asher = people.find(p => p.id === "a")!;
+  assert.deepEqual(asher.relations.map(r => r.id), ["s", "b"], "someone who isn't here any more isn't a relative");
+  assert.deepEqual(names(splitHome([...home, { ...home[0]!, id: "m", name: "Moshe", relations: [{ id: "a", kind: "parent" }] }]).adults), ["Asher Gold", "Sarah Gold"]);
+  const sam = { id: "x", name: "Sam" }, all = setParty([sam], home, new Set(["a", "s"]), 3);
+  assert.deepEqual([names(home), all.length, headcount(all), all.some(g => g.id === "b")], [["Asher Gold", "Sarah Gold"], 3, 6, false]);
+  assert.deepEqual(setParty(all, home, new Set(["a", "s"]), 3), all, "adding them again changes nothing");
+  assert.deepEqual([[...partyOf(all, home).chosen].sort(), partyOf(all, home).kids], [["a", "s"], 3]);
+  const onlyHim = setParty(all, home, new Set(["a"]), 0);
+  assert.deepEqual(onlyHim, [sam, { id: "a", name: "Asher Gold" }], "just him, in the same place on the list");
+  assert.deepEqual(setParty(all, home, new Set(), 0), [sam]);
+  assert.equal(headcount(setParty([{ id: "b", name: "Aaron", others: 2 }], [people.find(p => p.id === "b")!], new Set(["b"]), null)), 3, "how many come with him is left alone");
+});
+
+test("a relation reads right from both sides", () => {
+  assert.deepEqual([backOf("child"), backOf("sibling"), backOf("uncle"), backOf("grandchild")], ["parent", "sibling", "nephew", "grandparent"]);
+  for (const kind of ["spouse", "child", "parent", "sibling", "grandparent", "grandchild", "uncle", "nephew", "cousin", "inlaw"] as Kind[]) assert.equal(backOf(backOf(kind)), kind);
+  assert.deepEqual([wordFor("sibling", "m"), wordFor("sibling", "f"), wordFor("sibling", "")], ["Brother", "Sister", "Sibling"]);
+  assert.deepEqual((["spouse", "child", "sibling", "parent"] as Kind[]).map(isTogether), [true, true, false, false]);
+  const words = (of: Parameters<typeof choices>[0]) => choices(of).first.map(c => c.word);
+  assert.deepEqual(words({ gender: "", other: "m" }), ["Wife", "Son", "Daughter", "Father", "Mother", "Brother", "Sister"]);
+  assert.deepEqual(words({ gender: "m", other: "f", isMarried: true }), ["Son", "Father", "Brother"], "nobody is offered a second husband");
+});
+
+test("a household is called what people call it", () => {
+  assert.deepEqual([householdName(["Asher Gold", "Sarah Gold"], 0), householdName(["Asher Gold", "Sarah Stein"], 0), householdName(["Asher Gold"], 3), householdName(["Asher Gold"], 1)],
+    ["Asher and Sarah Gold", "Asher Gold and Sarah Stein", "Asher Gold and 3 kids", "Asher Gold and 1 kid"]);
+});
+
+test("my brother is tagged Brother, and is found under Family", () => {
+  const [aaron] = list({ cards: [saved("b", "Aaron", { toYou: "sibling", gender: "m", tags: ["Family", "Neighbor"] })] });
+  assert.deepEqual([rowTag(aaron!), tagsOf(aaron!), groupsOf(aaron!), isRelative("Brother"), isRelative("Friend")], ["Brother", ["Brother", "Neighbor"], ["Family", "Neighbor"], true, false]);
 });
 
 test("a later Shabbos says which", () => {

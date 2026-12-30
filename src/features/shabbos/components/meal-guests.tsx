@@ -7,7 +7,7 @@ import { Face } from "@/features/people/components/face";
 import { PeoplePicker } from "@/features/people/components/people-picker";
 import { Stepper } from "@/features/people/components/stepper";
 import { useDirectory } from "@/features/people/lib/api";
-import { blank, visitNote, invite, personFor } from "@/features/people/lib/person";
+import { blank, partyOf, personFor, setParty, stranger, visitNote } from "@/features/people/lib/person";
 import { headcount, type Invited } from "../lib/plan";
 
 interface Props { mealId: string; guests: Invited[]; fresh: ReadonlySet<string>; onChange: (guests: Invited[]) => void; /** They are eating at someone's house instead. */ onHost: (host: { id: string; name: string }) => void; onRemove: (id: string) => void }
@@ -24,10 +24,9 @@ export function MealGuests({ mealId, guests, fresh, onChange, onHost, onRemove }
   const [problem, setProblem] = useState("");
   const personOf = (id: string) => personFor(people ?? [], id);
   const open = guests.find(g => g.id === openId), about = open && personOf(open.id);
-  const isComing = (id: string) => guests.some(g => g.id === id || personOf(g.id)?.id === id);
   const total = headcount(guests);
   // Someone typed a moment ago isn't in People until the plan is saved. They still belong in the list.
-  const everyone = people && [...people, ...guests.filter(g => !personOf(g.id)).map(g => ({ ...blank(g.id, g.name), family: "", also: [], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" }))];
+  const everyone = people && [...people, ...guests.filter(g => !personOf(g.id)).map(g => stranger(g.id, g.name))];
   const close = () => { setOpenId(null); setProblem(""); };
   /** The first visit to a card for a name typed just now makes the card. */
   async function openCard() {
@@ -51,11 +50,7 @@ export function MealGuests({ mealId, guests, fresh, onChange, onHost, onRemove }
       </div>
       {isPicking && <PeoplePicker title="Who’s coming?" people={everyone} families={families} failed={failed} onRetry={load} onClose={() => setPicking(false)}
         onNew={name => { if (guests.length < MOST) onChange([...guests, { id: crypto.randomUUID(), name }]); }}
-        several={{ isMeal: true, isOn: isComing, done: total ? `Done, ${total} ${total === 1 ? "guest" : "guests"}` : "Done", onSet: (picked, on, others) => {
-          if (!on) return onChange(guests.filter(g => !picked.some(p => p.id === g.id || p.also.includes(g.id))));
-          const next = invite(guests, picked, others);
-          if (next.length <= MOST) onChange(next);
-        } }} />}
+        party={{ done: total ? `Done, ${total} ${total === 1 ? "guest" : "guests"}` : "Done", of: household => partyOf(guests, household), onSet: (household, chosen, kids) => { const next = setParty(guests, household, chosen, kids); if (next.length <= MOST) onChange(next); } }} />}
       {isGoing && <PeoplePicker title="Where are you eating?" people={people} failed={failed} onRetry={load} isHosts onClose={() => setGoing(false)} onPick={p => onHost({ id: p.id, name: p.name })} onNew={name => onHost({ id: crypto.randomUUID(), name })} />}
       {open && <ResponsiveDialog open title={open.name} onClose={close}>
         <div className="space-y-5">

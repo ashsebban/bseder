@@ -42,14 +42,16 @@ test("a chavrusa comes for Shabbos with his wife and three kids", { timeout: 120
   await page.getByLabel("Allergies", { exact: true }).fill("Sesame");
   await page.getByRole("button", { name: "Neighbor", exact: true }).click();
   await page.getByRole("button", { name: "Save", exact: true }).first().click();
-  await page.getByRole("button", { name: /^Family/ }).click();
+  await page.getByRole("button", { name: "Add family" }).click();
   for (let i = 0; i < 3; i += 1) await page.getByRole("button", { name: "One more" }).click();
-  await page.getByRole("button", { name: "Add someone" }).click();
+  await page.getByRole("button", { name: "Add someone by name" }).click();
   await page.getByLabel("Search people").fill("Jane Doe");
   await page.getByRole("button", { name: /^Add Jane Doe/ }).click();
-  await page.getByText("3 without a name here, such as children").waitFor();
-  await page.getByRole("button", { name: "Save family" }).click();
-  await page.getByRole("button", { name: /^Family Doe family/ }).waitFor();
+  await page.getByRole("button", { name: "Wife", exact: true }).click();
+  await page.getByText("Inviting John brings Jane too").waitFor();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("region", { name: "They come together" }).getByText("Jane Doe").waitFor();
+  await page.getByRole("region", { name: "They come together" }).getByText("3 kids").waitFor();
   await page.getByRole("button", { name: "Plan a Shabbos meal" }).click();
   await page.getByRole("button", { name: "Add 5 people" }).click();
   await page.getByText(/That makes 5 guests/).waitFor();
@@ -171,16 +173,65 @@ test("removing someone clears what was written, old meals don't bring them back,
   const { page, user } = await signedIn("Asher");
   await db.shabbosPlan.create({ data: { userId: user.id, endsOn: "2026-12-05", data: { meals: [{ id: "night-0", guests: [{ id: "old", name: "Sam Gold" }], dishes: [] }], shopping: [] } } });
   await call(page, "/api/people", { action: "save", card: card("old", "Sam Gold", { notes: "Private words" }) });
-  await call(page, "/api/people", { action: "family", family: { id: "f", name: "Gold family", size: 4 }, members: [{ id: "old", name: "Sam Gold" }] });
+  await call(page, "/api/people", { action: "relate", of: "old", who: { id: "w", name: "Shira Gold" }, kind: "spouse", gender: "f", together: true });
+  await call(page, "/api/people", { action: "kids", id: "old", count: 2 });
   await page.goto(BASE + "/people?who=old&edit=1");
   await page.getByRole("button", { name: "Remove from People" }).click();
   await page.getByRole("button", { name: "Yes, remove" }).click();
-  await page.getByText("Everyone in your life, in one place").waitFor();
+  await page.getByRole("button", { name: "Shira Gold" }).waitFor();
   assert.equal(JSON.stringify(await db.person.findMany({ where: { userId: user.id } })).includes("Private words"), false);
-  assert.equal(await db.family.count({ where: { userId: user.id } }), 0);
+  const [shiraAlone, ...others] = await people(page);
+  assert.deepEqual([others.length, shiraAlone.relations, (await db.family.findFirstOrThrow({ where: { userId: user.id } })).size], [0, [], 3], "she and the two kids are still a family");
   await page.getByRole("button", { name: "Undo" }).click();
   await page.getByRole("button", { name: /^Sam Gold/ }).waitFor();
-  assert.equal((await people(page))[0].notes, "Private words");
+  for (let i = 0; i < 40 && !(await db.family.findFirst({ where: { userId: user.id, size: 4 } })); i += 1) await page.waitForTimeout(250);
+  const back = (await call(page, "/api/people")).body, sam = back.people.find(p => p.id === "old"), shira = back.people.find(p => p.id === "w");
+  assert.deepEqual([sam.notes, sam.relations, shira.relations, shira.family === sam.family, back.families[0].size], ["Private words", [{ id: "w", kind: "spouse" }], [{ id: "old", kind: "spouse" }], true, 4]);
+});
+
+test("a brother with a wife and three kids: inviting his family isn't inviting his brother", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn("Asher");
+  for (const [id, name] of [["a", "Aaron Gold"], ["b", "Benny Gold"]]) await call(page, "/api/people", { action: "save", card: card(id, name) });
+  await page.goto(BASE + "/people?who=a");
+  await page.getByRole("button", { name: "To you Add" }).click();
+  await page.getByRole("button", { name: "Brother", exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("button", { name: "Tags: Brother" }).waitFor();
+  await page.getByRole("button", { name: "Add family" }).click();
+  await page.getByRole("button", { name: "Add someone by name" }).click();
+  await page.getByRole("button", { name: "Benny Gold" }).click();
+  await page.getByRole("button", { name: "Brother", exact: true }).click();
+  await page.getByText("Benny is only invited by name").waitFor();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await page.getByRole("region", { name: "Related, invited separately" }).getByText("Benny Gold").waitFor();
+  const relate = (of, id, name, kind, gender, together) => call(page, "/api/people", { action: "relate", of, who: { id, name }, kind, gender, together });
+  assert.equal((await call(page, "/api/people", { action: "kids", id: "a", count: 3 })).body.families[0].size, 4);
+  assert.equal((await relate("a", "s", "Sarah Gold", "spouse", "f", true)).body.families[0].size, 5);
+  const { body } = await relate("a", "m", "Moshe Gold", "child", "m", true);
+  assert.equal(body.families[0].size, 5, "a child with a name was one of the three");
+  assert.deepEqual(body.people.find(p => p.id === "b").relations, [{ id: "a", kind: "sibling" }], "it reads right from his card too");
+  assert.equal((await relate("a", "x", "Someone", "spouse", "f", true)).status, 409);
+  assert.equal((await relate("nobody", "x", "Someone", "cousin", "", false)).status, 404);
+
+  await page.goto(BASE + "/shabbos?show=meals");
+  await page.getByRole("button", { name: "Add guests" }).click();
+  const family = page.getByRole("button", { name: /^Aaron and Sarah Gold 3 kids/ });
+  await family.click();
+  await page.getByRole("button", { name: "Done, 5 guests" }).waitFor();
+  await page.getByRole("button", { name: "Benny Gold", pressed: false }).waitFor();
+  const coming = page.getByRole("group", { name: /^Who is coming from Aaron/ });
+  for (const name of ["Sarah", "Moshe", "2 more kids"]) await coming.getByRole("button", { name }).click();
+  await page.getByRole("button", { name: "Done, 1 guest" }).waitFor();
+  await page.getByRole("button", { name: "Benny Gold" }).click();
+  await page.getByRole("button", { name: "Done, 2 guests" }).click();
+  await page.getByRole("button", { name: /^Friday night 2 guests/ }).waitFor();
+  let guests = [];
+  for (let i = 0; i < 40 && guests.length < 2; i += 1) { await page.waitForTimeout(250); guests = (await db.shabbosPlan.findFirst({ where: { userId: user.id } }))?.data.meals?.[0]?.guests ?? []; }
+  assert.deepEqual(guests, [{ id: "a", name: "Aaron Gold" }, { id: "b", name: "Benny Gold" }], "two brothers, and nothing about family in the plan");
+
+  // Taken off his card, they are nothing to each other on hers either.
+  const after = (await relate("a", "s", "Sarah Gold", null, "", false)).body;
+  assert.deepEqual([after.people.find(p => p.id === "s").relations, after.people.find(p => p.id === "s").family, after.families[0].size], [[], "", 4]);
 });
 
 test("what you write is yours alone, even from the person it's about and from whoever shares your plan", { timeout: 120000 }, async () => {

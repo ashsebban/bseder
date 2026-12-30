@@ -59,8 +59,9 @@ export function PersonForm({ person, usedTags, onSave, onRemove, onClose }: Prop
       <Box className="space-y-4 p-4">
         <Label text="Allergies"><textarea rows={2} className={field} maxLength={500} placeholder="Such as nuts or sesame" value={card.allergies} onChange={e => set({ allergies: e.target.value })} /></Label>
         <Label text="Notes"><textarea rows={3} className={field} maxLength={2000} placeholder="Foods they like, how you met" value={card.notes} onChange={e => set({ notes: e.target.value })} /></Label>
-        <Label text="Relationship status"><Select wrapperClassName="mt-1" value={card.status} onChange={e => set({ status: e.target.value as Card["status"] })}>{STATUSES.map(s => <option key={s} value={s}>{s || "Not specified"}</option>)}</Select></Label>
-        <Label text="How they’re connected"><input className={field} maxLength={300} placeholder="Such as Rivky’s cousin" value={card.relationships} onChange={e => set({ relationships: e.target.value })} /></Label>
+        {/* From before families: shown only where something was written. */}
+        {person.status && <Label text="Relationship status"><Select wrapperClassName="mt-1" value={card.status} onChange={e => set({ status: e.target.value as Card["status"] })}>{STATUSES.map(s => <option key={s} value={s}>{s || "Not specified"}</option>)}</Select></Label>}
+        {person.relationships && <Label text="How they’re connected"><input className={field} maxLength={300} placeholder="Such as Rivky’s cousin" value={card.relationships} onChange={e => set({ relationships: e.target.value })} /></Label>}
         <Label text="Last visit"><input type="date" className={field} max={todayIso()} value={card.visited} onChange={e => set({ visited: e.target.value })} /></Label>
         <p className="flex items-start gap-2 text-sm text-text-muted"><Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />Only you see any of this. They don’t, and neither does anyone you share a plan with.</p>
       </Box>

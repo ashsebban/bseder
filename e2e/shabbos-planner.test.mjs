@@ -55,7 +55,6 @@ test("a woman plans a meal, finds it after a reload, and copies the last menu", 
   await page.getByRole("button", { name: "Open Rivky’s card" }).click();
   await page.getByRole("button", { name: "Edit Rivky" }).click();
   await page.getByLabel("Allergies", { exact: true }).fill("Peanuts");
-  await page.getByLabel("Relationship status").selectOption("Married");
   await page.getByRole("button", { name: "Save", exact: true }).first().click();
   await page.getByText("Peanuts").waitFor();
   await page.getByRole("link", { name: "Back to the meal" }).click();
