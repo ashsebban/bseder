@@ -105,15 +105,15 @@ def matza(s, cx, cy, r, turn, seed, night, broken=False):
     holes = "".join(f"M{n(cx + x)} {n(cy + y)}h.01" for y in [i * gap - r for i in range(18)] for x in [i * gap * .8 - r + (gap * .4 if round(y / gap) % 2 else 0) for i in range(23)])
     s.add(f'<path transform="rotate({n(math.degrees(turn))} {cx} {cy})" d="{holes}" stroke="{brown}" stroke-width="{n(r * .022)}" stroke-linecap="round" opacity=".55"/>')
     spots, tries = [], 0
-    while len(spots) < 13 and tries < 400:  # bubbles, apart from each other: pale and raised, and charred on top
+    while len(spots) < 24 and tries < 600:  # bubbles, apart from each other: pale and raised, and charred on top
         tries += 1
-        a, k, w = q.random() * 6.28, math.sqrt(q.random()) * .84, r * (.05 + q.random() ** 1.6 * .13)
+        a, k, w = q.random() * 6.28, math.sqrt(q.random()) * .84, r * (.028 + q.random() ** 1.9 * .085)
         x, y = cx + math.cos(a) * r * k, cy + math.sin(a) * r * k
         if all(math.hypot(x - u, y - v) > (w + z) * 1.35 for u, v, z in spots): spots.append((x, y, w))
     for x, y, w in spots:
         h, t = w * (.62 + q.random() * .3), q.random() * 80 - 40
-        s.add(f'<g transform="translate({n(x)} {n(y)}) rotate({n(t)})"><ellipse cx="{n(-w * .2)}" cy="{n(h * .3)}" rx="{n(w)}" ry="{n(h)}" fill="{flat}"/><ellipse rx="{n(w * .95)}" ry="{n(h * .86)}" fill="{brown}" opacity=".5"/>'
-              f'<path d="M{n(-w * .8)} {n(-h * .1)}Q{n(-w * .3)} {n(-h * 1.1)} {n(w * .5)} {n(-h * .7)}Q{n(w * 1.02)} {n(-h * .3)} {n(w * .8)} {n(h * .2)}Q{n(w * .2)} {n(-h * .4)} {n(-w * .8)} {n(-h * .1)}Z" fill="{char if w > r * .08 else brown}" opacity=".62"/></g>')
+        s.add(f'<g transform="translate({n(x)} {n(y)}) rotate({n(t)})"><ellipse cx="{n(-w * .2)}" cy="{n(h * .3)}" rx="{n(w)}" ry="{n(h)}" fill="{flat}"/><ellipse rx="{n(w * .95)}" ry="{n(h * .86)}" fill="{brown}" opacity=".4"/>'
+              f'<path d="M{n(-w * .8)} {n(-h * .1)}Q{n(-w * .3)} {n(-h * 1.1)} {n(w * .5)} {n(-h * .7)}Q{n(w * 1.02)} {n(-h * .3)} {n(w * .8)} {n(h * .2)}Q{n(w * .2)} {n(-h * .4)} {n(-w * .8)} {n(-h * .1)}Z" fill="{char if w > r * .06 else brown}" opacity=".5"/></g>')
     s.add("</g>")
 
 
