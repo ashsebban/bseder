@@ -2,6 +2,8 @@
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { BE_SEDER, BIG_BE, CHECKS, SUNSET_BET, TABLETS, TILE, TRIANGLES } from "../content/shapes";
 import { LOGOS, type LogoId } from "../lib/logo-choice";
+import type { LogoPalette } from "../lib/logo-colors";
+import { useLogoPalette } from "../lib/use-logo-palette";
 
 type Two = readonly [string, string];
 /** Light always comes from above, so every color goes from its lighter shade at the top to its darker one. */
@@ -23,7 +25,7 @@ function Rimon({ id }: { id: string }) {
       <radialGradient id={`${id}-shine`} cx=".32" cy=".2" r=".7"><stop stopColor="#fff" stopOpacity=".28" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
     </defs>
     <g transform="translate(100 106) scale(.95) translate(-100 -104)"><g className="logo-rise">
-      <Shadow d={CROWN + FRUIT} id={id} color="#8A2A00" opacity={0.4} />
+      <Shadow d={CROWN + FRUIT} id={id} color="var(--shade)" opacity={0.4} />
       <path d={CROWN} fill={`url(#${id}-crown)`} /><path d={FRUIT} fill={`url(#${id}-skin)`} /><path d={FRUIT} fill={`url(#${id}-shine)`} />
       <path d="M33 112C36 94 47 80 63 73" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="8.5" strokeLinecap="round" />
       <circle cx="69" cy="106" r="21" fill="#fff" /><circle cx="73" cy="107" r="12.8" fill={ink} /><circle cx="77.5" cy="102" r="4.4" fill="#fff" />
@@ -37,20 +39,19 @@ const BeSeder = ({ id }: { id: string }) => <Pieces id={id} shape={BE_SEDER} lig
 const BigBe = ({ id }: { id: string }) => <Pieces id={id} shape={BIG_BE} light={{ x: 77, y: 115, r: 9.6 }} whole />;
 /** BE, SEDER, and the side that makes them a bet. `whole`: the side is the same white as the words. */
 function Pieces({ id, shape, light, whole }: { id: string; shape: typeof BE_SEDER; light: { x: number; y: number; r: number }; whole?: boolean }) {
-  // These colors have a night version, in logos.css.
   const c = (name: string): Two => [`var(--${name}-1)`, `var(--${name}-2)`];
   const all = shape.side + shape.top + shape.bottom;
   const card = (d: string, gaps: string) => <>
-    {!whole && <g clipPath={`url(#${id}-side-only)`}><Shadow d={d} id={id} color="#0A1670" opacity={0.42} down={1.4} /></g>}
+    {!whole && <g clipPath={`url(#${id}-side-only)`}><Shadow d={d} id={id} color="var(--shade)" opacity={0.42} down={1.4} /></g>}
     <path d={d} fill={`url(#${id}-card)`} /><path d={gaps} fill={`url(#${id}-gap)`} />
   </>;
   return <>
     <defs>
-      <Shade id={`${id}-card`} colors={c("card")} /><Shade id={`${id}-gap`} colors={c("gap")} /><Shade id={`${id}-side`} colors={c(whole ? "card" : "side")} /><Shade id={`${id}-light`} colors={["#FFD06A", "#FFB02E"]} from={light.y - light.r} to={light.y + light.r} />
-      <radialGradient id={`${id}-glow`}><stop stopColor="#FFD06A" stopOpacity=".5" /><stop offset="1" stopColor="#FFD06A" stopOpacity="0" /></radialGradient>
+      <Shade id={`${id}-card`} colors={c("card")} /><Shade id={`${id}-gap`} colors={c("gap")} /><Shade id={`${id}-side`} colors={c(whole ? "card" : "side")} /><Shade id={`${id}-light`} colors={c("light")} from={light.y - light.r} to={light.y + light.r} />
+      <radialGradient id={`${id}-glow`}><stop stopColor="var(--light-1)" stopOpacity=".5" /><stop offset="1" stopColor="var(--light-1)" stopOpacity="0" /></radialGradient>
       <clipPath id={`${id}-side-only`}><path d={shape.side} /></clipPath>
     </defs>
-    <g className="logo-late" style={wait(900)}><Shadow d={all} id={id} color="#070F5C" opacity={0.34} /></g>
+    <g className="logo-late" style={wait(900)}><Shadow d={all} id={id} color="var(--shade)" opacity={0.34} /></g>
     <g className="logo-from-right" style={wait(620)}><path d={shape.side} fill={`url(#${id}-side)`} /></g>
     <g className="logo-from-left" style={wait(120)}>{card(shape.top, shape.topGaps)}</g>
     <g className="logo-from-left" style={wait(300)}>{card(shape.bottom, shape.bottomGaps)}</g>
@@ -60,30 +61,29 @@ function Pieces({ id, shape, light, whole }: { id: string; shape: typeof BE_SEDE
 function SixChecks({ id }: { id: string }) {
   const last = 3, order = [0, 1, 2, 4, 5];
   return <>
-    <defs><Shade id={`${id}-check`} colors={["var(--check-1)", "var(--check-2)"]} from={15} to={185} /><Shade id={`${id}-green`} colors={["#3BDB7E", "#0FA958"]} from={118} to={186} /></defs>
-    {order.map((n, i) => <g key={n} className="logo-pop" style={wait(100 + i * 130)}><Shadow d={CHECKS[n]} id={id} color="#0B1A40" opacity={0.26} down={2.4} /><path d={CHECKS[n]} fill={`url(#${id}-check)`} /></g>)}
-    <g className="logo-pop" style={wait(900)}><Shadow d={CHECKS[last]} id={id} color="#0FA958" opacity={0.5} down={3} /><path d={CHECKS[last]} fill={`url(#${id}-green)`} /></g>
+    <defs><Shade id={`${id}-check`} colors={["var(--check-1)", "var(--check-2)"]} from={15} to={185} /><Shade id={`${id}-green`} colors={["var(--last-1)", "var(--last-2)"]} from={118} to={186} /></defs>
+    {order.map((n, i) => <g key={n} className="logo-pop" style={wait(100 + i * 130)}><Shadow d={CHECKS[n]} id={id} color="var(--shade)" opacity={0.26} down={2.4} /><path d={CHECKS[n]} fill={`url(#${id}-check)`} /></g>)}
+    <g className="logo-pop" style={wait(900)}><Shadow d={CHECKS[last]} id={id} color="var(--last-2)" opacity={0.5} down={3} /><path d={CHECKS[last]} fill={`url(#${id}-green)`} /></g>
   </>;
 }
-const BRIGHT: Two[] = [["#7FE0FF", "#36B7F5"], ["#FF9C86", "#FF6547"], ["#7FF3CC", "#2BD69D"], ["#FFE27A", "#FFB931"], ["#FFFFFF", "#DCD2FF"], ["#FFFFFF", "#DCD2FF"]];
 function CleanUp({ id }: { id: string }) {
   return <>
-    <defs>{TRIANGLES.map((t, i) => <Shade key={i} id={`${id}-${i}`} colors={BRIGHT[t.color]} from={t.y - 13} to={t.y + 13} />)}</defs>
+    <defs>{TRIANGLES.map((t, i) => <Shade key={i} id={`${id}-${i}`} colors={[`var(--tri-${Math.min(t.color, 4)}-1)`, `var(--tri-${Math.min(t.color, 4)}-2)`]} from={t.y - 13} to={t.y + 13} />)}</defs>
     {TRIANGLES.map((t, i) => {
       // They start in a mess, each thrown out from the middle and turned, and are put in their places one by one.
       const far = t.loose ? 0.5 : 1.1, mess = { "--x": `${Math.round((t.x - 100) * far + ((i * 37) % 40) - 20)}px`, "--y": `${Math.round((t.y - 100) * far + ((i * 53) % 44) - 22)}px`, "--turn": `${((i * 83) % 260) - 130}deg`, ...wait(200 + i * 55) } as CSSProperties;
-      return <g key={i} className="logo-tidy" style={mess}><Shadow d={t.d} id={id} color="#17045E" opacity={t.loose ? 0.55 : 0.35} down={t.loose ? 6 : 1.8} /><path d={t.d} fill={`url(#${id}-${i})`} /></g>;
+      return <g key={i} className="logo-tidy" style={mess}><Shadow d={t.d} id={id} color="var(--shade)" opacity={t.loose ? 0.55 : 0.35} down={t.loose ? 6 : 1.8} /><path d={t.d} fill={`url(#${id}-${i})`} /></g>;
     })}
   </>;
 }
 function Sunset({ id }: { id: string }) {
   return <>
     <defs>
-      <linearGradient id={`${id}-sky`} x1="0" y1="22" x2="0" y2="178" gradientUnits="userSpaceOnUse"><stop stopColor="#FFD27A" /><stop offset=".3" stopColor="#FF9A6B" /><stop offset=".55" stopColor="#F4607F" /><stop offset=".75" stopColor="#B8409A" /></linearGradient>
-      <Shade id={`${id}-far`} colors={["#9A3F98", "#7A3191"]} from={118} to={163} /><Shade id={`${id}-mid`} colors={["#6A2C8C", "#4C237A"]} from={140} to={185} /><Shade id={`${id}-near`} colors={["#3F1F70", "#2A1656"]} from={158} to={203} /><Shade id={`${id}-sun`} colors={["#FFE7A0", "#FFC04A"]} from={85} to={116} />
-      <radialGradient id={`${id}-glow`}><stop stopColor="#FFC04A" stopOpacity=".55" /><stop offset="1" stopColor="#FFC04A" stopOpacity="0" /></radialGradient><clipPath id={`${id}-in`}><path d={SUNSET_BET} /></clipPath>
+      <linearGradient id={`${id}-sky`} x1="0" y1="22" x2="0" y2="178" gradientUnits="userSpaceOnUse"><stop stopColor="var(--sky-1)" /><stop offset=".3" stopColor="var(--sky-2)" /><stop offset=".55" stopColor="var(--sky-3)" /><stop offset=".75" stopColor="var(--sky-4)" /></linearGradient>
+      <Shade id={`${id}-far`} colors={["var(--far-1)", "var(--far-2)"]} from={118} to={163} /><Shade id={`${id}-mid`} colors={["var(--mid-1)", "var(--mid-2)"]} from={140} to={185} /><Shade id={`${id}-near`} colors={["var(--near-1)", "var(--near-2)"]} from={158} to={203} /><Shade id={`${id}-sun`} colors={["var(--light-1)", "var(--light-2)"]} from={85} to={116} />
+      <radialGradient id={`${id}-glow`}><stop stopColor="var(--light-2)" stopOpacity=".55" /><stop offset="1" stopColor="var(--light-2)" stopOpacity="0" /></radialGradient><clipPath id={`${id}-in`}><path d={SUNSET_BET} /></clipPath>
     </defs>
-    <Shadow d={SUNSET_BET} id={id} color="#05021A" opacity={0.5} />
+    <Shadow d={SUNSET_BET} id={id} color="var(--shade)" opacity={0.5} />
     <path className="logo-fade" style={wait(80)} d={SUNSET_BET} fill={`url(#${id}-sky)`} />
     <g clipPath={`url(#${id}-in)`}>
       <path className="logo-rise" style={wait(120)} d="M0 134C36 122 78 124 112 126C142 127 160 108 200 112V240H0Z" fill={`url(#${id}-far)`} />
@@ -95,21 +95,26 @@ function Sunset({ id }: { id: string }) {
 }
 function Luchos({ id }: { id: string }) {
   return <>
-    <defs><Shade id={`${id}-stone`} colors={["#FFFDF6", "#F1E4C8"]} from={30} to={172} /><Shade id={`${id}-line`} colors={["#D9C9A6", "#C8B58C"]} from={76} to={132} /><Shade id={`${id}-tick`} colors={["#FFB42B", "#EC7508"]} from={82} to={126} /></defs>
-    {TABLETS.map((d, i) => <g key={i} className="logo-drop" style={wait(80 + i * 140)}><Shadow d={d} id={id} color="#02382A" opacity={0.42} /><path d={d} fill={`url(#${id}-stone)`} /></g>)}
+    <defs><Shade id={`${id}-stone`} colors={["var(--stone-1)", "var(--stone-2)"]} from={30} to={172} /><Shade id={`${id}-line`} colors={["var(--line-1)", "var(--line-2)"]} from={76} to={132} /><Shade id={`${id}-tick`} colors={["var(--tick-1)", "var(--tick-2)"]} from={82} to={126} /></defs>
+    {TABLETS.map((d, i) => <g key={i} className="logo-drop" style={wait(80 + i * 140)}><Shadow d={d} id={id} color="var(--shade)" opacity={0.42} /><path d={d} fill={`url(#${id}-stone)`} /></g>)}
     {[80, 104, 128].map((y, i) => <rect key={y} className="logo-write" style={wait(560 + i * 130)} x="41.5" y={y - 4.6} width={i === 2 ? 30 : 40} height="9.2" rx="4.6" fill={`url(#${id}-line)`} />)}
     <path className="logo-tick" style={wait(980)} pathLength={1} d="M118.5 107L132.5 121.5L158.5 87" fill="none" stroke={`url(#${id}-tick)`} strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />
   </>;
 }
 
+/** These three sit on a tile of their own. */
+const TILES: Partial<Record<LogoId, Two>> = { rimon: ["var(--rimon-1)", "var(--rimon-2)"], "six-checks": ["var(--white-tile-1)", "var(--white-tile-2)"], sunset: ["var(--night-1)", "var(--night-2)"] };
 const DRAW: Record<LogoId, (props: { id: string }) => ReactNode> = { rimon: Rimon, "be-seder": BeSeder, "six-checks": SixChecks, "clean-up": CleanUp, sunset: Sunset, luchos: Luchos, "big-be": BigBe };
-/** One of the logos being tried. `play` puts it together piece by piece, once. */
-export function LogoMark({ logo, play = false, className }: { logo: LogoId; play?: boolean; className?: string }) {
+/** One of the logos being tried, in its own colors (logos.css) or the theme's. `play` puts it together piece by piece, once. */
+export function LogoMark(props: { logo: LogoId; play?: boolean; className?: string }) {
+  return <LogoDrawing {...props} palette={useLogoPalette()} />;
+}
+export function LogoDrawing({ logo, play = false, className, palette }: { logo: LogoId; play?: boolean; className?: string; palette?: LogoPalette }) {
   const id = `logo${useId().replace(/\W/g, "")}`, Drawing = DRAW[logo];
   return (
-    <svg viewBox="0 0 200 200" role="img" aria-label={`Beseder logo: ${LOGOS.find(l => l.id === logo)!.name}`} data-logo={logo} data-play={play || undefined} className={className}>
+    <svg viewBox="0 0 200 200" role="img" aria-label={`Beseder logo: ${LOGOS.find(l => l.id === logo)!.name}`} data-logo={logo} data-play={play || undefined} className={className} style={palette as CSSProperties | undefined}>
       <defs>
-        <Shade id={`${id}-tile`} colors={["var(--tile-1)", "var(--tile-2)"]} /><clipPath id={`${id}-shape`}><path d={TILE} /></clipPath>
+        <Shade id={`${id}-tile`} colors={TILES[logo] ?? ["var(--tile-1)", "var(--tile-2)"]} /><clipPath id={`${id}-shape`}><path d={TILE} /></clipPath>
         <filter id={`${id}-blur`} x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="3.6" /></filter>
       </defs>
       <g clipPath={`url(#${id}-shape)`}><rect width="200" height="200" fill={`url(#${id}-tile)`} /><Drawing id={id} /></g>

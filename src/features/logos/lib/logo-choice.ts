@@ -16,9 +16,11 @@ export const LOGOS = [
 export type LogoId = (typeof LOGOS)[number]["id"];
 /** How the app opens: the logo big on the whole screen, only in the header, or not at all. */
 export type Opening = "screen" | "header" | "off";
-export type LogoChoice = { logo: LogoId | null; opening: Opening };
+/** Whether the logo takes the colors of the theme, or keeps its own. */
+export type LogoColors = "theme" | "own";
+export type LogoChoice = { logo: LogoId | null; opening: Opening; colors: LogoColors };
 
-const START: LogoChoice = { logo: null, opening: "screen" };
+const START: LogoChoice = { logo: null, opening: "screen", colors: "theme" };
 
 export function readLogoChoice(saved: string | null): LogoChoice {
   try {
@@ -26,6 +28,7 @@ export function readLogoChoice(saved: string | null): LogoChoice {
     return {
       logo: LOGOS.some(l => l.id === value?.logo) ? value!.logo! : null,
       opening: value?.opening === "header" || value?.opening === "off" ? value.opening : "screen",
+      colors: value?.colors === "own" ? "own" : "theme",
     };
   } catch { return START; }
 }
