@@ -28,6 +28,7 @@ const SECTIONS: readonly SectionRule[] = [
   { id: "breakfast", name: "Breakfast and drinks", courses: ["Eggs", "Bagels", "Juice"], whole: { Eggs: "Eggs", Bagels: "Bagels", Juice: "Drinks" } },
   { id: "other", name: "Everything else", courses: ["Other"] },
 ];
+export const sectionName = (id: string | null) => SECTIONS.find(s => s.id === id)?.name;
 /** For the ones no rule fits. */
 export const MORE = "More";
 
@@ -46,12 +47,13 @@ export function groupOf({ title, course, ingredients }: Dish): string | null {
 
 export interface Group<T> { name: string; dishes: T[] }
 export interface Section<T> { id: string; name: string; dishes: T[]; /** Empty when the section isn't split up. */ groups: Group<T>[] }
-/** Only sections and groups with something in them. Dishes keep the order they come in. */
+/** Only sections and groups with something in them, and the fullest group first. Dishes keep the order they come in. */
 export function sectionsOf<T extends Dish>(recipes: readonly T[]): Section<T>[] {
   return SECTIONS.flatMap(({ id, name, courses, whole, groups }) => {
     const dishes = recipes.filter(r => courses.includes(r.course));
     if (!dishes.length) return [];
     const placed = dishes.map(d => [groupOf(d), d] as const), order = [...new Set([...groups?.map(g => g.name) ?? [], ...Object.values(whole ?? {}), MORE])];
-    return [{ id, name, dishes, groups: order.map(g => ({ name: g, dishes: placed.filter(([group]) => group === g).map(([, d]) => d) })).filter(g => g.dishes.length) }];
+    return [{ id, name, dishes, groups: order.map(g => ({ name: g, dishes: placed.filter(([group]) => group === g).map(([, d]) => d) })).filter(g => g.dishes.length)
+      .sort((a, b) => Number(a.name === MORE) - Number(b.name === MORE) || b.dishes.length - a.dishes.length) }];
   });
 }

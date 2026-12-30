@@ -23,7 +23,8 @@ steps. Each one works by itself, and nothing is built before a page needs it.
 ## Steps
 
 1. **Done:** groups, `basedOn`, and a kashrus check that reads the name.
-2. My kitchen: rows by section, layers of filters, and search on its own page.
+2. **Done:** My kitchen has a row for each section, a page for a section with its groups, and search on a page of its own. The cards are plain on
+   purpose: how they look comes last.
 3. Browse, free only. It needs: a third `seenBy` for everyone, pages of results from the database instead of all at once (so title, course and
    kind become columns), Report, and hiding for admins.
 4. Selling. It needs: prices, purchases, payouts to chefs, refunds and terms. Someone who bought a cookbook sees its recipes through `visible`.

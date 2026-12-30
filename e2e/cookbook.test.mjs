@@ -29,6 +29,8 @@ async function signedIn(name) {
   return { user, page };
 }
 const post = (page, body) => page.evaluate(async (body) => { const r = await fetch("/api/recipes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json() }; }, body);
+/** Search has a page of its own. */
+const find = async (page, words) => { await page.getByRole("button", { name: "Search recipes" }).click(); await page.getByRole("searchbox", { name: "Search recipes" }).fill(words); };
 const titles = (page) => page.evaluate(async () => (await (await fetch("/api/recipes")).json()).recipes.map(r => `${r.title} / ${r.from}`));
 
 test("a recipe goes on a meal, and what's missing goes on the shopping list", { timeout: 120000 }, async () => {
@@ -38,10 +40,10 @@ test("a recipe goes on a meal, and what's missing goes on the shopping list", { 
   await page.getByRole("link", { name: "Add from the cookbook" }).click();
   await page.waitForURL(/\/cookbook\?for=/);
   await page.getByText(/^Pick something for /).waitFor();
-  await page.getByLabel("Dish category").selectOption("Eggs");
-  await page.getByText("No recipes in this category yet.").waitFor();
-  await page.getByLabel("Dish category").selectOption("Soup");
-  await page.getByLabel("Search recipes").fill("parsnip");
+  await page.getByRole("button", { name: "Dairy", exact: true }).click();
+  await page.getByText("No dairy dishes yet.").waitFor();
+  await page.getByRole("button", { name: "Show all of them" }).click();
+  await find(page, "parsnip");
   await page.getByRole("button", { name: /^Friday Night Chicken Soup/ }).click();
   await page.getByText(/This is a sample/).waitFor();
   await page.getByRole("button", { name: "Add to a Shabbos meal" }).click();
@@ -286,9 +288,9 @@ test("a new cookbook starts empty and is filled by choosing dishes", { timeout: 
   await page.goto(BASE + "/cookbook");
   await page.getByRole("button", { name: /^Samples 3 dishes/ }).waitFor();
   assert.equal(await page.getByRole("button", { name: /^Friday Night Chicken Soup/ }).count(), 0);
-  await page.getByLabel("Search recipes").fill("parsnip");
+  await find(page, "parsnip");
   await page.getByRole("button", { name: /^Friday Night Chicken Soup/ }).waitFor();
-  await page.getByLabel("Search recipes").fill("");
+  await page.getByRole("button", { name: "Back to the cookbook" }).click();
   await page.getByRole("button", { name: /^Things to try 2 dishes/ }).click();
   await page.getByRole("button", { name: "Edit cookbook" }).click();
   await page.getByRole("button", { name: "Delete this cookbook" }).click();
@@ -302,27 +304,55 @@ test("a lot of dishes: narrowing down, sorting, and back to the same spot", { ti
   await db.recipe.createMany({ data: Array.from({ length: 30 }, (_, i) => ({ userId: user.id, data: { ...dish(`Dish ${i + 1}`), ...(i % 3 ? {} : { course: "Main", kind: "meat" }), minutes: 100 - i } })) });
   await db.cookbook.createMany({ data: Array.from({ length: 8 }, (_, i) => ({ userId: user.id, name: `Book ${i + 1}`, cover: "lemons", lettering: "round", seenBy: "me", recipeIds: [] })) });
   await page.goto(BASE + "/cookbook");
+  // A row for each section, and only the dishes of the kind they picked.
+  await page.getByRole("button", { name: "All Sides, 20" }).waitFor();
+  await page.getByRole("button", { name: "Meat", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: /^All Sides/ }).count(), 0);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  // All of one section, sorted. The kind and the sorting are still there after opening a dish.
+  await page.getByRole("button", { name: "All Sides, 20" }).click();
   await page.getByLabel("Sort by").selectOption("quick");
   assert.equal(await page.locator("h3").first().textContent(), "Dish 30");
-  await page.getByRole("button", { name: "Meat", exact: true }).click();
-  assert.equal(await page.locator("h3").count(), 10);
-  await page.getByRole("button", { name: "Meat", exact: true }).click();
+  assert.equal(await page.locator("h3").count(), 20);
   // Opened from far down the page, the arrow back returns there.
-  await page.getByRole("button", { name: "Dish 1", exact: true }).click();
+  await page.getByRole("button", { name: "Dish 2", exact: true }).click();
   await page.getByRole("heading", { name: "Steps" }).waitFor();
   assert.equal(await page.evaluate(() => window.scrollY), 0);
   await page.getByRole("button", { name: "Back to the cookbook" }).click();
   await page.getByLabel("Sort by").waitFor();
   assert.ok(await page.evaluate(() => window.scrollY) > 500, "back where they were");
+  await page.getByRole("button", { name: "Back to the cookbook" }).click();
   // Every cookbook at once, and Back from one of them returns to all of them.
-  await page.getByRole("button", { name: "See all" }).click();
+  await page.getByRole("button", { name: "See all cookbooks" }).click();
   await page.getByRole("button", { name: /^Book 8/ }).click();
   await page.getByText("A brand new cookbook. What goes in first?").waitFor();
   await page.getByRole("button", { name: "Back to the cookbook" }).click();
   await page.getByRole("heading", { name: "Cookbooks" }).waitFor();
   await page.getByRole("button", { name: "Back to the cookbook" }).click();
-  await page.getByLabel("Search recipes").fill("book 3");
-  await page.getByRole("button", { name: /^Book 3/ }).waitFor();
+  await find(page, "book 3");
+  await page.getByRole("button", { name: /^Book 3/ }).click();
+  await page.getByRole("button", { name: "Back to the cookbook" }).click();
+  assert.equal(await page.getByRole("searchbox", { name: "Search recipes" }).inputValue(), "book 3", "the search is still there");
+});
+
+test("inside a section: its groups, and Back one step at a time", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn("Rivky");
+  const mains = [["Roast chicken", "meat"], ["Schnitzel", "meat"], ["Slow brisket", "meat"], ["Glazed duck", "meat"], ["Baked ziti", "dairy"], ["Yeshivish", "meat", "Cholent"], ["Lemon salmon", "pareve", "Fish"]];
+  await db.recipe.createMany({ data: mains.map(([title, kind, course = "Main"]) => ({ userId: user.id, data: { ...dish(title), course, kind } })) });
+  await page.goto(BASE + "/cookbook");
+  await page.getByRole("button", { name: "All Mains, 7" }).click();
+  await page.getByRole("button", { name: "All Chicken, 2" }).click();
+  assert.deepEqual((await page.locator("h3").allTextContents()).sort(), ["Roast chicken", "Schnitzel"]);
+  await page.reload();
+  await page.getByRole("button", { name: /^Chicken/, pressed: true }).waitFor();
+  // No dairy chicken, so it shows the dairy mains there are.
+  await page.getByRole("button", { name: "Dairy", exact: true }).click();
+  assert.deepEqual(await page.locator("h3").allTextContents(), ["Baked ziti"]);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await page.getByRole("button", { name: "Back to the cookbook" }).click();
+  await page.getByRole("button", { name: "All Cholent, 1" }).waitFor();
+  await page.getByRole("button", { name: "Back to the cookbook" }).click();
+  await page.getByRole("button", { name: "Search recipes" }).waitFor();
 });
 
 test("cooking for more people, one step at a time", { timeout: 120000 }, async () => {
