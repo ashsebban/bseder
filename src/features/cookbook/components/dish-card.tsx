@@ -16,7 +16,7 @@ export function SeenIcon({ seenBy, className = "h-4 w-4" }: { seenBy: SeenBy; cl
 export function StarButton({ recipe: r, onStar, className }: { recipe: Pick<Recipe, "title" | "stars" | "starred">; onStar: () => void; className?: string }) {
   return (
     <button type="button" aria-pressed={r.starred} aria-label={`Star ${r.title}${r.stars ? `, ${r.stars} so far` : ""}`} onClick={onStar}
-      className={cn("inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-line bg-surface px-3 text-sm font-semibold tabular-nums text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", className)}>
+      className={cn("inline-flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-full px-2.5 text-sm font-semibold tabular-nums text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", className)}>
       <Star className={cn("h-5 w-5 text-brand", r.starred && "fill-brand")} aria-hidden="true" />{r.stars > 0 && r.stars}
     </button>
   );
@@ -32,22 +32,25 @@ export function Maker({ from, className }: { from: string; className?: string })
   );
 }
 
-interface Props { recipe: Recipe; /** Shown on their own when they share with someone, so they can tell which are private. */ isSharing: boolean; onOpen: () => void; onStar: () => void }
+interface Props { recipe: Recipe; /** Then a lock says which of theirs only they can see. */ isSharing: boolean; onOpen: () => void; onStar: () => void }
 export function DishCard({ recipe: r, isSharing, onOpen, onStar }: Props) {
   return (
     <Card className="relative flex h-full flex-col overflow-hidden">
       {/* To the left, clear of the star. */}
       <CourseArt course={r.course} className="h-[4.5rem] w-full justify-start pl-3" />
-      <StarButton recipe={r} onStar={onStar} className="absolute right-2 top-2 z-10" />
+      <StarButton recipe={r} onStar={onStar} className="absolute right-0.5 top-0.5 z-10" />
       <div className="flex flex-1 flex-col p-3">
         {/* The button covers the whole card, so a tap anywhere but the star opens the dish. */}
         <h3 className="font-serif text-lg font-semibold leading-snug text-text"><button type="button" onClick={onOpen} className="line-clamp-4 w-full break-words text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand">{r.title}</button></h3>
-        <p className="mt-1 text-sm text-text-muted">{KINDS[r.kind]}{r.minutes ? `, ${timeText(r.minutes)}` : ""}</p>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3"><Maker from={r.from} />{r.from === "you" && isSharing && <span className="text-text-muted"><SeenIcon seenBy={r.seenBy} /></span>}</div>
+        <p className="mt-1 text-sm text-text-muted">{KINDS[r.kind]}{r.minutes ? `, ${timeText(r.minutes)}` : ""}{isSharing && r.from === "you" && r.seenBy === "me" && <SeenIcon seenBy="me" className="ml-1.5 inline h-3.5 w-3.5 align-[-0.125em]" />}</p>
+        {/* Most dishes are their own, so only someone else's says whose it is. */}
+        {r.from !== "you" && <div className="mt-auto pt-3"><Maker from={r.from} /></div>}
       </div>
     </Card>
   );
 }
-export function DishGrid({ recipes, isSharing, onOpen, onStar }: { recipes: readonly Recipe[]; isSharing: boolean; onOpen: (id: string) => void; onStar: (recipe: Recipe) => void }) {
+/** What every list of dishes needs. */
+export interface Dishes { recipes: readonly Recipe[]; isSharing: boolean; onOpen: (id: string) => void; onStar: (recipe: Recipe) => void }
+export function DishGrid({ recipes, isSharing, onOpen, onStar }: Dishes) {
   return <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">{recipes.map(r => <li key={r.id}><DishCard recipe={r} isSharing={isSharing} onOpen={() => onOpen(r.id)} onStar={() => onStar(r)} /></li>)}</ul>;
 }

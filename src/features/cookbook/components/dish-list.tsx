@@ -1,15 +1,22 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Chips } from "@/components/ui/chips";
 import { Select } from "@/components/ui/select";
-import { cn } from "@/lib/cn";
-import { COURSES, EVERYTHING, KINDS, sift, SORTS, type Course, type Filters, type Kind, type Recipe, type Sort } from "../lib/recipe";
-import { DishGrid } from "./dish-card";
+import { COURSES, EVERYTHING, KINDS, sift, SORTS, type Course, type Filters, type Kind, type Sort } from "../lib/recipe";
+import { DishGrid, type Dishes } from "./dish-card";
 
 /** Fewer than this fit on a screen or two, so there is nothing to narrow down. */
-const MANY = 8;
+export const MANY = 8;
 
-interface Props { title: string; recipes: readonly Recipe[]; filters: Filters; onFilters: (filters: Filters) => void; /** What to say when there are none before narrowing it down. */ empty: string; isSharing: boolean; onOpen: (id: string) => void; onStar: (recipe: Recipe) => void }
+export function KindPicker({ kind, onKind }: { kind: Kind | null; onKind: (kind: Kind | null) => void }) {
+  return <Chips label="Meat, dairy or pareve" value={kind ?? "all"} options={[{ value: "all", label: "All" }, ...(Object.keys(KINDS) as Kind[]).map(k => ({ value: k, label: KINDS[k] }))]} onChange={k => onKind(k === "all" ? null : k as Kind)} />;
+}
+export function SortPicker({ sort, onSort }: { sort: Sort; onSort: (sort: Sort) => void }) {
+  return <Select aria-label="Sort by" className="text-sm" value={sort} onChange={e => onSort(e.target.value as Sort)}>{(Object.keys(SORTS) as Sort[]).map(s => <option key={s} value={s}>{SORTS[s]}</option>)}</Select>;
+}
+
+interface Props extends Dishes { title: string; filters: Filters; onFilters: (filters: Filters) => void; /** What to say when there are none before narrowing it down. */ empty: string }
 /** Dishes, with ways to narrow them down once there are a lot of them. */
 export function DishList({ title, recipes, filters, onFilters, empty, isSharing, onOpen, onStar }: Props) {
   const { course, kind, sort } = filters, shown = sift(recipes, filters);
@@ -25,15 +32,10 @@ export function DishList({ title, recipes, filters, onFilters, empty, isSharing,
           {COURSES.map(c => <option key={c} value={c}>{c} ({ofKind.filter(r => r.course === c).length})</option>)}
         </Select>
       </div>
-      {isMany && <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="group" aria-label="Meat, dairy or pareve" className="flex gap-1.5">{(Object.keys(KINDS) as Kind[]).map(k => (
-          <button key={k} type="button" aria-pressed={k === kind} onClick={() => onFilters({ ...filters, kind: k === kind ? null : k })}
-            className={cn("min-h-11 rounded-full border px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand", k === kind ? "border-brand bg-brand-soft text-text" : "border-line bg-surface text-text")}>{KINDS[k]}</button>
-        ))}</div>
-        <Select aria-label="Sort by" className="text-sm" value={sort} onChange={e => onFilters({ ...filters, sort: e.target.value as Sort })}>
-          {(Object.keys(SORTS) as Sort[]).map(s => <option key={s} value={s}>{SORTS[s]}</option>)}
-        </Select>
-      </div>}
+      {isMany && <>
+        <KindPicker kind={kind} onKind={next => onFilters({ ...filters, kind: next })} />
+        <div className="flex justify-end"><SortPicker sort={sort} onSort={next => onFilters({ ...filters, sort: next })} /></div>
+      </>}
       {shown.length > 0 ? <DishGrid recipes={shown} isSharing={isSharing} onOpen={onOpen} onStar={onStar} />
         : <div className="space-y-3 py-6 text-center text-base text-text-muted"><p>{!recipes.length ? empty : course && !kind ? "No recipes in this category yet." : "No dishes like that yet."}</p>
           {(course || kind) && recipes.length > 0 && <Button size="sm" variant="secondary" onClick={() => onFilters({ ...EVERYTHING, sort })}>Show all of them</Button>}</div>}

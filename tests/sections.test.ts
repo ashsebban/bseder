@@ -18,6 +18,7 @@ test("sections come in order, hold every dish once, and leave out what's empty",
   assert.deepEqual(found.map(s => s.name), ["Mains", "Dips and appetizers", "Sides", "Desserts"]);
   assert.deepEqual(found[0]!.groups.map(g => [g.name, g.dishes.map(d => d.title)]), [["Chicken", ["Schnitzel", "Roast chicken"]], ["Cholent", ["Overnight"]]]);
   assert.deepEqual(found[1]!.groups, []);
+  assert.deepEqual(sectionsOf([dish("Surprise"), dish("Mystery"), dish("Duck"), dish("Brisket"), dish("Steak")])[0]!.groups.map(g => g.name), ["Beef", "Duck and turkey", "More"], "the fullest first, and what fits nowhere last");
   for (const s of found) if (s.groups.length) assert.equal(s.groups.reduce((n, g) => n + g.dishes.length, 0), s.dishes.length, s.name);
   // Every course has a place, so no dish can go missing.
   const every = COURSES.map(c => dish(c, c)), placed = sectionsOf(every).flatMap(s => s.dishes);
