@@ -176,6 +176,9 @@ dark: { … },
     sufganiyah. Use one only if people know what it is in a second. Never four arms of one color, which is a cross.
   - **A gradient** is light. Metal, flame, water, sky, petals, silk and honey have it. Paint, cloth, stone, bread, leaves and the skin of a
     lemon don't. Only metal shines on a button. Flowers are flat too: their pictures already have all the shades.
+  - **Colors come before the picture.** Ask what colors the thing itself has (matza is flour, char and pale dough), check that no other theme
+    has that pair already, and only then draw a place that is made of those colors. Many nights are navy or purple, so a new one needs a
+    reason to be.
   - **One drawing** is enough for checkmarks. Two take turns only when the theme is about two things.
   - **Plain** is right when the header picture or the checkmarks already say it. Each place has one idea: a bar has a pattern or a picture
     at its end, and both only when together they are one thing, such as a braided candle and its flame. The four defaults stay plain.
