@@ -39,7 +39,7 @@ export async function load(userId: string): Promise<Directory> {
 
 const write = (tx: Tx, userId: string, data: Saved) => tx.person.upsert({ where: { userId_personId: { userId, personId: data.id } }, create: { userId, personId: data.id, data }, update: { data } });
 /** Everything saved about someone, with a change. Keeps what the app knows: their chavrusas, their family and their old ids. */
-const saved = (p: Person | undefined, card: Card, change: Partial<Pick<Saved, "family" | "relations" | "toYou" | "gender">> = {}): Saved => ({ ...cardOf(card), family: p?.family ?? "", relations: p?.relations ?? [], toYou: p?.toYou ?? "", gender: p?.gender ?? "", ...change, chavrusas: p ? [...p.learning.map(l => l.id), ...(p.shares ? [p.shares] : [])] : [], also: p?.also.slice(0, 200) ?? [], removed: "" });
+const saved = (p: Person | undefined, card: Card, change: Partial<Pick<Saved, "family" | "relations" | "toYou" | "gender" | "apart">> = {}): Saved => ({ ...cardOf(card), family: p?.family ?? "", relations: p?.relations ?? [], toYou: p?.toYou ?? "", gender: p?.gender ?? "", apart: p?.apart ?? [], ...change, chavrusas: p ? [...p.learning.map(l => l.id), ...(p.shares ? [p.shares] : [])] : [], also: p?.also.slice(0, 200) ?? [], removed: "" });
 /** Nobody is a family by themselves: that household goes away, and so does one nobody is in. */
 async function tidy(tx: Tx, userId: string) {
   const { people, families } = await pieces(tx, userId);
@@ -78,7 +78,7 @@ export async function remove(userId: string, personId: string) {
     const { people, onPlans } = await pieces(tx, userId), p = people.find(x => x.id === personId);
     if (!p) return;
     const ids = new Set([p.id, ...p.also]), on = onPlans.filter(x => [...x.guests, ...x.hosts].some(g => ids.has(g.id))).map(x => x.endsOn).sort().at(-1);
-    const family = (await tx.family.findMany({ where: { userId, familyId: p.family || "none" } }))[0], alone = { family: "", relations: [] as Saved["relations"], toYou: "", gender: "" } as const;
+    const family = (await tx.family.findMany({ where: { userId, familyId: p.family || "none" } }))[0], alone = { family: "", relations: [] as Saved["relations"], toYou: "", gender: "", apart: [] as string[] } as const;
     if (family) await tx.family.update({ where: { userId_familyId: { userId, familyId: family.familyId } }, data: { size: Math.max(1, family.size - 1) } });
     for (const o of people) if (o.id !== p.id && o.relations.some(r => r.id === p.id)) await write(tx, userId, saved(o, o, { relations: o.relations.filter(r => r.id !== p.id) }));
     if (p.learning.length || p.shares) await write(tx, userId, saved(p, blank(p.id, p.name), alone));
@@ -92,38 +92,39 @@ export async function remove(userId: string, personId: string) {
 const newFamily = (tx: Tx, userId: string, name: string, size: number) => tx.family.create({ data: { userId, familyId: randomUUID(), name: name.slice(0, 120), size } });
 const setSize = (tx: Tx, userId: string, familyId: string, size: number) => tx.family.update({ where: { userId_familyId: { userId, familyId } }, data: { size: Math.min(30, Math.max(1, size)) } });
 
-export interface Relating { /** Whose relative it is. Left out: the one whose list this is. */ of?: string; who: { id: string; name: string }; /** What `who` is to them. Null: nothing after all. */ kind: Kind | null; gender: Gender; /** They live and come together. */ together: boolean }
-/** Says who someone is to someone else. Both cards change together, so it reads right from either one. */
-export async function relate(userId: string, { of, who, kind, gender, together }: Relating) {
-  await db.$transaction(async tx => {
-    await lock(tx, userId);
-    const { cards, people, families } = await pieces(tx, userId), b = people.find(p => p.id === who.id), bCard = b ?? blank(who.id, who.name);
-    if (cards.length + 2 > MAX_PEOPLE) throw new ApiRouteError("Too many people", 409);
-    if (!of) return void await write(tx, userId, saved(b, bCard, { toYou: kind ?? "", ...(gender ? { gender } : {}) }));
-    const a = people.find(p => p.id === of);
-    if (!a || a.id === who.id) throw new ApiRouteError("Person not found", 404);
-    const without = (p: Person | undefined, id: string) => (p?.relations ?? []).filter(r => r.id !== id);
-    if (kind === "spouse" && [without(a, who.id), without(b, a.id)].some(all => all.some(r => r.kind === "spouse"))) throw new ApiRouteError("Already married", 409);
-    if (kind && [a, b].some(p => (p?.relations.length ?? 0) >= MAX_RELATIONS)) throw new ApiRouteError("Too many relatives", 409);
-    let family = a.family;
-    if (together && !(family && family === b?.family)) {
-      const theirs = b?.family ? families.find(f => f.id === b.family) : undefined, mine = families.find(f => f.id === family);
-      // A husband and wife who were each down with their own kids are one household now.
-      if (mine && theirs) {
-        await setSize(tx, userId, mine.id, mine.size + theirs.size);
-        for (const p of membersOf(people, theirs)) if (p.id !== who.id) await write(tx, userId, saved(p, p, { family: mine.id }));
-        await tx.family.deleteMany({ where: { userId, familyId: theirs.id } });
-      } else if (mine) await setSize(tx, userId, mine.id, mine.size + (kind === "child" && unnamed(mine, membersOf(people, mine).length) > 0 ? 0 : 1)); // a child with a name now was one of the kids
-      else if (theirs) { family = theirs.id; await setSize(tx, userId, theirs.id, theirs.size + 1); }
-      else family = (await newFamily(tx, userId, a.name, 2)).familyId;
-    }
-    const isLeaving = !together && !!family && family === b?.family;
-    if (isLeaving) await setSize(tx, userId, family, families.find(f => f.id === family)!.size - 1);
-    const opposite: Gender = gender === "m" ? "f" : gender === "f" ? "m" : "";
-    await write(tx, userId, saved(a, a, { family, relations: [...without(a, who.id), ...(kind ? [{ id: who.id, kind }] : [])], ...(kind === "spouse" && !a.gender ? { gender: opposite } : {}) }));
-    await write(tx, userId, saved(b, bCard, { family: together ? family : isLeaving ? "" : b?.family ?? "", relations: [...without(b, a.id), ...(kind ? [{ id: a.id, kind: backOf(kind) }] : [])], ...(gender ? { gender } : {}) }));
-    await tidy(tx, userId);
-  }, slow);
+export interface Relating { /** Whose relative it is. Left out: the one whose list this is. */ of?: string; who: { id: string; name: string }; /** What `who` is to them. Null: nothing after all. */ kind: Kind | null; gender: Gender; /** They live and come together. */ together: boolean; /** Said to be nothing to each other, so it isn't suggested again. */ apart?: boolean }
+/** Says who people are to each other, all of it or none of it. */
+export async function relate(userId: string, ties: readonly Relating[]) {
+  await db.$transaction(async tx => { await lock(tx, userId); for (const tie of ties) await tieOne(tx, userId, tie); await tidy(tx, userId); }, slow);
+}
+/** Both cards change together, so it reads right from either one. */
+async function tieOne(tx: Tx, userId: string, { of, who, kind, gender, together, apart }: Relating) {
+  const { cards, people, families } = await pieces(tx, userId), b = people.find(p => p.id === who.id), bCard = b ?? blank(who.id, who.name);
+  if (cards.length + 2 > MAX_PEOPLE) throw new ApiRouteError("Too many people", 409);
+  const known = (p: Person | undefined, id: string) => { const rest = (p?.apart ?? []).filter(x => x !== id); return apart && !kind ? [...rest, id].slice(-200) : rest; };
+  if (!of) return void await write(tx, userId, saved(b, bCard, { toYou: kind ?? "", apart: known(b, "you"), ...(gender ? { gender } : {}) }));
+  const a = people.find(p => p.id === of);
+  if (!a || a.id === who.id) throw new ApiRouteError("Person not found", 404);
+  const without = (p: Person | undefined, id: string) => (p?.relations ?? []).filter(r => r.id !== id);
+  if (kind === "spouse" && [without(a, who.id), without(b, a.id)].some(all => all.some(r => r.kind === "spouse"))) throw new ApiRouteError("Already married", 409);
+  if (kind && [a, b].some(p => (p?.relations.length ?? 0) >= MAX_RELATIONS)) throw new ApiRouteError("Too many relatives", 409);
+  let family = a.family;
+  if (together && !(family && family === b?.family)) {
+    const theirs = b?.family ? families.find(f => f.id === b.family) : undefined, mine = families.find(f => f.id === family);
+    // A husband and wife who were each down with their own kids are one household now.
+    if (mine && theirs) {
+      await setSize(tx, userId, mine.id, mine.size + theirs.size);
+      for (const p of membersOf(people, theirs)) if (p.id !== who.id) await write(tx, userId, saved(p, p, { family: mine.id }));
+      await tx.family.deleteMany({ where: { userId, familyId: theirs.id } });
+    } else if (mine) await setSize(tx, userId, mine.id, mine.size + ((kind === "child" || kind === "stepchild") && unnamed(mine, membersOf(people, mine).length) > 0 ? 0 : 1)); // a child with a name now was one of the kids
+    else if (theirs) { family = theirs.id; await setSize(tx, userId, theirs.id, theirs.size + 1); }
+    else family = (await newFamily(tx, userId, a.name, 2)).familyId;
+  }
+  const isLeaving = !together && !!family && family === b?.family;
+  if (isLeaving) await setSize(tx, userId, family, families.find(f => f.id === family)!.size - 1);
+  const opposite: Gender = gender === "m" ? "f" : gender === "f" ? "m" : "";
+  await write(tx, userId, saved(a, a, { family, apart: known(a, who.id), relations: [...without(a, who.id), ...(kind ? [{ id: who.id, kind }] : [])], ...(kind === "spouse" && !a.gender ? { gender: opposite } : {}) }));
+  await write(tx, userId, saved(b, bCard, { apart: known(b, a.id), family: together ? family : isLeaving ? "" : b?.family ?? "", relations: [...without(b, a.id), ...(kind ? [{ id: a.id, kind: backOf(kind) }] : [])], ...(gender ? { gender } : {}) }));
 }
 /** How many kids they have who don't have a card. */
 export async function setKids(userId: string, personId: string, kids: number) {

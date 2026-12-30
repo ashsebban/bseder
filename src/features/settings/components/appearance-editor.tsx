@@ -7,6 +7,7 @@ import { rememberAppearancePaint } from "../lib/appearance-paint";
 import { designOf } from "../lib/design";
 import { build } from "../../../themes/define";
 import { onMenu, type TryOut } from "../../../themes/menu";
+import { LogoSetting } from "@/features/logos/components/logo-setting";
 import { useHold } from "@/lib/use-hold";
 import { SettingsChoice, SettingsGroup, SettingsLink } from "./settings-fields";
 
@@ -168,6 +169,7 @@ export function AppearanceSettings(){
   <SettingsChoice label="Display mode" value={p.mode} options={[{value:"light",label:"Light"},{value:"dark",label:"Dark"},{value:"system",label:"Auto"}]} onChange={mode=>save({...read(),mode:mode as Mode})}/>
   <div data-setting-label="Color theme" tabIndex={-1} className="scroll-mt-24"><SettingsLink label="Color theme" value={displayName(active.name)} onClick={()=>setChoosing(true)}/>
    <button type="button" tabIndex={-1} aria-hidden="true" onClick={()=>setChoosing(true)} className="mb-3 mt-1 block w-full overflow-hidden rounded-lg"><ThemeArt theme={active} dark={previewDark} height={96}/></button></div>
+  <LogoSetting/>
   <ResponsiveDialog open={choosing} onClose={()=>setChoosing(false)} title="Color theme" panelClassName="sm:max-w-[640px]"><AppearanceEditor themesOnly/></ResponsiveDialog>
  </SettingsGroup>;
 }

@@ -72,8 +72,8 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
     go({}, true);
     if (!p.learning.length && !p.shares) offerUndo(p.name, async () => {
       if (!await change({ action: "save", card: cardOf(p) })) return;
-      if (p.toYou) await change({ action: "relate", who: { id: p.id, name: p.name }, kind: p.toYou, gender: p.gender, together: false });
-      for (const tie of ties) await change({ action: "relate", of: p.id, ...tie });
+      const back = [...(p.toYou ? [{ who: { id: p.id, name: p.name }, kind: p.toYou, gender: p.gender, together: false }] : []), ...ties.map(tie => ({ of: p.id, ...tie }))];
+      if (back.length) await change({ action: "relate", ties: back });
       if (kids) await change({ action: "kids", id: p.id, count: kids });
     });
     return true;

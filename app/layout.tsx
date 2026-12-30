@@ -18,8 +18,10 @@ import "./chagim-mishkan-scenes.css";
 import "../src/themes/themes.css";
 import "./theme-responsive.css";
 import "./checklist.css";
+import "../src/features/logos/logos.css";
 import { AppearanceInitializer } from "@/features/settings/components/appearance-editor";
 import { appearancePaintScript } from "@/features/settings/lib/appearance-paint";
+import { logoPaintScript } from "@/features/logos/lib/logo-paint";
 import { ToastProvider } from "@/components/ui/toast";
 import { siteConfig } from "@/config/site";
 import { SessionProvider } from "next-auth/react";
@@ -36,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: appearancePaintScript }} />
+        <script dangerouslySetInnerHTML={{ __html: logoPaintScript }} />
       </head>
       <body>
         <AppearanceInitializer />

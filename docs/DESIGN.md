@@ -42,6 +42,8 @@ Every page follows these, so that learning one teaches you the rest.
   phone. The menu under the profile picture is for the account: Settings, Admin, Sign out. Pages are never in it.
 - Holding is a shortcut nobody can see (`useHold`), so there is always another way. Holding the header picture opens the themes,
   which are in Settings too. Holding the light and dark button does the same, and opens the theme builder for an admin.
+- For now an admin can tap the logo to try a new one, with an opening that shrinks into the header (`src/features/logos`). It changes only
+  their device. When one is chosen, make it `BesederLogo` and delete that folder.
 - Page title: `text-xl font-bold`, `md:text-2xl`. Section title: `text-sm` or `text-base`, bold.
 - Nothing smaller than 11px. 11px is for labels in tight grids; text people read is `text-sm` or more.
 - Corners: `rounded-lg` for things you tap or type in, `rounded-2xl` for cards and sheets,
@@ -59,7 +61,8 @@ Every page follows these, so that learning one teaches you the rest.
   only ever shown to the one who wrote it, and says so.
 - Family is two things, kept apart. A household (`Family`) comes together: the people with cards and one number for everyone, so children need no card.
   A relation (`people/lib/relations.ts`) says who someone is, to you or to someone else, and reads right from both cards. A brother is a relation and never
-  comes along because of it. Guests are chosen by household: one row brings everyone, and under it is who of them is coming.
+  comes along because of it. What follows from it (my brother's mother is my mother) comes from `people/lib/guesses.ts`, and is offered in `GuessSheet`,
+  ticked and never saved without a tap. Where it could be a stepparent, it asks. Guests are chosen by household: one row brings everyone, and under it is who of them is coming.
 - A person looks the same on every page: `Face`, with the picture and name from their card. Only your own picture, and accounts in Admin, use `Avatar`.
   Everyone keeps one color, from their name. How many come with them is the small number on the face.
 - Choosing people is always `PeoplePicker`, the same sheet on every page, opened from a + in a dashed circle. Never a box on the page to type a name in.

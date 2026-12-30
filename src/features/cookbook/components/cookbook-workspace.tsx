@@ -5,13 +5,14 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
+import { Chips } from "@/components/ui/chips";
 import { SegmentedTabs } from "@/components/ui/tabs";
 import { useCalendarPreferences } from "@/features/settings/hooks/use-calendar-preferences";
 import type { CalendarPreferences } from "@/features/settings/types/calendar-preferences";
 import { nextPlan } from "@/features/shabbos/lib/coming";
 import { loadKitchen, saveBook, saveRecipe, saveStar, type Changed, type Kitchen, type RecipeAction } from "../lib/api";
-import { fits, inKitchen, type BookAction } from "../lib/books";
-import { EVERYTHING, type By } from "../lib/find";
+import { fits, homesOf, inKitchen, onShelf, type BookAction } from "../lib/books";
+import { EVERYTHING, picksIn, TIMES, type By } from "../lib/find";
 import { KINDS, MAX_RECIPES, scaled, type Kind, type Recipe, type Sort } from "../lib/recipe";
 import { sectionName } from "../lib/sections";
 import { AddToMeal } from "./add-to-meal";
@@ -20,20 +21,22 @@ import { BookForm, ChooseDishes, PutInBooks } from "./book-sheets";
 import { AllBooks, BookShelf, STARRED } from "./book-shelf";
 import { CookingView } from "./cooking-view";
 import type { RowSpots } from "./dish-row";
-import { Finder } from "./finder";
+import { Finder, SearchButton } from "./finder";
+import { BookGrid } from "./from-book";
 import { KitchenHome } from "./kitchen-home";
 import { RecipeForm } from "./recipe-form";
 import { RecipeView } from "./recipe-view";
 
 type Writing = "new" | "edit" | "copy";
 /** Where they are, all of it in the address, so Back and reloading work. */
-interface Place { /** Not their own kitchen, but what there is from others. */ tab: "browse" | null; recipe: string | null; book: string | null; /** Looking at every cookbook. */ all: string | null; /** The search page. */ find: string | null; /** Narrowing down: "meat", then "mains", then "Chicken". */ kind: Kind | null; section: string | null; group: string | null; /** Cooking the recipe. */ cook: string | null; write: Writing | null; /** A meal they are picking something for. */ for: string | null }
-const NOWHERE: Place = { tab: null, recipe: null, book: null, all: null, find: null, kind: null, section: null, group: null, cook: null, write: null, for: null };
+interface Place { /** Not their own kitchen, but what there is from others. */ tab: "browse" | null; /** In Browse: dishes, and not cookbooks. */ view: "books" | "dishes" | null; recipe: string | null; book: string | null; /** Looking at every cookbook. */ all: string | null; /** The search page. */ find: string | null; /** Narrowing down: "meat", then "mains", then "Chicken". */ kind: Kind | null; section: string | null; group: string | null; time: string | null; whose: string | null; /** Cooking the recipe. */ cook: string | null; write: Writing | null; /** A meal they are picking something for. */ for: string | null }
+const NOWHERE: Place = { tab: null, view: null, recipe: null, book: null, all: null, find: null, kind: null, section: null, group: null, time: null, whose: null, cook: null, write: null, for: null };
+const VIEWS = ["books", "dishes"] as const;
 function placeNow(): Place {
   const params = new URLSearchParams(window.location.search), write = params.get("write"), kind = params.get("kind") ?? "";
-  return { tab: params.get("tab") === "browse" ? "browse" : null, kind: Object.hasOwn(KINDS, kind) ? kind as Kind : null, recipe: params.get("recipe"), book: params.get("book"), all: params.get("all"), find: params.get("find"), section: params.get("section"), group: params.get("group"), cook: params.get("cook"), for: params.get("for"), write: write === "new" || write === "edit" || write === "copy" ? write : null };
+  return { tab: params.get("tab") === "browse" ? "browse" : null, view: VIEWS.find(v => v === params.get("view")) ?? null, time: params.get("time"), whose: params.get("whose"), kind: Object.hasOwn(KINDS, kind) ? kind as Kind : null, recipe: params.get("recipe"), book: params.get("book"), all: params.get("all"), find: params.get("find"), section: params.get("section"), group: params.get("group"), cook: params.get("cook"), for: params.get("for"), write: write === "new" || write === "edit" || write === "copy" ? write : null };
 }
-const spotOf = (p: Place) => [p.tab, p.recipe, p.book, p.all, p.find, p.kind, p.section, p.group, p.cook].join("/");
+const spotOf = (p: Place) => [p.tab, p.view, p.recipe, p.book, p.all, p.find, p.kind, p.section, p.group, p.time, p.whose, p.cook].join("/");
 type Sheet = { kind: "meal" | "books"; recipe: Recipe } | { kind: "new"; recipe?: Recipe } | { kind: "edit" | "choose" };
 
 export function CookbookWorkspace({ storageScope, initialPreferences }: { storageScope: string; initialPreferences: Partial<CalendarPreferences> }) {
@@ -107,6 +110,10 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
     {sheet.kind === "choose" && book && <ChooseDishes book={book} recipes={kitchen.recipes} onSave={editBook} onClose={close} />}
   </>;
 
+  const homes = useMemo(() => homesOf(kitchen?.cookbooks ?? [], kitchen?.recipes ?? []), [kitchen]), // Opened from inside one, it is that one: a dish can be in several.
+    home = open && (book?.from === open.from && book.recipeIds.includes(open.id) ? book : homes.get(open.id));
+  const more = home && all ? home.recipeIds.flatMap(id => id === open.id ? [] : all.filter(r => r.id === id)) : [];
+
   const { write } = place;
   if (write === "new" || (open && (write === "copy" || (write === "edit" && open.from === "you")))) return (
     <RecipeForm key={write + open?.id} title={write === "new" ? "New recipe" : write === "edit" ? "Edit recipe" : "Your version"} start={open} draftKey={["beseder.recipe-draft.v2", storageScope, write, open?.id].join(":")} onClose={() => go({})}
@@ -114,23 +121,26 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
       onSave={(recipe, seenBy) => save(write === "edit" && open ? { action: "change", id: open.id, recipe, seenBy } : { action: "add", recipe, seenBy, basedOn: write === "copy" ? open?.id : undefined })} />
   );
   if (open && place.cook) return <CookingView key={open.id} recipe={open} storageScope={storageScope} times={timesOf(open)} isPicked={open.id in sizes} onTimes={setTimes(open)} onClose={() => go({}, true)} />;
-  if (open) return <><RecipeView key={open.id} recipe={open} onOpen={id => go({ recipe: id })} times={timesOf(open)} onTimes={setTimes(open)} onCook={() => go({ cook: "1" })} isSharing={isSharing} inBooks={mine.filter(b => b.recipeIds.includes(open.id)).map(b => b.name)} onBack={() => go({ recipe: null }, true)} onAdd={() => setSheet({ kind: "meal", recipe: open })} onStar={() => star(open)} onBooks={() => setSheet(mine.length ? { kind: "books", recipe: open } : { kind: "new", recipe: open })} onEdit={() => go({ write: "edit" })} onCopy={() => go({ write: "copy" })} onRemove={() => save({ action: "remove", id: open.id })} />{sheets}</>;
+  if (open) return <><RecipeView key={open.id} recipe={open} home={home} more={more} onStarOther={star} onBook={id => go({ book: id, recipe: null })} onOpen={id => go({ recipe: id })} times={timesOf(open)} onTimes={setTimes(open)} onCook={() => go({ cook: "1" })} isSharing={isSharing} inBooks={mine.filter(b => b.recipeIds.includes(open.id)).map(b => b.name)} onBack={() => go({ recipe: null }, true)} onAdd={() => setSheet({ kind: "meal", recipe: open })} onStar={() => star(open)} onBooks={() => setSheet(mine.length ? { kind: "books", recipe: open } : { kind: "new", recipe: open })} onEdit={() => go({ write: "edit" })} onCopy={() => go({ write: "copy" })} onRemove={() => save({ action: "remove", id: open.id })} />{sheets}</>;
   const opened = !all ? null : book ? { book, name: book.name, cover: book.cover, lettering: book.lettering, empty: book.from === "you" ? "A brand new cookbook. What goes in first?" : "Nothing in it yet.", recipes: book.recipeIds.flatMap(id => all.filter(r => r.id === id)) }
     : place.book === STARRED ? { name: "Starred", cover: "stars" as const, lettering: "classic" as const, empty: "Tap the star on any dish to keep it here.", recipes: all.filter(r => r.starred) } : null;
   if (opened) return (
-    <><BookPage {...opened} onWrite={() => go({ write: "new" })} isSharing={isSharing} by={bookBy} onBy={setBookBy} onBack={() => go({ book: null }, true)} onEdit={() => setSheet({ kind: "edit" })} onChoose={() => setSheet({ kind: "choose" })} onOpen={id => go({ recipe: id })} onStar={star} />{sheets}</>
+    <><BookPage {...opened} onWrite={() => go({ write: "new" })} isSharing={isSharing} by={bookBy} onBy={setBookBy} onBack={() => go({ book: null }, true)} onKeep={book?.from === "sample" ? on => editBook({ action: "keep", id: book.id, on }) : undefined} onKitchen={() => go(NOWHERE)} onEdit={() => setSheet({ kind: "edit" })} onChoose={() => setSheet({ kind: "choose" })} onOpen={id => go({ recipe: id })} onStar={star} />{sheets}</>
   );
   const isBrowse = place.tab === "browse", own = inKitchen(all ?? [], books), beseders = all?.filter(r => r.from === "sample") ?? [], recipes = isBrowse ? beseders : own;
-  const list = { isSharing, spots: rowSpots.current[place.tab ?? "kitchen"], onOpen: (id: string) => go({ recipe: id }), onStar: star };
-  const shelf = { books, starred: all?.filter(r => r.starred).length ?? 0, isSharing, onOpen: (id: string) => go({ book: id, recipe: null }), onNew: () => setSheet({ kind: "new" }) };
+  const shelved = books.filter(onShelf), theirs = books.filter(b => b.from === "sample");
+  const list = { homes, from: isBrowse ? theirs : shelved, hasOwn: !isBrowse && recipes.some(r => r.from === "you"), isSharing, spots: rowSpots.current[place.tab ?? "kitchen"], onOpen: (id: string) => go({ recipe: id }), onStar: star };
+  const shelf = { books: shelved, starred: all?.filter(r => r.starred).length ?? 0, isSharing, onOpen: (id: string) => go({ book: id, recipe: null }), onNew: () => setSheet({ kind: "new" }) };
   if (all && place.all && !place.recipe && !place.book) return <><AllBooks {...shelf} onBack={() => go({ all: null }, true)} />{sheets}</>;
-  const by: By = { kind: place.kind, section: sectionName(place.section) ? place.section : null, group: place.group, sort };
+  const by: By = { kind: place.kind, section: sectionName(place.section) ? place.section : null, group: place.group, time: TIMES.find(t => String(t) === place.time) ?? null, whose: place.whose, sort };
   /** A new question, so the words of the last one are gone. */
   const ask = (to: Partial<Place>) => { setWords(""); go({ recipe: null, book: null, ...to }); };
-  if (all && (by.kind || by.section || place.find) && !place.recipe && !place.book) return <><Finder recipes={recipes} others={isBrowse ? [] : beseders.filter(r => !own.includes(r))} books={isBrowse ? [] : books} words={words} by={by} onWords={setWords} onBook={shelf.onOpen} onBrowse={() => go({ tab: "browse" })}
-    onChange={({ sort: next, ...to }) => { if (next) setSort(next); else go(to); }}
-    onBack={now => go(now.group ? { group: null } : now.section ? { section: null, group: null } : { kind: null, find: null, group: null }, true)} {...list} />{sheets}</>;
-  const meal = plan?.meals.find(m => m.id === place.for);
+  const placeOf = ({ sort: next, time, ...to }: Partial<By>): Partial<Place> => { if (next) setSort(next); return { ...to, ...(time !== undefined && { time: time ? String(time) : null }) }; };
+  if (all && (picksIn(by) || place.find) && !place.recipe && !place.book) return <><Finder recipes={recipes} others={isBrowse ? [] : beseders.filter(r => !own.includes(r))} books={isBrowse ? theirs : shelved} words={words} by={by} onWords={setWords} onBook={shelf.onOpen} onBrowse={() => go({ tab: "browse", whose: null })}
+    onChange={change => { const to = placeOf(change); if (Object.keys(to).length) go(to); }}
+    onBack={now => go(now.group ? { group: null } : now.section ? { section: null, group: null } : { kind: null, find: null, group: null, time: null, whose: null }, true)} {...list} />{sheets}</>;
+  // Someone picking a dish for a meal wants dishes.
+  const meal = plan?.meals.find(m => m.id === place.for), view = place.view ?? (place.for ? "dishes" : "books");
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
       <PageHeader title="Cookbook"><Button size="sm" className="gap-1" onClick={() => go({ recipe: null, write: "new" })}><Plus className="h-4 w-4" aria-hidden="true" />New recipe</Button></PageHeader>
@@ -139,12 +149,15 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
         : !all ? <p role="status" className="py-6 text-sm text-text-muted">Loading the recipes…</p> : <>
         {(place.recipe || place.book) && <p role="status" className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-text">That {place.recipe ? "recipe" : "cookbook"} isn’t here anymore.</p>}
         {meal && <p className="text-base font-semibold text-text">Pick something for {meal.label}</p>}
-        <KitchenHome recipes={recipes} onSearch={() => ask({ find: "1" })} onNarrow={ask} {...list}>
+        {isBrowse && <Chips label="What to look at" value={view} options={[{ value: "books", label: "Cookbooks" }, { value: "dishes", label: "Dishes" }]} onChange={v => go({ view: v as "books" | "dishes" })} />}
+        {isBrowse && view === "books" ? <><div className="flex"><SearchButton onClick={() => ask({ find: "1" })} /></div>
+          <p className="text-sm text-text-muted">Add a cookbook and every dish in it goes in your kitchen.</p><BookGrid books={theirs} onOpen={shelf.onOpen} /></>
+        : <KitchenHome recipes={recipes} onSearch={() => ask({ find: "1" })} onNarrow={change => { const to = placeOf(change); if (Object.values(to).some(Boolean)) ask(to); }} {...list}>
           {isBrowse ? !shelf.starred && <p className="text-sm text-text-muted">Tap the star on a dish to keep it in your kitchen.</p> : <>
             <BookShelf {...shelf} onAll={() => go({ all: "1" })} />
-            {!own.length && <Card className="space-y-3 p-5 text-center"><p className="text-base text-text">Your kitchen is empty. Write a recipe of your own, or star what you like in Browse and it shows up here.</p><Button variant="secondary" onClick={() => go({ tab: "browse" })}>Browse recipes</Button></Card>}
+            {!own.length && <Card className="space-y-3 p-5 text-center"><p className="text-base text-text">Your kitchen is empty. Write a recipe of your own, or add a cookbook from Browse and its dishes show up here.</p><Button variant="secondary" onClick={() => go({ tab: "browse" })}>Browse cookbooks</Button></Card>}
           </>}
-        </KitchenHome>
+        </KitchenHome>}
       </>}
       {sheets}
     </div>

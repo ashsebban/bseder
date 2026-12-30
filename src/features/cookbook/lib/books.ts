@@ -4,8 +4,8 @@ import { COVER_IDS, LETTERING_IDS, MAX_NAME, type Cover, type Lettering } from "
 /** "me": only its owner. "shared": the people they share their Shabbos plan with too. */
 export const seenBySchema = z.enum(["me", "shared"]);
 export type SeenBy = z.infer<typeof seenBySchema>;
-/** `from`: "you", or the name of the person whose it is. Only they can change it. */
-export interface Cookbook { id: string; name: string; cover: Cover; lettering: Lettering; seenBy: SeenBy; recipeIds: string[]; from: string }
+/** `from`: "you", "sample" for one of Beseder's, or the name of the person whose it is. Only they can change it. `kept`: it is by someone else, and they put it in their kitchen. */
+export interface Cookbook { id: string; name: string; cover: Cover; lettering: Lettering; seenBy: SeenBy; recipeIds: string[]; from: string; about: string; kept: boolean; /** How many people did. */ adds: number }
 
 export const MAX_BOOKS = 40;
 export const MAX_DISHES = 500;
@@ -18,6 +18,8 @@ export const bookAction = z.discriminatedUnion("action", [
   z.object({ action: z.literal("change"), id, name, cover, lettering, seenBy: seenBySchema, share }),
   z.object({ action: z.literal("dishes"), id, add: dishes, remove: dishes, share }),
   z.object({ action: z.literal("remove"), id }),
+  // Beseder's ids aren't uuids.
+  z.object({ action: z.literal("keep"), id: z.string().min(1).max(64), on: z.boolean() }),
 ]);
 export type BookAction = z.infer<typeof bookAction>;
 
@@ -28,9 +30,17 @@ export const privateIn = <T extends Dish>(dishes: readonly T[], recipeIds: reado
 export function withDishes(now: readonly string[], add: readonly string[], remove: readonly string[]): string[] {
   return [...new Set([...now, ...add])].filter(i => !remove.includes(i)).slice(0, MAX_DISHES);
 }
-/** Their own kitchen: what they or their family wrote, what they starred, and what is in one of their cookbooks. Everything else is in Browse. */
-export function inKitchen<T extends { id: string; from: string; starred: boolean }>(recipes: readonly T[], books: readonly Pick<Cookbook, "from" | "recipeIds">[]): T[] {
-  const kept = new Set(books.filter(b => b.from === "you").flatMap(b => b.recipeIds));
+/** On their shelf: their own, their family's, and the ones they added. The rest are in Browse. */
+export const onShelf = (book: Pick<Cookbook, "from" | "kept">) => book.from !== "sample" || book.kept;
+/** Which cookbook each dish comes from: the first one by whoever wrote it. */
+export function homesOf(books: readonly Cookbook[], recipes: readonly { id: string; from: string }[]): Map<string, Cookbook> {
+  const makers = new Map(recipes.map(r => [r.id, r.from])), homes = new Map<string, Cookbook>();
+  for (const b of books) for (const id of b.recipeIds) if (makers.get(id) === b.from && !homes.has(id)) homes.set(id, b);
+  return homes;
+}
+/** Their own kitchen: what they or their family wrote, what they starred, and what is in a cookbook of theirs or one they added. Everything else is in Browse. */
+export function inKitchen<T extends { id: string; from: string; starred: boolean }>(recipes: readonly T[], books: readonly Pick<Cookbook, "from" | "recipeIds" | "kept">[]): T[] {
+  const kept = new Set(books.filter(b => b.from === "you" || b.kept).flatMap(b => b.recipeIds));
   return recipes.filter(r => r.from !== "sample" || r.starred || kept.has(r.id));
 }
 export const countText = (n: number) => `${n} ${n === 1 ? "dish" : "dishes"}`;
