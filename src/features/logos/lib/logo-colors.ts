@@ -7,7 +7,7 @@ import type { Picture } from "../content/pictures";
 export type ThemeColors = { main: string; second: string; text: string; card: string; dark: boolean; picture?: Picture };
 export type LogoPalette = Record<`--${string}`, string>;
 
-const GOLD = "#FFC24A", GREEN = "#17B863", FRUIT = "#D81E4A", RED = 0.35;
+const GOLD = "#FFC24A", GREEN = "#17B863", FRUIT = "#66C455", CROWN = "#E2435F", RED = 0.35;
 const between = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 /** How far apart two hues are, in radians. */
 const apart = (a: number, b: number) => Math.abs(toward(a, b));
@@ -61,11 +61,10 @@ export function logoPalette({ main, second, text, card, dark, picture }: ThemeCo
     const [, strength, mixed] = lch(mix(bright(0.8), shade(0.5), part!)); return fromLch([light, strength, mixed]);
   });
 
-  // The rimon stays red. Behind it goes whichever theme color is far enough from red. At night not a green one, which turns to mud.
-  const muddy = (h: number) => dark && h > 1.6 && h < 2.9;
-  const behind = [second, main].find(c => !gray(c) && apart(lch(c)[2], RED) > 0.7 && !muddy(lch(c)[2])) ?? GOLD, [, behindStrength, behindHue] = lch(behind);
+  // The rimon stays green, like one that isn't ripe yet. Behind it goes whichever theme color is far enough from green.
+  const behind = [second, main].find(c => !gray(c) && apart(lch(c)[2], lch(FRUIT)[2]) > 0.8) ?? GOLD, [, behindStrength, behindHue] = lch(behind);
   const rich = between(behindStrength, isWarm(behind) ? 0.135 : dark ? 0.115 : 0.08, 0.15);
-  const rimon = (dark && !isWarm(behind) ? [0.72, 0.56] : [0.88, 0.78]).map(light => fromLch([light, rich, behindHue]));
+  const rimon = (dark && !isWarm(behind) ? [0.52, 0.36] : [0.88, 0.78]).map(light => fromLch([light, rich, behindHue]));
 
   return {
     "--tile-1": tile[0], "--tile-2": tile[1], "--shade": shade(0.2, 0.08),
@@ -90,4 +89,5 @@ export const logoChecks = (p: LogoPalette): [string, string, string, number][] =
   ["the white triangles on their tile", p["--tri-4-2"]!, p["--tile-1"]!, 2.1], ["the bet of the sunset on its tile", p["--sky-3"]!, p["--night-2"]!, 1.7],
   ["the luchos on their tile", p["--stone-2"]!, p["--tile-1"]!, 2.6], ["the tick on the stone", p["--tick-1"]!, p["--stone-1"]!, 1.9],
   ["the rimon on its tile", FRUIT, p["--rimon-1"]!, 1.25],
+  ["the crown of the rimon on its tile", CROWN, p["--rimon-2"]!, 1.25],
 ];
