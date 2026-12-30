@@ -2,10 +2,10 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { siteConfig } from "@/config/site";
-import type { LogoId } from "../lib/logo-choice";
+import { openingMs, type LogoId } from "../lib/logo-choice";
 import { LogoMark } from "./logo-mark";
 
-const HOLD_MS = 1900, SHRINK = { duration: 620, easing: "cubic-bezier(.62,.02,.2,1)", fill: "forwards" } as const;
+const SHRINK = { duration: 620, easing: "cubic-bezier(.62,.02,.2,1)", fill: "forwards" } as const;
 
 /** The logo is put together big, then shrinks into its place in the header. A tap skips to the shrinking. */
 export function LogoOpening({ logo, spot, onDone }: { logo: LogoId; spot: RefObject<HTMLElement | null>; onDone: () => void }) {
@@ -25,9 +25,9 @@ export function LogoOpening({ logo, spot, onDone }: { logo: LogoId; spot: RefObj
       cover.current?.animate({ opacity: [1, 0] }, { ...SHRINK, duration: 460, delay: 160 });
       mark.current.animate({ transform: ["none", `translate(${x}px, ${y}px) scale(${to ? to.width / from.width : 0.3})`] }, { ...SHRINK, delay: 60 }).finished.then(() => done.current(), () => {});
     };
-    const timer = setTimeout(() => shrink.current(), HOLD_MS);
+    const timer = setTimeout(() => shrink.current(), openingMs(logo));
     return () => clearTimeout(timer);
-  }, [spot]);
+  }, [spot, logo]);
   return createPortal(
     <div className="fixed inset-0 z-[95] flex flex-col items-center justify-center gap-5" aria-hidden="true" onClick={() => shrink.current()}>
       <div ref={cover} className="absolute inset-0 bg-canvas" />

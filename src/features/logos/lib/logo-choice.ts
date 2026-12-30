@@ -4,16 +4,18 @@
 import { useSyncExternalStore } from "react";
 import { LOGO_KEY } from "./logo-paint";
 
+/** `ms`: how long its opening takes to tell its story, before it shrinks into the header. */
 export const LOGOS = [
-  { id: "rimon", name: "Rimon" },
-  { id: "be-seder", name: "BE SEDER" },
-  { id: "six-checks", name: "Six checks" },
-  { id: "clean-up", name: "Clean it up" },
-  { id: "sunset", name: "Sunset ב" },
-  { id: "luchos", name: "Luchos" },
-  { id: "big-be", name: "Big BE" },
+  { id: "rimon", name: "Rimon", ms: 2250 },
+  { id: "be-seder", name: "BE SEDER", ms: 2150 },
+  { id: "six-checks", name: "Six checks", ms: 2100 },
+  { id: "clean-up", name: "Clean it up", ms: 2700 },
+  { id: "sunset", name: "Sunset ב", ms: 2200 },
+  { id: "luchos", name: "Luchos", ms: 2750 },
+  { id: "big-be", name: "Big BE", ms: 2150 },
 ] as const;
 export type LogoId = (typeof LOGOS)[number]["id"];
+export const openingMs = (logo: LogoId) => LOGOS.find(l => l.id === logo)!.ms;
 /** How the app opens: the logo big on the whole screen, only in the header, or not at all. */
 export type Opening = "screen" | "header" | "off";
 /** Whether the logo takes the colors of the theme, or keeps its own. */
