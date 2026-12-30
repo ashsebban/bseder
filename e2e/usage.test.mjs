@@ -78,7 +78,7 @@ test("tapping around works at once while the numbers refresh", { timeout: 60000 
   await region("Outside services").waitFor(soon);
   await page.goBack();
   await region("Today").waitFor(soon);
-  await page.getByRole("button", { name: /^People/ }).click();
+  await page.getByRole("button", { name: /^Accounts/ }).click();
   await page.getByText(/^Here today/).waitFor(soon);
   await page.waitForTimeout(6000); // the refresh lands, and nothing moves
   assert.ok(slowed > 0);
