@@ -1,11 +1,14 @@
 import { z } from "zod";
+import { combine } from "../../shopping/lib/combine";
+import { isSameItem } from "../../cookbook/lib/ingredient";
 
 const id = z.string().min(1).max(64);
 const text = z.string().trim().min(1).max(120);
 const item = z.object({ id, text, done: z.boolean() });
 const dish = item.extend({ /** The course it is for, e.g. "Soup". Left out: anything else. */ course: z.string().trim().min(1).max(20).optional(), /** The recipe it came from. */ recipe: id.optional() });
 const store = z.string().trim().min(1).max(40);
-const shoppingItem = item.extend({ /** The store to get it at. Left out: anywhere. */ store: store.optional(), /** The recipe it is for, and that recipe's name. */ recipe: z.object({ id, title: text }).optional() });
+const recipeName = z.object({ id, title: text });
+const shoppingItem = item.extend({ /** The store to get it at. Left out: anywhere. */ store: store.optional(), /** The recipe it is for, and that recipe's name. */ recipe: recipeName.optional(), /** The other recipes it is for, once someone rewrote a line that was for a few. */ also: z.array(recipeName).max(20).optional() });
 export const planSchema = z.object({
   meals: z.array(z.object({
     /** From mealsFor below, e.g. "night-0". */
@@ -104,17 +107,16 @@ export function byStore(items: readonly ShoppingItem[], stores: readonly string[
 }
 /** The list as a message to send. */
 export function shoppingText(items: readonly ShoppingItem[], stores: readonly string[]): string {
-  return byStore(items, stores).map(g => [...(g.store ? [g.store + ":"] : []), ...g.items.map(i => "• " + i.text)].join("\n")).join("\n\n");
+  return byStore(items, stores).map(g => [...(g.store ? [g.store + ":"] : []), ...combine(g.items).map(i => "• " + i.text)].join("\n")).join("\n\n");
 }
 /** Ticked things leave the list and are remembered, so they can be added again. */
 export function clearCart(plan: ShabbosPlan, done: readonly ShoppingItem[]): ShabbosPlan {
-  const names = new Set(done.map(i => i.text.toLowerCase()));
-  const bought = [...done.map(({ text, store }) => ({ text, ...(store ? { store } : {}) })), ...(plan.bought ?? []).filter(b => !names.has(b.text.toLowerCase()))];
+  const bought = [...combine(done).map(({ text, store }) => ({ text, ...(store ? { store } : {}) })), ...(plan.bought ?? []).filter(b => !done.some(d => isSameItem(d.text, b.text)))];
   return { ...plan, shopping: plan.shopping.filter(i => !done.some(d => d.id === i.id)), bought: bought.filter((b, i) => bought.findIndex(x => x.text.toLowerCase() === b.text.toLowerCase()) === i).slice(0, 60) };
 }
 /** Bought before and not on the list now. */
 export const buyAgain = (plan: ShabbosPlan, store?: string | null) => (plan.bought ?? [])
-  .filter(b => (!store || b.store === store) && !plan.shopping.some(i => i.text.toLowerCase() === b.text.toLowerCase())).slice(0, 12);
+  .filter(b => (!store || b.store === store) && !plan.shopping.some(i => isSameItem(i.text, b.text))).slice(0, 12);
 /** The first running list: what was still to buy when shopping was part of each Shabbos plan. Newest plan first. */
 export function firstList(plans: readonly ShabbosPlan[]): ShabbosPlan {
   const shopping: ShoppingItem[] = [];
