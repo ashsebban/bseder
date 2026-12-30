@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ClipboardPaste } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
@@ -9,7 +10,9 @@ import type { SeenBy } from "../lib/books";
 import { COURSES, COURSE_WORDS, KINDS, linesOf, MAX_RECIPES, recipeSchema, type Course, type Kind, type RecipeData } from "../lib/recipe";
 import { concern, fitKind, kindsFor, turnedInto } from "../lib/kashrus";
 import { openSteps } from "../lib/steps";
+import type { Pasted } from "../lib/paste";
 import { CourseArt } from "./course-art";
+import { foundText, PasteRecipe } from "./paste-recipe";
 import { noteBox, PartTitle, titleText } from "./recipe-page";
 import { finishEntry, startEntry, WriteIngredients, writtenIn, type Entry } from "./write-ingredients";
 import { blankLine, Grow, PickWord } from "./write-on";
@@ -51,6 +54,8 @@ export function RecipeForm({ title: heading, start, draftKey, isFull, isSharing,
   const [turned, setTurned] = useState("");
   /** What they were told about and are saving anyway. */
   const [told, setTold] = useState("");
+  /** The words they pasted, while they are on that page. Null: they aren't. */
+  const [pasting, setPasting] = useState<string | null>(null), [pasted, setPasted] = useState<{ found: Pasted; text: string } | null>(null);
   const page = useRef<HTMLElement>(null);
   const { title, course, kind, serves, minutes, entry, steps, note, seenBy } = fields;
   useEffect(() => {
@@ -69,7 +74,18 @@ export function RecipeForm({ title: heading, start, draftKey, isFull, isSharing,
     setProblem(null);
     keepDraft(draftKey, now);
   }
-  function startOver() { setTurned(""); keepDraft(draftKey, null); setFields(fieldsOf(start)); setProblem(null); setResumed(false); }
+  function startOver() { setPasted(null); setTurned(""); keepDraft(draftKey, null); setFields(fieldsOf(start)); setProblem(null); setResumed(false); }
+  /** Fills in the page. What wasn't found stays the way it was, so it can be written by hand. */
+  function fill(found: Pasted, text: string) {
+    setPasted({ found, text });
+    setPasting(null);
+    setResumed(false);
+    set({
+      title: found.title.slice(0, NAME_LENGTH), entry: startEntry(found.ingredients), steps: openSteps(found.steps), note: found.note,
+      serves: found.serves ? String(found.serves) : "", minutes: found.minutes ? String(found.minutes) : "", ...(found.course && { course: found.course }), ...(found.kind && { kind: found.kind }),
+    });
+    window.scrollTo(0, 0);
+  }
   async function save() {
     const ingredients = finishEntry(entry);
     if (!ingredients) return setProblem({ part: "ingredients", text: `What is the ${entry.draft.amount.trim()} for?` });
@@ -89,6 +105,8 @@ export function RecipeForm({ title: heading, start, draftKey, isFull, isSharing,
     setBusy(true);
     if (await onSave(made.data, seenBy)) keepDraft(draftKey, null); else { setProblem({ part: "top", text: isFull ? `Your cookbook is full, with ${MAX_RECIPES} recipes. Delete one you don’t make anymore, then save this one.` : "That didn’t save. Try again." }); setBusy(false); }
   }
+  if (pasting !== null) return <PasteRecipe start={pasting} onDone={fill} onClose={() => setPasting(null)} />;
+  const isEmpty = !title && !note && !finishEntry(entry)?.length && !entry.draft.amount && !steps.some(Boolean);
   const worry = concern(course, kind, writtenIn(entry));
   const says = (part: Part | "top") => problem?.part === part && <p role="alert" className="mt-2 text-sm font-semibold text-destructive">{problem.text}</p>;
   const count = cn(blankLine, "w-11 text-center font-semibold tabular-nums");
@@ -97,6 +115,13 @@ export function RecipeForm({ title: heading, start, draftKey, isFull, isSharing,
       <PageHeader title={heading} back={{ label: "Back to the cookbook", onClick: onClose }}><Button size="sm" className="shrink-0" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save recipe"}</Button></PageHeader>
       {says("top")}
       {resumed && <div className="flex items-center justify-between gap-3 text-sm text-text-muted"><p>Here’s what you wrote before.</p><Button size="sm" variant="ghost" onClick={startOver}>Start over</Button></div>}
+      {!start && isEmpty && !pasted && <Button variant="secondary" className="w-full gap-2" onClick={() => setPasting("")}><ClipboardPaste className="h-5 w-5" aria-hidden="true" />Paste from a photo or message</Button>}
+      {pasted && <div role="status" className="space-y-2 rounded-2xl border border-line bg-surface p-4 text-base text-text">
+        <p>Filled in {foundText(pasted.found)}. <strong>Check the amounts against the original</strong> before you save.</p>
+        {pasted.found.check.length > 0 && <p className="font-semibold text-warning">This looks misread: {pasted.found.check.map(i => `“${i}”`).join(", ")}</p>}
+        {pasted.found.left.length > 0 && <details><summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-brand">{pasted.found.left.length === 1 ? "1 line wasn’t used" : `${pasted.found.left.length} lines weren’t used`}</summary><ul className="space-y-1 text-sm text-text-muted">{pasted.found.left.slice(0, 30).map((line, i) => <li key={i} className="line-clamp-2 break-words">{line}</li>)}</ul></details>}
+        <Button size="sm" variant="ghost" className="-ml-3" onClick={() => setPasting(pasted.text)}>Change what I pasted</Button>
+      </div>}
       <Card className="overflow-hidden">
         <CourseArt course={course} className="h-32" iconClassName="h-16 w-16" />
         <div className="space-y-8 p-4 pb-6 sm:p-6">

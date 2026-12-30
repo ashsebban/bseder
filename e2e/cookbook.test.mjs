@@ -354,3 +354,25 @@ test("cooking for more people, one step at a time", { timeout: 120000 }, async (
   await page.getByRole("button", { name: "All done" }).click();
   await page.getByRole("heading", { name: "Steps" }).waitFor();
 });
+
+test("a pasted recipe fills in the page", { timeout: 120000 }, async () => {
+  const { page, user } = await signedIn("Rivky");
+  await page.goto(BASE + "/cookbook");
+  await page.getByRole("button", { name: "New recipe" }).click();
+  await page.getByRole("button", { name: "Paste from a photo or message" }).click();
+  await page.getByLabel("Pasted recipe").fill("Bubby's Brisket\nServes 10\n5 lb brisket\n3 onions\n1% cups red wine\nLay the onions in a pan and\nput the brisket on top.\nCover and bake 3 hours.");
+  await page.getByText("Found 3 ingredients and 2 steps.").waitFor();
+  await page.getByRole("button", { name: "Fill it in" }).click();
+  await page.getByText("Check the amounts against the original").waitFor();
+  await page.getByText("This looks misread: “1% cups red wine”").waitFor();
+  assert.deepEqual([await page.getByLabel("Name").inputValue(), await page.getByLabel("Kind").inputValue(), await page.getByLabel("Serves").inputValue()], ["Bubby's Brisket", "meat", "10"]);
+  assert.equal(await db.recipe.count(), 0, "nothing is saved until they say so");
+  // Fixed by hand, then saved.
+  await page.getByRole("button", { name: "Change 1% cups red wine" }).click();
+  await page.getByLabel("Ingredient", { exact: true }).fill("cups red wine");
+  await page.getByLabel("Amount").fill("1 1/2");
+  await page.getByRole("button", { name: "Save recipe" }).click();
+  await page.getByRole("button", { name: "Edit recipe" }).waitFor();
+  const { data } = await db.recipe.findFirstOrThrow({ where: { userId: user.id } });
+  assert.deepEqual([data.ingredients, data.steps], [["5 lb brisket", "3 onions", "1 1/2 cups red wine"], ["Lay the onions in a pan and put the brisket on top.", "Cover and bake 3 hours."]]);
+});
