@@ -13,7 +13,7 @@ import { changeShare, inviteLink } from "../lib/invite";
 import { doing, type PlanPerson } from "../lib/people";
 
 /** At the top of a page: the others on this plan, who is here now, and how to share it. */
-export function SharePlan({ people, mealName, onChange }: { people: PlanPerson[]; mealName?: (id: string) => string | undefined; onChange: () => void }) {
+export function SharePlan({ people, mealName, onChange, showName }: { people: PlanPerson[]; mealName?: (id: string) => string | undefined; onChange: () => void; /** With only one other person, their name too. For a page with room beside the title. */ showName?: boolean }) {
   const [open, setOpen] = useState(false);
   const editing = people.find(p => p.here?.editing);
   return (
@@ -22,6 +22,7 @@ export function SharePlan({ people, mealName, onChange }: { people: PlanPerson[]
         className={cn("flex min-h-11 items-center justify-end text-sm font-semibold text-brand", !people.length && "gap-1.5 rounded-lg ps-2")}>
         {people.length ? <>
           {people.slice(0, 3).map((p, i) => <PersonDot key={p.id} person={p} className={["z-[3]", "z-[2] -ms-2", "z-[1] -ms-2"][i]} />)}
+          {showName && people.length === 1 && <span className="max-w-24 truncate ps-1.5">{people[0]!.name.split(/\s+/)[0]}</span>}
           {people.length > 3 && <span className="ps-1 text-text-muted">+{people.length - 3}</span>}
         </> : <><UserPlus className="h-5 w-5" aria-hidden="true" />Share</>}
       </button>
