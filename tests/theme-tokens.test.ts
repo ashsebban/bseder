@@ -179,3 +179,30 @@ test("the theme builder's samples use the app's own styles", () => {
   for (const [, selector] of css.matchAll(/(?:^|\})\s*([^{}@]*\[data-(?:button|add|shape|bar|size|tick|card|corners|page|fill)[^{}]*)\{/g))
     assert.match(selector!, /\.theme-sample/, `${selector!.trim().slice(0, 90)}: start it with :is(html,.theme-sample), so the builder can show it`);
 });
+
+// Nothing here is by accident. A soft square, one flat color and a plain page are what a theme gets unless there is a reason, and the
+// reason is written here. See "Decide on purpose" in docs/DESIGN.md.
+/** The + has another shape only when the thing itself does. */
+const SHAPED: Record<string, string> = {
+  "Orchard": "a pomegranate is round", "Vineyard": "a grape is round", "Fig": "a fig is round", "Apple & Honey": "an apple is round", "Avatiach": "a watermelon cut in half, with its rind around it",
+  "Wheat & Barley": "a kernel is round, and so are its cards", "Choco B'Sakit": "round chocolate in its biscuit", "Winter": "a snowball",
+  "Summer": "the sun", "Day & Night": "the sun and the moon", "Galaxy": "a planet", "Precious Metals": "a coin", "Malchus": "a king's signet ring",
+  "Spring": "a new leaf", "Limonana": "a mint leaf", "Cherry Blossom Lake": "a blossom", "Tzfat": "an arched door",
+};
+/** A color fades, shines or glows only when there is light in it. Paint, cloth, stone, bread and leaves are flat. */
+const LIT: Record<string, string> = {
+  "Jerusalem": "gold and fire", "Kiddush": "polished silver", "Malchus": "gold thread", "Precious Metals": "polished metal", "Choshen": "light in the stones",
+  "Shabbos Candles": "silver and candlelight", "Havdalah": "a flame", "Chanukah": "candlelight", "Challah": "light from the kitchen window and the oven, on the page only",
+  "Sunrise & Sunset": "the sky", "Day & Night": "the sun and the moon", "Galaxy": "starlight", "Earth & Heaven": "the sky, on the page only", "Tzfat": "mist at dawn",
+  "Spring": "spring air, on the page only", "Summer": "sun on water, on the page only", "Autumn": "low sun, on the page only", "Winter": "ice", "Wheat & Barley": "sun on a field, and polished grain",
+  "Sababa": "sun on sand, on the page only", "Avatiach": "a garden in the sun and under lights, on the page only", "Limonana": "sun through the café, on the page only", "Tiberias": "water", "Cherry Blossom Lake": "still water",
+  "Rose Garden": "petals", "Tulip Fields": "petals", "Lavender Hills": "a violet evening sky", "Fig": "the skin of a ripe fig", "Apple & Honey": "light through honey", "Tola'at Shani": "silk",
+};
+test("a + with its own shape, and a color with light in it, each have a reason", () => {
+  const names = (has: (f: (typeof catalogThemes)[number]["form"]) => unknown) => catalogThemes.filter(t => has(t.form)).map(t => t.name).sort();
+  assert.deepEqual(names(f => (f.shape ?? "soft") !== "soft"), Object.keys(SHAPED).sort());
+  assert.deepEqual(names(f => f.button === "gradient" || f.button === "shine" || f.fill === "gradient" || ["blend", "shine", "glow"].includes(f.bar ?? "") || f.page === "glow" || f.light.blend || f.dark.blend), Object.keys(LIT).sort());
+});
+test("metal is the only thing that shines on a button, and Sunrise & Sunset, whose buttons are the sky", () => {
+  assert.deepEqual(catalogThemes.filter(t => t.form.button === "shine").map(t => t.name).sort(), ["Jerusalem", "Kiddush", "Precious Metals", "Shabbos Candles", "Sunrise & Sunset"]);
+});

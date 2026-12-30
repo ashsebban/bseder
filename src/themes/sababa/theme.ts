@@ -1,9 +1,9 @@
 import { defineTheme } from "../define";
 
-// A day at the beach: the sea is what you do, the coral of a shell is what you know. A progress bar has the stripes of a beach towel.
+// A day at the beach: the sea is what you do, the coral of a shell is what you know.
 export default defineTheme({
   name: "Sababa", description: "Sea, sand and sun", art: true, counter: true, tip: true, // shells
-  layout: 2, shape: "circle", bar: "stripes", size: "thick", tick: "picture", page: "glow",
+  layout: 2, tick: "picture", page: "glow",
   light: {
     page: "#FCF5E6", card: "#FFFEFA", text: "#173E57", main: "#1C6C9C", second: "#FFCDBB", glow: "#F7E6C2",
     words: "main", bars: "#F4937A",

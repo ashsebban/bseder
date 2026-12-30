@@ -5,7 +5,7 @@ import { defineTheme } from "../define";
 // At night the buttons stay real apple red, and only links are lighter, so they can be read.
 export default defineTheme({
   name: "Apple & Honey", description: "Apple red and golden honey", art: true, counter: true, pair: true, // apples
-  layout: 2, fill: "gradient", tick: "both",
+  layout: 2, shape: "circle", fill: "gradient", tick: "both",
   light: {
     page: "#FDEBC0", card: "#FFF9E9", text: "#5E1A26", main: "#B5333F", second: "#F9D27A",
     secondShades: ["#F0B94E", "#F9D27A", "#FDE8B4"],

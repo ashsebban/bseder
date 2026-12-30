@@ -1,10 +1,10 @@
 import { defineTheme } from "../define";
 
-// The twelve stones: a button is an amethyst set in gold, and what you know is the pale light inside it. The checkmarks are stones, and a
-// progress bar is a row of them. All the other colors are in the stones.
+// The twelve stones: a button is an amethyst set in gold, and what you know is the pale light inside it. The checkmarks are stones, and
+// a progress bar is plain gold, so they stand out. A bar full of stones is there to pick, but next to all this it was too much.
 export default defineTheme({
-  name: "Choshen", description: "Twelve stones, set in gold", art: true, counter: true, pair: true, // stones
-  layout: 2, button: "frame", add: "ring", bar: "picture", size: "thick", tick: "both", page: "glow",
+  name: "Choshen", description: "Twelve stones, set in gold", art: true, counter: true, pair: true, ownBar: true, // stones
+  layout: 2, button: "frame", add: "ring", tick: "both", page: "glow",
   light: {
     page: "#F3EFE8", card: "#FFFFFF", text: "#2E2857", main: "#5A41AE", second: "#D9D0F6", glow: "#E9E3F8",
     words: "main", bars: "#E0B04A",

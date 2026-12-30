@@ -3,7 +3,7 @@ import { defineTheme } from "../define";
 // The three metals of the Mishkan, all in one place: copper is what you do, gold is what you know, and the page is silver.
 export default defineTheme({
   name: "Precious Metals", description: "Gold, silver and copper", art: true,
-  layout: 2, button: "shine", fill: "gradient", bar: "shine", size: "thick", tick: "shine", page: "glow",
+  layout: 2, button: "shine", shape: "circle", fill: "gradient", bar: "shine", size: "thick", tick: "shine", page: "glow",
   light: {
     page: "#E9ECF2", card: "#FFFFFF", text: "#3A2F3C", main: "#E3A27E", second: "#F5D486", glow: "#FBFCFE",
     mainShades: ["#D8926C", "#F3C4A8", "#D8926C"], secondShades: ["#E8BC5A", "#F8DF9E", "#E8BC5A"],

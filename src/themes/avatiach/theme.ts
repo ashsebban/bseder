@@ -4,7 +4,7 @@ import { defineTheme } from "../define";
 // The bars stay green, because red ones would look like missed.
 export default defineTheme({
   name: "Avatiach", description: "Watermelon in the shade", art: true, plus: true, counter: true, tip: true, // slices
-  layout: 2, button: "rind", add: "ring", tick: "picture", page: "glow",
+  layout: 2, button: "rind", add: "ring", shape: "circle", tick: "picture", page: "glow",
   light: {
     page: "#FDF0EE", card: "#FFFCFB", text: "#4C1C2A", main: "#C93349", second: "#B5DDA8", glow: "#E2F0D9",
     bars: "#459A5B",

@@ -153,6 +153,15 @@ dark: { … },
   `tick: "picture"` and `page: "picture"` use `tick.svg` and `page.svg`, which `scripts/themes/pictures.mjs` makes from
   `counter.svg`. `pair: true` says two drawings take turns in the counter, such as
   grapes and olives, and adds `picture2` and `both` to checkmarks and the page. `plus: true` says there is an `add.svg`, for `add: "picture"`.
+- **Decide on purpose.** Plain is the start, and anything more needs a reason. The reasons are written in `tests/theme-tokens.test.ts`, which
+  fails when a theme has one of these without one:
+  - **The +** is a soft square, like the other buttons, so it looks like part of the app. It is a circle when the thing is round (fruit, a
+    coin, the sun), and a leaf, a blossom or an arch only when that is what the theme is about. It has the main color, because adding is
+    something you do. A ring around it is a rim the real thing has: a rind, the setting of a stone.
+  - **A gradient** is light. Metal, flame, water, sky, petals, silk and honey have it. Paint, cloth, stone, bread, leaves and the skin of a
+    lemon don't. Only metal shines on a button.
+  - **Plain** is right when the header picture or the checkmarks already say it. Each place has one idea: a bar has a pattern or a picture
+    at its end, and both only when together they are one thing, such as a braided candle and its flame. The four defaults stay plain.
 - **Drawings:** `scripts/themes/drawings.py` draws the checkmarks, counters, tips and picture bars of the seasons and most others, and says which
   theme uses what. They have to be clear at the size of a fingernail: a long thin one, such as a whole stalk, disappears. Look at a repeating
   bar in the app, not only up close. Red and white slants are a candy cane, black and yellow ones are warning tape, and even rows of dots
