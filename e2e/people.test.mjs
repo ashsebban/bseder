@@ -178,9 +178,10 @@ test("removing someone clears what was written, old meals don't bring them back,
   await page.goto(BASE + "/people?who=old&edit=1");
   await page.getByRole("button", { name: "Remove from People" }).click();
   await page.getByRole("button", { name: "Yes, remove" }).click();
-  await page.getByText("Everyone in your life, in one place").waitFor();
+  await page.getByRole("button", { name: "Shira Gold" }).waitFor();
   assert.equal(JSON.stringify(await db.person.findMany({ where: { userId: user.id } })).includes("Private words"), false);
-  assert.equal(await db.family.count({ where: { userId: user.id } }), 0);
+  const [shiraAlone, ...others] = await people(page);
+  assert.deepEqual([others.length, shiraAlone.relations, (await db.family.findFirstOrThrow({ where: { userId: user.id } })).size], [0, [], 3], "she and the two kids are still a family");
   await page.getByRole("button", { name: "Undo" }).click();
   await page.getByRole("button", { name: /^Sam Gold/ }).waitFor();
   for (let i = 0; i < 40 && !(await db.family.findFirst({ where: { userId: user.id, size: 4 } })); i += 1) await page.waitForTimeout(250);
