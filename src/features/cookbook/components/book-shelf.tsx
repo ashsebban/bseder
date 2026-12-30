@@ -37,7 +37,7 @@ export function BookShelf({ books, starred, samples, isSharing, onOpen, onNew, o
     <section aria-labelledby="cookbooks-title">
       <div className="flex min-h-11 items-center gap-1">
         <h2 id="cookbooks-title" className="flex-1 text-base font-bold text-text">Cookbooks</h2>
-        {books.length > FEW && <Button size="sm" variant="ghost" onClick={onAll}>See all</Button>}
+        {books.length > FEW && <Button size="sm" variant="ghost" aria-label="See all cookbooks" onClick={onAll}>See all</Button>}
         {hasOwn && <Button size="sm" variant="ghost" className="-mr-2 gap-1" aria-label="New cookbook" onClick={onNew}><Plus className="h-4 w-4" aria-hidden="true" />New</Button>}
       </div>
       <div className="-mx-4 md:mx-0">

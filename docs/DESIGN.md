@@ -87,8 +87,8 @@ Every page follows these, so that learning one teaches you the rest.
   and keep some that anyone would pick, such as the stripes.
 - The lettering on a cookbook's label is one of the four in `covers.ts`, and is used only there. A cookbook's name is at most 32 letters, so
   all of it fits on the label in any of them.
-- The cookbook has to work with hundreds of dishes and forty cookbooks. Ways to narrow a list down (`dish-list.tsx`) show up once there are
-  enough dishes to need them. The arrow back returns to the dish they were looking at.
+- The cookbook has to work with hundreds of dishes and forty cookbooks. Dishes are in rows that slide sideways (`dish-row.tsx`), and the name of a
+  row opens all of it. The arrow back returns to the dish they were looking at, down the page and along the row.
 - A pasted recipe is sorted by plain rules (`cookbook/lib/paste.ts`), not by AI. They never fix an amount that could be two things: they point
   it out instead. When one sorts badly, add it to `tests/paste.test.ts` and change the rules until all of them pass.
 - Cooking a recipe (`cooking-view.tsx`) covers the whole screen: big words, one step at a time, buttons a floury thumb can hit, and the

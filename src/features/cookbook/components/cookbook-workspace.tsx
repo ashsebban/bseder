@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-bar";
@@ -10,25 +10,29 @@ import type { CalendarPreferences } from "@/features/settings/types/calendar-pre
 import { nextPlan } from "@/features/shabbos/lib/coming";
 import { loadKitchen, saveBook, saveRecipe, saveStar, type Changed, type Kitchen, type RecipeAction } from "../lib/api";
 import { fits, type BookAction } from "../lib/books";
-import { EVERYTHING, MAX_RECIPES, scaled, search, type Recipe } from "../lib/recipe";
+import { EVERYTHING, MAX_RECIPES, scaled, type Kind, type Recipe, type Sort } from "../lib/recipe";
+import { sectionName } from "../lib/sections";
 import { AddToMeal } from "./add-to-meal";
 import { BookPage } from "./book-page";
 import { BookForm, ChooseDishes, PutInBooks } from "./book-sheets";
-import { AllBooks, BookShelf, FoundBooks, SAMPLE_BOOK, STARRED } from "./book-shelf";
+import { AllBooks, BookShelf, SAMPLE_BOOK, STARRED } from "./book-shelf";
 import { CookingView } from "./cooking-view";
-import { DishList } from "./dish-list";
+import type { RowSpots } from "./dish-row";
+import { KitchenHome } from "./kitchen-home";
 import { RecipeForm } from "./recipe-form";
 import { RecipeView } from "./recipe-view";
+import { SearchPage } from "./search-page";
+import { SectionPage } from "./section-page";
 
 type Writing = "new" | "edit" | "copy";
 /** Where they are, all of it in the address, so Back and reloading work. */
-interface Place { recipe: string | null; book: string | null; /** Looking at every cookbook. */ all: string | null; /** Cooking the recipe. */ cook: string | null; write: Writing | null; /** A meal they are picking something for. */ for: string | null }
-const NOWHERE: Place = { recipe: null, book: null, all: null, cook: null, write: null, for: null };
+interface Place { recipe: string | null; book: string | null; /** Looking at every cookbook. */ all: string | null; /** The search page. */ find: string | null; /** Such as "mains", and a group in it, such as "Chicken". */ section: string | null; group: string | null; /** Cooking the recipe. */ cook: string | null; write: Writing | null; /** A meal they are picking something for. */ for: string | null }
+const NOWHERE: Place = { recipe: null, book: null, all: null, find: null, section: null, group: null, cook: null, write: null, for: null };
 function placeNow(): Place {
   const params = new URLSearchParams(window.location.search), write = params.get("write");
-  return { recipe: params.get("recipe"), book: params.get("book"), all: params.get("all"), cook: params.get("cook"), for: params.get("for"), write: write === "new" || write === "edit" || write === "copy" ? write : null };
+  return { recipe: params.get("recipe"), book: params.get("book"), all: params.get("all"), find: params.get("find"), section: params.get("section"), group: params.get("group"), cook: params.get("cook"), for: params.get("for"), write: write === "new" || write === "edit" || write === "copy" ? write : null };
 }
-const spotOf = (p: Place) => [p.recipe, p.book, p.all, p.cook].join("/");
+const spotOf = (p: Place) => [p.recipe, p.book, p.all, p.find, p.section, p.group, p.cook].join("/");
 type Sheet = { kind: "meal" | "books"; recipe: Recipe } | { kind: "new"; recipe?: Recipe } | { kind: "edit" | "choose" };
 
 export function CookbookWorkspace({ storageScope, initialPreferences }: { storageScope: string; initialPreferences: Partial<CalendarPreferences> }) {
@@ -37,7 +41,10 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
   const [failed, setFailed] = useState(false);
   const [place, setPlace] = useState(NOWHERE);
   const [words, setWords] = useState("");
-  /** Each cookbook starts with everything in it showing. */
+  /** For the rows and the sections: whoever is making dairy stays with dairy. */
+  const [kind, setKind] = useState<Kind | null>(null), [sort, setSort] = useState<Sort>("newest");
+  const rowSpots = useRef<RowSpots>(new Map());
+  /** For searching, and for the cookbook they are in, which starts with everything showing. */
   const [filters, setFilters] = useState(EVERYTHING), [bookFilters, setBookFilters] = useState(EVERYTHING);
   const [sheet, setSheet] = useState<Sheet | null>(null);
   /** Which recipes they are making more or less of, until they leave the page. */
@@ -116,10 +123,11 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
   );
   // The made-up samples have a book of their own once there are real dishes. Searching still finds them.
   const hasReal = !!all?.some(r => r.from !== "sample"), dishes = all?.filter(r => !hasReal || r.from !== "sample") ?? [];
-  const isSearching = !!words.trim(), found = isSearching ? search(all ?? [], words) : dishes;
-  const foundBooks = isSearching ? books.filter(b => b.name.toLowerCase().includes(words.trim().toLowerCase())) : [];
+  const list = { isSharing, onOpen: (id: string) => go({ recipe: id }), onStar: star }, section = sectionName(place.section);
   const shelf = { books, starred: all?.filter(r => r.starred).length ?? 0, samples: hasReal ? all!.length - dishes.length : 0, isSharing, onOpen: (id: string) => go({ book: id, recipe: null }), onNew: () => setSheet({ kind: "new" }) };
   if (all && place.all && !place.recipe && !place.book) return <><AllBooks {...shelf} onBack={() => go({ all: null }, true)} />{sheets}</>;
+  if (all && section && !place.recipe) return <><SectionPage key={place.section} id={place.section!} name={section} group={place.group} kind={kind} sort={sort} recipes={dishes} spots={rowSpots.current} onGroup={group => go({ group })} onKind={setKind} onSort={setSort} onBack={() => go(place.group ? { group: null } : { section: null }, true)} {...list} />{sheets}</>;
+  if (all && place.find && !place.recipe) return <><SearchPage recipes={all} books={books} words={words} onWords={setWords} filters={filters} onFilters={setFilters} onBook={shelf.onOpen} onSection={id => go({ section: id, group: null })} onBack={() => go({ find: null }, true)} {...list} />{sheets}</>;
   const meal = plan?.meals.find(m => m.id === place.for);
   return (
     <div className="mx-auto w-full max-w-2xl space-y-4">
@@ -128,13 +136,8 @@ export function CookbookWorkspace({ storageScope, initialPreferences }: { storag
         : !all ? <p role="status" className="py-6 text-sm text-text-muted">Loading the recipes…</p> : <>
         {(place.recipe || place.book) && <p role="status" className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm text-text">That {place.recipe ? "recipe" : "cookbook"} isn’t here anymore.</p>}
         {meal && <p className="text-base font-semibold text-text">Pick something for {meal.label}</p>}
-        <label className="flex min-h-12 items-center gap-2 rounded-lg border border-line bg-surface px-3 focus-within:ring-2 focus-within:ring-brand">
-          <Search className="h-5 w-5 shrink-0 text-text-muted" aria-hidden="true" />
-          <input type="search" aria-label="Search recipes" placeholder="Search a dish or an ingredient" value={words} onChange={e => setWords(e.target.value)} className="min-w-0 flex-1 bg-transparent text-base text-text placeholder:text-text-muted focus:outline-none" />
-        </label>
-        {/* While searching, the answers come first. */}
-        {!isSearching ? <BookShelf {...shelf} onAll={() => go({ all: "1" })} /> : foundBooks.length > 0 && <FoundBooks books={foundBooks} isSharing={isSharing} onOpen={shelf.onOpen} />}
-        <DishList title="Dishes" recipes={found} filters={filters} onFilters={setFilters} empty={foundBooks.length ? "No dishes match, only cookbooks." : "Nothing matches. Try another word."} isSharing={isSharing} onOpen={id => go({ recipe: id })} onStar={star} />
+        <KitchenHome recipes={dishes} kind={kind} spots={rowSpots.current} onKind={setKind} onSearch={() => { setWords(""); setFilters(EVERYTHING); go({ find: "1" }); }} onSection={id => go({ section: id, group: null })}
+          shelf={<BookShelf {...shelf} onAll={() => go({ all: "1" })} />} {...list} />
       </>}
       {sheets}
     </div>
