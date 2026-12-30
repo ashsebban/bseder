@@ -71,7 +71,9 @@ export const amountText = (i: Ingredient) => [i.amount.trim().replace(/(\d+\s+)?
 
 // What it is, however it was written: "2 large onions, diced" and "1 onion" are both onion.
 const PREP = /,\s*(?:(?:finely|thinly|roughly|coarsely|lightly|freshly|well)\s+)?(?:beaten|chopped|crushed|cubed|cut|diced|divided|drained|grated|halved|mashed|melted|minced|peeled|quartered|rinsed|shredded|sliced|softened|trimmed|washed)\b.*$/i;
-const bare = (item: string) => item.replace(PREP, "").trim();
+/** "Honey (for the sauce)" is honey. */
+const FOR_PART = /\s*\(for the [^)]*\)/i;
+const bare = (item: string) => item.replace(FOR_PART, "").replace(PREP, "").trim();
 const ODD: Record<string, string> = { leaves: "leaf", loaves: "loaf", halves: "half" };
 const single = (word: string) => ODD[word] ?? (/ies?$/.test(word) ? word.replace(/ies?$/, "y") : /(?:o|s|x|ch|sh)es$/.test(word) ? word.slice(0, -2) : /[^s]s$/.test(word) ? word.slice(0, -1) : word);
 const nameKey = (item: string) => bare(item).toLowerCase().split(/\s+/).filter(w => !["large", "medium", "small", "fresh"].includes(w)).map(w => w.replace(/^(\w+)(\W*)$/, (_, word: string, end: string) => single(word) + end)).join(" ");
