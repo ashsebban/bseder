@@ -7,7 +7,7 @@ import type { Picture } from "../content/pictures";
 export type ThemeColors = { main: string; second: string; text: string; card: string; dark: boolean; picture?: Picture };
 export type LogoPalette = Record<`--${string}`, string>;
 
-const GOLD = "#FFC24A", GREEN = "#17B863", FRUIT = "#66C455", CROWN = "#E2435F", RED = 0.35;
+const GOLD = "#FFC24A", GREEN = "#17B863", FRUIT = "#62D36A", CROWN = "#2C9F4C", DONE = "#3DCB66", RED = 0.35;
 const between = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 /** How far apart two hues are, in radians. */
 const apart = (a: number, b: number) => Math.abs(toward(a, b));
@@ -61,22 +61,25 @@ export function logoPalette({ main, second, text, card, dark, picture }: ThemeCo
     const [, strength, mixed] = lch(mix(bright(0.8), shade(0.5), part!)); return fromLch([light, strength, mixed]);
   });
 
+  // Done is green, like the rimon it also is. On a tile it would get lost on, it is the light instead, with a dark check.
+  const green = contrast(DONE, tile[0]) >= 1.9 && apart(lch(DONE)[2], hue) > (plain ? 0 : 0.55);
+
   // The rimon stays green, like one that isn't ripe yet. Behind it goes whichever theme color is far enough from green.
   const behind = [second, main].find(c => !gray(c) && apart(lch(c)[2], lch(FRUIT)[2]) > 0.8) ?? GOLD, [, behindStrength, behindHue] = lch(behind);
   const rich = between(behindStrength, isWarm(behind) ? 0.135 : dark ? 0.115 : 0.08, 0.15);
   const rimon = (dark && !isWarm(behind) ? [0.52, 0.36] : [0.88, 0.78]).map(light => fromLch([light, rich, behindHue]));
 
   return {
-    "--tile-1": tile[0], "--tile-2": tile[1], "--shade": shade(0.2, 0.08),
+    "--tile-1": tile[0], "--tile-2": tile[1], "--shade": shade(0.2, 0.08), "--picture": shade(0.33, 0.13),
     "--card-1": shade(0.995, 0.004), "--card-2": shade(0.955 + two * 0.02, 0.018), "--gap-1": shade(0.88, 0.055), "--gap-2": shade(0.83, 0.07), "--side-1": shade(0.86, 0.07), "--side-2": shade(0.75, 0.095),
-    "--light-1": bright(0.88 + two * 0.03), "--light-2": bright(0.81 + two * 0.05),
+    "--mark": green ? DONE : bright(0.85), "--mark-tick": green ? "#FFFFFF" : shade(0.24, 0.09), "--light-1": bright(0.88 + two * 0.03), "--light-2": bright(0.81 + two * 0.05),
     "--white-tile-1": dark ? tile[0] : shade(0.985, 0.01), "--white-tile-2": dark ? tile[1] : shade(0.915, 0.035),
     "--check-1": dark ? shade(0.995, 0.004) : shade(0.38, 0.12), "--check-2": dark ? shade(0.9, 0.035) : shade(0.24, 0.09),
     "--last-1": dark ? bright(0.87) : fromLch([lastLight + 0.05, lastStrength, lastHue]), "--last-2": dark ? bright(0.77) : fromLch([lastLight - 0.05, lastStrength, lastHue]),
     "--tri-0-1": shade(0.85, 0.1), "--tri-0-2": shade(0.75, 0.13), "--tri-1-1": bright(0.8, -0.35), "--tri-1-2": bright(0.71, -0.4), "--tri-2-1": shade(0.88, 0.11, 0.7), "--tri-2-2": shade(0.79, 0.13, 0.7), "--tri-3-1": bright(0.9), "--tri-3-2": bright(0.82), "--tri-4-1": "#FFFFFF", "--tri-4-2": shade(0.89, 0.04),
     "--night-1": dark ? shade(0.29 + deep * 0.05, 0.1) : high(), "--night-2": dark ? shade(0.16, 0.07) : low(0.17 - two * 0.09), "--sky-1": glowing[0]!, "--sky-2": glowing[1]!, "--sky-3": glowing[2]!, "--sky-4": glowing[3]!,
     "--far-1": shade(0.47, 0.15), "--far-2": shade(0.4, 0.14), "--mid-1": shade(0.38, 0.13), "--mid-2": shade(0.31, 0.12), "--near-1": shade(0.29, 0.1), "--near-2": shade(0.21, 0.09),
-    "--stone-1": fromLch([0.99, 0.01, glowHue]), "--stone-2": fromLch([0.925 + two * 0.04, 0.03, glowHue]), "--line-1": fromLch([0.84, 0.05, glowHue]), "--line-2": fromLch([0.77, 0.06, glowHue]),
+    "--stone-1": fromLch([0.99, 0.01, glowHue]), "--stone-2": fromLch([0.925 + two * 0.04, 0.03, glowHue]), "--line-1": fromLch([0.79, 0.07, glowHue]), "--line-2": fromLch([0.71, 0.075, glowHue]),
     "--tick-1": fromLch([lastLight + 0.05, lastStrength, lastHue]), "--tick-2": fromLch([lastLight - 0.04, lastStrength, lastHue]),
     "--rimon-1": rimon[0]!, "--rimon-2": rimon[1]!, "--edge": dark ? "#FFFFFF55" : "#FFFFFF33",
   };
@@ -84,7 +87,7 @@ export function logoPalette({ main, second, text, card, dark, picture }: ThemeCo
 /** What has to be told apart in each logo, for the test: what it is, the color, what it sits on, and how much contrast it needs. Most have
  *  more. Only the softest pictures go down to this, and these are big shapes, not words to read. */
 export const logoChecks = (p: LogoPalette): [string, string, string, number][] => [
-  ["BE SEDER on its tile", p["--card-2"]!, p["--tile-1"]!, 2.6], ["the side on its tile", p["--side-2"]!, p["--tile-1"]!, 1.3], ["the light on its tile", p["--light-2"]!, p["--tile-1"]!, 1.8],
+  ["BE SEDER on its tile", p["--card-2"]!, p["--tile-1"]!, 2.6], ["the side on its tile", p["--side-2"]!, p["--tile-1"]!, 1.3], ["the light on its tile", p["--light-2"]!, p["--tile-1"]!, 1.8], ["the crowned check on its tile", p["--mark"]!, p["--tile-1"]!, 1.8], ["the check on that", p["--mark-tick"]!, p["--mark"]!, 1.9],
   ["the checks on their tile", p["--check-1"]!, p["--white-tile-2"]!, 5], ["the last check on its tile", p["--last-1"]!, p["--white-tile-1"]!, 1.9],
   ["the white triangles on their tile", p["--tri-4-2"]!, p["--tile-1"]!, 2.1], ["the bet of the sunset on its tile", p["--sky-3"]!, p["--night-2"]!, 1.7],
   ["the luchos on their tile", p["--stone-2"]!, p["--tile-1"]!, 2.6], ["the tick on the stone", p["--tick-1"]!, p["--stone-1"]!, 1.9],
