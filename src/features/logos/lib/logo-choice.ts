@@ -2,20 +2,24 @@
 // this browser, and everyone else keeps the logo they have. When one is chosen for good, delete src/features/logos and
 // make it BesederLogo.
 import { useSyncExternalStore } from "react";
+import { BET_MS, BET_WAITS } from "./bet-story";
 import { LOGO_KEY } from "./logo-paint";
 
-/** `ms`: how long its opening takes to tell its story, before it shrinks into the header. */
+/** `ms`: how long its opening takes to tell its story, before it shrinks into the header. `short`: where it starts when you already saw all of
+ *  it today. */
 export const LOGOS = [
-  { id: "rimon", name: "Rimon", ms: 2060 },
-  { id: "be-seder", name: "BE SEDER", ms: 2060 },
-  { id: "six-checks", name: "Six checks", ms: 2150 },
-  { id: "clean-up", name: "Clean it up", ms: 3900 },
-  { id: "sunset", name: "Sunset ב", ms: 2600 },
-  { id: "luchos", name: "Luchos", ms: 3650 },
-  { id: "big-be", name: "Big BE", ms: 2800 },
+  { id: "rimon", name: "Rimon", ms: 3050, short: 600 },
+  { id: "be-seder", name: "BE SEDER", ms: BET_MS - 200, short: BET_WAITS },
+  { id: "six-checks", name: "Six checks", ms: 1950, short: 0 },
+  { id: "clean-up", name: "Clean it up", ms: 3600, short: 0 },
+  { id: "sunset", name: "Sunset ב", ms: 2150, short: 0 },
+  { id: "luchos", name: "Luchos", ms: 3150, short: 0 },
+  { id: "big-be", name: "Big BE", ms: 2450, short: 0 },
 ] as const;
 export type LogoId = (typeof LOGOS)[number]["id"];
-export const openingMs = (logo: LogoId) => LOGOS.find(l => l.id === logo)!.ms;
+const about = (logo: LogoId) => LOGOS.find(l => l.id === logo)!;
+export const openingFrom = (logo: LogoId, short: boolean) => short ? about(logo).short : 0;
+export const openingMs = (logo: LogoId, short: boolean) => about(logo).ms - openingFrom(logo, short);
 /** How the app opens: the logo big on the whole screen, only in the header, or not at all. */
 export type Opening = "screen" | "header" | "off";
 /** Whether the logo takes the colors of the theme, or keeps its own. */
@@ -53,6 +57,13 @@ export function saveLogoChoice(change: Partial<LogoChoice>) {
   try { localStorage.setItem(LOGO_KEY, JSON.stringify(current)); } catch { /* It still works until the page is reloaded. */ }
   document.documentElement.toggleAttribute("data-logo-test", !!current.logo);
   listeners.forEach(listener => listener());
+}
+
+/** Whether the whole opening already played today, on this device. */
+const DAY = "beseder.logo-opening.v1";
+export function seenToday() {
+  const today = new Date().toDateString();
+  try { const seen = localStorage.getItem(DAY) === today; localStorage.setItem(DAY, today); return seen; } catch { return false; }
 }
 
 const PLAY = "beseder:logo-opening";

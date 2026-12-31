@@ -7,7 +7,7 @@ import type { Picture } from "../content/pictures";
 export type ThemeColors = { main: string; second: string; text: string; card: string; dark: boolean; picture?: Picture };
 export type LogoPalette = Record<`--${string}`, string>;
 
-const GOLD = "#FFC24A", GREEN = "#17B863", FRUIT = "#62D36A", CROWN = "#2C9F4C", DONE = "#3DCB66", RED = 0.35;
+const GOLD = "#FFC24A", GREEN = "#17B863", FRUIT = "#7DB93F", CROWN = "#74B03C", DONE = "#3DCB66", RED = 0.35;
 const between = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 /** How far apart two hues are, in radians. */
 const apart = (a: number, b: number) => Math.abs(toward(a, b));
@@ -67,7 +67,7 @@ export function logoPalette({ main, second, text, card, dark, picture }: ThemeCo
   // The rimon stays green, like one that isn't ripe yet. Behind it goes whichever theme color is far enough from green.
   const behind = [second, main].find(c => !gray(c) && apart(lch(c)[2], lch(FRUIT)[2]) > 0.8) ?? GOLD, [, behindStrength, behindHue] = lch(behind);
   const rich = between(behindStrength, isWarm(behind) ? 0.135 : dark ? 0.115 : 0.08, 0.15);
-  const rimon = (dark && !isWarm(behind) ? [0.52, 0.36] : [0.88, 0.78]).map(light => fromLch([light, rich, behindHue]));
+  const rimon = (dark && !isWarm(behind) ? [0.5, 0.34] : [0.9, 0.81]).map(light => fromLch([light, rich, behindHue]));
 
   return {
     "--tile-1": tile[0], "--tile-2": tile[1], "--shade": shade(0.2, 0.08), "--picture": shade(0.33, 0.13),
@@ -79,7 +79,7 @@ export function logoPalette({ main, second, text, card, dark, picture }: ThemeCo
     "--tri-0-1": shade(0.85, 0.1), "--tri-0-2": shade(0.75, 0.13), "--tri-1-1": bright(0.8, -0.35), "--tri-1-2": bright(0.71, -0.4), "--tri-2-1": shade(0.88, 0.11, 0.7), "--tri-2-2": shade(0.79, 0.13, 0.7), "--tri-3-1": bright(0.9), "--tri-3-2": bright(0.82), "--tri-4-1": "#FFFFFF", "--tri-4-2": shade(0.89, 0.04),
     "--night-1": dark ? shade(0.29 + deep * 0.05, 0.1) : high(), "--night-2": dark ? shade(0.16, 0.07) : low(0.17 - two * 0.09), "--sky-1": glowing[0]!, "--sky-2": glowing[1]!, "--sky-3": glowing[2]!, "--sky-4": glowing[3]!,
     "--far-1": shade(0.47, 0.15), "--far-2": shade(0.4, 0.14), "--mid-1": shade(0.38, 0.13), "--mid-2": shade(0.31, 0.12), "--near-1": shade(0.29, 0.1), "--near-2": shade(0.21, 0.09),
-    "--stone-1": fromLch([0.99, 0.01, glowHue]), "--stone-2": fromLch([0.925 + two * 0.04, 0.03, glowHue]), "--line-1": fromLch([0.79, 0.07, glowHue]), "--line-2": fromLch([0.71, 0.075, glowHue]),
+    "--stone-1": fromLch([0.99, 0.01, glowHue]), "--stone-2": fromLch([0.925 + two * 0.04, 0.03, glowHue]), "--stone-3": fromLch([0.8, 0.065, glowHue]), "--line-1": fromLch([0.76, 0.07, glowHue]),
     "--tick-1": fromLch([lastLight + 0.05, lastStrength, lastHue]), "--tick-2": fromLch([lastLight - 0.04, lastStrength, lastHue]),
     "--rimon-1": rimon[0]!, "--rimon-2": rimon[1]!, "--edge": dark ? "#FFFFFF55" : "#FFFFFF33",
   };
