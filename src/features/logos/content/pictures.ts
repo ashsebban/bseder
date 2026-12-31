@@ -30,7 +30,7 @@ export const PICTURES: Record<string, { light: Picture; dark: Picture }> = {
   "cherry blossom lake": { light: ["#E3CBD7", "#D4CFDB"], dark: ["#BCA2BB", "#7B85AD"] },
   "tulip fields": { light: ["#93C7E5", "#BD98A0"], dark: ["#494E7E", "#A585A1"] },
   "avatiach": { light: ["#C39795", "#ACA785"], dark: ["#A95E61", "#726455"] },
-  "sababa": { light: ["#9DCDD8", "#BCCAB3"], dark: ["#184249", "#546E73"] },
+  "sababa": { light: ["#ACD3DD", "#CBC6B2"], dark: ["#182A43", "#646A76"] },
   "limonana": { light: ["#C2D6B4", "#D3DFC0"], dark: ["#667958", "#5C7055"] },
   "choco b'sakit": { light: ["#CECDD0", "#C9B8AE"], dark: ["#8E8178", "#7D6963"] },
   "spring": { light: ["#C7D6E3", "#ABBF8F"], dark: ["#5E4D68", "#586266"] },

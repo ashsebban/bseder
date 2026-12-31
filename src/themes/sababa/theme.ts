@@ -1,17 +1,17 @@
 import { defineTheme } from "../define";
 
-// A day at the beach: the sun is what you do, and the clear shallow sea is what you know, on sand. The + is the umbrella. By day thin things are
-// sea blue, because thin yellow disappears.
+// A day at the beach: the sun is what you do, and the sea is what you know, on sand. The + is the umbrella. The blue is the sea in its picture,
+// near Challah's kitchen blue but not the same. By day thin things are sea blue, because thin yellow disappears.
 export default defineTheme({
-  name: "Sababa", description: "Sea, sand and sun", art: "moves", plus: true, counter: true, tip: true, // shells
-  layout: 2, add: "picture", tick: "picture", page: "glow",
+  name: "Sababa", description: "Sun, sea and sand", art: "moves", plus: true, counter: true, tip: true, // beach balls
+  layout: 2, add: "picture", page: "glow",
   light: {
-    page: "#FCF5E6", card: "#FFFEFA", text: "#11414F", main: "#FFD03A", second: "#98DFE6", glow: "#FFEFB8",
-    words: "#0B6478", bars: "#3FBACB",
-    adjust: { link: "#0B6478", "highlight-1-soft": "#FFF0BF", "highlight-2-soft": "#D8F2F4", border: "#F0E3CC" },
+    page: "#FCF5E6", card: "#FFFEFA", text: "#173E57", main: "#FFD23F", second: "#A6D8F0", glow: "#FCE9B8",
+    words: "#1C6C9C", bars: "#4FA9D4",
+    adjust: { link: "#1C6C9C", "highlight-1-soft": "#FFF0C2", "highlight-2-soft": "#DDEFF9", border: "#F0E3CC" },
   },
   dark: {
-    page: "#05303D", card: "#0F4A5A", text: "#F2FCFC", main: "#FFDA66", second: "#7FDCE6", glow: "#1C5F6C",
-    adjust: { "highlight-1-soft": "#2B5F63", "highlight-2-soft": "#1B6474", border: "#226474" },
+    page: "#0E2137", card: "#1B3753", text: "#F3F9FF", main: "#FBDB82", second: "#7FC6EA", glow: "#2F4560",
+    adjust: { "highlight-1-soft": "#3F4C5E", "highlight-2-soft": "#28567A", border: "#34567A" },
   },
 });

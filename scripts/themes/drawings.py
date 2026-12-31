@@ -36,8 +36,16 @@ D["crown"] = (shade("cr", "#FFE9A8", "#E9B84C", x=(0, 0), y=(-14, 14)),
 # Fruit, and the beach
 D["melon"] = ("", '<path d="M-20.6 11Q0 23 20.6 11L17.6 5.6Q0 16 -17.6 5.6Z" fill="#2F8F4E" stroke="#1F6E3A" stroke-width="1" stroke-linejoin="round"/><path d="M-18 6.4Q0 17 18 6.4L16.4 3.2Q0 12.6 -16.4 3.2Z" fill="#E9F8D4"/><path d="M-1.6 -20Q0 -21.6 1.6 -20L16.8 3.8Q0 13.6 -16.8 3.8Z" fill="#F0506A" stroke="#D43A56" stroke-width="1" stroke-linejoin="round"/><g fill="#5A1A2A"><ellipse cy="-9" rx="1.4" ry="2.2"/><ellipse cx="-4.6" cy="-1" rx="1.4" ry="2.2"/><ellipse cx="4.6" cy="-1" rx="1.4" ry="2.2"/><ellipse cx="-9.6" cy="3" rx="1.3" ry="1.9"/><ellipse cx="0" cy="5" rx="1.4" ry="2.1"/><ellipse cx="9.6" cy="3" rx="1.3" ry="1.9"/></g>')
 D["lemon"] = ("", '<circle r="19.6" fill="#F6CE34" stroke="#D9A91C" stroke-width="1.2"/><circle r="16" fill="#FFF8D8"/>' + around(8, '<path d="M0 -2.4L-4.6 -12.2Q0 -16 4.6 -12.2Z" fill="#FBDF62" stroke="#FBDF62" stroke-width="1.4" stroke-linejoin="round"/>'))
-D["shell"] = (shade("sh", "#FFE3D3", "#FFB59B", "#F28B78", x=(0, 0), y=(-18, 16)),
-    '<path d="M-6.4 12L-9 18.6H9L6.4 12Z" fill="#F28B78" stroke="#CF6656" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 15L-15 6C-21 -1 -19 -7 -15.6 -8.4C-15.6 -14 -10 -16.4 -7 -14.6C-4.6 -19 4.6 -19 7 -14.6C10 -16.4 15.6 -14 15.6 -8.4C19 -7 21 -1 15 6Z" fill="url(#sh)" stroke="#CF6656" stroke-width="1.2" stroke-linejoin="round"/><path d="M0 13V-13M-2 13L-9.6 -9M2 13L9.6 -9M-4 12L-14 -1.6M4 12L14 -1.6" stroke="#CF6656" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round"/>')
+def ball():
+    """A beach ball, with its panels meeting a little to the side."""
+    px, py, r, out = -5, -7, 20, []
+    rim = lambda a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
+    for i, color in enumerate(("#FFD34D", "#FFFFFF", "#4FA3D6") * 2):
+        a, b = i * 60 - 20, i * 60 + 40; (x0, y0), (x1, y1) = rim(a), rim(b)
+        bend = lambda x, y: f"{(px + x) / 2 - (y - py) * .16:.1f} {(py + y) / 2 + (x - px) * .16:.1f}"
+        out.append(f'<path d="M{px} {py}Q{bend(x0, y0)} {x0:.1f} {y0:.1f}A{r} {r} 0 0 1 {x1:.1f} {y1:.1f}Q{bend(x1, y1)} {px} {py}Z" fill="{color}" stroke="#2B6F9E" stroke-width=".7" stroke-linejoin="round"/>')
+    return "".join(out) + f'<circle cx="{px}" cy="{py}" r="2.8" fill="#FFFFFF" stroke="#2B6F9E" stroke-width=".8"/><circle r="{r}" fill="url(#ball)" stroke="#2B6F9E" stroke-width="1.3"/>'
+D["ball"] = ('<radialGradient id="ball" cx=".36" cy=".3" r=".8"><stop offset=".55" stop-color="#1A4A70" stop-opacity="0"/><stop offset="1" stop-color="#1A4A70" stop-opacity=".34"/></radialGradient>', ball())
 # Flowers, wide enough for a checkmark. The ones in the counters are thin.
 D["sprig"] = (shade("la", "#CDA9FF", "#8A57DB", "#6A3DBB", x=(0, 0), y=(-21, 10)),
     '<path d="M0 21V-8M0 19Q-8 17 -10 9M0 19Q8 17 10 9" fill="none" stroke="#6FA06A" stroke-width="2.4" stroke-linecap="round"/><g fill="url(#la)" stroke="#5E36A6" stroke-width=".8"><ellipse cy="-17" rx="4.4" ry="5"/>'
@@ -74,7 +82,7 @@ THEMES = {
     "shabbos-candles": ["light"],
     "spring": ["blossom"], "summer": ["sun"], "autumn": ["maple"],
     "choshen": [f"gem{i}" for i in (0, 3, 1, 2, 5, 4, 6, 7, 8, 9)], "bigdei-kehunah": ["turban"], "malchus": ["crown"],
-    "avatiach": ["melon"], "limonana": ["lemon"], "sababa": ["shell"], "galaxy": ["planet"], "day-night": ["sun", "moon"],
+    "avatiach": ["melon"], "limonana": ["lemon"], "sababa": ["ball"], "galaxy": ["planet"], "day-night": ["sun", "moon"],
 }
 # These keep the counter they have, and only have their own checkmarks.
 KEEP = {"lavender-hills": ["sprig"], "tulip-fields": ["tulip", "tulip2"], "tzfat": ["dove"], "tiberias": ["boat"], "chevron": ["olive"], "matza": ["matza"], "arba-minim": ["esrog", "lulav"], "chanukah": ["dreidel"], "apple-honey": ["apple", "honey"]}
@@ -113,7 +121,7 @@ def panel(k):
 PLUS = {
     "kiddush": (shade("rim", "#FFFFFF", "#BCC4D2", "#F6F8FC", "#96A0B4", x=(-22, 22), y=(-22, 22)) + glow("wine", (0, "#93315F"), (.7, "#7A2450"), (1, "#4F1435")),
         '<circle r="30.5" fill="url(#rim)" stroke="#8D97AB"/><circle r="25.4" fill="#7E889D"/><circle r="24.4" fill="url(#wine)"/><path d="M-18 -9A20 20 0 0 1 -7 -18.6" fill="none" stroke="#F3C4DA" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>'),
-    "sababa": ("", "".join(map(panel, range(10))) + '<circle r="13" fill="#0E7488"/>'),
+    "sababa": ("", "".join(map(panel, range(10))) + '<circle r="13" fill="#1C6C9C"/>'),
     "atzei-shittim": ("", f'<path d="{loop(30, 1)}" fill="#6A3C1D"/><path d="{loop(26.6, 1)}" fill="#E3B67F"/><path d="{loop(17.4, 1.3)}" fill="#A5672F"/><path d="{loop(12.8, 1.5)}" fill="#8A5024"/><g fill="none" stroke="#9C6330">'
         + "".join(f'<path d="{loop(r, 1 + r * .03)}" stroke-opacity="{o}" stroke-width="{w}"/>' for r, o, w in ((24.4, .55, 1), (22, .7, 1.3), (20, .5, .9))) + f'</g><path d="{loop(15, 1.4)}" fill="none" stroke="#5E3414" stroke-opacity=".5"/><path d="M14 -14L21.4 -20.4" stroke="#6A3C1D" stroke-width="1.3" stroke-linecap="round"/>'),
     "malchus": (glow("velvet", (0, "#5A3590"), (.75, "#6B40A6"), (1, "#43276F")) + shade("gold", "#FFEBB0", "#EDBE55", "#C98F2C", x=(-22, 22), y=(-22, 22)),
