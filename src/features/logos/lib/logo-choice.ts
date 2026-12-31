@@ -2,14 +2,14 @@
 // this browser, and everyone else keeps the logo they have. When one is chosen for good, delete src/features/logos and
 // make it BesederLogo.
 import { useSyncExternalStore } from "react";
-import { BET_MS, BET_WAITS } from "./bet-story";
+import { BET_MS, BET_AGAIN } from "./bet-story";
 import { LOGO_KEY } from "./logo-paint";
 
 /** `ms`: how long its opening takes to tell its story, before it shrinks into the header. `short`: where it starts when you already saw all of
  *  it today. */
 export const LOGOS = [
   { id: "rimon", name: "Rimon", ms: 3050, short: 600 },
-  { id: "be-seder", name: "BE SEDER", ms: BET_MS - 200, short: BET_WAITS },
+  { id: "be-seder", name: "BE SEDER", ms: BET_MS - 200, short: BET_AGAIN },
   { id: "six-checks", name: "Six checks", ms: 1950, short: 0 },
   { id: "clean-up", name: "Clean it up", ms: 3600, short: 0 },
   { id: "sunset", name: "Sunset ב", ms: 2150, short: 0 },
@@ -17,6 +17,10 @@ export const LOGOS = [
   { id: "big-be", name: "Big BE", ms: 2450, short: 0 },
 ] as const;
 export type LogoId = (typeof LOGOS)[number]["id"];
+/** These two already say the name, so it isn't written next to them. */
+export const saysName = (logo: LogoId) => logo === "be-seder" || logo === "big-be";
+/** Inside the app Rimon has no tile behind him: he hangs from a branch at the top of it. The tile is for the icon and for choosing. */
+export const isBare = (logo: LogoId) => logo === "rimon";
 const about = (logo: LogoId) => LOGOS.find(l => l.id === logo)!;
 export const openingFrom = (logo: LogoId, short: boolean) => short ? about(logo).short : 0;
 export const openingMs = (logo: LogoId, short: boolean) => about(logo).ms - openingFrom(logo, short);

@@ -7,7 +7,7 @@ import { LOGOS, useLogoChoice } from "../lib/logo-choice";
 
 const LogoSheet = dynamic(() => import("./logo-sheet").then(m => m.LogoSheet), { ssr: false });
 
-/** The line in Settings, for admins. Tapping the logo in the header opens the same sheet. */
+/** The line in Settings, for admins. Holding the logo in the header opens the same sheet. */
 export function LogoSetting() {
   const { data: session } = useSession(), { logo } = useLogoChoice(), [open, setOpen] = useState(false);
   if (!session?.user?.isAdmin) return null;

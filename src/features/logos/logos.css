@@ -8,7 +8,7 @@ html[data-logo-cover] body::before { content: ""; position: fixed; inset: 0; z-i
 /* Their own colors. In the colors of the theme, these same names come from lib/logo-colors.ts. */
 [data-logo] { --edge: #FFFFFF33; --shade: #070F2C; --light-1: #FFD06A; --light-2: #FFB02E; }
 [data-logo="rimon"] { --rimon-1: #FFD25A; --rimon-2: #FFB733; }
-[data-logo="be-seder"] { --tile-1: #4A74F5; --tile-2: #2546D6; --card-1: #FFFFFF; --card-2: #FFFFFF; --gap-1: #C9D8FF; --gap-2: #C9D8FF; --side-1: #AFC6FF; --side-2: #AFC6FF; --mark: #3DCB66; --mark-tick: #FFFFFF; }
+[data-logo="be-seder"] { --tile-1: #4A74F5; --tile-2: #2546D6; --card-1: #FFFFFF; --card-2: #FFFFFF; --gap-1: #C9D8FF; --gap-2: #C9D8FF; --side-1: #AFC6FF; --side-2: #AFC6FF; --mark: #3DCB66; --mark-tick: #FFFFFF; --skin-1: #A5D45A; --skin-2: #7DB93F; --crown: #6BB03A; }
 [data-logo="big-be"] { --tile-1: #4468FF; --tile-2: #1A2BCB; --shade: #070F5C; --card-1: #FFFFFF; --card-2: #EEF2FF; --gap-1: #CFDAFF; --gap-2: #BCCAFF; }
 [data-logo="six-checks"] { --white-tile-1: #FFFFFF; --white-tile-2: #E3E9F5; --check-1: #2A3B63; --check-2: #0E1830; --last-1: #3BDB7E; --last-2: #0FA958; }
 [data-logo="clean-up"] { --tile-1: #8B5CFF; --tile-2: #4A1FD0; --shade: #17045E; --tri-0-1: #7FE0FF; --tri-0-2: #36B7F5; --tri-1-1: #FF9C86; --tri-1-2: #FF6547; --tri-2-1: #7FF3CC; --tri-2-2: #2BD69D; --tri-3-1: #FFE27A; --tri-3-2: #FFB931; --tri-4-1: #FFFFFF; --tri-4-2: #DCD2FF; --picture: #3A1A9C; }
@@ -25,10 +25,8 @@ html[data-appearance="dark"] [data-logo="six-checks"] { --white-tile-1: #1E2C52;
 [data-play] [class^="logo-"] { animation-delay: var(--wait, 0ms); animation-fill-mode: backwards; }
 .logo-arrive { animation: logo-arrive .4s cubic-bezier(.2,.9,.3,1.2) backwards; }
 .logo-word { animation: logo-word .5s .35s cubic-bezier(.2,.9,.3,1) backwards; }
-.logo-header-word { transform-origin: left; translate: 0 -50%; animation: logo-word .4s .1s backwards, logo-header-word .45s var(--wait) cubic-bezier(.6,0,.2,1) forwards; }
 @keyframes logo-arrive { from { opacity: 0; transform: scale(.7); } }
 @keyframes logo-word { from { opacity: 0; transform: translateY(14px); } }
-@keyframes logo-header-word { to { opacity: 0; transform: translateX(-28px) scaleX(.1); } }
 [data-play] .logo-late { animation-name: logo-fade; animation-duration: .4s; }
 @keyframes logo-fade { from { opacity: 0; } }
 
