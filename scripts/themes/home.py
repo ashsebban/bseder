@@ -20,8 +20,8 @@ ROOMS = {
     "kiddush/night": dict(wood="#4A2A3C", line="#26121E", shade="#3A1F2F", inner="#28141F", books=("#7E3153", "#5E3A52", "#8A6246", "#4B3050", "#95455F", "#6A4A5E", "#A07A56"), silver=("#D9CBC0", "#9A8C90", "#584A56"), metal="#C79A5C", cloth="#6B2F4E", cloth2="#4E2039", paper="#5A3C4A", sky="#3C2233", hill="#2E1827", hill2="#22101C", sun="#8A6A5E", glass="#FFE8D0", lamp=.5),
     "havdalah/day": dict(wood="#D3BFE6", line="#9C80BD", shade="#BFA6D9", inner="#A98FCB", books=("#79549D", "#A98FD0", "#C9A55C", "#5E4A8A", "#B58AB8", "#8F78B8", "#DCCBEF"), silver=("#FFFFFF", "#D6D6E2", "#9A98B0"), metal="#D0A860", cloth="#B49BD8", cloth2="#9478BE", paper="#FFFBF2", sky="#F3E3EE", hill="#CDB6DE", hill2="#B79BCF", sun="#FFE9BC", glass="#FFFFFF", lamp=0),
     "havdalah/night": dict(wood="#36244F", line="#170C28", shade="#291A3F", inner="#170D29", books=("#5E4396", "#7A5AA6", "#8A6A48", "#3E2E70", "#6A4480", "#4C3A80", "#A08050"), silver=("#CFC3E4", "#8A7CA8", "#4C4068"), metal="#C79A5C", cloth="#4B3478", cloth2="#36245C", paper="#4A3866", sky="#2A1C44", hill="#201434", hill2="#170D28", sun="#A08CC0", glass="#EBDCFF", lamp=.5),
-    "challah/day": dict(wood="#FFF9EC", line="#CDB68E", shade="#EFDFC0", inner="#E3CDA4", books=("#5F8DB8", "#C9764B", "#E0B45C", "#7FA466", "#8FB3D3", "#B98A5A", "#D9C7A0"), silver=("#FFFFFF", "#D9DCE0", "#9AA3AE"), metal="#C98450", cloth="#FFFFFF", cloth2="#5F8DB8", paper="#FFFFFF", sky="#D3E5F2", hill="#B9CBB0", hill2="#9DB795", sun="#FFE39A", glass="#FFFFFF", lamp=0),
-    "challah/night": dict(wood="#33405C", line="#1A2238", shade="#293450", inner="#192238", books=("#45698F", "#8A5438", "#957440", "#4E6B50", "#5C7EA0", "#6E553C", "#7C7462"), silver=("#C9D3E0", "#8492A6", "#48566C"), metal="#9A6840", cloth="#5E7FA8", cloth2="#A9C3DE", paper="#4A5874", sky="#22304E", hill="#1C2942", hill2="#151F35", sun="#A8B4CC", glass="#CFE2FF", lamp=.5),
+    "challah/day": dict(wood="#FFF9EC", line="#CDB68E", shade="#EFDFC0", inner="#E3CDA4", books=("#6A8BD2", "#C9764B", "#E0B45C", "#7FA466", "#A3B9EA", "#B98A5A", "#D9C7A0"), silver=("#FFFFFF", "#D9DCE0", "#9AA3AE"), metal="#C98450", cloth="#FFFFFF", cloth2="#6A8BD2", paper="#FFFFFF", sky="#DBE4F8", hill="#B9CBB0", hill2="#9DB795", sun="#FFE39A", glass="#FFFFFF", lamp=0),
+    "challah/night": dict(wood="#33405C", line="#1A2238", shade="#293450", inner="#192238", books=("#4A66A8", "#8A5438", "#957440", "#4E6B50", "#6A82BE", "#6E553C", "#7C7462"), silver=("#C9D3E0", "#8492A6", "#48566C"), metal="#9A6840", cloth="#5E7AB8", cloth2="#AFC4F2", paper="#4A5874", sky="#22304E", hill="#1C2942", hill2="#151F35", sun="#A8B4CC", glass="#D6E2FF", lamp=.5),
 }
 
 
@@ -182,7 +182,7 @@ def kitchen_window(p):
     """A painted frame around the arch, a valance, and two short curtains that end on the sill."""
     arch = "M296 74V49.68A64 39.68 0 0 1 424 49.68V74Z"
     out = f'<path fill-rule="evenodd" d="M285 1H435V74H285Z{arch}" fill="{p["wood"]}"/>' + path("M285 74V1H435V74M289.4 74V5.4H430.6V74", line=p["line"], sw=.8) + path(arch, line=p["line"], sw=.9)
-    cloth, stripe, fold = p["cloth"], p["cloth2"], p["shade"] if not p["lamp"] else "#456490"
+    cloth, stripe, fold = p["cloth"], p["cloth2"], p["shade"] if not p["lamp"] else "#45609E"
     for m in (1, -1):  # gathered at the top, hanging straight, with a hem that rests on the sill
         out += f'<g transform="translate(360 0) scale({m} 1)">' + path("M-68 12H-37C-38.6 28 -42 42 -42.6 56C-43 64 -42 69 -41.4 73.4Q-45 75 -48.4 73.4T-55 73.4T-61.6 73.4T-68 73.4Z", cloth, p["line"], .5)
         out += path("M-62.4 14C-61 36 -63 56 -62 72M-55.4 14C-54 34 -56.4 54 -55.4 72M-48.4 14C-47.6 32 -50.4 54 -49 72M-42 14C-42.6 28 -45.4 46 -45.4 60", line=fold, sw=1.5) + path("M-68 66.6H-42.6M-68 69.6H-42.2", line=stripe, sw=1.1) + "</g>"

@@ -108,8 +108,8 @@ export function AppNav({ maxWidthClassName = "max-w-[1360px]", pageBar = false }
           <span className="beseder-night-sky" />
         </div>
 
-        {/* User avatar + dropdown */}
-        <div className="beseder-nav-actions flex shrink-0 items-center gap-2">
+        {/* User avatar + dropdown. The circles are drawn 5px inside their touch area, so -5px lines the photo up with the edge of the page. */}
+        <div className="beseder-nav-actions flex -mr-[5px] shrink-0 items-center gap-2">
           <AppearanceModeToggle onHold={() => isAdmin ? openBuilder() : setSheet("appearance")} holdHint={isAdmin ? "the theme builder" : "themes"} />
           <UserMenu />
         </div>

@@ -273,7 +273,7 @@ html[data-color-roles="balanced"][data-appearance] .beseder-mobile-nav a[aria-cu
  background:rgb(var(--color-nav-solid));color:rgb(var(--color-nav-foreground));
 }
 /* The app's name sits on a small card, so it never has to be read over a picture. */
-html[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-brand { border-radius:10px; padding:5px 8px 4px 5px; background:rgb(var(--color-surface) / .9); }
+html[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-brand { border-radius:10px; padding:5px 8px 5px 5px; background:rgb(var(--color-surface) / .9); }
 /* The missed part of a day on the Progress page. A see-through red turns muddy on some cards, so a theme can pick a clean one. */
 .theme-week-day-column .theme-week-missed { background-color:var(--missed-fill,rgb(var(--color-destructive-solid) / .6)); }
 .theme-know-tile { background-image:var(--know-tile); color:var(--know-tile-ink,rgb(var(--color-tertiary))); }

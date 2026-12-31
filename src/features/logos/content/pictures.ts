@@ -13,7 +13,7 @@ export const PICTURES: Record<string, { light: Picture; dark: Picture }> = {
   "kiddush": { light: ["#F7E3EB", "#E8C9D5"], dark: ["#321D29", "#584047"] },
   "havdalah": { light: ["#E4D6DB", "#D7C7CD"], dark: ["#322741", "#282033"] },
   "shabbos candles": { light: ["#E9E2D5", "#F2EDE2"], dark: ["#21212A", "#282B37"] },
-  "challah": { light: ["#EFE3D1", "#CDB295"], dark: ["#2C2C3A", "#413736"] },
+  "challah": { light: ["#E8DBC8", "#D3B999"], dark: ["#303243", "#3A3639"] },
   "apple & honey": { light: ["#FADC9C", "#DBD6B1"], dark: ["#611D33", "#B07C79"] },
   "arba minim": { light: ["#CAE3DD", "#D3DE9E"], dark: ["#0F3A35", "#225648"] },
   "matza": { light: ["#F0EADE", "#F4EFE6"], dark: ["#241E1B", "#756554"] },

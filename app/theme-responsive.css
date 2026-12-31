@@ -113,19 +113,13 @@ html[data-appearance] { background-color: rgb(var(--color-canvas)); }
     mask-image: none;
   }
   /* Restore quiet, high-contrast backing on the seasons' intentionally
-     transparent controls when scenery fills the wider band. */
+     transparent brand when scenery fills the wider band. */
   html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"])
     nav[aria-label="Main navigation"] .beseder-nav-brand {
     background: rgb(var(--color-surface) / .94);
     border: 1px solid rgb(var(--color-line));
     border-radius: 12px;
     padding: 4px 7px;
-  }
-  html[data-theme-art="custom"]:is([data-theme="spring"],[data-theme="summer"],[data-theme="autumn"],[data-theme="winter"])
-    nav[aria-label="Main navigation"] .beseder-nav-actions button:is([aria-label="User menu"], [aria-label^="Switch to"]) {
-    background: rgb(var(--color-surface) / .94);
-    color: rgb(var(--color-text));
-    border: 1px solid rgb(var(--color-line));
   }
   /* Short screens shouldn't have a partly clipped horizontal carousel,
      even when the settings column is too narrow for four cards. */

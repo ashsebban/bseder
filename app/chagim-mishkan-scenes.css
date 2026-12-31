@@ -45,11 +45,6 @@ html[data-theme-art="custom"][data-appearance]:is([data-theme="atzei shittim"],[
   padding: 4px 7px;
   color: rgb(var(--color-text));
 }
-html[data-theme-art="custom"][data-appearance]:is([data-theme="atzei shittim"],[data-theme="bigdei kehunah"],[data-theme="choshen"],[data-theme="precious metals"]) nav[aria-label="Main navigation"] .beseder-nav-actions button:is([aria-label="User menu"], [aria-label^="Switch to"]) {
-  background: rgb(var(--color-surface) / .94);
-  border: 1px solid rgb(var(--color-line));
-  color: rgb(var(--color-text));
-}
 @media (min-width: 768px) {
   html[data-theme-art="custom"][data-appearance]:is([data-theme="atzei shittim"],[data-theme="bigdei kehunah"],[data-theme="choshen"],[data-theme="precious metals"]) nav[aria-label="Main navigation"] .beseder-nav-links {
     background: rgb(var(--color-surface) / .94);
