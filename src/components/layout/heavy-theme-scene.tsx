@@ -11,6 +11,7 @@ import { useSyncExternalStore, type ComponentType } from "react";
 //
 // Each scene still decides for itself when it is visible, exactly as before;
 // this only controls whether its code is on the page at all.
+const dye = (name: "techelet" | "argaman" | "tolaat-shani") => dynamic(() => import("@/themes/dye-scene").then((m) => function Dye() { return <m.DyeScene name={name} />; }));
 const scenes: Record<string, ComponentType> = {
   "earth & heaven": dynamic(() => import("./creation-scene").then((m) => m.CreationScene)),
   "day & night": dynamic(() => import("./sun-moon-scene").then((m) => m.SunMoonScene)),
@@ -22,6 +23,9 @@ const scenes: Record<string, ComponentType> = {
   fig: dynamic(() => import("@/themes/fig/scene").then((m) => m.FigScene)),
   avatiach: dynamic(() => import("./avatiach-scene").then((m) => m.AvatiachScene)),
   sababa: dynamic(() => import("./sababa-scene").then((m) => m.SababaScene)),
+  techelet: dye("techelet"),
+  argaman: dye("argaman"),
+  "tola'at shani": dye("tolaat-shani"),
 };
 
 // The appearance settings write the theme onto <html> (data-theme, and

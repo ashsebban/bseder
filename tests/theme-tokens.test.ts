@@ -192,6 +192,7 @@ const SHAPED: Record<string, string> = {
 /** The + is a drawing only when the thing, seen from above, has a middle for it. `add.svg`. */
 const DRAWN_PLUS: Record<string, string> = {
   "Kiddush": "a cup, with the + in the wine", "Sababa": "a beach umbrella, with the + at its pole", "Atzei Shittim": "a cut log, with the + in its heart", "Chanukah": "a sufganiyah, with the + in the jelly",
+  "Techelet": "tzitzis thread wound around, with the + inside", "Argaman": "a royal cushion", "Tola'at Shani": "a ball of crimson wool",
   "Parochet": "a ring of cord twisted from the three wools, with the + inside", "Avatiach": "a watermelon cut in half, seeds and all", "Chevron": "a clay bowl of olives", "Tiberias": "a ripple, where a drop fell in", "Limonana": "a glass, with the + between the mint leaves", "Winter": "a snowball, which needs no +",
 };
 /** A color fades, shines or glows only when there is light in it. Paint, cloth, stone, bread and leaves are flat. */
