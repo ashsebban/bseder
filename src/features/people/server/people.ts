@@ -42,7 +42,7 @@ export async function pieces(tx: Tx, userId: string) {
 }
 export async function load(userId: string): Promise<Directory> {
   const [{ people, families, onPlans }, shared] = await Promise.all([pieces(db, userId), shareState(userId)]);
-  const [offer, invited] = await Promise.all([offerTo(userId), waiting(userId)]);
+  const [offer, invited] = await Promise.all([offerTo(userId, people), waiting(userId)]);
   for (const p of people) p.invited = invited.has(p.id);
   const guests = new Set(onPlans.flatMap(p => p.guests.map(g => g.id)));
   // A guest you both feed: what either of you wrote that they can't eat, and nothing else from the card.
@@ -94,6 +94,8 @@ export async function remove(userId: string, personId: string) {
     await lock(tx, userId);
     const { people, onPlans } = await pieces(tx, userId), p = people.find(x => x.id === personId);
     if (!p) return;
+    // A link made from this card, and offers that could have this name in them.
+    await tx.personInvite.deleteMany({ where: { ownerId: userId, OR: [{ personId }, { takerId: { not: null } }] } });
     const ids = new Set([p.id, ...p.also]), on = onPlans.filter(x => [...x.guests, ...x.hosts].some(g => ids.has(g.id))).map(x => x.endsOn).sort().at(-1);
     const family = (await tx.family.findMany({ where: { userId, familyId: p.family || "none" } }))[0], alone = { family: "", relations: [] as Saved["relations"], toYou: "", gender: "", apart: [] as string[] } as const;
     if (family) await tx.family.update({ where: { userId_familyId: { userId, familyId: family.familyId } }, data: { size: Math.max(1, family.size - 1) } });
@@ -112,7 +114,7 @@ const setSize = (tx: Tx, userId: string, familyId: string, size: number) => tx.f
 export interface Relating { /** Whose relative it is. Left out: the one whose list this is. */ of?: string; who: { id: string; name: string }; /** What `who` is to them. Null: nothing after all. */ kind: Kind | null; gender: Gender; /** They live and come together. */ together: boolean; /** Said to be nothing to each other, so it isn't suggested again. */ apart?: boolean }
 /** Says who people are to each other, all of it or none of it. */
 export async function relate(userId: string, ties: readonly Relating[]) {
-  await db.$transaction(async tx => { await lock(tx, userId); for (const tie of ties) await tieOne(tx, userId, tie); await tidy(tx, userId); }, slow);
+  await db.$transaction(async tx => { await lock(tx, userId); for (const tie of ties) await tieOne(tx, userId, tie); if (ties.some(t => !t.kind)) await tx.personInvite.deleteMany({ where: { ownerId: userId, takerId: { not: null } } }); await tidy(tx, userId); }, slow);
 }
 /** Both cards change together, so it reads right from either one. */
 export async function tieOne(tx: Tx, userId: string, { of, who, kind, gender, together, apart }: Relating) {

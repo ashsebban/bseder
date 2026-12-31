@@ -48,6 +48,8 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
   /** Swiped to a meal from the list. */
   const [toMeal, setToMeal] = useState<Person | null>(null);
   const [problem, setProblem] = useState("");
+  /** An offer they closed. It asks again next time, not each time they come back to the list. */
+  const [later, setLater] = useState("");
   const offerUndo = useUndo();
   useEffect(() => {
     const read = () => setPlace(placeNow());
@@ -124,7 +126,7 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
       {people && tagging === "people" && <TagPeople key={tag} tag={tag} people={people} onClose={() => setTagging(null)} onNew={name => change({ action: "save", card: { ...blank(crypto.randomUUID(), name), tags: [tag] } })} onSet={async (ids, on) => !!await change({ action: "tag", tag, ids, on })} />}
       {plan && tagging === "meal" && <MealSheet people={shown} date={plan.date} meals={plan.meals} onClose={() => setTagging(null)} onDone={directory.load} />}
       {plan && toMeal && <MealSheet {...withHome(toMeal, people!, families)} date={plan.date} meals={plan.meals} onClose={() => setToMeal(null)} onDone={directory.load} />}
-      {directory.offer && !place.who && <FamilyOffer key={directory.offer.id} offer={directory.offer} onAnswer={directory.change} />}
+      {directory.offer && !place.who && later !== directory.offer.id && <FamilyOffer key={directory.offer.id} offer={directory.offer} onAnswer={directory.change} onLater={() => setLater(directory.offer!.id)} />}
       {isAdding && <NewPerson people={people ?? []} usedTags={ownTags} onClose={() => setAdding(false)} onOpen={id => { setAdding(false); go({ who: id }); }} onSave={async card => !!await change({ action: "save", card })} />}
     </div>
   );

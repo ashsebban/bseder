@@ -335,74 +335,67 @@ test("whoever shares the plan sees what a guest can't eat, and nothing else, and
   assert.equal(JSON.stringify(await people(mali.page)).includes("Sesame"), false, "it stops when sharing does");
 });
 
-test("he joins from my invite, finds his family there, and neither of us sees anything else", { timeout: 180000 }, async () => {
-  const asher = await signedIn("Asher"), aaron = await signedIn("Aaron"), nosy = await signedIn("Nosy");
-  const tie = (id, name, kind, gender, together = false, of = "a") => ({ ...(of ? { of } : {}), who: { id, name }, kind, gender, together });
-  await call(asher.page, "/api/people", { action: "save", card: card("a", "Aaron Gold", { notes: "Private words", phone: "5550001" }) });
-  await call(asher.page, "/api/people", { action: "save", card: card("j", "Julia Stein", { phone: "5550002", allergies: "Milk" }) });
-  await call(asher.page, "/api/people", { action: "relate", ties: [tie("a", "Aaron Gold", "sibling", "m", false, ""), tie("e", "Ella Gold", "spouse", "f", true), tie("j", "Julia Stein", "parent", "f"), tie("c", "Carl Gold", "parent", "m")] });
-  await call(asher.page, "/api/people", { action: "kids", id: "a", count: 3 });
-
-  await asher.page.goto(BASE + "/people?who=a");
+test("a link connects one person once, carries no names, and says who really joined", { timeout: 150000 }, async () => {
+  const asher = await signedIn("Asher"), rachel = await signedIn("Rachel"), late = await signedIn("Late");
+  await call(asher.page, "/api/people", { action: "save", card: card("m", "Mali", { notes: "Private words", phone: "5550001" }) });
+  await call(asher.page, "/api/people", { action: "relate", ties: [{ who: { id: "m", name: "Mali" }, kind: "spouse", gender: "f", together: false }, { of: "m", who: { id: "d", name: "Yaakov Klein" }, kind: "parent", gender: "m", together: false }] });
+  await asher.page.goto(BASE + "/people?who=m");
   await asher.page.getByRole("button", { name: "Invite to Beseder" }).click();
-  await asher.page.getByRole("button", { name: /^Carl Gold/, pressed: true }).click();
   await asher.page.getByRole("button", { name: "Make the invite" }).click();
-  const link = await asher.page.getByText(/people.join#/).textContent(), token = link.split("#")[1];
+  const token = (await asher.page.getByText(/people.join#/).textContent()).split("#")[1];
   assert.equal(JSON.stringify(await db.personInvite.findMany({})).includes(token), false, "only a scrambled copy is kept");
   assert.equal((await call(asher.page, "/api/people", { action: "join", token })).status, 409, "not by the one who sent it");
-  assert.deepEqual((await call(nosy.page, "/api/people", { action: "peek", token })).body, { from: "Asher", yours: false }, "a look says nothing about anyone's family");
 
-  const page = aaron.page;
+  // It was forwarded to someone else.
+  const page = rachel.page;
   await page.goto(BASE + "/people/join#" + token);
   await page.getByRole("heading", { name: "Connect with Asher" }).waitFor();
   await page.getByRole("button", { name: "Join" }).click();
-  await page.getByRole("heading", { name: "Want help filling in your family?" }).waitFor();
-  assert.equal(await page.getByText("Ella Gold").count(), 0, "it asks before it shows anyone");
-  assert.equal((await call(nosy.page, "/api/people", { action: "join", token })).status, 404, "the link works once");
-  await page.getByRole("button", { name: "Show me" }).click();
-  assert.equal(await page.getByText("Carl Gold").count(), 0, "the one Asher left out");
-  await page.getByRole("button", { name: "Julia Stein: Mother" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("button", { name: "Stepmother" }).click();
-  await page.getByRole("button", { name: "Save", exact: true }).click();
-  await page.getByRole("button", { name: "Yes, keep them all" }).click();
-  await page.getByRole("heading", { name: "Is this your family?" }).waitFor({ state: "detached" });
-  await page.getByRole("button", { name: /^Ella Gold/ }).waitFor();
+  await page.waitForURL(/\/people$/);
+  assert.equal((await call(late.page, "/api/people", { action: "join", token })).status, 404, "the link works once");
+  const hers = JSON.stringify((await call(page, "/api/people")).body);
+  for (const word of ["Yaakov", "Mali", "Private words", "5550001", asher.user.id]) assert.equal(hers.includes(word), false, word);
 
-  const his = (await call(page, "/api/people")).body;
-  assert.deepEqual(his.people.map(p => [p.name, p.toYou, p.connected]), [["Asher", "sibling", true], ["Ella Gold", "spouse", false], ["Julia Stein", "stepparent", false]]);
-  assert.deepEqual([his.families.map(f => f.size), his.offer], [[4], undefined]);
-  for (const word of ["Private words", "5550001", "5550002", "Milk", "Carl", asher.user.id]) assert.equal(JSON.stringify(his).includes(word), false, word);
-  const mine = await people(asher.page), him = mine.find(p => p.id === "a");
-  assert.deepEqual([mine.filter(p => p.name.startsWith("Aaron")).length, him.connected, him.notes, him.shares], [1, true, "Private words", ""], "one card, with what I wrote");
-  assert.equal(mine.find(p => p.id === "j").toYou, "", "what he fixed is his");
-  assert.equal(JSON.stringify(mine).includes(aaron.user.id), false);
-
-  await page.goto(BASE + "/people");
-  await page.getByRole("button", { name: /^Asher/ }).first().click();
-  await page.getByRole("button", { name: "Connected", exact: true }).click();
-  await page.getByRole("button", { name: "Disconnect" }).click();
-  await page.getByRole("button", { name: "Invite to Beseder" }).waitFor();
-  assert.deepEqual([await db.connection.count(), (await people(asher.page)).find(p => p.id === "a").connected], [0, false]);
+  await asher.page.goto(BASE + "/people?who=m");
+  await asher.page.getByRole("button", { name: "Connected", exact: true }).click();
+  await asher.page.getByText("Joined as Rachel").waitFor();
+  await asher.page.getByRole("button", { name: "Disconnect" }).click();
+  await asher.page.getByRole("button", { name: "Invite to Beseder" }).waitFor();
+  const [mali, ...others] = (await people(asher.page)).filter(p => p.name === "Mali");
+  assert.deepEqual([await db.connection.count(), others.length, mali.connected, mali.notes], [0, 0, false, "Private words"]);
 });
 
-test("someone who already has a family down keeps it, and a cancelled invite is gone", { timeout: 90000 }, async () => {
-  const asher = await signedIn("Asher"), aaron = await signedIn("Aaron");
-  const tie = (id, name, kind, gender, together, of) => ({ ...(of ? { of } : {}), who: { id, name }, kind, gender, together });
-  await call(asher.page, "/api/people", { action: "save", card: card("a", "Aaron") });
-  await call(asher.page, "/api/people", { action: "relate", ties: [tie("e", "Ella", "spouse", "f", true, "a"), tie("j", "Julia", "parent", "f", false, "a")] });
-  await call(aaron.page, "/api/people", { action: "save", card: card("mine", "Ella", { notes: "My own words" }) });
-  await call(aaron.page, "/api/people", { action: "relate", ties: [tie("mine", "Ella", "spouse", "f", false)] });
-  const invite = async () => (await call(asher.page, "/api/people", { action: "invite", id: "a", give: ["e", "j"], kids: false })).body.token;
-  const old = await invite();
-  await call(asher.page, "/api/people", { action: "uninvite", id: "a" });
-  assert.equal((await call(aaron.page, "/api/people", { action: "join", token: old })).status, 404);
-  const { offer } = (await call(aaron.page, "/api/people", { action: "join", token: await invite() })).body;
-  assert.equal((await call(asher.page, "/api/people", { action: "answer", id: offer.id, keep: [], kids: false })).status, 200);
-  assert.equal(await db.personInvite.count(), 1, "only he can answer it");
-  await call(aaron.page, "/api/people", { action: "answer", id: offer.id, keep: offer.people.map((o, at) => ({ at, kind: o.kind, gender: o.gender })), kids: false });
-  const his = await people(aaron.page);
-  assert.deepEqual(his.map(p => [p.name, p.toYou, p.notes]), [["Asher", "", ""], ["Ella", "spouse", "My own words"], ["Julia", "parent", ""]], "one Ella, with his words");
+test("only a husband or wife can be offered the family, only they can answer, and it can be taken back", { timeout: 120000 }, async () => {
+  const asher = await signedIn("Asher"), mali = await signedIn("Mali");
+  await db.shabbosShare.create({ data: { ownerId: asher.user.id, memberId: mali.user.id } });
+  const wife = (await people(asher.page))[0].id, act = (page, body) => call(page, "/api/people", body), tie = (of, id, name, kind, gender) => ({ ...(of ? { of } : {}), who: { id, name }, kind, gender, together: false });
+  const offer = async () => (await act(asher.page, { action: "offer", id: wife, give: ["d", "s", "you"], kids: false })).status, waiting = async () => (await act(mali.page)).body.offer;
+  await act(asher.page, { action: "relate", ties: [tie("", wife, "Mali", "sibling", "f"), tie(wife, "d", "Yaakov Klein", "parent", "m"), tie(wife, "s", "Sara", "sibling", "f")] });
+  assert.equal(await offer(), 409, "a sister isn't offered any");
+  await act(asher.page, { action: "relate", ties: [tie("", wife, "Mali", "spouse", "f")] });
+  assert.equal(await offer(), 200);
+  assert.equal((await act(asher.page, { action: "answer", id: (await waiting()).id, keep: [], kids: false })).status, 200);
+  assert.ok(await waiting(), "only she can answer it");
+  await act(asher.page, { action: "remove", id: "s" });
+  assert.equal(await waiting(), undefined, "removing someone takes back an offer that could name them");
+
+  await act(asher.page, { action: "relate", ties: [tie(wife, "s", "Sara", "sibling", "f")] });
+  await act(mali.page, { action: "save", card: card("t", "Tatty", { notes: "My own words" }) });
+  await act(mali.page, { action: "save", card: card("f", "Sara", { notes: "From camp" }) });
+  await act(mali.page, { action: "relate", ties: [tie("", "t", "Tatty", "parent", "m")] });
+  await offer();
+  await mali.page.goto(BASE + "/people");
+  await mali.page.getByRole("button", { name: "Show me" }).click();
+  await mali.page.getByRole("button", { name: /^Yaakov Klein You already have a father here/, pressed: false }).waitFor();
+  await mali.page.getByRole("button", { name: /^Sara Already in your People/, pressed: false }).waitFor();
+  await mali.page.getByRole("button", { name: "Keep 1" }).click();
+  await mali.page.getByRole("heading", { name: "Is this your family?" }).waitFor({ state: "detached" });
+  assert.deepEqual((await people(mali.page)).map(p => [p.name, p.toYou, p.notes]), [["Asher", "spouse", ""], ["Sara", "", "From camp"], ["Tatty", "parent", "My own words"]]);
+
+  await offer();
+  await act(asher.page);
+  await call(asher.page, "/api/shabbos-share", { action: "end", memberId: mali.user.id });
+  assert.equal(await waiting(), undefined, "and so does ending the shared plan");
 });
 
 test("a wife who already shares the plan gets the whole family, with blank cards to fill in herself", { timeout: 120000 }, async () => {

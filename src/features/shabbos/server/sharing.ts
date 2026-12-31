@@ -98,6 +98,8 @@ export async function endShare(userId: string, memberId: string) {
       if (memberId === userId) return; // Already left.
       throw new ApiRouteError("Not on this list", 404);
     }
+    // Family one of them offered the other goes with it.
+    await tx.personInvite.deleteMany({ where: { OR: [{ ownerId, takerId: memberId }, { ownerId: memberId, takerId: ownerId }] } });
     for (const plan of await tx.shabbosPlan.findMany({ where: { userId: ownerId }, orderBy: { endsOn: "desc" }, take: 4 })) await write(tx, memberId, plan.endsOn, readPlan(plan.data));
   });
 }

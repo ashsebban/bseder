@@ -15,7 +15,8 @@ const bodySchema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("tag"), tag: tagSchema.refine(t => !isGiven(t)), ids: z.array(cardSchema.shape.id).min(1).max(100), on: z.boolean() }),
   z.object({ action: z.literal("remove"), id: cardSchema.shape.id }),
   z.object({ action: z.literal("relate"), ties: z.array(z.object({ of: cardSchema.shape.id.optional(), who: cardSchema.pick({ id: true, name: true }), kind: kindSchema.nullable(), gender: genderSchema, together: z.boolean(), apart: z.boolean().optional() })).min(1).max(60) }),
-  z.object({ action: z.literal("invite"), id: cardSchema.shape.id, give: z.array(cardSchema.shape.id).max(400), kids: z.boolean() }),
+  z.object({ action: z.literal("invite"), id: cardSchema.shape.id }),
+  z.object({ action: z.literal("offer"), id: cardSchema.shape.id, give: z.array(cardSchema.shape.id).max(400), kids: z.boolean() }),
   z.object({ action: z.literal("uninvite"), id: cardSchema.shape.id }),
   z.object({ action: z.literal("disconnect"), id: cardSchema.shape.id }),
   z.object({ action: z.literal("peek"), token }),
@@ -38,7 +39,8 @@ export const POST = withApiHandler(async request => {
   else if (body.action === "tag") await people.setTag(user.id, body.tag, body.ids, body.on);
   else if (body.action === "remove") await people.remove(user.id, body.id);
   else if (body.action === "peek") return NextResponse.json(await connect.peek(user.id, body.token));
-  else if (body.action === "invite") { const made = await connect.invite(user.id, body.id, body.give, body.kids); return NextResponse.json({ ...(await people.load(user.id)), ...(made ? { token: made } : {}) }); }
+  else if (body.action === "invite") { const made = await connect.invite(user.id, body.id); return NextResponse.json({ ...(await people.load(user.id)), token: made }); }
+  else if (body.action === "offer") await connect.offer(user.id, body.id, body.give, body.kids);
   else if (body.action === "uninvite") await connect.uninvite(user.id, body.id);
   else if (body.action === "disconnect") await connect.disconnect(user.id, body.id);
   else if (body.action === "join") await connect.join(user.id, body.token);

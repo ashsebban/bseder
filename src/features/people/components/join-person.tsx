@@ -11,7 +11,7 @@ export function JoinPerson({ signedIn }: { signedIn: boolean }) {
       title="Connect on Beseder" titleFor={found => `Connect with ${found.from}`}
       intro="Someone you know invited you, so you can plan Shabbos and learn together."
       details={found => <>
-        <p className="text-base text-text">You’ll see each other’s name and picture. That’s all.</p>
+        <p className="text-base text-text">You’ll see each other’s name and picture.</p>
         <p className="text-sm text-text-muted">{found.from} can’t see your calendar, goals, plans or people. You can disconnect at any time.</p>
       </>} />
   );

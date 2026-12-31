@@ -1,9 +1,11 @@
 // To-dos that come with the app. The code is public, so never write a secret or an unfixed
 // security hole here. Don't reuse an id: its tick is saved under it.
-export type TodoGroup = "Do next" | "Check" | "Before a big launch";
+export type TodoGroup = "Do next" | "Check" | "Before a big launch" | "Feature ideas";
 export interface Todo { id: string; group: TodoGroup; title: string; why: string; url?: string; urlLabel?: string }
 
-export const TODO_GROUPS: TodoGroup[] = ["Do next", "Check", "Before a big launch"];
+export const TODO_GROUPS: TodoGroup[] = ["Do next", "Check", "Before a big launch", "Feature ideas"];
+/** Ideas wait for real users to ask. They aren't work left to do, so they aren't counted. */
+export const isIdea = (t: Pick<Todo, "group">) => t.group === "Feature ideas";
 export const TODOS: Todo[] = [
   { id: "resend-key", group: "Do next", title: "Set up Resend, so people can reset a forgotten password", why: "Until its key is in Railway, someone who forgets their password can’t get back in by themselves. Resend needs a web address you own to send from. The app expects beseder.app.",
     url: "https://resend.com/domains", urlLabel: "Resend" },
@@ -35,4 +37,10 @@ export const TODOS: Todo[] = [
   { id: "repo-public", group: "Before a big launch", title: "Decide whether the code should stay public", why: "Private is safer, but the tests rule may then need a paid GitHub plan.",
     url: "https://github.com/ashsebban/bseder/settings", urlLabel: "Repository settings" },
   { id: "lawyer-privacy", group: "Before a big launch", title: "Have a lawyer read the privacy page", why: "Fine as it is for a small beta, not for thousands of people." },
+
+  { id: "idea-ask", group: "Feature ideas", title: "Ask someone for their info", why: "A button that asks a guest what they can’t eat, or for their phone or address, and they send it themselves. A text does this today. Build it if real hosts ask, starting with “Anything you can’t eat?”" },
+  { id: "idea-rsvp", group: "Feature ideas", title: "Shabbos invites with yes or no", why: "Guests answer in Beseder, and you see who’s coming. It needs phone notifications to be worth it. Text an invite does the job for now." },
+  { id: "idea-merge", group: "Feature ideas", title: "Combine two cards", why: "For one person who is in People twice, such as “Tatty” and “Yaakov Klein”." },
+  { id: "idea-served", group: "Feature ideas", title: "What you served last time", why: "On a guest’s card, so they don’t get the same kugel every time." },
+  { id: "idea-family-help", group: "Feature ideas", title: "Fill in family for people who aren’t your husband or wife", why: "Left out on purpose. A review found it could feel strange to see that someone wrote your family down." },
 ];
