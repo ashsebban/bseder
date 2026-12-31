@@ -2,9 +2,9 @@
 // themselves. A theme that isn't here still works: its logo goes by the colors of the theme alone.
 export type Picture = readonly [sky: string, ground: string];
 export const PICTURES: Record<string, { light: Picture; dark: Picture }> = {
-  "techelet": { light: ["#C3D7F8", "#D1E6FE"], dark: ["#153A67", "#1E518D"] },
-  "argaman": { light: ["#D7BEDA", "#D9BCDA"], dark: ["#502F57", "#5D3565"] },
-  "tola'at shani": { light: ["#EDC4BF", "#F0C6C0"], dark: ["#5E232D", "#672730"] },
+  "techelet": { light: ["#A0C6F5", "#608ED8"], dark: ["#213966", "#224E9C"] },
+  "argaman": { light: ["#BB85CD", "#AE7BC2"], dark: ["#55286B", "#4C2065"] },
+  "tola'at shani": { light: ["#D98488", "#DA9293"], dark: ["#8C313F", "#6F1F30"] },
   "parochet": { light: ["#686C9C", "#824778"], dark: ["#373B6A", "#6C3863"] },
   "precious metals": { light: ["#E4E8EF", "#EFF0F4"], dark: ["#1F2334", "#43465C"] },
   "atzei shittim": { light: ["#C48C55", "#D2A068"], dark: ["#613C2A", "#764C35"] },
