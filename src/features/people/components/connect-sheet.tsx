@@ -40,7 +40,7 @@ export function ConnectSheet({ person: p, directory, onClose }: { person: Person
           : <Button className="flex-1" disabled={isBusy} onClick={() => run({ action: "invite", id: p.id })}>{p.invited ? "New link" : "Make the invite"}</Button>}
       </div>
     </>}>
-      {p.account && <p className="mb-3 text-base text-text">Joined as <strong>{p.account}</strong>.{p.connected && " If that isn’t who you meant, disconnect."}</p>}
+      {p.joinedAs && <p className="mb-3 text-base text-text">Joined as <strong>{p.joinedAs}</strong>.{p.connected && " If that isn’t who you meant, disconnect."}</p>}
       {p.joined && <p className="mb-3 text-base text-text">{name} can’t see this card or anything you write on it{p.shares ? ", except allergies and food needs if they’re a guest on the plan you share" : ""}.</p>}
       {p.invited && <p className="mb-3 text-base text-text">{p.joined ? `You offered to fill in the family. It’s waiting in ${name}’s People, so let them know.` : "You made a link that hasn’t been used. A new one replaces it."}</p>}
       {p.joined && hasFamily && !p.invited ? <>
