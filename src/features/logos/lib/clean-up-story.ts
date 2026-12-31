@@ -2,6 +2,7 @@
 // reason: love never gets the time to try, rest is almost there when shopping cuts the line, and family fits and then pops out again.
 // Times are in milliseconds. What is left at the end is the logo.
 import { TRIANGLES } from "../content/shapes";
+import { EASE, follow, hump, part, wobble, type Pose } from "./story";
 
 const LOVE = 1, SHOPPING = 2, REST = 3, FAMILY = 4;
 /** When each triangle is in its place, in the same order as TRIANGLES. The three loose ones have a time of their own below. */
@@ -15,20 +16,6 @@ const NEAR = 0.42, SIZE = 1.13;
 /** Shopping is in a hurry, so it goes over everything else. */
 export const DRAWN = [...TRIANGLES.keys()].filter(i => i !== SHOPPING).concat(SHOPPING);
 
-const part = (t: number, from: number, to: number) => Math.max(0, Math.min(1, (t - from) / (to - from))), between = (a: number, b: number, k: number) => a + (b - a) * k;
-const EASE = { in: (k: number) => k * k, out: (k: number) => 1 - (1 - k) ** 3, both: (k: number) => k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2 };
-/** A wobble that dies down: how quick it is, and how long it lasts. */
-const wobble = (t: number, quick: number, lasts: number) => t <= 0 ? 0 : Math.exp(-t / lasts) * Math.sin(t / quick);
-const hump = (k: number) => Math.sin(k * Math.PI);
-type Step = readonly [at: number, value: number, ease?: keyof typeof EASE];
-function follow(t: number, steps: readonly Step[]) {
-  if (t <= steps[0]![0]) return steps[0]![1];
-  for (let n = 1; n < steps.length; n++) {
-    const [from, a] = steps[n - 1]!, [to, b, ease = "both"] = steps[n]!;
-    if (t <= to) return between(a, b, EASE[ease](part(t, from, to)));
-  }
-  return steps.at(-1)![1];
-}
 /** Drifts closer, and then snaps the rest of the way. */
 const snap = (k: number) => k < 0.5 ? k * 0.5 : 0.25 + 0.75 * ((k - 0.5) / 0.5) ** 2.6;
 /** From where a triangle rests to its place in the star. The ones that are in it have nowhere to go. */
@@ -37,13 +24,13 @@ const homeOf = (i: number) => TRIANGLES[i]!.home ?? { x: 0, y: 0, turn: 0 };
 const around = TRIANGLES.map(({ x, y }) => ((Math.atan2(y - 100, x - 100) * 180 / Math.PI + 570) % 360) / 360);
 
 /** The whole star: a happy little hop when family fits, and a kick when it pops out. */
-export function starAt(t: number) {
+function starAt(t: number) {
   const joy = Math.max(0, wobble(t - FITS, 60, 140)) * 0.06, kick = wobble(t - POPS_OUT, 50, 110) * 4.5;
   return `translate(${100 + kick}px, ${100 - joy * 30}px) rotate(${kick * 0.6}deg) scale(${SIZE * (1 + joy)}) translate(-100px, -100.5px)`;
 }
 
 /** One triangle, and how big the picture on it is. */
-export function triangleAt(i: number, t: number) {
+function triangleAt(i: number, t: number) {
   const { x: ownX, y: ownY, loose } = TRIANGLES[i]!, home = homeOf(i), near = loose ? NEAR : 0;
   const restX = ownX + home.x * near, restY = ownY + home.y * near, angle = Math.atan2(restY - 100, restX - 100), since = t - LANDS[i]!;
   let x = restX, y = restY, turn = 0, size = 1, squash = 0, shown = 1;
@@ -93,3 +80,9 @@ export function triangleAt(i: number, t: number) {
     picture: `scale(${leaving < 0 ? 1 : follow(leaving, [[0, 1], [60, 1.07, "out"], [190, 0, "in"]])})`,
   };
 }
+
+/** The parts are `star`, the number of every triangle, and `on` with that number for the picture on it. */
+export const cleanUpAt = (t: number): Pose => Object.fromEntries([["star", { transform: starAt(t) }], ...DRAWN.flatMap(i => {
+  const { transform, opacity, picture } = triangleAt(i, t);
+  return [[`${i}`, { transform, opacity }], [`on${i}`, { transform: picture }]];
+})]);

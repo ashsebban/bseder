@@ -7,7 +7,7 @@ import type { Picture } from "../content/pictures";
 export type ThemeColors = { main: string; second: string; text: string; card: string; dark: boolean; picture?: Picture };
 export type LogoPalette = Record<`--${string}`, string>;
 
-const GOLD = "#FFC24A", GREEN = "#17B863", FRUIT = "#62D36A", CROWN = "#2C9F4C", DONE = "#3DCB66", RED = 0.35;
+const GOLD = "#FFC24A", GREEN = "#17B863", FRUIT = "#7DB93F", CROWN = "#74B03C", DONE = "#3DCB66", RED = 0.35;
 const between = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
 /** How far apart two hues are, in radians. */
 const apart = (a: number, b: number) => Math.abs(toward(a, b));
@@ -67,7 +67,7 @@ export function logoPalette({ main, second, text, card, dark, picture }: ThemeCo
   // The rimon stays green, like one that isn't ripe yet. Behind it goes whichever theme color is far enough from green.
   const behind = [second, main].find(c => !gray(c) && apart(lch(c)[2], lch(FRUIT)[2]) > 0.8) ?? GOLD, [, behindStrength, behindHue] = lch(behind);
   const rich = between(behindStrength, isWarm(behind) ? 0.135 : dark ? 0.115 : 0.08, 0.15);
-  const rimon = (dark && !isWarm(behind) ? [0.52, 0.36] : [0.88, 0.78]).map(light => fromLch([light, rich, behindHue]));
+  const rimon = (dark && !isWarm(behind) ? [0.5, 0.34] : [0.9, 0.81]).map(light => fromLch([light, rich, behindHue]));
 
   return {
     "--tile-1": tile[0], "--tile-2": tile[1], "--shade": shade(0.2, 0.08), "--picture": shade(0.33, 0.13),

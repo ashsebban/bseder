@@ -1,9 +1,12 @@
 "use client";
-import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { BE_SEDER, BIG_BE, CHECKS, PICTURED, SUNSET_BET, TABLETS, TILE, TRIANGLES } from "../content/shapes";
-import { CLEAN_UP_MS, DRAWN, starAt, triangleAt } from "../lib/clean-up-story";
+import { BET_MS, betAt } from "../lib/bet-story";
+import { CLEAN_UP_MS, cleanUpAt, DRAWN } from "../lib/clean-up-story";
 import { LOGOS, type LogoId } from "../lib/logo-choice";
 import type { LogoPalette } from "../lib/logo-colors";
+import { RIMON_OPENS_MS, RIMON_WAITS_MS, rimonOpens, rimonWaits } from "../lib/rimon-story";
+import { playStory, type Pose } from "../lib/story";
 import { useLogoPalette } from "../lib/use-logo-palette";
 
 type Two = readonly [string, string];
@@ -18,47 +21,88 @@ const wait = (ms: number) => ({ "--wait": `${ms}ms` }) as CSSProperties;
 /** Turns and grows around this point, not around its own middle. */
 const around = (x: number, y: number) => ({ transformBox: "view-box", transformOrigin: `${x}px ${y}px` }) as CSSProperties;
 
-const CROWN = "M69 66C69 51 63 39 49 29C43 24.5 46 16 53.5 16C67 16.5 78 23 84.5 33C86.5 24 90.5 16 95 10.5C97.5 7 102.5 7 105 10.5C109.5 16 113.5 24 115.5 33C122 23 133 16.5 146.5 16C154 16 157 24.5 151 29C137 39 131 51 131 66Z";
-const FRUIT = "M100 50C132 47 162 60 178 86C194 113 190 150 168 177C150 199 126 208 100 208C74 208 50 199 32 177C10 150 6 113 22 86C38 60 68 47 100 50Z";
-const INK = "#0E2B1A", SKIN = "#62D36A";
-/** Not ripe yet, because the day is not done yet. Flat: one light, one shade, and a crown. He is sure of you, with a little chutzpah. */
-function Rimon({ id }: { id: string }) {
+/** Plays a story once, on the parts inside what gets this ref. At rest every part is where the story ends. */
+function useStory(play: boolean, at: (t: number) => Pose, ms: number, from?: number) {
+  const parts = useRef<SVGGElement>(null);
+  useLayoutEffect(() => play && parts.current ? playStory(parts.current, at, ms, from).stop : undefined, [play, at, ms, from]);
+  return parts;
+}
+type Drawing = { id: string; play: boolean; from?: number; alive?: boolean };
+
+const INK = "#16301A", FRUIT = "M100 55C112 55 121 58 133 64C150 72 163 84 169 99C175 115 174 133 167 149C157 172 137 188 113 190C104 191 96 191 87 190C63 188 43 172 33 149C26 133 25 115 31 99C37 84 50 72 67 64C79 58 88 55 100 55Z";
+const Leaf = ({ x, y, long, turn, color }: { x: number; y: number; long: number; turn: number; color: string }) => <g transform={`translate(${x} ${y}) rotate(${turn}) scale(${long / 100})`}>
+  <path d="M0 0C20 -23 62 -24 100 0C62 21 20 20 0 0Z" fill={color} /><path d="M12 0Q50 -2.4 86 0" fill="none" stroke="#7CC772" strokeWidth="3.6" strokeLinecap="round" />
+</g>;
+const FAR_LEAVES = [[-20, 40, 90, 38], [212, 58, 86, 152], [24, 212, 84, -62], [196, 214, 90, -128]];
+const RIMON_AT_REST = rimonOpens(RIMON_OPENS_MS);
+/** A pomegranate that isn't ripe yet, so it is still on the tree. They hang with the crown down, and he does too. It is drawn the right way up
+ *  and then turned over. What he does all day is in rimon-story.ts. */
+function Rimon({ id, play, from, alive }: Drawing) {
+  const him = useStory(play, rimonOpens, RIMON_OPENS_MS, from), rest = RIMON_AT_REST;
+  // In the header he passes the time. Not often: you should look up and just happen to catch him.
+  useEffect(() => {
+    if (!alive || play || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = 0, stop = () => {};
+    const again = (ms: number) => { timer = window.setTimeout(() => {
+      if (document.hidden || !him.current) return again(20_000);
+      const story = playStory(him.current, rimonWaits, RIMON_WAITS_MS); stop = story.stop;
+      story.finished.then(() => { story.stop(); again(60_000 + Math.random() * 60_000); }, () => {});
+    }, ms); };
+    again(12_000);
+    return () => { clearTimeout(timer); stop(); };
+  }, [alive, play, him]);
   return <>
-    <defs><clipPath id={`${id}-fruit`}><path d={FRUIT} /></clipPath><clipPath id={`${id}-crown`}><path d={CROWN} /></clipPath><clipPath id={`${id}-right`}><ellipse cx="127" cy="109" rx="28" ry="33.5" /></clipPath><clipPath id={`${id}-left`}><ellipse cx="77" cy="114" rx="24.5" ry="28.5" /></clipPath></defs>
-    {/* He peeks up over the edge, leans left, leans right, and sees you. Blink. He ducks, pops up, and grins. His crown is always a little late. */}
-    <g transform="translate(13 5.5) scale(.87)"><g className="logo-peek" style={around(100, 208)}>
-      <g className="logo-leaves" style={around(100, 66)}><path d={CROWN} fill="#22843E" /><g clipPath={`url(#${id}-crown)`}><path d={CROWN} transform="translate(-4 -3)" fill="#2C9F4C" /></g></g><path d={FRUIT} fill="#3DB95A" /><g clipPath={`url(#${id}-fruit)`}><path d={FRUIT} transform="translate(-13 -15)" fill={SKIN} /></g>
-      <path d="M35 113C39 99 46 89 56 82" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="8" strokeLinecap="round" />
-      <ellipse cx="77" cy="114" rx="24" ry="28" fill="#fff" /><g className="logo-pupil"><circle cx="84" cy="117" r="14.5" fill={INK} /><circle cx="89" cy="111" r="4.8" fill="#fff" /></g>
-      <g clipPath={`url(#${id}-left)`}><g className="logo-lid"><g transform="rotate(-5 77 114)" fill="#4AC45F"><rect x="40" y="10" width="80" height="91" /><rect x="40" y="98" width="80" height="6.5" fill={INK} /></g></g></g>
-      <ellipse cx="127" cy="109" rx="27.5" ry="33" fill="#fff" /><g className="logo-pupil"><circle cx="133" cy="113" r="16.5" fill={INK} /><circle cx="139" cy="106" r="5.5" fill="#fff" /></g>
-      <g clipPath={`url(#${id}-right)`}><g className="logo-blink" fill="#4AC45F"><rect x="90" y="-10" width="80" height="80" /><rect x="90" y="66.5" width="80" height="6.5" fill={INK} /></g></g>
-      <path className="logo-brow" d="M110 65C119 56.5 135 55.5 146 63" fill="none" stroke={INK} strokeWidth="9.5" strokeLinecap="round" />
-      <g className="logo-grin" style={around(114, 158)}><path d="M83 157C102 164 127 160 145 146.5C145.5 168 131 183 111.5 183C95 183 84 172 83 157Z" fill="#B8213F" stroke={INK} strokeWidth="7.5" strokeLinejoin="round" /><path d="M98 179C101 170 120 167 129 175C122 182.5 105 185 98 179Z" fill="#FF8593" /></g>
-    </g></g>
+    <defs>
+      <clipPath id={`${id}-fruit`}><path d={FRUIT} /></clipPath>{[74, 120].map((x, i) => <clipPath key={x} id={`${id}-eye-${i}`}><ellipse cx={x} cy="113" rx="17" ry="21.5" /></clipPath>)}
+      <radialGradient id={`${id}-blush`} gradientUnits="userSpaceOnUse" cx="182" cy="68" r="92"><stop offset=".05" stopColor="#EE6A52" stopOpacity=".85" /><stop offset=".4" stopColor="#F08A55" stopOpacity=".5" /><stop offset=".75" stopColor="#EFA556" stopOpacity=".3" /><stop offset="1" stopColor="#EFC256" stopOpacity="0" /></radialGradient>
+    </defs>
+    <g transform="rotate(180 100 100)">
+      {FAR_LEAVES.map(([x, y, long, turn]) => <path key={x} d="M0 0C20 -28 62 -29 100 0C62 25 20 24 0 0Z" transform={`translate(${x} ${y}) rotate(${turn}) scale(${long! / 100})`} fill="#fff" fillOpacity=".12" />)}
+      <g fill="none" strokeLinecap="round"><path d="M-90 184C-20 170 50 178 100 174S210 160 290 176" stroke="#6E4426" strokeWidth="14" /><path d="M-90 187.5C-20 173.5 50 181.5 100 177.5S210 163.5 290 179.5" stroke="#95633A" strokeWidth="5" /></g>
+      <Leaf x={52} y={175} long={62} turn={196} color="#3E9A48" /><Leaf x={150} y={168} long={64} turn={-18} color="#3E9A48" /><Leaf x={176} y={164} long={44} turn={-74} color="#57AE58" />
+      <path d="M92.5 172.5C95 170 95.3 166 95.3 160H104.7C104.7 166 105 170 107.5 172.5Z" fill="#6E4426" />
+      <g ref={him} transform="translate(14 3.1) scale(.86)">
+        <path d="M80 47C75 39 73 30 74 21.5C74.5 17.5 79 16.5 81.5 19.5C88 26.5 94 34 100 42C106 34 112 26.5 118.5 19.5C121 16.5 125.5 17.5 126 21.5C127 30 125 39 120 47Z" fill="#4F8C2F" />
+        <path d="M89 42L86.5 33M111 42L113.5 33" stroke="#FFD45E" strokeWidth="3.2" strokeLinecap="round" />
+        <path d="M81 66C82 58 78 51 69 45C63 41 58 38.5 53.5 36.5C49.5 34.5 50.5 29.5 55 29.5C66 29.5 77 33.5 85 40.5C88 32 92.5 25 97.5 19.5C99 18 101 18 102.5 19.5C107.5 25 112 32 115 40.5C123 33.5 134 29.5 145 29.5C149.5 29.5 150.5 34.5 146.5 36.5C142 38.5 137 41 131 45C122 51 118 58 119 66C113 70.5 87 70.5 81 66Z" fill="#74B03C" />
+        <path d="M115 40.5C123 33.5 134 29.5 145 29.5C149.5 29.5 150.5 34.5 146.5 36.5C142 38.5 137 41 131 45C122 51 118 58 119 66C116 68 112 69 108 69.5C113 60 115 50 115 40.5Z" fill="#5F9C33" />
+        <path d={FRUIT} fill="#7DB93F" /><g clipPath={`url(#${id}-fruit)`}><path d="M84 40C60 66 20 80 18 126C17 158 60 180 92 178C128 176 150 152 150 118C150 88 128 72 120 40Z" transform="rotate(180 100 122)" fill="#A5D45A" /><rect width="200" height="244" fill={`url(#${id}-blush)`} /></g>
+        <path d="M158 137C154 149 147 158 138 165" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="7.5" strokeLinecap="round" />
+        {[74, 120].map((x, i) => <g key={x}><ellipse cx={x} cy="113" rx="17" ry="21.5" fill="#fff" /><g clipPath={`url(#${id}-eye-${i})`}>
+          <g data-part="look" style={rest.look}><circle cx={x} cy="114" r="11.5" fill={INK} /><circle cx={x + 4} cy="109" r="3.8" fill="#fff" /></g>
+          <g data-part="lid" style={rest.lid}><rect x={x - 24} y="40" width="48" height="58" fill="#86C24A" /><rect x={x - 24} y="96" width="48" height="5" fill={INK} /></g>
+        </g></g>)}
+        <g fill="none" stroke={INK} strokeWidth="7.5" strokeLinecap="round"><path data-part="rest" style={rest.rest} d="M78 147.5C84 159.5 110 159.5 116 147.5" /><path data-part="smile" style={rest.smile} d="M62 148C67 153.5 78 155 97 155S127 153.5 132 148" /></g>
+        <g data-part="cheeks" style={rest.cheeks} fill="#F27E62" fillOpacity=".6"><ellipse cx="53" cy="142" rx="10" ry="6.5" /><ellipse cx="141" cy="142" rx="10" ry="6.5" /></g>
+      </g>
+      <Leaf x={112} y={174} long={44} turn={24} color="#57AE58" />
+    </g>
   </>;
 }
 /** Pours out along a line, instead of sliding in from the side. */
 const Pour = ({ id, along, at, children }: { id: string; along: string; at: number; children: ReactNode }) => <>
   <mask id={`${id}-pour`} maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><path className="logo-pour" style={wait(at)} d={along} pathLength={1} fill="none" stroke="#fff" strokeWidth="112" strokeLinejoin="round" /></mask><g mask={`url(#${id}-pour)`}>{children}</g>
 </>;
-function BeSeder({ id }: { id: string }) {
+/** The crown of the to-do in the bet, leaf by leaf. */
+const CROWN = [["leaf-left", "M69 66C69 51 63 39 49 29C43 24.5 46 16 53.5 16C67 16.5 78 23 84.5 33L97 66Z"], ["leaf-middle", "M84.5 33C86.5 24 90.5 16 95 10.5C97.5 7 102.5 7 105 10.5C109.5 16 113.5 24 115.5 33L112 66H88Z"], ["leaf-right", "M115.5 33C122 23 133 16.5 146.5 16C154 16 157 24.5 151 29C137 39 131 51 131 66H103Z"]] as const;
+const BET_AT_REST = betAt(BET_MS);
+function BeSeder({ id, play, from }: Drawing) {
+  const parts = useStory(play, betAt, BET_MS, from), is = (name: string) => ({ "data-part": name, style: BET_AT_REST[name] });
   const words = (d: string, gaps: string) => <><path d={d} fill={`url(#${id}-card)`} /><path d={gaps} fill={`url(#${id}-gap)`} /></>;
   return <>
     <defs><Shade id={`${id}-card`} colors={["var(--card-1)", "var(--card-2)"]} /><Shade id={`${id}-gap`} colors={["var(--gap-1)", "var(--gap-2)"]} /><Shade id={`${id}-side`} colors={["var(--side-1)", "var(--side-2)"]} /></defs>
-    {/* The name in one line. BE hops like a desk lamp and jumps on top of SEDER, and the side pours out of it, around the corner and down. Now
-        it is one bet. An empty to-do bounces in through its open end, lands, and is done: a check, and a crown, because it is also a rimon. */}
-    <g className="logo-click" style={{ animationDelay: "1.36s", ...around(100, 100) }}><g className="logo-camera" style={around(0, 0)}>
-      <Pour id={id} along="M45 44H106C120 44 125.5 50 125.5 64V140" at={890}><path d={BE_SEDER.side} fill={`url(#${id}-side)`} /></Pour>
-      <g className="logo-squash" style={around(100, 179)}>{words(BE_SEDER.bottom, BE_SEDER.bottomGaps)}</g>
-      <g className="logo-jump" style={around(51.7, 67.5)}>{words(BE_SEDER.top, BE_SEDER.topGaps)}</g>
-      <circle className="logo-todo" cx="61.5" cy="107" r="17.5" fill="var(--tile-2)" fillOpacity=".5" stroke="var(--card-1)" strokeWidth="5.5" />
-      <circle className="logo-ripple" cx="61.5" cy="107" r="20" fill="none" stroke="var(--mark)" strokeWidth="4" />
-      <g className="logo-done" style={around(61.5, 107)}><g transform="translate(38.08 70.4) scale(1.464)">
-        <g className="logo-crown" style={around(16, 14)}><path d={CROWN} transform="translate(16 13.8) scale(.165) translate(-100 -66)" fill="var(--mark)" /></g><circle cx="16" cy="25" r="14" fill="var(--mark)" />
-        <path className="logo-tick" style={wait(1430)} pathLength={1} d="M9.6 25.5L14.2 30.1L22.9 20.5" fill="none" stroke="var(--mark-tick)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    <g ref={parts}>
+      <g {...is("all")}><g {...is("camera")}>
+        <mask id={`${id}-pour`} maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><path {...is("pour")} d="M45 44H106C120 44 125.5 50 125.5 64V140" pathLength={1} strokeDasharray="1 1.1" fill="none" stroke="#fff" /></mask>
+        <g mask={`url(#${id}-pour)`}><path d={BE_SEDER.side} fill={`url(#${id}-side)`} /></g><g {...is("seder")}>{words(BE_SEDER.bottom, BE_SEDER.bottomGaps)}</g><g {...is("be")}>{words(BE_SEDER.top, BE_SEDER.topGaps)}</g>
+        <circle {...is("todo")} cx="61.5" cy="107" r="17.75" fill="var(--tile-2)" fillOpacity=".5" stroke="var(--card-1)" strokeWidth="5.5" />
+        <g {...is("done")}><g transform="translate(38.08 70.4) scale(1.464)">
+          <g transform="translate(16 13.8) scale(.165) translate(-100 -66)" fill="var(--mark)">{CROWN.map(([name, d]) => <path key={name} {...is(name)} d={d} />)}</g><circle {...is("fill")} cx="16" cy="25" r="14" fill="var(--mark)" />
+          <path {...is("check")} pathLength={1} strokeDasharray="1 1.1" d="M9.6 25.5L14.2 30.1L22.9 20.5" fill="none" stroke="var(--mark-tick)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+        </g></g>
       </g></g>
-    </g></g>
+      <g {...is("finger")}><circle r="19" fill="#fff" fillOpacity=".5" stroke="#fff" strokeWidth="2.5" /></g><circle {...is("ripple")} cx="61.5" cy="107" r="20" fill="none" stroke="#fff" />
+    </g>
   </>;
 }
 /** Where each letter of the smaller SEDER starts and ends, and which place it lands in before they are sorted: E S D R E. */
@@ -100,28 +144,18 @@ function SixChecks({ id }: { id: string }) {
       <g className="logo-stamp" style={wait(1120)}><Shadow d={CHECKS[last]} id={id} color="var(--last-2)" opacity={0.36} down={2.6} /><path d={CHECKS[last]} fill={`url(#${id}-green)`} /></g></g>
   </>;
 }
-function CleanUp({ id, play }: { id: string; play: boolean }) {
-  const star = useRef<SVGGElement>(null);
-  // Too much happens at once for a stylesheet, so its story is worked out for every frame ahead of time, and the browser plays that.
-  useLayoutEffect(() => {
-    if (!play || !star.current) return;
-    const times = Array.from({ length: Math.ceil(CLEAN_UP_MS / 16) + 1 }, (_, n) => Math.min(n * 16, CLEAN_UP_MS)), timing = { duration: CLEAN_UP_MS, fill: "both" } as const;
-    const started = [star.current.animate(times.map(t => ({ transform: starAt(t), offset: t / CLEAN_UP_MS })), timing)];
-    for (const tile of star.current.querySelectorAll<SVGGElement>("[data-triangle]")) {
-      const moments = times.map(t => ({ ...triangleAt(Number(tile.dataset.triangle), t), offset: t / CLEAN_UP_MS }));
-      started.push(tile.animate(moments.map(({ transform, opacity, offset }) => ({ transform, opacity, offset })), timing), tile.lastElementChild!.animate(moments.map(({ picture, offset }) => ({ transform: picture, offset })), timing));
-    }
-    return () => started.forEach(a => a.cancel());
-  }, [play]);
+const CLEAN_UP_AT_REST = cleanUpAt(CLEAN_UP_MS);
+function CleanUp({ id, play }: Drawing) {
+  const parts = useStory(play, cleanUpAt, CLEAN_UP_MS), is = (name: string) => ({ "data-part": name, style: CLEAN_UP_AT_REST[name] });
   return <>
     <defs>{TRIANGLES.map((t, i) => <Shade key={i} id={`${id}-${i}`} colors={[`var(--tri-${Math.min(t.color, 4)}-1)`, `var(--tri-${Math.min(t.color, 4)}-2)`]} from={t.y - 13} to={t.y + 13} />)}</defs>
-    <g ref={star} style={{ transform: starAt(CLEAN_UP_MS) }}>{DRAWN.map(i => {
-      const t = TRIANGLES[i]!, { transform, picture } = triangleAt(i, CLEAN_UP_MS);
-      return <g key={i} data-triangle={i} style={{ transform }}>
+    <g ref={parts}><g {...is("star")}>{DRAWN.map(i => {
+      const t = TRIANGLES[i]!, picture = is(`on${i}`);
+      return <g key={i} {...is(`${i}`)}>
         <Shadow d={t.d} id={id} color="var(--shade)" opacity={t.loose ? 0.55 : 0.35} down={t.loose ? 5 : 1.8} /><path d={t.d} fill={`url(#${id}-${i})`} />
-        {play && <g style={{ transform: picture, ...around(t.x, t.y) }}><path d={PICTURED[i]} transform={`translate(${t.x} ${t.y}) rotate(${-(t.home?.turn ?? 0)}) scale(.77) translate(-12 -12.5)`} fill="none" stroke="var(--picture)" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" /></g>}
+        {play && <g {...picture} style={{ ...picture.style, ...around(t.x, t.y) }}><path d={PICTURED[i]} transform={`translate(${t.x} ${t.y}) rotate(${-(t.home?.turn ?? 0)}) scale(.77) translate(-12 -12.5)`} fill="none" stroke="var(--picture)" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" /></g>}
       </g>;
-    })}</g>
+    })}</g></g>
   </>;
 }
 const STARS: [number, number, number][] = [[178, 34, 2.2], [186, 66, 1.5], [173, 92, 1.9], [92, 96, 1.7], [26, 104, 2.1], [44, 88, 1.4], [12, 58, 1.6]];
@@ -170,20 +204,22 @@ function Luchos({ id }: { id: string }) {
 
 /** These three sit on a tile of their own. */
 const TILES: Partial<Record<LogoId, Two>> = { rimon: ["var(--rimon-1)", "var(--rimon-2)"], "six-checks": ["var(--white-tile-1)", "var(--white-tile-2)"], sunset: ["var(--night-1)", "var(--night-2)"] };
-const DRAW: Record<LogoId, (props: { id: string; play: boolean }) => ReactNode> = { rimon: Rimon, "be-seder": BeSeder, "six-checks": SixChecks, "clean-up": CleanUp, sunset: Sunset, luchos: Luchos, "big-be": BigBe };
-/** One of the logos being tried, in its own colors (logos.css) or the theme's. `play` puts it together piece by piece, once. */
-export function LogoMark(props: { logo: LogoId; play?: boolean; className?: string }) {
+const DRAW: Record<LogoId, (props: Drawing) => ReactNode> = { rimon: Rimon, "be-seder": BeSeder, "six-checks": SixChecks, "clean-up": CleanUp, sunset: Sunset, luchos: Luchos, "big-be": BigBe };
+/** One of the logos being tried, in its own colors (logos.css) or the theme's. `play` puts it together piece by piece, once, starting `from`
+ *  that many milliseconds in. `alive`: it may do something by itself now and then. */
+type Mark = { logo: LogoId; play?: boolean; from?: number; alive?: boolean; className?: string };
+export function LogoMark(props: Mark) {
   return <LogoDrawing {...props} palette={useLogoPalette()} />;
 }
-export function LogoDrawing({ logo, play = false, className, palette }: { logo: LogoId; play?: boolean; className?: string; palette?: LogoPalette }) {
-  const id = `logo${useId().replace(/\W/g, "")}`, Drawing = DRAW[logo];
+export function LogoDrawing({ logo, play = false, from, alive, className, palette }: Mark & { palette?: LogoPalette }) {
+  const id = `logo${useId().replace(/\W/g, "")}`, Draw = DRAW[logo];
   return (
     <svg viewBox="0 0 200 200" role="img" aria-label={`Beseder logo: ${LOGOS.find(l => l.id === logo)!.name}`} data-logo={logo} data-play={play || undefined} className={className} style={palette as CSSProperties | undefined}>
       <defs>
         <Shade id={`${id}-tile`} colors={TILES[logo] ?? ["var(--tile-1)", "var(--tile-2)"]} /><clipPath id={`${id}-shape`}><path d={TILE} /></clipPath>
         <filter id={`${id}-blur`} x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="3.6" /></filter>
       </defs>
-      <g clipPath={`url(#${id}-shape)`}><rect width="200" height="200" fill={`url(#${id}-tile)`} /><Drawing id={id} play={play} /><path d={TILE} fill="none" stroke="var(--edge)" strokeWidth="1.8" /></g>
+      <g clipPath={`url(#${id}-shape)`}><rect width="200" height="200" fill={`url(#${id}-tile)`} /><Draw id={id} play={play} from={from} alive={alive} /><path d={TILE} fill="none" stroke="var(--edge)" strokeWidth="1.8" /></g>
     </svg>
   );
 }
