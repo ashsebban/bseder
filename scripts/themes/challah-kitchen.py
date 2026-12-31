@@ -35,7 +35,7 @@ PALETTES = {
     # Day: the app's light Challah colours: cream, honey wood and the soft blue of its nav.
     "day": dict(
         wall_top="#F6E8CF", wall_bot="#EFDDBB",
-        tile="#F9F1E3", tile_line="#E6D5B8", tile_motif="#7FA3C6", tile_motif2="#E3B877",
+        tile="#F9F1E3", tile_line="#E6D5B8", tile_motif="#8AA4DC", tile_motif2="#E3B877",
         counter_top="#D9AE72", counter_edge="#A8763F", cab="#CDA06A", cab_dark="#AE7F48", cab_line="#9A6C3B",
         frame="#FFFFFF", frame_shadow="#D8C6A6", sill="#F4E8D3",
         sky_top="#9CCBEB", sky_bot="#FDEBCB",
@@ -44,7 +44,7 @@ PALETTES = {
         loaf_a="#FCEFD2", loaf_b="#F1D6A6", loaf_c="#DDB884", loaf_line="#CFA66D",
         raw_a="#FBEACB", raw_b="#EDD09C", raw_c="#D4AE74", raw_line="#9C7443",
         sack="#D9BF92", sack_dark="#B99A68", sack_tie="#8A6A43",
-        bowl="#4F7FAA", bowl_dark="#355F86", bowl_rim="#8DB3D2",
+        bowl="#5B7CC6", bowl_dark="#3E5CA0", bowl_rim="#9DB4E8",
         pin="#E0B77E", pin_dark="#A8773F",
         egg="#FFF8EC", egg_shade="#E7D3B3", eggbowl="#C9764B", eggbowl_dark="#A65B35", yolk="#F5BE3C",
         oven="#F5EBD8", oven_dark="#D9C7A6", oven_trim="#8C7357", knob="#5B4A3A",
@@ -56,7 +56,7 @@ PALETTES = {
     # Night: the app's dark Challah colours: moonlit navy, walnut wood and honey light.
     "night": dict(
         wall_top="#1A2940", wall_bot="#24374F",
-        tile="#22344B", tile_line="#1B2B40", tile_motif="#3F5A79", tile_motif2="#8A6C45",
+        tile="#22344B", tile_line="#1B2B40", tile_motif="#42588A", tile_motif2="#8A6C45",
         counter_top="#9A7048", counter_edge="#5C3F28", cab="#4A3424", cab_dark="#36261B", cab_line="#2A1D14",
         frame="#5F7795", frame_shadow="#2E4058", sill="#4F6582",
         sky_top="#081226", sky_bot="#1D2F52",
@@ -65,7 +65,7 @@ PALETTES = {
         loaf_a="#FFD486", loaf_b="#E2964A", loaf_c="#A65A22", loaf_line="#7E3F17",
         raw_a="#E9D9BC", raw_b="#D6C19C", raw_c="#BCA37C", raw_line="#97805E",
         sack="#5B5A60", sack_dark="#44454E", sack_tie="#2A2B33",
-        bowl="#4C76A0", bowl_dark="#34597F", bowl_rim="#7EA2C6",
+        bowl="#5272B8", bowl_dark="#38558F", bowl_rim="#86A0DA",
         pin="#A47E54", pin_dark="#77562F",
         egg="#BFAE96", egg_shade="#9E8D75", eggbowl="#A69882", eggbowl_dark="#7F725F", yolk="#C99A3A",
         oven="#3A4A60", oven_dark="#2A374A", oven_trim="#8FA3BD", knob="#141C28",
