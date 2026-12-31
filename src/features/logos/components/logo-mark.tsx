@@ -1,6 +1,7 @@
 "use client";
-import { useId, type CSSProperties, type ReactNode } from "react";
-import { BE_SEDER, BIG_BE, CHECKS, SUNSET_BET, TABLETS, TILE, TRIANGLES } from "../content/shapes";
+import { useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { BE_SEDER, BIG_BE, CHECKS, PICTURED, SUNSET_BET, TABLETS, TILE, TRIANGLES } from "../content/shapes";
+import { CLEAN_UP_MS, DRAWN, starAt, triangleAt } from "../lib/clean-up-story";
 import { LOGOS, type LogoId } from "../lib/logo-choice";
 import type { LogoPalette } from "../lib/logo-colors";
 import { useLogoPalette } from "../lib/use-logo-palette";
@@ -17,67 +18,45 @@ const wait = (ms: number) => ({ "--wait": `${ms}ms` }) as CSSProperties;
 /** Turns and grows around this point, not around its own middle. */
 const around = (x: number, y: number) => ({ transformBox: "view-box", transformOrigin: `${x}px ${y}px` }) as CSSProperties;
 
-const CROWN = "M71 63C73 47 67 33 57 23C55 20 57.5 17.5 60.5 18C72 20 81 26 87.5 35C89 26 92.5 17 97.5 9.5C98.7 7.7 101.3 7.7 102.5 9.5C107.5 17 111 26 112.5 35C119 26 128 20 139.5 18C142.5 17.5 145 20 143 23C133 33 127 47 129 63Z";
+const CROWN = "M69 66C69 51 63 39 49 29C43 24.5 46 16 53.5 16C67 16.5 78 23 84.5 33C86.5 24 90.5 16 95 10.5C97.5 7 102.5 7 105 10.5C109.5 16 113.5 24 115.5 33C122 23 133 16.5 146.5 16C154 16 157 24.5 151 29C137 39 131 51 131 66Z";
 const FRUIT = "M100 50C132 47 162 60 178 86C194 113 190 150 168 177C150 199 126 208 100 208C74 208 50 199 32 177C10 150 6 113 22 86C38 60 68 47 100 50Z";
-/** A big eye that can look around. `lid`: how far its lid hangs down. */
-function Eye({ id, x, y, wide, high, pupil, lid = 0 }: { id: string; x: number; y: number; wide: number; high: number; pupil: number; lid?: number }) {
-  return <g className="logo-blink">
-    <clipPath id={id}><ellipse cx={x} cy={y} rx={wide} ry={high} /></clipPath><ellipse cx={x} cy={y} rx={wide} ry={high} fill="#fff" />
-    <g clipPath={`url(#${id})`}>
-      <g className="logo-pupil"><circle cx={x + 6} cy={y + 3} r={pupil} fill={INK} /><circle cx={x + 6 + pupil * 0.38} cy={y + 3 - pupil * 0.42} r={pupil * 0.32} fill="#fff" /></g>
-      {lid > 0 && <g className="logo-lid"><g transform={`rotate(5 ${x} ${y})`}><rect x={x - 45} y={y - high - 30} width="90" height={30 + lid} fill="#4FAE4E" /><rect x={x - 45} y={y - high + lid - 5} width="90" height="5.5" fill={INK} /></g></g>}
-    </g>
-  </g>;
-}
-const INK = "#0D2C1B";
-/** Not ripe yet, because the day is not done yet. Only the crown has started to turn. */
+const INK = "#0E2B1A", SKIN = "#62D36A";
+/** Not ripe yet, because the day is not done yet. Flat: one light, one shade, and a crown. He is sure of you, with a little chutzpah. */
 function Rimon({ id }: { id: string }) {
   return <>
-    <defs>
-      <Shade id={`${id}-skin`} colors={["#C3EC78", "#66C455", "#23904A"]} from={50} to={205} /><Shade id={`${id}-crown`} colors={["#FF8A80", "#E2435F"]} from={8} to={62} />
-      <radialGradient id={`${id}-shine`} cx=".28" cy=".16" r=".62"><stop stopColor="#fff" stopOpacity=".34" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
-    </defs>
-    {/* It peeks up over the edge, looks left, looks right, and sees you. Blink. It ducks, pops up, and plays it cool. */}
-    <g transform="translate(14 7.6) scale(.86)"><g className="logo-peek" style={around(100, 208)}>
-      <Shadow d={CROWN + FRUIT} id={id} color="var(--shade)" opacity={0.4} />
-      <path className="logo-wiggle" style={around(100, 62)} d={CROWN} fill={`url(#${id}-crown)`} /><path d={FRUIT} fill={`url(#${id}-skin)`} /><path d={FRUIT} fill={`url(#${id}-shine)`} />
-      <path d="M36 112C41 95 52 82 68 75" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="7.5" strokeLinecap="round" />
-      <Eye id={`${id}-left`} x={73} y={113} wide={22.5} high={26.5} pupil={13.5} lid={18} /><Eye id={`${id}-right`} x={125} y={109} wide={25.5} high={31} pupil={15} />
-      <g fill="none" stroke={INK} strokeWidth="9" strokeLinecap="round"><path className="logo-brow" d="M104 69C113 59 133 57 145 66" /><path className="logo-smirk" style={around(112, 160)} d="M84 160C98 172 126 168 140 150" /></g>
+    <defs><clipPath id={`${id}-fruit`}><path d={FRUIT} /></clipPath><clipPath id={`${id}-eye`}><ellipse cx="77" cy="114" rx="24.5" ry="28.5" /></clipPath></defs>
+    {/* He peeks up over the edge, looks left, looks right, and sees you. Blink. He ducks, pops up, and grins. */}
+    <g transform="translate(13 5.5) scale(.87)"><g className="logo-peek" style={around(100, 208)}>
+      <path d={CROWN} fill="#2C9F4C" /><path d={FRUIT} fill="#3DB95A" /><g clipPath={`url(#${id}-fruit)`}><path d={FRUIT} transform="translate(-13 -15)" fill={SKIN} /></g>
+      <path d="M35 113C39 99 46 89 56 82" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="8" strokeLinecap="round" />
+      <g className="logo-blink" style={around(77, 114)}>
+        <ellipse cx="77" cy="114" rx="24" ry="28" fill="#fff" /><g className="logo-pupil"><circle cx="84" cy="117" r="14.5" fill={INK} /><circle cx="89" cy="111" r="4.8" fill="#fff" /></g>
+        <g clipPath={`url(#${id}-eye)`}><g className="logo-lid"><g transform="rotate(-5 77 114)"><rect x="40" y="60" width="80" height="41" fill="#4AC45F" /><rect x="40" y="98" width="80" height="6.5" fill={INK} /></g></g></g>
+      </g>
+      <g className="logo-blink" style={around(127, 109)}><ellipse cx="127" cy="109" rx="27.5" ry="33" fill="#fff" /><g className="logo-pupil"><circle cx="133" cy="113" r="16.5" fill={INK} /><circle cx="139" cy="106" r="5.5" fill="#fff" /></g></g>
+      <path className="logo-brow" d="M110 65C119 56.5 135 55.5 146 63" fill="none" stroke={INK} strokeWidth="9.5" strokeLinecap="round" />
+      <g className="logo-grin" style={around(114, 158)}><path d="M83 157C102 164 127 160 145 146.5C145.5 168 131 183 111.5 183C95 183 84 172 83 157Z" fill="#B8213F" stroke={INK} strokeWidth="7.5" strokeLinejoin="round" /><path d="M98 179C101 170 120 167 129 175C122 182.5 105 185 98 179Z" fill="#FF8593" /></g>
     </g></g>
   </>;
 }
-/** BE, SEDER, and the side that makes them a bet. `light` is the dot inside it. `whole`: the side is the same white as the words. */
-const pieces = (id: string, shape: typeof BE_SEDER, light: { x: number; y: number; r: number }, whole: boolean) => {
-  const c = (name: string): Two => [`var(--${name}-1)`, `var(--${name}-2)`];
-  return {
-    defs: <defs>
-      <Shade id={`${id}-card`} colors={c("card")} /><Shade id={`${id}-gap`} colors={c("gap")} /><Shade id={`${id}-side`} colors={c(whole ? "card" : "side")} /><Shade id={`${id}-light`} colors={c("light")} from={light.y - light.r} to={light.y + light.r} />
-      <radialGradient id={`${id}-glow`}><stop stopColor="var(--light-1)" stopOpacity=".5" /><stop offset="1" stopColor="var(--light-1)" stopOpacity="0" /></radialGradient>
-      <clipPath id={`${id}-side-only`}><path d={shape.side} /></clipPath>
-    </defs>,
-    shadow: <Shadow d={shape.side + shape.top + shape.bottom} id={id} color="var(--shade)" opacity={0.34} />,
-    side: <path d={shape.side} fill={`url(#${id}-side)`} />,
-    card: (d: string, gaps: string) => <>
-      {!whole && <g clipPath={`url(#${id}-side-only)`}><Shadow d={d} id={id} color="var(--shade)" opacity={0.42} down={1.4} /></g>}
-      <path d={d} fill={`url(#${id}-card)`} /><path d={gaps} fill={`url(#${id}-gap)`} />
-    </>,
-    glow: <circle className="logo-glow" cx={light.x} cy={light.y} r={light.r * 2.1} fill={`url(#${id}-glow)`} />,
-    dot: <circle cx={light.x} cy={light.y} r={light.r} fill={`url(#${id}-light)`} />,
-  };
-};
+/** Each piece of BE SEDER feels it when the to-do lands: how far it moves, and then it comes back. */
+const Knocked = ({ by, children }: { by: string; children: ReactNode }) => <g className="logo-knock" style={{ "--push": by } as CSSProperties}>{children}</g>;
 function BeSeder({ id }: { id: string }) {
-  const { defs, shadow, side, card, glow, dot } = pieces(id, BE_SEDER, { x: 69.5, y: 100, r: 13.6 }, false);
+  const words = (d: string, gaps: string) => <><path d={d} fill={`url(#${id}-card)`} /><path d={gaps} fill={`url(#${id}-gap)`} /></>;
   return <>
-    {defs}
-    {/* The name in one line. BE hops like a desk lamp, jumps on top of SEDER and bounces up, and the side slides in under it. Then a ball
-        bounces in through the open end of the bet, settles in the middle, and lights up. */}
-    <g className="logo-camera" style={around(0, 0)}><g className="logo-nudge">
-      <g className="logo-late" style={wait(1700)}>{shadow}</g>
-      <g className="logo-from-right" style={wait(1330)}>{side}</g>
-      <g className="logo-ball">{glow}{dot}<circle className="logo-ball-off" cx="69.5" cy="100" r="13.7" fill="var(--card-2)" /></g>
-      <g className="logo-jump" style={around(51.7, 73.7)}>{card(BE_SEDER.top, BE_SEDER.topGaps)}</g>
-      <g className="logo-squash" style={around(100, 179)}>{card(BE_SEDER.bottom, BE_SEDER.bottomGaps)}</g>
+    <defs><Shade id={`${id}-card`} colors={["var(--card-1)", "var(--card-2)"]} /><Shade id={`${id}-gap`} colors={["var(--gap-1)", "var(--gap-2)"]} /><Shade id={`${id}-side`} colors={["var(--side-1)", "var(--side-2)"]} /></defs>
+    {/* The name in one line. BE hops like a desk lamp and jumps on top of SEDER, and the side slides in under it. Then an empty to-do bounces in
+        through the open end of the bet, lands, and is done: a check, and a crown, because it is also a rimon. */}
+    <g className="logo-shake"><g className="logo-camera" style={around(0, 0)}>
+      <Knocked by="translateX(5px)"><path className="logo-from-right" style={wait(800)} d={BE_SEDER.side} fill={`url(#${id}-side)`} /></Knocked>
+      <Knocked by="translateY(4px)"><g className="logo-squash" style={around(100, 179)}>{words(BE_SEDER.bottom, BE_SEDER.bottomGaps)}</g></Knocked>
+      <Knocked by="translate(-2px, -7px) rotate(-3deg)"><g className="logo-jump" style={around(51.7, 67.5)}>{words(BE_SEDER.top, BE_SEDER.topGaps)}</g></Knocked>
+      <circle className="logo-todo" cx="61.5" cy="107" r="17.5" fill="var(--tile-2)" fillOpacity=".5" stroke="var(--card-1)" strokeWidth="5.5" />
+      <circle className="logo-ripple" cx="61.5" cy="107" r="20" fill="none" stroke="var(--mark)" strokeWidth="4" />
+      <g className="logo-done" style={around(61.5, 107)}><g transform="translate(38.08 70.4) scale(1.464)">
+        <g className="logo-crown" style={around(16, 14)}><path d={CROWN} transform="translate(16 13.8) scale(.165) translate(-100 -66)" fill="var(--mark)" /></g><circle cx="16" cy="25" r="14" fill="var(--mark)" />
+        <path className="logo-tick" style={wait(1430)} pathLength={1} d="M9.6 25.5L14.2 30.1L22.9 20.5" fill="none" stroke="var(--mark-tick)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+      </g></g>
     </g></g>
   </>;
 }
@@ -85,14 +64,17 @@ function BeSeder({ id }: { id: string }) {
 const LETTERS = [21, 55.8, 84.7, 119.3, 148.2, 179], MIXED = [1, 0, 2, 4, 3];
 const mixedUp = (letter: number) => 21 + LETTERS.slice(1).reduce((sum, end, i) => MIXED[i] < MIXED[letter] ? sum + end - LETTERS[i] : sum, 0) - LETTERS[letter];
 function BigBe({ id }: { id: string }) {
-  const { defs, shadow, side, card, glow, dot } = pieces(id, BIG_BE, { x: 77, y: 115, r: 9.6 }, true);
+  const card = (d: string, gaps: string) => <><path d={d} fill={`url(#${id}-card)`} /><path d={gaps} fill={`url(#${id}-gap)`} /></>;
   return <>
-    {defs}
+    <defs>
+      <Shade id={`${id}-card`} colors={["var(--card-1)", "var(--card-2)"]} /><Shade id={`${id}-gap`} colors={["var(--gap-1)", "var(--gap-2)"]} /><Shade id={`${id}-light`} colors={["var(--light-1)", "var(--light-2)"]} from={98} to={126.4} />
+      <radialGradient id={`${id}-glow`}><stop stopColor="var(--light-1)" stopOpacity=".5" /><stop offset="1" stopColor="var(--light-1)" stopOpacity="0" /></radialGradient>
+    </defs>
     {/* Only BE, as big as it gets. It moves up to make room, and five letters pop up in the wrong order. The first two trade places, then the last
         two, because seder means order. Then BE reaches down and holds on to them, and the dot pops in. */}
     <g className="logo-click" style={around(100, 100)}>
-      <g className="logo-late" style={wait(2050)}>{shadow}</g>
-      <g className="logo-reach" style={{ ...wait(1960), ...around(146, 99) }}>{side}</g>
+      <g className="logo-late" style={wait(2050)}><Shadow d={BIG_BE.side + BIG_BE.top + BIG_BE.bottom} id={id} color="var(--shade)" opacity={0.34} /></g>
+      <g className="logo-reach" style={{ ...wait(1960), ...around(146, 99) }}><path d={BIG_BE.side} fill={`url(#${id}-card)`} /></g>
       <g className="logo-be" style={around(90, 63)}>{card(BIG_BE.top, BIG_BE.topGaps)}</g>
       <g className="logo-whole">{card(BIG_BE.bottom, BIG_BE.bottomGaps)}</g>
       {LETTERS.slice(1).map((end, i) => <g key={i} className="logo-sort" style={{ "--x": `${mixedUp(i).toFixed(1)}px`, "--over": `${mixedUp(i) > 0 ? -25 : mixedUp(i) < 0 ? 21 : 0}px`, ...wait(i < 2 ? 1180 : 1500) } as CSSProperties}>
@@ -100,36 +82,43 @@ function BigBe({ id }: { id: string }) {
           <clipPath id={`${id}-letter-${i}`}><rect x={LETTERS[i]} y="120" width={end - LETTERS[i]} height="60" /></clipPath><g clipPath={`url(#${id}-letter-${i})`}>{card(BIG_BE.bottom, BIG_BE.bottomGaps)}</g>
         </g>
       </g>)}
-      {glow}<g className="logo-dot" style={wait(2230)}>{dot}</g>
+      <circle className="logo-glow" cx="76" cy="112.2" r="29.8" fill={`url(#${id}-glow)`} /><circle className="logo-dot" style={wait(2230)} cx="76" cy="112.2" r="14.2" fill={`url(#${id}-light)`} />
     </g>
   </>;
 }
 function SixChecks({ id }: { id: string }) {
-  const last = 3, order = [0, 1, 2, 4, 5];
+  const last = 3, order = [4, 5, 0, 1, 2];
   return <>
     <defs><Shade id={`${id}-check`} colors={["var(--check-1)", "var(--check-2)"]} from={15} to={185} /><Shade id={`${id}-green`} colors={["var(--last-1)", "var(--last-2)"]} from={118} to={186} /></defs>
-    {/* The five swing into place around the middle. The last one lands like a stamp, and the star feels it. */}
+    {/* The five swing into place around the middle. An empty circle is drawn where the last one goes, like a to-do that is waiting. The check
+        lands on it like a stamp, the star feels it, and the circle fills and is gone. */}
+    <g className="logo-spot" style={around(107, 147)}><circle className="logo-spot-ring" cx="107" cy="147" r="34.5" fill="none" stroke="var(--check-1)" strokeOpacity=".34" strokeWidth="5" pathLength={1} style={{ transform: "rotate(-90deg)" }} /><circle className="logo-spot-fill" cx="107" cy="147" r="37" fill="var(--last-1)" fillOpacity=".44" /></g>
     <g className="logo-thump" style={around(100, 98.5)}>{order.map((n, i) => <g key={n} className="logo-swing" style={{ ...wait(80 + i * 150), ...around(100, 98.5) }}><Shadow d={CHECKS[n]} id={id} color="var(--shade)" opacity={0.26} down={2.4} /><path d={CHECKS[n]} fill={`url(#${id}-check)`} /></g>)}</g>
-    <circle className="logo-ring" cx="105" cy="146" r="34" fill="none" stroke="var(--last-1)" strokeWidth="5" />
-    <g className="logo-stamp" style={wait(1150)}><Shadow d={CHECKS[last]} id={id} color="var(--last-2)" opacity={0.5} down={3} /><path d={CHECKS[last]} fill={`url(#${id}-green)`} /></g>
+    <g className="logo-stamp" style={wait(1240)}><Shadow d={CHECKS[last]} id={id} color="var(--last-2)" opacity={0.5} down={3} /><path d={CHECKS[last]} fill={`url(#${id}-green)`} /></g>
   </>;
 }
-/** Where each triangle lies in the mess it starts from. */
-const MESS = [[44, 148], [96, 34], [38, 38], [160, 92], [150, 30], [172, 142], [36, 96], [92, 166], [128, 128], [140, 172], [66, 70], [110, 82]];
-function CleanUp({ id }: { id: string }) {
+function CleanUp({ id, play }: { id: string; play: boolean }) {
+  const star = useRef<SVGGElement>(null);
+  // Too much happens at once for a stylesheet, so its story is worked out for every frame ahead of time, and the browser plays that.
+  useLayoutEffect(() => {
+    if (!play || !star.current) return;
+    const times = Array.from({ length: Math.ceil(CLEAN_UP_MS / 16) + 1 }, (_, n) => Math.min(n * 16, CLEAN_UP_MS)), timing = { duration: CLEAN_UP_MS, fill: "both" } as const;
+    const started = [star.current.animate(times.map(t => ({ transform: starAt(t), offset: t / CLEAN_UP_MS })), timing)];
+    for (const tile of star.current.querySelectorAll<SVGGElement>("[data-triangle]")) {
+      const moments = times.map(t => ({ ...triangleAt(Number(tile.dataset.triangle), t), offset: t / CLEAN_UP_MS }));
+      started.push(tile.animate(moments.map(({ transform, opacity, offset }) => ({ transform, opacity, offset })), timing), tile.lastElementChild!.animate(moments.map(({ picture, offset }) => ({ transform: picture, offset })), timing));
+    }
+    return () => started.forEach(a => a.cancel());
+  }, [play]);
   return <>
     <defs>{TRIANGLES.map((t, i) => <Shade key={i} id={`${id}-${i}`} colors={[`var(--tri-${Math.min(t.color, 4)}-1)`, `var(--tri-${Math.min(t.color, 4)}-2)`]} from={t.y - 13} to={t.y + 13} />)}</defs>
-    {/* It starts broken. Piece by piece it gets better, until it is this close, and that is the logo. Then the last three go in and the whole
-        star beats once, so you see what it is. The beat lets those three back out. What already works never breaks. */}
-    <circle className="logo-ring" cx="100" cy="100" r="46" fill="none" stroke="#fff" strokeWidth="5" />
-    <g className="logo-beat" style={around(100, 100)}>{TRIANGLES.map((t, i) => {
-      const mess = { "--x": `${Math.round(MESS[i][0] - t.x)}px`, "--y": `${Math.round(MESS[i][1] - t.y)}px`, "--turn": `${((i * 83) % 260) - 130}deg`, ...wait(330 + i * 58), ...around(t.x, t.y) } as CSSProperties;
-      const home = t.home && { "--x": `${t.home.x}px`, "--y": `${t.home.y}px`, "--turn": `${t.home.turn}deg`, ...around(t.x, t.y) } as CSSProperties;
-      return <g key={i} className={home && "logo-solve"} style={home}><g className="logo-tidy" style={mess}>
-        <Shadow d={t.d} id={id} color="var(--shade)" opacity={t.loose ? 0.55 : 0.35} down={t.loose ? 6 : 1.8} /><path d={t.d} fill={`url(#${id}-${i})`} />
-      </g></g>;
+    <g ref={star} style={{ transform: starAt(CLEAN_UP_MS) }}>{DRAWN.map(i => {
+      const t = TRIANGLES[i]!, { transform, picture } = triangleAt(i, CLEAN_UP_MS);
+      return <g key={i} data-triangle={i} style={{ transform }}>
+        <Shadow d={t.d} id={id} color="var(--shade)" opacity={t.loose ? 0.55 : 0.35} down={t.loose ? 5 : 1.8} /><path d={t.d} fill={`url(#${id}-${i})`} />
+        {play && <g style={{ transform: picture, ...around(t.x, t.y) }}><path d={PICTURED[i]} transform={`translate(${t.x} ${t.y}) rotate(${-(t.home?.turn ?? 0)}) scale(.77) translate(-12 -12.5)`} fill="none" stroke="var(--picture)" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" /></g>}
+      </g>;
     })}</g>
-    <rect className="logo-gleam" x="-70" y="-40" width="46" height="280" fill="#fff" opacity="0" transform="rotate(20 100 100)" />
   </>;
 }
 const STARS: [number, number, number][] = [[178, 34, 2.2], [186, 66, 1.5], [173, 92, 1.9], [92, 96, 1.7], [26, 104, 2.1], [44, 88, 1.4], [12, 58, 1.6]];
@@ -146,7 +135,7 @@ function Sunset({ id }: { id: string }) {
     <g className="logo-stars" fill="#fff">{STARS.map(([x, y, r], i) => <circle key={i} className="logo-twinkle" style={wait(i * 130)} cx={x} cy={y} r={r} />)}</g>
     <Shadow d={SUNSET_BET} id={id} color="#05021A" opacity={0.5} />
     <g className="logo-rays" stroke="var(--light-1)" strokeWidth="3.4" strokeLinecap="round" style={around(64, 100.5)}>{Array.from({ length: 12 }, (_, i) => <path key={i} d="M64 79V71" transform={`rotate(${i * 30} 64 100.5)`} />)}</g>
-    <g className="logo-sunrise" style={around(64, 100.5)}><circle cx="64" cy="100.5" r="15.5" fill={`url(#${id}-sun)`} /><circle className="logo-red-sun" cx="64" cy="100.5" r="15.5" fill="var(--sky-3)" /></g>
+    <g className="logo-sunrise" style={around(64, 100.5)}><circle cx="64" cy="100.5" r="18.5" fill={`url(#${id}-sun)`} /><circle className="logo-red-sun" cx="64" cy="100.5" r="18.5" fill="var(--sky-3)" /></g>
     <g clipPath={`url(#${id}-in)`}>
       <rect className="logo-dawn" x="0" y="-260" width="200" height="460" fill={`url(#${id}-dawn)`} />
       <path d="M0 134C36 122 78 124 112 126C142 127 160 108 200 112V240H0Z" fill={`url(#${id}-far)`} />
@@ -154,7 +143,7 @@ function Sunset({ id }: { id: string }) {
       <path d="M0 170C44 163 88 174 128 171C158 168 178 160 200 158V240H0Z" fill={`url(#${id}-near)`} />
       <path className="logo-dark-hills" d="M0 134C36 122 78 124 112 126C142 127 160 108 200 112V240H0Z" fill="var(--near-2)" />
     </g>
-    <circle className="logo-glow" cx="64" cy="100.5" r="34" fill={`url(#${id}-glow)`} />
+    <circle className="logo-glow" cx="64" cy="100.5" r="41" fill={`url(#${id}-glow)`} />
   </>;
 }
 /** A real B, about as big as the two tablets on their side, and its two holes. */
@@ -164,12 +153,15 @@ function Luchos({ id }: { id: string }) {
   return <>
     <defs><Shade id={`${id}-stone`} colors={["var(--stone-1)", "var(--stone-2)"]} from={30} to={172} /><Shade id={`${id}-line`} colors={["var(--line-1)", "var(--line-2)"]} from={76} to={132} /><Shade id={`${id}-tick`} colors={["var(--tick-1)", "var(--tick-2)"]} from={82} to={126} /></defs>
     {/* A B, for Beseder. Its holes fill with stone, and it cracks in two along the middle. The halves lift, grow and turn, slowly, until they
-        stand as two tablets and land. Then the list gets written and checked off. */}
+        stand as two tablets and land. Then the list gets written and checked off: the first to-do
+        list there ever was. */}
     <circle className="logo-ring" cx="100" cy="104" r="62" fill="none" stroke="var(--stone-1)" strokeWidth="4" />
     <g className="logo-land" style={around(100, 172)}><g className="logo-turn" style={around(100, 101)}>
-      {TABLETS.map((d, i) => <g key={i} className="logo-split" style={{ "--x": `${i ? -3.6 : 3.6}px`, "--out": `${i ? 5.5 : -5.5}px` } as CSSProperties}><Shadow d={d} id={id} color="var(--shade)" opacity={0.42} /><path d={d} fill={`url(#${id}-stone)`} /></g>)}
-      {[80, 104, 128].map((y, i) => <rect key={y} className="logo-write" style={wait(2430 + i * 130)} x="41.5" y={y - 4.6} width={i === 2 ? 30 : 40} height="9.2" rx="4.6" fill={`url(#${id}-line)`} />)}
-      <path className="logo-tick" style={wait(2860)} pathLength={1} d="M118.5 107L132.5 121.5L158.5 87" fill="none" stroke={`url(#${id}-tick)`} strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />
+      {TABLETS.map((d, i) => <g key={i} className="logo-split" style={{ "--x": `${i ? -3.6 : 3.6}px`, "--out": `${i ? 5.5 : -5.5}px` } as CSSProperties}><g className={i ? "logo-nod" : undefined} style={around(138.5, 172)}>
+        <Shadow d={d} id={id} color="var(--shade)" opacity={0.42} /><path d={d} fill={`url(#${id}-stone)`} />
+        {i ? <path className="logo-tick" style={wait(2860)} pathLength={1} d="M118.5 107L132.5 121.5L158.5 87" fill="none" stroke={`url(#${id}-tick)`} strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />
+          : [80, 104, 128].map((y, line) => <rect key={y} className="logo-write" style={wait(2430 + line * 130)} x="41.5" y={y - 5.2} width={line === 2 ? 30 : 40} height="10.4" rx="5.2" fill={`url(#${id}-line)`} />)}
+      </g></g>)}
     </g></g>
     <g className="logo-b" style={around(100, 101)}><Shadow d={B} id={id} color="var(--shade)" opacity={0.42} /><path d={B} fill={`url(#${id}-stone)`} />{HOLES.map((d, i) => <path key={i} className="logo-hole" style={wait(500 + i * 90)} d={d} fill={`url(#${id}-tile)`} />)}</g>
   </>;
@@ -177,7 +169,7 @@ function Luchos({ id }: { id: string }) {
 
 /** These three sit on a tile of their own. */
 const TILES: Partial<Record<LogoId, Two>> = { rimon: ["var(--rimon-1)", "var(--rimon-2)"], "six-checks": ["var(--white-tile-1)", "var(--white-tile-2)"], sunset: ["var(--night-1)", "var(--night-2)"] };
-const DRAW: Record<LogoId, (props: { id: string }) => ReactNode> = { rimon: Rimon, "be-seder": BeSeder, "six-checks": SixChecks, "clean-up": CleanUp, sunset: Sunset, luchos: Luchos, "big-be": BigBe };
+const DRAW: Record<LogoId, (props: { id: string; play: boolean }) => ReactNode> = { rimon: Rimon, "be-seder": BeSeder, "six-checks": SixChecks, "clean-up": CleanUp, sunset: Sunset, luchos: Luchos, "big-be": BigBe };
 /** One of the logos being tried, in its own colors (logos.css) or the theme's. `play` puts it together piece by piece, once. */
 export function LogoMark(props: { logo: LogoId; play?: boolean; className?: string }) {
   return <LogoDrawing {...props} palette={useLogoPalette()} />;
@@ -190,7 +182,7 @@ export function LogoDrawing({ logo, play = false, className, palette }: { logo: 
         <Shade id={`${id}-tile`} colors={TILES[logo] ?? ["var(--tile-1)", "var(--tile-2)"]} /><clipPath id={`${id}-shape`}><path d={TILE} /></clipPath>
         <filter id={`${id}-blur`} x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="3.6" /></filter>
       </defs>
-      <g clipPath={`url(#${id}-shape)`}><rect width="200" height="200" fill={`url(#${id}-tile)`} /><Drawing id={id} /><path d={TILE} fill="none" stroke="var(--edge)" strokeWidth="4" /></g>
+      <g clipPath={`url(#${id}-shape)`}><rect width="200" height="200" fill={`url(#${id}-tile)`} /><Drawing id={id} play={play} /><path d={TILE} fill="none" stroke="var(--edge)" strokeWidth="4" /></g>
     </svg>
   );
 }
