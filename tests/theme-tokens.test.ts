@@ -192,11 +192,11 @@ const SHAPED: Record<string, string> = {
 /** The + is a drawing only when the thing, seen from above, has a middle for it. `add.svg`. */
 const DRAWN_PLUS: Record<string, string> = {
   "Kiddush": "a cup, with the + in the wine", "Sababa": "a beach umbrella, with the + at its pole", "Atzei Shittim": "a cut log, with the + in its heart", "Chanukah": "a sufganiyah, with the + in the jelly",
-  "Malchus": "a crown, with the + on the velvet", "Avatiach": "a watermelon cut in half, seeds and all", "Chevron": "a clay bowl of olives", "Tiberias": "a ripple, where a drop fell in", "Limonana": "a glass, with the + between the mint leaves", "Winter": "a snowball, which needs no +",
+  "Parochet": "a ring of cord twisted from the three wools, with the + inside", "Avatiach": "a watermelon cut in half, seeds and all", "Chevron": "a clay bowl of olives", "Tiberias": "a ripple, where a drop fell in", "Limonana": "a glass, with the + between the mint leaves", "Winter": "a snowball, which needs no +",
 };
 /** A color fades, shines or glows only when there is light in it. Paint, cloth, stone, bread and leaves are flat. */
 const LIT: Record<string, string> = {
-  "Jerusalem": "gold and fire", "Kiddush": "polished silver", "Malchus": "gold thread", "Precious Metals": "polished metal", "Choshen": "light in the stones",
+  "Jerusalem": "gold and fire", "Kiddush": "polished silver", "Parochet": "three dyes that run into each other in one curtain", "Precious Metals": "polished metal", "Choshen": "light in the stones",
   "Shabbos Candles": "silver by day, and candlelight in the dark by night", "Havdalah": "a flame", "Chanukah": "candlelight", "Challah": "light from the kitchen window and the oven, on the page only",
   "Sunrise & Sunset": "the sky", "Day & Night": "the sun and the moon", "Galaxy": "starlight", "Earth & Heaven": "the sky, on the page only", "Tzfat": "mist and high air",
   "Spring": "spring air, on the page only", "Summer": "sun on water, on the page only", "Autumn": "low sun, on the page only", "Winter": "ice", "Wheat & Barley": "sun on a field, and polished grain",
