@@ -1,0 +1,1 @@
+import {b} from "./apptest.mjs";const p=await b.newPage({viewport:{width:+(process.argv[4]||1500),height:500}});p.on("pageerror",x=>console.log("PAGE",String(x)));await p.goto("file:///home/claude/logo/"+process.argv[2]);await p.screenshot({path:process.argv[3],fullPage:true});await b.close();
