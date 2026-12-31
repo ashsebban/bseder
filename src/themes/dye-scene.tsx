@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 
 /**
- * The header of one of the three dyes, put into the page so that CSS can move a few pieces of it: the strings of the tzitzis, the end of the cord
- * and the flame of the lamp. scripts/themes/dyes.py draws it. If it can't be loaded, the same picture stays as the background, without moving.
+ * The header of one of the three dyes, put into the page so that CSS can move a few pieces of it: the strings of the tzitzis and the end
+ * of the cord. scripts/themes/dyes.py draws it. If it can't be loaded, the same picture stays as the background, without moving.
  */
 export function DyeScene({ name }: { name: "techelet" | "argaman" | "tolaat-shani" }) {
   const [pictures, setPictures] = useState<string[]>();

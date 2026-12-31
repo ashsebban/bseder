@@ -5,7 +5,7 @@ The color comes first. In each one, silk of that color runs across the whole wid
 - Techelet is like the sea, and the sea is like the sky (Menachos 43b), so here the silk is the sea. At night every string of the tzitzis looks
   the same. By day the blue one shows, and that is when the morning Shema begins (Berachos 1:2).
 - Argaman: the carriage of Shlomo HaMelech, with pillars of silver, a back of gold and a seat of argaman (Shir HaShirim 3:9-10).
-- Tola'at shani: the cord of crimson thread that Rachav tied in her window in the wall of Yericho (Yehoshua 2:18-21). At night a lamp is lit.
+- Tola'at shani: the cord of crimson thread that Rachav tied in her window in the wall of Yericho (Yehoshua 2:18-21). At night there is light in the window.
 
 A scene is 1950 wide so it fills any screen, and 82 high, and what it is about stands at 195, the middle. The classes that start with dye- are
 what src/themes/dyes.css moves.
@@ -163,10 +163,7 @@ def shani(night):
     s.add(f'<path d="M{MID - 36} 62V30A36 36 0 0 1 {MID + 36} 30V62Z" fill="#3A0610" opacity=".25"/>', "".join(f'<path d="M{polar(25, a)}A25 25 0 0 0 {polar(25, b)}L{polar(33.5, b)}A33.5 33.5 0 0 1 {polar(33.5, a)}Z" fill="{face}" stroke="{stone[2]}" stroke-width=".7"/>' for a, b in ((math.pi * k / 9, math.pi * (k + 1) / 9) for k in range(9))),
           "".join(f'<rect x="{x}" y="{y}" width="8.5" height="13" fill="{face}" stroke="{stone[2]}" stroke-width=".7"/>' for x in (MID + 25, MID - 33.5) for y in (30, 43)),
           f'<path d="{arch}" fill="{s.down((0, "#6E1C2C"), (.6, "#95383F"), (1, "#B95D5A")) if not night else s.round((0, "#FFF0BE"), (.4, "#FFC670"), (1, "#D9653F"), cy=.75, r=.8)}"/><g {s.clip(f"<path d={chr(34)}{arch}{chr(34)}/>")}><path d="M170 0H176V60H170Z" fill="#2A0610" opacity=".28"/></g><path d="{arch}" fill="none" stroke="{stone[2]}"/>')
-    clay = ("#F3C9A4", "#C98560", "#8A4A32"); lamp = f'<path d="M176 51Q179 48.4 184 48.6Q188.4 48.8 188 51.6Q187.6 55.2 182.4 55.2Q178 55.2 176 51Z" fill="{s.down((0, clay[0]), (1, clay[1]))}" stroke="{clay[2]}" stroke-width=".6"/><ellipse cx="182.8" cy="49.7" rx="2.1" ry=".7" fill="{clay[2]}"/>'
-    if night: s.add(f'<circle cx="176.4" cy="44" r="18" fill="{s.round((0, "#FFF6CF", .95), (.4, "#FFD98A", .5), (1, "#FFD98A", 0))}"/>')
-    s.add(lamp + ('<g class="dye-flame"><path d="M176.4 50.6C173.6 48.2 174.6 45 176.6 41.4C178 44.6 179.4 47.4 177.6 50.4Z" fill="#FFB347"/><path d="M176.6 50C175.2 48.4 175.8 46.6 176.7 44.8C177.6 46.8 178 48.2 177.2 49.8Z" fill="#FFF7D6"/></g>' if night else ""),
-          f'<path d="M{MID - 38} 55h76v6.4h-76Z" fill="{face}" stroke="{stone[2]}" stroke-width=".8"/>')
+    s.add(f'<path d="M{MID - 38} 55h76v6.4h-76Z" fill="{face}" stroke="{stone[2]}" stroke-width=".8"/>')
     thread, wood = (("#FF9A97", "#D42A40", "#7A0E1F") if not night else ("#FF938E", "#D0304A", "#5E0817")), (("#C99A7C", "#8A5A44") if not night else ("#8A4A4E", "#3E1626"))
     s.add(line("M168 15.4H222", wood[1], 4.4), line("M168 15H222", wood[0], 2.6))
     long, short = [(198, 17), (199, 28), (198, 40), (199, 53), (201, 58), (200.6, 68), (202, 79), (201.6, 92)], [(192.4, 17), (191, 25), (191.8, 32), (190.8, 37)]

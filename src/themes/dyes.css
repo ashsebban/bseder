@@ -23,9 +23,7 @@ html[data-appearance="dark"]:not([data-celestial-motion="on"]) .dye-day, html:no
 html[data-appearance="dark"] .dye-day *, html:not([data-appearance="dark"]) .dye-night * { animation-play-state: paused; }
 .dye-string { transform-box: fill-box; transform-origin: 0 50%; animation: dye-wind 5.6s ease-in-out calc(var(--dye) * -.7s) infinite alternate; }
 .dye-cord { transform-box: fill-box; transform-origin: 50% 0; animation: dye-hang 4.8s ease-in-out infinite alternate; }
-.dye-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: dye-burn 1.9s ease-in-out infinite; }
 @keyframes dye-wind { from { transform: rotate(-2.2deg) scaleX(.985); } to { transform: rotate(2.6deg); } }
 @keyframes dye-hang { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
-@keyframes dye-burn { 0%, 100% { transform: scale(1); } 30% { transform: scale(.94, 1.12) skewX(-3deg); } 65% { transform: scale(1.05, .95) skewX(3deg); } }
 html[data-celestial-motion="off"] .beseder-dye-scene * { animation: none; }
 @media (prefers-reduced-motion: reduce) { .beseder-dye-scene *, .dye-night { animation: none !important; transition: none !important; } }
