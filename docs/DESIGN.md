@@ -184,6 +184,10 @@ dark: { … },
     of the page, day and night, and anything beside it stays clear of the name on the left (up to 125 on a phone 390 wide) and of the buttons
     on the right (from 292). A row of small things is busy, and on a phone it is only
     dots. A home can be full, but only the subject is bright.
+  - **A color theme is about its color.** The scene supports the color and what it means, and never the other way around: with half-closed eyes
+    you see only the color. In Techelet, Argaman and Tola'at Shani silk of the color runs across the whole header, the story stands quietly in
+    the middle of it (`scripts/themes/dyes.py`). Each color has one symbol, and the +, the progress bar and the weekly count all repeat it:
+    tzitzis, the royal seat, and the cord.
   - **The Shabbos themes are one house.** Challah is its kitchen, Kiddush its dining room, Havdalah its living room, and they share their
     furniture (`scripts/themes/home.py`), each in its own colors. A wall is never bare, and what is on it makes sense there: short curtains
     over a counter, long ones over a floor. The furniture stays quiet and fades further from the table.

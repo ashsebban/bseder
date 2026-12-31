@@ -1,7 +1,7 @@
 """Draws the Parochet header into public/themes/parochet/: day.svg and night.svg.
 
-The curtain in the Mishkan (Shemos 26:31-33): techelet, argaman and tola'at shani woven into one cloth, hung by gold hooks on pillars covered
-in gold, in silver sockets. The three dyes run into each other from the top to the bottom, so it is one curtain and not three. Nothing stands
+The curtain in the Mishkan (Shemos 26:31-33): techelet, argaman, tola'at shani and white linen woven into one cloth, hung by gold hooks on
+pillars covered in gold, in silver sockets. There is no gold in the cloth itself: gold thread is for the efod and the choshen. The three dyes run into each other from the top to the bottom, so it is one curtain and not three. Nothing stands
 in front of it. One panel, between two pillars, is in the middle of the page.
 
 The scene is 1950 wide so it fills any screen, and 82 high.
@@ -22,13 +22,14 @@ down = lambda name, *s: f'<linearGradient id="{name}" x2="0" y2="1">{stops(*s)}<
 def scene(night):
     blue, purple, red = ("#2A62CC", "#8040A4", "#C5364D") if not night else ("#1F4FB8", "#6C3492", "#A92C45")
     light, gold, deep = ("#FFF3C8", "#EDC05C", "#A2701F") if not night else ("#FFEBB4", "#E2AF52", "#7C4F1B")
+    linen, seam = ("#FFFBF2", "#8E6F8E") if not night else ("#EFE8E4", "#40264E")
     behind, ink = ("#F6EFDF", "#1A0F3A") if not night else ("#0D0A1C", "#060314")
     row = lambda y, sag: f"M0 {y}" + "".join(f"q{n(w / 2)} {sag} {w} 0" for w in FOLDS)  # across the cloth, following its folds
-    thread = lambda y, w: f'<path d="{row(y, 3)}" fill="none" stroke="{deep}" stroke-width="{n(w + .8)}" opacity=".55"/><path d="{row(y, 3)}" fill="none" stroke="{gold}" stroke-width="{w}"/>'
+    thread = lambda y, w: f'<path d="{row(y, 3)}" fill="none" stroke="{seam}" stroke-width="{n(w + .8)}" opacity=".55"/><path d="{row(y, 3)}" fill="none" stroke="{linen}" stroke-width="{w}"/>'
     middles = [(a + b) / 2 for a, b in zip(EDGES, EDGES[1:])]
     diamond = lambda x, y, w, h: f"M{n(x)} {n(y - h)}l{w} {h}l{-w} {h}l{-w} {-h}Z"
     fold = "".join(f'<path d="M{a} 0Q{n(a + (1.4 if i % 2 else -1.4))} 36 {a} 73H{b}Q{n(b + (-1.4 if i % 2 else 1.4))} 36 {b} 0Z" fill="url(#fold)"/>' for i, (a, b) in enumerate(zip(EDGES, EDGES[1:])))
-    border = "".join(f'<path d="{diamond(x, 64, 2.1, 3)}" fill="{gold}"/><path d="{diamond(x, 64, .8, 1.2)}" fill="{red}"/><circle cx="{n(x - 4.6)}" cy="63.6" r=".75" fill="{light}"/><circle cx="{n(x + 4.6)}" cy="63.6" r=".75" fill="{light}"/>' for x in middles)
+    border = "".join(f'<path d="{diamond(x, 64, 2.1, 3)}" fill="{linen}"/><path d="{diamond(x, 64, .8, 1.2)}" fill="{red}"/><circle cx="{n(x - 4.6)}" cy="63.6" r=".75" fill="{linen}"/><circle cx="{n(x + 4.6)}" cy="63.6" r=".75" fill="{linen}"/>' for x in middles)
     woven = "".join(f'<path d="{diamond(x, y, .9, 1.4)}"/>' for y, at in ((19, middles), (33, EDGES[1:-1]), (47, middles)) for x in at)
     hem = f"M0 {-TOP}V0" + "".join(f"q{n(w / 2)} 4 {w} 0" for w in FOLDS) + f"V{-TOP}Z"
     hook = "".join(f'<path d="M{e} -6.4V.6" stroke="{deep}" stroke-width="2.7" stroke-linecap="round"/><path d="M{e} -6.4V.6" stroke="{light}" stroke-width="1.3" stroke-linecap="round"/>' for e in EDGES[1:-1])
@@ -39,7 +40,7 @@ def scene(night):
             across("cast", (0, ink, .5), (1, ink, 0)), down("shade", (0, ink, .5), (.26, ink, 0), (.8, ink, 0), (1, ink, .22)),
             f'<linearGradient id="aside" x2="1" y2="0">{stops((0, ink, .42), (.36, ink, .3), (.455, ink, 0), (.545, ink, 0), (.64, ink, .3), (1, ink, .42))}</linearGradient>',
             f'<radialGradient id="light">{stops((0, "#FFF4DC", .2 if not night else .1), (1, "#FFF4DC", 0))}</radialGradient>',
-            f'<g id="panel">{fold}<g fill="{gold}" opacity="{.42 if not night else .36}">{woven}</g>{thread(56.6, .9)}{border}{thread(68.4, .9)}</g>',
+            f'<g id="panel">{fold}<g fill="{linen}" opacity="{.5 if not night else .4}">{woven}</g>{thread(56.6, .9)}{border}{thread(68.4, .9)}</g>',
             f'<g id="top"><path d="{hem}" fill="{behind}"/>{hook}</g>']
     first = (MID - PANEL / 2 - LEFT) // PANEL + 1
     at = [MID - PANEL / 2 + PANEL * k for k in range(-int(first), 10)]

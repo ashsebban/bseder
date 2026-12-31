@@ -1,10 +1,10 @@
 import { defineTheme } from "../define";
 
-// The curtain of the Mishkan, woven of techelet, argaman and tola'at shani: the three dyes together are what you do, and the gold thread is
-// what you know. Only a big button runs through all three, as the curtain does. Words and thin things are one color, argaman, which is the
+// The curtain of the Mishkan, woven of techelet, argaman, tola'at shani and white linen (Shemos 26:31): the three dyes together are what you
+// do, and the gold of its hooks and pillars is what you know. Only a big button runs through all three, as the curtain does. Words and thin things are one color, argaman, which is the
 // middle one. A progress bar and the + are a cord of the three wools.
 export default defineTheme({
-  name: "Parochet", description: "Techelet, argaman and tola'at shani, woven with gold", art: true, plus: true, counter: true, // skeins of wool
+  name: "Parochet", description: "Techelet, argaman, tola'at shani and linen, on hooks of gold", art: true, plus: true, counter: true, // skeins of wool
   layout: 2, button: "gradient", add: "picture", bar: "picture", size: "thick", card: "edge",
   light: {
     page: "#FAF5EB", card: "#FFFEFB", text: "#2C2348", main: "#6B3585", second: "#F6D994",

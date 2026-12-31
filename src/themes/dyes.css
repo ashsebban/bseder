@@ -1,0 +1,29 @@
+/* Techelet, argaman and tola'at shani: silk of the color across the whole header, and its story in the middle. scripts/themes/dyes.py draws the
+   pictures, and dye-scene.tsx puts them in the page so that a few pieces can move. Until then they are the background. */
+:is(html[data-theme="techelet"][data-appearance="light"],[data-preview-theme="techelet"][data-preview-mode="light"]) { --dye: url("/themes/techelet/day.svg"); --beseder-custom-art: var(--dye); --beseder-custom-header: #2F78E2; --beseder-custom-feature: #FFFFFF; --beseder-custom-ink: #12295C; }
+:is(html[data-theme="techelet"][data-appearance="dark"],[data-preview-theme="techelet"][data-preview-mode="dark"]) { --dye: url("/themes/techelet/night.svg"); --beseder-custom-art: var(--dye); --beseder-custom-header: #08275F; --beseder-custom-feature: #0A2D54; --beseder-custom-ink: #F2F9FF; }
+:is(html[data-theme="argaman"][data-appearance="light"],[data-preview-theme="argaman"][data-preview-mode="light"]) { --dye: url("/themes/argaman/day.svg"); --beseder-custom-art: var(--dye); --beseder-custom-header: #8B36A8; --beseder-custom-feature: #FEFAFF; --beseder-custom-ink: #43215A; }
+:is(html[data-theme="argaman"][data-appearance="dark"],[data-preview-theme="argaman"][data-preview-mode="dark"]) { --dye: url("/themes/argaman/night.svg"); --beseder-custom-art: var(--dye); --beseder-custom-header: #331150; --beseder-custom-feature: #3A1C51; --beseder-custom-ink: #FBEEFF; }
+:is(html[data-theme="tola'at shani"][data-appearance="light"],[data-preview-theme="tola'at shani"][data-preview-mode="light"]) { --dye: url("/themes/tolaat-shani/day.svg"); --beseder-custom-art: var(--dye); --beseder-custom-header: #C9303F; --beseder-custom-feature: #FFFAF8; --beseder-custom-ink: #5E1F2C; }
+:is(html[data-theme="tola'at shani"][data-appearance="dark"],[data-preview-theme="tola'at shani"][data-preview-mode="dark"]) { --dye: url("/themes/tolaat-shani/night.svg"); --beseder-custom-art: var(--dye); --beseder-custom-header: #4A1324; --beseder-custom-feature: #4C1C2B; --beseder-custom-ink: #FFEEEA; }
+html:is([data-theme="techelet"],[data-theme="argaman"],[data-theme="tola'at shani"])[data-theme-art="custom"] nav[aria-label="Main navigation"] { isolation: isolate; border-bottom: 0; background: var(--dye) center / cover no-repeat, var(--beseder-custom-header) !important; }
+html:is([data-theme="techelet"],[data-theme="argaman"],[data-theme="tola'at shani"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before, html:is([data-theme="techelet"],[data-theme="argaman"],[data-theme="tola'at shani"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after { content: none !important; }
+html:is([data-theme="techelet"],[data-theme="argaman"],[data-theme="tola'at shani"])[data-theme-art="custom"] nav[aria-label="Main navigation"] :is(.beseder-nav-brand,.beseder-nav-mark,.beseder-nav-links,.beseder-nav-actions) { position: relative; z-index: 2; }
+@media (min-width: 768px) { html:is([data-theme="techelet"],[data-theme="argaman"],[data-theme="tola'at shani"])[data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-links { border-radius: 10px; background: rgb(var(--color-surface) / .92); } }
+.beseder-gallery-art:is([data-preview-theme="techelet"],[data-preview-theme="argaman"],[data-preview-theme="tola'at shani"]) { background: var(--dye) center / cover no-repeat, var(--beseder-custom-header); }
+
+.beseder-dye-scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.beseder-dye-scene > div { position: absolute; inset: 0; }
+.beseder-dye-scene svg { display: block; width: 100%; height: 100%; }
+.dye-night { opacity: 0; }
+html[data-appearance="dark"] .dye-night { opacity: 1; }
+html[data-celestial-motion="on"] .dye-night { transition: opacity 2.6s ease-in-out; }
+/* Only the picture that shows moves. The other one is hidden and not taken away, so that it can fade in. */
+html[data-appearance="dark"]:not([data-celestial-motion="on"]) .dye-day, html:not([data-appearance="dark"]):not([data-celestial-motion="on"]) .dye-night { visibility: hidden; }
+html[data-appearance="dark"] .dye-day *, html:not([data-appearance="dark"]) .dye-night * { animation-play-state: paused; }
+.dye-string { transform-box: fill-box; transform-origin: 0 50%; animation: dye-wind 5.6s ease-in-out calc(var(--dye) * -.7s) infinite alternate; }
+.dye-cord { transform-box: fill-box; transform-origin: 50% 0; animation: dye-hang 4.8s ease-in-out infinite alternate; }
+@keyframes dye-wind { from { transform: rotate(-2.2deg) scaleX(.985); } to { transform: rotate(2.6deg); } }
+@keyframes dye-hang { from { transform: rotate(-2.4deg); } to { transform: rotate(2.4deg); } }
+html[data-celestial-motion="off"] .beseder-dye-scene * { animation: none; }
+@media (prefers-reduced-motion: reduce) { .beseder-dye-scene *, .dye-night { animation: none !important; transition: none !important; } }
