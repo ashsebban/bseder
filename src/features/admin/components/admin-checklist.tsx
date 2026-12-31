@@ -8,7 +8,7 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { AddBox, TickList } from "@/components/ui/tick-list";
 import { addTodo, removeTodo, setTodoDone } from "@/features/admin/actions/checklist-actions";
 import { cn } from "@/lib/cn";
-import { TODO_GROUPS, TODOS, type Todo } from "@/features/admin/content/todos";
+import { isIdea, TODO_GROUPS, TODOS, type Todo } from "@/features/admin/content/todos";
 
 /** What is saved: ticks for the built-in to-dos, and the ones an admin wrote. */
 export interface SavedTodo { id: string; title: string | null; done: boolean }
@@ -23,7 +23,7 @@ export function AdminChecklist({ saved: initial }: { saved: SavedTodo[] }) {
   const isDone = (id: string) => saved.some(s => s.id === id && s.done);
   const builtIn: Row[] = TODOS.map(todo => ({ id: todo.id, title: todo.title, done: isDone(todo.id), todo }));
   const own: Row[] = saved.flatMap(s => s.title ? [{ id: s.id, title: s.title, done: s.done }] : []);
-  const rows = [...own, ...builtIn], finished = rows.filter(r => r.done);
+  const rows = [...own, ...builtIn], finished = rows.filter(r => r.done), work = rows.filter(r => !r.todo || !isIdea(r.todo)), workDone = work.filter(r => r.done).length;
 
   async function change(next: (was: SavedTodo[]) => SavedTodo[], save: () => Promise<{ error?: string }>) {
     const before = saved;
@@ -52,8 +52,8 @@ export function AdminChecklist({ saved: initial }: { saved: SavedTodo[] }) {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <p className="text-sm text-text-muted"><span className="font-semibold text-text">{finished.length} of {rows.length}</span> done</p>
-        <ProgressBar className="mt-2 h-2" percent={finished.length / rows.length * 100} />
+        <p className="text-sm text-text-muted"><span className="font-semibold text-text">{workDone} of {work.length}</span> done</p>
+        <ProgressBar className="mt-2 h-2" percent={workDone / work.length * 100} />
       </div>
       <section aria-labelledby="own-todos" className="space-y-2">
         <h2 id="own-todos" className="text-lg font-bold text-text">Your own</h2>
