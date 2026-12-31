@@ -7,7 +7,7 @@ html[data-theme="matza"] {
   --horizon-moon: url("/themes/matza/moon.svg");
   /* The pictures are very wide and centered, so the sun's place is measured from the middle. */
   --horizon-fit: cover;
-  --horizon-body-x: calc(50% + var(--beseder-nav-height) * 84 / 82);
+  --horizon-body-x: calc(50% + var(--beseder-nav-height) * 91 / 82);
   --horizon-sun-y: 0.232;
   --horizon-moon-y: 0.232;
   --horizon-body-size: 0.707;

@@ -145,7 +145,7 @@ def matza_sky(night):
         s.band(0, 82, s.grad([(0, "#0F1119"), (.5, "#1C1F2B"), (1, "#33333D")])); s.stars(230, 60)
         for x, y, r in ((268, 14, 1.8), (294, 34, 1.5), (-96, 16, 1.8), (640, 18, 1.8)): s.twinkle(x, y, r)
     else:
-        s.band(0, 82, s.grad([(0, "#D6E2E8"), (.45, "#EEF1EE"), (.8, "#FBF3E0")])); s.glow(279, 19, 60, "#FFE7AE", .9, 40)
+        s.band(0, 82, s.grad([(0, "#D6E2E8"), (.45, "#EEF1EE"), (.8, "#FBF3E0")])); s.glow(286, 19, 60, "#FFE7AE", .9, 40)
         for x, y, k in ((292, 28, 5),): s.cloud(x, y, k)
     return s
 
@@ -208,7 +208,7 @@ def matza_front(night):
     """A hand matza bakery, and one matza coming out of the fire. One oven, one board, one window, and a quiet wall. The windowpane is
     really open, so the sky, the sun and the moon behind it show through."""
     s = Scene("bakery")
-    OVEN, WIN = 184, 279
+    OVEN, WIN = 195, 286
     pane = lambda x: f"M{x - 17} 42V21A17 17 0 0 1 {x + 17} 21V42Z"
     wall = s.grad([(0, "#EAE3D5"), (.6, "#F8F4EA"), (1, "#EFE8DA")] if not night else [(0, "#171311"), (.6, "#2A221E"), (1, "#392D26")])
     s.add(f'<path fill-rule="evenodd" d="M{LEFT} 0H{RIGHT}V82H{LEFT}Z{pane(WIN)}" fill="{wall}"/>')
@@ -509,7 +509,7 @@ def main():
     pale, sliver, cool = skies.sun("#FFE9AE", "#FFFFFF", 11), skies.moon("#FFE9C4", "#FFEBC0", 11, "new"), skies.moon("#EEF2FF", "#DDE6FF", 10, "new")
     inside = lambda text: re.sub(r"^<svg[^>]*>|</svg>\s*$", "", text.strip())
     # name: (sky, front, sun, moon, where they sit and how big their pictures are)
-    scenes = {"matza": (matza_sky, matza_front, gold, full, 279, 19, 58), "arba-minim": (minim_sky, minim_front, gold, full, 150, 18, 52),
+    scenes = {"matza": (matza_sky, matza_front, gold, full, 286, 19, 58), "arba-minim": (minim_sky, minim_front, gold, full, 150, 18, 52),
               "apple-honey": (apple_sky, apple_front, gold, sliver, 278, 24, 58), "chanukah": (chanukah_sky, chanukah_front, pale, cool, 268, 24, 58)}
     for name, (sky, front, day_sun, night_moon, x, y, size) in scenes.items():
         folder = THEMES / name

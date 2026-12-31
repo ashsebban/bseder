@@ -180,7 +180,9 @@ dark: { … },
     has that pair already, and only then draw a place that is made of those colors. Many nights are navy or purple, so a new one needs a
     reason to be.
   - **A header has one subject.** One large thing in the middle, finely shaded and with thin outlines, on a table or a runner, and a quiet
-    background behind it: hills, or a wall. It is there once, also on a wide screen. A row of small things is busy, and on a phone it is only
+    background behind it: hills, or a wall. It is there once, also on a wide screen. It stands exactly in the middle
+    of the page, day and night, and anything beside it stays clear of the name on the left (up to 125 on a phone 390 wide) and of the buttons
+    on the right (from 292). A row of small things is busy, and on a phone it is only
     dots. A home can be full, but only the subject is bright.
   - **The Shabbos themes are one house.** Challah is its kitchen, Kiddush its dining room, Havdalah its living room, and they share their
     furniture (`scripts/themes/home.py`), each in its own colors. A wall is never bare, and what is on it makes sense there: short curtains

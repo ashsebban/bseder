@@ -18,7 +18,7 @@ FLOWERS = (HERE / "pieces/flowers.svg").read_text().strip()
 sys.path.insert(0, str(HERE))
 drape = import_module("shabbos-curtains").drape
 LEFT, RIGHT, TOP, BOTTOM = -3540, 4260, -64.3, 150   # a phone shows about -250 to 970, with 150 to 640 free of buttons
-CANDLES, BASE, SIZE = (349, 441), 138, 1.42
+CANDLES, BASE, SIZE = (314, 406), 138, 1.42
 MID = sum(CANDLES) / 2
 SILL = 102
 
@@ -171,13 +171,13 @@ def picture(night):
     # Quiet on both sides: seforim and one picture, and then only the wall.
     # At night the light is on what is inside: the wall, the curtains and the linen. Outside it stays dark, so the window comes after the light.
     # The curtains and the linen are drawn twice, dark and lit, and the lit ones appear with the flames.
-    sides = [bookcase(-96, night, 5), bookcase(766, night, 6), art(-370, 2, 116, 68, night), art(944, 2, 116, 68, night)]
+    sides = [bookcase(-76, night, 5), bookcase(796, night, 6), art(-355, 2, 116, 68, night), art(959, 2, 116, 68, night)]
     d, table = cloth(night); defs.append(d)
     if not night: room = [wall(night), *sides, window(MID, night), curtains(MID, ("#FFFDF7", "#E6DDCD", "#FFFFFF", "#A9AEBA")), table, runner(night)]
     else: room = [wall(night), *sides, lit(f'<ellipse cx="{MID}" cy="-24" rx="560" ry="230" fill="url(#room)"/>'), window(MID, night), curtains(MID, ("#2A3049", "#1F243A", "#3A405B", "#6A6F85")),
                   lit(curtains(MID, ("url(#cloth-lit)", "url(#fold-lit)", "#FFFAEC", "#8F8F9C"))), table, runner(night), lit(f'<ellipse cx="{MID}" cy="126" rx="430" ry="46" fill="url(#pool)"/>' + runner(night, True))]
     d, plate = tray(night); defs.append(d)
-    room += [siddur(MID, night), "" if night else matches(222), flowers(622, night, .8), plate]
+    room += [siddur(MID, night), "" if night else matches(187), flowers(587, night, .8), plate]
     room += [candle(x, i, night) for i, x in enumerate(CANDLES)]
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{LEFT} -64.285714 7800 214.285714" preserveAspectRatio="xMidYMid slice"><defs>{"".join(defs)}</defs>{"".join(room)}</svg>\n'
 

@@ -33,7 +33,7 @@ html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="ch
 html:is([data-theme="rose garden"],[data-theme="lavender hills"],[data-theme="cherry blossom lake"],[data-theme="tulip fields"])[data-theme-art="custom"] .beseder-bloom-continuation > span {
   position: absolute;
   inset: 0;
-  background-position: center bottom;
+  background-position: var(--bloom-strip-middle, center) bottom;
   background-size: auto var(--beseder-nav-height);
   background-repeat: var(--bloom-strip-repeat, no-repeat);
   transform: scaleY(-1);

@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "public" / "themes"
 FAR_L, FAR_R = -1600, 2320
 TABLE_Y = 116
-CX = 372  # candle, at the centre of the tray
+CX = 361  # candle, at the centre of the tray
 WIN_L, WIN_R, WIN_TOP, WIN_SILL = 188, 300, 14, 100
 CAB_L, CAB_R, CAB_TOP = 456, 536, 18
 TOP_Y, EDGE_Y = 103, 122  # tabletop plane, then the cloth falls at the front edge
@@ -615,9 +615,9 @@ def build(mode: str) -> str:
         # The sefer is closed and put aside; the set is brought from the cabinet,
         # one piece at a time.
         books(s, c, 186)
-        steps = [lambda: tray(s, c), lambda: spice_tower(s, c, 332, True), lambda: candle(s, c, True),
-                 lambda: cup(s, c, 412, True), lambda: matches(s, c, 440, True),
-                 lambda: siddur(s, c, 290)]
+        steps = [lambda: tray(s, c), lambda: spice_tower(s, c, 321, True), lambda: candle(s, c, True),
+                 lambda: cup(s, c, 401, True), lambda: matches(s, c, 429, True),
+                 lambda: siddur(s, c, 279)]
         for i, draw in enumerate(steps):
             s.add(f'<g class="hv-place" style="--hv-place:{i}">')
             draw()

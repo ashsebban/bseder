@@ -12,6 +12,8 @@
 :is(html[data-theme="rose garden"], .beseder-theme-preview-header[data-preview-theme="rose garden"]) {
   --rose-day-field: url("/themes/rose-garden/day.webp");
   --rose-night-field: url("/themes/rose-garden/night.webp");
+  /* The castle stands a little right of the middle of its picture, so this puts it in the middle of the page. */
+  --rose-middle: calc(50% - var(--beseder-nav-height) * .077);
   --rose-clouds: url("/themes/rose-garden/clouds.svg");
   --rose-day-sky: linear-gradient(#94bbdc, #eac4da 17%, #ffb8bb 32%, #ffe3bd 49%, #ffe9c2);
   --rose-night-sky: linear-gradient(#382347, #873453 17%, #df4c63 32%, #ff806c 49%, #ffc291);
@@ -24,7 +26,7 @@ html[data-theme="rose garden"] {
 html[data-theme="rose garden"][data-theme-art="custom"] nav[aria-label="Main navigation"] {
   isolation: isolate;
   background:
-    var(--rose-day-field) center / auto 100% repeat-x,
+    var(--rose-day-field) var(--rose-middle) center / auto 100% repeat-x,
     var(--rose-clouds) center / auto 100% no-repeat,
     var(--rose-day-sky) !important;
 }
@@ -40,7 +42,7 @@ html[data-theme="rose garden"] nav[aria-label="Main navigation"]::after {
 /* Night: static images, cross-faded with opacity only. */
 html[data-theme="rose garden"] nav[aria-label="Main navigation"]::before {
   background:
-    var(--rose-night-field) center / auto 100% repeat-x,
+    var(--rose-night-field) var(--rose-middle) center / auto 100% repeat-x,
     var(--rose-night-sky);
   opacity: 0;
 }
@@ -61,9 +63,9 @@ html[data-theme="rose garden"] nav[aria-label="Main navigation"]::after {
       var(--rose-core) 75%, transparent 80%, transparent 91%, #fff3cd88 95%, transparent 100%),
     radial-gradient(circle calc(var(--beseder-nav-height) * .68) at var(--rose-x) var(--rose-y), var(--rose-glow), transparent),
     linear-gradient(rgb(98 171 223 / var(--noon)), rgb(185 222 242 / var(--noon)) 32%, rgb(255 247 222 / var(--noon)) 55%);
-  -webkit-mask: linear-gradient(#000 0 0), var(--rose-day-field) center / auto 100% repeat-x;
+  -webkit-mask: linear-gradient(#000 0 0), var(--rose-day-field) var(--rose-middle) center / auto 100% repeat-x;
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) exclude, var(--rose-day-field) center / auto 100% repeat-x;
+  mask: linear-gradient(#000 0 0) exclude, var(--rose-day-field) var(--rose-middle) center / auto 100% repeat-x;
 }
 html[data-theme="rose garden"][data-appearance="dark"] nav[aria-label="Main navigation"]::after {
   --rose-time: 1;
@@ -112,6 +114,7 @@ html[data-theme="rose garden"][data-appearance] {
   --bloom-strip-day-base: #FFE9C2;
   --bloom-strip-night-base: #FFC291;
   --bloom-strip-repeat: repeat-x;
+  --bloom-strip-middle: var(--rose-middle);
 }
 @media (prefers-reduced-motion: no-preference) {
 html[data-theme="rose garden"][data-celestial-motion="on"] .beseder-bloom-continuation-night {
