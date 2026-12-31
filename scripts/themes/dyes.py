@@ -105,33 +105,36 @@ def techelet(night):
 # ─── Argaman: the royal carriage ──────────────────────────────────────────────────
 def argaman(night):
     s = Scene("an" if night else "ad")
-    if night: s.band(0, 82, s.down((0, "#1E0925"), (.6, "#41164D"), (1, "#5D2466"))); s.stars(150, 40, 3, "#F9E5FE")
-    else: s.band(0, 82, s.down((0, "#E4BEEC"), (.5, "#F4DEF5"), (.8, "#F8ECF6"), (1, "#EED4EB")))
+    if night: s.band(0, 82, s.down((0, "#180727"), (.6, "#361251"), (1, "#501F6B"))); s.stars(150, 40, 3, "#F4E4FF")
+    else: s.band(0, 82, s.down((0, "#DBBBEF"), (.5, "#F0DCF7"), (.8, "#F8EBF9"), (1, "#EDD2F0")))
     hill = lambda y, a, k, ph, c: s.add("".join(f'<path d="{curve([(x, swell(y, a, k, ph)(x)) for x in (TILE * i / 16 for i in range(17))])}V82H0Z" transform="translate({LEFT + TILE * t} 0)" fill="{c}"/>' for t in range(WIDE // TILE)))
-    purple = ((0, "#A143A2"), (.2, "#C767C1"), (.45, "#89308C"), (.7, "#BA57B5"), (1, "#A143A2")) if not night else ((0, "#72267C"), (.2, "#AA49AE"), (.45, "#5B1D65"), (.7, "#963D9C"), (1, "#72267C"))
-    s.silk(swell(20, 7, 1, 2.6, 2, 2), swell(55, 7, 1, 3.1, 2, 2, 1), purple, "#F9CFF6" if not night else "#EDA9ED", "#4E1455" if not night else "#310A36", 18)
-    hill(66, 2.6, 2, 0, "#B97BC3" if not night else "#42154F"); s.band(73, 9, s.down((0, "#A15CAC" if not night else "#320E3D"), (1, "#884496" if not night else "#200727")))
+    purple = ((0, "#903CA9"), (.2, "#BD60CE"), (.45, "#782A92"), (.7, "#AE50C1"), (1, "#903CA9")) if not night else ((0, "#612082"), (.2, "#9842B5"), (.45, "#4D186A"), (.7, "#8436A3"), (1, "#612082"))
+    s.silk(swell(20, 7, 1, 2.6, 2, 2), swell(55, 7, 1, 3.1, 2, 2, 1), purple, "#F5CCFC" if not night else "#E1A4F2", "#420F5A" if not night else "#290739", 18)
+    hill(66, 2.6, 2, 0, "#AB76C8" if not night else "#361153"); s.band(73, 9, s.down((0, "#9156B2" if not night else "#280B40"), (1, "#783E9C" if not night else "#190529")))
     silver = ("#FFFFFF", "#C9D0E0", "#7C86A2") if not night else ("#F2F0FF", "#A9AAC8", "#50507A")
-    cloth = ("#E193E1", "#A13FA4", "#601A66") if not night else ("#D17AD5", "#86308C", "#46124D")
+    cloth = ("#D38EE6", "#8F38AB", "#52156B") if not night else ("#C074DB", "#752A92", "#3B0E51")
     pole, bar, edge = s.across((0, silver[2]), (.3, silver[0]), (.55, silver[1]), (1, silver[2])), s.down((0, silver[0]), (.5, silver[1]), (1, silver[2])), f'stroke="{silver[2]}" stroke-width=".5"'
-    if night: s.add(f'<ellipse cx="{MID}" cy="46" rx="120" ry="58" fill="{s.round((0, "#FFD9A0", .34), (.5, "#E4A3CD", .14), (1, "#E4A3CD", 0))}"/>')
-    s.add(f'<ellipse cx="{MID}" cy="75.6" rx="78" ry="4" fill="#2B082D" opacity="{.4 if not night else .6}"/>',
+    # The pillars are silver, and what holds and trims is gold.
+    gold = ("#FFF0BE", "#EBC062", "#A06D20") if not night else ("#FFE9B0", "#D9A64C", "#7C4F1B")
+    rail, rim = s.down((0, gold[0]), (.5, gold[1]), (1, gold[2])), f'stroke="{gold[2]}" stroke-width=".5"'
+    if night: s.add(f'<ellipse cx="{MID}" cy="46" rx="120" ry="58" fill="{s.round((0, "#FFD9A0", .34), (.5, "#E99EDE", .14), (1, "#E99EDE", 0))}"/>')
+    s.add(f'<ellipse cx="{MID}" cy="75.6" rx="78" ry="4" fill="#240530" opacity="{.4 if not night else .6}"/>',
           f'<path d="M152 22H238V64H152Z" fill="{s.down((0, cloth[2]), (.6, cloth[1]), (1, cloth[2]))}"/><path d="M152 22H238V64H152Z" fill="{s.round((0, "#FFE2A6", .8), (.5, "#FFB970", .3), (1, "#FFB970", 0), cy=.42, r=.6)}"/>',
           f'<path d="M172 60V42Q172 33 195 32Q218 33 218 42V60Z" fill="{s.down((0, "#FFE7AC"), (1, "#C98F3A"))}" stroke="#93631F" stroke-width=".7"/><path d="M176 60V44Q176 37 195 36.4Q214 37 214 44V60Z" fill="{s.down((0, cloth[0]), (1, cloth[1]))}" stroke="{cloth[2]}" stroke-width=".6"/>',
           "".join(f'<circle cx="{x}" cy="{y}" r=".9" fill="#EBC46C"/>' for y, xs in ((43, (186, 195, 204)), (49, (181.5, 190.5, 199.5, 208.5))) for x in xs),
-          f'<path d="M167 55Q195 50.6 223 55V63H167Z" fill="{s.down((0, cloth[0]), (.5, cloth[1]), (1, cloth[2]))}" stroke="{cloth[2]}" stroke-width=".7"/>', line("M169 57.4Q195 53 221 57.4", "#F9D5F8", .9, ' opacity=".7"'))
+          f'<path d="M167 55Q195 50.6 223 55V63H167Z" fill="{s.down((0, cloth[0]), (.5, cloth[1]), (1, cloth[2]))}" stroke="{cloth[2]}" stroke-width=".7"/>', line("M169 57.4Q195 53 221 57.4", "#F4D2FC", .9, ' opacity=".7"'))
     for k in (1, -1):  # the curtains, tied back to the pillars with silver
         X = lambda v: MID + k * v
         s.add(f'<path d="M{X(8)} 19H{X(47)}V63Q{X(40)} 65 {X(36)} 62C{X(41)} 54 {X(43)} 50 {X(42)} 46C{X(34)} 42 {X(18)} 34 {X(8)} 19Z" fill="{s.down((0, cloth[0]), (.45, cloth[1]), (1, cloth[2]), x1=0 if k > 0 else 1, x2=1 if k > 0 else 0, y2=.3)}" stroke="{cloth[2]}" stroke-width=".7"/>',
-              "".join(line(f"M{X(a)} 20C{X(a + 6)} 32 {n(X(b - 3))} 41 {n(X(b))} 46", c, w, f' opacity="{o}"') for a, b, c, w, o in ((16, 42, cloth[2], 1.6, .5), (20, 42.6, "#F9CFF8", .8, .7), (27, 43.4, cloth[2], 1.8, .5), (31, 44, "#F9CFF8", .8, .7), (38, 45, cloth[2], 1.6, .45))),
-              line(f"M{X(38)} 63C{X(43)} 56 {n(X(44.6))} 52 {n(X(43.6))} 48", "#F9CFF8", .7, ' opacity=".6"'), f'<path d="M{n(X(39.6))} 44.6h{n(k * 8.4)}v3.4h{n(-k * 8.4)}Z" fill="{bar}" {edge}/>')
-    s.add(f'<rect x="96" y="64.4" width="198" height="3.4" rx="1.7" fill="{bar}" {edge}/>', "".join(f'<circle cx="{x}" cy="66.1" r="2.7" fill="{s.round((0, silver[0]), (1, silver[2]), cx=.35, cy=.3, r=.8)}" {edge}/>' for x in (96, 294)),
-          f'<path d="M143 62.4H247V70.6Q247 72.4 245 72.4H145Q143 72.4 143 70.6Z" fill="{s.down((0, cloth[1]), (1, cloth[2]))}" stroke="{cloth[2]}" stroke-width=".8"/><path d="M143 62.4H247V65H143Z" fill="{bar}" {edge}/>',
-          "".join(f'<path d="M{x} 66.4l2.4 2.1l-2.4 2.1l-2.4 -2.1Z" fill="{silver[0]}" {edge}/>' for x in range(151, 246, 11)), "".join(f'<path d="M{x} 72.2h6l-1 4h-4Z" fill="{bar}" {edge}/>' for x in (147, 237)),
-          "".join(f'<rect x="{n(x - 2.6)}" y="17" width="5.2" height="46" fill="{pole}" {edge}/><path d="M{n(x - 4.4)} 15.6h8.8v3.4h-8.8ZM{n(x - 4.4)} 59.8h8.8v3h-8.8Z" fill="{pole}" {edge}/>' + line(f"M{n(x - 2.6)} 39h5.2", silver[2], .8) for x in (147, 243)),
+              "".join(line(f"M{X(a)} 20C{X(a + 6)} 32 {n(X(b - 3))} 41 {n(X(b))} 46", c, w, f' opacity="{o}"') for a, b, c, w, o in ((16, 42, cloth[2], 1.6, .5), (20, 42.6, "#F3CCFC", .8, .7), (27, 43.4, cloth[2], 1.8, .5), (31, 44, "#F3CCFC", .8, .7), (38, 45, cloth[2], 1.6, .45))),
+              line(f"M{X(38)} 63C{X(43)} 56 {n(X(44.6))} 52 {n(X(43.6))} 48", "#F3CCFC", .7, ' opacity=".6"'), f'<path d="M{n(X(39.6))} 44.6h{n(k * 8.4)}v3.4h{n(-k * 8.4)}Z" fill="{rail}" {rim}/>')
+    s.add(f'<rect x="96" y="64.4" width="198" height="3.4" rx="1.7" fill="{bar}" {edge}/>', "".join(f'<circle cx="{x}" cy="66.1" r="2.7" fill="{s.round((0, gold[0]), (.5, gold[1]), (1, gold[2]), cx=.35, cy=.3, r=.8)}" {rim}/>' for x in (96, 294)),
+          f'<path d="M143 62.4H247V70.6Q247 72.4 245 72.4H145Q143 72.4 143 70.6Z" fill="{s.down((0, cloth[1]), (1, cloth[2]))}" stroke="{cloth[2]}" stroke-width=".8"/><path d="M143 62.4H247V65H143Z" fill="{rail}" {rim}/>',
+          "".join(f'<path d="M{x} 66.4l2.4 2.1l-2.4 2.1l-2.4 -2.1Z" fill="{gold[1]}" {rim}/>' for x in range(151, 246, 11)), "".join(f'<path d="M{x} 72.2h6l-1 4h-4Z" fill="{bar}" {edge}/>' for x in (147, 237)),
+          "".join(f'<rect x="{n(x - 2.6)}" y="17" width="5.2" height="46" fill="{pole}" {edge}/><path d="M{n(x - 4.4)} 15.6h8.8v3.4h-8.8ZM{n(x - 4.4)} 59.8h8.8v3h-8.8Z" fill="{rail}" {rim}/>' + line(f"M{n(x - 2.6)} 39h5.2", silver[2], .8) for x in (147, 243)),
           f'<path d="M138 17Q150 14.6 160 8.4Q176 -.4 195 -.6Q214 -.4 230 8.4Q240 14.6 252 17Z" fill="{s.down((0, cloth[0]), (.5, cloth[1]), (1, cloth[2]), x1=.2, x2=.8)}" stroke="{cloth[2]}" stroke-width=".8"/>',
-          "".join(line(f"M195 -.6Q{n(195 + k * 28)} 5 {n(195 + k * 52)} 17", c, .9, ' opacity=".7"') for k, c in ((-1, "#F9CFF8"), (-.45, "#F9CFF8"), (.45, cloth[2]), (1, cloth[2]))),
-          "".join(f'<path d="M{n(138 + i * 9.5)} 16.6h9.5q-.4 6.4 -4.75 6.4t-4.75 -6.4Z" fill="{cloth[1] if i % 2 else cloth[0]}" stroke="{cloth[2]}" stroke-width=".5"/><circle cx="{n(142.75 + i * 9.5)}" cy="24" r="1.05" fill="{silver[0]}" stroke="{silver[2]}" stroke-width=".3"/>' for i in range(12)), f'<rect x="136.6" y="15" width="116.8" height="3" rx="1.5" fill="{bar}" {edge}/>')
+          "".join(line(f"M195 -.6Q{n(195 + k * 28)} 5 {n(195 + k * 52)} 17", c, .9, ' opacity=".7"') for k, c in ((-1, "#F3CCFC"), (-.45, "#F3CCFC"), (.45, cloth[2]), (1, cloth[2]))),
+          "".join(f'<path d="M{n(138 + i * 9.5)} 16.6h9.5q-.4 6.4 -4.75 6.4t-4.75 -6.4Z" fill="{cloth[1] if i % 2 else cloth[0]}" stroke="{cloth[2]}" stroke-width=".5"/><circle cx="{n(142.75 + i * 9.5)}" cy="24" r="1.15" fill="{gold[1]}" stroke="{gold[2]}" stroke-width=".3"/>' for i in range(12)), f'<rect x="136.6" y="15" width="116.8" height="3" rx="1.5" fill="{rail}" {rim}/>')
     s.save("argaman", night)
 
 # ─── Tola'at Shani: the cord of hope ──────────────────────────────────────────────

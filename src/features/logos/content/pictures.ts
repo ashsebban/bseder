@@ -3,7 +3,7 @@
 export type Picture = readonly [sky: string, ground: string];
 export const PICTURES: Record<string, { light: Picture; dark: Picture }> = {
   "techelet": { light: ["#A0C6F5", "#608ED8"], dark: ["#213966", "#224E9C"] },
-  "argaman": { light: ["#C58AC8", "#B97FBD"], dark: ["#602D66", "#582561"] },
+  "argaman": { light: ["#BB85CD", "#AE7BC2"], dark: ["#55286B", "#4C2065"] },
   "tola'at shani": { light: ["#D98488", "#DA9293"], dark: ["#8C313F", "#6F1F30"] },
   "parochet": { light: ["#686C9C", "#824778"], dark: ["#373B6A", "#6C3863"] },
   "precious metals": { light: ["#E4E8EF", "#EFF0F4"], dark: ["#1F2334", "#43465C"] },
