@@ -134,7 +134,7 @@ if __name__ == "__main__":
         two = names[:2]; defs = "".join(dict.fromkeys(D[n][0] for n in names))
         for n, end in zip(two, ("", "-2")): save(f"tick{end}", svg("-23 -23 46 46", *D[n]))
         if theme in THEMES: save("counter", svg("0 0 320 54", defs, "".join(f'<g transform="translate({16 + 32 * i} 27.5) scale(.68 .96)">{D[names[i % len(names)]][1]}</g>' for i in range(10)), ' preserveAspectRatio="none"'))
-        tile = lambda a, b: svg("0 0 96 96", "".join(dict.fromkeys((D[a][0], D[b][0]))), f'<g opacity=".14"><g transform="translate(24 26) rotate(-10) scale(.6)">{D[a][1]}</g><g transform="translate(72 74) rotate(12) scale(.6)">{D[b][1]}</g></g>')
+        tile = lambda a, b: svg("0 0 60 60", "".join(dict.fromkeys((D[a][0], D[b][0]))), f'<g opacity=".13"><g transform="translate(15 15) rotate(-12) scale(.54)">{D[a][1]}</g><g transform="translate(45 45) rotate(12) scale(.54)">{D[b][1]}</g></g>')  # close together, as on wrapping paper
         save("page", tile(two[0], two[0]))
         if len(two) > 1: save("page-2", tile(two[1], two[1])); save("page-both", tile(*two))
     for theme, name in TIPS.items(): open(f"public/themes/{theme}/tip.svg", "w").write(svg("-20 -22.5 40 45", *D[name]))

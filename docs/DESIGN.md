@@ -164,7 +164,7 @@ dark: { … },
   right on the page get darker or lighter until they read on every shade of it, which a test checks.
 - **Pictures are choices too:** `counter: true` shows `counter.svg`, ten little pictures that fill in over the week. `tip: true`
   puts `tip.svg` at the end of progress bars. `bar: "picture"` repeats `bar-light.svg` and `bar-dark.svg` along them.
-  `tick: "picture"` and `page: "picture"` use `tick.svg` and `page.svg`, which `scripts/themes/pictures.mjs` makes from
+  `tick: "picture"` and `page: "picture"` (close together, like wrapping paper) use `tick.svg` and `page.svg`, which `scripts/themes/pictures.mjs` makes from
   `counter.svg`. `pair: true` says two drawings take turns in the counter, such as
   grapes and olives, and adds `picture2` and `both` to checkmarks and the page. `plus: true` says there is an `add.svg`, for `add: "picture"`.
 - **Decide on purpose.** Plain is the start, and anything more needs a reason. The reasons are written in `tests/theme-tokens.test.ts`, which
@@ -182,6 +182,9 @@ dark: { … },
   - **A header has one subject.** One large thing in the middle, finely shaded and with thin outlines, on a table or a runner, and a quiet
     background behind it: hills, or a wall. It is there once, also on a wide screen. A row of small things is busy, and on a phone it is only
     dots. A home can be full, but only the subject is bright.
+  - **The Shabbos themes are one house.** Challah is its kitchen, Kiddush its dining room, Havdalah its living room, and they share their
+    furniture (`scripts/themes/home.py`), each in its own colors. A wall is never bare, and what is on it makes sense there: short curtains
+    over a counter, long ones over a floor. The furniture stays quiet and fades further from the table.
   - **One drawing** is enough for checkmarks. Two take turns only when the theme is about two things.
   - **Plain** is right when the header picture or the checkmarks already say it. Each place has one idea: a bar has a pattern or a picture
     at its end, and both only when together they are one thing, such as a braided candle and its flame. The four defaults stay plain.
