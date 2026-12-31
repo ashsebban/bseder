@@ -8,8 +8,8 @@ const LOVE = 1, SHOPPING = 2, REST = 3, FAMILY = 4;
 const LANDS = [930, 0, 1730, 0, 2090, 1010, 290, 370, 520, 595, 670, 810];
 const FLIGHT = 250, SHOPPING_FLIGHT = 360, LOVE_COMES = 520, LOVE_GIVES_UP = 1270, BUMP = LANDS[SHOPPING]! - 205, FITS = LANDS[FAMILY]!, POPS_OUT = FITS + 400;
 /** The pictures leave in a wave, once around the star. */
-const PICTURES_LEAVE = POPS_OUT + 500;
-export const CLEAN_UP_MS = PICTURES_LEAVE + 680;
+const PICTURES_LEAVE = POPS_OUT + 390;
+export const CLEAN_UP_MS = PICTURES_LEAVE + 620;
 /** The loose ones rest this much of the way back to their place, and the star is this much bigger than it is drawn. */
 const NEAR = 0.42, SIZE = 1.13;
 /** Shopping is in a hurry, so it goes over everything else. */
@@ -87,9 +87,9 @@ export function triangleAt(i: number, t: number) {
   if (i === LOVE || i === REST) turn += wobble(t - POPS_OUT - 40, 70, 150) * (i === LOVE ? -9 : 9);
   // Its picture pops away, and it hops.
   const leaving = t - PICTURES_LEAVE - around[i]! * 300, hop = hump(part(leaving, 0, 190));
-  size *= 1 + hop * 0.12; y -= hop * 2.5;
+  size *= 1 + hop * 0.05; y -= hop * 3;
   return {
     transform: `translate(${x}px, ${y}px) rotate(${turn}deg) scale(${size * (1 + squash)}, ${size * (1 - squash)}) translate(${-ownX}px, ${-ownY}px)`, opacity: shown,
-    picture: `scale(${leaving < 0 ? 1 : follow(leaving, [[0, 1], [70, 1.25, "out"], [190, 0, "in"]])})`,
+    picture: `scale(${leaving < 0 ? 1 : follow(leaving, [[0, 1], [60, 1.07, "out"], [190, 0, "in"]])})`,
   };
 }

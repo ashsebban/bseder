@@ -79,7 +79,7 @@ export function logoPalette({ main, second, text, card, dark, picture }: ThemeCo
     "--tri-0-1": shade(0.85, 0.1), "--tri-0-2": shade(0.75, 0.13), "--tri-1-1": bright(0.8, -0.35), "--tri-1-2": bright(0.71, -0.4), "--tri-2-1": shade(0.88, 0.11, 0.7), "--tri-2-2": shade(0.79, 0.13, 0.7), "--tri-3-1": bright(0.9), "--tri-3-2": bright(0.82), "--tri-4-1": "#FFFFFF", "--tri-4-2": shade(0.89, 0.04),
     "--night-1": dark ? shade(0.29 + deep * 0.05, 0.1) : high(), "--night-2": dark ? shade(0.16, 0.07) : low(0.17 - two * 0.09), "--sky-1": glowing[0]!, "--sky-2": glowing[1]!, "--sky-3": glowing[2]!, "--sky-4": glowing[3]!,
     "--far-1": shade(0.47, 0.15), "--far-2": shade(0.4, 0.14), "--mid-1": shade(0.38, 0.13), "--mid-2": shade(0.31, 0.12), "--near-1": shade(0.29, 0.1), "--near-2": shade(0.21, 0.09),
-    "--stone-1": fromLch([0.99, 0.01, glowHue]), "--stone-2": fromLch([0.925 + two * 0.04, 0.03, glowHue]), "--line-1": fromLch([0.79, 0.07, glowHue]), "--line-2": fromLch([0.71, 0.075, glowHue]),
+    "--stone-1": fromLch([0.99, 0.01, glowHue]), "--stone-2": fromLch([0.925 + two * 0.04, 0.03, glowHue]), "--stone-3": fromLch([0.8, 0.065, glowHue]), "--line-1": fromLch([0.76, 0.07, glowHue]),
     "--tick-1": fromLch([lastLight + 0.05, lastStrength, lastHue]), "--tick-2": fromLch([lastLight - 0.04, lastStrength, lastHue]),
     "--rimon-1": rimon[0]!, "--rimon-2": rimon[1]!, "--edge": dark ? "#FFFFFF55" : "#FFFFFF33",
   };

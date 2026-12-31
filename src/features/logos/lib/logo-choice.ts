@@ -8,11 +8,11 @@ import { LOGO_KEY } from "./logo-paint";
 export const LOGOS = [
   { id: "rimon", name: "Rimon", ms: 2060 },
   { id: "be-seder", name: "BE SEDER", ms: 2060 },
-  { id: "six-checks", name: "Six checks", ms: 2150 },
-  { id: "clean-up", name: "Clean it up", ms: 3900 },
-  { id: "sunset", name: "Sunset ב", ms: 2600 },
-  { id: "luchos", name: "Luchos", ms: 3650 },
-  { id: "big-be", name: "Big BE", ms: 2800 },
+  { id: "six-checks", name: "Six checks", ms: 1950 },
+  { id: "clean-up", name: "Clean it up", ms: 3600 },
+  { id: "sunset", name: "Sunset ב", ms: 2150 },
+  { id: "luchos", name: "Luchos", ms: 3150 },
+  { id: "big-be", name: "Big BE", ms: 2450 },
 ] as const;
 export type LogoId = (typeof LOGOS)[number]["id"];
 export const openingMs = (logo: LogoId) => LOGOS.find(l => l.id === logo)!.ms;
