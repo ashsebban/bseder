@@ -1,19 +1,20 @@
 import { defineTheme } from "../define";
 
-// By day, silver and candles: the silver is what you do, and candle white with a little gold is what you know. By night the candles are lit:
-// their light is on everything you do, on the deep violet blue of a sky after sunset. A progress bar is a candle, with its flame.
+// By day, cream and silver: a table that is set and waiting. Silver is what you do, and candle wax is what you know. At night it is dark and
+// still, the near black of a midnight sky, and the candles are the only light: warm at the top of the page, and fading as it gets further from them. Not
+// purple: that is Havdalah. And the light is cream where it fades, never pink or orange. A progress bar is a candle, with its flame.
 export default defineTheme({
-  name: "Shabbos Candles", description: "Silver and white candles by day, holy light by night", art: "moves", counter: true, tip: true,
+  name: "Shabbos Candles", description: "Cream and silver by day, candlelight in the dark at night", art: "moves", counter: true, tip: true,
   layout: 2, button: "shine", bar: "glow", size: "thick", page: "glow",
   light: {
-    page: "#EEF1F6", card: "#FFFFFF", text: "#3C4158", main: "#DDE2EB", second: "#FBEBC4", glow: "#FBFCFE",
-    mainShades: ["#C9D0DC", "#F6F8FB", "#C3CBD8"],
-    words: "#59617C", bars: "#F3D188",
-    adjust: { link: "#59617C", "success-solid": "#F3D188", "success-soft": "#FDF5E0", "highlight-1-soft": "#E6EAF3", "highlight-2-soft": "#FDF3DA", border: "#DEE3EC" },
+    page: "#FAF4E6", card: "#FFFEFA", text: "#3D3C44", main: "#DEE0E5", second: "#F7E8C8", glow: "#FFFFFF",
+    mainShades: ["#CBCED6", "#F8F8FA", "#C6C9D2"],
+    words: "#62606B", bars: "#EBCB90",
+    adjust: { link: "#62606B", "success-solid": "#F0D49E", "success-soft": "#FBF3E0", "highlight-1-soft": "#EFEEEE", "highlight-2-soft": "#FAF0DA", border: "#E9E3D6" },
   },
   dark: {
-    page: "#150F3A", card: "#271E5A", text: "#FBF7FF", main: "#FFF0C9", second: "#FFD98E", glow: "#4A3690",
-    mainShades: ["#FFE4A8", "#FFF9E6", "#FFE2A2"],
-    adjust: { "highlight-1-soft": "#443785", "highlight-2-soft": "#3A2E78", border: "#443A82" },
+    page: "#05070F", card: "#0F1322", text: "#FFF8EA", main: "#FFEBC6", second: "#FFD596", glow: "#48423F",
+    mainShades: ["#FFDDA6", "#FFF9E8", "#FFDBA0"],
+    adjust: { "highlight-1-soft": "#262B40", "highlight-2-soft": "#1C2134", border: "#272C40" },
   },
 });

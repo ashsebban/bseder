@@ -197,7 +197,7 @@ const DRAWN_PLUS: Record<string, string> = {
 /** A color fades, shines or glows only when there is light in it. Paint, cloth, stone, bread and leaves are flat. */
 const LIT: Record<string, string> = {
   "Jerusalem": "gold and fire", "Kiddush": "polished silver", "Malchus": "gold thread", "Precious Metals": "polished metal", "Choshen": "light in the stones",
-  "Shabbos Candles": "silver by day and candlelight by night", "Havdalah": "a flame", "Chanukah": "candlelight", "Challah": "light from the kitchen window and the oven, on the page only",
+  "Shabbos Candles": "silver by day, and candlelight in the dark by night", "Havdalah": "a flame", "Chanukah": "candlelight", "Challah": "light from the kitchen window and the oven, on the page only",
   "Sunrise & Sunset": "the sky", "Day & Night": "the sun and the moon", "Galaxy": "starlight", "Earth & Heaven": "the sky, on the page only", "Tzfat": "mist and high air",
   "Spring": "spring air, on the page only", "Summer": "sun on water, on the page only", "Autumn": "low sun, on the page only", "Winter": "ice", "Wheat & Barley": "sun on a field, and polished grain",
   "Sababa": "sun on sand, on the page only", "Avatiach": "a garden in the sun and under lights, on the page only", "Limonana": "sun through the café, on the page only", "Tiberias": "water",

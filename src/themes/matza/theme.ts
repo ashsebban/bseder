@@ -1,19 +1,19 @@
 import { defineTheme } from "../define";
 
-// Only matza, not the whole Seder: pale dough, golden where it baked, dark where the fire caught it. The buttons are baked too. At night
-// the table is plum, because a brown page looked like wood.
+// Matza is flour, water and fire, and nothing else, so the theme has only their colors: flour white behind everything, char for what you do,
+// and baked matza for what you know. It stays pale: golden would be Wheat & Barley. At night it is the inside of the oven, with the matza bright in it.
 export default defineTheme({
-  name: "Matza", description: "Hand-made matza, fresh from the oven", art: "moves", counter: true, texture: true, // matzos
-  layout: 2, button: "texture", shape: "circle", fill: "texture", bar: "picture", size: "thick", tick: "picture", card: "edge",
+  name: "Matza", description: "Flour, water and fire: pale matza, charred at the edges", art: "moves", counter: true, texture: true, // matzos
+  layout: 2, shape: "circle", fill: "texture", bar: "picture", size: "thick", tick: "picture", card: "edge",
   light: {
-    page: "#FCF6E8", card: "#FFFEFA", text: "#4A3222", main: "#F0D49C", second: "#F7E6BF",
-    tile: { background: "linear-gradient(#F7E6BF, #F7E6BF)", picture: "#8A5324" },
-    words: "#8A5324", bars: "#DDAE6A",
-    adjust: { link: "#8A5324", "success-solid": "#E9C488", "success-soft": "#FBF1DA", "highlight-1-soft": "#F9EACB", "highlight-2-soft": "#FAEFD6", border: "#EFE1C3" },
+    page: "#F6F3EB", card: "#FFFFFD", text: "#2D2622", main: "#40352F", second: "#F2E3C2",
+    tile: { background: "linear-gradient(#F2E3C2, #F2E3C2)", picture: "#40352F" },
+    words: "#75563A", bars: "#DDBC88",
+    adjust: { link: "#75563A", "success-solid": "#E8CFA0", "success-soft": "#F8F0DE", "highlight-1-soft": "#EFEAE0", "highlight-2-soft": "#F7EDD8", border: "#E4DDCE" },
   },
   dark: {
-    page: "#1F1730", card: "#33274A", text: "#FBF3E4", main: "#F0D6A2", second: "#E2B877",
-    tile: { background: "linear-gradient(#57406B, #57406B)", picture: "#F3DDB0" },
-    adjust: { border: "#4E3F69", "highlight-1-soft": "#4E3D68", "highlight-2-soft": "#443659" },
+    page: "#131110", card: "#25201D", text: "#F8F1E3", main: "#F2E2C0", second: "#E3C48F",
+    tile: { background: "linear-gradient(#40362F, #40362F)", picture: "#F2E2C0" },
+    adjust: { border: "#463C35", "highlight-1-soft": "#41362F", "highlight-2-soft": "#352D28" },
   },
 });
