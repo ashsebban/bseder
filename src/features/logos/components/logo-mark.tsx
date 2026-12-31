@@ -25,15 +25,16 @@ function Eye({ id, x, y, wide, high, pupil, lid = 0 }: { id: string; x: number; 
     <clipPath id={id}><ellipse cx={x} cy={y} rx={wide} ry={high} /></clipPath><ellipse cx={x} cy={y} rx={wide} ry={high} fill="#fff" />
     <g clipPath={`url(#${id})`}>
       <g className="logo-pupil"><circle cx={x + 6} cy={y + 3} r={pupil} fill={INK} /><circle cx={x + 6 + pupil * 0.38} cy={y + 3 - pupil * 0.42} r={pupil * 0.32} fill="#fff" /></g>
-      {lid > 0 && <g className="logo-lid"><g transform={`rotate(5 ${x} ${y})`}><rect x={x - 45} y={y - high - 30} width="90" height={30 + lid} fill="#C21848" /><rect x={x - 45} y={y - high + lid - 5} width="90" height="5.5" fill={INK} /></g></g>}
+      {lid > 0 && <g className="logo-lid"><g transform={`rotate(5 ${x} ${y})`}><rect x={x - 45} y={y - high - 30} width="90" height={30 + lid} fill="#4FAE4E" /><rect x={x - 45} y={y - high + lid - 5} width="90" height="5.5" fill={INK} /></g></g>}
     </g>
   </g>;
 }
-const INK = "#3A0618";
+const INK = "#0D2C1B";
+/** Not ripe yet, because the day is not done yet. Only the crown has started to turn. */
 function Rimon({ id }: { id: string }) {
   return <>
     <defs>
-      <Shade id={`${id}-skin`} colors={["#FF5C66", "#D81E4A", "#9E0F3B"]} from={50} to={205} /><Shade id={`${id}-crown`} colors={["#D92B4E", "#8E0C33"]} from={8} to={62} />
+      <Shade id={`${id}-skin`} colors={["#C3EC78", "#66C455", "#23904A"]} from={50} to={205} /><Shade id={`${id}-crown`} colors={["#FF8A80", "#E2435F"]} from={8} to={62} />
       <radialGradient id={`${id}-shine`} cx=".28" cy=".16" r=".62"><stop stopColor="#fff" stopOpacity=".34" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
     </defs>
     {/* It peeks up over the edge, looks left, looks right, and sees you. Blink. It ducks, pops up, and plays it cool. */}
