@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
  * Lichter (Shabbos Candles) header scene.
  *
  * The day and night panoramas are inlined (not used as background images) so
- * that CSS can animate pieces of them: the layers cross-fade, the sun sets
- * behind the rooftops while the moon rises, the candles light and flicker, and
- * the stars twinkle. scripts/themes/candles.py draws them, with a class on each
+ * that CSS can animate pieces of them: the sun gets low, the candles are lit
+ * before it sets, the layers cross-fade, the moon rises, and the candles burn
+ * down. scripts/themes/candles.py draws them, with a class on each
  * piece that moves. If anything fails to load, the static background from its
  * theme.css stays in place.
  */

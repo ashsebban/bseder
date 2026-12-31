@@ -34,6 +34,7 @@ def window(x, night):
     glass = f"M{x - 92} 94V-8Q{x - 92} -54 {x} -54T{x + 92} -8V94Z"
     view = [f'<rect x="{x - 94}" y="-56" width="188" height="152" fill="url(#sky)"/>']
     if not night:
+        view.append(f'<rect class="lichter-dusk" opacity="0" x="{x - 94}" y="-56" width="188" height="152" fill="url(#dusk)"/>')
         view.append(f'<g class="lichter-sun"><circle cx="{x + 23}" cy="-10" r="52" fill="url(#sunlight)"/><circle cx="{x + 23}" cy="-10" r="14" fill="#FFE6A8"/></g>')
         view.append(f'<g fill="#FFFFFF" opacity=".85"><path d="M{x - 84} 22q8 -9 18 -3q10 -10 22 0q10 -2 13 5h-54z"/><path d="M{x + 40} 8q7 -7 15 -2q8 -8 17 0q8 -1 10 5h-43z"/></g>')
         roof, wall, wall2, pane, tree, tree2 = "#A9ABB8", "#EFE6D3", "#E2D7C2", "#AEB2BF", "#AEBB9C", "#C3CDB0"
@@ -123,12 +124,19 @@ def siddur(x, night):
 def flowers(x, night, size=.86):
     return f'<g transform="translate({x} 116) scale({size})"><ellipse cy="13" rx="26" ry="4" fill="url(#shadow)"/>{FLOWERS}</g>'
 
-def candle(x, tall, order, night):
+TALL, LOW = 22, (9, 10)  # the candles when they are lit, and late at night
+def candle(x, order, night):
+    """By day the candle is tall, with a flame that shows only at sunset. At night it has burned low: scene.css starts it tall and lets it go
+    down into the candlestick, which is why the wax goes on below the edge of the cup, where it is cut off."""
+    tall = LOW[order] if night else TALL
     wick = f'<path d="M0 {-tall - .4}l.25 -2.4" stroke="{"#7A5540" if night else "#746A5D"}" stroke-width=".8" stroke-linecap="round" fill="none"/>'
-    body = f'<path d="M-4.1 {-tall}Q0 {-tall - 1.2} 4.1 {-tall}L3.95 .8Q0 2.3 -3.95 .8Z" fill="url(#wax)" stroke="{"#E3C79C" if night else "#B8A98E"}" stroke-width=".38"/><ellipse cy="{-tall}" rx="4.1" ry="1.15" fill="{"#FFF6DC" if night else "#FFFDF4"}"/>'
-    if night: body += f'<path d="M-4.4 {-tall + .3}Q-5.4 {-tall + 3} -4.9 {-tall + 5.4}Q-4.3 {-tall + 6.6} -3.8 {-tall + 5}L-3.4 {-tall + .6}ZM2.2 {-tall + .8}Q2.2 {-tall + 3.4} 3 {-tall + 3.8}Q3.9 {-tall + 3.6} 4.2 {-tall + .4}Z" fill="#FFF3D4" stroke="#D9B98A" stroke-width=".3"/>'
-    light = f'''<g class="lichter-ignite" style="--lichter-candle:{order}"><g class="shabbos-halo" style="animation-delay:-{order * .7:.1f}s"><ellipse cy="{-tall - 6}" rx="26" ry="31" fill="url(#halo)"/></g></g><g class="lichter-ignite" style="--lichter-candle:{order}"><g class="shabbos-flame" style="animation-delay:-{order * .7:.1f}s"><path transform="translate(0 {-tall})" d="M0 -16.5C-1.4 -11 -4.9 -7.2 -3.6 -3Q0 .6 3.5 -3C5 -7 1.6 -11.4 0 -16.5Z" fill="url(#flame)"/><path transform="translate(0 {-tall})" d="M0 -9.4Q-2 -5 0 -2.4Q1.9 -5 0 -9.4Z" fill="#FFFFF4"/></g></g>''' if night else ""
-    return f'<g transform="translate({x} {BASE - 100 * SIZE:.1f}) scale({SIZE})"><ellipse cy="100" rx="24" ry="3.4" fill="url(#shadow)"/>{STAND}{body}{wick}{light}</g>'
+    wax = f'<path d="M-4.1 {-tall}Q0 {-tall - 1.2} 4.1 {-tall}L3.95 {TALL + 2}H-3.95Z" fill="url(#wax)" stroke="{"#E3C79C" if night else "#B8A98E"}" stroke-width=".38"/><ellipse cy="{-tall}" rx="4.1" ry="1.15" fill="{"#FFF6DC" if night else "#FFFDF4"}"/>'
+    if night: wax += f'<path d="M-4.4 {-tall + .3}Q-5.4 {-tall + 3} -4.9 {-tall + 5.4}Q-4.3 {-tall + 6.6} -3.8 {-tall + 5}L-3.4 {-tall + .6}ZM2.2 {-tall + .8}Q2.2 {-tall + 3.4} 3 {-tall + 3.8}Q3.9 {-tall + 3.6} 4.2 {-tall + .4}Z" fill="#FFF3D4" stroke="#D9B98A" stroke-width=".3"/>'
+    halo = f'<g class="shabbos-halo" style="animation-delay:-{order * .7:.1f}s"><ellipse cy="{-tall - 6}" rx="26" ry="31" fill="url(#halo)"/></g>'
+    flame = f'<g class="shabbos-flame" style="animation-delay:-{order * .7:.1f}s"><path transform="translate(0 {-tall})" d="M0 -16.5C-1.4 -11 -4.9 -7.2 -3.6 -3Q0 .6 3.5 -3C5 -7 1.6 -11.4 0 -16.5Z" fill="url(#flame)"/><path transform="translate(0 {-tall})" d="M0 -9.4Q-2 -5 0 -2.4Q1.9 -5 0 -9.4Z" fill="#FFFFF4"/></g>'
+    light = halo + flame if night else "".join(f'<g class="lichter-ignite" style="--lichter-candle:{order};opacity:0">{part}</g>' for part in (halo, flame))
+    burn = lambda part: f'<g class="lichter-burn" style="--lichter-burned:{tall - TALL}px">{part}</g>' if night else part
+    return f'<g transform="translate({x} {BASE - 100 * SIZE:.1f}) scale({SIZE})"><ellipse cy="100" rx="24" ry="3.4" fill="url(#shadow)"/>{STAND}<g clip-path="url(#cup)">{burn(wax)}</g>{burn(wick + light)}</g>'
 
 def cloth(night):
     a, b, c, thread = ("#FFFFFF", "#FCF8EE", "#E8E0D0", "#BFC1C9") if not night else ("#3B415C", "#1B2036", "#090B16", "#7D8196")
@@ -150,10 +158,12 @@ def picture(night):
     dim = "#7A7468" if not night else "#04071A"
     defs = [silver(night), rad("shadow", (0, dim, .34 if not night else .5), (1, dim, 0)), lin("vase", (0, "#DEDCDA"), (.26, "#FFFFFF"), (.68, "#E8E5E0"), (1, "#C2C1C4"), flat=True) if not night else lin("vase", (0, "#C8AE82"), (.26, "#FFF1D0"), (.62, "#98897C"), (1, "#3F3D4A"), flat=True),
             lin("petal", (0, "#FFFFFF"), (.54, "#FFF6E2" if not night else "#FFEFD2"), (1, "#E2DCD2" if not night else "#A8947E"))]
-    if not night: defs += [lin("wall", (0, "#F1E8D5"), (.5, "#FAF4E6"), (1, "#FFFCF3")), lin("sky", (0, "#A3C0DA"), (.5, "#C6D9E6"), (1, "#F6EBD2")), rad("sunlight", (0, "#FFF0C4", .95), (.45, "#FFF3D6", .4), (1, "#FFF6E2", 0))]
+    # The flames are in both pictures, because the candles are lit before sunset. The clip is the edge of the cup that the candle stands in.
+    defs += [rad("halo", (0, "#FFFFF2", 1), (.2, "#FFF0BE", .8), (.5, "#FFD98C", .3), (1, "#FFCB78", 0)), lin("flame", (0, "#FFF7D2"), (.45, "#FFFBE6"), (.74, "#FFDE84"), (1, "#F79A48")), '<clipPath id="cup"><path d="M-30 -90H30V.8H3.95Q0 2.3 -3.95 .8H-30Z"/></clipPath>']
+    if not night: defs += [lin("dusk", (0, "#8798C4"), (.4, "#D9B9B4"), (.68, "#FFCB8E"), (1, "#FFB070")), lin("wall", (0, "#F1E8D5"), (.5, "#FAF4E6"), (1, "#FFFCF3")), lin("sky", (0, "#A3C0DA"), (.5, "#C6D9E6"), (1, "#F6EBD2")), rad("sunlight", (0, "#FFF0C4", .95), (.45, "#FFF3D6", .4), (1, "#FFF6E2", 0))]
     else: defs += [lin("wall", (0, "#06080F"), (.55, "#0B0E1A"), (1, "#111526")), lin("sky", (0, "#050816"), (.6, "#0C1230"), (1, "#1D2750")), rad("moonlight", (0, "#E8E4FF", .5), (1, "#C9C2F5", 0)),
-                 rad("room", (0, "#FFF3D2", .98), (.12, "#FFE6B8", .74), (.3, "#F3D3A0", .4), (.55, "#C4AE90", .16), (.78, "#88847F", .06), (1, "#5A5A68", 0)), rad("halo", (0, "#FFFFF2", 1), (.2, "#FFF0BE", .8), (.5, "#FFD98C", .3), (1, "#FFCB78", 0)),
-                 rad("pool", (0, "#FFF8E4", 1), (.45, "#FFEFD2", .7), (1, "#FFEBCB", 0)), lin("flame", (0, "#FFF7D2"), (.45, "#FFFBE6"), (.74, "#FFDE84"), (1, "#F79A48"))]
+                 rad("room", (0, "#FFF3D2", .98), (.12, "#FFE6B8", .74), (.3, "#F3D3A0", .4), (.55, "#C4AE90", .16), (.78, "#88847F", .06), (1, "#5A5A68", 0)),
+                 rad("pool", (0, "#FFF8E4", 1), (.45, "#FFEFD2", .7), (1, "#FFEBCB", 0))]
     defs.append(lin("runner", (0, "#FFFFFF"), (1, "#F6F0E2")) if not night else lin("runner", (0, "#5E617A"), (.4, "#42465F"), (1, "#23273C")) + rad("runner-lit", (0, "#FFFBEE", 1), (.5, "#FBEED6", 1), (1, "#A9A296", 1)))
     # White curtains stay white in candlelight: cream next to the flame, and dark again further away. A pink or yellow shade looks like colored cloth.
     if night: defs += [near("cloth-lit", (0, "#FFFCF2"), (.3, "#FBF1DC"), (.62, "#B5B1AC"), (1, "#3C4152")), near("fold-lit", (0, "#EFE4CC"), (.3, "#D8CEBA"), (.62, "#83828A"), (1, "#2A2F41"))]
@@ -168,7 +178,7 @@ def picture(night):
                   lit(curtains(MID, ("url(#cloth-lit)", "url(#fold-lit)", "#FFFAEC", "#8F8F9C"))), table, runner(night), lit(f'<ellipse cx="{MID}" cy="126" rx="430" ry="46" fill="url(#pool)"/>' + runner(night, True))]
     d, plate = tray(night); defs.append(d)
     room += [siddur(MID, night), "" if night else matches(222), flowers(622, night, .8), plate]
-    room += [candle(x, 9 + i if night else 22, i, night) for i, x in enumerate(CANDLES)]
+    room += [candle(x, i, night) for i, x in enumerate(CANDLES)]
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{LEFT} -64.285714 7800 214.285714" preserveAspectRatio="xMidYMid slice"><defs>{"".join(defs)}</defs>{"".join(room)}</svg>\n'
 
 if __name__ == "__main__":
