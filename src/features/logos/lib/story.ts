@@ -21,7 +21,8 @@ export function playStory(root: Element, at: (t: number) => Pose, ms: number, fr
 /** How much of the time between `from` and `to` has gone by, from 0 to 1. */
 export const part = (t: number, from: number, to: number) => Math.max(0, Math.min(1, (t - from) / (to - from)));
 export const between = (a: number, b: number, k: number) => a + (b - a) * k;
-export const EASE = { in: (k: number) => k * k, out: (k: number) => 1 - (1 - k) ** 3, both: (k: number) => k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2, soft: (k: number) => k * k * (3 - 2 * k) };
+/** `fall` and `fall-up` are how something moves that was thrown: slow at the top, quick at the bottom. */
+export const EASE = { line: (k: number) => k, fall: (k: number) => k * k, "fall-up": (k: number) => 1 - (1 - k) ** 2, in: (k: number) => k * k, out: (k: number) => 1 - (1 - k) ** 3, both: (k: number) => k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2, soft: (k: number) => k * k * (3 - 2 * k) };
 /** A wobble that dies down: how quick it is, and how long it lasts. */
 export const wobble = (t: number, quick: number, lasts: number) => t <= 0 ? 0 : Math.exp(-t / lasts) * Math.sin(t / quick);
 /** Goes to 1, a little past it, and settles. */
