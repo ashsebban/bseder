@@ -14,6 +14,7 @@ import { dayText } from "@/lib/date";
 import type { DirectoryState } from "../lib/api";
 import { comingText, tagsOf, type Person } from "../lib/person";
 import { walkTo } from "../lib/walk";
+import { ConnectSheet } from "./connect-sheet";
 import { Face } from "./face";
 import { FamilyCard } from "./family-card";
 import { MealSheet, withHome } from "./meal-sheet";
@@ -25,7 +26,7 @@ interface Props { person: Person; directory: DirectoryState; plan: { date: strin
 /** Someone's card. The bar has the name, so the page starts with the face and what you can do. */
 export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }: Props) {
   const router = useRouter();
-  const [sheet, setSheet] = useState<"meal" | "tags" | null>(null);
+  const [sheet, setSheet] = useState<"meal" | "tags" | "connect" | null>(null);
   const people = directory.people!;
   const tags = tagsOf(p), cap = (text: string) => text.replace(/^t/, "T");
   const came = [p.last, p.visited].sort().at(-1), number = p.phone.replace(/[^\d+]/g, "");
@@ -35,7 +36,7 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
       <PageHeader title={p.name} back={back}><Button size="sm" variant="ghost" aria-label={`Edit ${p.name}`} onClick={onEdit}><Pencil className="h-5 w-5" aria-hidden="true" /></Button></PageHeader>
       <div className="flex items-center gap-4">
         <Face person={p} size="xl" className="!h-20 !w-20 !text-2xl" />
-        <div className="min-w-0 flex-1"><p className="text-sm text-text-muted">{p.joined ? "On Beseder with you" : "Only on your list"}</p>
+        <div className="min-w-0 flex-1"><button type="button" onClick={() => setSheet("connect")} className="-my-1.5 min-h-11 rounded-lg text-sm font-semibold text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">{p.connected ? "Connected" : p.joined ? "On Beseder with you" : p.invited ? "Invited to Beseder" : "Invite to Beseder"}</button>
           <button type="button" aria-label={`Tags: ${tags.join(", ") || "none"}`} onClick={() => setSheet("tags")} className="-ml-1 mt-1 flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand">
             {tags.map(t => <Tag key={t} className="text-text">{t}</Tag>)}
             <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-line-strong px-2.5 py-1 text-xs font-semibold text-brand"><Plus className="h-3.5 w-3.5" aria-hidden="true" />Tag</span>
@@ -67,6 +68,7 @@ export function PersonView({ person: p, directory, plan, back, onEdit, onOpen }:
         <p className="mt-2 flex items-start gap-1.5 px-4 text-sm text-text-muted"><Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />Only you see what you write here, except allergies and food needs. Whoever plans Shabbos with you sees those for your guests.</p>
       </div>
       {sheet === "tags" && <TagSheet title={`Tags for ${p.name}`} value={p.tags} used={people.flatMap(x => x.tags)} onClose={() => setSheet(null)} onSet={async (tag, on) => !!await directory.change({ action: "tag", tag, ids: [p.id], on })} />}
+      {sheet === "connect" && <ConnectSheet person={p} directory={directory} onClose={() => setSheet(null)} />}
       {sheet === "meal" && <MealSheet {...withHome(p, people, directory.families)} date={plan.date} meals={plan.meals} onClose={() => setSheet(null)} onDone={directory.load} />}
     </div>
   );

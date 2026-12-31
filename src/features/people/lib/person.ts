@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { dayText } from "../../../lib/date";
 import { kinOf, YOU } from "./guesses";
+import type { Waiting } from "./offer";
 import { genderSchema, kindSchema, relationSchema, wordFor, type Gender, type Kind, type Relation } from "./relations";
 import { TAG_ORDER, VISIT_TAGS, MAX_TAGS } from "./tags";
 
-// People is a private directory: one card for each person, whether or not they use Beseder. Nothing here is ever shown to anyone else.
+// People is a private directory: one card for each person, whether or not they use Beseder. What someone writes isn't shown to anyone else, except `toTell` and what they choose to give in an `offerFor`.
 
 const id = z.string().min(1).max(64);
 const date = z.union([z.literal(""), z.iso.date()]);
@@ -71,6 +72,14 @@ export interface Person extends Card {
   joined: boolean;
   /** Set while you share a Shabbos plan with them. */
   shares: string;
+  /** A name for their account that gives nothing away, while you share a plan or are connected. */
+  link: string;
+  /** The name on their own account, to see who it really is. */
+  joinedAs: string;
+  /** You both said yes to knowing each other here. */
+  connected: boolean;
+  /** You sent them a link they haven't used, or offered them their family and they haven't answered. */
+  invited: boolean;
   /** The last day of the last Shabbos they were on a meal for, and of the next one. */
   last: string;
   /** How many of the last sixty or so they were on a meal for. */
@@ -82,19 +91,20 @@ export interface Person extends Card {
   going: string;
 }
 export interface Told { by: string; allergies: string; diet: string[] }
-export interface Directory { people: Person[]; families: Family[] }
+/** `offer`: a husband or wife can save you typing the family in. */
+export interface Directory { people: Person[]; families: Family[]; offer?: Waiting }
 
 export const blank = (id: string, name: string): Card => ({ id, name, phone: "", address: "", city: "", allergies: "", status: "", relationships: "", notes: "", visited: "", photo: "", tags: [] });
 /** Someone with nothing known about them but a name. */
-export const stranger = (id: string, name: string): Person => ({ ...blank(id, name), family: "", relations: [], toYou: "", gender: "", apart: [], kin: [], kinToYou: "", told: [], also: [], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" });
+export const stranger = (id: string, name: string): Person => ({ ...blank(id, name), family: "", relations: [], toYou: "", gender: "", apart: [], kin: [], kinToYou: "", told: [], also: [], learning: [], avatar: null, joined: false, shares: "", link: "", joinedAs: "", connected: false, invited: false, last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" });
 /** Only the parts someone writes, for sending. */
 export const cardOf = (p: Card): Card => ({ id: p.id, name: p.name, phone: p.phone, address: p.address, city: p.city, allergies: p.allergies, status: p.status, relationships: p.relationships, notes: p.notes, visited: p.visited, photo: p.photo, tags: p.tags });
-const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+export const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 interface Pieces {
   cards: Saved[];
   learning: (Learning & { name: string; avatar: string | null; /** The other person's account, if they joined. */ account: string | null })[];
-  sharing?: { id: string; name: string; avatar: string | null; account: string }[];
+  sharing?: { id: string; name: string; avatar: string | null; account: string; /** False when they are only connected. */ plan?: boolean; connected?: boolean }[];
   /** Who came, and whose house they went to. */
   plans: { endsOn: string; guests: { id: string; name: string }[]; hosts?: { id: string; name: string }[] }[];
   today: string;
@@ -105,7 +115,7 @@ interface Pieces {
  * the name, so it goes with the one person who has it.
  */
 export function directory({ cards, learning, sharing = [], plans, today }: Pieces): Person[] {
-  const all = cards.map(c => ({ person: { ...cardOf(c), family: c.family, relations: c.relations, toYou: c.toYou, gender: c.gender, apart: c.apart, kin: [], kinToYou: "", told: [], also: [...c.also], learning: [], avatar: null, joined: false, shares: "", last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" } as Person, links: new Set(c.chavrusas), account: null as string | null, removed: c.removed }));
+  const all = cards.map(c => ({ person: { ...cardOf(c), family: c.family, relations: c.relations, toYou: c.toYou, gender: c.gender, apart: c.apart, kin: [], kinToYou: "", told: [], also: [...c.also], learning: [], avatar: null, joined: false, shares: "", link: "", joinedAs: "", connected: false, invited: false, last: "", times: 0, coming: "", lastHosted: "", hosted: 0, going: "" } as Person, links: new Set(c.chavrusas), account: null as string | null, removed: c.removed }));
   type Entry = typeof all[number];
   const start = (id: string, name: string) => { const e: Entry = { person: stranger(id, name), links: new Set(), account: null, removed: "" }; all.push(e); return e; };
   const linked = (id: string) => all.find(e => e.links.has(id));
@@ -120,7 +130,7 @@ export function directory({ cards, learning, sharing = [], plans, today }: Piece
   for (const s of sharing) {
     const e = isThem(s.id, s.account) ?? start(s.id, s.name);
     Object.assign(e, { account: s.account, removed: "" });
-    Object.assign(e.person, { shares: s.id, joined: true, avatar: e.person.avatar ?? s.avatar });
+    Object.assign(e.person, { link: s.id, joinedAs: s.name, shares: s.plan === false ? "" : s.id, connected: !!s.connected, joined: true, avatar: e.person.avatar ?? s.avatar });
   }
   function find(g: { id: string; name: string }): Entry {
     const known = all.find(e => e.person.id === g.id || e.person.also.includes(g.id));

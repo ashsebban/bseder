@@ -7,7 +7,7 @@ export function keptInvite(): { path: string; token: string } | null {
   try {
     const kept = JSON.parse(localStorage.getItem(KEY) ?? "null") as { path?: unknown; token?: unknown; at?: unknown } | null;
     if (!kept || typeof kept.token !== "string" || typeof kept.at !== "number" || Date.now() - kept.at >= DAY) return null;
-    return { path: kept.path === "/chavrusas/join" ? kept.path : "/join", token: kept.token };
+    return { path: kept.path === "/chavrusas/join" || kept.path === "/people/join" ? kept.path : "/join", token: kept.token };
   } catch { return null; }
 }
 export function dropInvite() { try { localStorage.removeItem(KEY); } catch { /* It lapses in a day. */ } }

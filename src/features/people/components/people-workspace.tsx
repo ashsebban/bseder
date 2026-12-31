@@ -18,6 +18,7 @@ import { isGiven } from "../lib/tags";
 import { Face } from "./face";
 import { PersonForm } from "./person-form";
 import { PersonView } from "./person-view";
+import { FamilyOffer } from "./family-offer";
 import { MealSheet, withHome } from "./meal-sheet";
 import { PeoplePicker } from "./people-picker";
 import { PersonRow } from "./person-row";
@@ -47,6 +48,8 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
   /** Swiped to a meal from the list. */
   const [toMeal, setToMeal] = useState<Person | null>(null);
   const [problem, setProblem] = useState("");
+  /** An offer they closed. It asks again next time, not each time they come back to the list. */
+  const [later, setLater] = useState("");
   const offerUndo = useUndo();
   useEffect(() => {
     const read = () => setPlace(placeNow());
@@ -74,7 +77,7 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
     const ties = people!.filter(o => o.id !== p.id && (p.relations.some(r => r.id === o.id) || (family && o.family === p.family))).map(o => ({ who: { id: o.id, name: o.name }, gender: o.gender, kind: p.relations.find(r => r.id === o.id)?.kind ?? null, together: !!family && o.family === p.family }));
     if (!await change({ action: "remove", id: p.id })) return false;
     if (place.who) go({}, true);
-    if (!p.learning.length && !p.shares) offerUndo(p.name, async () => {
+    if (!p.learning.length && !p.link) offerUndo(p.name, async () => {
       if (!await change({ action: "save", card: cardOf(p) })) return;
       const back = [...(p.toYou ? [{ who: { id: p.id, name: p.name }, kind: p.toYou, gender: p.gender, together: false }] : []), ...ties.map(tie => ({ of: p.id, ...tie }))];
       if (back.length) await change({ action: "relate", ties: back });
@@ -86,7 +89,7 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
   const actionsFor = (p: Person): SwipeAction[] => {
     const number = p.phone.replace(/[^\d+]/g, "");
     return [...(number ? [{ label: "Call", icon: Phone, href: `tel:${number}` }] : []), { label: "Shabbos", icon: Flame, onClick: () => setToMeal(p) },
-      p.learning.length || p.shares ? { label: "Edit", icon: Pencil, onClick: () => go({ who: p.id, edit: true }) } : { label: "Remove", icon: Trash2, isDanger: true, onClick: async () => setProblem(await remove(p) ? "" : `${p.name} wasn’t removed. Try again.`) }];
+      p.learning.length || p.link ? { label: "Edit", icon: Pencil, onClick: () => go({ who: p.id, edit: true }) } : { label: "Remove", icon: Trash2, isDanger: true, onClick: async () => setProblem(await remove(p) ? "" : `${p.name} wasn’t removed. Try again.`) }];
   };
   if (person && plan && place.edit) return <PersonForm key={person.id} person={person} usedTags={ownTags} onClose={() => go({ who: person.id, meal: place.meal }, true)} onRemove={() => remove(person)}
     onSave={async card => { if (!await change({ action: "save", card })) return false; go({ who: person.id, meal: place.meal }, true); return true; }} />;
@@ -123,6 +126,7 @@ export function PeopleWorkspace({ storageScope, initialPreferences }: { storageS
       {people && tagging === "people" && <TagPeople key={tag} tag={tag} people={people} onClose={() => setTagging(null)} onNew={name => change({ action: "save", card: { ...blank(crypto.randomUUID(), name), tags: [tag] } })} onSet={async (ids, on) => !!await change({ action: "tag", tag, ids, on })} />}
       {plan && tagging === "meal" && <MealSheet people={shown} date={plan.date} meals={plan.meals} onClose={() => setTagging(null)} onDone={directory.load} />}
       {plan && toMeal && <MealSheet {...withHome(toMeal, people!, families)} date={plan.date} meals={plan.meals} onClose={() => setToMeal(null)} onDone={directory.load} />}
+      {directory.offer && !place.who && later !== directory.offer.id && <FamilyOffer key={directory.offer.id} offer={directory.offer} onAnswer={directory.change} onLater={() => setLater(directory.offer!.id)} />}
       {isAdding && <NewPerson people={people ?? []} usedTags={ownTags} onClose={() => setAdding(false)} onOpen={id => { setAdding(false); go({ who: id }); }} onSave={async card => !!await change({ action: "save", card })} />}
     </div>
   );

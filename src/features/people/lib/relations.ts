@@ -35,6 +35,9 @@ export const wordFor = (kind: Kind, gender: Gender) => KINDS[kind].words[gender 
 /** Whether a word is one of these, such as "Brother". */
 export const isRelative = (word: string) => Object.values(KINDS).some(k => (k.words as readonly string[]).includes(word));
 export const backOf = (kind: Kind): Kind => KINDS[kind].back;
+/** The closest first. From CLOSEST on, it is the in-laws and the wider family. */
+export const ORDER: readonly Kind[] = ["spouse", "parent", "stepparent", "sibling", "stepsibling", "child", "stepchild", "parentinlaw", "siblinginlaw", "childinlaw", "inlaw", "grandparent", "grandchild", "uncle", "cousin", "nephew"];
+export const CLOSEST = 7;
 /** Who usually comes along. Anyone can be changed. */
 export const isTogether = (kind: Kind) => kind === "spouse" || kind === "child" || kind === "stepchild";
 

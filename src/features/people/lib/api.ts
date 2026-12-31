@@ -17,15 +17,15 @@ export function useDirectory(isWanted = true) {
   }, []);
   useEffect(() => { if (isWanted) load(); }, [isWanted, load]);
   /** Answers false if it didn't save. */
-  const change = useCallback(async (body: PeopleAction): Promise<Directory | false> => {
+  const change = useCallback(async (body: PeopleAction): Promise<Directory & { token?: string } | false> => {
     const mine = ++turn.current;
     try {
-      const next = await fetchApi<Directory>("/api/people", { method: "POST", body: JSON.stringify(body) });
+      const next = await fetchApi<Directory & { token?: string }>("/api/people", { method: "POST", body: JSON.stringify(body) });
       if (mine === turn.current) setFound(next);
       return next;
     } catch { return false; }
   }, []);
-  return { people: found?.people, families: found?.families ?? [], failed, load, change };
+  return { people: found?.people, families: found?.families ?? [], offer: found?.offer, failed, load, change };
 }
 export type DirectoryState = ReturnType<typeof useDirectory>;
 
