@@ -4,7 +4,7 @@
 //   node scripts/themes/pictures.mjs
 //
 // tick.svg is the picture by itself, cut close so it is as big as it can be. page.svg is a tile that repeats behind the page: two of
-// them, faint and a little turned. Run it again after changing a counter.svg. A theme can also have its own: list it in DRAWN, or make it
+// them, faint and a little turned, and close together, as on wrapping paper. Run it again after changing a counter.svg. A theme can also have its own: list it in DRAWN, or make it
 // with drawings.py, which marks its files data-drawn.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
@@ -43,8 +43,14 @@ for (const theme of readdirSync("public/themes").filter(t => existsSync(`public/
     const size = Math.max(right - left, bottom - top) + 0.6, box = [(left + right - size) / 2, (top + bottom - size) / 2, size, size].map(n => +n.toFixed(1)).join(" ");
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${defs}${one(n, 0, 0, 32, 54)}</svg>\n`;
   };
-  const tile = (a, b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">${defs}<g opacity=".13"><g transform="rotate(-10 24 26)">${one(a, 13, 8, 22, 37)}</g><g transform="rotate(12 72 74)">${one(b, 61, 56, 22, 37)}</g></g></svg>\n`;
-  const files = { tick: await tick(0), page: tile(0, 0), ...(pair && { "tick-2": await tick(1), "page-2": tile(1, 1), "page-both": tile(0, 1) }) };
+  /** One of them in the tile, with its middle at (x, y), and as big as in every other theme: 26 across or high. */
+  const set = async (n, x, turn) => {
+    const [left, top, right, bottom] = await edges(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="540" viewBox="${n * 32} 0 32 54">${defs}${parts[n]}</svg>`);
+    const k = 26 / Math.max(right - left, bottom - top), place = [x - (left + right) / 2 * k, x - (top + bottom) / 2 * k, 32 * k, 54 * k].map(v => +v.toFixed(2));
+    return `<g transform="rotate(${turn} ${x} ${x})">${one(n, ...place)}</g>`;
+  };
+  const tile = async (a, b) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">${defs}<g opacity=".13">${await set(a, 15, -12)}${await set(b, 45, 12)}</g></svg>\n`;
+  const files = { tick: await tick(0), page: await tile(0, 0), ...(pair && { "tick-2": await tick(1), "page-2": await tile(1, 1), "page-both": await tile(0, 1) }) };
   for (const [name, text] of Object.entries(files)) { const file = `public/themes/${theme}/${name}.svg`; if (!DRAWN.includes(`${theme}/${name}`) && !(existsSync(file) && readFileSync(file, "utf8").includes("data-drawn"))) writeFileSync(file, text); }
   console.log(theme, Object.keys(files).join(" "));
 }

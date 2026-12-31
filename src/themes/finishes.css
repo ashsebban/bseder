@@ -5,7 +5,7 @@
 
    A `.theme-sample` shows another design inside a page, as the theme builder does. It carries the same names as <html> does, so
    every rule starts at either one. `:not(.theme-sample:not(…) *)` keeps the page's own design out of the samples. */
-.theme-sample { --picture-size: 60px; --add-color: initial; --add-image: initial; --add-line: initial; --add-edge: initial; --add-shape: initial; --radius-md: initial; --radius-lg: initial; --radius-xl: initial; --radius-2xl: initial; --radius-3xl: initial; --button-image: initial; --button-lines: initial; --bar: initial; --bar-up: initial; }
+.theme-sample { --picture-size: 42px; --add-color: initial; --add-image: initial; --add-line: initial; --add-edge: initial; --add-shape: initial; --radius-md: initial; --radius-lg: initial; --radius-xl: initial; --radius-2xl: initial; --radius-3xl: initial; --button-image: initial; --button-lines: initial; --bar: initial; --bar-up: initial; }
 
 /* ---------- Buttons ---------- */
 :is(html,.theme-sample)[data-button="gradient"] { --button-image: linear-gradient(125deg, var(--main-stops)); }
@@ -127,7 +127,7 @@
 :is(html,.theme-sample)[data-page="grain"][data-appearance] .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="grain"]) *) { background-image: url("/themes/shapes/planks.svg"); }
 :is(html,.theme-sample)[data-page="stripes"][data-appearance] .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="stripes"]) *) { background-image: repeating-linear-gradient(125deg, rgb(var(--color-brand) / .05) 0 26px, transparent 26px 52px); }
 
-:is(html,.theme-sample):is([data-page="picture"],[data-page="picture2"],[data-page="both"])[data-appearance] .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="picture"],[data-page="picture2"],[data-page="both"]) *) { background-image: var(--page-picture); background-size: var(--picture-size, 96px); }
+:is(html,.theme-sample):is([data-page="picture"],[data-page="picture2"],[data-page="both"])[data-appearance] .min-h-screen.bg-canvas:not(.theme-sample:not([data-page="picture"],[data-page="picture2"],[data-page="both"]) *) { background-image: var(--page-picture); background-size: var(--picture-size, 60px); }
 
 /* ---------- The blend ---------- Two or three colors behind the whole page. It stays put while the page scrolls, so it looks the
    same on a short page and a long one. Dots and stripes go on top of it, and glow and fade give way to it. Cards stay solid. */

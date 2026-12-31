@@ -1,7 +1,7 @@
-"""Hangs the curtains in the four Shabbos rooms, and paints the walls of two of them.
+"""Hangs the curtains in Kiddush and Havdalah, and paints the walls of Kiddush by day.
 
-The rooms (Kiddush, Havdalah, Challah) share one window, so they share one pair of curtains: full length, on a rod,
-swept to the side and tied. Each room has them in its own color. This edits the finished drawings in place, and running it again
+The rooms share one window, so they share one pair of curtains: full length, on a rod, swept to the side and tied. Each room has them in
+its own color. Challah is a kitchen: its short curtains and everyone's furniture are in home.py. Shabbos Candles uses drape() too. This edits the finished drawings in place, and running it again
 changes nothing. Run from any directory: python3 scripts/themes/shabbos-curtains.py
 """
 from pathlib import Path
@@ -16,8 +16,6 @@ ROOMS = {
     "kiddush/night": (-58, "#8A3A62", "#6B2A4D", "#A9527C", "#E4C483", ""),
     "havdalah/day": (-8, "#C3ACE3", "#A98FD0", "#DDCDF2", "#79549D", ""),
     "havdalah/night": (-8, "#5A3F94", "#432C76", "#7558B4", "#F6D28C", ""),
-    "challah/day": (-12, "#FFFFFF", "#DCE6F0", "#FFFFFF", "#5F8DB8", "#5F8DB8"),
-    "challah/night": (-12, "#4A6A95", "#38557D", "#6685AF", "#E3B26E", "#9DBBDA"),
 }
 
 
