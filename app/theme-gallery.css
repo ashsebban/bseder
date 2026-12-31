@@ -67,7 +67,6 @@
 .beseder-gallery-collection-check { color: rgb(var(--color-brand-text, var(--color-text))); }
 .beseder-gallery-art[data-preview-theme="argaman"] { background: var(--argaman-silk) center / cover no-repeat, var(--argaman-band); }
 .beseder-gallery-art[data-preview-theme="tola'at shani"] { background: var(--shani-silk) center / cover no-repeat, var(--shani-band); }
-.beseder-gallery-art[data-preview-theme="malchus"] { background: var(--malchus-art) center / auto 100% repeat-x, var(--malchus-band); }
 .beseder-gallery-art[data-preview-theme="precious metals"] { background: var(--precious-sculpture) center / cover no-repeat, var(--precious-band); }
 .beseder-gallery-art[data-preview-theme="atzei shittim"] { background: var(--acacia-art) center / cover no-repeat, var(--acacia-band); }
 .beseder-gallery-art[data-preview-theme="choshen"] { background: var(--choshen-art) center / auto 100% no-repeat, var(--choshen-band); }

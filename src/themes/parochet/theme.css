@@ -1,0 +1,17 @@
+:is(html[data-theme="parochet"][data-appearance="light"],[data-preview-theme="parochet"][data-preview-mode="light"]) { --parochet: url("/themes/parochet/day.svg"); --beseder-custom-art: var(--parochet); --beseder-custom-header: #7E3F9F; --beseder-custom-feature: #FAF5EB; --beseder-custom-ink: #2C2348; }
+:is(html[data-theme="parochet"][data-appearance="dark"],[data-preview-theme="parochet"][data-preview-mode="dark"]) { --parochet: url("/themes/parochet/night.svg"); --beseder-custom-art: var(--parochet); --beseder-custom-header: #4A2470; --beseder-custom-feature: #231B3C; --beseder-custom-ink: #FBF6FF; }
+
+/* The curtain fills the header. At night a darker one fades in over it, and by day it is only there while the two change places. */
+html[data-theme="parochet"][data-theme-art="custom"] nav[aria-label="Main navigation"] { isolation: isolate; background: #7E3F9F; border-bottom: 0; }
+html[data-theme="parochet"][data-theme-art="custom"] nav[aria-label="Main navigation"]::before, html[data-theme="parochet"][data-theme-art="custom"] nav[aria-label="Main navigation"]::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("/themes/parochet/day.svg") center / cover no-repeat; }
+html[data-theme="parochet"][data-theme-art="custom"] nav[aria-label="Main navigation"]::after { background-image: url("/themes/parochet/night.svg"); opacity: 0; }
+html[data-theme="parochet"][data-theme-art="custom"][data-appearance="dark"] nav[aria-label="Main navigation"]::after { opacity: 1; }
+html[data-theme="parochet"][data-theme-art="custom"][data-appearance="dark"]:not([data-celestial-motion="on"]) nav[aria-label="Main navigation"]::before { background: none; }
+html[data-theme="parochet"][data-theme-art="custom"]:not([data-appearance="dark"]):not([data-celestial-motion="on"]) nav[aria-label="Main navigation"]::after { background: none; }
+html[data-theme="parochet"][data-theme-art="custom"][data-celestial-motion="on"] nav[aria-label="Main navigation"]::after { transition: opacity 1.8s ease-in-out; }
+@media (prefers-reduced-motion: reduce) { html[data-theme="parochet"][data-theme-art="custom"] nav[aria-label="Main navigation"]::after { transition: none; } }
+html[data-theme="parochet"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::before, html[data-theme="parochet"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-header-art::after { content: none !important; }
+html[data-theme="parochet"][data-theme-art="custom"] nav[aria-label="Main navigation"] :is(.beseder-nav-brand,.beseder-nav-mark,.beseder-nav-links,.beseder-nav-actions) { position: relative; z-index: 2; }
+@media (min-width: 768px) { html[data-theme="parochet"][data-theme-art="custom"] nav[aria-label="Main navigation"] .beseder-nav-links { border-radius: 10px; background: rgb(var(--color-surface) / .92); } }
+
+.beseder-gallery-art[data-preview-theme="parochet"] { background: var(--parochet) center / cover no-repeat, var(--beseder-custom-header); }

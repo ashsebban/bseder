@@ -31,8 +31,14 @@ for i, s in enumerate(STONES): D[f"gem{i}"] = gem(*s)
 D["turban"] = (shade("tb", "#FFFFFF", "#EEF1F6", "#C9D2E0", x=(-10, 12), y=(-20, 14)) + shade("tz", "#FFEDB4", "#EDBE55", "#C98F2C", x=(-14, 14), y=(0, 0)),
     '<path d="M-19 12C-23 -2 -15 -19 0 -20.6C15 -19 23 -2 19 12Q0 19 -19 12Z" fill="url(#tb)" stroke="#93A2BC" stroke-width="1.3" stroke-linejoin="round"/><path d="M-17.6 -5C-9 -12 6 -16 12.6 -14.6M-20 1C-8 -5 10 -9 17.4 -7M-6 -19C-1 -14 7 -9 17 -8" fill="none" stroke="#B4C0D4" stroke-width="1.5" stroke-linecap="round"/>'
     '<path d="M-19.6 4Q0 10.6 19.6 4L19 13.4Q0 20 -19 13.4Z" fill="#2358A8"/><path d="M-13.4 6.2Q0 10 13.4 6.2L13 14Q0 17.6 -13 14Z" fill="url(#tz)" stroke="#A87418" stroke-width="1.1" stroke-linejoin="round"/><path d="M-8.6 11.2Q0 13.4 8.6 11.2" fill="none" stroke="#8A5C10" stroke-width="1.5" stroke-dasharray="1.6 1.5"/>')
-D["crown"] = (shade("cr", "#FFE9A8", "#E9B84C", x=(0, 0), y=(-14, 14)),
-    '<path d="M-19 -9L-10 0L0 -15L10 0L19 -9L15 14H-15Z" fill="url(#cr)" stroke="#A87418" stroke-width="1.4" stroke-linejoin="round"/><circle cx="-19" cy="-10" r="2.8" fill="#E9B84C" stroke="#A87418"/><circle cx="19" cy="-10" r="2.8" fill="#E9B84C" stroke="#A87418"/><circle cy="-16" r="3" fill="#E9B84C" stroke="#A87418"/><circle cy="7.4" r="2.8" fill="#8C5AD8"/><circle cx="-8.4" cy="8" r="2" fill="#B25AC4"/><circle cx="8.4" cy="8" r="2" fill="#B25AC4"/>')
+WOOLS = (("#5C8BEA", "#2A5FC8", "#17398A"), ("#B177D2", "#7E3F9F", "#4B2069"), ("#EE7484", "#C5344B", "#821B30"))  # techelet, argaman, tola'at shani
+def skein(name, light, mid, deep):
+    """A twisted skein of wool, tied with gold thread."""
+    turns = "".join(f'<path d="M{-w} {y + 4.6}C{-w * .3:.1f} {y + 4.4} {w * .3:.1f} {y - 3.4} {w} {y - 3.6}" stroke="{c}"/>' for y, w, c in ((-14.4, 6.4, light), (-9.8, 8.6, deep), (-5.2, 7, light), (10, 8.2, deep), (14.4, 7.6, light)))
+    return (shade(name, light, mid, deep, x=(-10, 11), y=(0, 4)) + shade("tie", "#FFEDB4", "#EDBE55", "#C98F2C", x=(-9, 9), y=(0, 0)),
+        f'<path d="M0 -20.4C8 -20.4 11.6 -14 10.8 -8.4C10.2 -4 7.4 -1.4 7.2 1.6C7 4.6 10.8 6.8 11 11.4C11.2 17 7 20.6 0 20.6S-11.2 17 -11 11.4C-10.8 6.8 -7 4.6 -7.2 1.6C-7.4 -1.4 -10.2 -4 -10.8 -8.4C-11.6 -14 -8 -20.4 0 -20.4Z" fill="url(#{name})" stroke="{deep}" stroke-width="1.3"/><g fill="none" stroke-width="1.7" stroke-linecap="round" opacity=".8">{turns}</g>'
+        '<path d="M-8 -.4Q0 2.6 8 -.4V3.8Q0 6.8 -8 3.8Z" fill="url(#tie)" stroke="#A87418" stroke-width="1" stroke-linejoin="round"/>')
+for i, wool in enumerate(WOOLS): D[f"skein{i}"] = skein(f"sk{i}", *wool)
 # Fruit, and the beach
 D["melon"] = ("", '<path d="M-20.6 11Q0 23 20.6 11L17.6 5.6Q0 16 -17.6 5.6Z" fill="#2F8F4E" stroke="#1F6E3A" stroke-width="1" stroke-linejoin="round"/><path d="M-18 6.4Q0 17 18 6.4L16.4 3.2Q0 12.6 -16.4 3.2Z" fill="#E9F8D4"/><path d="M-1.6 -20Q0 -21.6 1.6 -20L16.8 3.8Q0 13.6 -16.8 3.8Z" fill="#F0506A" stroke="#D43A56" stroke-width="1" stroke-linejoin="round"/><g fill="#5A1A2A"><ellipse cy="-9" rx="1.4" ry="2.2"/><ellipse cx="-4.6" cy="-1" rx="1.4" ry="2.2"/><ellipse cx="4.6" cy="-1" rx="1.4" ry="2.2"/><ellipse cx="-9.6" cy="3" rx="1.3" ry="1.9"/><ellipse cx="0" cy="5" rx="1.4" ry="2.1"/><ellipse cx="9.6" cy="3" rx="1.3" ry="1.9"/></g>')
 D["lemon"] = ("", '<circle r="19.6" fill="#F6CE34" stroke="#D9A91C" stroke-width="1.2"/><circle r="16" fill="#FFF8D8"/>' + around(8, '<path d="M0 -2.4L-4.6 -12.2Q0 -16 4.6 -12.2Z" fill="#FBDF62" stroke="#FBDF62" stroke-width="1.4" stroke-linejoin="round"/>'))
@@ -81,7 +87,7 @@ D["light"] = (shade("li", "#FFF3B8", "#FFC247", "#F2803A", x=(0, 0), y=(-6, -23)
 THEMES = {
     "shabbos-candles": ["light"],
     "spring": ["blossom"], "summer": ["sun"], "autumn": ["maple"],
-    "choshen": [f"gem{i}" for i in (0, 3, 1, 2, 5, 4, 6, 7, 8, 9)], "bigdei-kehunah": ["turban"], "malchus": ["crown"],
+    "choshen": [f"gem{i}" for i in (0, 3, 1, 2, 5, 4, 6, 7, 8, 9)], "bigdei-kehunah": ["turban"], "parochet": ["skein0", "skein1", "skein2"],
     "avatiach": ["melon"], "limonana": ["lemon"], "sababa": ["ball"], "galaxy": ["planet"], "day-night": ["sun", "moon"],
 }
 # These keep the counter they have, and only have their own checkmarks.
@@ -100,6 +106,12 @@ matza = lambda base, brown: f'<rect width="46" height="14" fill="{base}"/><g fil
 def braid(*strands):  # a candle: three strands over each other
     step = 9; wide = step * len(strands)
     return f'<rect width="{wide}" height="14" fill="{strands[0]}"/>' + "".join(f'<path d="M{x - 4} 15C{x + 1} 13 {x + 1} 1 {x + 9} -1H{x + 18}C{x + 10} 1 {x + 10} 13 {x + 5} 15Z" fill="{strands[i % len(strands)]}" stroke="#5B3C86" stroke-opacity=".35" stroke-width=".9"/>' for i, x in ((i, i * step) for i in range(-2, len(strands) + 1)))
+def cord():  # the three wools twisted together, with a gold thread between them
+    out = ""
+    for i in range(-2, 5):
+        x, (light, mid, deep) = i * 19, WOOLS[i % 3]
+        out += f'<path d="M{x - 6} 15C{x + 2} 12 {x + 5} 2 {x + 14} -1H{x + 34}C{x + 25} 2 {x + 22} 12 {x + 14} 15Z" fill="{mid}"/><path d="M{x + 3} 12.4C{x + 8} 9 {x + 10} 4 {x + 17} 1.4" fill="none" stroke="{light}" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M{x + 11} 15C{x + 19} 12 {x + 22} 2 {x + 31} -1" fill="none" stroke="{deep}" stroke-width="3" opacity=".5"/><path d="M{x - 6} 15C{x + 2} 12 {x + 5} 2 {x + 14} -1" fill="none" stroke="#F0C767" stroke-width="1.6"/>'
+    return out
 def waves(c, d): return "".join(f'<path d="M-6 {y}Q0 {y - 4} 6 {y}T18 {y}T30 {y}" transform="translate({x} 0)" fill="none" stroke="{k}" stroke-width="1.8" stroke-linecap="round"/>' for x, y, k in ((0, 5.4, c), (-3, 10.6, d)))
 def pottery(clay, dark, slip): return f'<rect width="24" height="14" fill="{clay}"/><path d="M0 1.3H24M0 12.7H24" stroke="{slip}" stroke-width="1.1"/><path d="M0 10.4L6 3.6L12 10.4L18 3.6L24 10.4" fill="none" stroke="{slip}" stroke-width="1.5" stroke-linejoin="round"/><g fill="{dark}"><circle cx="6" cy="9" r="1.3"/><circle cx="18" cy="9" r="1.3"/><circle cx="0" cy="5" r="1.3"/><circle cx="12" cy="5" r="1.3"/><circle cx="24" cy="5" r="1.3"/></g>'
 def clouds(sky, white): return f'<rect width="46" height="14" fill="{sky}"/><g fill="{white}"><path d="M3 11.4A3 3 0 0 1 5.6 7.2A4.4 4.4 0 0 1 13.6 6A3.4 3.4 0 0 1 19 9.4A1.6 1.6 0 0 1 18.4 11.4Z"/><path d="M27 7.4A2 2 0 0 1 29.4 4.4A3 3 0 0 1 35 4.2A2.4 2.4 0 0 1 38.4 7.4Z" fill-opacity=".85"/></g><path d="M23 11.6h9q3 0 3 -1.4M39 11h5" fill="none" stroke="{white}" stroke-width="1" stroke-linecap="round" stroke-opacity=".8"/>'
@@ -109,7 +121,7 @@ leaves = leaf(6, 5, -28, "#C5391F", 1.15) + leaf(17, 9.4, 24, "#FFE1A0", 1.1) + 
 BARS = {"spring": (44, blossoms, blossoms), "autumn": (44, leaves, leaves), "choshen": (60, stones(), stones()), "tiberias": (24, waves("#E2FBF7", "#0E7C92"), waves("#FFFFFF", "#2C93A5")),
         "chevron": (24, pottery("#C4633E", "#7E3520", "#FBE3BE"), pottery("#D98560", "#8E4630", "#FFEBCB")), "tzfat": (46, clouds("#6FA8EC", "#FFFFFF"), clouds("#7FA2EE", "#F4F6FF")),
         "matza": (46, matza("#F7DBA0", "#B4752F"), matza("#FBE0A6", "#B4752F")), "chanukah": (18, candle("#3A66E0", "#F3F7FF", "#7FA6FF"), candle("#4468DC", "#FFF6E0", "#8FB6FF")),
-        "havdalah": (27, braid("#8F68C4", "#FBF6FF", "#C9B0EC"), braid("#9C78DA", "#FFFBF2", "#CDB6F4"))}
+        "havdalah": (27, braid("#8F68C4", "#FBF6FF", "#C9B0EC"), braid("#9C78DA", "#FFFBF2", "#CDB6F4")), "parochet": (57, cord(), cord())}
 # The +, seen from above, so the sign is the middle of the thing: the wine in a cup, the pole of an umbrella. The middle is dark, because the
 # sign is white. Never four arms of one color, as an umbrella of eight panels has: that is a cross.
 at = lambda r, turn: (r * math.sin(math.radians(turn)), -r * math.cos(math.radians(turn)))
@@ -118,15 +130,18 @@ def glow(name, *stops): return f'<radialGradient id="{name}" cx=".5" cy=".5" r="
 def panel(k):
     (x, y), (x2, y2), (bx, by) = at(30.4, k * 36 - 18), at(30.4, k * 36 + 18), at(26, k * 36)
     return f'<path d="M0 0L{x:.1f} {y:.1f}Q{bx:.1f} {by:.1f} {x2:.1f} {y2:.1f}Z" fill="{"#F9CB55" if k % 2 == 0 else "#FFFDF6"}" stroke="#C48E1E" stroke-width=".9" stroke-linejoin="round"/>'
+def strand(k):
+    """One turn of one wool in a ring of cord, lying over the next one."""
+    (light, mid, deep), p = WOOLS[k], lambda r, turn: "%.1f %.1f" % at(r, k * 30 + turn)
+    return (f'<path d="M{p(19.4, -4)}C{p(22, 6)} {p(28, 8)} {p(30.6, 22)}Q{p(31, 38)} {p(30.6, 52)}C{p(28, 38)} {p(22, 36)} {p(19.4, 26)}Q{p(19, 11)} {p(19.4, -4)}Z" fill="{mid}"/>'
+            f'<path d="M{p(22.4, 14)}Q{p(26.4, 22)} {p(28.4, 34)}" fill="none" stroke="{light}" stroke-width="2.6" stroke-linecap="round" opacity=".75"/><path d="M{p(19.4, -4)}C{p(22, 6)} {p(28, 8)} {p(30.6, 22)}" fill="none" stroke="#F0C767" stroke-width="1.4"/>')
 PLUS = {
     "kiddush": (shade("rim", "#FFFFFF", "#BCC4D2", "#F6F8FC", "#96A0B4", x=(-22, 22), y=(-22, 22)) + glow("wine", (0, "#93315F"), (.7, "#7A2450"), (1, "#4F1435")),
         '<circle r="30.5" fill="url(#rim)" stroke="#8D97AB"/><circle r="25.4" fill="#7E889D"/><circle r="24.4" fill="url(#wine)"/><path d="M-18 -9A20 20 0 0 1 -7 -18.6" fill="none" stroke="#F3C4DA" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>'),
     "sababa": ("", "".join(map(panel, range(10))) + '<circle r="13" fill="#1C6C9C"/>'),
     "atzei-shittim": ("", f'<path d="{loop(30, 1)}" fill="#6A3C1D"/><path d="{loop(26.6, 1)}" fill="#E3B67F"/><path d="{loop(17.4, 1.3)}" fill="#A5672F"/><path d="{loop(12.8, 1.5)}" fill="#8A5024"/><g fill="none" stroke="#9C6330">'
         + "".join(f'<path d="{loop(r, 1 + r * .03)}" stroke-opacity="{o}" stroke-width="{w}"/>' for r, o, w in ((24.4, .55, 1), (22, .7, 1.3), (20, .5, .9))) + f'</g><path d="{loop(15, 1.4)}" fill="none" stroke="#5E3414" stroke-opacity=".5"/><path d="M14 -14L21.4 -20.4" stroke="#6A3C1D" stroke-width="1.3" stroke-linecap="round"/>'),
-    "malchus": (glow("velvet", (0, "#5A3590"), (.75, "#6B40A6"), (1, "#43276F")) + shade("gold", "#FFEBB0", "#EDBE55", "#C98F2C", x=(-22, 22), y=(-22, 22)),
-        around(10, '<path d="M-7.6 -20.6L0 -29.6L7.6 -20.6Z" fill="url(#gold)" stroke="#A87418" stroke-linejoin="round"/><circle cy="-29.4" r="1.9" fill="#FFF3CE" stroke="#A87418" stroke-width=".9"/>') + '<circle r="22.8" fill="url(#gold)" stroke="#A87418"/>' + around(10, '<circle cy="-21.5" r="1.2" fill="#8C5AD8"/>', 18)
-        + '<circle r="19.2" fill="url(#velvet)" stroke="#A87418"/>'),
+    "parochet": (glow("inside", (0, "#4A2272"), (.8, "#3B1A60"), (1, "#25103F")), '<circle r="20.6" fill="url(#inside)"/><clipPath id="round"><circle r="30.2"/></clipPath><g clip-path="url(#round)">' + around(4, "".join(strand(k) for k in range(3))) + '</g>' '<circle r="19.6" fill="none" stroke="#1C0B33" stroke-opacity=".45" stroke-width="1.4"/>'),
     "chevron": ("", '<circle r="30.4" fill="#C8653F" stroke="#8E3F24"/><circle r="27.4" fill="#DD8A60"/><circle r="24.4" fill="#6B2F1E"/>' + around(6, '<g transform="translate(0 -18.4)"><ellipse rx="4.6" ry="5.6" transform="rotate(38)" fill="#96A84C" stroke="#5E6E2C"/><path d="M-1.8 -2.4Q-1 -3.6 .4 -3.6" stroke="#E8F0BE" stroke-width="1.3" fill="none" stroke-linecap="round"/></g>') + '<circle r="12" fill="#6B2F1E"/>'),
     "tiberias": (glow("lake", (0, "#0A6A80"), (.4, "#0E7C92"), (1, "#2FA7B8")), '<circle r="30.4" fill="url(#lake)"/><g fill="none" stroke="#E4FBF8" stroke-linecap="round"><circle r="16" stroke-width="2.4" stroke-opacity=".85" stroke-dasharray="34 9 22 7"/><circle r="21.6" stroke-width="1.9" stroke-opacity=".6" stroke-dasharray="26 12 40 9"/><circle r="26.6" stroke-width="1.4" stroke-opacity=".42" stroke-dasharray="48 14 30 16"/></g>'),
     "chanukah": (glow("dough", (.6, "#F0BE6E"), (1, "#D48E38")), '<circle r="30" fill="url(#dough)" stroke="#B4752C"/><path d="M' + "L".join("%.1f %.1f" % at(24 + 1.7 * math.sin(7 * t * math.pi / 30), t * 6) for t in range(60)) + 'Z" fill="#FFFFFF" stroke="#DCE2F0"/><circle r="13.4" fill="#C52C4E" stroke="#9C1F3C"/>'

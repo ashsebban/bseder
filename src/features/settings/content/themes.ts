@@ -25,7 +25,7 @@ import jerusalem from "../../../themes/jerusalem/theme";
 import kiddush from "../../../themes/kiddush/theme";
 import lavenderHills from "../../../themes/lavender-hills/theme";
 import limonana from "../../../themes/limonana/theme";
-import malchus from "../../../themes/malchus/theme";
+import parochet from "../../../themes/parochet/theme";
 import matza from "../../../themes/matza/theme";
 import orchard from "../../../themes/orchard/theme";
 import preciousMetals from "../../../themes/precious-metals/theme";
@@ -59,11 +59,11 @@ export const catalog: Collection[] = [
     ],
   },
   {
-    name: "Sacred Colors", description: "Sacred dyes and royal splendor", themes: [
+    name: "Sacred Colors", description: "The dyes of the Mishkan", themes: [
       techelet,
       argaman,
       tolaatShani,
-      malchus,
+      parochet,
     ],
   },
   {
