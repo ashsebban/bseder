@@ -13,7 +13,7 @@ import type { UsageReport } from "@/features/usage/server/report";
 import { cn } from "@/lib/cn";
 import { openBuilder } from "../lib/builder-open";
 import type { SavedReview } from "../lib/review";
-import { TODOS } from "../content/todos";
+import { isIdea, TODOS } from "../content/todos";
 import { usePlace } from "../hooks/use-place";
 import { AdminChecklist, type SavedTodo } from "./admin-checklist";
 import { AdminLog, type LogEntry } from "./admin-log";
@@ -68,7 +68,7 @@ export function AdminDashboard({ usage, people, log, todos, messages: loaded, qu
 
   const messages = loaded.filter(m => !deleted.includes(m.id));
   const done = new Set(todos.filter(t => t.done).map(t => t.id)), tags = new Map(quoteTags.map(t => [t.quoteId, t]));
-  const toDo = TODOS.filter(t => !done.has(t.id)).length + todos.filter(t => t.title && !t.done).length;
+  const toDo = TODOS.filter(t => !isIdea(t) && !done.has(t.id)).length + todos.filter(t => t.title && !t.done).length;
   const unread = QUOTES.filter(q => tagOf(q, tags.get(q.id)).status === "unreviewed").length;
   const crashes = log.filter(l => l.type === "error").length;
   const now: Partial<Record<Page, string>> = {
