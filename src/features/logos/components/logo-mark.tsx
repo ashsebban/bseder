@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { BE_SEDER, BIG_BE, CHECKS, PICTURED, SUNSET_BET, TABLETS, TILE, TRIANGLES } from "../content/shapes";
-import { BET_IDLES_MS, BET_MS, betAgain, betAt, betIdles, SPARKS } from "../lib/bet-story";
+import { BET_MS, betAt, SPARKS } from "../lib/bet-story";
 import { CLEAN_UP_MS, cleanUpAt, DRAWN } from "../lib/clean-up-story";
 import { LOGOS, type LogoId } from "../lib/logo-choice";
 import type { LogoPalette } from "../lib/logo-colors";
@@ -27,20 +27,6 @@ function useStory(play: boolean, at: (t: number) => Pose, ms: number, from?: num
   useLayoutEffect(() => play && parts.current ? playStory(parts.current, at, ms, from).stop : undefined, [play, at, ms, from]);
   return parts;
 }
-/** Now and then he does something by himself, in the header. Not often: you should look up and just happen to catch him. */
-function useIdle(alive: boolean | undefined, parts: RefObject<SVGGElement | null>, at: (t: number) => Pose, ms: number, first: number) {
-  useEffect(() => {
-    if (!alive || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let timer = 0, stop = () => {};
-    const again = (ms_: number) => { timer = window.setTimeout(() => {
-      if (document.hidden || !parts.current) return again(20_000);
-      const story = playStory(parts.current, at, ms); stop = story.stop;
-      story.finished.then(() => { story.stop(); again(60_000 + Math.random() * 60_000); }, () => {});
-    }, ms_); };
-    again(first);
-    return () => { clearTimeout(timer); stop(); };
-  }, [alive, parts, at, ms, first]);
-}
 type Drawing = { id: string; play: boolean; from?: number; alive?: boolean; bare?: boolean };
 
 const INK = "#16301A", FRUIT = "M100 55C112 55 121 58 133 64C150 72 163 84 169 99C175 115 174 133 167 149C157 172 137 188 113 190C104 191 96 191 87 190C63 188 43 172 33 149C26 133 25 115 31 99C37 84 50 72 67 64C79 58 88 55 100 55Z";
@@ -55,7 +41,18 @@ const RIMON_AT_REST = rimonOpens(RIMON_OPENS_MS);
  *  and then turned over. What he does all day is in rimon-story.ts. */
 function Rimon({ id, play, from, alive, bare }: Drawing) {
   const him = useStory(play, rimonOpens, RIMON_OPENS_MS, from), rest = RIMON_AT_REST;
-  useIdle(alive && !play, him, rimonWaits, RIMON_WAITS_MS, 12_000);
+  // In the header he passes the time. Not often: you should look up and just happen to catch him.
+  useEffect(() => {
+    if (!alive || play || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = 0, stop = () => {};
+    const again = (ms: number) => { timer = window.setTimeout(() => {
+      if (document.hidden || !him.current) return again(20_000);
+      const story = playStory(him.current, rimonWaits, RIMON_WAITS_MS); stop = story.stop;
+      story.finished.then(() => { story.stop(); again(60_000 + Math.random() * 60_000); }, () => {});
+    }, ms); };
+    again(12_000);
+    return () => { clearTimeout(timer); stop(); };
+  }, [alive, play, him]);
   return <>
     <defs>
       <clipPath id={`${id}-fruit`}><path d={FRUIT} /></clipPath>{[74, 120].map((x, i) => <clipPath key={x} id={`${id}-eye-${i}`}><ellipse cx={x} cy="113" rx="17" ry="21.5" /></clipPath>)}
@@ -92,43 +89,33 @@ const Pour = ({ id, along, at, children }: { id: string; along: string; at: numb
 </>;
 /** Where each letter of SEDER starts and ends. */
 const LETTERS = [21, 55.8, 84.7, 119.3, 148.2, 179];
-/** The crown of the to-do in the bet, leaf by leaf. */
-const CROWN = [["leaf-left", "M69 66C69 51 63 39 49 29C43 24.5 46 16 53.5 16C67 16.5 78 23 84.5 33L97 66Z"], ["leaf-middle", "M84.5 33C86.5 24 90.5 16 95 10.5C97.5 7 102.5 7 105 10.5C109.5 16 113.5 24 115.5 33L112 66H88Z"], ["leaf-right", "M115.5 33C122 23 133 16.5 146.5 16C154 16 157 24.5 151 29C137 39 131 51 131 66H103Z"]] as const;
+/** Between the greens of the Default Green theme by day and by night: fresh, and white can still be read on it. */
+const DONE = "#2FC775";
 const BET_AT_REST = betAt(BET_MS);
-function BeSeder({ id, play, from, alive }: Drawing) {
-  const parts = useStory(play, from ? betAgain : betAt, BET_MS, from), is = (name: string) => ({ "data-part": name, style: BET_AT_REST[name] });
-  // The first time is right after he lands there, so you see that it is still him.
-  useIdle(alive && !play, parts, betIdles, BET_IDLES_MS, 500);
+function BeSeder({ id, play, from }: Drawing) {
+  const parts = useStory(play, betAt, BET_MS, from), is = (name: string) => ({ "data-part": name, style: BET_AT_REST[name] });
   // Every letter moves by itself. They overlap a hair, so that no line shows between them when they are still.
   const words = (name: string, d: string, gaps: string, ends: readonly number[], y: number) => ends.slice(1).map((end, n) => <g key={n} {...is(`${name}-${n}`)}>
     <clipPath id={`${id}-${name}-${n}`}><rect x={ends[n] - 0.3} y={y} width={end - ends[n] + 0.6} height="48" /></clipPath>
     <g clipPath={`url(#${id}-${name}-${n})`}><path d={d} fill={`url(#${id}-card)`} /><path d={gaps} fill={`url(#${id}-gap)`} /></g>
   </g>);
   return <>
-    <defs><Shade id={`${id}-card`} colors={["var(--card-1)", "var(--card-2)"]} /><Shade id={`${id}-gap`} colors={["var(--gap-1)", "var(--gap-2)"]} /><Shade id={`${id}-side`} colors={["var(--side-1)", "var(--side-2)"]} />
-      <clipPath id={`${id}-fruit`}><path d={FRUIT} /></clipPath>
-      {/* He is so small that the blush has to go through gold, or it looks brown. */}
-      <radialGradient id={`${id}-blush`} gradientUnits="userSpaceOnUse" cx="172" cy="168" r="72"><stop stopColor="#FF8F5E" /><stop offset=".4" stopColor="#FBB74F" stopOpacity=".85" /><stop offset="1" stopColor="#E6D04E" stopOpacity="0" /></radialGradient></defs>
+    <defs><Shade id={`${id}-card`} colors={["var(--card-1)", "var(--card-2)"]} /><Shade id={`${id}-gap`} colors={["var(--gap-1)", "var(--gap-2)"]} /><Shade id={`${id}-side`} colors={["var(--side-1)", "var(--side-2)"]} /></defs>
     <g ref={parts}>
       <g {...is("all")}><g {...is("camera")}>
         <mask id={`${id}-pour`} maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200"><path {...is("pour")} d="M56 44.2H111A14.5 14 0 0 1 125.5 58.2V128" pathLength={1} strokeDasharray="1 1.1" fill="none" stroke="#fff" strokeLinecap="round" /><circle {...is("corner")} cx="103" cy="68" r="14" fill="#fff" /></mask>
         <path {...is("joint")} d="M1 132.6H45V179H1Z" fill={`url(#${id}-gap)`} />
+        {/* Empty: a thick soft ring. It is behind the letters, so BE flies up in front of it. */}
+        <circle {...is("todo")} cx="60" cy="100" r="22.5" fill="var(--tile-2)" fillOpacity=".55" stroke="var(--card-1)" strokeWidth="9" />
         <g {...is("arm")}><g mask={`url(#${id}-pour)`}><path d={BE_SEDER.side} fill={`url(#${id}-side)`} /></g></g><g {...is("seder")}>{words("seder", BE_SEDER.bottom, BE_SEDER.bottomGaps, LETTERS, 132)}</g><g {...is("top")}><g {...is("be")}>{words("be", BE_SEDER.top, BE_SEDER.topGaps, [20.7, 55, 82.6], 20)}</g></g>
-        <circle {...is("todo")} cx="61.5" cy="107" r="17.75" fill="var(--tile-2)" fillOpacity=".5" stroke="var(--card-1)" strokeWidth="5.5" />
-        {SPARKS.map((_, n) => <circle key={n} {...is(`spark-${n}`)} r="3.4" fill={n % 2 ? "var(--card-1)" : "var(--mark)"} />)}
-        <g {...is("done")}><g transform="translate(38.08 70.4) scale(1.464)">
-          <g transform="translate(16 13.8) scale(.165) translate(-100 -66)" fill="var(--mark)">{CROWN.map(([name, d]) => <path key={name} {...is(name)} d={d} />)}<g {...is("skin")} fill="var(--crown)">{CROWN.map(([name, d]) => <path key={name} {...is(name)} d={d} />)}</g></g><circle {...is("fill")} cx="16" cy="25" r="14" fill="var(--mark)" />
-          <g {...is("skin")}><g transform="translate(16 39) scale(.2) translate(-100 -191)">
-            <path d={FRUIT} fill="var(--skin-2)" /><g clipPath={`url(#${id}-fruit)`}><path d={FRUIT} fill="var(--skin-1)" transform="translate(-17 -13) translate(100 123) scale(.93) translate(-100 -123)" /><path d={FRUIT} fill={`url(#${id}-blush)`} /></g>
-            <path d="M46 93C50 85 57 78.5 66 75" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="7" strokeLinecap="round" />
-          </g></g>
-          <path {...is("check")} pathLength={1} strokeDasharray="1 1.1" d="M9.6 25.5L14.2 30.1L22.9 20.5" fill="none" stroke="var(--mark-tick)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path {...is("smile")} d="M10.8 30.6C12.6 34.4 19.4 34.4 21.2 30.6" fill="none" stroke={INK} strokeWidth="2.3" strokeLinecap="round" />
-          <path {...is("lids")} d="M7.2 22.4Q10.2 25.6 13.2 22.4M18.8 22.4Q21.8 25.6 24.8 22.4" fill="none" stroke={INK} strokeWidth="1.9" strokeLinecap="round" />
-          <g {...is("eyes")}>{[10.7, 21.3].map(x => <ellipse key={x} cx={x} cy="22.6" rx="4.5" ry="5.3" fill="#fff" />)}<g {...is("look")}>{[10.7, 21.3].map(x => <g key={x}><circle cx={x} cy="22.9" r="2.9" fill={INK} /><circle cx={x + 1} cy="21.7" r="1" fill="#fff" /></g>)}</g></g>
-        </g></g>
+        {SPARKS.map((_, n) => <rect key={n} {...is(`spark-${n}`)} x={n % 2 ? -5 : -3.6} y={n % 2 ? -2.4 : -3.6} width={n % 2 ? 10 : 7.2} height={n % 2 ? 4.8 : 7.2} rx={n % 2 ? 2.4 : 3.6} fill={n % 3 ? "var(--card-1)" : "var(--side-1)"} />)}
+        {/* Done: the check of the app itself (ui/checkbox.tsx), flat. The ring stays around it, so it can be made out on any tile. */}
+        <g {...is("done")}>
+          <circle cx="60" cy="100" r="27" fill="var(--card-1)" /><circle {...is("fill")} cx="60" cy="100" r="22.5" fill={DONE} />
+          <path {...is("check")} pathLength={1} strokeDasharray="1 1.1" d="M48 100.75L55.5 108.25L72 91.75" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
       </g></g>
-      <g {...is("finger")}><circle r="19" fill="#fff" fillOpacity=".5" stroke="#fff" strokeWidth="2.5" /></g><circle {...is("ripple")} cx="61.5" cy="107" r="20" fill="none" stroke="#fff" />
+      <g {...is("finger")}><circle r="15" fill="#fff" fillOpacity=".75" /></g><circle {...is("ripple")} cx="60" cy="100" r="28" fill="none" stroke="#fff" />
     </g>
   </>;
 }
